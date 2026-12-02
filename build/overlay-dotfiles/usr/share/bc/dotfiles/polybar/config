@@ -8,6 +8,8 @@ alert = #E2AAA0
 green = #1DB954
 
 [bar/bar]
+; Fecha en el idioma del sistema (sin esto polybar la mostraba en inglés: «Wed 02 Dec»)
+locale = ${env:LANG:es_ES.UTF-8}
 enable-ipc = true
 height = 28
 width = 100%

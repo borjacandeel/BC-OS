@@ -542,7 +542,13 @@ QVariantList NotesStore::scan(const QString &dir) const {
         QString title = lines.value(0).trimmed(); if (title.isEmpty()) title = QObject::tr("Nota nueva");
         QString snippet; for (int i = 1; i < lines.size() && snippet.isEmpty(); ++i) snippet = lines[i].trimmed();
         const QDateTime m = fi.lastModified();
-        const QString date = m.date() == QDate::currentDate() ? es.toString(m.time(), "H:mm") : es.toString(m.date(), "d/M/yy");
+        // Como Notas de macOS: hoy la hora, ayer «Ayer», esta semana el día, y si no la fecha corta
+        const qint64 ago = m.date().daysTo(QDate::currentDate());
+        QString date;
+        if (ago == 0) date = es.toString(m.time(), "H:mm");
+        else if (ago == 1) date = QObject::tr("Ayer");
+        else if (ago > 1 && ago < 7) { date = es.toString(m.date(), "dddd"); date[0] = date[0].toUpper(); }
+        else date = es.toString(m.date(), "d/M/yy");
         out.append(QVariantMap{{"id", fi.completeBaseName()}, {"title", title.left(80)}, {"snippet", snippet.left(80)}, {"date", date}, {"modified", m}});
     }
     return out;
@@ -557,7 +563,9 @@ QString NotesStore::create() {
     return id;
 }
 QString NotesStore::text(const QString &id) const {
-    QFile f(path(id));
+    const QString p = path(id);
+    if (p.isEmpty()) return {};   // nombre de nota no válido (archivo puesto a mano): no se abre nada
+    QFile f(p);
     return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
 }
 void NotesStore::save(const QString &id, const QString &t) {

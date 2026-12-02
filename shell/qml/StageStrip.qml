@@ -97,7 +97,7 @@ Item {
                 Image {
                     readonly property var info: Apps.infoFor(card.modelData)
                     x: -px(6); y: parent.height - px(22); width: px(30); height: width; smooth: true; mipmap: true
-                    sourceSize: Qt.size(64, 64); source: info.iconPath ? "file://" + info.iconPath : ""
+                    sourceSize: Qt.size(64, 64); source: "file://" + (info.iconPath || Quick.iconPath("application-x-executable"))
                 }
                 MouseArea { id: cma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: st.bring(card.modelData) }
             }

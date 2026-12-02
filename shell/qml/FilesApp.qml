@@ -33,7 +33,13 @@ AppWindow {
     readonly property var tagColors: ({ rojo: "#FF453A", naranja: "#FF9F0A", amarillo: "#FFD60A", verde: "#30D158", azul: "#0A84FF", morado: "#BF5AF2", gris: "#8E8E93" })
     property string tagFilter: ""
     Connections { target: Files; function onPathChanged() { win.current = -1; const t = win.tabs.slice(); t[win.tab] = Files.path; win.tabs = t } }
-    Component.onCompleted: { if (AppConfig.openArg === "trash") Files.openTrash(); else if (AppConfig.openArg === "recientes") { recents = true; recentList = Quick.recentFiles() } else if (AppConfig.openArg !== "") Files.open(AppConfig.openArg) }
+    // --open [vista:]destino — vista: icons | list | columns | gallery (p. ej. «columns:/home/ana/Documentos»)
+    Component.onCompleted: {
+        let a = AppConfig.openArg
+        const m = /^(icons|list|columns|gallery):(.*)$/.exec(a)
+        if (m) { view = m[1]; a = m[2] }
+        if (a === "trash") Files.openTrash(); else if (a === "recientes") { recents = true; recentList = Quick.recentFiles() } else if (a !== "") Files.open(a)
+    }
 
     function newTab() { const t = tabs.slice(); t.push(Files.path); tabs = t; tab = t.length - 1 }
     function closeTab(i) { if (tabs.length < 2) { win.closeRequested(); return } const t = tabs.slice(); t.splice(i, 1); tabs = t; tab = Math.min(tab, t.length - 1); Files.open(tabs[tab]) }

@@ -10,8 +10,9 @@ AppWindow {
     height: 680
     titlebarHeight: 52
     title: qsTr("Calendario")
-    property date shown: new Date()
-    property date today: new Date()
+    // Hora fija (--fixed-time, capturas y pruebas) o la actual
+    property date shown: (AppConfig.fixedTime !== "" ? new Date(AppConfig.fixedTime) : new Date())
+    property date today: (AppConfig.fixedTime !== "" ? new Date(AppConfig.fixedTime) : new Date())
     property var events: []            // [{id, date: "yyyy-MM-dd", title, time, color}]
     property string editDate: ""
     readonly property var loc: Qt.locale(AppConfig.language)
@@ -30,7 +31,7 @@ AppWindow {
     function remove(id) { events = events.filter(e => e.id !== id); save() }
     function move(n) { shown = new Date(shown.getFullYear(), shown.getMonth() + n, 1) }
     Component.onCompleted: load()
-    Timer { interval: 60000; running: true; repeat: true; onTriggered: win.today = new Date() }
+    Timer { interval: 60000; running: true; repeat: true; onTriggered: win.today = (AppConfig.fixedTime !== "" ? new Date(AppConfig.fixedTime) : new Date()) }
 
     titlebarContent: [
         Row {

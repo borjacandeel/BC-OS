@@ -125,7 +125,7 @@ Item {
             // macOS 27: la fila elegida se aclara (no se pinta en azul); título arriba y detalle gris debajo
             color: index === sp.selected && !header ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.07)) : "transparent"
             Image { visible: modelData.kind === "app"; x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width
-                    source: modelData.iconPath ? "file://" + modelData.iconPath : ""; sourceSize: Qt.size(96, 96); smooth: true; mipmap: true }
+                    source: "file://" + (modelData.iconPath || Quick.iconPath("application-x-executable")); sourceSize: Qt.size(96, 96); smooth: true; mipmap: true }
             Rectangle { visible: modelData.kind !== "app" && !parent.header; x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width; radius: px(10)
                         color: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06)
                         Icon { anchors.centerIn: parent; size: px(22); color: Theme.label

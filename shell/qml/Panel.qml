@@ -43,8 +43,11 @@ LayerWindow {
     // Widgets (reloj, calendario, uso): columna derecha del fondo, bajo la barra superior
     // Golden Gate: widgets de escritorio a la izquierda (captura de referencia)
     // Con el Organizador visual se ocultan los elementos del escritorio (como macOS)
-    DesktopIcons { visible: !UiState.classic && !UiState.stageManager }
-    DesktopWidgets { visible: !UiState.classic && UiState.widgets && !UiState.stageManager }
+    // y en Mission Control se funden (allí solo cuentan las ventanas)
+    DesktopIcons { visible: !UiState.classic && !UiState.stageManager && opacity > 0
+                   opacity: UiState.missionOpen ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.d(200); easing.type: Easing.OutCubic } } }
+    DesktopWidgets { visible: !UiState.classic && UiState.widgets && !UiState.stageManager && opacity > 0
+                     opacity: UiState.missionOpen ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.d(200); easing.type: Easing.OutCubic } } }
     Widgets {
         visible: UiState.classic && UiState.widgets && !UiState.minimal
         scale: root.u

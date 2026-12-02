@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import BCShell
 
 // Mission Control (Ctrl+↑, F3, 3 dedos hacia arriba): las ventanas del escritorio actual se despliegan desde su
@@ -68,8 +69,23 @@ Item {
                     border.width: modelData.focused ? px(3) : 1
                     border.color: modelData.focused ? "white" : Qt.rgba(1, 1, 1, 0.3)
                     Wallpaper { anchors.fill: parent; anchors.margins: parent.border.width }
-                    Text { anchors.centerIn: parent; text: Sway.windows.filter(w => w.workspace === modelData.name && !w.minimized).length || ""
-                           color: "white"; font.family: Theme.font; font.pixelSize: px(22); font.weight: Font.Bold; style: Text.Raised; styleColor: "#40000000" }
+                    // Ventanas del escritorio en miniatura, en su sitio (como macOS), con el icono de su app
+                    Repeater {
+                        model: Sway.windows.filter(w => w.workspace === modelData.name && !w.minimized && w.rectW > 0)
+                        delegate: Rectangle {
+                            required property var modelData
+                            readonly property real k: thumb.width / Math.max(1, UiState.sw)
+                            x: (modelData.decoX - mc.origin.x) * k; y: (modelData.decoY - mc.origin.y) * k
+                            width: Math.max(px(6), modelData.rectW * k); height: Math.max(px(4), modelData.rectH * k)
+                            radius: px(3); color: Theme.windowBg; border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.18)
+                            Image {
+                                readonly property var info: Apps.infoFor(parent.modelData.appId)
+                                anchors.centerIn: parent; width: Math.min(px(18), parent.height * 0.7); height: width
+                                smooth: true; mipmap: true; sourceSize: Qt.size(64, 64); asynchronous: true
+                                source: "file://" + (info.iconPath || Quick.iconPath("application-x-executable"))
+                            }
+                        }
+                    }
                     DropArea { anchors.fill: parent; keys: ["bc-window"]
                                onDropped: (d) => { Sway.moveToWorkspace(d.source.winId, modelData.name) } }
                     MouseArea { anchors.fill: parent; onClicked: { Sway.switchWorkspace(modelData.name); mc.close() } }
@@ -119,10 +135,27 @@ Item {
             Drag.active: dma.drag.active; Drag.keys: ["bc-window"]; Drag.source: wd; Drag.hotSpot: Qt.point(width / 2, height / 2)
             Rectangle { anchors.fill: parent; anchors.margins: -px(4); radius: px(12); color: "transparent"; border.width: px(3)
                         border.color: Theme.selection; visible: dma.containsMouse }
-            Rectangle { anchors.fill: parent; radius: px(10); color: Theme.windowBg; visible: mc.shot === "" }
+            // Sin captura (aún no lista o sin grim): tarjeta con el nombre de la ventana en vez de un rectángulo vacío
+            Rectangle {
+                anchors.fill: parent; radius: px(10); color: Theme.windowBg; visible: mc.shot === ""
+                border.width: 1; border.color: Theme.hairline
+                Text { anchors.centerIn: parent; width: parent.width - px(24); horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
+                       text: modelData.title || AppMenus.nameFor(modelData.appId); color: Theme.labelSecondary
+                       font.family: Theme.font; font.pixelSize: px(13); opacity: mc.t }
+            }
             Image {
                 anchors.fill: parent; source: mc.shot; smooth: true; cache: false
                 sourceClipRect: Qt.rect(wd.a.x, wd.a.y, wd.a.width, wd.a.height)
+            }
+            // Icono de la app bajo cada ventana, como Mission Control de macOS
+            Image {
+                readonly property var info: Apps.infoFor(modelData.appId)
+                readonly property string fallback: Quick.iconPath("application-x-executable")
+                anchors.horizontalCenter: parent.horizontalCenter; anchors.verticalCenter: parent.bottom
+                width: px(44); height: width; opacity: mc.t; visible: mc.t > 0.05 && status === Image.Ready
+                sourceSize: Qt.size(Math.ceil(px(44) * Screen.devicePixelRatio), Math.ceil(px(44) * Screen.devicePixelRatio))
+                smooth: true; mipmap: true; asynchronous: true
+                source: info.iconPath ? "file://" + info.iconPath : (fallback !== "" ? "file://" + fallback : "")
             }
             Rectangle {
                 visible: dma.containsMouse; anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.bottom; anchors.topMargin: px(10)

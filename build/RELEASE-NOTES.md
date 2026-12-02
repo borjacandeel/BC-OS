@@ -32,6 +32,11 @@ Llegan también a los equipos instalados con `sudo bc-actualizar` (después, rei
 - Buscadores de las apps con relieve hundido y anillo de foco del color de acento.
 - Archivos ▸ Columnas como el Finder: todas las carpetas de la ruta y desplazamiento suave a la columna nueva.
 - Sombra suave bajo los iconos del escritorio.
+- Widget de fecha y Centro de notificaciones: muestran el próximo evento de hoy de Calendario (antes ponía siempre «Sin eventos hoy»).
+- Widget de Recordatorios: solo los pendientes, como macOS (contaba también los hechos: «y 2 más» con uno solo), y caben dos filas.
+- Notas: «Ayer» y el día de la semana en la lista, como macOS.
+- Spotlight, Mission Control y el Organizador visual muestran un icono genérico si una app no trae el suyo (antes, un hueco).
+- Mission Control: los escritorios de arriba muestran sus ventanas en miniatura, cada ventana lleva el icono de su app debajo y los widgets e iconos del escritorio se funden al entrar.
 
 **Arreglos**
 - Animaciones revisadas fotograma a fotograma:
@@ -45,3 +50,5 @@ Llegan también a los equipos instalados con `sudo bc-actualizar` (después, rei
 - El widget de música del Centro de control vuelve a mostrar lo que suena.
 - Al actualizar, los equipos con systemd-boot pasan una vez al GRUB de BC OS con su tema (UEFI x86_64 sin Secure Boot). Para evitarlo: `sudo touch /etc/bc/sin-grub`.
 - `bc-actualizar` aplica sus novedades en la misma actualización, no en la siguiente.
+- bspwm (Dotfiles): la fecha de la barra sale en castellano («mié 2 dic»), no en inglés.
+- Los widgets del escritorio, el Centro de notificaciones y Calendario respetan la hora de las capturas de prueba.

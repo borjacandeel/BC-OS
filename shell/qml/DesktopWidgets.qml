@@ -181,10 +181,13 @@ Item {
         id: remW
         wid: "recordatorios"; order: 2
         property bool adding: false
+        // Solo los pendientes, como macOS; uno recién marcado sigue a la vista hasta que se recoge (purge)
+        property var keep: ({})
+        readonly property var list: Reminders.items.filter(r => !r.done || keep[r.id])
         // Filas que caben (si no caben todas, se deja sitio para «y N más»)
-        readonly property real rowsSpace: height - root.px(92) - root.px(6) - (adding ? root.px(Theme.reminderRowH) : 0)
+        readonly property real rowsSpace: height - root.px(90) - root.px(4) - (adding ? root.px(Theme.reminderRowH) : 0)
         readonly property int fitAll: Math.max(0, Math.floor(rowsSpace / root.px(Theme.reminderRowH)))
-        readonly property int shown: Reminders.items.length <= fitAll ? Reminders.items.length
+        readonly property int shown: list.length <= fitAll ? list.length
                                      : Math.max(0, Math.floor((rowsSpace - root.px(16)) / root.px(Theme.reminderRowH)))
         Label { x: root.px(Theme.widgetPad); y: root.px(16); text: Reminders.pending; font.pixelSize: root.px(Theme.reminderCountPx); font.weight: Font.Bold }
         Label { x: root.px(Theme.widgetPad); y: root.px(50); text: qsTr("Recordatorios"); font.pixelSize: root.px(Theme.widgetTitlePx - 1); font.weight: Font.Bold }
@@ -198,7 +201,7 @@ Item {
         }
         Rectangle { x: root.px(Theme.widgetPad); y: root.px(82); width: parent.width - 2 * root.px(Theme.widgetPad); height: 1; color: Theme.separator }
         Text {
-            readonly property int more: Reminders.items.length - remW.shown
+            readonly property int more: remW.list.length - remW.shown
             visible: more > 0
             x: root.px(Theme.widgetPad) + root.px(32); y: remW.height - root.px(8) - height
             text: qsTr("y %1 más").arg(more); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: root.px(12)
@@ -220,7 +223,7 @@ Item {
             }
             Repeater {
                 // Solo los que caben en el alto del widget (el resto: «y N más»), nunca se salen
-                model: Reminders.items.slice(0, remW.shown)
+                model: remW.list.slice(0, remW.shown)
                 delegate: Item {
                     required property var modelData
                     width: parent.width; height: root.px(Theme.reminderRowH)
@@ -230,16 +233,16 @@ Item {
                         color: modelData.done ? Theme.selection : "transparent"; border.width: 1.5
                         border.color: modelData.done ? Theme.selection : Theme.labelTertiary
                         Text { anchors.centerIn: parent; visible: modelData.done; text: "✓"; color: "white"; font.pixelSize: root.px(11); font.weight: Font.Bold }
-                        MouseArea { anchors.fill: parent; anchors.margins: -root.px(6); onClicked: { Reminders.toggle(modelData.id); purge.restart() } }
+                        MouseArea { anchors.fill: parent; anchors.margins: -root.px(6); onClicked: { const k = Object.assign({}, remW.keep); k[modelData.id] = true; remW.keep = k; Reminders.toggle(modelData.id); purge.restart() } }
                     }
                     Label { x: root.px(32); anchors.verticalCenter: parent.verticalCenter; width: parent.width - x
                             text: modelData.title; font.pixelSize: root.px(13); color: modelData.done ? Theme.labelSecondary : Theme.label }
                 }
             }
-            Label { visible: Reminders.items.length === 0 && !remW.adding; topPadding: root.px(8); text: qsTr("Sin recordatorios"); color: Theme.labelSecondary; font.pixelSize: root.px(13) }
+            Label { visible: remW.list.length === 0 && !remW.adding; topPadding: root.px(8); text: qsTr("Sin recordatorios"); color: Theme.labelSecondary; font.pixelSize: root.px(13) }
         }
         // Como en macOS, los completados desaparecen al poco
-        Timer { id: purge; interval: 2500; onTriggered: Reminders.clearDone() }
+        Timer { id: purge; interval: 2500; onTriggered: { Reminders.clearDone(); remW.keep = ({}) } }
     }
 
     // ---- 4. Calendario (pequeño, 164×164, calcado del de macOS 27) ------------------------------
@@ -247,7 +250,7 @@ Item {
         id: calW
         wid: "calendario"; baseH: Theme.widgetSmall; baseW: Theme.widgetSmall
         property date now: new Date()
-        Timer { interval: 60000; running: calW.visible; repeat: true; triggeredOnStart: true; onTriggered: calW.now = new Date() }
+        Timer { interval: 60000; running: calW.visible; repeat: true; triggeredOnStart: true; onTriggered: calW.now = (AppConfig.fixedTime !== "" ? new Date(AppConfig.fixedTime) : new Date()) }
         readonly property int first: (new Date(now.getFullYear(), now.getMonth(), 1).getDay() + 6) % 7
         readonly property int days: new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
         readonly property real colW: root.px(19.4)
@@ -274,11 +277,26 @@ Item {
         id: clockW
         wid: "reloj"; baseH: Theme.widgetSmall; baseW: Theme.widgetSmall
         property date now: new Date()
-        Timer { interval: 60050 - (Date.now() % 60000); running: clockW.visible; repeat: true; triggeredOnStart: true; onTriggered: { clockW.now = new Date(); interval = 60050 - (Date.now() % 60000) } }   // al minuto (antes cada segundo)
+        Timer { interval: 60050 - (Date.now() % 60000); running: clockW.visible; repeat: true; triggeredOnStart: true; onTriggered: { clockW.now = (AppConfig.fixedTime !== "" ? new Date(AppConfig.fixedTime) : new Date()); interval = 60050 - (Date.now() % 60000) } }   // al minuto (antes cada segundo)
         Label { x: root.px(17); y: root.px(14)
                 text: { const s = clockW.now.toLocaleDateString(Qt.locale(AppConfig.language), "dddd"); return s.charAt(0).toUpperCase() + s.slice(1) }
                 color: "#FF3B30"; font.pixelSize: root.px(13); font.weight: Font.DemiBold }
         Label { x: root.px(16); y: root.px(30); text: clockW.now.getDate(); font.pixelSize: root.px(40); font.weight: Font.Normal }
+        // Próximo evento de hoy (Calendario), como el widget «Siguiente» de macOS; se relee al minuto
+        readonly property var next: {
+            const d = clockW.now, day = Qt.formatDate(d, "yyyy-MM-dd"), hm = Qt.formatTime(d, "HH:mm")
+            let ev = []
+            try { ev = JSON.parse(Quick.readData("calendario") || "[]") } catch (e) {}
+            return ev.filter(e => e.date === day && (e.time || "") >= hm).sort((a, b) => (a.time || "").localeCompare(b.time || ""))[0] || null
+        }
+        Item {
+            visible: clockW.next !== null
+            x: root.px(17); y: root.px(82); width: parent.width - root.px(34); height: root.px(30)
+            Rectangle { width: root.px(3); height: parent.height; radius: width / 2; color: clockW.next ? clockW.next.color || Theme.accent : "transparent" }
+            Label { x: root.px(8); width: parent.width - x; elide: Text.ElideRight; text: clockW.next ? clockW.next.title : ""
+                    font.pixelSize: root.px(12); font.weight: Font.DemiBold }
+            Label { x: root.px(8); y: root.px(16); text: clockW.next ? clockW.next.time : ""; font.pixelSize: root.px(11); color: Theme.labelSecondary }
+        }
         Label { x: root.px(17); anchors.bottom: parent.bottom; anchors.bottomMargin: root.px(14)
                 text: clockW.now.toLocaleTimeString(Qt.locale(AppConfig.language), "H:mm"); font.pixelSize: root.px(28); font.weight: Font.DemiBold }
     }

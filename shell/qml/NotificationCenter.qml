@@ -10,7 +10,7 @@ Item {
     width: px(344)
     height: col.height
     property date now: new Date()
-    Timer { interval: 30000; running: nc.visible; repeat: true; triggeredOnStart: true; onTriggered: nc.now = new Date() }
+    Timer { interval: 30000; running: nc.visible; repeat: true; triggeredOnStart: true; onTriggered: nc.now = (AppConfig.fixedTime !== "" ? new Date(AppConfig.fixedTime) : new Date()) }
 
     function ago(iso) {
         const d = new Date(iso), m = Math.round((now - d) / 60000)
@@ -85,7 +85,25 @@ Item {
                 Text { text: { const s = nc.now.toLocaleDateString(Qt.locale(AppConfig.language), "dddd"); return s.charAt(0).toUpperCase() + s.slice(1) }
                        color: "#FF3B30"; font.family: Theme.font; font.pixelSize: px(13); font.weight: Font.DemiBold }
                 Text { text: nc.now.getDate(); color: Theme.label; font.family: Theme.font; font.pixelSize: px(40) }
-                Text { text: qsTr("Sin eventos hoy"); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(12) }
+                // Eventos de hoy que quedan (Calendario), como el widget de macOS; antes ponía siempre «Sin eventos hoy»
+                Text { visible: cal.today.length === 0; text: qsTr("Sin eventos hoy"); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(12) }
+                Repeater {
+                    model: cal.today.slice(0, 2)
+                    Item {
+                        required property var modelData
+                        width: px(120); height: px(30)
+                        Rectangle { y: px(2); width: px(3); height: parent.height - px(4); radius: width / 2; color: modelData.color || Theme.accent }
+                        Text { x: px(8); y: px(1); width: parent.width - x; elide: Text.ElideRight; text: modelData.title
+                               color: Theme.label; font.family: Theme.font; font.pixelSize: px(11); font.weight: Font.DemiBold }
+                        Text { x: px(8); y: px(15); text: modelData.time || qsTr("Todo el día"); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(10) }
+                    }
+                }
+            }
+            readonly property var today: {
+                const d = nc.now, day = Qt.formatDate(d, "yyyy-MM-dd"), hm = Qt.formatTime(d, "HH:mm")
+                let ev = []
+                try { ev = JSON.parse(Quick.readData("calendario") || "[]") } catch (e) {}
+                return ev.filter(e => e.date === day && (!e.time || e.time >= hm)).sort((a, b) => (a.time || "").localeCompare(b.time || ""))
             }
             Grid {
                 x: px(150); y: px(12); columns: 7
