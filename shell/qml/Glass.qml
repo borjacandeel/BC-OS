@@ -77,14 +77,14 @@ Item {
         id: bufA
         visible: !Quick.realBlur && g.front === 0
         anchors.fill: parent
-        cache: false; asynchronous: true; smooth: false
+        cache: false; asynchronous: true; smooth: true   // suavizado: sin bloques al escalar (HiDPI, paneles que se escalan al abrir)
         onStatusChanged: if (status === Image.Ready && source == g.asked) g.front = 0
     }
     Image {
         id: bufB
         visible: !Quick.realBlur && g.front === 1
         anchors.fill: parent
-        cache: false; asynchronous: true; smooth: false
+        cache: false; asynchronous: true; smooth: true   // suavizado: sin bloques al escalar (HiDPI, paneles que se escalan al abrir)
         onStatusChanged: if (status === Image.Ready && source == g.asked) g.front = 1
     }
     // Tinte (deslizador ultratransparente ↔ tintado)

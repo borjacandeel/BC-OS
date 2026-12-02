@@ -239,7 +239,9 @@ int main(int argc, char *argv[]) {
                             o[x] = a == 0 ? 0 : qRgba(qMin(255, qRed(b[x]) * 255 / a), qMin(255, qGreen(b[x]) * 255 / a), qMin(255, qBlue(b[x]) * 255 / a), a);
                         }
                     }
-                    pa.drawImage(QPointF(qw->property("originX").toReal(), qw->property("originY").toReal()), part);
+                    // Posición lógica × escala de pantalla (la captura está en píxeles físicos: en HiDPI se descolocaba)
+                    const qreal k = img.devicePixelRatio() > 1 ? 1.0 : qw->devicePixelRatio();
+                    pa.drawImage(QPointF(qw->property("originX").toReal() * k, qw->property("originY").toReal() * k), part);
                 }
             }
         }

@@ -20,7 +20,11 @@ Item {
     onActiveChanged: if (active) { panel.clear(); panel.busy = false; panel.focusField() }
 
     Rectangle { anchors.fill: parent; color: Theme.midnight }
-    Wallpaper { anchors.fill: parent; source: Theme.gg ? "qrc:/BCShell/assets/wallpaper-default.png" : "qrc:/BCShell/assets/wallpaper-login.png" }
+    // Como macOS: la pantalla de bloqueo muestra el fondo del escritorio, a su resolución (antes una imagen de
+    // 1600×900 incluida en el panel, distinta del escritorio y estirada en pantallas grandes)
+    Wallpaper { anchors.fill: parent
+                source: !Theme.gg ? "qrc:/BCShell/assets/wallpaper-login.png"
+                      : Settings.wallpaper !== "" ? "file://" + Settings.wallpaper : "file:///usr/share/bc/wallpapers/dunas-noche.jpg" }
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {

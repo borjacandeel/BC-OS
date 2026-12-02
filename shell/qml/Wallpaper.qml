@@ -8,6 +8,10 @@ Item {
     clip: true
     readonly property bool ready: wp.status === Image.Ready
     property string source: "qrc:/BCShell/assets/wallpaper-default.png"
+    // Si la imagen no se puede cargar (archivo borrado, ruta de otra versión), la de serie incluida
+    readonly property string fallback: "qrc:/BCShell/assets/wallpaper-default.png"
+    property bool failed: false
+    onSourceChanged: failed = false
 
     Rectangle {
         anchors.fill: parent
@@ -93,7 +97,8 @@ Item {
     Image {
         id: wp
         anchors.fill: parent
-        source: root.source
+        source: root.failed ? root.fallback : root.source
+        onStatusChanged: if (status === Image.Error && !root.failed) root.failed = true
         fillMode: Image.PreserveAspectCrop
         // Decodificado al tamaño de la pantalla (un fondo 4K/6K completo en la GPU es memoria y subida de sobra)
         sourceSize: Qt.size(Math.round(width * Screen.devicePixelRatio), Math.round(height * Screen.devicePixelRatio))
