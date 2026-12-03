@@ -26,6 +26,7 @@ class AppSettings : public QObject {
     Q_PROPERTY(QString highlight READ highlight WRITE setHighlight NOTIFY changed)
     Q_PROPERTY(QString widgetStyle READ widgetStyle WRITE setWidgetStyle NOTIFY changed)
     Q_PROPERTY(QString dockPosition READ dockPosition WRITE setDockPosition NOTIFY changed)   // bottom | left | right
+    Q_PROPERTY(QString minimizeEffect READ minimizeEffect WRITE setMinimizeEffect NOTIFY changed)   // genio | escala
     Q_PROPERTY(bool dockAutohide READ dockAutohide WRITE setDockAutohide NOTIFY changed)
     Q_PROPERTY(bool dockMagnify READ dockMagnify WRITE setDockMagnify NOTIFY changed)
     Q_PROPERTY(int dockSize READ dockSize WRITE setDockSize NOTIFY changed)
@@ -49,6 +50,8 @@ public:
     void setWidgetStyle(const QString &s);
     QString dockPosition() const { return m_dockPosition; }
     void setDockPosition(const QString &p);
+    QString minimizeEffect() const { return m_minimizeEffect; }
+    void setMinimizeEffect(const QString &e);
     void setGlassTint(double v);
     bool dockAutohide() const { return m_dockAutohide; }
     void setDockAutohide(bool on);
@@ -108,7 +111,7 @@ private:
     QString m_language = "es_ES";
     QString m_style = "mac";
     bool m_widgets = true, m_welcomed = false;
-    QString m_wallpaper, m_accent = "#2F7BF5", m_highlight, m_widgetStyle, m_dockPosition = "bottom";
+    QString m_wallpaper, m_accent = "#2F7BF5", m_highlight, m_widgetStyle, m_dockPosition = "bottom", m_minimizeEffect = "genio";
     QString m_mode;
     QString m_appearance = "dark", m_widgetLayout, m_ccModules;
     double m_glass = 0.35;

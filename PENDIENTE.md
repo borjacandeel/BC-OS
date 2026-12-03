@@ -17,12 +17,12 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 ## Pendiente del creador 2026-12-03: categorías 2 y 3 enteras + Ghostty, «a fondo todo»
 - [x] Ghostty: ya compilaba en la imagen (0.9.23); ahora paquete en [bc] (aarch64, reutilizado de la release si es la misma versión; x86_64 de [extra]), bc-os depende de él, Terminal por defecto con Hyprland y elegible en Ajustes. Falta ver el CI de repo.yml.
 - [ ] 2.1 Mosaico: encajar ventanas en los bordes con marco translúcido.
-- [ ] 2.2 «Mostrar escritorio»: las ventanas salen hacia fuera y vuelven.
+- [x] 2.2 «Mostrar escritorio»: las ventanas salen hacia fuera y vuelven (Hyprland/sway con ventanas flotantes; en mosaico, minimizar).
 - [ ] 2.3 Carpetas en Aplicaciones.
 - [ ] 2.4 Archivos que vuelan al Dock o a una carpeta al soltarlos.
 - [ ] 2.5 Fondos animados en bloqueo y salvapantallas.
 - [ ] 2.6 Agitar el ratón para agrandar el puntero.
-- [ ] 2.7 Ajustes: genio o escala al minimizar.
+- [x] 2.7 Ajustes: genio o escala al minimizar.
 - [ ] 3.1 Archivos: lista con carpetas desplegables (▸), panel con datos de la foto, insignia (+) al copiar arrastrando.
 - [ ] 3.2 Diálogos propios de Abrir y Guardar (portal FileChooser).
 - [ ] 3.3 Controles: popovers con flecha, selector de color, selector de tipografías, steppers numéricos.

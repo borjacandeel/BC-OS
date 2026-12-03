@@ -260,11 +260,7 @@ LayerWindow {
             else if (name === "recording-off") UiState.recording = false
             else if (name.indexOf("thumb:") === 0) shotThumb.show(name.substring(6))
             else if (name === "appearance") Settings.appearance = Theme.dark ? "light" : "dark"
-            else if (name === "desktop") {
-                const vis = Sway.windows.filter(w => !w.minimized)
-                if (vis.length) for (const w of vis) Sway.minimizeWindow(w.id)
-                else for (const w of Sway.windows) Sway.command("[con_id=" + w.id + "] scratchpad show")
-            }
+            else if (name === "desktop") root.showDesktop()
         }
     }
 
@@ -276,6 +272,55 @@ LayerWindow {
     property bool _soundsReady: false
     Timer { interval: 6000; running: true; onTriggered: root._soundsReady = true }   // sin sonido para los avisos del arranque
     Connections { target: Notifications; function onChanged() { if (Notifications.visible && !root._notifWas && !UiState.classic && root._soundsReady) Sounds.play("notify"); root._notifWas = Notifications.visible } }
+
+    // «Mostrar escritorio» (F11, esquina activa) como macOS: cada ventana se aparta hacia el borde más cercano y deja
+    // asomar un filo; otra vez F11, abrir o enfocar una ventana, y vuelven a su sitio. Hyprland anima el desplazamiento.
+    // Las ventanas en mosaico (no flotantes) no se pueden apartar: se minimizan y se restauran después.
+    property var deskSaved: ({})        // id → { x, y } o { min: true }
+    property bool deskShown: false
+    property int deskFocus: -1
+    function showDesktop() {
+        if (deskShown) { restoreDesktop(); return }
+        const cur = Sway.workspaces.find(w => w.focused)
+        const vis = Sway.windows.filter(w => !w.minimized && w.workspace !== "__i3_scratch" && (!cur || w.workspace === cur.name) && w.rectW > 0)
+        if (!vis.length) return
+        const W = UiState.sw, H = UiState.sh, peek = Theme.px(36), saved = {}
+        for (const w of vis) {
+            if (!w.floating && Sway.tiling) { saved[w.id] = { min: true }; Sway.minimizeWindow(w.id); continue }
+            const cx = w.decoX + w.rectW / 2, cy = w.decoY + w.rectH / 2
+            // Borde más cercano al centro de la ventana (en proporción a la pantalla, como macOS)
+            const dl = cx / W, dr = (W - cx) / W, dt = cy / H, db = (H - cy) / H, m = Math.min(dl, dr, dt, db)
+            let x = w.decoX, y = w.decoY
+            if (m === dl) x = peek - w.rectW
+            else if (m === dr) x = W - peek
+            else if (m === dt) y = peek - w.rectH
+            else y = H - peek
+            saved[w.id] = { x: w.decoX, y: w.decoY }
+            Sway.command("[con_id=" + w.id + "] move position " + Math.round(x) + " " + Math.round(y))
+        }
+        deskSaved = saved; deskFocus = Sway.focusedId; deskShown = true
+    }
+    function restoreDesktop() {
+        if (!deskShown) return
+        const saved = deskSaved
+        deskShown = false; deskSaved = ({})
+        for (const id in saved) {
+            const p = saved[id]
+            if (!Sway.windows.some(w => w.id === Number(id))) continue
+            if (p.min) Sway.command("[con_id=" + id + "] scratchpad show")
+            else Sway.command("[con_id=" + id + "] move position " + p.x + " " + p.y)
+        }
+    }
+    // Con el escritorio a la vista, enfocar una ventana (pulsar su filo) o abrir otra la devuelve todo a su sitio
+    Connections {
+        target: Sway
+        enabled: root.deskShown
+        function onWindowsChanged() {
+            if (Sway.focusedId >= 0 && Sway.focusedId !== root.deskFocus) root.restoreDesktop()
+            else if (Sway.windows.some(w => !w.minimized && w.workspace !== "__i3_scratch" && root.deskSaved[w.id] === undefined
+                                         && Sway.workspaces.some(s => s.focused && s.name === w.workspace))) root.restoreDesktop()
+        }
+    }
 
     // Mover y redimensionar (menú Ventana y menú del botón verde): mitades, rellenar y centrar
     function tile(how) {

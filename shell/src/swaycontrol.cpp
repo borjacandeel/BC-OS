@@ -532,7 +532,7 @@ QStringList SwayControl::translateToHyprland(const QString &swayCmd, const QHash
         else if (part == "floating toggle") out << d("hl.dsp.window.float({ action = \"toggle\"" + w + " })");
         else if ((r = QRegularExpression("^resize set (\\d+) (\\d+)$").match(part)).hasMatch())
             out << d("hl.dsp.window.resize({ x = " + r.captured(1) + ", y = " + r.captured(2) + w + " })");
-        else if ((r = QRegularExpression("^move (?:absolute )?position (\\d+) (\\d+)$").match(part)).hasMatch())
+        else if ((r = QRegularExpression("^move (?:absolute )?position (-?\\d+) (-?\\d+)$").match(part)).hasMatch())
             out << d("hl.dsp.window.move({ x = " + r.captured(1) + ", y = " + r.captured(2) + w + " })");
         else if ((r = QRegularExpression("^move (?:container )?to workspace (?:number )?\"?([^\"]+)\"?$").match(part)).hasMatch())
             out << d("hl.dsp.window.move({ workspace = " + ws(r.captured(1)) + w + " })");

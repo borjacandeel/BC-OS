@@ -497,6 +497,11 @@ AppWindow {
                                  options: [qsTr("Izquierda"), qsTr("Abajo"), qsTr("Derecha")]
                                  current: Math.max(0, vals.indexOf(Settings.dockPosition))
                                  onPicked: (i) => Settings.dockPosition = vals[i] } }
+                Row2 { label: qsTr("Al minimizar, usar"); value: ""
+                       PillSeg { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
+                                 options: [qsTr("Efecto genio"), qsTr("Efecto escala")]
+                                 current: Settings.minimizeEffect === "escala" ? 1 : 0
+                                 onPicked: (i) => Settings.minimizeEffect = i === 1 ? "escala" : "genio" } }
                 Row2 { label: qsTr("Ampliación"); value: ""
                        Switch { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
                                 on: Settings.dockMagnify; onToggled: (v) => Settings.dockMagnify = v } }
