@@ -19,6 +19,11 @@ Llegan también a los equipos instalados con `sudo bc-actualizar` (después, rei
 - Los ajustes y los recordatorios solo se recargan si cambian de verdad.
 - Nueva orden `bc-diagnostico-fps`: muestra cuántas veces por segundo dibuja cada parte del escritorio y si es el compositor quien lo provoca.
 
+**Ghostty**
+- Ghostty llega también a los equipos ya instalados con `sudo bc-actualizar`. En ARM64 se compila para BC OS y se publica en el repositorio [bc]; en x86_64 viene de Arch.
+- Es la Terminal por defecto en equipos con gráfica de verdad (Hyprland), porque dibuja por GPU. Sin GPU sigue la Terminal de BC, más ligera.
+- Ajustes ▸ General ▸ Terminal: Automática, Ghostty o Terminal de BC.
+
 **Detalles de macOS**
 - **Aplicaciones con páginas**, como el Launchpad: puntos abajo y una página por gesto de rueda o panel táctil.
 - **Borrar apps desde Aplicaciones**: al mantener pulsado un icono, los iconos tiemblan y las apps Flatpak muestran ✕ (pide confirmación).

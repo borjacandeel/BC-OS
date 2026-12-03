@@ -46,9 +46,18 @@ jobs:
           R="$RUNNER_TEMP/root"
           sudo -E bash -c "source build/lib/chroot.sh; source build/lib/rootfs.sh; bc_rootfs $R; bc_mount $R; bc_rootfs_keys $R
             bc_chroot $R pacman -Syu --noconfirm --disable-sandbox; bc_umount $R"
+      - name: Ghostty ya compilado (release repo-aarch64)
+        if: matrix.arch == 'aarch64'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/ghostty-cache"; cd "$RUNNER_TEMP/ghostty-cache"
+          gh release download repo-aarch64 --repo "$GITHUB_REPOSITORY" --pattern 'ghostty-*-aarch64.pkg.tar.zst' 2>/dev/null || true
+          ls -la
       - name: Construir paquetes
         run: |
           VER="$(date -u +%Y%m%d.%H%M)"
+          export BC_GHOSTTY_CACHE="$RUNNER_TEMP/ghostty-cache"
           sudo -E bash build/repo/build-repo.sh "$RUNNER_TEMP/root" "$RUNNER_TEMP/repo" "$VER"
           sudo chown -R "$(id -u)" "$RUNNER_TEMP/repo"
           echo "VER=$VER" >> "$GITHUB_ENV"

@@ -1,10 +1,15 @@
 #!/bin/sh
-# Terminal de BC OS: la Terminal de BC (como la de macOS: ventana redondeada y translúcida, dibujada por la CPU,
-# fluida sin GPU). Para usar otra: «ghostty», «alacritty» o «foot» en ~/.config/bc/terminal.
+# Terminal de BC OS. Automática: Ghostty con GPU de verdad (Hyprland) y la Terminal de BC sin ella (ventana redondeada
+# y translúcida como la de macOS, dibujada por la CPU). Elegir otra: «ghostty», «bc», «alacritty» o «foot» en
+# ~/.config/bc/terminal (Ajustes ▸ General ▸ Rendimiento ▸ Terminal).
 # Respaldo: Ghostty; si no está o no puede arrancar (p. ej. sin OpenGL), Alacritty y, si no, foot.
 RT="${XDG_RUNTIME_DIR:-/tmp}"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 PREF="$(cat "$CFG/bc/terminal" 2>/dev/null)"
+# Automática (por defecto): Ghostty con GPU de verdad (Hyprland), dibujado por la GPU; la de BC sin ella (por CPU)
+if [ -z "$PREF" ] || [ "$PREF" = auto ]; then
+  if [ "${BC_COMPOSITOR:-}" = hyprland ] && command -v ghostty >/dev/null 2>&1 && [ ! -f "$RT/bc-no-ghostty" ]; then PREF=ghostty; else PREF=bc; fi
+fi
 case "$PREF" in ghostty|alacritty|foot) ;; *) [ -x /usr/lib/bc/bc-terminal-app ] && exec /usr/lib/bc/bc-terminal-app "$@" ;; esac
 # --actualizar (aviso de actualizaciones) en las otras terminales: ejecutar la actualización y quedarse en la shell
 if [ "$1" = --actualizar ]; then

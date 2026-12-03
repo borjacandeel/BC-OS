@@ -50,7 +50,7 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
 - **Instalador gráfico «Instalar BC OS»** al estilo de macOS en la ISO live: introducción, licencia, disco (con cifrado opcional), cuenta, región, resumen y barra de progreso real.
 - **Animaciones**: ventanas que se abren con muelle, se cierran encogiéndose, se minimizan con efecto genio y crecen al expandir; avisos que entran y salen deslizándose (se descartan deslizando); emergentes Liquid Glass que brotan desde su origen.
 - **Terminal como la de macOS**: 80×24, título «usuario — fish — 80×24» y «Último inicio de sesión».
-- Además: tema GTK MacTahoe para apps externas, fuente Inter, cursor McMojave, terminal Ghostty (Alacritty si su compilación falla) y arranque con barra blanca.
+- Además: tema GTK MacTahoe para apps externas, fuente Inter, cursor McMojave, terminal **Ghostty** por GPU en equipos con gráfica (la Terminal de BC sin ella; se elige en Ajustes ▸ General ▸ Terminal), también en los equipos ya instalados con `bc-actualizar` y arranque con barra blanca.
 
 ### Capturas
 

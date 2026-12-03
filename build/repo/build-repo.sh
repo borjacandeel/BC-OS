@@ -3,6 +3,8 @@
 #   bc-shell      — BC Shell y bc-greeter (Qt 6)
 #   bc-core       — servicios de BC Core (Rust) y sus unidades de usuario
 #   bc-escritorio — sesión, scripts bc-*, configuración de sway, .desktop, iconos de apps, fondos y sonidos
+#   ghostty       — (solo aarch64) Ghostty compilado: Arch Linux ARM no lo trae; en x86_64 viene de [extra].
+#                   Tarda ~10 min, así que se reutiliza el de la release si es de la misma versión (BC_GHOSTTY_CACHE).
 #   bc-os         — metapaquete: depende de los tres y de los paquetes base de la imagen (build/packages/base.txt)
 # El repositorio se publica en GitHub Releases (etiqueta «repo») y el sistema se actualiza desde ahí (bc-actualizar).
 # Uso (root, rootfs de Arch de la arquitectura BC_ARCH con red): build-repo.sh <rootfs> <carpeta_salida> [versión]
@@ -83,6 +85,18 @@ done
 # --- yay (asistente del AUR, binario oficial) ---------------------------------------------------
 source "$HERE/lib/yay.sh"; bc_yay "$ST/yay" "${BC_ARCH:-aarch64}" || true
 
+# --- ghostty (aarch64) ---------------------------------------------------------------------------
+GHOSTTY_TAG="${GHOSTTY_TAG:-v1.4.0}"; GV="${GHOSTTY_TAG#v}"; GPKG=""
+if [ "${BC_ARCH:-aarch64}" = aarch64 ]; then
+  GPKG="$(ls "${BC_GHOSTTY_CACHE:-/nonexistent}"/ghostty-"$GV"-*-aarch64.pkg.tar.zst 2>/dev/null | head -1 || true)"
+  if [ -z "$GPKG" ]; then
+    # Se compila aparte (desmonta el rootfs al terminar) y se vuelve a montar
+    bc_umount "$R"; trap - EXIT
+    GHOSTTY_TAG="$GHOSTTY_TAG" BC_GHOSTTY_DESTDIR=/tmp/bcrepo/stage/ghostty bash "$HERE/build-ghostty.sh" "$R" || echo "AVISO: Ghostty no compiló; [bc] sigue sin él"
+    bc_mount "$R"; trap 'bc_umount "$R"' EXIT
+  fi
+fi
+
 # --- PKGBUILDs --------------------------------------------------------------------------------
 source "$HERE/lib/rootfs.sh"
 BASE="$(bc_packages "${BC_ARCH:-aarch64}" | tr ' ' '\n' | grep -v '^$' | sed "s/.*/'&'/" | tr '\n' ' ')"
@@ -108,12 +122,20 @@ mk bc-shell "$A" "BC Shell: escritorio Golden Gate y apps de BC OS" "'qt6-declar
 mk bc-core "$A" "BC Core: servicios del sistema de BC OS" ""
 mk bc-escritorio any "Sesión, configuración, fondos y sonidos de BC OS" "'bc-shell' 'sway' 'jq' 'grim' 'slurp' 'wl-clipboard' 'wf-recorder'"
 mk yay "$A" "yay: asistente del AUR (binario oficial de Jguer/yay, GPL-3.0)" "'pacman' 'git' 'base-devel'"
-mk bc-os any "BC OS: metapaquete del sistema completo" "'bc-shell' 'bc-core' 'bc-escritorio' 'yay' $BASE"
+# Ghostty: la terminal por defecto en equipos con GPU (bc-terminal); en aarch64 desde [bc], en x86_64 desde [extra]
+mk bc-os any "BC OS: metapaquete del sistema completo" "'bc-shell' 'bc-core' 'bc-escritorio' 'yay' 'ghostty' $BASE"
+PKGS="bc-shell bc-core bc-escritorio yay bc-os"
+if [ -d "$ST/ghostty/usr/bin" ]; then
+  mk ghostty "$A" "Ghostty: terminal rápida por GPU (compilada para BC OS)" "'gtk4' 'libadwaita' 'gtk4-layer-shell'"
+  sed -i "s/^pkgver=.*/pkgver=$GV/; s/^pkgrel=.*/pkgrel=1/; s/^options=.*/options=(!debug !lto)/" "$W/pkg/ghostty/PKGBUILD"
+  PKGS="$PKGS ghostty"
+fi
 sh "id builder >/dev/null 2>&1 || useradd -m builder; chown -R builder /tmp/bcrepo/pkg"
-for n in bc-shell bc-core bc-escritorio yay bc-os; do
+for n in $PKGS; do
   sh "cd /tmp/bcrepo/pkg/$n && su builder -c 'PKGEXT=.pkg.tar.zst makepkg -f --nodeps --noconfirm'"
 done
 cp "$W"/pkg/*/*.pkg.tar.zst "$OUT/"
+[ -z "$GPKG" ] || cp "$GPKG" "$OUT/"
 # Base de datos del repositorio (bc.db/bc.files como archivos normales: GitHub Releases no admite enlaces)
 cp -a "$OUT" "$W/out"
 sh "cd /tmp/bcrepo/out && rm -f bc.db* bc.files* && repo-add -q bc.db.tar.gz \$(ls -t *.pkg.tar.zst)"

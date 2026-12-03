@@ -173,6 +173,9 @@ public:
     Q_INVOKABLE static bool setCapturePref(const QString &where);
     Q_INVOKABLE static QString compositorPref();
     Q_INVOKABLE static bool setCompositorPref(const QString &c);
+    Q_INVOKABLE static QString terminalPref();                 // "" (automática), ghostty, bc, alacritty, foot
+    Q_INVOKABLE static bool setTerminalPref(const QString &t);
+    Q_INVOKABLE static bool hasProgram(const QString &name);
     // Bloqueo a prueba de fallos: marca en $XDG_RUNTIME_DIR/bc-bloqueado mientras la pantalla está bloqueada.
     // Si el panel se cae bloqueado, la sesión lanza swaylock y el panel, al volver, se vuelve a bloquear.
     Q_INVOKABLE static void setLockFlag(bool on);

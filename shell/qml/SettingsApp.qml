@@ -878,6 +878,14 @@ AppWindow {
                                  options: [qsTr("Automático"), qsTr("Hyprland"), qsTr("sway")]
                                  current: compRow.cur === "hyprland" ? 1 : (compRow.cur === "sway" ? 2 : 0)
                                  onPicked: (i) => { const v = ["", "hyprland", "sway"][i]; if (Quick.setCompositorPref(v)) compRow.cur = v } } }
+                // Terminal: Ghostty (por GPU) o la de BC (por CPU); automática = Ghostty si hay GPU de verdad
+                Row2 { id: termRow; label: qsTr("Terminal"); value: ""
+                       property string cur: Quick.terminalPref()
+                       visible: Quick.hasProgram("ghostty")
+                       PillSeg { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
+                                 options: [qsTr("Automática"), "Ghostty", qsTr("Terminal de BC")]
+                                 current: termRow.cur === "ghostty" ? 1 : (termRow.cur === "bc" ? 2 : 0)
+                                 onPicked: (i) => { const v = ["", "ghostty", "bc"][i]; if (Quick.setTerminalPref(v)) termRow.cur = v } } }
                 Row2 { id: cornersRow; label: qsTr("Esquinas redondeadas en todas las ventanas"); value: ""
                        property bool on: Quick.roundedCorners()
                        Switch { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter

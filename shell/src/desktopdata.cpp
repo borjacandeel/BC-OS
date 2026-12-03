@@ -972,6 +972,24 @@ bool QuickTools::setCompositorPref(const QString &c) {
     f.write(c.toUtf8() + "\n");
     return f.commit();
 }
+static QString termPath() { return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/bc/terminal"; }
+static const QStringList kTerminals{"ghostty", "bc", "alacritty", "foot"};
+QString QuickTools::terminalPref() {
+    QFile f(termPath());
+    if (!f.open(QIODevice::ReadOnly)) return {};
+    const QString v = QString::fromUtf8(f.readAll()).trimmed();
+    return kTerminals.contains(v) ? v : QString();
+}
+bool QuickTools::setTerminalPref(const QString &t) {
+    if (t.isEmpty()) return QFile::remove(termPath()) || !QFileInfo::exists(termPath());
+    if (!kTerminals.contains(t)) return false;
+    QDir().mkpath(QFileInfo(termPath()).absolutePath());
+    QSaveFile f(termPath());
+    if (!f.open(QIODevice::WriteOnly)) return false;
+    f.write(t.toUtf8() + "\n");
+    return f.commit();
+}
+bool QuickTools::hasProgram(const QString &name) { return !QStandardPaths::findExecutable(name).isEmpty(); }
 bool QuickTools::storeBusy() {
     return QFileInfo::exists(QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation) + "/bc-tienda-ocupada");
 }

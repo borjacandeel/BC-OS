@@ -14,6 +14,21 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - REGLA DE ORO (creador 2026-11-18): CADA cambio se documenta en README.md, build/RELEASE-NOTES.md y la web (bcos/index.html) en el mismo momento. Con capturas NUEVAS de lo nuevo (docs/escritorio/capturas y assets/projects/bcos de la web), sin dejar las viejas.
 - ARM64 únicamente. Base Arch Linux ARM.
 
+## Pendiente del creador 2026-12-03: categorías 2 y 3 enteras + Ghostty, «a fondo todo»
+- [x] Ghostty: ya compilaba en la imagen (0.9.23); ahora paquete en [bc] (aarch64, reutilizado de la release si es la misma versión; x86_64 de [extra]), bc-os depende de él, Terminal por defecto con Hyprland y elegible en Ajustes. Falta ver el CI de repo.yml.
+- [ ] 2.1 Mosaico: encajar ventanas en los bordes con marco translúcido.
+- [ ] 2.2 «Mostrar escritorio»: las ventanas salen hacia fuera y vuelven.
+- [ ] 2.3 Carpetas en Aplicaciones.
+- [ ] 2.4 Archivos que vuelan al Dock o a una carpeta al soltarlos.
+- [ ] 2.5 Fondos animados en bloqueo y salvapantallas.
+- [ ] 2.6 Agitar el ratón para agrandar el puntero.
+- [ ] 2.7 Ajustes: genio o escala al minimizar.
+- [ ] 3.1 Archivos: lista con carpetas desplegables (▸), panel con datos de la foto, insignia (+) al copiar arrastrando.
+- [ ] 3.2 Diálogos propios de Abrir y Guardar (portal FileChooser).
+- [ ] 3.3 Controles: popovers con flecha, selector de color, selector de tipografías, steppers numéricos.
+- [ ] 3.4 Iconos (icon-designer, pedido por el creador): reloj del Dock con manecillas, calendario con la fecha del día, cursor de espera, Instantáneas.
+- [ ] 3.5 Pulido general: márgenes, tipografía según tamaño, suavizado HiDPI.
+
 ## Pendiente del creador 2026-11-19 (prueba en equipo físico, 0.9.22-beta, portátil con Hyprland)
 - [x] Hyprland muestra dos avisos fijos en pantalla (bienvenida y escritorio): «Hyprland was started without start-hyprland» → arrancar con `start-hyprland` desde bc-session; y «XDG_CURRENT_DESKTOP parece gestionarse externamente; su valor actual es BC» → no exportarla antes de Hyprland (o que la ponga la propia config) / silenciar el aviso.
 - [x] Wi-Fi: no deja conectarse; el menú de Wi-Fi falla (bug). Revisar menú de redes de la barra y Centro de control con NetworkManager real (contraseña, WPA, red oculta).
