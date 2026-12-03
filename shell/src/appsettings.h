@@ -27,6 +27,7 @@ class AppSettings : public QObject {
     Q_PROPERTY(QString widgetStyle READ widgetStyle WRITE setWidgetStyle NOTIFY changed)
     Q_PROPERTY(QString dockPosition READ dockPosition WRITE setDockPosition NOTIFY changed)   // bottom | left | right
     Q_PROPERTY(QString minimizeEffect READ minimizeEffect WRITE setMinimizeEffect NOTIFY changed)   // genio | escala
+    Q_PROPERTY(QString launchpadFolders READ launchpadFolders WRITE setLaunchpadFolders NOTIFY changed)   // JSON: [{name, apps:[id]}]
     Q_PROPERTY(bool dockAutohide READ dockAutohide WRITE setDockAutohide NOTIFY changed)
     Q_PROPERTY(bool dockMagnify READ dockMagnify WRITE setDockMagnify NOTIFY changed)
     Q_PROPERTY(int dockSize READ dockSize WRITE setDockSize NOTIFY changed)
@@ -51,6 +52,8 @@ public:
     QString dockPosition() const { return m_dockPosition; }
     void setDockPosition(const QString &p);
     QString minimizeEffect() const { return m_minimizeEffect; }
+    QString launchpadFolders() const { return m_launchpadFolders; }
+    void setLaunchpadFolders(const QString &j);
     void setMinimizeEffect(const QString &e);
     void setGlassTint(double v);
     bool dockAutohide() const { return m_dockAutohide; }
@@ -111,7 +114,7 @@ private:
     QString m_language = "es_ES";
     QString m_style = "mac";
     bool m_widgets = true, m_welcomed = false;
-    QString m_wallpaper, m_accent = "#2F7BF5", m_highlight, m_widgetStyle, m_dockPosition = "bottom", m_minimizeEffect = "genio";
+    QString m_wallpaper, m_accent = "#2F7BF5", m_highlight, m_widgetStyle, m_dockPosition = "bottom", m_minimizeEffect = "genio", m_launchpadFolders = "[]";
     QString m_mode;
     QString m_appearance = "dark", m_widgetLayout, m_ccModules;
     double m_glass = 0.35;

@@ -134,6 +134,7 @@ void AppSettings::reload() {
     m_dockPosition = s.value("dockPosicion", "bottom").toString();
     if (m_dockPosition != "left" && m_dockPosition != "right") m_dockPosition = "bottom";
     m_minimizeEffect = s.value("efectoMinimizar", "genio").toString() == "escala" ? "escala" : "genio";
+    m_launchpadFolders = s.value("carpetasApps", "[]").toString();
     m_dockAutohide = s.value("dockOcultar", false).toBool();
     m_dockMagnify = s.value("dockAmpliar", true).toBool();
     m_dockSize = qBound(32, s.value("dockTamano", 49).toInt(), 96);
@@ -193,6 +194,10 @@ void AppSettings::setMinimizeEffect(const QString &e) {
     const QString v = e == "escala" ? QStringLiteral("escala") : QStringLiteral("genio");
     if (v == m_minimizeEffect) return;
     m_minimizeEffect = v; store("efectoMinimizar", v);
+}
+void AppSettings::setLaunchpadFolders(const QString &j) {
+    if (j == m_launchpadFolders) return;
+    m_launchpadFolders = j; store("carpetasApps", j);
 }
 void AppSettings::setWidgetStyle(const QString &st) {
     const QString v = (st == "oscuro" || st == "traslucido" || st == "tintado") ? st : QString();

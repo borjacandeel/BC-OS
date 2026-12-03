@@ -42,6 +42,10 @@ Llegan también a los equipos instalados con `sudo bc-actualizar` (después, rei
 - Notas: «Ayer» y el día de la semana en la lista, como macOS.
 - Spotlight, Mission Control y el Organizador visual muestran un icono genérico si una app no trae el suyo (antes, un hueco).
 - **Mostrar escritorio** como macOS (F11 o esquina activa): cada ventana se aparta deslizándose hacia el borde más cercano y deja asomar un filo; con F11 otra vez, o al pulsar una ventana o abrir otra, vuelven a su sitio.
+- **Carpetas en Aplicaciones** como el Launchpad de macOS:
+  - arrastra una app sobre otra para crear una carpeta con el nombre de su categoría, o sobre una carpeta para añadirla;
+  - la carpeta se abre creciendo desde su icono, con el resto atenuado; pulsa su nombre para cambiarlo;
+  - arrastra una app fuera de la carpeta abierta para sacarla. Con una sola app, la carpeta desaparece.
 - **Efecto escala al minimizar**: Ajustes ▸ Escritorio y Dock ▸ «Al minimizar, usar»: efecto genio o efecto escala.
 - Mission Control: los escritorios de arriba muestran sus ventanas en miniatura, cada ventana lleva el icono de su app debajo y los widgets e iconos del escritorio se funden al entrar.
 
