@@ -21,7 +21,7 @@ target_link_libraries(bcrender PUBLIC Qt6::Core Qt6::Gui Qt6::Quick Qt6::DBus)
 qt_add_executable(bc-shell src/main.cpp src/launcher.h src/launcher.cpp src/filebrowser.h src/filebrowser.cpp
     src/pamauth.h src/pamauth.cpp src/systemstatus.h src/systemstatus.cpp
     src/notifications.h src/notifications.cpp src/sysmonitor.h src/sysmonitor.cpp src/appindex.h src/appindex.cpp src/packagestore.h src/packagestore.cpp
-    src/swaycontrol.h src/swaycontrol.cpp src/sessionlist.h src/sessionlist.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/updatechecker.h src/updatechecker.cpp src/layerhelper.h src/layerhelper.cpp src/shellcontrol.h src/shellcontrol.cpp src/glassprovider.h src/glassprovider.cpp src/genieitem.h src/genieitem.cpp src/geniemesh.h src/geniemesh.cpp src/desktopdata.h src/desktopdata.cpp src/installer.h src/installer.cpp)
+    src/swaycontrol.h src/swaycontrol.cpp src/sessionlist.h src/sessionlist.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/updatechecker.h src/updatechecker.cpp src/layerhelper.h src/layerhelper.cpp src/shellcontrol.h src/shellcontrol.cpp src/glassprovider.h src/glassprovider.cpp src/genieitem.h src/genieitem.cpp src/geniemesh.h src/geniemesh.cpp src/desktopdata.h src/desktopdata.cpp src/installer.h src/installer.cpp src/portal.h src/portal.cpp)
 
 set(BC_QML_FILES
     qml/Panel.qml qml/Taskbar.qml qml/StartMenu.qml qml/Widgets.qml qml/Welcome.qml qml/SlideIn.qml qml/WindowChrome.qml qml/Osd.qml qml/ClipboardPopup.qml qml/LayerWindow.qml qml/UiState.qml qml/AppMenus.qml qml/MenuPopup.qml qml/OverlayScroll.qml qml/ForceQuit.qml qml/EmojiPicker.qml qml/Lazy.qml qml/ScreenshotPanel.qml qml/FilesApp.qml
@@ -31,7 +31,7 @@ set(BC_QML_FILES
     qml/LoginPanel.qml qml/PowerButton.qml qml/PowerDialog.qml qml/BigClock.qml qml/LockScreen.qml
     qml/Splash.qml qml/AppWindow.qml qml/MonitorApp.qml qml/SettingsApp.qml qml/LauncherPanel.qml qml/StoreApp.qml
     qml/Glass.qml qml/MenuBar.qml qml/DesktopWidgets.qml qml/DockGG.qml qml/ControlCenterGG.qml
-    qml/NotificationCenter.qml qml/Spotlight.qml qml/Launchpad.qml qml/Genie.qml qml/SnapFrame.qml qml/FilesTreeRows.qml qml/AnimatedWallpaper.qml qml/Screensaver.qml qml/MissionControl.qml qml/AppSwitcher.qml qml/DesktopIcons.qml qml/CalculatorApp.qml qml/NotesApp.qml qml/PreviewApp.qml qml/RemindersApp.qml qml/CalendarApp.qml qml/SidebarGlass.qml qml/MusicApp.qml qml/InstallerApp.qml qml/TextCursor.qml qml/FieldInset.qml qml/StageStrip.qml)
+    qml/NotificationCenter.qml qml/Spotlight.qml qml/Launchpad.qml qml/Genie.qml qml/SnapFrame.qml qml/FilesTreeRows.qml qml/AnimatedWallpaper.qml qml/Screensaver.qml qml/MissionControl.qml qml/AppSwitcher.qml qml/DesktopIcons.qml qml/CalculatorApp.qml qml/NotesApp.qml qml/PreviewApp.qml qml/RemindersApp.qml qml/CalendarApp.qml qml/SidebarGlass.qml qml/MusicApp.qml qml/InstallerApp.qml qml/TextCursor.qml qml/FieldInset.qml qml/StageStrip.qml qml/ChooserApp.qml)
 set(BC_GREETER_QML qml/Greeter.qml qml/LoginPanel.qml qml/PowerButton.qml qml/PowerDialog.qml qml/BigClock.qml
     qml/Theme.qml qml/Icons.qml qml/IconCache.qml qml/Icon.qml qml/Wallpaper.qml qml/Brand.qml qml/UiState.qml qml/AppMenus.qml qml/TextCursor.qml)
 foreach(f ${BC_QML_FILES} qml/Greeter.qml)
@@ -121,6 +121,9 @@ set_tests_properties(greeter_captura PROPERTIES ENVIRONMENT "${BC_ENV}")
 qt_add_executable(tst_render tests/tst_render.cpp)
 target_link_libraries(tst_render PRIVATE bcrender Qt6::Test)
 add_test(NAME motor_render COMMAND tst_render)
+qt_add_executable(tst_portal tests/tst_portal.cpp src/portal.h src/portal.cpp)
+target_link_libraries(tst_portal PRIVATE Qt6::Core Qt6::DBus Qt6::Test)
+add_test(NAME portal_archivos COMMAND tst_portal)
 qt_add_executable(tst_notif tests/tst_notif.cpp src/notifications.h src/notifications.cpp)
 target_link_libraries(tst_notif PRIVATE Qt6::Core Qt6::Gui Qt6::DBus Qt6::Test)
 find_program(BC_DBUS_RUN_SESSION dbus-run-session)

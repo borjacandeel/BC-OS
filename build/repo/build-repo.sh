@@ -46,6 +46,10 @@ install -D -m644 "$O/usr/share/libalpm/hooks/00-bc-instantanea.hook" "$E2/usr/sh
 install -D -m644 "$O/usr/share/polkit-1/actions/org.bcos.paquetes.policy" "$E2/usr/share/polkit-1/actions/org.bcos.paquetes.policy"
 install -D -m644 "$O/etc/polkit-1/rules.d/50-bcos-paquetes.rules" "$E2/etc/polkit-1/rules.d/50-bcos-paquetes.rules"
 cp -a "$O/etc/bc/." "$E2/etc/bc/"
+# Diálogos Abrir/Guardar de BC (portal FileChooser de bc-shell)
+install -D -m644 "$O/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.bc.service" "$E2/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.bc.service"
+install -D -m644 "$O/usr/share/xdg-desktop-portal/portals/bc.portal" "$E2/usr/share/xdg-desktop-portal/portals/bc.portal"
+install -D -m644 "$O/usr/share/xdg-desktop-portal/bc-portals.conf" "$E2/usr/share/xdg-desktop-portal/bc-portals.conf"
 install -D -m644 "$O/usr/lib/firefox/distribution/policies.json" "$E2/usr/lib/firefox/distribution/policies.json"
 install -D -m644 "$O/usr/lib/firefox/defaults/pref/bc-autoconfig.js" "$E2/usr/lib/firefox/defaults/pref/bc-autoconfig.js"
 install -m644 "$O/usr/lib/firefox/bc.cfg" "$O/usr/lib/firefox/bc-firefox.css" "$E2/usr/lib/firefox/"
@@ -120,7 +124,7 @@ P
 A="${BC_ARCH:-aarch64}"
 mk bc-shell "$A" "BC Shell: escritorio Golden Gate y apps de BC OS" "'qt6-declarative' 'layer-shell-qt' 'qtermwidget'"
 mk bc-core "$A" "BC Core: servicios del sistema de BC OS" ""
-mk bc-escritorio any "Sesión, configuración, fondos y sonidos de BC OS" "'bc-shell' 'sway' 'jq' 'grim' 'slurp' 'wl-clipboard' 'wf-recorder'"
+mk bc-escritorio any "Sesión, configuración, fondos y sonidos de BC OS" "'bc-shell' 'sway' 'jq' 'grim' 'slurp' 'wl-clipboard' 'wf-recorder' 'xdg-desktop-portal' 'xdg-desktop-portal-gtk'"
 mk yay "$A" "yay: asistente del AUR (binario oficial de Jguer/yay, GPL-3.0)" "'pacman' 'git' 'base-devel'"
 # Ghostty: la terminal por defecto en equipos con GPU (bc-terminal); en aarch64 desde [bc], en x86_64 desde [extra]
 mk bc-os any "BC OS: metapaquete del sistema completo" "'bc-shell' 'bc-core' 'bc-escritorio' 'yay' 'ghostty' $BASE"

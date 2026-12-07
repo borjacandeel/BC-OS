@@ -23,6 +23,8 @@ for f in electron-flags.conf chromium-flags.conf chrome-flags.conf; do
 done
 # Apps Qt de terceros: iconos (MacOS-Like), diálogos y paleta desde GTK, como el resto del sistema (BC Shell no lo usa)
 [ -f /usr/lib/qt6/plugins/platformthemes/libqgtk3.so ] && export QT_QPA_PLATFORMTHEME=gtk3
+# Diálogos Abrir/Guardar de BC (portal) también en las apps GTK 3 y GTK 4 que no van en Flatpak
+export GTK_USE_PORTAL=1 GDK_DEBUG=portals
 export LANG="${LANG:-es_ES.UTF-8}" XDG_CURRENT_DESKTOP=BC XDG_SESSION_TYPE=wayland QT_QPA_PLATFORM=wayland
 
 es_vm() {

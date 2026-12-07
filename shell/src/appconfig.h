@@ -26,6 +26,9 @@ public:
     QString openArg() const { return m_openArg; }
     void setOpenArg(const QString &a) { m_openArg = a; }
     QString demo() const { return qEnvironmentVariable("BC_DEMO"); }
+    // Panel Abrir/Guardar (--app chooser): escribe lo elegido en la salida estándar para el portal y termina
+    // (0 = aceptado, 1 = cancelado)
+    Q_INVOKABLE void finish(const QStringList &lines, bool accepted);
 
 signals:
     void accentChanged();

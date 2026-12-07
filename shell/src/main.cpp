@@ -9,6 +9,7 @@
 #include <QTimer>
 #include <QElapsedTimer>
 #include "installer.h"
+#include "portal.h"
 #include <QQmlExpression>
 #include <QRegularExpression>
 #include <QTranslator>
@@ -45,6 +46,8 @@ static void countingHandler(QtMsgType t, const QMessageLogContext &c, const QStr
 }
 
 int main(int argc, char *argv[]) {
+    // Backend del portal de archivos (activación D-Bus): sin ventanas ni QML
+    for (int i = 1; i < argc; ++i) if (qstrcmp(argv[i], "--portal") == 0) return runPortal(argc, argv);
     // Texto nítido con hinting nativo (como macOS en pantallas sin Retina); con GPU sigue siendo nítido
     QQuickWindow::setTextRenderType(QQuickWindow::NativeTextRendering);
     // IconCache lee los SVG de los recursos (qrc:) con XMLHttpRequest para teñirlos.
@@ -92,7 +95,7 @@ int main(int argc, char *argv[]) {
     const QString appName = p.value(oApp);
     const bool appMode = !appName.isEmpty();
     if (appMode) {
-        static const QStringList known{"files", "monitor", "settings", "store", "calculator", "notes", "preview", "reminders", "calendar", "music", "installer"};
+        static const QStringList known{"files", "monitor", "settings", "store", "calculator", "notes", "preview", "reminders", "calendar", "music", "installer", "chooser"};
         if (!known.contains(appName)) { qCritical() << "App desconocida:" << appName; return 2; }
         app.setDesktopFileName("bc-" + appName);  // app_id en sway
         app.setApplicationName("bc-" + appName);

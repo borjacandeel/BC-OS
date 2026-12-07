@@ -61,6 +61,7 @@ public:
     // Datos de una foto para la vista previa (como «Más información» del Finder): tamaño en píxeles y, si es una
     // foto de cámara (EXIF), cámara, objetivo, exposición y fecha. Vacío si no es una imagen.
     Q_INVOKABLE static QVariantMap imageInfo(const QString &path);
+    Q_INVOKABLE static bool exists(const QString &path) { return QFileInfo::exists(path); }
     static QVariantMap parseExif(const QByteArray &jpeg);   // pruebas
     static QStringList tagsOf(const QString &path);
     static QString kindFor(const QFileInfo &fi);

@@ -135,6 +135,7 @@ local modo = leer(home .. "/.config/bc/layout-mode") or "floating"
 if modo ~= "tiling" then hl.window_rule({ name = "flotar", match = { class = ".*" }, float = true }) end
 hl.window_rule({ name = "centrar",      match = { class = ".*", float = true }, center = true })
 -- Las apps de BC dibujan su marco con el mismo radio (20): Hyprland las recorta igual y les da la sombra de macOS
+hl.window_rule({ name = "panel-archivos", match = { class = "^bc-chooser$" }, float = true })   -- Abrir/Guardar, también en mosaico
 hl.window_rule({ name = "no-maximizar", match = { class = ".*" }, suppress_event = "maximize" })
 -- Superficies del panel (barra, Dock, menús, avisos): vidrio con el desenfoque del compositor
 hl.layer_rule({ name = "bc-vidrio", match = { namespace = "^bc-(popups|dock|notify|topbar|center|desktop)$" }, blur = true, ignore_alpha = 0.02 })
@@ -259,6 +260,8 @@ hl.on("hyprland.start", function()
     local fondo = leer(home .. "/.config/bc/wallpaper") or "/usr/share/bc/wallpapers/dunas-noche.jpg"
     hl.exec_cmd("swaybg -m fill -i '" .. fondo:gsub("'", "") .. "'")
     hl.exec_cmd("bc-display watch")
+    -- Portales (diálogos Abrir/Guardar de BC): el servicio de usuario necesita la pantalla Wayland y el escritorio
+    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP XCURSOR_THEME XCURSOR_SIZE QT_QPA_PLATFORM")
     hl.exec_cmd("sh -c 'sleep 2; bc-render-apply'")   -- BC Adaptive Renderer: efectos del compositor según el nivel
     hl.exec_cmd("sh -c 'command -v VBoxClient >/dev/null && systemd-detect-virt -q --vm && VBoxClient --clipboard'")
     hl.exec_cmd("wl-paste --type text --watch cliphist store")

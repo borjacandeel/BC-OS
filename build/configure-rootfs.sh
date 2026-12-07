@@ -63,6 +63,10 @@ install -D -m755 "$HERE/overlay/usr/lib/bc/bc-instantanea" "$R/usr/lib/bc/bc-ins
 install -D -m644 "$HERE/overlay/usr/share/libalpm/hooks/00-bc-instantanea.hook" "$R/usr/share/libalpm/hooks/00-bc-instantanea.hook"
 install -m755 "$HERE/overlay/usr/bin/bc-restaurar" "$HERE/overlay/usr/bin/bc-rendimiento" "$R/usr/bin/"
 sh "systemctl enable paccache.timer 2>/dev/null || true"
+# Diálogos Abrir/Guardar de BC para todas las apps (backend de xdg-desktop-portal: bc-shell --portal)
+install -D -m644 "$HERE/overlay/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.bc.service" "$R/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.bc.service"
+install -D -m644 "$HERE/overlay/usr/share/xdg-desktop-portal/portals/bc.portal" "$R/usr/share/xdg-desktop-portal/portals/bc.portal"
+install -D -m644 "$HERE/overlay/usr/share/xdg-desktop-portal/bc-portals.conf" "$R/usr/share/xdg-desktop-portal/bc-portals.conf"
 # Tienda sin contraseña para administradores con sesión activa (polkit + ayudante restringido)
 install -D -m755 "$HERE/overlay/usr/lib/bc/bc-paquetes" "$R/usr/lib/bc/bc-paquetes"
 install -D -m644 "$HERE/overlay/usr/share/polkit-1/actions/org.bcos.paquetes.policy" "$R/usr/share/polkit-1/actions/org.bcos.paquetes.policy"

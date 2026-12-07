@@ -57,6 +57,11 @@ Llegan también a los equipos instalados con `sudo bc-actualizar` (después, rei
   - al soltar, el icono vuela encogiendo hasta el destino y este rebota; si no hay destino, vuelve a su sitio;
   - con ⌥ (Alt) o Ctrl se copia y el icono lleva la insignia verde «+»;
   - en el escritorio, suelta un icono sobre una carpeta para meterlo dentro, o sobre la Papelera del Dock: vuela hasta ella.
+- **Diálogos Abrir y Guardar propios**, como los de macOS, en todas las apps (Firefox, apps GTK, Chromium y Electron, Flatpak):
+  - barra lateral con Favoritos, ‹ ›, menú de la carpeta actual con las que la contienen, vistas Iconos y Lista y búsqueda;
+  - lo que no se puede abrir sale atenuado; menú «Formato» con los tipos de archivo de la app;
+  - al guardar: «Guardar como» con el nombre ya elegido sin la extensión, «Nueva carpeta», extensión añadida si falta y aviso «¿Quieres reemplazarlo?» si ya existe;
+  - Intro acepta, Esc cancela; con varios archivos, Ctrl+clic.
 - **Efecto escala al minimizar**: Ajustes ▸ Escritorio y Dock ▸ «Al minimizar, usar»: efecto genio o efecto escala.
 - Mission Control: los escritorios de arriba muestran sus ventanas en miniatura, cada ventana lleva el icono de su app debajo y los widgets e iconos del escritorio se funden al entrar.
 
