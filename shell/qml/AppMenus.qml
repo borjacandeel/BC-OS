@@ -99,7 +99,8 @@ QtObject {
             viewMenu([
                 { label: qsTr("Como iconos"), key: "Ctrl+1", cmd: "app:view-icons" }, { label: qsTr("Como lista"), key: "Ctrl+2", cmd: "app:view-list" },
                 { label: qsTr("Como columnas"), key: "Ctrl+3", cmd: "app:view-columns" }, { label: qsTr("Como galería"), key: "Ctrl+4", cmd: "app:view-gallery" }, sep,
-                { label: qsTr("Mostrar barra de ruta"), cmd: "app:togglePath" }, { label: qsTr("Ocultar barra lateral"), cmd: "app:toggleSidebar" } ]),
+                { label: qsTr("Mostrar barra de ruta"), cmd: "app:togglePath" }, { label: qsTr("Ocultar barra lateral"), cmd: "app:toggleSidebar" },
+                { label: qsTr("Mostrar vista previa"), key: "Ctrl+Shift+P", cmd: "app:togglePreview" } ]),
             { title: qsTr("Ir"), items: [
                 { label: qsTr("Atrás"), key: "Ctrl+[", cmd: "app:back" }, { label: qsTr("Adelante"), key: "Ctrl+]", cmd: "app:forward" },
                 { label: qsTr("Carpeta superior"), key: "Ctrl+↑", cmd: "app:up" }, sep,

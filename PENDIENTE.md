@@ -23,7 +23,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 2.5 Fondos animados en bloqueo y salvapantallas (Ken Burns + brillo; salvapantallas lanzado por bc-idle; ajustes en Fondo de pantalla).
 - [x] 2.6 Agitar el ratón para agrandar el puntero (detección en hyprland.lua con hl.timer, setcursor por socket; cursores de 72/96 px generados al construir).
 - [x] 2.7 Ajustes: genio o escala al minimizar.
-- [ ] 3.1 Archivos: lista con carpetas desplegables (▸), panel con datos de la foto. Hecho: insignia (+) al copiar arrastrando.
+- [x] 3.1 Archivos: lista con carpetas desplegables (▸), panel de vista previa con datos de la foto (EXIF), insignia (+) al copiar arrastrando.
 - [ ] 3.2 Diálogos propios de Abrir y Guardar (portal FileChooser).
 - [ ] 3.3 Controles: popovers con flecha, selector de color, selector de tipografías, steppers numéricos.
 - [ ] 3.4 Iconos (icon-designer, pedido por el creador): reloj del Dock con manecillas, calendario con la fecha del día, cursor de espera, Instantáneas.

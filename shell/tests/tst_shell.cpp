@@ -286,6 +286,17 @@ private slots:
         for (const char *c : {"floating toggle", "fullscreen toggle", "kill", "move scratchpad", "exec xdg-open https://example.org"})
             QVERIFY2(!SwayControl::translateToHyprland(QString::fromLatin1(c), addr, "1").isEmpty(), c);
     }
+    void datosDeLaFoto() {
+        // Cabecera JPEG con EXIF (Apple iPhone 15 Pro, 1/120 s, ƒ/1,78, ISO 50, 6,78 mm)
+        const QByteArray j = QByteArray::fromBase64("/9j/4QEQRXhpZgAATU0AKgAAAAgABAEPAAIAAAAGAAAAPgEQAAIAAAAOAAAARAEyAAIAAAAUAAAAUodpAAQAAAABAAAAZgAAAABBcHBsZQBpUGhvbmUgMTUgUHJvADIwMjY6MTE6MzAgMTg6NDI6MTAAAAaCmgAFAAAAAQAAALSCnQAFAAAAAQAAALyIJwADAAAAAQAyAACQAwACAAAAFAAAAMSSCgAFAAAAAQAAANikNAACAAAAKAAAAOAAAAAAAAAAAQAAAHgAAABZAAAAMjIwMjY6MTE6MzAgMTg6NDI6MTAAAAABUwAAADJpUGhvbmUgMTUgUHJvIGJhY2sgY2FtZXJhIDYuODZtbSBmLzEuNzgA");
+        const QVariantMap m = FileBrowser::parseExif(j);
+        QCOMPARE(m.value("camera").toString(), QString("Apple iPhone 15 Pro"));
+        QVERIFY(m.value("exposure").toString().contains("1/120 s"));
+        QVERIFY(m.value("exposure").toString().contains("ISO 50"));
+        QVERIFY(m.value("lens").toString().startsWith("iPhone 15 Pro back camera"));
+        QVERIFY(m.value("taken").toString().contains("2026"));
+        QVERIFY(FileBrowser::parseExif("no es un jpeg").isEmpty());
+    }
     void mosaicoAlArrastrar() {
         const QRect mon(0, 0, 1440, 900), area(0, 28, 1440, 782);
         QVERIFY(SwayControl::snapZone({700, 400}, mon, area).isEmpty());                              // lejos de los bordes

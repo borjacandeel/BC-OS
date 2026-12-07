@@ -5,6 +5,9 @@
 #include <QSaveFile>
 #include <QUrl>
 #include <QDir>
+#include <QImageReader>
+#include <QHash>
+#include <functional>
 #include <QMimeDatabase>
 #include <QStandardPaths>
 #include <QLocale>
@@ -331,6 +334,86 @@ QString FileBrowser::textPreview(const QString &path, int maxBytes) const {
     if (b.contains('\0')) return {};
     return QString::fromUtf8(b);
 }
+// ---- EXIF (JPEG): solo las etiquetas que se muestran ------------------------------------------------------
+QVariantMap FileBrowser::parseExif(const QByteArray &d) {
+    QVariantMap out;
+    if (d.size() < 4 || uchar(d[0]) != 0xFF || uchar(d[1]) != 0xD8) return out;
+    int p = 2;
+    QByteArray t;   // bloque TIFF
+    while (p + 4 <= d.size() && uchar(d[p]) == 0xFF) {
+        const uchar m = uchar(d[p + 1]);
+        const int len = (uchar(d[p + 2]) << 8) | uchar(d[p + 3]);
+        if (m == 0xDA || m == 0xD9 || len < 2) break;
+        if (m == 0xE1 && d.mid(p + 4, 6) == QByteArray("Exif\0\0", 6)) { t = d.mid(p + 10, len - 8); break; }
+        p += 2 + len;
+    }
+    if (t.size() < 8) return out;
+    const bool le = t.startsWith("II");
+    auto u16 = [&](int o) -> quint32 { if (o < 0 || o + 2 > t.size()) return 0; const uchar a = uchar(t[o]), b = uchar(t[o + 1]); return le ? (a | b << 8) : (a << 8 | b); };
+    auto u32 = [&](int o) -> quint32 { return le ? (u16(o) | u16(o + 2) << 16) : (u16(o) << 16 | u16(o + 2)); };
+    auto rational = [&](int o) -> double { const quint32 den = u32(o + 4); return den ? double(u32(o)) / den : 0; };
+    QHash<int, QVariant> tags;
+    std::function<void(int, int)> readIfd = [&](int off, int depth) {
+        if (depth > 2 || off <= 0 || off + 2 > t.size()) return;
+        const int n = int(u16(off));
+        for (int i = 0; i < n && i < 200; ++i) {
+            const int e = off + 2 + i * 12;
+            if (e + 12 > t.size()) return;
+            const int tag = int(u16(e)), type = int(u16(e + 2));
+            const quint32 count = u32(e + 4);
+            const int valOff = int(u32(e + 8));
+            if (tag == 0x8769) { readIfd(valOff, depth + 1); continue; }   // IFD de EXIF
+            if (type == 2) {                                               // texto
+                const int o = count <= 4 ? e + 8 : valOff;
+                tags.insert(tag, QString::fromUtf8(t.mid(o, int(count))).remove(QChar(0)).trimmed());
+            } else if (type == 5 || type == 10) tags.insert(tag, rational(valOff));
+            else if (type == 3) tags.insert(tag, u16(e + 8));
+            else if (type == 4) tags.insert(tag, u32(e + 8));
+        }
+    };
+    readIfd(int(u32(4)), 0);
+    QString make = tags.value(0x010F).toString(), model = tags.value(0x0110).toString();
+    if (!model.isEmpty()) out["camera"] = model.startsWith(make, Qt::CaseInsensitive) || make.isEmpty() ? model : make + " " + model;
+    if (tags.contains(0xA434)) out["lens"] = tags.value(0xA434).toString();
+    const QLocale es(QLocale::Spanish);
+    QStringList exp;
+    if (const double f = tags.value(0x829D).toDouble(); f > 0) exp << QString("ƒ/%1").arg(es.toString(f, 'g', 2));
+    if (const double s = tags.value(0x829A).toDouble(); s > 0) exp << (s < 1 ? QString("1/%1 s").arg(qRound(1 / s)) : QString("%1 s").arg(es.toString(s, 'g', 3)));
+    if (const int iso = tags.value(0x8827).toInt(); iso > 0) exp << QString("ISO %1").arg(iso);
+    if (const double fl = tags.value(0x920A).toDouble(); fl > 0) exp << QString("%1 mm").arg(es.toString(fl, 'g', 3));
+    if (!exp.isEmpty()) out["exposure"] = exp.join(" · ");
+    const QDateTime dt = QDateTime::fromString(tags.value(0x9003, tags.value(0x0132)).toString(), "yyyy:MM:dd HH:mm:ss");
+    if (dt.isValid()) out["taken"] = es.toString(dt, "d 'de' MMMM 'de' yyyy, H:mm");
+    return out;
+}
+
+QVariantMap FileBrowser::imageInfo(const QString &path) {
+    QImageReader r(path);
+    r.setAutoTransform(true);
+    if (!r.canRead()) return {};
+    QSize s = r.size();
+    if (r.transformation() & QImageIOHandler::TransformationRotate90) s.transpose();
+    QVariantMap out;
+    QFile f(path);
+    if (f.open(QIODevice::ReadOnly)) {
+        const QByteArray head = f.read(256 * 1024);
+        out = parseExif(head);
+    }
+    if (s.isValid()) out["dimensions"] = QString("%1 × %2").arg(s.width()).arg(s.height());
+    out["format"] = QString::fromLatin1(r.format()).toUpper();
+    return out;
+}
+
+QVariantMap FileBrowser::infoForPath(const QString &path) const {
+    const QFileInfo fi(path);
+    if (!fi.exists()) return {};
+    const QLocale es(QLocale::Spanish);
+    return {{"name", fi.fileName()}, {"path", fi.absoluteFilePath()}, {"kind", kindFor(fi)}, {"isDir", fi.isDir()},
+            {"size", fi.isDir() ? QString("—") : es.formattedDataSize(fi.size(), 1, QLocale::DataSizeSIFormat)},
+            {"modified", es.toString(fi.lastModified(), "d MMM yyyy, H:mm")},
+            {"mime", QMimeDatabase().mimeTypeForFile(fi, QMimeDatabase::MatchExtension).comment()}};
+}
+
 QVariantMap FileBrowser::infoAt(int row) const {
     if (row < 0 || row >= m_items.size()) return {};
     const QFileInfo &fi = m_items.at(row);

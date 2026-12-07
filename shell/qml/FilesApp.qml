@@ -14,6 +14,17 @@ AppWindow {
     property int current: -1
     property string view: "icons"          // icons | list | columns | gallery
     property bool pathBar: true
+    // Panel de vista previa a la derecha (Iconos y Lista; Columnas y Galería ya la llevan), con los datos de la foto
+    property bool previewPane: false
+    // Lista: carpetas desplegadas (ruta → true) y elemento elegido dentro de una (por ruta)
+    property var expanded: ({})
+    property string subSel: ""
+    onCurrentChanged: if (current >= 0) subSel = ""
+    function toggleExpand(p) { const e = Object.assign({}, expanded); if (e[p]) delete e[p]; else e[p] = true; expanded = e }
+    function selectSub(p) { current = -1; subSel = p; fx.forceActiveFocus() }
+    readonly property var colW: [hdrW * 0.44, hdrW * 0.26, hdrW * 0.12, hdrW * 0.18]
+    property real hdrW: 600
+    readonly property bool showPane: previewPane && (view === "icons" || view === "list") && !searchAll && !recents
     property bool sidebar: true
     property var tabs: [Files.path]
     property int tab: 0
@@ -32,7 +43,7 @@ AppWindow {
     ]
     readonly property var tagColors: ({ rojo: "#FF453A", naranja: "#FF9F0A", amarillo: "#FFD60A", verde: "#30D158", azul: "#0A84FF", morado: "#BF5AF2", gris: "#8E8E93" })
     property string tagFilter: ""
-    Connections { target: Files; function onPathChanged() { win.current = -1; const t = win.tabs.slice(); t[win.tab] = Files.path; win.tabs = t } }
+    Connections { target: Files; function onPathChanged() { win.current = -1; win.subSel = ""; win.expanded = ({}); const t = win.tabs.slice(); t[win.tab] = Files.path; win.tabs = t } }
     // --open [vista:]destino — vista: icons | list | columns | gallery (p. ej. «columns:/home/ana/Documentos»)
     Component.onCompleted: {
         let a = AppConfig.openArg
@@ -44,7 +55,7 @@ AppWindow {
     function newTab() { const t = tabs.slice(); t.push(Files.path); tabs = t; tab = t.length - 1 }
     function closeTab(i) { if (tabs.length < 2) { win.closeRequested(); return } const t = tabs.slice(); t.splice(i, 1); tabs = t; tab = Math.min(tab, t.length - 1); Files.open(tabs[tab]) }
     function goTab(i) { tab = i; Files.open(tabs[i]) }
-    readonly property var sel: current >= 0 ? Files.infoAt(current) : null
+    readonly property var sel: current >= 0 ? Files.infoAt(current) : subSel !== "" ? Files.infoForPath(subSel) : null
 
     // ---- Arrastrar y soltar (como el Finder) -----------------------------------------------
     // Se arrastra un elemento de Iconos o Lista hasta una carpeta, un lugar de la barra lateral, la barra de ruta
@@ -100,20 +111,39 @@ AppWindow {
             id: pv
             property var info: null
             property bool big: false
+            // Datos de la foto (tamaño en píxeles y EXIF) como «Más información» del Finder
+            readonly property var meta: pv.info && pv.info.kind === "imagen" ? Files.imageInfo(pv.info.path) : ({})
+            readonly property var rows: !pv.info ? [] : [
+                [qsTr("Dimensiones"), pv.meta.dimensions], [qsTr("Cámara"), pv.meta.camera], [qsTr("Objetivo"), pv.meta.lens],
+                [qsTr("Exposición"), pv.meta.exposure], [qsTr("Fecha de la foto"), pv.meta.taken], [qsTr("Modificado"), pv.info.modified]
+            ].filter(r => !!r[1])
+            readonly property real infoH: pv.big ? 30 : infoCol.height + 8
             Text { visible: !pv.info; anchors.centerIn: parent; text: qsTr("Selecciona un elemento"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 13 }
             Image { id: pim; visible: !!pv.info && pv.info.kind === "imagen"; anchors.top: parent.top; anchors.horizontalCenter: parent.horizontalCenter
-                    width: parent.width; height: parent.height - (pv.big ? 30 : 90); fillMode: Image.PreserveAspectFit; asynchronous: true
+                    width: parent.width; height: parent.height - pv.infoH - 8; fillMode: Image.PreserveAspectFit; asynchronous: true
                     source: visible ? "file://" + pv.info.path : ""; sourceSize: Qt.size(1200, 1200) }
-            Rectangle { visible: !!pv.info && (pv.info.kind === "texto" || pv.info.kind === "codigo"); width: parent.width; height: parent.height - (pv.big ? 30 : 90); radius: 8; color: Theme.tileFill; clip: true
+            Rectangle { visible: !!pv.info && (pv.info.kind === "texto" || pv.info.kind === "codigo"); width: parent.width; height: parent.height - pv.infoH - 8; radius: 8; color: Theme.tileFill; clip: true
                         Text { anchors.fill: parent; anchors.margins: 10; text: visible && pv.info ? Files.textPreview(pv.info.path, 6000) : ""; color: Theme.textPrimary
                                font.family: Theme.fontMono; font.pixelSize: 11; wrapMode: Text.WrapAnywhere } }
             FileGlyph { visible: !!pv.info && pv.info.kind !== "imagen" && pv.info.kind !== "texto" && pv.info.kind !== "codigo"; anchors.horizontalCenter: parent.horizontalCenter; y: parent.height * 0.2
                         kind: pv.info ? pv.info.kind : "archivo"; width: 128; height: 108 }
             Column {
+                id: infoCol
                 visible: !!pv.info && !pv.big; anchors.bottom: parent.bottom; width: parent.width; spacing: 2
                 Text { text: pv.info ? pv.info.name : ""; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 14; font.weight: Font.Bold; width: parent.width; elide: Text.ElideMiddle }
                 Text { text: pv.info ? pv.info.mime + " · " + pv.info.size : ""; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
-                Text { text: pv.info ? qsTr("Modificado: %1").arg(pv.info.modified) : ""; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
+                Item { width: 1; height: 6 }
+                Text { text: qsTr("Información"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.DemiBold }
+                Repeater {
+                    model: pv.rows
+                    Row {
+                        required property var modelData
+                        width: parent.width; spacing: 8
+                        Text { id: rk; width: Math.min(100, parent.width * 0.42); text: modelData[0]; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; elide: Text.ElideRight }
+                        Text { width: parent.width - rk.width - 8; text: modelData[1]; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 11
+                               horizontalAlignment: Text.AlignRight; wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight }
+                    }
+                }
             }
         }
 
@@ -294,7 +324,7 @@ AppWindow {
             }
             Item {
                 id: area
-                y: tabBar.height + scope.height; width: parent.width; height: parent.height - y - (pathRow.visible ? pathRow.height : 0)
+                y: tabBar.height + scope.height; width: parent.width - (win.showPane ? pane.width : 0); height: parent.height - y - (pathRow.visible ? pathRow.height : 0)
                 clip: true
 
                 // Iconos
@@ -360,6 +390,7 @@ AppWindow {
                     anchors.fill: parent
                     Row {
                         id: hdr; x: 10; width: parent.width - 20; height: 26
+                        onWidthChanged: win.hdrW = width
                         Repeater {
                             model: [ { t: qsTr("Nombre"), w: 0.44 }, { t: qsTr("Fecha de modificación"), w: 0.26 }, { t: qsTr("Tamaño"), w: 0.12 }, { t: qsTr("Tipo"), w: 0.18 } ]
                             Text { required property var modelData; width: hdr.width * modelData.w; height: 26; verticalAlignment: Text.AlignVCenter; leftPadding: 8
@@ -372,7 +403,7 @@ AppWindow {
                         OverlayScroll { flick: list }
                         y: 28; x: 10; width: parent.width - 20; height: parent.height - 28; clip: true
                         model: Files; boundsBehavior: Flickable.DragAndOvershootBounds
-                        delegate: Rectangle {
+                        delegate: Column {
                             id: lr
                             required property int index
                             required property string name
@@ -383,23 +414,31 @@ AppWindow {
                             required property var tags
                             required property string filePath
                             readonly property string dropPath: kind === "carpeta" ? filePath : ""
-                            width: list.width; height: 24; radius: 5
+                            readonly property bool open: kind === "carpeta" && win.expanded[filePath] === true
+                            width: list.width
                             opacity: win.movedPath === lr.filePath ? 0 : win.drag && win.drag.path === lr.filePath ? 0.45 : 1
-                            color: win.dropItem === lr ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.28) : win.current === index ? Theme.accent : (index % 2 ? Theme.tileFill : "transparent")
-                            border.width: win.dropItem === lr ? 1.5 : 0; border.color: Theme.accent
                             readonly property color ink: win.current === index ? "white" : Theme.textPrimary
+                            Rectangle {
+                            width: list.width; height: 24; radius: 5
+                            color: win.dropItem === lr ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.28) : win.current === lr.index ? Theme.accent : (lr.index % 2 ? Theme.tileFill : "transparent")
+                            border.width: win.dropItem === lr ? 1.5 : 0; border.color: Theme.accent
                             Row {
                                 anchors.verticalCenter: parent.verticalCenter
                                 Item { width: hdr.width * 0.44; height: 24
-                                       FileGlyph { x: 6; anchors.verticalCenter: parent.verticalCenter; kind: lr.kind; path: lr.name; width: 18; height: 16 }
-                                       Text { x: 30; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 50; text: lr.name; elide: Text.ElideMiddle; color: lr.ink; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                                       // Triángulo ▸ de las carpetas: despliega su contenido debajo, sangrado
+                                       Text { visible: lr.kind === "carpeta"; x: 2; anchors.verticalCenter: parent.verticalCenter; text: "▸"; font.pixelSize: 11
+                                              color: win.current === lr.index ? "white" : Theme.textSecondary; rotation: lr.open ? 90 : 0
+                                              Behavior on rotation { NumberAnimation { duration: Theme.d(160); easing.type: Easing.OutCubic } }
+                                              MouseArea { anchors.fill: parent; anchors.margins: -5; z: 2; onClicked: win.toggleExpand(lr.filePath) } }
+                                       FileGlyph { x: 16; anchors.verticalCenter: parent.verticalCenter; kind: lr.kind; path: lr.name; width: 18; height: 16 }
+                                       Text { x: 40; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 60; text: lr.name; elide: Text.ElideMiddle; color: lr.ink; font.family: Theme.fontFamily; font.pixelSize: 12 }
                                        Row { anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter; spacing: -3
                                              Repeater { model: lr.tags; Rectangle { required property string modelData; width: 9; height: 9; radius: 4.5; color: win.tagColors[modelData] || "gray"; border.width: 1; border.color: Theme.windowBg } } } }
                                 Text { width: hdr.width * 0.26; leftPadding: 8; text: lr.modifiedText; color: win.current === lr.index ? "white" : Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12; elide: Text.ElideRight }
                                 Text { width: hdr.width * 0.12; leftPadding: 8; text: lr.sizeText; color: win.current === lr.index ? "white" : Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                                 Text { width: hdr.width * 0.18; leftPadding: 8; text: lr.mime; color: win.current === lr.index ? "white" : Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12; elide: Text.ElideRight }
                             }
-                            MouseArea { id: lma; anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            MouseArea { id: lma; anchors.fill: parent; z: -1; acceptedButtons: Qt.LeftButton | Qt.RightButton
                                         property point press
                                         preventStealing: win.drag !== null
                                         onPressed: (m) => press = Qt.point(m.x, m.y)
@@ -412,6 +451,12 @@ AppWindow {
                                         onCanceled: win.endDrag()
                                         onClicked: (m) => { win.current = lr.index; fx.forceActiveFocus(); if (m.button === Qt.RightButton) { const p = mapToItem(fx, m.x, m.y); fx.showMenu(p.x, p.y, true) } }
                                         onDoubleClicked: Files.activate(lr.index) }
+                            }
+                            Loader {
+                                active: lr.open
+                                visible: active
+                                sourceComponent: Component { FilesTreeRows { host: win; path: lr.filePath; rowWidth: list.width } }
+                            }
                         }
                     }
                 }
@@ -583,6 +628,14 @@ AppWindow {
                     z: -1; anchors.fill: parent; acceptedButtons: Qt.RightButton | Qt.LeftButton
                     onClicked: (m) => { win.current = -1; fx.forceActiveFocus(); if (m.button === Qt.RightButton) { const p = mapToItem(fx, m.x, m.y); fx.showMenu(p.x, p.y, false) } }
                 }
+            }
+            Rectangle {
+                id: pane
+                visible: win.showPane
+                x: area.width; y: area.y; width: Math.min(300, Math.max(220, body.width * 0.3)); height: area.height
+                color: "transparent"
+                Rectangle { width: 1; height: parent.height; color: Theme.hairline }
+                Preview { anchors.fill: parent; anchors.margins: 16; anchors.leftMargin: 17; info: win.sel }
             }
             // Barra de ruta
             Rectangle {
@@ -766,6 +819,7 @@ AppWindow {
                 else if (a === "forward") Files.forward()
                 else if (a === "up") Files.up()
                 else if (a === "togglePath") win.pathBar = !win.pathBar
+                else if (a === "togglePreview") win.previewPane = !win.previewPane
                 else if (a === "toggleSidebar") win.sidebar = !win.sidebar
                 else if (a.indexOf("view-") === 0) win.view = a.substring(5)
                 else if (a.indexOf("tag:") === 0) { if (win.current >= 0) Files.setTag(win.current, a.substring(4)) }
@@ -778,6 +832,7 @@ AppWindow {
         Shortcut { sequence: "Ctrl+2"; onActivated: win.view = "list" }
         Shortcut { sequence: "Ctrl+3"; onActivated: win.view = "columns" }
         Shortcut { sequence: "Ctrl+4"; onActivated: win.view = "gallery" }
+        Shortcut { sequence: "Ctrl+Shift+P"; onActivated: win.previewPane = !win.previewPane }
         Shortcut { sequence: "Ctrl+F"; onActivated: search.forceActiveFocus() }
         Shortcut { sequence: "Ctrl+Up"; onActivated: Files.up() }
         Keys.onDeletePressed: if (win.current >= 0 && !Files.inTrash) { if (Files.trashAt(win.current)) Sounds.play("trash") }
@@ -835,7 +890,8 @@ AppWindow {
                                { id: "tab", t: qsTr("Abrir en una pestaña nueva") }, { sep: true }, { id: "tags", t: qsTr("Etiquetas…") }, { sep: true },
                                { id: "trash", t: qsTr("Mover a la papelera") }]
                             : [{ id: "new", t: qsTr("Nueva carpeta") }, { sep: true }, { id: "icons", t: qsTr("Como iconos") }, { id: "list", t: qsTr("Como lista") },
-                               { id: "columns", t: qsTr("Como columnas") }, { id: "gallery", t: qsTr("Como galería") }]
+                               { id: "columns", t: qsTr("Como columnas") }, { id: "gallery", t: qsTr("Como galería") },
+                               { sep: true }, { id: "preview", t: win.previewPane ? qsTr("Ocultar vista previa") : qsTr("Mostrar vista previa") }]
                     }
                     Item {
                         required property var modelData
@@ -861,6 +917,7 @@ AppWindow {
                                     else if (a === "restore") Files.restoreAt(win.current)
                                     else if (a === "delete") Files.deleteAt(win.current)
                                     else if (a === "empty") { if (Files.emptyTrash()) Sounds.play("trash") }
+                                    else if (a === "preview") win.previewPane = !win.previewPane
                                     else win.view = a
                                 }
                             }

@@ -49,6 +49,9 @@ Llegan también a los equipos instalados con `sudo bc-actualizar` (después, rei
 - **Mosaico al arrastrar** (Hyprland), como macOS: lleva una ventana al borde izquierdo o derecho para ocupar media pantalla, a una esquina para un cuarto o arriba para llenarla. Un marco translúcido muestra la zona y se desliza entre zonas; al soltar, la ventana se coloca. Al volver a arrastrarla recupera su tamaño. Se desactiva en Ajustes ▸ Escritorio y Dock.
 - **Salvapantallas y fondo en movimiento**, como los fondos aéreos de macOS: tras unos minutos sin usar el equipo aparece tu fondo de pantalla acercándose y desplazándose muy despacio, con la hora; se quita al mover el ratón o pulsar una tecla. La pantalla de bloqueo también se mueve. Ajustes ▸ Fondo de pantalla ▸ Salvapantallas (tiempo, o «Nunca», y fondo en movimiento). Necesita aceleración gráfica.
 - **Agita el ratón para localizar el puntero** (Hyprland), como macOS: unos vaivenes rápidos lo agrandan un momento y vuelve a su tamaño al parar. Se desactiva en Ajustes ▸ Aspecto.
+- **Archivos**, más como el Finder:
+  - vista Lista con triángulos ▸: despliega una carpeta para ver su contenido debajo, sangrado, sin entrar en ella (y las de dentro, igual);
+  - panel de vista previa a la derecha en Iconos y Lista (Visualización ▸ Mostrar vista previa, Ctrl+Mayús+P) con la sección Información: dimensiones y, en las fotos de cámara, cámara, objetivo, exposición y fecha de la foto (EXIF). También en Columnas y Galería.
 - **Arrastrar archivos** como en el Finder:
   - en Archivos (Iconos y Lista), arrastra un elemento a una carpeta, a un lugar de la barra lateral, a la barra de ruta o a la Papelera; el destino se resalta;
   - al soltar, el icono vuela encogiendo hasta el destino y este rebota; si no hay destino, vuelve a su sitio;
