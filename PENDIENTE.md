@@ -27,7 +27,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 3.2 Diálogos propios de Abrir y Guardar: portal FileChooser (bc-shell --portal, xdg-desktop-portal + gtk, bc-portals.conf) + panel ChooserApp.qml. Probado por D-Bus (abrir, guardar, cancelar) y test tst_portal. Falta probar en sesión real (Firefox, GTK).
 - [x] 3.3 Controles: Popover.qml (flecha, crece desde la punta), ColorPicker/ColorWell (rueda), FontPicker, Stepper. Usados en Calendario (evento nuevo y detalle), Notas («Aa»), Archivos (etiquetas), Ajustes (acento personalizado).
 - [x] 3.4 Iconos (icon-designer): bc-calendar-base/bc-clock-base/bc-clock/bc-restore, LiveIcon.qml con las medidas del LEEME (Dock, Aplicaciones, selector, Spotlight), cursores wait/progress generados (cursor-espera.py, nominal×4/3). Arreglado infoFor con «.desktop» (icono genérico en el Dock).
-- [~] 3.5 Pulido general: márgenes, tipografía según tamaño, suavizado HiDPI.
+- [x] 3.5 Pulido general: Theme.track(px) (métrica dinámica de Inter) en títulos y cifras grandes, Theme.displayFor(px) → Inter Display desde 20 px; revisado a 1×, 1,5× y 2× (iconos y texto nítidos, hintslight en gris ya en fonts/local.conf).
 
 ## Pendiente del creador 2026-11-19 (prueba en equipo físico, 0.9.22-beta, portátil con Hyprland)
 - [x] Hyprland muestra dos avisos fijos en pantalla (bienvenida y escritorio): «Hyprland was started without start-hyprland» → arrancar con `start-hyprland` desde bc-session; y «XDG_CURRENT_DESKTOP parece gestionarse externamente; su valor actual es BC» → no exportarla antes de Hyprland (o que la ponga la propia config) / silenciar el aviso.

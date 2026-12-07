@@ -66,7 +66,7 @@ AppWindow {
             Repeater {
                 model: [ { t: "‹", n: -1 }, { t: "›", n: 1 } ]
                 Rectangle { required property var modelData; width: 24; height: 24; radius: 6; color: am.containsMouse ? Theme.tileFill : "transparent"
-                            Text { anchors.centerIn: parent; text: modelData.t; color: Theme.textPrimary; font.pixelSize: 18 }
+                            Text { anchors.centerIn: parent; text: modelData.t; color: Theme.textPrimary; font.pixelSize: 18; font.letterSpacing: Theme.track(18) }
                             MouseArea { id: am; anchors.fill: parent; hoverEnabled: true; onClicked: win.move(modelData.n) } }
             }
         },
@@ -90,7 +90,7 @@ AppWindow {
     Text {
         x: 24; y: 10
         text: { const s = win.shown.toLocaleDateString(win.loc, "MMMM"); return "<b>" + s.charAt(0).toUpperCase() + s.slice(1) + "</b> " + win.shown.getFullYear() }
-        textFormat: Text.StyledText; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 26
+        textFormat: Text.StyledText; color: Theme.textPrimary; font.family: Theme.displayFor(26); font.pixelSize: 26; font.letterSpacing: Theme.track(26)
     }
     Row {
         id: dows; x: 0; y: 56; width: parent.width

@@ -281,7 +281,7 @@ Item {
         Label { x: root.px(17); y: root.px(14)
                 text: { const s = clockW.now.toLocaleDateString(Qt.locale(AppConfig.language), "dddd"); return s.charAt(0).toUpperCase() + s.slice(1) }
                 color: "#FF3B30"; font.pixelSize: root.px(13); font.weight: Font.DemiBold }
-        Label { x: root.px(16); y: root.px(30); text: clockW.now.getDate(); font.pixelSize: root.px(40); font.weight: Font.Normal }
+        Label { x: root.px(16); y: root.px(30); text: clockW.now.getDate(); font.pixelSize: root.px(40); font.letterSpacing: Theme.track(root.px(40)); font.weight: Font.Normal }
         // Próximo evento de hoy (Calendario), como el widget «Siguiente» de macOS; se relee al minuto
         readonly property var next: {
             const d = clockW.now, day = Qt.formatDate(d, "yyyy-MM-dd"), hm = Qt.formatTime(d, "HH:mm")
@@ -298,6 +298,6 @@ Item {
             Label { x: root.px(8); y: root.px(16); text: clockW.next ? clockW.next.time : ""; font.pixelSize: root.px(11); color: Theme.labelSecondary }
         }
         Label { x: root.px(17); anchors.bottom: parent.bottom; anchors.bottomMargin: root.px(14)
-                text: clockW.now.toLocaleTimeString(Qt.locale(AppConfig.language), "H:mm"); font.pixelSize: root.px(28); font.weight: Font.DemiBold }
+                text: clockW.now.toLocaleTimeString(Qt.locale(AppConfig.language), "H:mm"); font.pixelSize: root.px(28); font.letterSpacing: Theme.track(root.px(28)); font.weight: Font.DemiBold }
     }
 }

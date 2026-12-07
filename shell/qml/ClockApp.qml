@@ -106,7 +106,7 @@ AppWindow {
             visible: win.tab === "mundial"
             anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter
             width: 30; height: 26; radius: 7; color: addM.containsMouse || cityPop.open ? Theme.tileFill : "transparent"
-            Text { anchors.centerIn: parent; text: "+"; color: Theme.textSecondary; font.pixelSize: 20 }
+            Text { anchors.centerIn: parent; text: "+"; color: Theme.textSecondary; font.pixelSize: 20; font.letterSpacing: Theme.track(20) }
             MouseArea { id: addM; anchors.fill: parent; hoverEnabled: true; onClicked: cityPop.toggle(addBtn) }
         }
     ]
@@ -170,7 +170,7 @@ AppWindow {
                 anchors.horizontalCenter: parent.horizontalCenter; y: 154; spacing: 2
                 Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.n; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.DemiBold }
                 Text { anchors.horizontalCenter: parent.horizontalCenter; text: win.diffText(t); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
-                Text { anchors.horizontalCenter: parent.horizontalCenter; text: t.h + ":" + win.two(t.m); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 22; font.weight: Font.Light }
+                Text { anchors.horizontalCenter: parent.horizontalCenter; text: t.h + ":" + win.two(t.m); color: Theme.textPrimary; font.family: Theme.displayFor(22); font.pixelSize: 22; font.letterSpacing: Theme.track(22); font.weight: Font.Light }
             }
             MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; onClicked: win.removeCity(modelData.z) }
         }
@@ -218,7 +218,7 @@ AppWindow {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter; y: 40
             text: win.fmt(win.swMs, true); color: Theme.textPrimary
-            font.family: Theme.fontFamily; font.pixelSize: 86; font.weight: Font.Light
+            font.family: Theme.displayFor(86); font.pixelSize: 86; font.letterSpacing: Theme.track(86); font.weight: Font.Light
         }
         Row {
             anchors.horizontalCenter: parent.horizontalCenter; y: 170; spacing: parent.width * 0.3
@@ -274,7 +274,7 @@ AppWindow {
                         width: 64; height: 64; radius: 32; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.05)
                         border.width: win.tH === 0 && win.tM === modelData && win.tS === 0 ? 2 : 0; border.color: "#FF9F0A"
                         Column { anchors.centerIn: parent
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 18; font.weight: Font.DemiBold }
+                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 18; font.letterSpacing: Theme.track(18); font.weight: Font.DemiBold }
                             Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("min"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 10 } }
                         MouseArea { anchors.fill: parent; onClicked: { win.tH = 0; win.tM = modelData; win.tS = 0 } }
                     }

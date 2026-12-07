@@ -805,7 +805,7 @@ LayerWindow {
                             readonly property var act: lay._activos || ["baterias", "app", "recordatorios"]
                             Glass { anchors.fill: parent; radius: Theme.px(24); tintBoost: 0.35; originY: UiState.topInset }
                             MouseArea { anchors.fill: parent }
-                            Text { x: Theme.px(24); y: Theme.px(16); text: qsTr("Widgets"); color: Theme.label; font.family: Theme.font; font.pixelSize: Theme.px(18); font.weight: Font.Bold }
+                            Text { x: Theme.px(24); y: Theme.px(16); text: qsTr("Widgets"); color: Theme.label; font.family: Theme.font; font.pixelSize: Theme.px(18); font.letterSpacing: Theme.track(Theme.px(18)); font.weight: Font.Bold }
                             Rectangle { anchors.right: parent.right; anchors.rightMargin: Theme.px(18); y: Theme.px(14); width: Theme.px(64); height: Theme.px(26); radius: height / 2; color: Theme.selection
                                         Text { anchors.centerIn: parent; text: qsTr("Listo"); color: "white"; font.family: Theme.font; font.pixelSize: Theme.px(12); font.weight: Font.Bold }
                                         MouseArea { anchors.fill: parent; onClicked: UiState.closePopups() } }

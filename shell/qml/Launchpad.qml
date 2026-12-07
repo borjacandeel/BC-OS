@@ -118,7 +118,7 @@ Item {
             TextInput {
                 cursorDelegate: TextCursor {}
                 id: field; x: px(74); width: parent.width - px(110); anchors.verticalCenter: parent.verticalCenter
-                color: Theme.label; font.family: Theme.font; font.pixelSize: px(22); focus: true; selectionColor: Theme.selection
+                color: Theme.label; font.family: Theme.font; font.pixelSize: px(22); font.letterSpacing: Theme.track(px(22)); focus: true; selectionColor: Theme.selection
                 onTextChanged: { lp.all = Apps.search(text); pager.currentIndex = 0 }
                 Keys.onEscapePressed: { if (lp.openFolder >= 0) lp.closeFolder(); else lp.done() }
                 Keys.onReturnPressed: if (lp.apps.length) lp.launch(lp.apps[0].id, lp.apps[0].name)
@@ -326,7 +326,7 @@ Item {
             id: fname
             anchors.horizontalCenter: parent.horizontalCenter; y: px(22); width: parent.width - px(80)
             horizontalAlignment: TextInput.AlignHCenter; color: Theme.label; selectionColor: Theme.selection
-            font.family: Theme.font; font.pixelSize: px(22); font.weight: Font.Bold
+            font.family: Theme.font; font.pixelSize: px(22); font.letterSpacing: Theme.track(px(22)); font.weight: Font.Bold
             cursorDelegate: TextCursor {}
             text: lp.openFolder >= 0 && lp.folders[lp.openFolder] ? lp.folders[lp.openFolder].name : ""
             onEditingFinished: if (lp.openFolder >= 0) lp.renameFolder(lp.openFolder, text)

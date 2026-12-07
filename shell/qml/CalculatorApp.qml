@@ -63,7 +63,7 @@ AppWindow {
         anchors.right: parent.right; anchors.rightMargin: 18; y: 18
         width: parent.width - 36; horizontalAlignment: Text.AlignRight
         text: win.display; color: Theme.textPrimary; font.family: Theme.fontFamily; font.weight: Font.Light
-        font.pixelSize: 52; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 20; height: 66; verticalAlignment: Text.AlignBottom
+        font.pixelSize: 52; font.letterSpacing: Theme.track(52); fontSizeMode: Text.HorizontalFit; minimumPixelSize: 20; height: 66; verticalAlignment: Text.AlignBottom
     }
     Grid {
         id: keys

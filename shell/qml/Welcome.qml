@@ -130,7 +130,7 @@ Item {
         Row { anchors.horizontalCenter: parent.horizontalCenter; spacing: 8
               Brand { logoHeight: 14; anchors.verticalCenter: parent.verticalCenter; color: root.ink }
               Text { text: qsTr("¡Bienvenido a BC OS!"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 14 } }
-        Text { anchors.horizontalCenter: parent.horizontalCenter; color: root.ink; font.family: Theme.fontFamily; font.pixelSize: 32; font.weight: Font.DemiBold
+        Text { anchors.horizontalCenter: parent.horizontalCenter; color: root.ink; font.family: Theme.displayFor(32); font.pixelSize: 32; font.letterSpacing: Theme.track(32); font.weight: Font.DemiBold
                text: root.step === 0 ? qsTr("¿Dónde está instalado BC OS?") : root.step === 1 ? qsTr("Elige cómo se ve tu escritorio") : (root.step === 2 ? qsTr("Elige tus colores y tu fondo") : qsTr("Elige cómo se organizan tus ventanas")) }
         Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Puedes cambiarlo cuando quieras desde Configuración."); color: Theme.textSecondary
                font.family: Theme.fontFamily; font.pixelSize: 14 }

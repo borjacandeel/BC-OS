@@ -91,7 +91,7 @@ AppWindow {
     Item {
         x: side.width; width: parent.width - side.width; height: parent.height
         Text { x: 24; y: 10; text: win.section === "songs" ? qsTr("Canciones") : (win.section === "albums" ? qsTr("Álbumes") : qsTr("Artistas"))
-               color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 24; font.weight: Font.Bold }
+               color: Theme.textPrimary; font.family: Theme.displayFor(24); font.pixelSize: 24; font.letterSpacing: Theme.track(24); font.weight: Font.Bold }
         // Canciones
         Item {
             visible: win.section === "songs"
@@ -122,7 +122,7 @@ AppWindow {
                 }
                 Column {
                     visible: Music.songs.length === 0; anchors.centerIn: parent; spacing: 8
-                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: "♫"; color: win.red; font.pixelSize: 48 }
+                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: "♫"; color: win.red; font.pixelSize: 48; font.letterSpacing: Theme.track(48) }
                     Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Tu biblioteca está vacía"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.Bold }
                     Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Copia canciones en la carpeta Música y aparecerán aquí."); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                 }
@@ -140,7 +140,7 @@ AppWindow {
                 Rectangle { x: 10; width: 150; height: 150; radius: win.section === "artists" ? 75 : 8
                             gradient: Gradient { GradientStop { position: 0; color: Qt.hsla((modelData.name.charCodeAt(0) * 37 % 360) / 360, 0.55, 0.55, 1) }
                                                  GradientStop { position: 1; color: Qt.hsla((modelData.name.charCodeAt(0) * 37 % 360) / 360, 0.6, 0.32, 1) } }
-                            Text { anchors.centerIn: parent; text: win.section === "artists" ? modelData.name.charAt(0).toUpperCase() : "♪"; color: "white"; font.pixelSize: 54; font.weight: Font.Bold } }
+                            Text { anchors.centerIn: parent; text: win.section === "artists" ? modelData.name.charAt(0).toUpperCase() : "♪"; color: "white"; font.pixelSize: 54; font.letterSpacing: Theme.track(54); font.weight: Font.Bold } }
                 Text { x: 10; y: 158; width: 150; elide: Text.ElideRight; text: modelData.name; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.DemiBold }
                 Text { x: 10; y: 176; text: qsTr("%n canciones", "", modelData.songs.length); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
                 MouseArea { anchors.fill: parent; onDoubleClicked: Music.play(modelData.songs[0].i) }

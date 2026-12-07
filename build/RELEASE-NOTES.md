@@ -74,6 +74,7 @@ Llegan también a los equipos instalados con `sudo bc-actualizar` (después, rei
 - **Iconos vivos**: en el Dock, Aplicaciones, el selector de apps y Spotlight, el Calendario muestra el día de hoy y el Reloj la hora con las manecillas en marcha (segundero en los iconos grandes).
 - **Cursor de espera propio**: rueda azul animada (24 fotogramas) para «ocupado» y flecha con rueda pequeña para «cargando».
 - **Instantáneas** tiene icono nuevo.
+- **Tipografía como la de macOS**: el espacio entre letras cambia con el tamaño (letra pequeña más abierta, títulos más juntos) y los títulos grandes usan Inter Display, como SF Pro Display.
 - **Color personalizado**: Ajustes ▸ Aspecto ▸ Color tiene una muestra multicolor que abre la rueda de color para elegir cualquier color de acento.
 - **Efecto escala al minimizar**: Ajustes ▸ Escritorio y Dock ▸ «Al minimizar, usar»: efecto genio o efecto escala.
 - Mission Control: los escritorios de arriba muestran sus ventanas en miniatura, cada ventana lleva el icono de su app debajo y los widgets e iconos del escritorio se funden al entrar.

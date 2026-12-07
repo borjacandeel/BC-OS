@@ -84,7 +84,7 @@ Item {
                 x: px(17); y: px(14); width: px(120); spacing: px(2)
                 Text { text: { const s = nc.now.toLocaleDateString(Qt.locale(AppConfig.language), "dddd"); return s.charAt(0).toUpperCase() + s.slice(1) }
                        color: "#FF3B30"; font.family: Theme.font; font.pixelSize: px(13); font.weight: Font.DemiBold }
-                Text { text: nc.now.getDate(); color: Theme.label; font.family: Theme.font; font.pixelSize: px(40) }
+                Text { text: nc.now.getDate(); color: Theme.label; font.family: Theme.font; font.pixelSize: px(40); font.letterSpacing: Theme.track(px(40)) }
                 // Eventos de hoy que quedan (Calendario), como el widget de macOS; antes ponía siempre «Sin eventos hoy»
                 Text { visible: cal.today.length === 0; text: qsTr("Sin eventos hoy"); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(12) }
                 Repeater {
@@ -130,7 +130,7 @@ Item {
             Glass { anchors.fill: parent; radius: px(23); tintBoost: 0.18 }
             Rectangle { x: px(17); y: px(16); width: px(30); height: width; radius: width / 2; color: Theme.accent
                         Icon { anchors.centerIn: parent; name: "view-list-symbolic"; size: px(15); color: "white" } }
-            Text { x: px(17); y: px(96); text: Reminders.pending; color: Theme.label; font.family: Theme.font; font.pixelSize: px(28); font.weight: Font.Bold }
+            Text { x: px(17); y: px(96); text: Reminders.pending; color: Theme.label; font.family: Theme.font; font.pixelSize: px(28); font.letterSpacing: Theme.track(px(28)); font.weight: Font.Bold }
             Text { x: px(17); y: px(132); text: qsTr("Recordatorios"); color: Theme.accent; font.family: Theme.font; font.pixelSize: px(14); font.weight: Font.DemiBold }
             Column {
                 x: px(140); y: px(16); spacing: px(10)

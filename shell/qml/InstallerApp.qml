@@ -97,7 +97,7 @@ AppWindow {
     Item {
         id: content
         x: side.width + 28; y: 4; width: parent.width - side.width - 56; height: parent.height - 70
-        component Title: Text { width: content.width; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 22; font.weight: Font.Bold; wrapMode: Text.WordWrap }
+        component Title: Text { width: content.width; color: Theme.textPrimary; font.family: Theme.displayFor(22); font.pixelSize: 22; font.letterSpacing: Theme.track(22); font.weight: Font.Bold; wrapMode: Text.WordWrap }
         component Body: Text { width: content.width; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 13; wrapMode: Text.WordWrap; lineHeight: 1.15 }
         component Field: Rectangle {
             id: fld

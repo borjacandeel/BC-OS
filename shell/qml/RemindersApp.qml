@@ -19,7 +19,7 @@ AppWindow {
         Rectangle {
             anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter
             width: 30; height: 26; radius: 7; color: am.containsMouse ? Theme.tileFill : "transparent"
-            Text { anchors.centerIn: parent; text: "+"; color: Theme.textSecondary; font.pixelSize: 20 }
+            Text { anchors.centerIn: parent; text: "+"; color: Theme.textSecondary; font.pixelSize: 20; font.letterSpacing: Theme.track(20) }
             MouseArea { id: am; anchors.fill: parent; hoverEnabled: true; onClicked: { win.view = "all"; if (lv.footerItem) lv.footerItem.children[1].forceActiveFocus() } }
         }
     ]
@@ -42,7 +42,7 @@ AppWindow {
                     Rectangle { x: 10; y: 10; width: 26; height: 26; radius: 13; color: win.view === modelData.k ? "white" : modelData.c
                                 Icon { anchors.centerIn: parent; name: modelData.i; size: 14; color: win.view === modelData.k ? win.blue : "white" } }
                     Text { anchors.right: parent.right; anchors.rightMargin: 10; y: 8; text: modelData.n; color: win.view === modelData.k ? "white" : Theme.textPrimary
-                           font.family: Theme.fontFamily; font.pixelSize: 22; font.weight: Font.Bold }
+                           font.family: Theme.displayFor(22); font.pixelSize: 22; font.letterSpacing: Theme.track(22); font.weight: Font.Bold }
                     Text { x: 10; y: 42; text: modelData.t; color: win.view === modelData.k ? "white" : Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.DemiBold }
                     MouseArea { anchors.fill: parent; onClicked: win.view = modelData.k }
                 }
@@ -65,9 +65,9 @@ AppWindow {
     Item {
         x: side.width; width: parent.width - side.width; height: parent.height
         Text { x: 28; y: 6; text: win.view === "done" ? qsTr("Completados") : qsTr("Recordatorios"); color: win.view === "done" ? Theme.textSecondary : win.blue
-               font.family: Theme.fontFamily; font.pixelSize: 26; font.weight: Font.Bold }
+               font.family: Theme.displayFor(26); font.pixelSize: 26; font.letterSpacing: Theme.track(26); font.weight: Font.Bold }
         Text { anchors.right: parent.right; anchors.rightMargin: 28; y: 6; text: win.items.length; color: win.view === "done" ? Theme.textSecondary : win.blue
-               font.family: Theme.fontFamily; font.pixelSize: 26; font.weight: Font.Bold }
+               font.family: Theme.displayFor(26); font.pixelSize: 26; font.letterSpacing: Theme.track(26); font.weight: Font.Bold }
         Rectangle {
             visible: win.view === "done" && win.items.length > 0
             anchors.right: parent.right; anchors.rightMargin: 28; y: 46; width: ct.implicitWidth + 20; height: 22; radius: 6; color: Theme.tileFill

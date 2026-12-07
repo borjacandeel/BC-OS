@@ -79,7 +79,7 @@ Item {
             text: root.current.title
             color: Theme.textPrimary
             font.family: Theme.fontFamily
-            font.pixelSize: 19
+            font.pixelSize: 19; font.letterSpacing: Theme.track(19)
             font.weight: Font.DemiBold
         }
         Text {

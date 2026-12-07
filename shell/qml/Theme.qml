@@ -134,6 +134,12 @@ QtObject {
     // Inter: fuente abierta (OFL) de métricas próximas a SF Pro. Interletrado ajustado para igualar la captura.
     readonly property string font: "Inter"
     readonly property real letterSpacing: -0.15
+    // Como SF Pro Text/Display: desde 20 px, la variante «Display» (trazo más fino y apretado) si está instalada.
+    readonly property bool hasDisplay: Qt.fontFamilies().indexOf("Inter Display") >= 0
+    function displayFor(px) { return gg && hasDisplay && px >= 20 ? "Inter Display" : fontFamily }
+    // Interletrado según tamaño (métrica dinámica de Inter, rsms.me/inter/dynmetrics): +0,05 px a 11 px, 0 a 13–14,
+    // −0,5 px a 24 y −0,8 a 36. Es lo que hace macOS con SF Pro: letra pequeña más abierta, títulos más juntos.
+    function track(px) { return gg ? px * (-0.0223 + 0.185 * Math.exp(-0.1745 * px)) : 0 }
 
     // ---- Colores -------------------------------------------------------------------------
     property color label: dark ? "#FFFFFF" : "#1D1D1F"

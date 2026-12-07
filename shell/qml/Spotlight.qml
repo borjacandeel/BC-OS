@@ -81,7 +81,7 @@ Item {
         x: px(58); width: parent.width - px(80); height: sp.barH
         verticalAlignment: TextInput.AlignVCenter
         color: Theme.label; selectionColor: Theme.selection
-        font.family: Theme.font; font.pixelSize: px(24); font.weight: Font.Normal
+        font.family: Theme.font; font.pixelSize: px(24); font.letterSpacing: Theme.track(px(24)); font.weight: Font.Normal
         focus: true
         onTextChanged: { sp.refreshSoon(); fileDelay.restart() }
         Keys.onEscapePressed: sp.done()

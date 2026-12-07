@@ -33,11 +33,11 @@ AppWindow {
             Rectangle {
                 id: navCap; width: 72; height: 34; radius: 17; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.05)
                 border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08)
-                Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: "‹"; font.pixelSize: 24; font.weight: Font.Light
+                Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: "‹"; font.pixelSize: 24; font.letterSpacing: Theme.track(24); font.weight: Font.Light
                        color: win.back.length ? Theme.textPrimary : Theme.textSecondary; opacity: win.back.length ? 1 : 0.4
                        MouseArea { anchors.fill: parent; anchors.margins: -8; onClicked: win.goBack() } }
                 Rectangle { anchors.centerIn: parent; width: 1; height: 18; color: Theme.hairline }
-                Text { x: 46; anchors.verticalCenter: parent.verticalCenter; text: "›"; font.pixelSize: 24; font.weight: Font.Light
+                Text { x: 46; anchors.verticalCenter: parent.verticalCenter; text: "›"; font.pixelSize: 24; font.letterSpacing: Theme.track(24); font.weight: Font.Light
                        color: Theme.textPrimary; opacity: win.fwd.length ? 1 : 0.35
                        MouseArea { anchors.fill: parent; anchors.margins: -8; onClicked: win.goFwd() } }
             }
@@ -324,7 +324,7 @@ AppWindow {
         Column {
             id: pageCol6
             visible: win.page === 6; width: parent.width; spacing: 14
-            Label { visible: !Theme.gg; text: qsTr("Aspecto"); font.pixelSize: 20; font.weight: Font.Bold }
+            Label { visible: !Theme.gg; text: qsTr("Aspecto"); font.pixelSize: 20; font.letterSpacing: Theme.track(20); font.weight: Font.Bold }
             Group {
                 // Aspecto: tres miniaturas a la derecha, la elegida con borde de resalte y nombre en negrita
                 Item {
@@ -509,7 +509,7 @@ AppWindow {
         Column {
             id: pageCol7
             visible: win.page === 7; width: parent.width; spacing: 12
-            Label { visible: !Theme.gg; text: qsTr("Escritorio y Dock"); font.pixelSize: 20; font.weight: Font.Bold }
+            Label { visible: !Theme.gg; text: qsTr("Escritorio y Dock"); font.pixelSize: 20; font.letterSpacing: Theme.track(20); font.weight: Font.Bold }
             Label { visible: Theme.gg; text: qsTr("Dock"); font.weight: Font.Bold; leftPadding: 10 }
             Group {
                 Item {
@@ -585,7 +585,7 @@ AppWindow {
         // 8 Fondo de pantalla
         Column {
             visible: win.page === 8; width: parent.width; spacing: 12
-            Label { visible: !Theme.gg; text: qsTr("Fondo de pantalla"); font.pixelSize: 20; font.weight: Font.Bold }
+            Label { visible: !Theme.gg; text: qsTr("Fondo de pantalla"); font.pixelSize: 20; font.letterSpacing: Theme.track(20); font.weight: Font.Bold }
             Grid {
                 id: wallGrid
                 columns: Math.max(3, Math.floor((parent.width + 12) / 162)); spacing: 12
@@ -620,7 +620,7 @@ AppWindow {
         Column {
             visible: win.page === 10; width: parent.width; spacing: 12
             onVisibleChanged: if (visible) Quick.scanWifi()
-            Label { visible: !Theme.gg; text: qsTr("Wi-Fi"); font.pixelSize: 20; font.weight: Font.Bold }
+            Label { visible: !Theme.gg; text: qsTr("Wi-Fi"); font.pixelSize: 20; font.letterSpacing: Theme.track(20); font.weight: Font.Bold }
             Group {
                 Row2 { label: qsTr("Wi-Fi"); value: ""
                        Switch { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
@@ -666,7 +666,7 @@ AppWindow {
         Column {
             visible: win.page === 11; width: parent.width; spacing: 12
             onVisibleChanged: if (visible && SystemStatus.bluetoothOn) Quick.scanBluetooth()
-            Label { visible: !Theme.gg; text: qsTr("Bluetooth"); font.pixelSize: 20; font.weight: Font.Bold }
+            Label { visible: !Theme.gg; text: qsTr("Bluetooth"); font.pixelSize: 20; font.letterSpacing: Theme.track(20); font.weight: Font.Bold }
             Group {
                 Row2 { label: qsTr("Bluetooth"); value: ""
                        Switch { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
@@ -706,7 +706,7 @@ AppWindow {
             property string hz: Quick.savedRefreshRate()
             property string esc: Quick.savedUiScale()
             onVisibleChanged: if (visible) { Quick.listDisplayModes(); chosen = Quick.savedDisplayMode(); hz = Quick.savedRefreshRate() }
-            Label { visible: !Theme.gg; text: qsTr("Pantallas"); font.pixelSize: 20; font.weight: Font.Bold }
+            Label { visible: !Theme.gg; text: qsTr("Pantallas"); font.pixelSize: 20; font.letterSpacing: Theme.track(20); font.weight: Font.Bold }
             Item {
                 width: parent.width; height: 196
                 Rectangle {
@@ -806,7 +806,7 @@ AppWindow {
         Column {
             visible: win.page === 13; width: parent.width; spacing: 12
             property string current: Quick.keyboardLayout()
-            Label { visible: !Theme.gg; text: qsTr("Teclado"); font.pixelSize: 20; font.weight: Font.Bold }
+            Label { visible: !Theme.gg; text: qsTr("Teclado"); font.pixelSize: 20; font.letterSpacing: Theme.track(20); font.weight: Font.Bold }
             Label { text: qsTr("Fuentes de entrada"); font.weight: Theme.gg ? Font.Bold : Font.DemiBold; leftPadding: Theme.gg ? 10 : 0; topPadding: Theme.gg ? 6 : 0 }
             Rectangle {
                 width: parent.width; height: kl.height + 8; radius: 10; color: Theme.tileFill
@@ -834,7 +834,7 @@ AppWindow {
         // 14 Fecha y hora
         Column {
             visible: win.page === 14; width: parent.width; spacing: 12
-            Label { visible: !Theme.gg; text: qsTr("Fecha y hora"); font.pixelSize: 20; font.weight: Font.Bold }
+            Label { visible: !Theme.gg; text: qsTr("Fecha y hora"); font.pixelSize: 20; font.letterSpacing: Theme.track(20); font.weight: Font.Bold }
             Group {
                 Row2 { label: qsTr("Formato de 24 horas"); value: ""
                        Switch { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
@@ -847,7 +847,7 @@ AppWindow {
         // 9 Notificaciones
         Column {
             visible: win.page === 9; width: parent.width; spacing: 12
-            Label { visible: !Theme.gg; text: qsTr("Notificaciones"); font.pixelSize: 20; font.weight: Font.Bold }
+            Label { visible: !Theme.gg; text: qsTr("Notificaciones"); font.pixelSize: 20; font.letterSpacing: Theme.track(20); font.weight: Font.Bold }
             Group {
                 Row2 { label: qsTr("No molestar"); value: ""
                        Switch { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
@@ -859,7 +859,7 @@ AppWindow {
         // 0 General (como Ajustes ▸ General de macOS: secciones con filas agrupadas)
         Column {
             visible: win.page === 0; width: parent.width; spacing: 10
-            Label { visible: !Theme.gg; text: qsTr("General"); font.pixelSize: 20; font.weight: Font.Bold }
+            Label { visible: !Theme.gg; text: qsTr("General"); font.pixelSize: 20; font.letterSpacing: Theme.track(20); font.weight: Font.Bold }
             Section { text: qsTr("Escritorio") }
             Group {
                 Row2 { label: qsTr("Widgets en el escritorio"); value: ""
@@ -1107,7 +1107,7 @@ AppWindow {
                 Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: 4; width: 96; height: 96; radius: 22
                             gradient: Gradient { GradientStop { position: 0; color: "#2B2F6E" } GradientStop { position: 1; color: "#0B1033" } }
                             Brand { anchors.centerIn: parent; logoHeight: 26 } }
-                Label { anchors.horizontalCenter: parent.horizontalCenter; y: 110; text: Monitor.osName; font.pixelSize: 22; font.weight: Font.Bold }
+                Label { anchors.horizontalCenter: parent.horizontalCenter; y: 110; text: Monitor.osName; font.pixelSize: 22; font.letterSpacing: Theme.track(22); font.weight: Font.Bold }
             }
             Group {
                 Row2 { label: qsTr("Sistema"); value: Monitor.osName + " (ARM64)" }

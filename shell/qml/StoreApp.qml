@@ -167,7 +167,7 @@ AppWindow {
         gradient: at.iconFile !== "" ? null : grad
         Gradient { id: grad; GradientStop { position: 0; color: Qt.lighter(at.tint, 1.25) } GradientStop { position: 1; color: at.tint } }
         border.width: at.iconFile !== "" ? 0 : 1; border.color: Qt.rgba(1, 1, 1, 0.12)
-        Text { visible: at.iconFile === ""; anchors.centerIn: parent; text: at.letter; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 26; font.weight: Font.Bold }
+        Text { visible: at.iconFile === ""; anchors.centerIn: parent; text: at.letter; color: "white"; font.family: Theme.displayFor(26); font.pixelSize: 26; font.letterSpacing: Theme.track(26); font.weight: Font.Bold }
         // Icono real del tema (MacOS-Like) si existe: entonces la placa de color desaparece
         color: "transparent"
         Image { visible: at.iconFile !== ""; anchors.fill: parent; anchors.margins: -2; source: at.iconFile !== "" ? "file://" + at.iconFile : ""; sourceSize: Qt.size(128, 128); smooth: true }
@@ -184,7 +184,7 @@ AppWindow {
             anchors.fill: parent; contentHeight: disc.height + 40; clip: true; boundsBehavior: Flickable.DragAndOvershootBounds
             Column {
                 id: disc; x: 28; y: 18; width: parent.width - 56; spacing: 16
-                Text { text: qsTr("Descubrir"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 26; font.weight: Font.Bold }
+                Text { text: qsTr("Descubrir"); color: Theme.textPrimary; font.family: Theme.displayFor(26); font.pixelSize: 26; font.letterSpacing: Theme.track(26); font.weight: Font.Bold }
                 // Destacado (banner)
                 Rectangle {
                     width: parent.width; height: 190; radius: 14; clip: true
@@ -193,13 +193,13 @@ AppWindow {
                     Column {
                         x: 24; anchors.verticalCenter: parent.verticalCenter; spacing: 6
                         Text { text: qsTr("APP DESTACADA"); color: Qt.rgba(1, 1, 1, 0.75); font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.Bold }
-                        Text { text: "LibreOffice"; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 28; font.weight: Font.Bold }
+                        Text { text: "LibreOffice"; color: "white"; font.family: Theme.displayFor(28); font.pixelSize: 28; font.letterSpacing: Theme.track(28); font.weight: Font.Bold }
                         Text { text: qsTr("La suite ofimática libre, lista para tus documentos."); color: Qt.rgba(1, 1, 1, 0.85); font.family: Theme.fontFamily; font.pixelSize: 13 }
                         Item { width: 1; height: 4 }
                         GetButton { pkg: "libreoffice-fresh" }
                     }
                 }
-                Text { text: qsTr("Imprescindibles"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 18; font.weight: Font.Bold }
+                Text { text: qsTr("Imprescindibles"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 18; font.letterSpacing: Theme.track(18); font.weight: Font.Bold }
                 Grid {
                     id: featGrid
                     // Columnas según el ancho (cada ficha necesita ~280 px para que el nombre no se corte)
@@ -225,7 +225,7 @@ AppWindow {
         // ---- Listas (búsqueda, categoría, instaladas) ----
         Text {
             visible: win.section !== "discover" && win.section !== "updates"
-            x: 28; y: 18; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 26; font.weight: Font.Bold
+            x: 28; y: 18; color: Theme.textPrimary; font.family: Theme.displayFor(26); font.pixelSize: 26; font.letterSpacing: Theme.track(26); font.weight: Font.Bold
             text: win.section === "installed" ? qsTr("Instaladas") : (win.section === "search" ? qsTr("Resultados de «%1»").arg(field.text) : win.catTitle)
         }
         ListView {
@@ -254,7 +254,7 @@ AppWindow {
         Column {
             visible: win.section === "updates"
             x: 28; y: 18; width: parent.width - 56; spacing: 14
-            Text { text: qsTr("Actualizaciones"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 26; font.weight: Font.Bold }
+            Text { text: qsTr("Actualizaciones"); color: Theme.textPrimary; font.family: Theme.displayFor(26); font.pixelSize: 26; font.letterSpacing: Theme.track(26); font.weight: Font.Bold }
             Text { width: parent.width; wrapMode: Text.Wrap; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 13
                    text: qsTr("Actualiza BC OS y todas las apps instaladas desde los repositorios de Arch Linux ARM.") }
             Rectangle {
