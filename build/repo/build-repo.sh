@@ -81,7 +81,7 @@ install -m644 "$O/etc/fish/conf.d/bcos.fish" "$E2/etc/fish/conf.d/bcos.fish"
 install -m644 "$O"/usr/share/fish/tools/web_config/themes/BC-*.theme "$E2/usr/share/fish/tools/web_config/themes/"
 for pair in bc-files:system-file-manager bc-settings:preferences-system bc-monitor:utilities-system-monitor bc-store:gnome-software \
             bc-terminal:com.mitchellh.ghostty bc-calculator:accessories-calculator bc-notes:accessories-notes bc-preview:multimedia-photo-viewer \
-            bc-calendar:bc-calendar bc-reminders:bc-reminders bc-music:multimedia-audio-player; do
+            bc-calendar:bc-calendar bc-reminders:bc-reminders bc-music:multimedia-audio-player bc-clock:bc-clock bc-restore:bc-restore; do
   src="$TOP/shell/assets/apps/${pair#*:}.svg"; [ -f "$src" ] || src="$TOP/shell/assets/icons/${pair#*:}.svg"
   [ -f "$src" ] && install -m644 "$src" "$E2/usr/share/icons/hicolor/scalable/apps/${pair%%:*}.svg"
 done

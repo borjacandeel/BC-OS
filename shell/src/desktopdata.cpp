@@ -1,3 +1,4 @@
+#include <QTimeZone>
 #include <QPointer>
 #include <QThreadPool>
 #include <QDBusPendingCallWatcher>
@@ -1130,4 +1131,14 @@ void QuickTools::checkUpdates() {
     });
     QTimer::singleShot(120000, p, [p] { if (p->state() != QProcess::NotRunning) p->kill(); });
     p->start(exe, {});
+}
+
+QVariantMap QuickTools::zoneTime(const QString &zone, double epochMs) {
+    const QDateTime utc = QDateTime::fromMSecsSinceEpoch(qint64(epochMs), Qt::UTC);
+    const QTimeZone tz(zone.toUtf8());
+    if (!tz.isValid()) return {};
+    const QDateTime there = utc.toTimeZone(tz), here = utc.toLocalTime();
+    const int diffSec = tz.offsetFromUtc(utc) - here.offsetFromUtc();
+    return {{"h", there.time().hour()}, {"m", there.time().minute()}, {"s", there.time().second()},
+            {"dayDiff", int(here.date().daysTo(there.date()))}, {"diffMin", diffSec / 60}};
 }

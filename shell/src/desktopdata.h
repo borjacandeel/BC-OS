@@ -145,6 +145,9 @@ public:
     Q_INVOKABLE static QString keyboardLayout();
     // Datos JSON de las apps (Calendario…): ~/.local/share/bc/<nombre>.json (nombre: letras minúsculas y guiones)
     Q_INVOKABLE static QString readData(const QString &name);
+    // Reloj ▸ Hora mundial: hora en una zona (IANA, «America/New_York») para el instante epochMs:
+    // { h, m, s, dayDiff (−1 ayer, 0 hoy, 1 mañana respecto a la hora local), diffMin (minutos respecto a la local) }
+    Q_INVOKABLE static QVariantMap zoneTime(const QString &zone, double epochMs);
     Q_INVOKABLE static bool writeData(const QString &name, const QString &json);
     // Archivos ▸ Recientes: ~/.local/share/recently-used.xbel (estándar freedesktop que escriben GTK y Qt)
     Q_INVOKABLE static QVariantList recentFiles(int max = 120);

@@ -356,6 +356,7 @@ Item {
             Image { visible: cell.kind === "" && !cell.stack && !thumbImg.visible; anchors.fill: parent; smooth: true; fillMode: Image.PreserveAspectFit
                     sourceSize: Qt.size(Math.ceil(dock.maxIcon * Screen.devicePixelRatio / 16) * 16, Math.ceil(dock.maxIcon * Screen.devicePixelRatio / 16) * 16); mipmap: true
                     source: cell.icon !== "" ? "file://" + cell.icon : (Quick.iconPath("application-x-executable") !== "" ? "file://" + Quick.iconPath("application-x-executable") : "qrc:/BCShell/apps/text-x-script.svg") }
+            LiveIcon { visible: live && cell.kind === "" && !cell.stack && !thumbImg.visible; anchors.fill: parent; appId: cell.appIdForAttention }
             // Pila de documentos: tres hojas apiladas con el archivo más reciente arriba
             Item {
                 visible: cell.stack; anchors.fill: parent

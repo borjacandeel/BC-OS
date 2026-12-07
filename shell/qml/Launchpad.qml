@@ -219,6 +219,7 @@ Item {
                                             source: cell.isFolder ? "" : (cell.modelData.app.iconPath ? "file://" + cell.modelData.app.iconPath
                                                     : (Quick.iconPath("application-x-executable") !== "" ? "file://" + Quick.iconPath("application-x-executable") : "qrc:/BCShell/apps/text-x-script.svg"))
                                         }
+                                        LiveIcon { visible: live && !cell.isFolder; anchors.fill: parent; appId: cell.isFolder ? "" : (cell.modelData.app.id || "") }
                                         // Carpeta: cuadro translúcido con hasta 9 iconos en miniatura (3×3)
                                         Rectangle {
                                             visible: cell.isFolder; anchors.fill: parent; radius: px(15)

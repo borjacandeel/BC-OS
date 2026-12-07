@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Reloj
+Comment=Hora mundial, cronómetro y temporizador
+Exec=bc-shell --app clock
+Icon=bc-clock
+Categories=Utility;Clock;
+StartupNotify=false
