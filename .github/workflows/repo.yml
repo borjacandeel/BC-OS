@@ -75,6 +75,10 @@ jobs:
             gpg --batch --yes --pinentry-mode loopback --passphrase '' --detach-sign --no-armor -u "$KEY" "$f"
           done
           rm -rf "$GNUPGHOME"; ls *.sig
+      - name: Quitar paquetes viejos de la release (límite de 1000 archivos)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash build/repo/prune-release.sh "repo-${{ matrix.arch }}" "$RUNNER_TEMP/repo" --conservar-publicado
       - name: Publicar en la release «repo»
         uses: softprops/action-gh-release@v2
         with:
@@ -92,3 +96,7 @@ jobs:
             Actualizar: `sudo bc-actualizar` (o Tienda ▸ Actualizaciones). Última construcción: ${{ env.VER }}
           files: |
             ${{ runner.temp }}/repo/*
+      - name: Quitar los paquetes que ya no usa la base de datos nueva
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash build/repo/prune-release.sh "repo-${{ matrix.arch }}" "$RUNNER_TEMP/repo"
