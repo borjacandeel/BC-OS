@@ -314,6 +314,8 @@ void SwayControl::hyprConnect() {
                 }
                 continue;
             }
+            // Botón izquierdo pulsado / soltado (atajos de ratón «no consumidores» de hyprland.lua): mosaico al arrastrar
+            if (line.startsWith("custom>>bc-boton-")) { line.trimmed().endsWith('1') ? snapPress() : snapRelease(); continue; }
             if (!line.startsWith("openwindow>>")) continue;
             const QList<QByteArray> f = line.mid(12).split(',');
             if (f.size() < 2 || f.at(1).startsWith("special")) continue;   // minimizadas (escritorio especial): no
@@ -328,7 +330,7 @@ void SwayControl::hyprConnect() {
         for (const QByteArray &line : d.split('\n')) {
             if (line.isEmpty()) continue;
             if (line.startsWith("windowtitle")) title = true;
-            else if (!line.startsWith("bell>>") && !line.startsWith("screencast>>")) structural = true;
+            else if (!line.startsWith("bell>>") && !line.startsWith("screencast>>") && !line.startsWith("custom>>")) structural = true;
         }
         if (structural) m_debounce.start();
         else if (title && !m_slow.isActive() && !m_debounce.isActive()) m_slow.start();
@@ -340,6 +342,95 @@ void SwayControl::hyprConnect() {
     m_debounce.setInterval(60);
     connect(&m_debounce, &QTimer::timeout, this, &SwayControl::refresh, Qt::UniqueConnection);
     m_hyprEvents.connectToServer(path);
+    m_snapTimer.setInterval(16);
+    connect(&m_snapTimer, &QTimer::timeout, this, &SwayControl::snapTick);
+}
+
+// ---- Mosaico al arrastrar ----------------------------------------------------------------------
+QRect SwayControl::snapZone(const QPoint &c, const QRect &mon, const QRect &a, int g) {
+    const int edge = 2;
+    const bool left = c.x() <= mon.left() + edge, right = c.x() >= mon.right() - edge, top = c.y() <= mon.top() + edge;
+    if (!left && !right && !top) return {};
+    const int hw = (a.width() - 3 * g) / 2, hh = (a.height() - 3 * g) / 2;
+    const int lx = a.x() + g, rx = a.x() + 2 * g + hw, ty = a.y() + g, by = a.y() + 2 * g + hh;
+    if (left || right) {
+        const int x = left ? lx : rx;
+        // Esquinas (la quinta parte de arriba o de abajo del borde): un cuarto de pantalla
+        if (c.y() < a.y() + a.height() / 5) return {x, ty, hw, hh};
+        if (c.y() > a.y() + a.height() * 4 / 5) return {x, by, hw, hh};
+        return {x, ty, hw, a.height() - 2 * g};
+    }
+    return {lx, ty, a.width() - 2 * g, a.height() - 2 * g};   // borde de arriba: llenar
+}
+
+void SwayControl::snapPress() {
+    if (!m_snapEnabled) return;
+    m_snapBtn = true; m_snapDragging = false; m_snapAddr.clear(); m_snapClock.start();
+    hyprQuery("j/monitors", [this](bool ok, const QByteArray &out) { if (ok) m_snapMonitors = out; });
+    m_snapTimer.start();
+}
+
+void SwayControl::snapRelease() {
+    m_snapBtn = false;
+    m_snapTimer.stop();
+    const QRect r = m_snapRect;
+    if (m_snapDragging && !r.isEmpty() && !m_snapAddr.isEmpty()) {
+        if (!m_untiled.contains(m_snapAddr)) m_untiled.insert(m_snapAddr, m_snapSize);
+        const QString w = "[==[address:" + m_snapAddr + "]==]";
+        hyprEval(QString("hl.dispatch(hl.dsp.window.resize({ x = %1, y = %2, window = %5 })); "
+                         "hl.dispatch(hl.dsp.window.move({ x = %3, y = %4, window = %5 }))")
+                     .arg(r.width()).arg(r.height()).arg(r.x()).arg(r.y()).arg(w));
+    }
+    m_snapDragging = false;
+    if (!m_snapRect.isNull()) { m_snapRect = QRect(); emit snapChanged(); }
+}
+
+void SwayControl::snapTick() {
+    if (m_snapBusy || !m_snapBtn) return;
+    // Por si no llegara el «soltar» (no debería): nunca más de 30 s consultando
+    if (m_snapClock.elapsed() > 30000) { m_snapDragging = false; snapRelease(); return; }
+    m_snapBusy = true;
+    hyprQuery("j/activewindow", [this](bool ok, const QByteArray &win) {
+        if (!ok || !m_snapBtn) { m_snapBusy = false; return; }
+        hyprQuery("j/cursorpos", [this, win](bool ok2, const QByteArray &cur) {
+            m_snapBusy = false;
+            if (!ok2 || !m_snapBtn) return;
+            const QJsonObject w = QJsonDocument::fromJson(win).object(), c = QJsonDocument::fromJson(cur).object();
+            const QString addr = w.value("address").toString();
+            const QJsonArray at = w.value("at").toArray(), size = w.value("size").toArray();
+            const bool floating = w.value("floating").toBool() && w.value("fullscreen").toInt() == 0;
+            if (addr.isEmpty() || !floating || at.size() < 2) { m_snapAddr.clear(); return; }
+            const QPoint pos(at.at(0).toInt(), at.at(1).toInt());
+            if (addr != m_snapAddr) { m_snapAddr = addr; m_snapAt0 = pos; m_snapDragging = false; m_snapSize = QSize(size.at(0).toInt(), size.at(1).toInt()); return; }
+            if (!m_snapDragging) {
+                if (pos == m_snapAt0) return;            // se pulsó pero la ventana no se mueve: no es un arrastre
+                m_snapDragging = true;
+                // Ventana que estaba en mosaico: al arrastrarla recupera su tamaño anterior (como macOS)
+                if (m_untiled.contains(addr)) {
+                    const QSize o = m_untiled.take(addr);
+                    m_snapSize = o;
+                    hyprEval(QString("hl.dispatch(hl.dsp.window.resize({ x = %1, y = %2, window = [==[address:%3]==] }))").arg(o.width()).arg(o.height()).arg(addr));
+                }
+            }
+            const QPoint p(qRound(c.value("x").toDouble()), qRound(c.value("y").toDouble()));
+            QRect zone;
+            for (const QJsonValue &mv : QJsonDocument::fromJson(m_snapMonitors).array()) {
+                const QJsonObject m = mv.toObject();
+                const double sc = m.value("scale").toDouble(1) > 0 ? m.value("scale").toDouble(1) : 1;
+                int mw = qRound(m.value("width").toInt() / sc), mh = qRound(m.value("height").toInt() / sc);
+                if (m.value("transform").toInt() % 2) std::swap(mw, mh);
+                const QRect mon(m.value("x").toInt(), m.value("y").toInt(), mw, mh);
+                if (!mon.contains(p)) continue;
+                const QJsonArray rs = m.value("reserved").toArray();
+                const int l = rs.size() > 3 ? rs.at(0).toInt() : 0, t = rs.size() > 3 ? rs.at(1).toInt() : 0;
+                const int r = rs.size() > 3 ? rs.at(2).toInt() : 0, b = rs.size() > 3 ? rs.at(3).toInt() : 0;
+                const QRect area = mon.adjusted(l, t, -r, -b);   // sin la barra de menús ni el Dock (zonas exclusivas)
+                zone = snapZone(p, mon, area);
+                break;
+            }
+            if (zone != m_snapRect) { m_snapRect = zone; emit snapChanged(); }
+        });
+    });
 }
 
 QVariantList SwayControl::parseHyprClients(const QByteArray &clients, QHash<int, QString> *addr) {

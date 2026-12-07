@@ -205,6 +205,10 @@ b(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 b(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 b("CTRL + mouse:272", hl.dsp.window.drag(), { mouse = true })
 b("CTRL + mouse:273", hl.dsp.window.resize(), { mouse = true })
+-- Mosaico al arrastrar a los bordes (como macOS): BC Shell necesita saber cuándo se pulsa y se suelta el botón
+-- izquierdo; estos atajos no se quedan el clic (non_consuming) y valen con cualquier modificador
+b("mouse:272", hl.dsp.event("bc-boton-1"), { non_consuming = true, ignore_mods = true })
+b("mouse:272", hl.dsp.event("bc-boton-0"), { non_consuming = true, ignore_mods = true, release = true })
 -- Multimedia y capturas
 b("XF86AudioRaiseVolume", sh("sh -c 'wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+; bc-ctl osd volume'"), { locked = true, repeating = true })
 b("XF86AudioLowerVolume", sh("sh -c 'wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-; bc-ctl osd volume'"), { locked = true, repeating = true })

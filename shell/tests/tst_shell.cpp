@@ -286,6 +286,15 @@ private slots:
         for (const char *c : {"floating toggle", "fullscreen toggle", "kill", "move scratchpad", "exec xdg-open https://example.org"})
             QVERIFY2(!SwayControl::translateToHyprland(QString::fromLatin1(c), addr, "1").isEmpty(), c);
     }
+    void mosaicoAlArrastrar() {
+        const QRect mon(0, 0, 1440, 900), area(0, 28, 1440, 782);
+        QVERIFY(SwayControl::snapZone({700, 400}, mon, area).isEmpty());                              // lejos de los bordes
+        QCOMPARE(SwayControl::snapZone({0, 400}, mon, area), QRect(8, 36, 708, 766));                  // mitad izquierda
+        QCOMPARE(SwayControl::snapZone({1439, 400}, mon, area), QRect(724, 36, 708, 766));             // mitad derecha
+        QCOMPARE(SwayControl::snapZone({0, 60}, mon, area), QRect(8, 36, 708, 379));                   // cuarto de arriba
+        QCOMPARE(SwayControl::snapZone({1439, 880}, mon, area), QRect(724, 423, 708, 379));            // cuarto de abajo
+        QCOMPARE(SwayControl::snapZone({700, 0}, mon, area), QRect(8, 36, 1424, 766));                 // arriba: llenar
+    }
     void arbolDeSway() {
         const QByteArray j = R"({"type":"root","nodes":[{"type":"output","nodes":[
           {"type":"workspace","name":"1","nodes":[

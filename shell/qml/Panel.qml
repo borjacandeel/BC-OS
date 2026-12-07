@@ -406,6 +406,17 @@ LayerWindow {
         Rectangle { anchors.fill: parent; color: "#ff8a2a"; opacity: UiState.mode === "night" ? 0.16 : 0.07 }
     }
 
+    // Mosaico al arrastrar una ventana a un borde (Hyprland): marco translúcido de la zona; por encima de las ventanas
+    // y por debajo de menús y avisos. Uno por pantalla (las adicionales, en su Instantiator).
+    Binding { target: Sway; property: "snapEnabled"; value: Settings.edgeTiling }
+    LayerWindow {
+        id: snapWin
+        layer: "top"; edges: ["top", "bottom", "left", "right"]; scope: "bc-mosaico"; passthrough: true
+        width: UiState.sw; height: UiState.sh
+        shown: Sway.hyprland && !UiState.locked && (Sway.snapRect.width > 0 || snapFrame.busy)
+        SnapFrame { id: snapFrame; origin: Qt.point(snapWin.screen ? snapWin.screen.virtualX : 0, snapWin.screen ? snapWin.screen.virtualY : 0) }
+    }
+
     Timer { id: osdDelay; property string kind: "volume"; interval: 180; onTriggered: if (!UiState.locked) { osdWin.shown = true; osd.show(kind) } }
     // OSD de volumen y brillo
     LayerWindow {
@@ -471,6 +482,13 @@ LayerWindow {
                 width: modelData.width; height: UiState.barH
                 shown: !UiState.splashing && !UiState.locked
                 MenuBar { anchors.fill: parent }
+            }
+            property LayerWindow snap2: LayerWindow {
+                screen: modelData
+                layer: "top"; edges: ["top", "bottom", "left", "right"]; scope: "bc-mosaico"; passthrough: true
+                width: modelData.width; height: modelData.height
+                shown: Sway.hyprland && !UiState.locked && (Sway.snapRect.width > 0 || sf2.busy)
+                SnapFrame { id: sf2; origin: Qt.point(modelData.virtualX, modelData.virtualY) }
             }
             property LayerWindow mission2: LayerWindow {
                 screen: modelData

@@ -4,6 +4,8 @@
 #include <QLocalSocket>
 #include <QObject>
 #include <QProcess>
+#include <QRect>
+#include <QElapsedTimer>
 #include <QTimer>
 #include <QVariantList>
 #include <functional>
@@ -51,6 +53,13 @@ public:
     Q_INVOKABLE void refresh();
 
     Q_PROPERTY(bool hyprland READ hyprland CONSTANT)
+    // Mosaico al arrastrar (Hyprland, como macOS): mientras se arrastra una ventana flotante con el puntero en un borde,
+    // snapRect es la zona donde quedará (coordenadas globales); al soltar, la ventana se coloca ahí.
+    Q_PROPERTY(QRect snapRect READ snapRect NOTIFY snapChanged)
+    Q_PROPERTY(bool snapEnabled MEMBER m_snapEnabled)
+    QRect snapRect() const { return m_snapRect; }
+    // Zona de mosaico para el puntero (x, y) en un monitor con área útil `area` (pruebas): vacía si no hay
+    static QRect snapZone(const QPoint &cursor, const QRect &monitor, const QRect &area, int gap = 8);
     bool hyprland() const { return m_hypr; }
     // Hyprland: traduce una orden de sway (las que usa BC Shell) a despachos de hyprctl (pruebas)
     static QStringList translateToHyprland(const QString &swayCmd, const QHash<int, QString> &addr, const QString &activeWs);
@@ -64,12 +73,26 @@ signals:
     void chromeChanged();
     void workspacesChanged();
     void layoutChanged();
+    void snapChanged();
     // Una app pide atención (ventana «urgente»: mensaje nuevo, descarga terminada…): el Dock rebota su icono
     void attention(const QString &appId);
 
 private:
     void readMode();
     void refreshHypr();
+    void snapPress();
+    void snapRelease();
+    void snapTick();
+    bool m_snapEnabled = true;
+    QTimer m_snapTimer;
+    QElapsedTimer m_snapClock;
+    bool m_snapBtn = false, m_snapBusy = false, m_snapDragging = false;
+    QString m_snapAddr;
+    QPoint m_snapAt0;
+    QSize m_snapSize;
+    QRect m_snapRect;
+    QByteArray m_snapMonitors;
+    QHash<QString, QSize> m_untiled;   // ventanas colocadas en mosaico → su tamaño anterior (se recupera al sacarlas)
     void hyprConnect();
     bool m_hypr = false;
     QHash<int, QString> m_addr;      // id entero → dirección de Hyprland (0x…)

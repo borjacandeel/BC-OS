@@ -46,6 +46,7 @@ Llegan también a los equipos instalados con `sudo bc-actualizar` (después, rei
   - arrastra una app sobre otra para crear una carpeta con el nombre de su categoría, o sobre una carpeta para añadirla;
   - la carpeta se abre creciendo desde su icono, con el resto atenuado; pulsa su nombre para cambiarlo;
   - arrastra una app fuera de la carpeta abierta para sacarla. Con una sola app, la carpeta desaparece.
+- **Mosaico al arrastrar** (Hyprland), como macOS: lleva una ventana al borde izquierdo o derecho para ocupar media pantalla, a una esquina para un cuarto o arriba para llenarla. Un marco translúcido muestra la zona y se desliza entre zonas; al soltar, la ventana se coloca. Al volver a arrastrarla recupera su tamaño. Se desactiva en Ajustes ▸ Escritorio y Dock.
 - **Arrastrar archivos** como en el Finder:
   - en Archivos (Iconos y Lista), arrastra un elemento a una carpeta, a un lugar de la barra lateral, a la barra de ruta o a la Papelera; el destino se resalta;
   - al soltar, el icono vuela encogiendo hasta el destino y este rebota; si no hay destino, vuelve a su sitio;

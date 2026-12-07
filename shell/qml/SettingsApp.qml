@@ -502,6 +502,9 @@ AppWindow {
                                  options: [qsTr("Efecto genio"), qsTr("Efecto escala")]
                                  current: Settings.minimizeEffect === "escala" ? 1 : 0
                                  onPicked: (i) => Settings.minimizeEffect = i === 1 ? "escala" : "genio" } }
+                Row2 { label: qsTr("Arrastrar ventanas a los bordes de la pantalla para organizarlas en mosaico"); value: ""; visible: Quick.realBlur
+                       Switch { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
+                                on: Settings.edgeTiling; onToggled: (v) => Settings.edgeTiling = v } }
                 Row2 { label: qsTr("Ampliación"); value: ""
                        Switch { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
                                 on: Settings.dockMagnify; onToggled: (v) => Settings.dockMagnify = v } }

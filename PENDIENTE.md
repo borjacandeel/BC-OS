@@ -16,7 +16,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 
 ## Pendiente del creador 2026-12-03: categorías 2 y 3 enteras + Ghostty, «a fondo todo»
 - [x] Ghostty: ya compilaba en la imagen (0.9.23); ahora paquete en [bc] (aarch64, reutilizado de la release si es la misma versión; x86_64 de [extra]), bc-os depende de él, Terminal por defecto con Hyprland y elegible en Ajustes. CI de repo.yml: Ghostty compila; la publicación fallaba por el límite de 1000 archivos de la release → prune-release.sh.
-- [ ] 2.1 Mosaico: encajar ventanas en los bordes con marco translúcido.
+- [x] 2.1 Mosaico: encajar ventanas en los bordes con marco translúcido (Hyprland: atajos de ratón no consumidores avisan al shell de pulsar/soltar; probado con Hyprland simulado y test). Falta probarlo en Hyprland real.
 - [x] 2.2 «Mostrar escritorio»: las ventanas salen hacia fuera y vuelven (Hyprland/sway con ventanas flotantes; en mosaico, minimizar).
 - [x] 2.3 Carpetas en Aplicaciones (arrastre probado con puntero real en Xvfb).
 - [x] 2.4 Archivos que vuelan al Dock o a una carpeta al soltarlos (Archivos: carpetas, barra lateral, ruta, Papelera; escritorio: carpetas y Papelera del Dock). Probado con Xvfb.
