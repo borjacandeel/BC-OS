@@ -15,9 +15,9 @@ const OUT = path.resolve(ROOT, '..', 'shell', 'assets', 'apps');
 const SIZE = 896, R = 232, SM = 0.4, X0 = 64;
 const BODY = squircle(SIZE, R, SM, X0, X0);
 const RIM = squircle(SIZE - 16, R - 8, SM, X0 + 8, X0 + 8);
-// Sombra difusa sin filtros (QtSvg): capas crecientes desplazadas +10 en Y.
-const SHADOW = [[4, '.06'], [12, '.05'], [22, '.04'], [34, '.03'], [48, '.02'], [62, '.012']]
-  .map(([e, o]) => `<path d="${squircle(SIZE + 2 * e, R + e, SM, X0 - e, X0 + 10 - e)}" fill="#000000" fill-opacity="${o}"/>`)
+// Sombra difusa sin filtros (QtSvg): seis capas que crecen «e» y bajan 2 + 0.55·e (más larga abajo).
+const SHADOW = [[3, '.08'], [9, '.05'], [16, '.04'], [24, '.03'], [32, '.02'], [40, '.012']]
+  .map(([e, o]) => `<path d="${squircle(SIZE + 2 * e, R + e, SM, X0 - e, X0 - e + Math.round(2 + 0.55 * e))}" fill="#000000" fill-opacity="${o}"/>`)
   .join('');
 
 const st = (o, c, op) => `<stop offset="${o}" stop-color="${c}"${op !== undefined ? ` stop-opacity="${op}"` : ''}/>`;

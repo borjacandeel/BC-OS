@@ -70,11 +70,16 @@ Llegan también a los equipos instalados con `sudo bc-actualizar` (después, rei
 - **Calendario**: doble clic en un día abre «Evento nuevo» en un popover que apunta al día (título, hora con flechas o «todo el día», color). Al pulsar un evento se ven sus datos y se cambian la hora, el color o el título, o se elimina.
 - **Notas**: botón «Aa» (Ctrl+T) para elegir el tipo de letra y el tamaño de las notas.
 - **Archivos**: el botón de etiquetas abre un popover con los colores y «Quitar etiquetas».
+- **App Reloj** nueva: Hora mundial con esferas analógicas (día o noche, diferencia horaria, + para añadir ciudades), Cronómetro con vueltas (la más rápida en verde y la más lenta en rojo) y Temporizador con anillo, flechas ▲▼, tiempos rápidos y aviso con sonido al terminar.
+- **Iconos vivos**: en el Dock, Aplicaciones, el selector de apps y Spotlight, el Calendario muestra el día de hoy y el Reloj la hora con las manecillas en marcha (segundero en los iconos grandes).
+- **Cursor de espera propio**: rueda azul animada (24 fotogramas) para «ocupado» y flecha con rueda pequeña para «cargando».
+- **Instantáneas** tiene icono nuevo.
 - **Color personalizado**: Ajustes ▸ Aspecto ▸ Color tiene una muestra multicolor que abre la rueda de color para elegir cualquier color de acento.
 - **Efecto escala al minimizar**: Ajustes ▸ Escritorio y Dock ▸ «Al minimizar, usar»: efecto genio o efecto escala.
 - Mission Control: los escritorios de arriba muestran sus ventanas en miniatura, cada ventana lleva el icono de su app debajo y los widgets e iconos del escritorio se funden al entrar.
 
 **Arreglos**
+- Las apps fijadas en el Dock por su archivo «.desktop» (Calendario, Instantáneas…) ya no salen con el icono genérico.
 - Animaciones revisadas fotograma a fotograma:
   - el Centro de notificaciones ya no cruza media pantalla al abrirse: entra desde la derecha;
   - la barra de capturas (⌘⇧5) tampoco cruza la pantalla;

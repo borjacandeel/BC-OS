@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { svgPathBbox } from 'svg-path-bbox';
-import { ROOT, KINDS, CATEGORIES, STROKE, NAME_RE, ALLOWED_COLORS } from './lib/spec.mjs';
+import { ROOT, KINDS, CATEGORIES, STROKE, NAME_RE, ALLOWED_COLORS, DOCK_OWN, DOCK, DOCK_COLORS, CURSOR, CURSOR_COLORS } from './lib/spec.mjs';
 import { listSources, rootAttrs, readJSON } from './lib/util.mjs';
 
 const argv = process.argv.slice(2);
@@ -161,6 +161,56 @@ for (const s of sources) {
   }
   for (const [k, v] of fam) if (v.length > 2 && !v.every((n) => /^(papel|plata)$/.test(n))) { errors++; console.error(`ERROR  familia de color ${k}: ${v.length} apps (${v.join(', ')}); máximo 2`); }
 }
+// SPEC §7.8 y §7.9: iconos propios del Dock MacOS-Like (shell/assets/apps) y cursor de espera.
+// Fuera de src/ (no entran en el build ni en el tema BC), pero con las mismas reglas de limpieza.
+if (i0 < 0) {
+  const checkLoose = (f, { viewBox, colors, body }) => {
+    if (!fs.existsSync(f)) { err(f, 'no existe (regenera con scripts/authoring/)'); return; }
+    const svg = fs.readFileSync(f, 'utf8');
+    if (!/^<svg\b/.test(svg.trim())) { err(f, 'no empieza por <svg>'); return; }
+    const root = rootAttrs(svg);
+    if (root.viewBox !== viewBox) err(f, `viewBox «${root.viewBox}», debe ser «${viewBox}»`);
+    if ('width' in root || 'height' in root) err(f, 'width/height en la raíz (usa solo viewBox)');
+    if (FORBIDDEN_ATTR.test(svg)) err(f, 'atributo prohibido (transform/style/class/data-*/metadatos de editor)');
+    if (/<!--/.test(svg)) warn(f, 'comentarios en el SVG');
+    const els = elements(svg);
+    for (const e of els) if (FORBIDDEN_TAGS.includes(e.tag)) err(f, `etiqueta <${e.tag}> no permitida (sin raster, texto ni filtros: QtSvg)`);
+    const ids = new Set(els.map((e) => e.attrs.id).filter(Boolean));
+    for (const m of svg.matchAll(/url\(#([^)]+)\)/g)) if (!ids.has(m[1])) err(f, `url(#${m[1]}) sin definir`);
+    for (const m of svg.matchAll(/(?:fill|stroke|stop-color)="(#[0-9a-fA-F]{3,8})"/g)) {
+      const c = m[1].toUpperCase();
+      if (!ALLOWED_COLORS.has(c) && !colors.has(c)) err(f, `color ${c} fuera de la paleta (SPEC §6, §7.8, §7.9)`);
+    }
+    if (svg.includes('currentColor')) err(f, 'currentColor no permitido');
+    const size = +viewBox.split(' ')[2];
+    for (const e of els) {
+      let bb; try { bb = bboxOfElement(e.tag, e.attrs); } catch { bb = null; }
+      if (bb && (bb[0] < 0 || bb[1] < 0 || bb[2] > size || bb[3] > size)) err(f, `<${e.tag}> sale del lienzo ${size}`);
+    }
+    if (body) {
+      const bp = els.find((e) => e.tag === 'path' && /url\(#bg\)/.test(e.attrs.fill || ''));
+      if (!bp) err(f, 'falta la loseta con fill="url(#bg)"');
+      else {
+        const [x0, y0, x1, y1] = svgPathBbox(bp.attrs.d);
+        if ([x0, y0].some((v) => Math.abs(v - body[0]) > 1) || [x1, y1].some((v) => Math.abs(v - body[1]) > 1)) err(f, `loseta ${[x0, y0, x1, y1].map((v) => +v.toFixed(1))} debe ocupar ${body[0]}–${body[1]}`);
+      }
+    }
+  };
+  const SHELL_APPS = path.join(ROOT, '..', 'shell', 'assets', 'apps');
+  let n = 0;
+  for (const name of DOCK_OWN) { checkLoose(path.join(SHELL_APPS, name + '.svg'), { viewBox: DOCK.viewBox, colors: DOCK_COLORS, body: DOCK.body }); n++; }
+  for (const d of CURSOR.dirs) {
+    const dir = path.join(ROOT, 'mcmojave', d);
+    const frames = fs.existsSync(dir) ? fs.readdirSync(dir).filter((x) => x.endsWith('.svg')).sort() : [];
+    if (!frames.length) { err(dir, 'sin fotogramas'); continue; }
+    for (const fr of frames) {
+      if (!new RegExp(`^${d}-\\d{2}\\.svg$`).test(fr)) err(path.join(dir, fr), `nombre de fotograma inválido (${d}-NN.svg)`);
+      checkLoose(path.join(dir, fr), { viewBox: CURSOR.viewBox, colors: CURSOR_COLORS }); n++;
+    }
+  }
+  console.log(`lint (Dock MacOS-Like y cursores): ${n} archivos`);
+}
+
 // meta.json sin icono
 const bases = new Set(sources.map((s) => s.base));
 if (i0 < 0) for (const k of Object.keys(META)) if (!bases.has(k)) { warnings++; console.warn(`aviso  meta.json: «${k}» no tiene SVG`); }

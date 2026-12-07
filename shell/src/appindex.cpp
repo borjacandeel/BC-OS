@@ -173,6 +173,7 @@ bool AppIndex::launch(const QString &id) {
 QVariantMap AppIndex::infoFor(const QString &appId) const {
     if (appId.isEmpty()) return {};
     QString a = appId.toLower();
+    if (a.endsWith(QLatin1String(".desktop"))) a.chop(8);   // «app:bc-restore.desktop» del Dock salía con el icono genérico
     // Las terminales reales (ocultas en el lanzador) se presentan como «Terminal» de BC
     if (a == "com.mitchellh.ghostty" || a == "alacritty" || a == "foot") a = "bc-terminal";
     auto info = [](const Entry &e) { return QVariantMap{{"id", e.id}, {"name", e.name}, {"icon", e.icon}, {"iconPath", resolveIcon(e.icon)}}; };

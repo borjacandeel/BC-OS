@@ -19,13 +19,13 @@ from PIL import Image
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 DESTINO = os.path.join(AQUI, "McMojave-cursors", "cursors")
-TAMANOS = [24, 30, 36, 48, 72, 96]          # los de McMojave más los grandes de «agitar el ratón»
-BASE = 32                                   # los SVG se dibujan en 32×32
+TAMANOS = [24, 30, 36, 48, 72, 96]          # nominales: los de McMojave más los grandes de «agitar el ratón»
+BASE = 32                                   # los SVG se dibujan en 32×32 = nominal 24 (imagen = nominal × 4/3, como McMojave)
 
 
 def leer_leeme(carpeta):
     """Punto caliente y milisegundos por fotograma del LEEME.md (valores por defecto si no se encuentran)."""
-    hot, ms = None, 60
+    hot, ms = None, 40
     try:
         t = open(os.path.join(carpeta, "LEEME.md"), encoding="utf-8").read()
     except OSError:
@@ -46,7 +46,7 @@ def rasterizar(svg, px):
 
 def argb_premultiplicado(img):
     out = bytearray()
-    for r, g, b, a in img.getdata():
+    for r, g, b, a in (img.get_flattened_data() if hasattr(img, "get_flattened_data") else img.getdata()):
         out += struct.pack("<I", (a << 24) | ((r * a // 255) << 16) | ((g * a // 255) << 8) | (b * a // 255))
     return bytes(out)
 
@@ -72,10 +72,11 @@ def generar(nombre, carpeta, hot_defecto):
     hot, ms = leer_leeme(carpeta)
     hot = hot or hot_defecto
     imagenes = []
-    for px in TAMANOS:
+    for nominal in TAMANOS:
+        px = round(nominal * 4 / 3)
         k = px / BASE
         for svg in svgs:
-            imagenes.append((px, rasterizar(svg, px), round(hot[0] * k), round(hot[1] * k), ms))
+            imagenes.append((nominal, rasterizar(svg, px), round(hot[0] * k), round(hot[1] * k), ms))
     ruta = os.path.join(DESTINO, nombre)
     if os.path.islink(ruta):
         os.unlink(ruta)
@@ -85,4 +86,4 @@ def generar(nombre, carpeta, hot_defecto):
 
 if __name__ == "__main__":
     generar("wait", os.path.join(AQUI, "espera"), (16, 16))
-    generar("progress", os.path.join(AQUI, "progreso"), (4, 3))
+    generar("progress", os.path.join(AQUI, "progreso"), (4, 4))

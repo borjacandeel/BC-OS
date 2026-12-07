@@ -59,3 +59,13 @@ export const PALETTE = {
 export const ALLOWED_COLORS = new Set(Object.values(PALETTE).flat().map((c) => c.toUpperCase()));
 
 export const NAME_RE = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
+
+// SPEC §7.8: iconos propios del Dock «MacOS-Like» (shell/assets/apps), escritos por
+// scripts/authoring/dock-dynamic.mjs. Loseta oscura neutra para casar con el resto del Dock.
+export const DOCK_OWN = ['bc-calendar-base', 'bc-clock-base', 'bc-clock', 'bc-restore'];
+export const DOCK = { viewBox: '0 0 1024 1024', size: 1024, body: [64, 960] };
+export const DOCK_COLORS = new Set(['#414144', '#232326', '#1C1C1E']);
+// SPEC §7.9: cursor de espera (icons/mcmojave/espera, progreso), scripts/authoring/cursor-espera.mjs.
+// #151515 y #FDFDFD son el negro y el blanco de la flecha de McMojave (para que no salte al cambiar).
+export const CURSOR = { viewBox: '0 0 32 32', size: 32, dirs: ['espera', 'progreso'] };
+export const CURSOR_COLORS = new Set(['#151515', '#FDFDFD']);

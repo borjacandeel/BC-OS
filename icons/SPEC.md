@@ -1,6 +1,6 @@
 # SPEC — Pack de iconos BC OS (macOS minimal)
 
-Fuente de verdad del pack. Versión 0.2.0 (añade §7.7, capas de vidrio «Golden Gate»). La parte ejecutable vive en `icons/scripts/lib/spec.mjs` (constantes) y `icons/scripts/lint.mjs` (reglas): si algo de aquí cambia, cambia también allí. Todo icono nuevo debe pasar `npm run lint` sin errores ni avisos.
+Fuente de verdad del pack. Versión 0.3.0 (añade §7.8, iconos propios del Dock MacOS-Like, y §7.9, cursor de espera; 0.2.0: §7.7, capas de vidrio «Golden Gate»). La parte ejecutable vive en `icons/scripts/lib/spec.mjs` (constantes) y `icons/scripts/lint.mjs` (reglas): si algo de aquí cambia, cambia también allí. Todo icono nuevo debe pasar `npm run lint` sin errores ni avisos.
 
 Originalidad: se capta la sensación de macOS (proporciones, suavidad, luz) sin copiar glifos de SF Symbols ni iconos de apps de Apple. Cada path es propio. Sin logo ni nombres de Apple.
 
@@ -189,6 +189,22 @@ Opcional para cualquier app y obligatorio en las apps del Dock rediseñadas desd
 `@32` conserva las capas 1, 3 y 4 sin borde de vidrio ni sombra del objeto (trazos 64); `@16` deja solo el objeto principal (trazo ≥ 80, sin degradados de glifo ni detalles). Autoría reproducible: `node scripts/authoring/golden-gate.mjs` (coordenadas del glifo escritas a mano; squircle de `geom.mjs`).
 
 Variantes oscura y tintada: aún no forman parte del formato (ver propuesta en `REVIEW.md`, «Propuesta 0.3»).
+
+### 7.8 Iconos propios del Dock «MacOS-Like» (v0.3)
+El Dock usa el tema MacOS-Like (terceros, GPL) en `shell/assets/apps/`. Los iconos que BC añade a ese conjunto siguen este formato, no el de §7.1–7.7, para no desentonar. Viven solo en `shell/assets/apps/` (no en `src/`, no entran en el tema `BC`) y se escriben con `node scripts/authoring/dock-dynamic.mjs`. Lista en `DOCK_OWN` (`spec.mjs`): `bc-calendar-base`, `bc-clock-base`, `bc-clock`, `bc-restore`. El lint los comprueba (viewBox, sin raster/texto/filtros/`transform`, colores, loseta).
+- Lienzo `0 0 1024 1024`, sin `width`/`height`. Vectorial puro: sin `<image>`, `<filter>` ni `<text>` (QtSvg).
+- Loseta: `squircle(896, 232, 0.4, 64, 64)` (de 64 a 960; misma silueta medida que la del tema). Degradado vertical `bg` de y 64 a 960: `#414144` (0) → `#232326` (.55) → `#1C1C1E` (1). Estos tres grises solo se admiten aquí (`DOCK_COLORS`).
+- Sombra sin filtros: 6 losetas crecientes `e` = 3, 9, 16, 24, 32, 40, bajadas `2 + 0.55·e`, `#000000` con opacidad .08, .05, .04, .03, .02, .012 (≈ .20 en el borde, se apaga a 40–60 px; más larga abajo). Nada sale del lienzo.
+- Borde de luz: loseta interior `squircle(880, 224, 0.4, 72, 72)` con trazo 10 y dos degradados blancos: `ra` de (157,171) .38 a (640,684) 0 y `rb` de (912,896) .3 a (768,736) 0.
+- Glifo: colores de §6 y §7.4. Sombra del objeto +8 a +22 en Y con `#000000` .14–.34. Grosores libres (el Dock nunca baja de 64 px reales).
+- Iconos dinámicos (`-base`): la loseta y lo fijo; el escritorio dibuja encima lo que cambia. Medidas en `shell/assets/apps/LEEME-dinamicos.md`: Calendario (día de la semana `#FF5F57` Inter SemiBold y número `#F5F5F7` Inter Light) y Reloj (esfera clara `#FFFFFF`→`#E4E9F2` r 340 en (512,512), 12 marcas `#0B1220`, la de las 12 en `#2F7BFF`, segundero `#2F7BFF`; sin números ni aro blanco).
+- `bc-restore` (Instantáneas): tres capas isométricas (dos de vidrio blanco .12/.2 y la actual en violeta `#B49CFF`→`#6B4FE0` con canto `#4F5BDB`) y una insignia blanca con flecha antihoraria y manecillas. Sin flecha que rodee un reloj (no recordar a apps de Apple).
+
+### 7.9 Cursor de espera (v0.3)
+Propio de BC y animado; sustituye `wait`/`watch` y `progress`/`left_ptr_watch` de McMojave. Fotogramas SVG de 32×32 (tamaño nominal Xcursor 24) en `icons/mcmojave/espera/espera-NN.svg` y `icons/mcmojave/progreso/progreso-NN.svg`, escritos por `node scripts/authoring/cursor-espera.mjs`. Medidas, punto caliente y tiempos en `icons/mcmojave/espera/LEEME.md`.
+- Anillo (no disco ni pétalos de colores): contorno `#04111F` (r 12.75 a 5.75, hueco transparente), pista `#E4E9F2` (r 12 a 6.5) y cometa de 210° (14 arcos superpuestos `#67D3FF`/`#2F7BFF` a .16, cabeza de 30° `#1F63D6` con terminación redonda). 24 fotogramas de 15°, sentido horario.
+- Progreso: la flecha de McMojave redibujada en vector en la misma posición (negro `#151515`, contorno `#FDFDFD` 1 px, sombra suave) y el anillo a escala .55 centrado en (23,23).
+- Sin `transform`, `width`/`height`, filtros ni texto; colores de §6 más `#151515` y `#FDFDFD` (`CURSOR_COLORS`).
 
 ## 8. Proceso de diseño de un icono
 
