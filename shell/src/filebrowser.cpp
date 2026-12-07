@@ -162,9 +162,40 @@ bool FileBrowser::renameAt(int row, const QString &newName) {
     return true;
 }
 
+bool FileBrowser::transfer(const QString &srcPath, const QString &dir, bool copy) {
+    const QFileInfo fi(srcPath);
+    if (!fi.exists() && !fi.isSymLink()) return false;
+    const QDir d(dir);
+    if (!d.exists()) return false;
+    // Soltar en su propia carpeta o dentro de sí misma no hace nada (como en el Finder)
+    const QString src = fi.absoluteFilePath(), dst = QFileInfo(dir).absoluteFilePath();
+    if (!copy && QFileInfo(src).absolutePath() == dst) return false;
+    if (fi.isDir() && (dst == src || dst.startsWith(src + "/"))) { emit operationFailed(tr("No se puede mover una carpeta dentro de sí misma")); return false; }
+    QString name = fi.fileName();
+    if (d.exists(name)) {
+        if (copy && QFileInfo(src).absolutePath() == dst) {
+            const QString base = fi.isDir() || fi.completeBaseName().isEmpty() ? name : fi.completeBaseName();
+            const QString ext = fi.isDir() || fi.suffix().isEmpty() ? QString() : "." + fi.suffix();
+            name = uniqueName(d, base + tr(" copia") + ext);
+        } else name = uniqueName(d, name);
+    }
+    const QString to = d.filePath(name);
+    bool ok;
+    if (copy) ok = QProcess::execute("cp", {"-a", "--", src, to}) == 0;
+    else ok = moveAny(src, to);
+    if (!ok) { emit operationFailed(copy ? tr("No se pudo copiar") : tr("No se pudo mover")); return false; }
+    reload();
+    return true;
+}
+
 bool FileBrowser::trashAt(int row) {
     if (row < 0 || row >= m_items.size() || inTrash()) return false;
-    const QFileInfo fi = m_items.at(row);
+    return trashFile(m_items.at(row).absoluteFilePath());
+}
+
+bool FileBrowser::trashFile(const QString &src) {
+    const QFileInfo fi(src);
+    if ((!fi.exists() && !fi.isSymLink()) || fi.absoluteFilePath().startsWith(QDir::cleanPath(trashPath()) + "/")) return false;
     const QDir files(trashPath()), info(dataHome() + "/Trash/info");
     QDir().mkpath(files.path());
     QDir().mkpath(info.path());

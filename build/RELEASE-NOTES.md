@@ -46,6 +46,11 @@ Llegan también a los equipos instalados con `sudo bc-actualizar` (después, rei
   - arrastra una app sobre otra para crear una carpeta con el nombre de su categoría, o sobre una carpeta para añadirla;
   - la carpeta se abre creciendo desde su icono, con el resto atenuado; pulsa su nombre para cambiarlo;
   - arrastra una app fuera de la carpeta abierta para sacarla. Con una sola app, la carpeta desaparece.
+- **Arrastrar archivos** como en el Finder:
+  - en Archivos (Iconos y Lista), arrastra un elemento a una carpeta, a un lugar de la barra lateral, a la barra de ruta o a la Papelera; el destino se resalta;
+  - al soltar, el icono vuela encogiendo hasta el destino y este rebota; si no hay destino, vuelve a su sitio;
+  - con ⌥ (Alt) o Ctrl se copia y el icono lleva la insignia verde «+»;
+  - en el escritorio, suelta un icono sobre una carpeta para meterlo dentro, o sobre la Papelera del Dock: vuela hasta ella.
 - **Efecto escala al minimizar**: Ajustes ▸ Escritorio y Dock ▸ «Al minimizar, usar»: efecto genio o efecto escala.
 - Mission Control: los escritorios de arriba muestran sus ventanas en miniatura, cada ventana lleva el icono de su app debajo y los widgets e iconos del escritorio se funden al entrar.
 

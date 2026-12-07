@@ -44,6 +44,8 @@ public:
     Q_INVOKABLE QString nameAt(int row) const;
     Q_INVOKABLE bool newFolder(const QString &name);
     Q_INVOKABLE bool renameAt(int row, const QString &newName);
+    Q_INVOKABLE bool transfer(const QString &src, const QString &dir, bool copy);   // arrastrar a una carpeta (mover o, con ⌥, copiar)
+    Q_INVOKABLE bool trashFile(const QString &src);
     Q_INVOKABLE bool trashAt(int row);                    // mueve a la papelera (especificación FreeDesktop)
     Q_INVOKABLE bool restoreAt(int row);                  // solo dentro de la papelera
     Q_INVOKABLE bool deleteAt(int row);                   // eliminación definitiva, solo en la papelera

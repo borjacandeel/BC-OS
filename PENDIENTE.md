@@ -15,15 +15,15 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - ARM64 únicamente. Base Arch Linux ARM.
 
 ## Pendiente del creador 2026-12-03: categorías 2 y 3 enteras + Ghostty, «a fondo todo»
-- [x] Ghostty: ya compilaba en la imagen (0.9.23); ahora paquete en [bc] (aarch64, reutilizado de la release si es la misma versión; x86_64 de [extra]), bc-os depende de él, Terminal por defecto con Hyprland y elegible en Ajustes. Falta ver el CI de repo.yml.
+- [x] Ghostty: ya compilaba en la imagen (0.9.23); ahora paquete en [bc] (aarch64, reutilizado de la release si es la misma versión; x86_64 de [extra]), bc-os depende de él, Terminal por defecto con Hyprland y elegible en Ajustes. CI de repo.yml: Ghostty compila; la publicación fallaba por el límite de 1000 archivos de la release → prune-release.sh.
 - [ ] 2.1 Mosaico: encajar ventanas en los bordes con marco translúcido.
 - [x] 2.2 «Mostrar escritorio»: las ventanas salen hacia fuera y vuelven (Hyprland/sway con ventanas flotantes; en mosaico, minimizar).
 - [x] 2.3 Carpetas en Aplicaciones (arrastre probado con puntero real en Xvfb).
-- [ ] 2.4 Archivos que vuelan al Dock o a una carpeta al soltarlos.
+- [x] 2.4 Archivos que vuelan al Dock o a una carpeta al soltarlos (Archivos: carpetas, barra lateral, ruta, Papelera; escritorio: carpetas y Papelera del Dock). Probado con Xvfb.
 - [ ] 2.5 Fondos animados en bloqueo y salvapantallas.
 - [ ] 2.6 Agitar el ratón para agrandar el puntero.
 - [x] 2.7 Ajustes: genio o escala al minimizar.
-- [ ] 3.1 Archivos: lista con carpetas desplegables (▸), panel con datos de la foto, insignia (+) al copiar arrastrando.
+- [ ] 3.1 Archivos: lista con carpetas desplegables (▸), panel con datos de la foto. Hecho: insignia (+) al copiar arrastrando.
 - [ ] 3.2 Diálogos propios de Abrir y Guardar (portal FileChooser).
 - [ ] 3.3 Controles: popovers con flecha, selector de color, selector de tipografías, steppers numéricos.
 - [ ] 3.4 Iconos (icon-designer, pedido por el creador): reloj del Dock con manecillas, calendario con la fecha del día, cursor de espera, Instantáneas.

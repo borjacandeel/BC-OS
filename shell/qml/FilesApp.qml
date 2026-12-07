@@ -46,6 +46,35 @@ AppWindow {
     function goTab(i) { tab = i; Files.open(tabs[i]) }
     readonly property var sel: current >= 0 ? Files.infoAt(current) : null
 
+    // ---- Arrastrar y soltar (como el Finder) -----------------------------------------------
+    // Se arrastra un elemento de Iconos o Lista hasta una carpeta, un lugar de la barra lateral, la barra de ruta
+    // o la Papelera. Con ⌥ (Alt) o Ctrl se copia: el icono lleva la insignia verde «+». Al soltar, el icono vuela
+    // encogiendo hasta el destino y este rebota; si no hay destino, vuelve a su sitio.
+    property var drag: null              // { path, name, kind, from: punto de origen en fx }
+    property point dragPos: Qt.point(0, 0)
+    property bool dragCopy: false
+    property Item dropItem: null
+    property string dropPath: ""
+    property bool dropTrash: false
+    property string movedPath: ""        // ya soltado: oculto mientras el destino rebota y se mueve de verdad
+    function beginDrag(path, name, kind, src, mx, my) {
+        if (Files.inTrash) return
+        const o = src.mapToItem(fx, mx, my)
+        drag = { path: path, name: name, kind: kind, from: o }
+        dragPos = o
+    }
+    function moveDrag(src, mx, my, mods) {
+        const p = src.mapToItem(fx, mx, my)
+        dragPos = p
+        dragCopy = (mods & (Qt.AltModifier | Qt.ControlModifier)) !== 0
+        const t = fx.dropTargetAt(p.x, p.y)
+        dropItem = t ? t.item : null; dropPath = t ? t.path : ""; dropTrash = !!t && !!t.trash
+    }
+    function endDrag() {
+        if (!drag) return
+        if (dropItem) fx.flyTo(dropItem); else fx.flyBack()
+    }
+
             component Head: Text { x: 18; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.Bold; height: 26; verticalAlignment: Text.AlignBottom; bottomPadding: 4 }
             component Place: Rectangle {
                 id: pl
@@ -54,9 +83,13 @@ AppWindow {
                 property bool on: false
                 property color tint: Theme.accent
                 property bool fill: true
+                property string dropPath: ""
+                property bool isTrash: false
                 signal hit()
                 x: 10; width: side.width - 20; height: 28; radius: 7
-                color: on ? (win.active ? Theme.tileFill : Theme.tileFill) : (phov.containsMouse ? Qt.rgba(0.5, 0.5, 0.5, 0.08) : "transparent")
+                color: win.dropItem === pl ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.28)
+                     : on ? Theme.tileFill : (phov.containsMouse ? Qt.rgba(0.5, 0.5, 0.5, 0.08) : "transparent")
+                border.width: win.dropItem === pl ? 1.5 : 0; border.color: Theme.accent
                 // Golden Gate: iconos en color solo en la ventana activa
                 Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: pl.icon; size: 16; color: win.active ? pl.tint : Theme.textSecondary; filled: pl.on && pl.fill }
                 Text { x: 34; anchors.verticalCenter: parent.verticalCenter; text: pl.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
@@ -188,11 +221,12 @@ AppWindow {
                 Repeater {
                     model: win.places
                     Place { icon: modelData.icon; label: modelData.name; on: Files.path === Files.placePath(modelData.key) && !Files.inTrash && !win.recents
+                            dropPath: Files.placePath(modelData.key)
                             onHit: { win.tagFilter = ""; Files.setTagFilter(""); Files.place(modelData.key) } }
                 }
                 Head { text: qsTr("Ubicaciones") }
                 Place { icon: "computer-symbolic"; label: qsTr("Este equipo"); on: Files.path === "/"; tint: Theme.textSecondary; onHit: Files.open("/") }
-                Place { icon: Icons.trash; label: qsTr("Papelera"); on: Files.inTrash; tint: Theme.textSecondary; onHit: Files.openTrash() }
+                Place { icon: Icons.trash; label: qsTr("Papelera"); on: Files.inTrash; tint: Theme.textSecondary; onHit: Files.openTrash(); isTrash: true }
                 Head { text: qsTr("Etiquetas") }
                 Repeater {
                     model: ["rojo", "naranja", "amarillo", "verde", "azul", "morado", "gris"]
@@ -279,8 +313,13 @@ AppWindow {
                         required property var tags
                         required property string filePath
                         width: grid.cellWidth; height: grid.cellHeight
+                        readonly property bool isFolder: cell.kind === "carpeta"
+                        readonly property string dropPath: isFolder ? cell.filePath : ""
+                        // El elemento que se arrastra se queda atenuado en su sitio (como en el Finder)
+                        opacity: win.movedPath === cell.filePath ? 0 : win.drag && win.drag.path === cell.filePath ? 0.45 : 1
                         Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: 2; width: 74; height: 66; radius: 7
-                                    color: win.current === cell.index ? Theme.tileFill : "transparent" }
+                                    color: win.dropItem === cell ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22) : win.current === cell.index ? Theme.tileFill : "transparent"
+                                    border.width: win.dropItem === cell ? 1.5 : 0; border.color: Theme.accent }
                         FileGlyph { visible: cell.kind !== "imagen" || thumb.status !== Image.Ready; kind: cell.kind; path: cell.filePath; anchors.horizontalCenter: parent.horizontalCenter; y: 6; width: 70; height: 58 }
                         // Miniatura de las imágenes (como Finder), con borde blanco fino y sombra
                         Rectangle { visible: thumb.status === Image.Ready; anchors.centerIn: thumb; width: thumb.paintedWidth + 4; height: thumb.paintedHeight + 4; color: "white"; radius: 2
@@ -298,7 +337,18 @@ AppWindow {
                                    color: win.current === cell.index ? "white" : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                         }
                         MouseArea {
+                            id: cma
                             anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            property point press
+                            preventStealing: win.drag !== null
+                            onPressed: (m) => press = Qt.point(m.x, m.y)
+                            onPositionChanged: (m) => {
+                                if (!(m.buttons & Qt.LeftButton)) return
+                                if (!win.drag && Math.hypot(m.x - press.x, m.y - press.y) > 6) { win.current = cell.index; win.beginDrag(cell.filePath, cell.name, cell.kind, cma, press.x, press.y) }
+                                if (win.drag) win.moveDrag(cma, m.x, m.y, m.modifiers)
+                            }
+                            onReleased: (m) => { if (win.drag) win.dragCopy = (m.modifiers & (Qt.AltModifier | Qt.ControlModifier)) !== 0; win.endDrag() }
+                            onCanceled: win.endDrag()
                             onClicked: (m) => { win.current = cell.index; fx.forceActiveFocus(); if (m.button === Qt.RightButton) { const p = mapToItem(fx, m.x, m.y); fx.showMenu(p.x, p.y, true) } }
                             onDoubleClicked: Files.activate(cell.index)
                         }
@@ -331,8 +381,12 @@ AppWindow {
                             required property string modifiedText
                             required property string mime
                             required property var tags
+                            required property string filePath
+                            readonly property string dropPath: kind === "carpeta" ? filePath : ""
                             width: list.width; height: 24; radius: 5
-                            color: win.current === index ? Theme.accent : (index % 2 ? Theme.tileFill : "transparent")
+                            opacity: win.movedPath === lr.filePath ? 0 : win.drag && win.drag.path === lr.filePath ? 0.45 : 1
+                            color: win.dropItem === lr ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.28) : win.current === index ? Theme.accent : (index % 2 ? Theme.tileFill : "transparent")
+                            border.width: win.dropItem === lr ? 1.5 : 0; border.color: Theme.accent
                             readonly property color ink: win.current === index ? "white" : Theme.textPrimary
                             Row {
                                 anchors.verticalCenter: parent.verticalCenter
@@ -345,7 +399,17 @@ AppWindow {
                                 Text { width: hdr.width * 0.12; leftPadding: 8; text: lr.sizeText; color: win.current === lr.index ? "white" : Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                                 Text { width: hdr.width * 0.18; leftPadding: 8; text: lr.mime; color: win.current === lr.index ? "white" : Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12; elide: Text.ElideRight }
                             }
-                            MouseArea { anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            MouseArea { id: lma; anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                        property point press
+                                        preventStealing: win.drag !== null
+                                        onPressed: (m) => press = Qt.point(m.x, m.y)
+                                        onPositionChanged: (m) => {
+                                            if (!(m.buttons & Qt.LeftButton)) return
+                                            if (!win.drag && Math.hypot(m.x - press.x, m.y - press.y) > 6) { win.current = lr.index; win.beginDrag(lr.filePath, lr.name, lr.kind, lma, press.x, press.y) }
+                                            if (win.drag) win.moveDrag(lma, m.x, m.y, m.modifiers)
+                                        }
+                                        onReleased: (m) => { if (win.drag) win.dragCopy = (m.modifiers & (Qt.AltModifier | Qt.ControlModifier)) !== 0; win.endDrag() }
+                                        onCanceled: win.endDrag()
                                         onClicked: (m) => { win.current = lr.index; fx.forceActiveFocus(); if (m.button === Qt.RightButton) { const p = mapToItem(fx, m.x, m.y); fx.showMenu(p.x, p.y, true) } }
                                         onDoubleClicked: Files.activate(lr.index) }
                         }
@@ -527,17 +591,22 @@ AppWindow {
                 anchors.bottom: parent.bottom; width: parent.width; height: 26; color: "transparent"
                 Rectangle { width: parent.width; height: 1; color: Theme.hairline }
                 Row {
+                    id: crumbRow
                     x: 10; anchors.verticalCenter: parent.verticalCenter; spacing: 4
                     Text { visible: win.recents; text: qsTr("Recientes"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; anchors.verticalCenter: parent.verticalCenter }
                     Repeater {
                         model: win.recents ? [] : Files.crumbs
                         Row {
+                            id: crumb
                             required property var modelData
                             required property int index
+                            readonly property string dropPath: modelData.path
                             spacing: 4
                             Text { visible: index > 0; text: "›"; color: Theme.textSecondary; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
                             Icon { name: "folder-symbolic"; size: 12; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
                             Text { text: modelData.home ? qsTr("Inicio") : modelData.name; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; anchors.verticalCenter: parent.verticalCenter
+                                   Rectangle { z: -1; anchors.fill: parent; anchors.margins: -3; anchors.leftMargin: -22; radius: 4
+                                               visible: win.dropItem === crumb; color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.28) }
                                    MouseArea { anchors.fill: parent; onClicked: Files.open(modelData.path) } }
                         }
                     }
@@ -545,6 +614,100 @@ AppWindow {
             }
         }
 
+
+        // ---- Arrastrar: destino bajo el puntero, icono que sigue al puntero y vuelo al soltar ----------
+        function dropTargetAt(x, y) {
+            const d = win.drag
+            const ok = (it) => it && it.dropPath !== undefined && (it.dropPath !== "" || it.isTrash)
+                       && it.dropPath !== d.path && !(it.dropPath + "/").startsWith(d.path + "/")
+            const under = (item, child) => { const p = item.mapFromItem(fx, x, y); return item.childAt(p.x, p.y) }
+            let it = null
+            if (side.visible && x < side.width) {
+                it = under(sideCol)
+                if (it && it.isTrash) return { item: it, path: "", trash: true }
+            } else if (pathRow.visible && pathRow.contains(pathRow.mapFromItem(fx, x, y))) {
+                it = under(crumbRow)
+            } else if (grid.visible) {
+                const p = grid.contentItem.mapFromItem(fx, x, y)
+                it = grid.itemAtIndex(grid.indexAt(p.x, p.y))
+            } else if (list.visible) {
+                const p = list.contentItem.mapFromItem(fx, x, y)
+                it = list.itemAtIndex(list.indexAt(p.x, p.y))
+            }
+            return ok(it) ? { item: it, path: it.dropPath, trash: false } : null
+        }
+        function flyTo(t) {
+            const c = t.mapToItem(fx, t.width / 2, t.dropPath === undefined || t.height > 60 ? 36 : t.height / 2)
+            fly.tx = c.x; fly.ty = c.y; fly.target = t
+            fly.start()
+        }
+        function flyBack() { back.start() }
+        function finishDrop() {
+            const d = win.drag
+            bump.src = d.path; bump.dir = win.dropPath; bump.copy = win.dragCopy; bump.trash = win.dropTrash
+            if (!bump.copy) win.movedPath = d.path
+            if (bump.trash) Sounds.play("trash")
+            bump.target = fly.target
+            win.dropItem = null; win.drag = null; win.dragCopy = false; proxy.scale = 1; proxy.opacity = 0.85
+            bump.start()
+        }
+        Item {
+            id: proxy
+            z: 90
+            visible: win.drag !== null
+            x: win.dragPos.x - 32; y: win.dragPos.y - 30
+            width: 64; height: 56
+            FileGlyph { anchors.fill: parent; visible: !win.drag || win.drag.kind !== "imagen" || pthumb.status !== Image.Ready
+                        kind: win.drag ? win.drag.kind : ""; path: win.drag ? win.drag.path : "" }
+            Image { id: pthumb; anchors.fill: parent; anchors.margins: 3; fillMode: Image.PreserveAspectFit; asynchronous: true; sourceSize: Qt.size(128, 112)
+                    source: win.drag && win.drag.kind === "imagen" ? "file://" + win.drag.path : "" }
+            opacity: 0.85
+            Rectangle {   // nombre bajo el icono, como en el Finder
+                anchors.horizontalCenter: parent.horizontalCenter; y: parent.height + 2
+                width: Math.min(150, pn.implicitWidth + 10); height: pn.implicitHeight + 2; radius: 4; color: Theme.accent
+                Text { id: pn; anchors.centerIn: parent; width: Math.min(implicitWidth, 140); elide: Text.ElideMiddle; text: win.drag ? win.drag.name : ""
+                       color: "white"; font.family: Theme.fontFamily; font.pixelSize: 11 }
+            }
+            // Insignia de copia (⌥): círculo verde con «+» arriba a la derecha
+            Rectangle {
+                x: parent.width - 14; y: -6; width: 20; height: 20; radius: 10
+                color: "#30D158"; border.width: 1.5; border.color: "white"
+                scale: win.dragCopy && !win.dropTrash ? 1 : 0
+                Behavior on scale { NumberAnimation { duration: Theme.d(140); easing.type: Easing.OutBack } }
+                Rectangle { anchors.centerIn: parent; width: 10; height: 2; radius: 1; color: "white" }
+                Rectangle { anchors.centerIn: parent; width: 2; height: 10; radius: 1; color: "white" }
+            }
+        }
+        ParallelAnimation {
+            id: fly
+            property real tx; property real ty; property Item target
+            NumberAnimation { target: proxy; property: "x"; to: fly.tx - 32; duration: Theme.d(240); easing.type: Easing.InOutCubic }
+            NumberAnimation { target: proxy; property: "y"; to: fly.ty - 30; duration: Theme.d(240); easing.type: Easing.InOutCubic }
+            NumberAnimation { target: proxy; property: "scale"; to: 0.2; duration: Theme.d(240); easing.type: Easing.InCubic }
+            NumberAnimation { target: proxy; property: "opacity"; to: 0; duration: Theme.d(240); easing.type: Easing.InQuad }
+            onFinished: { fx.finishDrop(); proxy.x = Qt.binding(() => win.dragPos.x - 32); proxy.y = Qt.binding(() => win.dragPos.y - 30) }
+        }
+        ParallelAnimation {
+            id: back
+            NumberAnimation { target: proxy; property: "x"; to: win.drag ? win.drag.from.x - 32 : 0; duration: Theme.d(280); easing.type: Easing.OutCubic }
+            NumberAnimation { target: proxy; property: "y"; to: win.drag ? win.drag.from.y - 30 : 0; duration: Theme.d(280); easing.type: Easing.OutCubic }
+            NumberAnimation { target: proxy; property: "opacity"; to: 0.2; duration: Theme.d(280) }
+            onFinished: { win.drag = null; win.dropItem = null; win.dragCopy = false; proxy.opacity = 0.85
+                          proxy.x = Qt.binding(() => win.dragPos.x - 32); proxy.y = Qt.binding(() => win.dragPos.y - 30) }
+        }
+        // El destino rebota al recibir el archivo
+        // (el archivo se mueve al terminar: al recargar la carpeta se rehacen las celdas y se cortaría el rebote)
+        SequentialAnimation {
+            id: bump
+            property Item target
+            property string src; property string dir; property bool copy; property bool trash
+            onFinished: {
+                if (bump.trash) Files.trashFile(bump.src); else Files.transfer(bump.src, bump.dir, bump.copy)
+                win.movedPath = ""
+            }
+            NumberAnimation { target: bump.target; property: "scale"; to: 1.12; duration: Theme.d(110); easing.type: Easing.OutQuad }
+            NumberAnimation { target: bump.target; property: "scale"; to: 1; duration: Theme.d(260); easing.type: Easing.OutBack }
+        }
 
         // ---- Vista rápida (Espacio) -----------------------------------------------------------
         Item {
