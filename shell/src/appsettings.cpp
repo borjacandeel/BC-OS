@@ -104,6 +104,7 @@ void AppSettings::setGlassTint(double v) {
 }
 void AppSettings::setDockAutohide(bool on) { if (on == m_dockAutohide) return; m_dockAutohide = on; store("dockOcultar", on); }
 void AppSettings::setAnimatedWallpaper(bool on) { if (on == m_animatedWallpaper) return; m_animatedWallpaper = on; store("fondoAnimado", on); }
+void AppSettings::setShakeCursor(bool on) { if (on == m_shakeCursor) return; m_shakeCursor = on; store("agitarPuntero", on); }
 void AppSettings::setEdgeTiling(bool on) { if (on == m_edgeTiling) return; m_edgeTiling = on; store("mosaicoBordes", on); }
 void AppSettings::setDockMagnify(bool on) { if (on == m_dockMagnify) return; m_dockMagnify = on; store("dockAmpliar", on); }
 void AppSettings::setDockSize(int px) { px = qBound(32, px, 96); if (px == m_dockSize) return; m_dockSize = px; store("dockTamano", px); }
@@ -141,6 +142,7 @@ void AppSettings::reload() {
     m_dockMagnify = s.value("dockAmpliar", true).toBool();
     m_edgeTiling = s.value("mosaicoBordes", true).toBool();
     m_animatedWallpaper = s.value("fondoAnimado", true).toBool();
+    m_shakeCursor = s.value("agitarPuntero", true).toBool();
     m_dockSize = qBound(32, s.value("dockTamano", 49).toInt(), 96);
     m_dockApps = s.value("dockApps").toStringList();
     m_widgetLayout = s.value("widgetsPosicion").toString();

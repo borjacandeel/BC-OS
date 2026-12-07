@@ -152,6 +152,8 @@ mkdir -p "$R/usr/share/licenses/qogir-icon-theme"; cp "$HERE/../icons/qogir/COPY
 # Iconos por defecto: MacOS-Like-Dark (GPL-3.0; se construye en el anfitrión) con Qogir de respaldo; cursor McMojave (GPL-3.0)
 bash "$HERE/build-icons-maclike.sh" "$R" || echo "AVISO: no se pudo construir MacOS-Like; se queda Qogir"
 rm -rf "$R/usr/share/icons/McMojave-cursors"; cp -a "$HERE/../icons/mcmojave/McMojave-cursors" "$R/usr/share/icons/McMojave-cursors"
+# Tamaños grandes (72 y 96 px) para «agitar el ratón para localizarlo»: el puntero crece un momento
+python3 -I "$HERE/../icons/mcmojave/tamanos-grandes.py" "$R/usr/share/icons/McMojave-cursors/cursors" || true
 mkdir -p "$R/usr/share/licenses/mcmojave-cursors"; cp "$HERE/../icons/mcmojave/LICENSE" "$R/usr/share/licenses/mcmojave-cursors/"
 ICONS=MacOS-Like-Dark; [ -d "$R/usr/share/icons/MacOS-Like-Dark" ] || ICONS=Qogir
 mkdir -p "$R/etc/gtk-3.0" "$R/etc/gtk-4.0"

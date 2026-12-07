@@ -316,6 +316,7 @@ void SwayControl::hyprConnect() {
             }
             // Botón izquierdo pulsado / soltado (atajos de ratón «no consumidores» de hyprland.lua): mosaico al arrastrar
             if (line.startsWith("custom>>bc-boton-")) { line.trimmed().endsWith('1') ? snapPress() : snapRelease(); continue; }
+            if (line.startsWith("custom>>bc-agitar")) { shakeCursor(); continue; }
             if (!line.startsWith("openwindow>>")) continue;
             const QList<QByteArray> f = line.mid(12).split(',');
             if (f.size() < 2 || f.at(1).startsWith("special")) continue;   // minimizadas (escritorio especial): no
@@ -342,8 +343,31 @@ void SwayControl::hyprConnect() {
     m_debounce.setInterval(60);
     connect(&m_debounce, &QTimer::timeout, this, &SwayControl::refresh, Qt::UniqueConnection);
     m_hyprEvents.connectToServer(path);
+    m_cursorAnim.setInterval(55);
+    connect(&m_cursorAnim, &QTimer::timeout, this, [this] {
+        const int base = qMax(16, qEnvironmentVariableIntValue("XCURSOR_SIZE") ? qEnvironmentVariableIntValue("XCURSOR_SIZE") : 24);
+        const QString theme = qEnvironmentVariable("XCURSOR_THEME", "McMojave-cursors");
+        const bool grow = m_lastShake.isValid() && m_lastShake.elapsed() < 700;
+        // Pocos pasos (Hyprland recarga el tema en cada cambio de tamaño): 24 → 48 → 72 → 96 y vuelta en 4
+        const int target = grow ? base * 4 : base;
+        if (m_cursorSize == 0) m_cursorSize = base;
+        int next = grow ? qMin(target, m_cursorSize + base) : qMax(target, m_cursorSize - base * 3 / 4);
+        if (next != m_cursorSize) {
+            m_cursorSize = next;
+            hyprQuery(QString("setcursor %1 %2").arg(theme).arg(next).toUtf8(), [](bool, const QByteArray &) {}, true);
+        } else if (!grow) m_cursorAnim.stop();
+    });
     m_snapTimer.setInterval(16);
     connect(&m_snapTimer, &QTimer::timeout, this, &SwayControl::snapTick);
+}
+
+// ---- Agitar el ratón para encontrar el puntero -----------------------------------------------------
+// El puntero crece hasta 4 veces su tamaño mientras se sigue agitando y vuelve a su tamaño poco a poco al parar
+// (cada paso es una orden «setcursor» por el socket de Hyprland: sin lanzar procesos).
+void SwayControl::shakeCursor() {
+    if (!m_shakeEnabled || !m_hypr) return;
+    m_lastShake.start();
+    if (!m_cursorAnim.isActive()) m_cursorAnim.start();
 }
 
 // ---- Mosaico al arrastrar ----------------------------------------------------------------------

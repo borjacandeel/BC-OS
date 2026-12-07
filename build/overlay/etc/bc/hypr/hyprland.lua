@@ -209,6 +209,32 @@ b("CTRL + mouse:273", hl.dsp.window.resize(), { mouse = true })
 -- izquierdo; estos atajos no se quedan el clic (non_consuming) y valen con cualquier modificador
 b("mouse:272", hl.dsp.event("bc-boton-1"), { non_consuming = true, ignore_mods = true })
 b("mouse:272", hl.dsp.event("bc-boton-0"), { non_consuming = true, ignore_mods = true, release = true })
+-- Agitar el ratón para encontrar el puntero (como macOS): varios vaivenes rápidos en horizontal avisan a BC Shell,
+-- que agranda el puntero un momento. Se comprueba aquí dentro (sin procesos ni consultas por el socket).
+do
+    local lx, dir, flips, dist, t0, now = nil, 0, 0, 0, 0, 0
+    hl.timer(function()
+        now = now + 50
+        local p = hl.get_cursor_pos()
+        if not p then return end
+        if lx then
+            local dx = p.x - lx
+            if math.abs(dx) > 28 then
+                local d = dx > 0 and 1 or -1
+                if d ~= dir then
+                    if now - t0 > 800 then flips, dist, t0 = 0, 0, now end
+                    flips, dir = flips + 1, d
+                end
+                dist = dist + math.abs(dx)
+                if flips >= 4 and dist > 900 then
+                    hl.dispatch(hl.dsp.event("bc-agitar"))
+                    flips, dist, t0 = 0, 0, now
+                end
+            end
+        end
+        lx = p.x
+    end, { timeout = 50, type = "repeat" })
+end
 -- Multimedia y capturas
 b("XF86AudioRaiseVolume", sh("sh -c 'wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+; bc-ctl osd volume'"), { locked = true, repeating = true })
 b("XF86AudioLowerVolume", sh("sh -c 'wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-; bc-ctl osd volume'"), { locked = true, repeating = true })

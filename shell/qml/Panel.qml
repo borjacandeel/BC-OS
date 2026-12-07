@@ -411,6 +411,7 @@ LayerWindow {
     // Mosaico al arrastrar una ventana a un borde (Hyprland): marco translúcido de la zona; por encima de las ventanas
     // y por debajo de menús y avisos. Uno por pantalla (las adicionales, en su Instantiator).
     Binding { target: Sway; property: "snapEnabled"; value: Settings.edgeTiling }
+    Binding { target: Sway; property: "shakeEnabled"; value: Settings.shakeCursor }
     LayerWindow {
         id: snapWin
         layer: "top"; edges: ["top", "bottom", "left", "right"]; scope: "bc-mosaico"; passthrough: true

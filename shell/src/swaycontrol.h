@@ -57,6 +57,7 @@ public:
     // snapRect es la zona donde quedará (coordenadas globales); al soltar, la ventana se coloca ahí.
     Q_PROPERTY(QRect snapRect READ snapRect NOTIFY snapChanged)
     Q_PROPERTY(bool snapEnabled MEMBER m_snapEnabled)
+    Q_PROPERTY(bool shakeEnabled MEMBER m_shakeEnabled)     // agitar el ratón agranda el puntero
     QRect snapRect() const { return m_snapRect; }
     // Zona de mosaico para el puntero (x, y) en un monitor con área útil `area` (pruebas): vacía si no hay
     static QRect snapZone(const QPoint &cursor, const QRect &monitor, const QRect &area, int gap = 8);
@@ -84,6 +85,11 @@ private:
     void snapRelease();
     void snapTick();
     bool m_snapEnabled = true;
+    bool m_shakeEnabled = true;
+    void shakeCursor();
+    QTimer m_cursorAnim;
+    QElapsedTimer m_lastShake;
+    int m_cursorSize = 0;
     QTimer m_snapTimer;
     QElapsedTimer m_snapClock;
     bool m_snapBtn = false, m_snapBusy = false, m_snapDragging = false;

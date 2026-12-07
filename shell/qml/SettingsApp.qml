@@ -462,6 +462,9 @@ AppWindow {
                 Row2 { label: qsTr("Reducir movimiento"); value: ""
                        Switch { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
                                 on: Settings.reducedMotion; onToggled: (v) => Settings.reducedMotion = v } }
+                Row2 { label: qsTr("Agitar el puntero del ratón para localizarlo"); value: ""; visible: Quick.realBlur
+                       Switch { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
+                                on: Settings.shakeCursor; onToggled: (v) => Settings.shakeCursor = v } }
                 Row2 { label: qsTr("Sonidos de la interfaz"); value: ""
                        Switch { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
                                 on: Settings.sounds; onToggled: (v) => Settings.sounds = v } }
