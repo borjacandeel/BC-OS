@@ -50,6 +50,10 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
 - **Instalador gráfico «Instalar BC OS»** al estilo de macOS en la ISO live: introducción, licencia, disco (con cifrado opcional), cuenta, región, resumen y barra de progreso real.
 - **Animaciones**: ventanas que se abren con muelle, se cierran encogiéndose, se minimizan con efecto genio y crecen al expandir; avisos que entran y salen deslizándose (se descartan deslizando); emergentes Liquid Glass que brotan desde su origen.
 - **Terminal como la de macOS**: 80×24, título «usuario — fish — 80×24» y «Último inicio de sesión».
+- **Diálogos Abrir y Guardar propios** para todas las apps (Firefox, GTK, Chromium, Flatpak) mediante un portal de escritorio.
+- **Controles de macOS**: popovers con flecha, selector de color de rueda, selector de tipografías y campos con flechas ▲▼.
+- **Reloj**: hora mundial, cronómetro con vueltas y temporizador; **iconos vivos** de Calendario (día) y Reloj (hora) en el Dock, Aplicaciones y Spotlight.
+- **Tipografía como la de macOS**: interletrado según el tamaño e Inter Display en los títulos grandes; cursor de espera propio.
 - Además: tema GTK MacTahoe para apps externas, fuente Inter, cursor McMojave, terminal **Ghostty** por GPU en equipos con gráfica (la Terminal de BC sin ella; se elige en Ajustes ▸ General ▸ Terminal), también en los equipos ya instalados con `bc-actualizar` y arranque con barra blanca.
 
 ### Capturas
@@ -115,6 +119,24 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
   </tr>
   <tr>
     <td colspan="2" align="center"><img src="docs/escritorio/capturas/30-ajustes-general.jpg" alt="Ajustes ▸ General" width="70%"><br><sub><b>Ajustes ▸ General</b>: aviso para reiniciar tras actualizar, motor gráfico (Automático, Hyprland o sway) y rendimiento.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/escritorio/capturas/31-abrir.jpg" alt="Diálogo Abrir"><br><sub><b>Abrir</b>: diálogo propio para todas las apps (portal), con barra lateral, vistas y búsqueda.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/32-guardar.jpg" alt="Diálogo Guardar"><br><sub><b>Guardar</b>: «Guardar como», formato, «Nueva carpeta» y aviso de reemplazo.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/escritorio/capturas/33-calendario-popover.jpg" alt="Popover de Calendario"><br><sub><b>Popovers</b>: evento del Calendario con selector de color de rueda.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/34-notas-letra.jpg" alt="Notas ▸ Aa"><br><sub><b>Notas ▸ Aa</b>: tipografía y tamaño de las notas.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/escritorio/capturas/35-reloj.jpg" alt="Reloj"><br><sub><b>Reloj</b>: hora mundial con esferas de día y de noche.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/36-reloj-temporizador.jpg" alt="Temporizador"><br><sub><b>Reloj ▸ Temporizador</b>: anillo, flechas y tiempos rápidos.</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/escritorio/capturas/37-dock-iconos-vivos.jpg" alt="Dock con iconos vivos"><br><sub><b>Iconos vivos</b>: el Calendario marca el día y el Reloj la hora; icono nuevo de Instantáneas.</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/escritorio/capturas/38-cursor-espera.jpg" alt="Cursor de espera"><br><sub><b>Cursor de espera propio</b>: rueda animada y flecha con rueda al cargar.</sub></td>
   </tr>
   <tr>
     <td colspan="2" align="center"><img src="docs/escritorio/capturas/17-bienvenida-equipo.jpg" alt="Bienvenida: máquina virtual o equipo físico" width="70%"><br><sub><b>Primer arranque</b>: máquina virtual (ligero) o equipo físico (GPU, desenfoque real); se detecta solo.</sub></td>
