@@ -423,6 +423,34 @@ AppWindow {
                                 MouseArea { anchors.fill: parent; onClicked: Settings.accent = modelData.c }
                             }
                         }
+                        // Personalizado: cualquier color con el selector (rueda) en un popover, como en macOS
+                        Item {
+                            id: customAccent
+                            readonly property bool sel: ["#0A84FF", "#BF5AF2", "#FF375F", "#FF453A", "#FF9F0A", "#FFD60A", "#30D158", "#8E8E93"].indexOf(Settings.accent.toUpperCase()) < 0
+                            width: 26; height: 46
+                            Rectangle { y: 0; width: 26; height: 26; radius: 13; color: "transparent"; border.width: customAccent.sel ? 2 : 0; border.color: Settings.accent
+                                Canvas {
+                                    anchors.centerIn: parent; width: customAccent.sel ? 18 : 24; height: width
+                                    onWidthChanged: requestPaint()
+                                    property color fill: Settings.accent
+                                    property bool solid: customAccent.sel
+                                    onFillChanged: requestPaint(); onSolidChanged: requestPaint()
+                                    onPaint: {
+                                        const c = getContext("2d"), r = width / 2; c.reset()
+                                        if (solid) c.fillStyle = fill
+                                        else { const g = c.createConicalGradient(r, r, 0); for (let i = 0; i <= 6; ++i) g.addColorStop(i / 6, Qt.hsva((i / 6) % 1, 0.85, 1, 1)); c.fillStyle = g }
+                                        c.beginPath(); c.arc(r, r, r, 0, 2 * Math.PI); c.fill()
+                                    }
+                                }
+                            }
+                            Text { visible: customAccent.sel; anchors.horizontalCenter: parent.horizontalCenter; y: 30; text: qsTr("Personalizado"); color: Theme.textSecondary
+                                   font.family: Theme.fontFamily; font.pixelSize: 11 }
+                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: accentPop.toggle(customAccent) }
+                            Popover {
+                                id: accentPop
+                                ColorPicker { value: Settings.accent; onPicked: (c) => Settings.accent = hex(c) }
+                            }
+                        }
                     }
                 }
                 // Muestras de color como la fila «Color» (antes, seis pastillas de texto que no cabían y pisaban la etiqueta)

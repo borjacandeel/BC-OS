@@ -25,7 +25,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 2.7 Ajustes: genio o escala al minimizar.
 - [x] 3.1 Archivos: lista con carpetas desplegables (▸), panel de vista previa con datos de la foto (EXIF), insignia (+) al copiar arrastrando.
 - [x] 3.2 Diálogos propios de Abrir y Guardar: portal FileChooser (bc-shell --portal, xdg-desktop-portal + gtk, bc-portals.conf) + panel ChooserApp.qml. Probado por D-Bus (abrir, guardar, cancelar) y test tst_portal. Falta probar en sesión real (Firefox, GTK).
-- [ ] 3.3 Controles: popovers con flecha, selector de color, selector de tipografías, steppers numéricos.
+- [x] 3.3 Controles: Popover.qml (flecha, crece desde la punta), ColorPicker/ColorWell (rueda), FontPicker, Stepper. Usados en Calendario (evento nuevo y detalle), Notas («Aa»), Archivos (etiquetas), Ajustes (acento personalizado).
 - [ ] 3.4 Iconos (icon-designer, pedido por el creador): reloj del Dock con manecillas, calendario con la fecha del día, cursor de espera, Instantáneas.
 - [ ] 3.5 Pulido general: márgenes, tipografía según tamaño, suavizado HiDPI.
 

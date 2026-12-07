@@ -191,10 +191,11 @@ AppWindow {
             }
             // Etiquetar
             Rectangle {
-                width: 30; height: 28; radius: 8; color: tg.containsMouse ? Theme.tileFill : "transparent"; opacity: win.current >= 0 ? 1 : 0.35
+                id: tagBtn
+                width: 30; height: 28; radius: 8; color: tg.containsMouse || tagMenu.open ? Theme.tileFill : "transparent"; opacity: win.current >= 0 ? 1 : 0.35
                 Row { anchors.centerIn: parent; spacing: -4
                       Repeater { model: ["#FF453A", "#FFD60A", "#0A84FF"]; Rectangle { required property string modelData; width: 9; height: 9; radius: 4.5; color: modelData; border.width: 1; border.color: Theme.windowFill } } }
-                MouseArea { id: tg; anchors.fill: parent; hoverEnabled: true; enabled: win.current >= 0; onClicked: tagMenu.open = !tagMenu.open }
+                MouseArea { id: tg; anchors.fill: parent; hoverEnabled: true; enabled: win.current >= 0; onClicked: tagMenu.toggle(tagBtn) }
             }
             // Búsqueda (en ventanas estrechas se encoge hasta quedarse en la lupa, como en el Finder)
             Rectangle {
@@ -786,18 +787,40 @@ AppWindow {
             }
         }
 
-        // ---- Menú de etiquetas ----------------------------------------------------------------
-        Rectangle {
+        // ---- Etiquetas: popover con flecha hacia el botón de la barra (como el del Finder) ------------
+        Popover {
             id: tagMenu
-            property bool open: false
-            visible: open; z: 55
-            x: parent.width - 330; y: 2; width: 236; height: 44; radius: 12; color: Theme.popupFill; border.width: 1; border.color: Theme.hairline
-            Row {
-                anchors.centerIn: parent; spacing: 8
-                Repeater {
-                    model: ["rojo", "naranja", "amarillo", "verde", "azul", "morado", "gris"]
-                    Rectangle { required property string modelData; width: 22; height: 22; radius: 11; color: win.tagColors[modelData]
-                                MouseArea { anchors.fill: parent; onClicked: { Files.setTag(win.current, modelData); tagMenu.open = false } } }
+            source: tagBtn
+            property string hover: ""
+            Column {
+                spacing: 8
+                Row {
+                    spacing: 8
+                    Repeater {
+                        model: ["rojo", "naranja", "amarillo", "verde", "azul", "morado", "gris"]
+                        Rectangle {
+                            required property string modelData
+                            width: 22; height: 22; radius: 11; color: win.tagColors[modelData]
+                            scale: tgm.containsMouse ? 1.18 : 1
+                            Behavior on scale { NumberAnimation { duration: Theme.dur(120); easing.type: Easing.OutCubic } }
+                            MouseArea { id: tgm; anchors.fill: parent; hoverEnabled: true
+                                        onContainsMouseChanged: tagMenu.hover = containsMouse ? parent.modelData : (tagMenu.hover === parent.modelData ? "" : tagMenu.hover)
+                                        onClicked: { Files.setTag(win.current, parent.modelData); tagMenu.hide() } }
+                        }
+                    }
+                    // Quitar etiquetas
+                    Rectangle {
+                        width: 22; height: 22; radius: 11; color: "transparent"; border.width: 1.5; border.color: Theme.textSecondary
+                        Icon { anchors.centerIn: parent; name: Icons.closeX; size: 10; color: Theme.textSecondary }
+                        MouseArea { anchors.fill: parent; hoverEnabled: true
+                                    onContainsMouseChanged: tagMenu.hover = containsMouse ? "-" : ""
+                                    onClicked: { Files.setTag(win.current, ""); tagMenu.hide() } }
+                    }
+                }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: tagMenu.hover === "" ? qsTr("Etiquetar") : tagMenu.hover === "-" ? qsTr("Quitar etiquetas") : qsTr("Añadir la etiqueta «%1»").arg(tagMenu.hover.charAt(0).toUpperCase() + tagMenu.hover.slice(1))
+                    color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12
                 }
             }
         }
@@ -926,7 +949,7 @@ AppWindow {
                 }
             }
         }
-        MouseArea { anchors.fill: parent; z: 40; enabled: ctx.open || tagMenu.open; onClicked: { ctx.open = false; tagMenu.open = false } }
+        MouseArea { anchors.fill: parent; z: 40; enabled: ctx.open; onClicked: ctx.open = false }
 
         // Hoja (sheet) para el nombre: baja desde la barra de herramientas, como en macOS
         Item {

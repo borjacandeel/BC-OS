@@ -62,6 +62,15 @@ Llegan también a los equipos instalados con `sudo bc-actualizar` (después, rei
   - lo que no se puede abrir sale atenuado; menú «Formato» con los tipos de archivo de la app;
   - al guardar: «Guardar como» con el nombre ya elegido sin la extensión, «Nueva carpeta», extensión añadida si falta y aviso «¿Quieres reemplazarlo?» si ya existe;
   - Intro acepta, Esc cancela; con varios archivos, Ctrl+clic.
+- **Controles de macOS** nuevos:
+  - popovers con flecha que apuntan al control, crecen desde la punta y se cierran al pulsar fuera o con Esc;
+  - selector de color con rueda, brillo, colores rápidos y código hexadecimal;
+  - selector de tipografías con búsqueda, cada familia escrita con su propia letra y vista previa;
+  - campos numéricos con flechas ▲▼ (clic, mantener pulsado, teclado o rueda).
+- **Calendario**: doble clic en un día abre «Evento nuevo» en un popover que apunta al día (título, hora con flechas o «todo el día», color). Al pulsar un evento se ven sus datos y se cambian la hora, el color o el título, o se elimina.
+- **Notas**: botón «Aa» (Ctrl+T) para elegir el tipo de letra y el tamaño de las notas.
+- **Archivos**: el botón de etiquetas abre un popover con los colores y «Quitar etiquetas».
+- **Color personalizado**: Ajustes ▸ Aspecto ▸ Color tiene una muestra multicolor que abre la rueda de color para elegir cualquier color de acento.
 - **Efecto escala al minimizar**: Ajustes ▸ Escritorio y Dock ▸ «Al minimizar, usar»: efecto genio o efecto escala.
 - Mission Control: los escritorios de arriba muestran sus ventanas en miniatura, cada ventana lleva el icono de su app debajo y los widgets e iconos del escritorio se funden al entrar.
 

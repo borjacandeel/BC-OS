@@ -20,7 +20,7 @@ AppWindow {
     function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") }
     function toRich(t) {
         const lines = t.split("\n")
-        let h = "<p style='font-size:22px; font-weight:700; margin-bottom:6px'>" + esc(lines[0] || "") + "</p>"
+        let h = "<p style='font-size:" + (noteSize + 8) + "px; font-weight:700; margin-bottom:6px'>" + esc(lines[0] || "") + "</p>"
         for (let i = 1; i < lines.length; ++i) h += "<p>" + (esc(lines[i]) || "&nbsp;") + "</p>"
         return h
     }
@@ -28,9 +28,15 @@ AppWindow {
     property bool loading: false
     function saveNow() { if (current !== "" && folder === "notas" && dirty) { Notes.save(current, editor.getText(0, editor.length).replace(/\u2029/g, "\n").replace(/\u00a0/g, "")); dirty = false } }
     property bool dirty: false
+    // Tipo de letra de las notas (Formato ▸ Tipo de letra, botón «Aa»), como el predeterminado de Notas de macOS
+    readonly property var letra: { try { return JSON.parse(Quick.readData("notas-letra") || "{}") } catch (e) { return ({}) } }
+    property string noteFamily: letra.family || Theme.fontFamily
+    property int noteSize: letra.size || 14
+    function setLetra(f, z) { noteFamily = f; noteSize = z; Quick.writeData("notas-letra", JSON.stringify({ family: f, size: z })); if (current !== "") open(current) }
     function newNote() { folder = "notas"; open(Notes.create()); editor.forceActiveFocus() }
     Timer { id: autosave; interval: 700; onTriggered: win.saveNow() }
-    Component.onCompleted: { if (Notes.notes.length) open(Notes.notes[0].id); if (AppConfig.demo === "buscar") { find.open = true; findIn.text = "macOS" } }
+    Component.onCompleted: { if (Notes.notes.length) open(Notes.notes[0].id); if (AppConfig.demo === "buscar") { find.open = true; findIn.text = "macOS" }
+                             if (AppConfig.demo === "letra") Qt.callLater(() => fontPop.show(aaBtn)) }
     Component.onDestruction: saveNow()
 
     titlebarContent: [
@@ -49,6 +55,13 @@ AppWindow {
                 width: 30; height: 26; radius: 7; color: nm.containsMouse ? Theme.tileFill : "transparent"
                 Icon { anchors.centerIn: parent; name: "document-edit-symbolic"; size: 16; color: Theme.textSecondary }
                 MouseArea { id: nm; anchors.fill: parent; hoverEnabled: true; onClicked: win.newNote() }
+            }
+            // «Aa»: tipo de letra y tamaño en un popover
+            Rectangle {
+                id: aaBtn
+                width: 34; height: 26; radius: 7; color: aam.containsMouse || fontPop.open ? Theme.tileFill : "transparent"
+                Text { anchors.centerIn: parent; text: "Aa"; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 14; font.weight: Font.DemiBold }
+                MouseArea { id: aam; anchors.fill: parent; hoverEnabled: true; onClicked: fontPop.toggle(aaBtn) }
             }
         },
         Rectangle {
@@ -142,7 +155,7 @@ AppWindow {
             readOnly: win.folder !== "notas"
             wrapMode: TextEdit.Wrap; selectByMouse: true
             color: Theme.textPrimary; selectionColor: Qt.rgba(0.9, 0.7, 0, 0.45); selectedTextColor: Theme.textPrimary
-            font.family: Theme.fontFamily; font.pixelSize: 14
+            font.family: win.noteFamily; font.pixelSize: win.noteSize
             textFormat: TextEdit.RichText
             onTextChanged: if (!win.loading && activeFocus) { win.dirty = true; autosave.restart() }
         }
@@ -216,6 +229,11 @@ AppWindow {
     Shortcut { sequence: "Ctrl+F"; onActivated: { find.open = true; findIn.forceActiveFocus(); findIn.selectAll() } }
 
     Shortcut { sequence: "Ctrl+N"; onActivated: win.newNote() }
+    Shortcut { sequence: "Ctrl+T"; onActivated: fontPop.toggle(aaBtn) }
+    Popover {
+        id: fontPop
+        FontPicker { family: win.noteFamily; size: win.noteSize; onPicked: (f, z) => win.setLetra(f, z) }
+    }
     Connections {
         target: AppActions
         function onActionInvoked(a) {
