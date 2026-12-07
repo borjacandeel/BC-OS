@@ -20,7 +20,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 2.2 «Mostrar escritorio»: las ventanas salen hacia fuera y vuelven (Hyprland/sway con ventanas flotantes; en mosaico, minimizar).
 - [x] 2.3 Carpetas en Aplicaciones (arrastre probado con puntero real en Xvfb).
 - [x] 2.4 Archivos que vuelan al Dock o a una carpeta al soltarlos (Archivos: carpetas, barra lateral, ruta, Papelera; escritorio: carpetas y Papelera del Dock). Probado con Xvfb.
-- [ ] 2.5 Fondos animados en bloqueo y salvapantallas.
+- [x] 2.5 Fondos animados en bloqueo y salvapantallas (Ken Burns + brillo; salvapantallas lanzado por bc-idle; ajustes en Fondo de pantalla).
 - [ ] 2.6 Agitar el ratón para agrandar el puntero.
 - [x] 2.7 Ajustes: genio o escala al minimizar.
 - [ ] 3.1 Archivos: lista con carpetas desplegables (▸), panel con datos de la foto. Hecho: insignia (+) al copiar arrastrando.

@@ -575,6 +575,14 @@ AppWindow {
                     }
                 }
             }
+            Section { text: qsTr("Salvapantallas") }
+            Group {
+                EnergyRow { label: qsTr("Iniciar el salvapantallas tras"); key: "salvapantallas"; def: 5; mins: [1, 2, 5, 10, 20, 0] }
+                Row2 { label: qsTr("Fondo en movimiento en el salvapantallas y la pantalla de bloqueo"); value: ""
+                       Switch { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
+                                on: Settings.animatedWallpaper; onToggled: (v) => Settings.animatedWallpaper = v } }
+            }
+            Hint { width: parent.width; text: qsTr("El salvapantallas muestra tu fondo de pantalla acercándose despacio, con la hora. Se quita al mover el ratón o pulsar una tecla. El movimiento necesita aceleración gráfica.") }
         }
 
         // 10 Wi-Fi

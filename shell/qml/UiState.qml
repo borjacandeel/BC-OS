@@ -79,6 +79,8 @@ QtObject {
     property string missionApp: ""     // Exposé de app: Mission Control solo con las ventanas de esta app
     onMissionOpenChanged: if (!missionOpen) missionApp = ""    // Organizador visual (Stage Manager), solo con Hyprland
     property string shotMode: "seleccion"  // último modo del panel de capturas
+    property bool screensaver: false     // salvapantallas (bc-idle → bc-ctl screensaver)
+    onLockedChanged: if (locked) screensaver = false
     property bool recording: false       // grabación de pantalla en curso (botón ⏹ en la barra)
     readonly property bool popupOpen: !locked && (centerOpen || launcherOpen || startOpen || clipboardOpen || menu !== "" || powerAction !== ""
                                                   || notifCenterOpen || spotlightOpen || stackOpen || widgetGalleryOpen || contextItems.length > 0 || tilePop !== null || forceQuitOpen || emojiOpen || screenshotOpen)

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Inactividad como en macOS: apagar la pantalla (y bloquear) y reposo, con tiempos distintos con batería y con
 # corriente. Ajustes ▸ Batería y energía escribe ~/.config/bc/energia (minutos; 0 = nunca):
-#   pantalla_bat=3  pantalla_ac=10  reposo_bat=15  reposo_ac=0
+#   pantalla_bat=3  pantalla_ac=10  reposo_bat=15  reposo_ac=0  salvapantallas=5 (antes de apagar la pantalla)
 # Se vuelve a configurar solo al cambiar de batería a corriente o al cambiar los ajustes (sin cerrar sesión).
 # Respeta a las apps que impiden el reposo (vídeo a pantalla completa, llamadas): protocolo idle-inhibit.
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}/bc/energia"
@@ -23,10 +23,15 @@ while :; do
   # Fin de la sesión (compositor cerrado): terminar, no quedarse relanzando swayidle
   [ -n "$WAYLAND_DISPLAY" ] && [ ! -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/$WAYLAND_DISPLAY" ] && { kill "$pid" 2>/dev/null; exit 0; }
   if enchufado; then P=$(val pantalla_ac 10); R=$(val reposo_ac 0); else P=$(val pantalla_bat 3); R=$(val reposo_bat 15); fi
-  ahora="$P/$R"
+  S=$(val salvapantallas 5)
+  ahora="$P/$R/$S"
   if [ "$ahora" != "$antes" ] || ! kill -0 "$pid" 2>/dev/null; then
     [ -n "$pid" ] && kill "$pid" 2>/dev/null
     set -- -w
+    # Salvapantallas (fondo en movimiento con la hora) si empieza antes de que se apague la pantalla
+    if [ "$S" -gt 0 ] && { [ "$P" -eq 0 ] || [ "$S" -lt "$P" ]; }; then
+      set -- "$@" timeout $((S * 60)) "bc-ctl screensaver" resume "bc-ctl screensaver-off"
+    fi
     # Al apagar la pantalla se bloquea (como macOS con «Pedir contraseña» inmediato)
     [ "$P" -gt 0 ] && set -- "$@" timeout $((P * 60)) "bc-ctl lock; sleep 1; $OFF" resume "$ON"
     [ "$R" -gt 0 ] && set -- "$@" timeout $((R * 60)) "systemctl suspend"

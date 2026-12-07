@@ -22,7 +22,7 @@ Item {
     Rectangle { anchors.fill: parent; color: Theme.midnight }
     // Como macOS: la pantalla de bloqueo muestra el fondo del escritorio, a su resolución (antes una imagen de
     // 1600×900 incluida en el panel, distinta del escritorio y estirada en pantallas grandes)
-    Wallpaper { anchors.fill: parent
+    AnimatedWallpaper { anchors.fill: parent; running: root.active
                 source: !Theme.gg ? "qrc:/BCShell/assets/wallpaper-login.png"
                       : Settings.wallpaper !== "" ? "file://" + Settings.wallpaper : "file:///usr/share/bc/wallpapers/dunas-noche.jpg" }
     Rectangle {

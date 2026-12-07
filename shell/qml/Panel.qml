@@ -256,6 +256,8 @@ LayerWindow {
             else if (name === "forcequit") UiState.run("bc:forcequit")
             else if (name === "emoji") UiState.run("bc:emoji")
             else if (name === "screenshot") { const o = UiState.screenshotOpen; UiState.closePopups(); UiState.screenshotOpen = !o }
+            else if (name === "screensaver") { if (!UiState.locked && !UiState.welcomeOpen) { UiState.closePopups(); UiState.screensaver = true } }
+            else if (name === "screensaver-off") UiState.screensaver = false
             else if (name === "recording-on") UiState.recording = true
             else if (name === "recording-off") UiState.recording = false
             else if (name.indexOf("thumb:") === 0) shotThumb.show(name.substring(6))
@@ -650,9 +652,9 @@ LayerWindow {
     // Pantalla completa (sin márgenes): bienvenida, bloqueo y pantalla de carga
     LayerWindow {
         layer: "overlay"; edges: ["top", "bottom", "left", "right"]; scope: "bc-full"
-        keyboard: UiState.locked || UiState.welcomeOpen ? "exclusive" : "none"
+        keyboard: UiState.locked || UiState.welcomeOpen || UiState.screensaver ? "exclusive" : "none"
         width: UiState.sw; height: UiState.sh
-        shown: UiState.welcomeOpen || UiState.locked || UiState.splashing
+        shown: UiState.welcomeOpen || UiState.locked || UiState.splashing || UiState.screensaver || saver.visible
         Item {
             anchors.fill: parent
             Welcome {
@@ -663,6 +665,7 @@ LayerWindow {
                 onFinished: UiState.welcomeOpen = false
             }
             LockScreen { active: UiState.locked; onUnlocked: UiState.locked = false }
+            Screensaver { id: saver; active: UiState.screensaver && !UiState.locked; onDismissed: UiState.screensaver = false }
             Splash { }
         }
     }
@@ -1057,7 +1060,8 @@ LayerWindow {
         if (AppConfig.demo === "win") UiState.style = "win"
         if (!AppConfig.splash && AppConfig.demo === "") Notifications.push("BC OS", qsTr("Actualizaciones"), qsTr("BC OS está al día"), "", 600000)
         const d = AppConfig.demo
-        if (d === "lock") UiState.locked = true
+        if (d === "lock" || d === "fondo-animado-bloqueo") UiState.locked = true
+        else if (d === "salvapantallas" || d === "fondo-animado-salvapantallas") UiState.screensaver = true
         else if (d === "center") UiState.centerOpen = true
         else if (d === "tile") UiState.tilePop = { x: 300, y: 90 }
         else if (d === "center-edit") { UiState.centerOpen = true; if (ccRef) ccRef.editing = true }

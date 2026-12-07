@@ -31,6 +31,7 @@ class AppSettings : public QObject {
     Q_PROPERTY(bool dockAutohide READ dockAutohide WRITE setDockAutohide NOTIFY changed)
     Q_PROPERTY(bool dockMagnify READ dockMagnify WRITE setDockMagnify NOTIFY changed)
     Q_PROPERTY(bool edgeTiling READ edgeTiling WRITE setEdgeTiling NOTIFY changed)   // arrastrar ventanas a los bordes: mosaico
+    Q_PROPERTY(bool animatedWallpaper READ animatedWallpaper WRITE setAnimatedWallpaper NOTIFY changed)   // bloqueo y salvapantallas
     Q_PROPERTY(int dockSize READ dockSize WRITE setDockSize NOTIFY changed)
     Q_PROPERTY(QStringList dockApps READ dockApps WRITE setDockApps NOTIFY changed)
     Q_PROPERTY(QString widgetLayout READ widgetLayout WRITE setWidgetLayout NOTIFY changed)
@@ -61,6 +62,8 @@ public:
     void setDockAutohide(bool on);
     bool dockMagnify() const { return m_dockMagnify; }
     bool edgeTiling() const { return m_edgeTiling; }
+    bool animatedWallpaper() const { return m_animatedWallpaper; }
+    void setAnimatedWallpaper(bool on);
     void setEdgeTiling(bool on);
     void setDockMagnify(bool on);
     int dockSize() const { return m_dockSize; }
@@ -121,7 +124,7 @@ private:
     QString m_mode;
     QString m_appearance = "dark", m_widgetLayout, m_ccModules;
     double m_glass = 0.35;
-    bool m_dockAutohide = false, m_dockMagnify = true, m_sounds = true, m_edgeTiling = true;
+    bool m_dockAutohide = false, m_dockMagnify = true, m_sounds = true, m_edgeTiling = true, m_animatedWallpaper = true;
     int m_dockSize = 49;
     QStringList m_dockApps, m_dockRecent, m_hot{"", "", "", "notes"};
     bool m_dockShowRecent = true, m_clock24 = false;

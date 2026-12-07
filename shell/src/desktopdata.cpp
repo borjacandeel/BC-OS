@@ -920,7 +920,7 @@ void QuickTools::copyText(const QString &text) {
 }
 static QString compPath() { return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/bc/compositor"; }
 static QString energyPath() { return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/bc/energia"; }
-static bool energyKeyOk(const QString &k) { return k == "pantalla_bat" || k == "pantalla_ac" || k == "reposo_bat" || k == "reposo_ac"; }
+static bool energyKeyOk(const QString &k) { return k == "pantalla_bat" || k == "pantalla_ac" || k == "reposo_bat" || k == "reposo_ac" || k == "salvapantallas"; }
 int QuickTools::energyPref(const QString &key, int def) {
     QFile f(energyPath());
     if (!energyKeyOk(key) || !f.open(QIODevice::ReadOnly)) return def;
