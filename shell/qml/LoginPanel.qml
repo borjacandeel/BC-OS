@@ -81,6 +81,7 @@ Item {
             border.width: 1
             border.color: root.message !== "" ? "#FF6B63" : (pw.activeFocus ? Qt.rgba(1, 1, 1, 0.45) : Qt.rgba(1, 1, 1, 0.2))
             Behavior on color { ColorAnimation { duration: Theme.dur(160) } }
+            Behavior on border.color { ColorAnimation { duration: Theme.dur(200) } }
 
             TextInput {
                 cursorDelegate: TextCursor {}
@@ -117,6 +118,8 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 30; height: 30; radius: 15
                 color: pw.text.length > 0 ? Qt.rgba(1, 1, 1, 0.9) : Qt.rgba(1, 1, 1, 0.18)
+                scale: goMa.pressed ? 0.9 : 1
+                Behavior on scale { NumberAnimation { duration: Theme.dur(90) } }
                 Behavior on color { ColorAnimation { duration: Theme.dur(140) } }
                 Icon {
                     id: goIcon
@@ -128,6 +131,7 @@ Item {
                 }
                 Spinner { anchors.centerIn: parent; visible: root.busy; size: 18; color: pw.text.length > 0 ? Theme.midnight : Qt.rgba(1, 1, 1, 0.8) }
                 MouseArea {
+                    id: goMa
                     anchors.fill: parent
                     onClicked: pw.accepted()
                 }
@@ -149,12 +153,14 @@ Item {
         }
     }
 
+    // Sacudida de contraseña incorrecta como la de macOS: tres vaivenes amortiguados
     SequentialAnimation {
         id: shake
-        NumberAnimation { target: col; property: "shiftX"; to: -14; duration: Theme.dur(60) }
-        NumberAnimation { target: col; property: "shiftX"; to: 12; duration: Theme.dur(80) }
-        NumberAnimation { target: col; property: "shiftX"; to: -8; duration: Theme.dur(80) }
-        NumberAnimation { target: col; property: "shiftX"; to: 5; duration: Theme.dur(70) }
-        NumberAnimation { target: col; property: "shiftX"; to: 0; duration: Theme.dur(60) }
+        NumberAnimation { target: col; property: "shiftX"; to: -16; duration: Theme.dur(55); easing.type: Easing.OutQuad }
+        NumberAnimation { target: col; property: "shiftX"; to: 14; duration: Theme.dur(90); easing.type: Easing.InOutQuad }
+        NumberAnimation { target: col; property: "shiftX"; to: -10; duration: Theme.dur(85); easing.type: Easing.InOutQuad }
+        NumberAnimation { target: col; property: "shiftX"; to: 6; duration: Theme.dur(75); easing.type: Easing.InOutQuad }
+        NumberAnimation { target: col; property: "shiftX"; to: -3; duration: Theme.dur(65); easing.type: Easing.InOutQuad }
+        NumberAnimation { target: col; property: "shiftX"; to: 0; duration: Theme.dur(60); easing.type: Easing.OutQuad }
     }
 }

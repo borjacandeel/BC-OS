@@ -17,12 +17,18 @@ Item {
     property real lift: active ? 0 : -60
     Behavior on lift { NumberAnimation { duration: Theme.d(Theme.durUnlock); easing.type: Theme.easeEmphasized } }
 
-    onActiveChanged: if (active) { panel.clear(); panel.busy = false; panel.focusField() }
+    // El panel de contraseña aparece un instante después que la hora (entrada escalonada)
+    property real panelIn: 0
+    Timer { id: panelDelay; interval: Theme.reduced ? 0 : 120; onTriggered: root.panelIn = 1 }
+    onActiveChanged: { if (active) { panel.clear(); panel.busy = false; panel.focusField(); panelDelay.restart() } else { panelDelay.stop(); panelIn = 0 } }
 
     Rectangle { anchors.fill: parent; color: Theme.midnight }
     // Como macOS: la pantalla de bloqueo muestra el fondo del escritorio, a su resolución (antes una imagen de
     // 1600×900 incluida en el panel, distinta del escritorio y estirada en pantallas grandes)
+    // El fondo se acerca un poco al bloquear y se aleja al desbloquear (profundidad, como macOS)
     AnimatedWallpaper { anchors.fill: parent; running: root.active
+                scale: root.active || Render.software ? 1 : 1.04     // sin GPU no se escala la imagen entera (coste por fotograma)
+                Behavior on scale { NumberAnimation { duration: Theme.d(root.active ? 520 : Theme.durUnlock); easing.type: Easing.OutCubic } }
                 source: !Theme.gg ? "qrc:/BCShell/assets/wallpaper-login.png"
                       : Settings.wallpaper !== "" ? "file://" + Settings.wallpaper : "file:///usr/share/bc/wallpapers/dunas-noche.jpg" }
     Rectangle {
@@ -44,7 +50,9 @@ Item {
     LoginPanel {
         id: panel
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.round(root.height * (Theme.gg ? 0.70 : 0.42))
+        y: Math.round(root.height * (Theme.gg ? 0.70 : 0.42)) - root.lift * 0.4     // al desbloquear baja mientras la hora sube
+        opacity: root.panelIn
+        Behavior on opacity { NumberAnimation { duration: Theme.d(root.active ? 380 : 160); easing.type: Easing.OutCubic } }
         userName: PamAuth.currentUser
         displayName: root.displayName
         placeholder: qsTr("Introduce la contraseña")
@@ -67,8 +75,10 @@ Item {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 36
         text: qsTr("Pantalla bloqueada")
-        color: Qt.rgba(1, 1, 1, 0.6)
+        color: Qt.rgba(1, 1, 1, 0.55)
         font.family: Theme.fontFamily
-        font.pixelSize: 14
+        font.pixelSize: 13
+        opacity: root.panelIn
+        Behavior on opacity { NumberAnimation { duration: Theme.d(420) } }
     }
 }

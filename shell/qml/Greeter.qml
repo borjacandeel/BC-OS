@@ -24,7 +24,9 @@ Window {
     Item {
         anchors.fill: parent; visible: Theme.gg
         Image {
+            // Llega con un leve acercamiento que se asienta (como el fondo del login de macOS)
             anchors.fill: parent; fillMode: Image.PreserveAspectCrop; smooth: true; asynchronous: true
+            scale: Render.software ? 1 : 1.045 - 0.045 * win.enter + 0.02 * win.out   // sin GPU, sin escalar la imagen entera
             sourceSize: Qt.size(Math.max(640, win.width), Math.max(400, win.height))
             source: "image://blur/" + encodeURIComponent("/var/lib/bc-greeter/fondo-" + win.current.name)
         }
@@ -38,14 +40,20 @@ Window {
         }
     }
 
-    // Entrada suave del contenido.
+    // Entrada escalonada como macOS: primero la hora (baja a su sitio), luego el usuario y la contraseña (suben) y al
+    // final los botones de abajo. «out»: salida al iniciar sesión (la hora sube, el panel baja y todo se desvanece).
     property real enter: 0
-    NumberAnimation on enter { from: 0; to: 1; duration: Theme.dur(700); easing.type: Easing.OutCubic; running: true }
+    NumberAnimation on enter { from: 0; to: 1; duration: Theme.dur(900); easing.type: Easing.Linear; running: true }
+    function stage(a, b) { const t = Math.max(0, Math.min(1, (enter - a) / (b - a))); return 1 - Math.pow(1 - t, 3) }   // OutCubic por tramo
+    readonly property real eClock: stage(0, 0.7)
+    readonly property real ePanel: stage(0.15, 0.85)
+    readonly property real eBottom: stage(0.35, 1)
+    property real out: 0
 
     BigClock {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.round(win.height * 0.07) - (1 - win.enter) * 20
-        opacity: win.enter
+        y: Math.round(win.height * 0.07) - (1 - win.eClock) * 24 - win.out * 40
+        opacity: win.eClock * (1 - win.out)
         scale: Math.min(1, win.height / 800)
         transformOrigin: Item.Top
     }
@@ -53,8 +61,8 @@ Window {
     LoginPanel {
         id: panel
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.round(win.height * (Theme.gg ? 0.60 : 0.42)) + (1 - win.enter) * 30
-        opacity: win.enter
+        y: Math.round(win.height * (Theme.gg ? 0.60 : 0.42)) + (1 - win.ePanel) * 28 + win.out * 24
+        opacity: win.ePanel * (1 - win.out)
         userName: win.current.name
         displayName: win.current.display
         scale: Math.min(1, win.height / 800)
@@ -71,7 +79,7 @@ Window {
         height: 26; width: sesT.implicitWidth + 34; radius: 13
         color: sesM.containsMouse ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.12)
         border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.16)
-        opacity: win.enter
+        opacity: win.eBottom * (1 - win.out)
         Text { id: sesT; anchors.centerIn: parent; anchors.horizontalCenterOffset: -5
                text: Sessions.sessions.length ? Sessions.sessions[Math.max(0, Sessions.current)].name : ""
                color: Theme.white; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium }
@@ -89,7 +97,7 @@ Window {
         // acababa encima de los botones de Reposo/Reiniciar)
         y: panel.y - height - 18
         spacing: 12
-        opacity: win.enter
+        opacity: win.eBottom * (1 - win.out)
         Repeater {
             model: win.userList
             Rectangle {
@@ -109,7 +117,7 @@ Window {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom; anchors.bottomMargin: Math.round(34 * Math.min(1, win.height / 800))
         spacing: 34
-        opacity: win.enter
+        opacity: win.eBottom * (1 - win.out)
         Repeater {
             model: [ { i: Icons.suspend, t: qsTr("Reposo"), a: "suspend" }, { i: Icons.reboot, t: qsTr("Reiniciar"), a: "reboot" },
                      { i: Icons.shutdown, t: qsTr("Apagar"), a: "poweroff" } ]
@@ -133,7 +141,7 @@ Window {
     Rectangle {
         visible: false
         x: parent.width - width - 14; y: 9; width: 28; height: 28; radius: 14
-        color: pwm.containsMouse ? Qt.rgba(1, 1, 1, 0.22) : "transparent"; opacity: win.enter
+        color: pwm.containsMouse ? Qt.rgba(1, 1, 1, 0.22) : "transparent"; opacity: win.eBottom * (1 - win.out)
         Icon { anchors.centerIn: parent; name: Icons.shutdown; size: 16; color: Theme.white }
         MouseArea { id: pwm; anchors.fill: parent; hoverEnabled: true; onClicked: pwMenu.visible = !pwMenu.visible }
     }
@@ -156,7 +164,7 @@ Window {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Math.round(36 * Math.min(1, win.height / 800))
         spacing: 26
-        opacity: win.enter
+        opacity: win.eBottom * (1 - win.out)
         PowerButton { icon: Icons.suspend; label: qsTr("Suspender"); onClicked: dialog.open("suspend") }
         PowerButton { icon: Icons.reboot; label: qsTr("Reiniciar"); onClicked: dialog.open("reboot") }
         PowerButton { icon: Icons.shutdown; label: qsTr("Apagar"); onClicked: dialog.open("poweroff") }
@@ -179,7 +187,8 @@ Window {
     }
     SequentialAnimation {
         id: leave
-        NumberAnimation { target: fade; property: "opacity"; to: 1; duration: Theme.dur(450); easing.type: Easing.InOutCubic }
+        NumberAnimation { target: win; property: "out"; to: 1; duration: Theme.dur(320); easing.type: Easing.InCubic }
+        NumberAnimation { target: fade; property: "opacity"; to: 1; duration: Theme.dur(380); easing.type: Easing.InOutCubic }
         PauseAnimation { duration: Theme.dur(150) }
         ScriptAction { script: Qt.quit() }
     }
