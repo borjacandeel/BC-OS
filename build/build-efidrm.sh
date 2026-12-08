@@ -21,6 +21,10 @@ for f in efidrm.c drm_sysfb_helper.h drm_sysfb.c drm_sysfb_modeset.c drm_sysfb_s
   curl -fsSL -o "$T/$f" "https://raw.githubusercontent.com/torvalds/linux/$TAG/drivers/gpu/drm/sysfb/$f" \
     || { echo "AVISO: sin fuentes de efidrm para $TAG (se omite la pantalla de respaldo)"; exit 0; }
 done
+# El nombre «efi-framebuffer» ya lo tiene efifb (integrado): el driver se registra como «bc-efidrm» y
+# bc-pantalla-respaldo lo ata al dispositivo efi-framebuffer.0 con driver_override.
+sed -i 's/\.name = "efi-framebuffer"/.name = "bc-efidrm"/' "$T/efidrm.c"
+grep -q '"bc-efidrm"' "$T/efidrm.c" || { echo "AVISO: efidrm.c de $TAG distinto al esperado (se omite)"; exit 0; }
 printf 'obj-m += bc-efidrm.o\nbc-efidrm-y := efidrm.o drm_sysfb.o drm_sysfb_modeset.o drm_sysfb_screen_info.o\n' > "$T/Kbuild"
 bc_binfmt; bc_mount "$R"
 rm -rf "$R/tmp/efidrm"; cp -a "$T" "$R/tmp/efidrm"

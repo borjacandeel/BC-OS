@@ -4,9 +4,13 @@
 # arrancan siempre, también en VirtualBox con Mac ARM. Si la gráfica de verdad carga después, desplaza a bc-efidrm sola.
 i=0; while [ $i -lt 40 ]; do ls /dev/dri/card* >/dev/null 2>&1 && exit 0; sleep 0.25; i=$((i + 1)); done
 modinfo bc-efidrm >/dev/null 2>&1 || { echo "sin gráfica DRM y sin bc-efidrm"; exit 0; }
-for d in /sys/bus/platform/drivers/efi-framebuffer/efi-framebuffer.*; do
-  [ -e "$d" ] && echo "$(basename "$d")" > /sys/bus/platform/drivers/efi-framebuffer/unbind 2>/dev/null
+modprobe bc-efidrm || exit 0
+for d in /sys/bus/platform/devices/efi-framebuffer.*; do
+  [ -e "$d" ] || continue
+  n="$(basename "$d")"
+  echo bc-efidrm > "$d/driver_override"
+  [ -e "$d/driver" ] && echo "$n" > "$d/driver/unbind"
+  echo "$n" > /sys/bus/platform/drivers/bc-efidrm/bind && echo "pantalla de respaldo: bc-efidrm en $n"
 done
-modprobe bc-efidrm && echo "pantalla de respaldo: bc-efidrm (framebuffer de la UEFI)"
 i=0; while [ $i -lt 20 ] && ! ls /dev/dri/card* >/dev/null 2>&1; do sleep 0.25; i=$((i + 1)); done
 exit 0

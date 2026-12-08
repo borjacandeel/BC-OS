@@ -123,6 +123,12 @@ Item {
             Text { anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter; text: "19:22 | 06 Nov"; color: "#EAF1F5"; font.pixelSize: 7 } }
     }
 
+    // En pantallas pequeñas (p. ej. 800 × 600 del framebuffer UEFI en VirtualBox) todo se reduce para no pisar el pie
+    Item {
+        id: stage
+        readonly property real fit: Math.min(1, root.width / 980, (root.height - 60) / 690)
+        width: root.width / fit; height: root.height / fit
+        scale: fit; transformOrigin: Item.TopLeft
     Column {
         anchors.horizontalCenter: parent.horizontalCenter
         y: Math.max(24, parent.height * 0.08)
@@ -193,7 +199,7 @@ Item {
                     }
                 }
             }
-            Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Se aplica al volver a iniciar sesión. Se puede cambiar en Ajustes ▸ General.")
+            Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Se aplica al volver a iniciar sesión. Se puede cambiar en Ajustes del Sistema ▸ General.")
                    color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 13 }
         }
 
@@ -318,10 +324,11 @@ Item {
                   Chip { text: qsTr("Noche"); sel: UiState.mode === "night"; onClicked: { const m = UiState.mode === "night" ? "" : "night"; UiState.mode = m; Settings.mode = m } } }
         }
     }
+    }
 
     // Pie
     Row {
-        anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 56; spacing: 18
+        anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: root.height < 720 ? 22 : 56; spacing: 18
         Rectangle { visible: root.step === 0; width: 90; height: 38; radius: 19; color: root.wash(0.1)
                     Text { anchors.centerIn: parent; text: qsTr("Saltar"); color: root.ink; font.family: Theme.fontFamily; font.pixelSize: 14 }
                     MouseArea { anchors.fill: parent; onClicked: root.finish() } }
