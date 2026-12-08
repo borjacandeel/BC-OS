@@ -9,8 +9,15 @@ Item {
     clip: true
     property string source
     property bool running: true
-    readonly property bool animate: running && visible && Settings.animatedWallpaper && !Theme.reducedMotion
-                                    && (Quick.realBlur || AppConfig.demo.indexOf("fondo-animado") === 0)
+    // «running» falso con la imagen aún visible (fundido al desbloquear o al iniciar sesión): el movimiento se congela
+    // en el fotograma actual, como los fondos aéreos de macOS, en lugar de saltar al encuadre inicial
+    readonly property bool can: visible && Settings.animatedWallpaper && !Theme.reducedMotion
+                                && (Quick.realBlur || AppConfig.demo.indexOf("fondo-animado") === 0)
+    readonly property bool animate: running && can
+    property bool started: false
+    onAnimateChanged: if (animate) started = true
+    onCanChanged: if (!can) started = false
+    readonly property bool frozen: started && !running && can
     readonly property real span: 0.022   // desplazamiento máximo (fracción del ancho), dentro del margen del zoom
     Wallpaper {
         id: wp
@@ -21,7 +28,8 @@ Item {
     }
     // 1,05 → 1,12 y de izquierda a derecha en 38 s, y vuelta (con el zoom mínimo nunca asoman los bordes)
     SequentialAnimation {
-        running: aw.animate
+        running: aw.animate || aw.frozen
+        paused: aw.frozen
         loops: Animation.Infinite
         onStopped: { wp.scale = 1; drift.x = 0; drift.y = 0 }
         ParallelAnimation {
@@ -38,7 +46,7 @@ Item {
     // Brillo que cruza en diagonal, muy tenue (luz entre nubes)
     Rectangle {
         id: sheen
-        visible: aw.animate
+        visible: aw.animate || aw.frozen
         width: aw.width * 0.55; height: aw.height * 2.2
         y: -aw.height * 0.6
         rotation: 18
@@ -50,7 +58,8 @@ Item {
             GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0) }
         }
         SequentialAnimation {
-            running: aw.animate
+            running: aw.animate || aw.frozen
+            paused: aw.frozen
             loops: Animation.Infinite
             PauseAnimation { duration: 6000 }
             ParallelAnimation {

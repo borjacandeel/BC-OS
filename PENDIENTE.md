@@ -289,7 +289,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 114. Escritorio limpio por defecto con iconos alineados a la derecha
 - [x] 115. Pilas automáticas en el escritorio que agrupan archivos por tipo (menú del escritorio ▸ Usar pilas; clic abre la pila en su sitio)
 - [x] 116. Fondos dinámicos que cambian de luz según la hora del día
-- [ ] 117. Salvapantallas en movimiento lento que se congelan al iniciar sesión
+- [x] 117. Salvapantallas en movimiento lento que se congelan al iniciar sesión (AnimatedWallpaper se congela al desbloquear)
 - [x] 118. Menú BC fijo en la esquina superior izquierda
 - [x] 119. Nombre de la aplicación activa en negrita junto al menú BC
 - [x] 120. Flechas de submenú alineadas a la derecha en los menús
