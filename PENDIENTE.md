@@ -158,7 +158,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 58 Indicadores giratorios (Spinner de 12 radios: Tienda, inicio de sesión)
 - [x] 59 Cursor de espera (beachball propio)
 - [x] 60 Sacudida al fallar la contraseña
-- [ ] 61 Lupa del selector de color
+- [x] 61 Lupa del selector de color (cuentagotas: EyeDropper.qml)
 - [ ] 62 Lupa/definición (diccionario)
 - [ ] 63 AirDrop (ondas y progreso)
 - [ ] 64 Ventana tipo Touch ID (huella y verificación)
@@ -320,7 +320,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 145. Cursor de espera giratorio multicolor (propio) (ya existía; verificado 2026-12-08)
 - [x] 146. Colores de énfasis personalizables (azul, púrpura, rosa, rojo, naranja, amarillo, verde, grafito)
 - [x] 147. Color de resaltado de texto independiente del color de énfasis
-- [ ] 148. Lupa circular con cuadrícula de píxeles en el selector de color
+- [x] 148. Lupa circular con cuadrícula de píxeles en el selector de color (EyeDropper.qml)
 - [ ] 149. Ventana flotante de definición (diccionario)
 - [x] 150. HUD translúcidos centrados para volumen y brillo
 - [x] 151. Miniatura flotante abajo a la derecha tras una captura
@@ -338,7 +338,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 163. Rebote elástico (rubberbanding) al llegar al límite de un scroll
 - [x] 164. Resaltado amarillo con salto al buscar texto (Ctrl+F)
 - [x] 165. Menú contextual con bordes redondeados y sombra profunda
-- [ ] 166. Selector de colores nativo (rueda, deslizadores, lápices)
+- [x] 166. Selector de colores nativo (rueda, deslizadores, lápices) (ColorPicker.qml + cuentagotas)
 - [ ] 167. Selector de tipografías con previsualización
 - [x] 168. Selector de emojis y símbolos con categorías
 - [x] 169. Indicador de micrófono o cámara activa (punto naranja o verde) en la barra

@@ -118,7 +118,7 @@ Column {
         Rectangle { width: 44; height: 24; radius: 6; color: cp.value; border.width: 0.5; border.color: Qt.rgba(0, 0, 0, 0.2) }
         Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Hex"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
         Rectangle {
-            width: cp.width - 44 - 8 - 8 - 26; height: 24; radius: 6
+            width: cp.width - 44 - 8 - 8 - 26 - 8 - 26; height: 24; radius: 6
             color: Theme.lightUi ? "white" : Qt.rgba(1, 1, 1, 0.08)
             border.width: 0.5; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.18)
             FieldInset { radius: parent.radius; focused: hexIn.activeFocus }
@@ -131,6 +131,30 @@ Column {
                 validator: RegularExpressionValidator { regularExpression: /#?[0-9A-Fa-f]{0,6}/ }
                 onEditingFinished: { const t = text.startsWith("#") ? text : "#" + text; if (/^#[0-9A-Fa-f]{6}$/.test(t)) { cp.value = t; cp.picked(cp.value) } else text = cp.hex(cp.value) }
             }
+        }
+        // Cuentagotas: congela la pantalla y abre la lupa de píxeles
+        Rectangle {
+            width: 26; height: 24; radius: 6; anchors.verticalCenter: parent.verticalCenter
+            color: dropMa.containsMouse ? Theme.tileFill : "transparent"
+            Icon { anchors.centerIn: parent; name: "color-select-symbolic"; size: 15; color: Theme.textPrimary }
+            MouseArea { id: dropMa; anchors.fill: parent; hoverEnabled: true; onClicked: Quick.capture("cuentagotas", "") }
+            Tip { text: qsTr("Cuentagotas") }
+        }
+    }
+    Connections {
+        target: Quick
+        function onCaptured(tag, path, ok) { if (tag === "cuentagotas" && ok) { dropper.shot = ""; dropper.active = true; dropper.path = path } }
+    }
+    Loader {
+        id: dropper
+        property string path: ""
+        property string shot: ""
+        active: false
+        sourceComponent: EyeDropper {
+            shot: dropper.path
+            onPicked: (c) => { cp.value = c; cp.picked(cp.value); dropper.active = false }
+            onCancelled: dropper.active = false
+            onClosing: dropper.active = false
         }
     }
 }

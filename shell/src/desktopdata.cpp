@@ -1153,3 +1153,25 @@ QVariantMap QuickTools::zoneTime(const QString &zone, double epochMs) {
     return {{"h", there.time().hour()}, {"m", there.time().minute()}, {"s", there.time().second()},
             {"dayDiff", int(here.date().daysTo(there.date()))}, {"diffMin", diffSec / 60}};
 }
+
+// ---- Cuentagotas -----------------------------------------------------------------------------
+#include <QImage>
+static QImage &pickImage(const QString &path) {
+    static QString cached; static QImage img;
+    if (path != cached) { img = QImage(path).convertToFormat(QImage::Format_RGB32); cached = path; }
+    return img;
+}
+QStringList QuickTools::pixelGrid(const QString &path, int x, int y, int n) {
+    QStringList out;
+    const QImage &img = pickImage(path);
+    if (img.isNull() || n <= 0 || n > 41) return out;
+    out.reserve(n * n);
+    const int h = n / 2;
+    for (int j = -h; j <= h; ++j)
+        for (int i = -h; i <= h; ++i) {
+            const int px = x + i, py = y + j;
+            out << (img.valid(px, py) ? QColor(img.pixel(px, py)).name().toUpper() : QStringLiteral("#000000"));
+        }
+    return out;
+}
+QSize QuickTools::imageSize(const QString &path) { return pickImage(path).size(); }

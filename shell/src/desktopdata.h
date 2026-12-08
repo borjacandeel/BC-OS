@@ -1,4 +1,5 @@
 #pragma once
+#include <QSize>
 #include <QColor>
 #include <QFileInfo>
 #include <QObject>
@@ -190,6 +191,9 @@ public:
     Q_INVOKABLE static QVariantList snapshots();
     // Captura con grim de la pantalla (geom vacía) o de una región «x,y wxh» → señal captured(tag, ruta)
     Q_INVOKABLE void capture(const QString &tag, const QString &geom);
+    // Cuentagotas: colores (#RRGGBB) de los n×n píxeles alrededor de (x, y) en una captura (la imagen se guarda en caché)
+    Q_INVOKABLE QStringList pixelGrid(const QString &path, int x, int y, int n);
+    Q_INVOKABLE QSize imageSize(const QString &path);
     static QVariantList parseWifi(const QString &nmcliTerse);
     static QVariantList parseBluetooth(const QString &devices, const QString &connected);
 signals:
