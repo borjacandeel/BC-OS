@@ -32,6 +32,7 @@ Item {
     property string machine: Quick.machineKind()
     function pickMachine(k) { machine = k; Quick.setMachineKind(k) }
     property string resolution: "auto"
+    readonly property bool fixedRes: Quick.fixedDisplay()
     function next() { if (step < steps - 1) step++; else finish() }
     function finish() { Settings.welcomed = true; root.finished() }
     focus: true
@@ -175,7 +176,7 @@ Item {
             }
             // En máquina virtual: resolución de la pantalla (se aplica ya y se recuerda en cada inicio)
             Column {
-                visible: root.machine === "vm"
+                visible: root.machine === "vm" && !root.fixedRes
                 anchors.horizontalCenter: parent.horizontalCenter; spacing: 8
                 Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Resolución de la pantalla")
                        color: root.ink; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.DemiBold }
@@ -199,7 +200,9 @@ Item {
                     }
                 }
             }
-            Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Se aplica al volver a iniciar sesión. Se puede cambiar en Ajustes del Sistema ▸ General.")
+            Text { anchors.horizontalCenter: parent.horizontalCenter
+                   text: root.fixedRes ? qsTr("La resolución la fija la máquina virtual (framebuffer de la UEFI). Más información en Ajustes del Sistema ▸ Pantallas.")
+                                       : qsTr("Se aplica al volver a iniciar sesión. Se puede cambiar en Ajustes del Sistema ▸ General.")
                    color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 13 }
         }
 

@@ -250,6 +250,9 @@ install -D -m644 "$HERE/overlay/etc/nftables.conf" "$R/etc/nftables.conf"
 sh "pacman -Sy --noconfirm --disable-sandbox" || echo "AVISO: no se pudieron descargar las bases de pacman (¿[bc] publicado?)"
 sh "pacman -Scc --noconfirm"
 install -D -m644 "$HERE/overlay/etc/mkinitcpio.conf.d/bcos.conf" "$R/etc/mkinitcpio.conf.d/bcos.conf"
+# VirtualBox con Mac (ARM64): sin vmwgfx, que deja la pantalla negra; la pantalla la pone bc-efidrm (bc-pantalla-respaldo)
+install -D -m755 "$HERE/overlay/usr/lib/bc/vmwgfx-arranque" "$R/usr/lib/bc/vmwgfx-arranque"
+install -D -m644 "$HERE/overlay/etc/modprobe.d/bc-vmwgfx.conf" "$R/etc/modprobe.d/bc-vmwgfx.conf"
 # Arranque animado: tema Plymouth bcos (debe ser el tema por defecto ANTES de generar el initramfs)
 if [[ -d "$R/usr/share/plymouth" ]]; then
   install -d "$R/usr/share/plymouth/themes/bcos"

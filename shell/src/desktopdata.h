@@ -153,6 +153,9 @@ public:
     Q_INVOKABLE static QVariantList recentFiles(int max = 120);
     // Dónde se ejecuta BC OS: «vm» (máquina virtual: render por software, sin efectos de GPU) o «fisico» (equipo real:
     // GPU, swayfx con desenfoque, sombras y esquinas). Se guarda en ~/.config/bc/equipo y lo lee bc-session.
+    // Pantalla de resolución fija: DRM genérico sobre el framebuffer de la UEFI (bc-efidrm, simpledrm…), p. ej. VirtualBox
+    // en Mac ARM. La resolución la elige el firmware y no se puede cambiar desde el sistema.
+    Q_INVOKABLE static bool fixedDisplay();
     Q_INVOKABLE static QString detectedMachine();   // detección automática (systemd-detect-virt / DMI)
     Q_INVOKABLE static QString machineKind();       // elección guardada o, si no hay, la detectada
     Q_INVOKABLE static bool setMachineKind(const QString &kind);

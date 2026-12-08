@@ -734,8 +734,13 @@ AppWindow {
                 Text { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; text: dispPage.chosen === "auto" ? qsTr("Pantalla integrada · resolución automática") : qsTr("Pantalla integrada · %1").arg(dispPage.chosen.replace("x", " × "))
                        color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
             }
-            Section { text: qsTr("Resolución") }
+            // Framebuffer de la UEFI (VirtualBox en Mac): la resolución la fija el firmware
+            readonly property bool fixedRes: Quick.fixedDisplay()
+            Hint { visible: dispPage.fixedRes; width: parent.width
+                   text: qsTr("Esta pantalla usa el framebuffer de la UEFI y su resolución la fija la máquina virtual. En VirtualBox, con la máquina apagada: VBoxManage setextradata \"BC OS\" VBoxInternal2/EfiGraphicsResolution 1920x1080") }
+            Section { visible: !dispPage.fixedRes; text: qsTr("Resolución") }
             Group {
+                visible: !dispPage.fixedRes
                 Repeater {
                     model: ["auto"].concat(Quick.displayModes.length ? Quick.displayModes.slice(0, 10) : ["1280x800", "1440x900", "1600x900", "1920x1080", "2560x1440"])
                     delegate: Row2 {
@@ -750,8 +755,9 @@ AppWindow {
                 }
             }
             // Las de los MacBook (el tamaño «aparente» por defecto de macOS); en máquina virtual se crean al vuelo
-            Section { text: qsTr("Como en un MacBook") }
+            Section { visible: !dispPage.fixedRes; text: qsTr("Como en un MacBook") }
             Group {
+                visible: !dispPage.fixedRes
                 Repeater {
                     model: [ { m: "1470x956", t: qsTr("MacBook Air 13″") }, { m: "1512x982", t: qsTr("MacBook Pro 14″") },
                              { m: "1710x1112", t: qsTr("MacBook Air 15″") }, { m: "1728x1117", t: qsTr("MacBook Pro 16″") } ]

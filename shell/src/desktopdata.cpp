@@ -844,6 +844,17 @@ void MusicPlayer::seek(double s) { send(QString(R"({"command":["seek",%1,"absolu
 
 // ---------------------------------------------------------------------------------------------
 // Máquina virtual o equipo físico
+bool QuickTools::fixedDisplay() {
+    if (qEnvironmentVariableIsSet("BC_FIXED_DISPLAY")) return qEnvironmentVariableIntValue("BC_FIXED_DISPLAY") == 1;   // pruebas
+    static const QStringList generic{"bc-efidrm", "efidrm", "simpledrm", "simple-framebuffer", "ofdrm", "vesadrm"};
+    bool any = false;
+    for (const QFileInfo &card : QDir("/sys/class/drm").entryInfoList({"card?"}, QDir::Dirs | QDir::System)) {
+        if (!generic.contains(QFileInfo(QFileInfo(card.filePath() + "/device/driver").symLinkTarget()).fileName())) return false;
+        any = true;
+    }
+    return any;
+}
+
 QString QuickTools::detectedMachine() {
     // Primero el fabricante DMI (VirtualBox en ARM no siempre lo reconoce systemd-detect-virt)
     {

@@ -2,7 +2,10 @@
 # Si ninguna gráfica (vmwgfx, virtio-gpu, i915…) ha creado /dev/dri/card* a los pocos segundos de arrancar, se suelta
 # el framebuffer EFI (efifb, sin DRM) y se carga bc-efidrm sobre la misma memoria: así el login y el escritorio
 # arrancan siempre, también en VirtualBox con Mac ARM. Si la gráfica de verdad carga después, desplaza a bc-efidrm sola.
-i=0; while [ $i -lt 40 ]; do ls /dev/dri/card* >/dev/null 2>&1 && exit 0; sleep 0.25; i=$((i + 1)); done
+# En VirtualBox con Mac no se carga vmwgfx (ver /usr/lib/bc/vmwgfx-arranque): no hace falta esperar
+v="$(cat /sys/class/dmi/id/sys_vendor /sys/class/dmi/id/product_name 2>/dev/null)"
+n=40; echo "$v" | grep -q -e innotek -e VirtualBox && ! grep -qw bc.vmwgfx=1 /proc/cmdline && n=4
+i=0; while [ $i -lt $n ]; do ls /dev/dri/card* >/dev/null 2>&1 && exit 0; sleep 0.25; i=$((i + 1)); done
 modinfo bc-efidrm >/dev/null 2>&1 || { echo "sin gráfica DRM y sin bc-efidrm"; exit 0; }
 modprobe bc-efidrm || exit 0
 for d in /sys/bus/platform/devices/efi-framebuffer.*; do
