@@ -121,19 +121,59 @@ Item {
                        color: Theme.labelSecondary; font: search.font }
             }
         }
-        Text { x: px(14); y: px(50); text: ep.query ? qsTr("Resultados") : ep.cats[ep.cat].name; color: Theme.labelSecondary
-               font.family: Theme.font; font.pixelSize: px(11); font.weight: Font.DemiBold }
-        GridView {
+        // Desplazamiento continuo por todas las categorías con cabecera flotante translúcida (como el visor de macOS)
+        readonly property var sections: ep.query.trim() !== "" ? [{ name: qsTr("Resultados"), items: ep.shown }] : ep.cats
+        ListView {
             id: grid
-            x: px(8); y: px(68); width: parent.width - px(16); height: parent.height - px(68) - px(44)
-            cellWidth: width / 8; cellHeight: cellWidth; clip: true; model: ep.shown
+            x: px(8); y: px(48); width: parent.width - px(16); height: parent.height - px(48) - px(44)
+            clip: true; model: card.sections; cacheBuffer: 100000
             boundsBehavior: Flickable.DragAndOvershootBounds
-            delegate: Item {
+            readonly property real cell: width / 8
+            readonly property int topIdx: Math.max(0, indexAt(px(4), contentY + 1))
+            onTopIdxChanged: if (!ep.query && !jump.running) ep.cat = topIdx
+            NumberAnimation { id: jump; target: grid; property: "contentY"; duration: Theme.d(320); easing.type: Easing.OutCubic }
+            function go(i) {
+                const it = itemAtIndex(i); if (!it) { positionViewAtIndex(i, ListView.Beginning); return }
+                jump.stop(); jump.from = contentY
+                jump.to = Math.max(originY, Math.min(it.y, contentHeight + originY - height)); jump.start()
+            }
+            delegate: Column {
+                id: sec
                 required property var modelData
-                width: grid.cellWidth; height: grid.cellHeight
-                Rectangle { anchors.fill: parent; anchors.margins: px(2); radius: px(8); color: Theme.accent; opacity: ema.containsMouse ? 0.35 : 0 }
-                Text { anchors.centerIn: parent; text: modelData[0]; font.pixelSize: px(24); color: Theme.label }
-                MouseArea { id: ema; anchors.fill: parent; hoverEnabled: true; onClicked: ep.pick(modelData[0]) }
+                required property int index
+                width: grid.width
+                Item { width: 1; height: px(24)
+                       Text { x: px(6); anchors.verticalCenter: parent.verticalCenter; text: sec.modelData.name; color: Theme.labelSecondary
+                              font.family: Theme.font; font.pixelSize: px(11); font.weight: Font.DemiBold } }
+                Grid {
+                    columns: 8
+                    Repeater {
+                        model: sec.modelData.items
+                        Item {
+                            required property var modelData
+                            width: grid.cell; height: grid.cell
+                            Rectangle { anchors.fill: parent; anchors.margins: px(2); radius: px(8); color: Theme.accent; opacity: ema.containsMouse ? 0.35 : 0 }
+                            Text { anchors.centerIn: parent; text: modelData[0]; font.pixelSize: px(24); color: Theme.label }
+                            MouseArea { id: ema; anchors.fill: parent; hoverEnabled: true; onClicked: ep.pick(modelData[0]) }
+                        }
+                    }
+                }
+            }
+        }
+        // Cabecera fija: la siguiente la empuja hacia arriba al llegar
+        Item {
+            x: grid.x; y: grid.y; width: grid.width; height: px(24); clip: true
+            visible: card.sections.length > 0 && ep.shown.length > 0 && grid.contentY > grid.originY + 0.5
+            Rectangle {
+                id: stick
+                width: parent.width; height: parent.height; radius: px(6)
+                readonly property Item next: grid.itemAtIndex(grid.topIdx + 1)
+                y: next ? Math.min(0, next.y - grid.contentY - height) : 0
+                color: Theme.dark ? Qt.rgba(0.14, 0.14, 0.17, 0.74) : Qt.rgba(0.97, 0.97, 0.98, 0.78)
+                Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.separator }
+                Text { x: px(6); anchors.verticalCenter: parent.verticalCenter
+                       text: card.sections[grid.topIdx] ? card.sections[grid.topIdx].name : ""; color: Theme.labelSecondary
+                       font.family: Theme.font; font.pixelSize: px(11); font.weight: Font.DemiBold }
             }
         }
         OverlayScroll { flick: grid }
@@ -149,9 +189,10 @@ Item {
                     required property var modelData
                     required property int index
                     width: px(34); height: px(28); radius: px(7)
+                    Behavior on color { ColorAnimation { duration: Theme.d(150) } }
                     color: ep.cat === index && !ep.query ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.3) : "transparent"
                     Text { anchors.centerIn: parent; text: modelData.icon; font.pixelSize: px(16) }
-                    MouseArea { anchors.fill: parent; onClicked: { ep.cat = index; search.text = "" } }
+                    MouseArea { anchors.fill: parent; onClicked: { search.text = ""; ep.cat = index; grid.go(index) } }
                 }
             }
         }

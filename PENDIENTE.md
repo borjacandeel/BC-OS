@@ -167,7 +167,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [ ] 67 Efectos de mensajes
 - [x] 68 Vaciar Papelera (en segundo plano, ventana de progreso fluida + sonido)
 - [x] 69 Microtransiciones de controles (selector segmentado que se desliza, tirador del interruptor que se estira al pulsar, botones que se hunden)
-- [ ] 70 Texto y selección (tiradores, sugerencias, brillo al buscar)
+- [x] 70 Texto y selección (brillo amarillo al buscar en Notas con pulso; tiradores solo táctiles)
 - [x] 71 Barras de desplazamiento overlay (aparecer, ensanchar, desvanecer)
 - [x] 72 Detalles de apps (reloj del Dock con manecillas, calendario con fecha)
 - [~] 73 Cursor dinámico (mano, texto, redimensionar en bordes)
@@ -217,7 +217,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [ ] 42. Jerarquía visual limpia basada en espacios en blanco y alineación estricta
 - [x] 43. Separadores sutiles de 1 píxel con baja opacidad entre secciones
 - [x] 44. Contenedores agrupados con esquinas redondeadas dentro de Ajustes del Sistema
-- [~] 45. Cabeceras de sección flotantes y translúcidas al hacer scroll en listas largas
+- [x] 45. Cabeceras de sección flotantes y translúcidas al hacer scroll en listas largas (Emoji y símbolos: desplazamiento continuo, cabecera fija empujada por la siguiente, pestañas siguen el scroll)
 - [ ] 46. Márgenes interiores generosos y simétricos en todos los cuadros de diálogo
 - [x] 47. Alineación vertical perfecta entre el título de la ventana y los botones semáforo (comprobado en capturas de Ajustes/Archivos)
 - [ ] 48. Espaciado uniforme entre botones de acción dentro de la barra de herramientas
