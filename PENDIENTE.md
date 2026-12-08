@@ -234,7 +234,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [ ] 59. Ventanas sin barra de título visible donde el contenido llega hasta el borde superior
 - [ ] 60. Controles de ventana flotantes superpuestos directamente sobre contenido multimedia
 - [ ] 61. Proporción y equilibrio visual en la distribución de paneles de Ajustes
-- [~] 62. Ocultación automática de la barra de herramientas en modo pantalla completa
+- [x] 62. Ocultación automática de la barra de herramientas en modo pantalla completa (apps BC: se esconde, el contenido sube y baja deslizándose al llevar el puntero arriba)
 - [ ] 63. Transición limpia al separar una pestaña para convertirla en ventana independiente
 - [x] 64. Barra de pestañas nativa con botón de añadir (+) alineado a la derecha
 - [ ] 65. Efecto de apilamiento ordenado de ventanas en cascada

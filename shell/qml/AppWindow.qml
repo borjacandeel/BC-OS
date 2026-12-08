@@ -133,11 +133,25 @@ Window {
         Behavior on scale { NumberAnimation { duration: Theme.dur(Theme.gg ? Theme.durWindowOpen : 220); easing.type: Theme.gg ? Theme.easeEmphasized : Easing.OutCubic } }
         Behavior on opacity { NumberAnimation { duration: Theme.dur(Theme.gg ? Theme.durWindowOpen * 0.8 : 180); easing.type: Theme.easing } }
 
+        // Pantalla completa: la barra de herramientas se oculta y el contenido ocupa todo; al llevar el puntero al borde
+        // superior baja deslizándose por encima del contenido y se vuelve a ocultar al salir (como macOS)
+        readonly property bool fs: win.visibility === Window.FullScreen
+        property bool reveal: false
+        onFsChanged: reveal = false
+        onRevealChanged: if (reveal && !tbHover.hovered) hideBar.restart()
+        MouseArea { id: hotTop; z: 4; width: parent.width; height: 3; visible: frame.fs && !frame.reveal; hoverEnabled: true
+                    acceptedButtons: Qt.NoButton; onContainsMouseChanged: if (containsMouse) frame.reveal = true }
+        Timer { id: hideBar; interval: 1200; onTriggered: frame.reveal = false }
         Rectangle {
             id: titlebar
             z: 2      // por encima del contenido: las barras laterales de borde a borde suben bajo el semáforo
             width: parent.width
             height: win.titlebarHeight
+            y: frame.fs && !frame.reveal ? -height - 2 : 0
+            Behavior on y { enabled: frame.fs; NumberAnimation { duration: Theme.d(260); easing.type: Easing.OutCubic } }
+            HoverHandler { id: tbHover; onHoveredChanged: if (frame.fs) { if (hovered) hideBar.stop(); else hideBar.restart() } }
+            Rectangle { visible: frame.fs; anchors.fill: parent; color: Theme.gg ? frame.color : "transparent"; z: -1
+                        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.separator } }
             color: Theme.gg ? "transparent" : Qt.rgba(1, 1, 1, 0.04)
             // Golden Gate: sin línea bajo la barra de herramientas; el contenido se funde bajo ella («scroll edge effect»)
             Rectangle { visible: !Theme.gg; anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.hairline }
@@ -184,7 +198,8 @@ Window {
 
         Rectangle {
             visible: Theme.gg && win.edgeFade
-            z: 1; x: win.sidebarWidth; y: titlebar.height; width: parent.width - x; height: 14
+            z: 1; x: frame.fs ? 0 : win.sidebarWidth; y: titlebar.y + titlebar.height; width: parent.width - x; height: 14
+            opacity: frame.fs && !frame.reveal ? 0 : 1
             gradient: Gradient {
                 GradientStop { position: 0.0; color: Qt.rgba(frame.color.r, frame.color.g, frame.color.b, 0.85) }
                 GradientStop { position: 1.0; color: Qt.rgba(frame.color.r, frame.color.g, frame.color.b, 0) }
@@ -192,7 +207,8 @@ Window {
         }
         Item {
             id: contentArea
-            anchors.top: titlebar.bottom
+            anchors.top: parent.top
+            anchors.topMargin: frame.fs ? 0 : win.titlebarHeight
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
