@@ -71,7 +71,7 @@ Item {
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         property point a
         property bool banding: false
-        onPressed: (m) => { a = Qt.point(m.x, m.y); banding = m.button === Qt.LeftButton; if (!(m.modifiers & Qt.ControlModifier)) desk.selected = ({}) }
+        onPressed: (m) => { UiState.desktopClicked = true; a = Qt.point(m.x, m.y); banding = m.button === Qt.LeftButton; if (!(m.modifiers & Qt.ControlModifier)) desk.selected = ({}) }
         onPositionChanged: (m) => {
             if (!banding) return
             band.x = Math.min(a.x, m.x); band.y = Math.min(a.y, m.y); band.width = Math.abs(m.x - a.x); band.height = Math.abs(m.y - a.y)

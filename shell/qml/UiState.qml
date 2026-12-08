@@ -61,7 +61,8 @@ QtObject {
     property bool missionOpen: false
     property bool switcherOpen: false
     property bool stackOpen: false
-    property bool menuSearch: false        // menú Ayuda abierto con su campo de búsqueda (la capa toma el teclado)
+    property bool menuSearch: false
+    property bool desktopClicked: false    // clic en el escritorio: los widgets recuperan el color (como enfocar el Finder)        // menú Ayuda abierto con su campo de búsqueda (la capa toma el teclado)
     property bool widgetGalleryOpen: false
     property var contextItems: []
     // Popover del botón verde (macOS 27): { x, y } en pantalla; nulo si está cerrado

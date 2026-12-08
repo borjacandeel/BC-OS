@@ -285,7 +285,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [~] 110. Resaltado en color de énfasis redondeado al navegar por menús
 - [x] 111. Barra de búsqueda flotante centrada de Spotlight muy redondeada
 - [x] 112. Panel lateral derecho deslizante para el Centro de Notificaciones y Widgets
-- [~] 113. Widgets de escritorio que se vuelven monocromos/translúcidos al perder el foco
+- [x] 113. Widgets de escritorio que se vuelven monocromos/translúcidos al perder el foco (se apagan al 60 % con una ventana activa; color al volver al escritorio)
 - [x] 114. Escritorio limpio por defecto con iconos alineados a la derecha
 - [x] 115. Pilas automáticas en el escritorio que agrupan archivos por tipo (menú del escritorio ▸ Usar pilas; clic abre la pila en su sitio)
 - [x] 116. Fondos dinámicos que cambian de luz según la hora del día

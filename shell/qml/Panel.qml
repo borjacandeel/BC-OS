@@ -48,7 +48,14 @@ LayerWindow {
     DesktopIcons { visible: !UiState.classic && !UiState.stageManager && opacity > 0
                    opacity: UiState.missionOpen || UiState.centerOpen || UiState.notifCenterOpen ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.d(200); easing.type: Easing.OutCubic } } }
     DesktopWidgets { visible: !UiState.classic && UiState.widgets && !UiState.stageManager && opacity > 0
-                     opacity: UiState.missionOpen ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.d(200); easing.type: Easing.OutCubic } } }
+                     // Como macOS: con una ventana activa encima, los widgets se apagan y se funden con el fondo;
+                     // vuelven a todo color al pasar al escritorio
+                     readonly property bool deskFocused: Sway.focusedId < 0 || root.deskShown || UiState.desktopClicked
+                     readonly property int focusNow: Sway.focusedId
+                     property int focusSeen: -1
+                     onFocusNowChanged: if (focusNow !== focusSeen) { focusSeen = focusNow; UiState.desktopClicked = false }
+                     opacity: UiState.missionOpen ? 0 : deskFocused ? 1 : 0.6
+                     Behavior on opacity { NumberAnimation { duration: Theme.d(320); easing.type: Easing.OutCubic } } }
     Widgets {
         visible: UiState.classic && UiState.widgets && !UiState.minimal
         scale: root.u
