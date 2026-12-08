@@ -312,7 +312,7 @@ AppWindow {
         property bool open: false
         anchors.fill: parent; z: 60; visible: opacity > 0; opacity: open ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durSheet * 0.6) } }
-        Rectangle { anchors.fill: parent; anchors.topMargin: -win.titlebarHeight; radius: Theme.radiusWindow; color: Theme.scrim; opacity: 0.35 }
+        SheetScrim { anchors.fill: parent; anchors.topMargin: -win.titlebarHeight; level: 0.35 }
         MouseArea { anchors.fill: parent }
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter; y: licenseSheet.open ? 0 : -20; width: 420; height: 150; radius: 14

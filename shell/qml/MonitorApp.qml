@@ -215,7 +215,7 @@ AppWindow {
         anchors.fill: parent; z: 60; visible: opacity > 0; opacity: open ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durSheet * 0.6) } }
         readonly property var proc: Processes.list.find(p => p.pid === win.selPid) || null
-        Rectangle { anchors.fill: parent; anchors.topMargin: -win.titlebarHeight; radius: Theme.radiusWindow; color: Theme.scrim; opacity: 0.35 }
+        SheetScrim { anchors.fill: parent; anchors.topMargin: -win.titlebarHeight; level: 0.35 }
         MouseArea { anchors.fill: parent; onClicked: quitSheet.open = false }
         Rectangle {
             width: 420; height: 150; radius: 16; anchors.horizontalCenter: parent.horizontalCenter

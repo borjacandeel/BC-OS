@@ -181,7 +181,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [~] 10. Bordes interiores luminosos de 1 píxel (inner glow) en paneles oscuros
 - [x] 11. Transparencia adaptativa en barras laterales del Finder y paneles
 - [x] 12. Efecto cristal esmerilado en el Centro de Control y notificaciones
-- [~] 13. Difuminado progresivo detrás de ventanas modales y alertas
+- [x] 13. Difuminado progresivo detrás de ventanas modales y alertas (SheetScrim: degradado)
 - [~] 14. Efecto de vidrio líquido en botones flotantes y cápsulas de acción
 - [x] 15. Atenuación suave del brillo de la ventana madre al abrir una hoja de diálogo
 - [ ] 16. Reflexión difusa de elementos brillantes detrás de menús contextuales
