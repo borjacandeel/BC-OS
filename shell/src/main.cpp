@@ -213,7 +213,28 @@ int main(int argc, char *argv[]) {
     }
 
     // Captura compuesta de todas las superficies (ver comentario dentro)
+    // Fondo con transparencia real (negro y blanco → alfa), para componer la captura de una ventana sobre otra imagen
+    auto matte = [](QQuickWindow *qw) -> QImage {
+        const QColor old = qw->color();
+        qw->setColor(Qt::black);
+        const QImage onBlack = qw->grabWindow().convertToFormat(QImage::Format_RGB32);
+        qw->setColor(Qt::white);
+        const QImage onWhite = qw->grabWindow().convertToFormat(QImage::Format_RGB32);
+        qw->setColor(old);
+        QImage part(onBlack.size(), QImage::Format_ARGB32);
+        for (int y = 0; y < part.height(); ++y) {
+            const QRgb *b = reinterpret_cast<const QRgb *>(onBlack.constScanLine(y));
+            const QRgb *wl = reinterpret_cast<const QRgb *>(onWhite.constScanLine(y));
+            QRgb *o = reinterpret_cast<QRgb *>(part.scanLine(y));
+            for (int x = 0; x < part.width(); ++x) {
+                const int a = 255 - qBound(0, ((qRed(wl[x]) - qRed(b[x])) + (qGreen(wl[x]) - qGreen(b[x])) + (qBlue(wl[x]) - qBlue(b[x]))) / 3, 255);
+                o[x] = a == 0 ? 0 : qRgba(qMin(255, qRed(b[x]) * 255 / a), qMin(255, qGreen(b[x]) * 255 / a), qMin(255, qBlue(b[x]) * 255 / a), a);
+            }
+        }
+        return part;
+    };
     auto grabComposite = [&]() -> QImage {
+        if (appMode && qEnvironmentVariable("BC_SHOT_MATTE") == QLatin1String("1")) return matte(win);
         QImage img = win->grabWindow();
         // Captura compuesta: sin layer-shell (pruebas) cada superficie del panel es una ventana aparte;
         // se pintan encima en orden de capa y en su posición en pantalla (originX/originY de LayerWindow).
@@ -277,7 +298,9 @@ int main(int argc, char *argv[]) {
                              // «genio»: minimizar una ventana de prueba (el fondo de pantalla) hacia el Dock
                              : prop == "genio" ? QStringLiteral("fxBox(Qt.rect(UiState.sw * 0.2, UiState.sh * 0.12, UiState.sw * 0.55, UiState.sh * 0.55), Qt.point(UiState.sw * 0.62, UiState.sh - 40), 48); genieWin.shown = true; genie.run(\"qrc:/BCShell/assets/wallpaper-default.png\", Qt.rect(UiState.sw * 0.2, UiState.sh * 0.12, UiState.sw * 0.55, UiState.sh * 0.55), Qt.point(UiState.sw * 0.62, UiState.sh - 40), 48, false)")
                                                : "UiState." + prop + " = true";
-            QQmlExpression ex(QQmlEngine::contextForObject(win), win, js);
+            // BC_BURST_JS: orden propia para grabar una escena (solo pruebas con --screenshot: vídeos de presentación)
+            const QString customJs = qEnvironmentVariable("BC_BURST_JS");
+            QQmlExpression ex(QQmlEngine::contextForObject(win), win, customJs.isEmpty() ? js : customJs);
             ex.evaluate();
             if (ex.hasError()) { qCritical() << ex.error().toString(); app.exit(7); return; }
             // BC_BURST_CLOSE=1: se abre, se espera a que termine y se capturan los fotogramas del CIERRE

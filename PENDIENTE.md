@@ -21,6 +21,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 
 - [x] 2026-12-08 tanda «todo lo pendiente»: Launchpad desenfocado, resplandor de Spotlight, Vista rápida desde el icono, Spinner macOS, progreso fluido, deslizar para actualizar (Tienda), Vaciar Papelera en segundo plano con progreso, pila del Dock en abanico, galería, viñeta de Mission Control, menú Ayuda con búsqueda, pilas en el escritorio, velo progresivo de hojas, banner de la Tienda.
 - [x] 2026-12-08 (creador: «login pulido, animaciones súper fluidas»): login y bloqueo con entrada escalonada, fondo con acercamiento solo con GPU, salida suave, sacudida amortiguada. README 41–44, notas y web al día.
+- [~] 2026-12-08 (creador): vídeo 16:9 de todo el SO con voz masculina en castellano (ElevenLabs). Capturas a 60 fps con BC_BURST_JS y ventanas con alfa (BC_SHOT_MATTE); montaje con ffmpeg.
 - [ ] Siguiente: nueva beta (0.9.26) cuando el creador lo pida; probar en VirtualBox real (ARM) y en el portátil (Hyprland).
 
 ## Pendiente del creador 2026-12-03: categorías 2 y 3 enteras + Ghostty, «a fondo todo»
