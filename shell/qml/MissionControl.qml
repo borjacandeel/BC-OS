@@ -46,6 +46,18 @@ Item {
     // Fondo: escritorio desenfocado y oscurecido
     Glass { anchors.fill: parent; radius: 0; shadow: false; rim: false; tintBoost: 0.15; opacity: mc.t }
     Rectangle { anchors.fill: parent; color: "black"; opacity: 0.25 * mc.t }
+    // Profundidad atmosférica: viñeta suave (bordes más oscuros, centro despejado) con cuatro degradados baratos
+    Item {
+        anchors.fill: parent; opacity: 0.55 * mc.t; visible: opacity > 0
+        Rectangle { width: parent.width; height: parent.height * 0.32
+                    gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(0, 0, 0, 0.55) } GradientStop { position: 1; color: "transparent" } } }
+        Rectangle { y: parent.height * 0.72; width: parent.width; height: parent.height * 0.28
+                    gradient: Gradient { GradientStop { position: 0; color: "transparent" } GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.45) } } }
+        Rectangle { width: parent.width * 0.2; height: parent.height
+                    gradient: Gradient { orientation: Gradient.Horizontal; GradientStop { position: 0; color: Qt.rgba(0, 0, 0, 0.4) } GradientStop { position: 1; color: "transparent" } } }
+        Rectangle { x: parent.width * 0.8; width: parent.width * 0.2; height: parent.height
+                    gradient: Gradient { orientation: Gradient.Horizontal; GradientStop { position: 0; color: "transparent" } GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.4) } } }
+    }
     MouseArea { anchors.fill: parent; onClicked: mc.close() }
     focus: mc.open
     Keys.onEscapePressed: mc.close()

@@ -1128,6 +1128,7 @@ LayerWindow {
         else if (d === "salvapantallas" || d === "fondo-animado-salvapantallas") UiState.screensaver = true
         else if (d === "center") UiState.centerOpen = true
         else if (d === "pila") UiState.stackOpen = true
+        else if (d === "mission") UiState.toggleMission()
         else if (d === "tile") UiState.tilePop = { x: 300, y: 90 }
         else if (d === "center-edit") { UiState.centerOpen = true; if (ccRef) ccRef.editing = true }
         else if (d === "notif") UiState.notifCenterOpen = true

@@ -189,7 +189,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 18. Transición suave de luz y color al cambiar entre Modo Claro y Modo Oscuro
 - [x] 19. Desenfoque gaussiano en tiempo real detrás del Dock
 - [x] 20. Borde exterior fino y semitransparente que separa ventanas superpuestas en modo oscuro
-- [ ] 21. Efecto de profundidad atmosférica en Mission Control al oscurecer el escritorio
+- [x] 21. Efecto de profundidad atmosférica en Mission Control al oscurecer el escritorio (viñeta)
 - [x] 22. Capa translúcida con desenfoque de fondo al abrir Launchpad
 - [~] 23. Iluminación sutil en botones al pasar el cursor por encima (hover)
 - [x] 24. Sombras internas suaves dentro de campos de texto y barras de búsqueda (FieldInset)
