@@ -229,6 +229,73 @@ AppWindow {
     Shortcut { sequence: "Ctrl+F"; onActivated: { find.open = true; findIn.forceActiveFocus(); findIn.selectAll() } }
 
     Shortcut { sequence: "Ctrl+N"; onActivated: win.newNote() }
+    // Consultar (Ctrl+Súper+D o Edición ▸ Consultar): definición flotante de la palabra, como el diccionario de macOS.
+    // Palabra seleccionada o la que está bajo el cursor; definición del Wikcionario en español
+    Shortcut { sequence: "Ctrl+Meta+D"; onActivated: win.lookUp() }
+    Item { id: lookAnchor; parent: editor; width: 1; height: 1 }
+    property string dictWord: ""
+    property string dictText: ""
+    property string dictState: ""      // busy · ok · none · error
+    function lookUp() {
+        if (editor.selectedText.trim() === "") editor.selectWord()
+        const w = editor.selectedText.trim().replace(/[^\p{L}\-]/gu, "")
+        if (w === "") return
+        const a = editor.positionToRectangle(editor.selectionStart), b = editor.positionToRectangle(editor.selectionEnd)
+        lookAnchor.x = a.x; lookAnchor.y = a.y; lookAnchor.height = a.height
+        lookAnchor.width = Math.max(1, b.y === a.y ? b.x - a.x : 1)
+        dictWord = w; dictText = ""; dictState = "busy"
+        dictPop.show(lookAnchor)
+        const x = new XMLHttpRequest()
+        x.onreadystatechange = function () {
+            if (x.readyState !== XMLHttpRequest.DONE || win.dictWord !== w) return
+            if (x.status !== 200) { win.dictState = "error"; return }
+            try {
+                const pages = JSON.parse(x.responseText).query.pages
+                const ex = pages[Object.keys(pages)[0]].extract || ""
+                const d = win.parseDefs(ex)
+                win.dictText = d; win.dictState = d ? "ok" : "none"
+            } catch (e) { win.dictState = "none" }
+        }
+        x.open("GET", "https://es.wiktionary.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&format=json&titles="
+               + encodeURIComponent(w.toLowerCase()))
+        x.send()
+    }
+    // Del texto del Wikcionario: la sección «Español» y, dentro, las tres primeras acepciones (sin etimología ni
+    // pronunciación), con su categoría gramatical delante
+    function parseDefs(ex) {
+        let i = ex.search(/==\s*Español\s*==/)
+        if (i < 0) return ""
+        let sec = ex.slice(i).replace(/^==\s*Español\s*==/, "")
+        const end = sec.search(/\n==\s*[^=]/)
+        if (end > 0) sec = sec.slice(0, end)
+        const lines = sec.split("\n").map(l => l.trim())
+        const pos = /^=+\s*(Sustantivo|Verbo|Adjetivo|Adverbio|Preposición|Pronombre|Conjunción|Interjección|Artículo|Locución)[^=]*=+$/
+        const out = []; let cat = "", on = false
+        for (let k = 0; k < lines.length && out.length < 3; ++k) {
+            const l = lines[k]
+            if (/^=+.*=+$/.test(l)) { const m = l.match(pos); on = !!m; if (m) cat = l.replace(/=/g, "").trim(); continue }
+            if (!on || l === "" || /^(Sinónimo|Antónimo|Relacionado|Hipónimo|Hiperónimo|Ejemplo|Uso|Ámbito|Véase|Traducciones)/.test(l)) continue
+            if (/^\d+$/.test(l)) continue
+            out.push((out.length === 0 && cat ? cat.toLowerCase() + ". " : "") + (out.length + 1) + ". " + l.replace(/^\d+\s*/, ""))
+        }
+        return out.join("\n")
+    }
+    Popover {
+        id: dictPop
+        Column {
+            width: 320; spacing: 6
+            Text { text: win.dictWord; color: Theme.textPrimary; font.family: Theme.displayFor(20); font.pixelSize: 20; font.weight: Font.Bold }
+            Row { visible: win.dictState === "busy"; spacing: 8
+                  Spinner { size: 16 }
+                  Text { text: qsTr("Buscando…"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 13 } }
+            Text { visible: win.dictState !== "busy"; width: parent.width; wrapMode: Text.Wrap; lineHeight: 1.15
+                   color: win.dictState === "ok" ? Theme.textPrimary : Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 13
+                   text: win.dictState === "ok" ? win.dictText : win.dictState === "error" ? qsTr("No se pudo consultar el diccionario (sin conexión).")
+                         : qsTr("No hay ninguna definición para «%1».").arg(win.dictWord) }
+            Rectangle { width: parent.width; height: 1; color: Theme.separator }
+            Text { text: qsTr("Diccionario · Wikcionario"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
+        }
+    }
     Shortcut { sequence: "Ctrl+T"; onActivated: fontPop.toggle(aaBtn) }
     Popover {
         id: fontPop
@@ -240,6 +307,7 @@ AppWindow {
             if (a === "close") win.closeRequested()
             else if (a === "newNote") win.newNote()
             else if (a === "selectAll") editor.selectAll()
+            else if (a === "lookUp") win.lookUp()
             else if (a === "copy") editor.copy()
             else if (a === "paste") editor.paste()
             else if (a === "cut") editor.cut()

@@ -184,7 +184,7 @@ Item {
         x: (dock.width - width) / 2
         y: dock.height - height - px(Theme.dockBottom) + dock.hideShift
 
-        Glass { anchors.fill: parent; radius: px(Theme.dockRadius); tintBoost: 0.05 }
+        Glass { anchors.fill: parent; radius: px(Theme.dockRadius); tintBoost: 0.05; glint: true }
         MouseArea {
             id: plateMa
             anchors.fill: parent; anchors.topMargin: -(dock.maxIcon - dock.bs)
@@ -200,6 +200,21 @@ Item {
             x: dock.realX(dock.items.length) - dock.sepW + px(Theme.dockSeparatorGap) - dock.gap / 2
             anchors.verticalCenter: parent.verticalCenter
             width: px(Theme.dockSeparatorW); height: dock.bs * 0.8; color: Theme.separator
+            // Arrastrar el separador cambia el tamaño del Dock (cursor de redimensionar), como macOS
+            MouseArea {
+                anchors.centerIn: parent; width: px(14); height: parent.height
+                hoverEnabled: true; preventStealing: true
+                cursorShape: dock.vertical ? Qt.SizeHorCursor : Qt.SizeVerCursor
+                property point p0
+                property int s0
+                onPressed: (m) => { p0 = mapToGlobal(m.x, m.y); s0 = Settings.dockSize }
+                onPositionChanged: (m) => {
+                    if (!pressed) return
+                    const g = mapToGlobal(m.x, m.y), pos = Settings.dockPosition
+                    const d = pos === "left" ? g.x - p0.x : (pos === "right" ? p0.x - g.x : p0.y - g.y)
+                    Settings.dockSize = Math.round(s0 + d / Math.max(0.5, dock.s))
+                }
+            }
         }
 
         // Separador de recientes

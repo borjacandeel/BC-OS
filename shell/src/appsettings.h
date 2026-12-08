@@ -40,6 +40,7 @@ class AppSettings : public QObject {
     Q_PROPERTY(bool sounds READ sounds WRITE setSounds NOTIFY changed)
     Q_PROPERTY(QStringList dockRecent READ dockRecent WRITE setDockRecent NOTIFY changed)
     Q_PROPERTY(bool dockShowRecent READ dockShowRecent WRITE setDockShowRecent NOTIFY changed)
+    Q_PROPERTY(bool missionGroup READ missionGroup WRITE setMissionGroup NOTIFY changed)   // Mission Control: agrupar por app
     Q_PROPERTY(bool clock24 READ clock24 WRITE setClock24 NOTIFY changed)
     // Esquinas activas: [arriba-izq, arriba-der, abajo-izq, abajo-der] → "", mission, desktop, launchpad, notes, lock, notifications
     Q_PROPERTY(QStringList hotCorners READ hotCorners WRITE setHotCorners NOTIFY changed)
@@ -81,11 +82,13 @@ public:
     QStringList dockRecent() const { return m_dockRecent; }
     void setDockRecent(const QStringList &l);
     bool dockShowRecent() const { return m_dockShowRecent; }
+    bool missionGroup() const { return m_missionGroup; }
     bool clock24() const { return m_clock24; }
     QStringList hotCorners() const { return m_hot; }
     void setHotCorners(const QStringList &l) { if (l == m_hot || l.size() != 4) return; m_hot = l; store("esquinas", l); }
     void setClock24(bool on) { if (on == m_clock24) return; m_clock24 = on; store("reloj24", on); }
     void setDockShowRecent(bool on);
+    void setMissionGroup(bool on);
     void setSounds(bool on);
     explicit AppSettings(QObject *parent = nullptr);
     bool reducedMotion() const { return m_reduced; }
@@ -130,7 +133,7 @@ private:
     bool m_dockAutohide = false, m_dockMagnify = true, m_sounds = true, m_edgeTiling = true, m_animatedWallpaper = true, m_shakeCursor = true;
     int m_dockSize = 49;
     QStringList m_dockApps, m_dockRecent, m_hot{"", "", "", "notes"};
-    bool m_dockShowRecent = true, m_clock24 = false;
+    bool m_dockShowRecent = true, m_clock24 = false, m_missionGroup = false;
     class QFileSystemWatcher *m_watch = nullptr;
     void watch();
     template <typename T> void store(const char *key, const T &v);

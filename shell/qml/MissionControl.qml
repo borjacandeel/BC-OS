@@ -122,16 +122,33 @@ Item {
 
     // ---- Ventanas ----------------------------------------------------------------------------
     readonly property rect area: Qt.rect(px(80), px(190), width - px(160), height - px(260))
-    readonly property int cols: Math.max(1, Math.ceil(Math.sqrt(wins.length * area.width / area.height / 1.6)))
-    readonly property int rows: Math.max(1, Math.ceil(wins.length / cols))
+    // Agrupar por app (Ajustes ▸ Escritorio y Dock): las ventanas de una misma app se apilan juntas en un hueco,
+    // ligeramente desplazadas, con un solo icono, como «Agrupar ventanas por aplicación» de macOS
+    readonly property bool grouped: Settings.missionGroup && UiState.missionApp === ""
+    readonly property var place: {
+        const out = [], gi = {}, count = []
+        for (let i = 0; i < wins.length; ++i) {
+            const k = grouped ? wins[i].appId : "#" + i
+            if (gi[k] === undefined) { gi[k] = count.length; count.push(0) }
+            out.push({ g: gi[k], j: count[gi[k]]++ })
+        }
+        for (const o of out) o.n = count[o.g]
+        return { list: out, slots: count.length }
+    }
+    readonly property int nSlots: place.slots
+    readonly property int cols: Math.max(1, Math.ceil(Math.sqrt(nSlots * area.width / area.height / 1.6)))
+    readonly property int rows: Math.max(1, Math.ceil(nSlots / cols))
     function slot(i, w) {
+        const p = place.list[i] || { g: i, j: 0, n: 1 }
+        const off = p.n > 1 ? px(22) : 0, spread = off * (p.n - 1)
         const cw = area.width / cols, ch = area.height / rows
-        const r = Math.floor(i / cols), c = i % cols
-        const inRow = Math.min(cols, wins.length - r * cols)
-        const sc = Math.min(1, (cw - px(40)) / w.rectW, (ch - px(50)) / w.rectH)
+        const r = Math.floor(p.g / cols), c = p.g % cols
+        const inRow = Math.min(cols, nSlots - r * cols)
+        const sc = Math.min(1, (cw - px(40) - spread) / w.rectW, (ch - px(50) - spread) / w.rectH)
         const ww = w.rectW * sc, hh = w.rectH * sc
         const rowOffset = (cols - inRow) * cw / 2
-        return Qt.rect(area.x + rowOffset + c * cw + (cw - ww) / 2, area.y + r * ch + (ch - hh) / 2, ww, hh)
+        return Qt.rect(area.x + rowOffset + c * cw + (cw - ww - spread) / 2 + p.j * off,
+                       area.y + r * ch + (ch - hh - spread) / 2 + p.j * off, ww, hh)
     }
     Repeater {
         model: mc.wins
@@ -142,6 +159,9 @@ Item {
             readonly property int winId: modelData.id
             readonly property rect a: Qt.rect(modelData.decoX - mc.origin.x, modelData.decoY - mc.origin.y, modelData.rectW, modelData.rectH)
             readonly property rect b: mc.slot(index, modelData)
+            readonly property var pl: mc.place.list[index] || { j: 0, n: 1 }
+            readonly property bool front: pl.j === pl.n - 1
+            z: dma.containsMouse ? 100 : pl.j
             x: a.x + (b.x - a.x) * mc.t; y: a.y + (b.y - a.y) * mc.t
             width: a.width + (b.width - a.width) * mc.t; height: a.height + (b.height - a.height) * mc.t
             Drag.active: dma.drag.active; Drag.keys: ["bc-window"]; Drag.source: wd; Drag.hotSpot: Qt.point(width / 2, height / 2)
@@ -164,7 +184,7 @@ Item {
                 readonly property var info: Apps.infoFor(modelData.appId)
                 readonly property string fallback: Quick.iconPath("application-x-executable")
                 anchors.horizontalCenter: parent.horizontalCenter; anchors.verticalCenter: parent.bottom
-                width: px(44); height: width; opacity: mc.t; visible: mc.t > 0.05 && status === Image.Ready
+                width: px(44); height: width; opacity: mc.t; visible: wd.front && mc.t > 0.05 && status === Image.Ready
                 sourceSize: Qt.size(Math.ceil(px(44) * Screen.devicePixelRatio), Math.ceil(px(44) * Screen.devicePixelRatio))
                 smooth: true; mipmap: true; asynchronous: true
                 source: info.iconPath ? "file://" + info.iconPath : (fallback !== "" ? "file://" + fallback : "")

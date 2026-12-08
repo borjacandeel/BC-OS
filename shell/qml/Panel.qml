@@ -450,7 +450,7 @@ LayerWindow {
         Osd { id: osd; scale: UiState.classic ? root.u : 1; transformOrigin: Item.TopLeft; onHidden: osdWin.shown = false
               width: UiState.classic ? 260 : osdWin.width; height: UiState.classic ? 64 : osdWin.height }
     }
-    Timer { id: demoQ; interval: 300; onTriggered: spotlightRef.setText("a") }
+    Timer { id: demoQ; interval: 300; property string q: "a"; onTriggered: spotlightRef.setText(q) }
     property var spotlightRef: null
     // Ventana recién abierta = ventana activa (como macOS). Si se abría mientras un menú, Spotlight o Aplicaciones
     // aún tenían el teclado (su fundido de salida), el compositor devolvía el foco a la ventana anterior.
@@ -1146,6 +1146,7 @@ LayerWindow {
         else if (d === "notif") UiState.notifCenterOpen = true
         else if (d === "spotlight") UiState.spotlightOpen = true
         else if (d === "spotlight-q") { UiState.spotlightOpen = true; demoQ.start() }
+        else if (d === "spotlight-f") { UiState.spotlightOpen = true; demoQ.q = "lago"; demoQ.start() }
         else if (d === "launchpad" || d === "launchpad-editar" || d === "launchpad-carpeta") UiState.launcherOpen = true
         else if (d === "menu") UiState.menu = "system"
         else if (d === "light") Settings.appearance = "light"

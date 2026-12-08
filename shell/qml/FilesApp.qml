@@ -1062,15 +1062,15 @@ AppWindow {
             SheetScrim { anchors.fill: parent; anchors.topMargin: -win.titlebarHeight; level: 0.4 }
             MouseArea { anchors.fill: parent; onClicked: { nameDialog.open = false; fx.forceActiveFocus() } }
             Rectangle {
-                width: 380; height: 150; radius: 16; anchors.horizontalCenter: parent.horizontalCenter
+                width: 380; height: 152; radius: 16; anchors.horizontalCenter: parent.horizontalCenter
                 y: nameDialog.open ? 20 : -40
                 Behavior on y { NumberAnimation { duration: Theme.d(Theme.durSheet); easing.type: Theme.easeEmphasized } }
                 color: Theme.popupFill; border.width: 1; border.color: Theme.hairline
                 MouseArea { anchors.fill: parent }
-                Text { x: 20; y: 16; text: fx.nameMode === "new" ? qsTr("Nueva carpeta") : qsTr("Cambiar nombre")
+                Text { x: 20; y: 20; text: fx.nameMode === "new" ? qsTr("Nueva carpeta") : qsTr("Cambiar nombre")
                        color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 14; font.weight: Font.Bold }
                 Rectangle {
-                    x: 20; y: 48; width: parent.width - 40; height: 30; radius: 7; color: Theme.tileFill
+                    x: 20; y: 50; width: parent.width - 40; height: 30; radius: 7; color: Theme.tileFill
                     border.width: 2; border.color: Theme.accent
                     TextInput {
                         cursorDelegate: TextCursor {}
@@ -1083,11 +1083,11 @@ AppWindow {
                     }
                 }
                 Row {
-                    anchors.right: parent.right; anchors.rightMargin: 20; anchors.bottom: parent.bottom; anchors.bottomMargin: 16; spacing: 8
-                    Rectangle { width: 92; height: 28; radius: 7; color: Theme.tileFill
+                    anchors.right: parent.right; anchors.rightMargin: 20; anchors.bottom: parent.bottom; anchors.bottomMargin: 20; spacing: 8
+                    Rectangle { width: 92; height: 28; radius: 14; color: Theme.tileFill
                         Text { anchors.centerIn: parent; text: qsTr("Cancelar"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
                         MouseArea { anchors.fill: parent; onClicked: { nameDialog.open = false; fx.forceActiveFocus() } } }
-                    Rectangle { width: 92; height: 28; radius: 7; color: Theme.accent
+                    Rectangle { width: 92; height: 28; radius: 14; color: Theme.accent
                         Text { anchors.centerIn: parent; text: qsTr("Aceptar"); color: "white"; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.DemiBold }
                         MouseArea { anchors.fill: parent; onClicked: fx.acceptName() } }
                 }

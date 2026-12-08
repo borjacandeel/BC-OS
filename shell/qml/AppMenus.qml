@@ -39,6 +39,7 @@ QtObject {
             { label: qsTr("Deshacer"), key: "Ctrl+Z", disabled: true }, { label: qsTr("Rehacer"), key: "Ctrl+Mayús+Z", disabled: true }, sep,
             { label: qsTr("Cortar"), key: "Ctrl+X", cmd: "app:cut" }, { label: qsTr("Copiar"), key: "Ctrl+C", cmd: "app:copy" },
             { label: qsTr("Pegar"), key: "Ctrl+V", cmd: "app:paste" }, { label: qsTr("Seleccionar todo"), key: "Ctrl+A", cmd: "app:selectAll" }, sep,
+            { label: qsTr("Consultar en el diccionario"), key: "Ctrl+Súper+D", cmd: "app:lookUp" },
             { label: qsTr("Historial del portapapeles"), key: "Súper+V", cmd: "bc:clipboard" },
             { label: qsTr("Emoji y símbolos"), key: "Ctrl+Súper+Espacio", cmd: "bc:emoji" } ] }
         return { title: qsTr("Edición"), items: [

@@ -219,22 +219,22 @@ AppWindow {
         SheetScrim { anchors.fill: parent; anchors.topMargin: -win.titlebarHeight; level: 0.35 }
         MouseArea { anchors.fill: parent; onClicked: quitSheet.open = false }
         Rectangle {
-            width: 420; height: 150; radius: 16; anchors.horizontalCenter: parent.horizontalCenter
+            width: 420; height: 160; radius: 16; anchors.horizontalCenter: parent.horizontalCenter
             y: quitSheet.open ? 16 : -40
             Behavior on y { NumberAnimation { duration: Theme.d(Theme.durSheet); easing.type: Theme.easeEmphasized } }
             color: Theme.popupFill; border.width: 1; border.color: Theme.hairline
             MouseArea { anchors.fill: parent }
-            Text { x: 20; y: 18; width: parent.width - 40; wrapMode: Text.Wrap; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold
+            Text { x: 20; y: 20; width: parent.width - 40; wrapMode: Text.Wrap; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold
                    text: qsTr("¿Seguro que quieres salir de «%1»?").arg(quitSheet.proc ? quitSheet.proc.name : "") }
-            Text { x: 20; y: 46; width: parent.width - 40; wrapMode: Text.Wrap; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12
+            Text { x: 20; y: 48; width: parent.width - 40; wrapMode: Text.Wrap; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12
                    text: quitSheet.proc && !quitSheet.proc.mine ? qsTr("Este proceso es de otro usuario: no se puede cerrar desde aquí.") : qsTr("«Forzar salida» cierra el proceso sin guardar cambios.") }
             Row {
-                anchors.right: parent.right; anchors.rightMargin: 16; anchors.bottom: parent.bottom; anchors.bottomMargin: 14; spacing: 8
+                anchors.right: parent.right; anchors.rightMargin: 20; anchors.bottom: parent.bottom; anchors.bottomMargin: 20; spacing: 8
                 Repeater {
                     model: [ { t: qsTr("Cancelar"), a: 0 }, { t: qsTr("Forzar salida"), a: 2 }, { t: qsTr("Salir"), a: 1 } ]
                     Rectangle {
                         required property var modelData
-                        width: bt.implicitWidth + 26; height: 26; radius: 7
+                        width: Math.max(84, bt.implicitWidth + 28); height: 28; radius: 14
                         color: modelData.a === 1 ? Theme.accent : Theme.tileFill
                         opacity: modelData.a > 0 && quitSheet.proc && !quitSheet.proc.mine ? 0.4 : 1
                         Text { id: bt; anchors.centerIn: parent; text: modelData.t; color: modelData.a === 1 ? "white" : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }

@@ -93,6 +93,65 @@ Item {
     }
     Glass { width: parent.width; height: sp.barH; radius: height / 2; tintBoost: 0.55 }
     Glass { visible: sp.results.length > 0; y: sp.barH + px(12); width: parent.width; height: sp.listH + px(16); radius: px(28); tintBoost: 0.4 }
+    // Vista previa a la derecha del resultado elegido (como el panel de Spotlight en macOS): imagen, primeras líneas
+    // de un texto o el icono grande de la app o carpeta, con nombre, tipo, tamaño y fecha. Aparece deslizándose.
+    readonly property var cur: results[selected] || null
+    readonly property bool canPreview: cur !== null && (cur.kind === "file" || cur.kind === "app")
+    readonly property string ext: cur && cur.kind === "file" ? cur.title.split(".").pop().toLowerCase() : ""
+    readonly property bool isImage: ["jpg", "jpeg", "png", "webp", "gif", "bmp", "svg"].indexOf(ext) >= 0
+    readonly property bool isText: ["txt", "md", "qml", "js", "py", "sh", "c", "cpp", "h", "json", "conf", "ini", "lua", "rs", "css", "html", "xml", "csv", "log"].indexOf(ext) >= 0
+    readonly property var info: cur && cur.kind === "file" && !cur.dir ? Quick.fileInfo(cur.path) : ({})
+    Item {
+        id: pv
+        visible: opacity > 0.01
+        opacity: sp.canPreview && sp.results.length > 0 ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.d(160); easing.type: Easing.OutCubic } }
+        x: sp.width + px(12) + (sp.canPreview ? 0 : -px(16)); y: sp.barH + px(12)
+        Behavior on x { NumberAnimation { duration: Theme.d(220); easing.type: Easing.OutCubic } }
+        width: px(300); height: Math.max(px(260), sp.listH + px(16))
+        Glass { anchors.fill: parent; radius: px(28); tintBoost: 0.4 }
+        MouseArea { anchors.fill: parent; enabled: pv.opacity > 0.5; onClicked: sp.run(sp.cur) }
+        Item {
+            id: pvTop
+            x: px(20); y: px(20); width: parent.width - px(40); height: parent.height - px(20) - meta.height - px(36)
+            Image {
+                visible: sp.isImage; anchors.fill: parent; fillMode: Image.PreserveAspectFit; asynchronous: true
+                source: sp.isImage && sp.cur ? "file://" + sp.cur.path : ""; sourceSize: Qt.size(px(520), px(520)); smooth: true
+            }
+            Rectangle {
+                visible: sp.isText; anchors.fill: parent; radius: px(10); color: Theme.dark ? Qt.rgba(0, 0, 0, 0.25) : Qt.rgba(1, 1, 1, 0.7); clip: true
+                Text { x: px(10); y: px(8); width: parent.width - px(20); wrapMode: Text.WrapAnywhere; color: Theme.label
+                       text: sp.isText && sp.cur ? Files.textPreview(sp.cur.path, 1500) : ""
+                       font.family: Theme.fontMono || "monospace"; font.pixelSize: px(10); lineHeight: 1.15 }
+            }
+            Image {
+                visible: !sp.isImage && !sp.isText && sp.cur !== null && sp.cur.kind === "app"
+                anchors.centerIn: parent; width: px(128); height: width; smooth: true; mipmap: true
+                source: visible ? "file://" + (sp.cur.iconPath || Quick.iconPath("application-x-executable")) : ""
+                sourceSize: Qt.size(256, 256)
+            }
+            Icon {
+                visible: !sp.isImage && !sp.isText && sp.cur !== null && sp.cur.kind === "file"
+                anchors.centerIn: parent; size: px(96); color: sp.cur && sp.cur.dir ? Theme.accent : Theme.labelSecondary
+                name: sp.cur && sp.cur.dir ? "folder-symbolic" : "folder-documents-symbolic"
+            }
+        }
+        Column {
+            id: meta
+            x: px(20); anchors.bottom: parent.bottom; anchors.bottomMargin: px(20); width: parent.width - px(40); spacing: px(2)
+            Text { width: parent.width; elide: Text.ElideMiddle; horizontalAlignment: Text.AlignHCenter; text: sp.cur ? sp.cur.title : ""
+                   color: Theme.label; font.family: Theme.font; font.pixelSize: px(15); font.weight: Font.DemiBold }
+            Text { width: parent.width; elide: Text.ElideMiddle; horizontalAlignment: Text.AlignHCenter; color: Theme.labelSecondary
+                   font.family: Theme.font; font.pixelSize: px(12)
+                   text: !sp.cur ? "" : sp.cur.kind === "app" ? qsTr("Aplicación") : sp.cur.dir ? qsTr("Carpeta") + " · " + sp.cur.sub
+                         : [sp.info.kind ? sp.info.kind.charAt(0).toUpperCase() + sp.info.kind.slice(1) : "", sp.info.size].filter(x => x).join(" · ") }
+            Rectangle { visible: sp.cur !== null && sp.cur.kind === "file" && !sp.cur.dir; width: parent.width; height: 1; color: Theme.separator }
+            Text { visible: sp.cur !== null && sp.cur.kind === "file" && !sp.cur.dir; width: parent.width; elide: Text.ElideRight; horizontalAlignment: Text.AlignHCenter
+                   text: qsTr("Modificado: %1").arg(sp.info.modified || ""); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(11) }
+            Text { visible: sp.cur !== null && sp.cur.kind === "file"; width: parent.width; elide: Text.ElideMiddle; horizontalAlignment: Text.AlignHCenter
+                   text: sp.info.path || (sp.cur && sp.cur.sub ? sp.cur.sub : ""); color: Theme.labelTertiary; font.family: Theme.font; font.pixelSize: px(11) }
+        }
+    }
     Icon { x: px(24); y: (sp.barH - height) / 2; name: Icons.search; size: px(22); color: Theme.labelSecondary }
     TextInput {
         cursorDelegate: TextCursor {}
@@ -149,7 +208,10 @@ Item {
             Rectangle { visible: modelData.kind !== "app" && !parent.header; x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width; radius: px(10)
                         color: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06)
                         Icon { anchors.centerIn: parent; size: px(22); color: Theme.label
-                               name: modelData.kind === "file" ? (modelData.dir ? "folder-symbolic" : "document-open-symbolic")
+                               name: modelData.kind === "file" ? (modelData.dir ? "folder-symbolic"
+                                     : /\.(jpe?g|png|webp|gif|bmp|svg)$/i.test(modelData.title) ? "folder-pictures-symbolic"
+                                     : /\.(mp3|flac|ogg|wav|m4a)$/i.test(modelData.title) ? "folder-music-symbolic"
+                                     : /\.(mp4|mkv|webm|mov)$/i.test(modelData.title) ? "folder-videos-symbolic" : "folder-documents-symbolic")
                                    : modelData.kind === "calc" ? "view-grid-symbolic" : "preferences-system-symbolic" } }
             Column {
                 visible: !parent.header; x: px(66); anchors.verticalCenter: parent.verticalCenter; width: parent.width - px(80); spacing: px(1)

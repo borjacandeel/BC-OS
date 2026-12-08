@@ -51,7 +51,7 @@ Item {
         signal toggled(); signal expand()
         width: px(140); height: px(62)
         rotation: cc.editing && key !== "" ? wob.r : 0
-        Glass { anchors.fill: parent; radius: height / 2; tintBoost: 0.10; shadow: false }
+        Glass { anchors.fill: parent; radius: height / 2; tintBoost: 0.10; shadow: false; glint: true }
         // No disponible: velo del color del cristal sobre el contenido (el cristal sigue opaco y legible en modo claro)
         Rectangle { z: 5; anchors.fill: parent; radius: height / 2; visible: !pl.available; color: Theme.glassTintColor; opacity: 0.55 }
         Rectangle { x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(38); height: width; radius: width / 2
@@ -72,7 +72,7 @@ Item {
         signal clicked()
         width: px(62); height: px(62)
         rotation: cc.editing && key !== "" ? wob.r : 0
-        Glass { anchors.fill: parent; radius: width / 2; tintBoost: 0.10; shadow: false }
+        Glass { anchors.fill: parent; radius: width / 2; tintBoost: 0.10; shadow: false; glint: true }
         Rectangle { anchors.fill: parent; radius: width / 2; color: rd.on ? Theme.accent : (rma.containsMouse ? Qt.rgba(1, 1, 1, 0.10) : "transparent") }
         Icon { anchors.centerIn: parent; name: rd.icon; size: px(22); color: rd.on ? "white" : Theme.label }
         MouseArea { id: rma; anchors.fill: parent; hoverEnabled: true; enabled: !cc.editing; onClicked: rd.clicked() }
@@ -85,7 +85,7 @@ Item {
         signal moved(real v)
         width: px(292); height: px(60)
         rotation: cc.editing && key !== "" ? wob.r : 0
-        Glass { anchors.fill: parent; radius: px(26); tintBoost: 0.10; shadow: false }
+        Glass { anchors.fill: parent; radius: px(26); tintBoost: 0.10; shadow: false; glint: true }
         Rectangle { z: 5; anchors.fill: parent; radius: px(26); visible: !sp.available; color: Theme.glassTintColor; opacity: 0.55 }
         Text { x: px(16); y: px(9); text: sp.title; color: Theme.label; font.family: Theme.font; font.pixelSize: px(13); font.weight: Font.DemiBold }
         Icon { x: px(14); y: px(33); name: sp.icon; size: px(15); color: Theme.label }
@@ -182,7 +182,7 @@ Item {
             visible: cc.main && (cc.has("red") || cc.has("musica")); spacing: px(12)
             Column {
                 visible: cc.has("red"); spacing: px(14)
-                Pill { key: "red"; icon: "network-wireless-signal-excellent-symbolic"; label: qsTr("Wi-Fi"); available: SystemStatus.hasWifi
+                Pill { key: "red"; icon: Icons.networkIcon(true, false, SystemStatus.online && !SystemStatus.wired ? SystemStatus.signalBars(SystemStatus.signal) : 3); label: qsTr("Wi-Fi"); available: SystemStatus.hasWifi
                        on: SystemStatus.wifiEnabled; status: SystemStatus.online && !SystemStatus.wired ? SystemStatus.connection : (SystemStatus.wifiEnabled ? qsTr("Activado") : qsTr("Desactivado"))
                        onToggled: SystemStatus.setWifi(!SystemStatus.wifiEnabled); onExpand: { UiState.centerPanel = "wifi"; Quick.scanWifi() } }
                 Pill { icon: "bluetooth-active-symbolic"; label: qsTr("Bluetooth"); available: SystemStatus.bluetoothAvailable
@@ -192,7 +192,7 @@ Item {
             Item {
                 visible: cc.has("musica"); width: px(140); height: px(138)
                 rotation: cc.editing ? wob.r : 0
-                Glass { anchors.fill: parent; radius: px(30); tintBoost: 0.10; shadow: false }
+                Glass { anchors.fill: parent; radius: px(30); tintBoost: 0.10; shadow: false; glint: true }
                 Rectangle { x: px(14); y: px(14); width: px(42); height: width; radius: px(9); color: Qt.rgba(1, 1, 1, 0.16)
                             Icon { anchors.centerIn: parent; name: "media-playback-start-symbolic"; size: px(16); color: Theme.labelSecondary } }
                 Text { x: px(14); y: px(70); width: parent.width - px(28); elide: Text.ElideRight
@@ -232,7 +232,7 @@ Item {
         }
         SliderPill { visible: cc.main && cc.has("pantalla"); key: "pantalla"; title: qsTr("Pantalla"); icon: "display-brightness-symbolic"
                      available: SystemStatus.hasBacklight; value: SystemStatus.brightness; onMoved: (v) => SystemStatus.setBrightness(Math.max(0.05, v)) }
-        SliderPill { visible: cc.main && cc.has("sonido"); key: "sonido"; title: qsTr("Sonido"); icon: "audio-volume-low-symbolic"; iconMax: "audio-volume-high-symbolic"
+        SliderPill { visible: cc.main && cc.has("sonido"); key: "sonido"; title: qsTr("Sonido"); icon: Icons.volumeIcon(SystemStatus.volume, SystemStatus.muted); iconMax: "audio-volume-high-symbolic"
                      available: SystemStatus.audioAvailable; value: SystemStatus.muted ? 0 : SystemStatus.volume; onMoved: (v) => SystemStatus.setVolume(v) }
         // Controles añadidos: círculos
         Flow {
@@ -255,7 +255,7 @@ Item {
         Item {
             visible: cc.main && cc.editing
             width: parent.width; height: addCol.height + px(12)
-            Glass { anchors.fill: parent; radius: px(22); tintBoost: 0.18; shadow: false }
+            Glass { anchors.fill: parent; radius: px(22); tintBoost: 0.18; shadow: false; glint: true }
             Column {
                 id: addCol; x: px(6); y: px(6); width: parent.width - px(12)
                 Text { padding: px(6); text: qsTr("Añadir controles"); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(11); font.weight: Font.Bold }

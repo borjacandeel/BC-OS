@@ -105,6 +105,8 @@ AppWindow {
     }
     component Switch: Rectangle {
         id: sw
+        opacity: enabled ? 1 : 0.38   // deshabilitado: atenuado, como macOS
+        Behavior on opacity { NumberAnimation { duration: Theme.dur(160) } }
         property bool on: false
         signal toggled(bool v)
         width: Theme.gg ? 38 : 46; height: Theme.gg ? 22 : 28; radius: height / 2
@@ -121,11 +123,13 @@ AppWindow {
                     SequentialAnimation on opacity { id: glow; running: false
                         NumberAnimation { to: 1; duration: Theme.d(90) } NumberAnimation { to: 0; duration: Theme.d(220); easing.type: Easing.OutQuad } } }
         onOnChanged: if (on) glow.restart()
-        MouseArea { id: swM; anchors.fill: parent; onClicked: sw.toggled(!sw.on) }
+        MouseArea { id: swM; anchors.fill: parent; enabled: sw.enabled; onClicked: sw.toggled(!sw.on) }
     }
     // Deslizador como el de macOS 27: pista fina y tirador en cápsula blanca con sombra
     component GSlider: Item {
         id: gs
+        opacity: enabled ? 1 : 0.38   // deshabilitado: atenuado, como macOS
+        Behavior on opacity { NumberAnimation { duration: Theme.dur(160) } }
         property real value: 0
         property int ticks: 0          // marcas de graduación bajo la pista (como macOS); con marcas, el valor encaja en ellas
         signal moved(real v)
@@ -151,6 +155,8 @@ AppWindow {
     // Botón emergente: valor y cápsula con flechas arriba/abajo (como en macOS)
     component PopBtn: Item {
         id: pb
+        opacity: enabled ? 1 : 0.38   // deshabilitado: atenuado, como macOS
+        Behavior on opacity { NumberAnimation { duration: Theme.dur(160) } }
         property string text
         signal clicked()
         anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
@@ -170,6 +176,8 @@ AppWindow {
     // Control segmentado compacto de macOS: cápsula con la opción elegida resaltada
     component PillSeg: Rectangle {
         id: ps
+        opacity: enabled ? 1 : 0.38   // deshabilitado: atenuado, como macOS
+        Behavior on opacity { NumberAnimation { duration: Theme.dur(160) } }
         property var options: []
         property int current: 0
         signal picked(int i)
@@ -600,6 +608,11 @@ AppWindow {
                 }
             }
             Label { text: qsTr("Mission Control"); font.weight: Theme.gg ? Font.Bold : Font.DemiBold; leftPadding: Theme.gg ? 10 : 0; topPadding: Theme.gg ? 6 : 0 }
+            Group {
+                Row2 { label: qsTr("Agrupar ventanas por aplicación"); value: ""
+                       Switch { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
+                                on: Settings.missionGroup; onToggled: (v) => Settings.missionGroup = v } }
+            }
             Hint { width: parent.width; text: qsTr("Ctrl+↑ o F3, o desliza tres dedos hacia arriba. Ctrl+←/→ cambia de escritorio.") }
         }
 

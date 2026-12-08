@@ -17,6 +17,7 @@ Item {
     property bool rim: true
     property color tintColor: Theme.glassTintColor
     property bool leftOnly: false
+    property bool glint: false          // brillo que sigue al puntero (botones y cápsulas de vidrio, Dock)
     readonly property real scrW: win && win.scrW !== undefined ? win.scrW : UiState.sw
     readonly property real scrH: win && win.scrH !== undefined ? win.scrH : UiState.sh        // redondear solo las esquinas izquierdas (barras laterales)
 
@@ -113,4 +114,5 @@ Item {
         visible: g.rim; anchors.fill: parent; anchors.margins: 1; radius: Math.max(0, g.radius - 1); color: "transparent"
         border.width: 1; border.color: Theme.glassRimLow
     }
+    Loader { anchors.fill: parent; active: g.glint; sourceComponent: Glint { radius: g.radius } }
 }

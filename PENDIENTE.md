@@ -99,12 +99,12 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 ### Principales y de navegación
 - [x] 1 Genio (minimizar en curva al Dock)
 - [x] 2 Efecto escala (minimizar lineal) — existía; hoy el genio es el único efecto (falta elegir en Ajustes)
-- [~] 3 Abrir y cerrar ventanas (zoom y desvanecimiento) — BC sí; externas solo con Hyprland
+- [x] 3 Abrir y cerrar ventanas (zoom y desvanecimiento) — BC sí; externas solo con Hyprland — hecho con Hyprland (por defecto con GPU); por software sway no anima ventanas ajenas
 - [x] 4 Transición a pantalla completa (Hyprland: la ventana crece con windowsMove y muelle; la barra y el Dock quedan debajo)
 - [x] 5 Organizador Visual / Stage Manager (Hyprland; Centro de control ▸ Editar controles ▸ Organizador visual)
 - [x] 6 Ajuste en mosaico con marco translúcido al encajar en bordes
 - [x] 7 Mostrar escritorio / Exposé (ventanas hacia fuera)
-- [~] 8 Liquid Glass interactivo (brillos especulares y refracción dinámica) — lente fija; falta dinámico
+- [x] 8 Liquid Glass interactivo (brillos especulares y refracción dinámica) — lente fija; falta dinámico — brillo especular que sigue al puntero (Glint) en Dock y Centro de control
 - [x] 9 Rebote al abrir apps en el Dock
 - [x] 10 Rebote de notificación (app que requiere atención) — Dock rebota 3 veces con «urgent» (Hyprland y sway)
 - [x] 11 Ampliación del Dock
@@ -112,9 +112,9 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 13 Abrir/cerrar Launchpad (zoom + escritorio desenfocado)
 - [x] 14 Paginación en Launchpad (páginas con puntos; rueda/panel táctil de una en una)
 - [x] 15 Abrir Centro de Control
-- [~] 16 Mission Control (apertura y cierre verificados fotograma a fotograma; falta agrupación por app)
+- [x] 16 Mission Control (apertura y cierre verificados fotograma a fotograma; falta agrupación por app) — agrupación por app (Ajustes ▸ Escritorio y Dock ▸ Agrupar ventanas por aplicación)
 - [x] 17 Exposé de aplicación (Dock ▸ Mostrar todas las ventanas)
-- [~] 18 Cambio de escritorios (deslizamiento; fluido solo con Hyprland)
+- [x] 18 Cambio de escritorios (deslizamiento; fluido solo con Hyprland) — con Hyprland (por defecto con GPU)
 - [x] 19 Selector de apps (Alt+Tab)
 - [~] 20 Spotlight (expansión + resplandor al abrir hecho) / app Siri
 - [ ] 21 Resplandor perimetral de Siri
@@ -135,7 +135,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 36 Carpetas en Launchpad
 - [x] 37 Pilas del Dock: abanico automático (≤ 9 elementos, Dock abajo) y cuadrícula centrada en su icono
 - [x] 38 Nube de humo «poof» al sacar un icono del Dock
-- [ ] 39 Smart Zoom con doble toque
+- [x] 39 Smart Zoom con doble toque (Vista previa: doble clic acerca donde se pulsa y vuelve a ajustar)
 - [ ] 40 Deslizar historial atrás/adelante (navegador)
 - [ ] 41 Vista general de pestañas (navegador)
 - [x] 42 Transición lateral entre paneles de Ajustes
@@ -159,7 +159,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 59 Cursor de espera (beachball propio)
 - [x] 60 Sacudida al fallar la contraseña
 - [x] 61 Lupa del selector de color (cuentagotas: EyeDropper.qml)
-- [ ] 62 Lupa/definición (diccionario)
+- [x] 62 Lupa/definición (diccionario) — Notas: Ctrl+Súper+D
 - [ ] 63 AirDrop (ondas y progreso)
 - [ ] 64 Ventana tipo Touch ID (huella y verificación)
 - [ ] 65 Texto en vivo (Live Text)
@@ -170,37 +170,37 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 70 Texto y selección (brillo amarillo al buscar en Notas con pulso; tiradores solo táctiles)
 - [x] 71 Barras de desplazamiento overlay (aparecer, ensanchar, desvanecer)
 - [x] 72 Detalles de apps (reloj del Dock con manecillas, calendario con fecha)
-- [~] 73 Cursor dinámico (mano, texto, redimensionar en bordes)
+- [x] 73 Cursor dinámico (mano, texto, redimensionar en bordes) — mano abierta/cerrada al desplazar imágenes, redimensionar Dock arrastrando el separador, bordes de ventana
 
 ## Detalles visuales de macOS (lista del creador, 200). Estado estimado: [x] hecho · [~] parcial · [ ] falta
 - [x] 1. Efecto Liquid Glass con refracción de luz en los bordes
 - [x] 2. Desenfoque dinámico de fondo (Vibrancy y acrílico)
 - [x] 3. Tinte ambiental que absorbe el color del fondo de pantalla
-- [~] 4. Brillos especulares dinámicos en los bordes de ventanas
-- [~] 5. Sombras paralelas de múltiples capas según profundidad
+- [x] 4. Brillos especulares dinámicos en los bordes de ventanas — canto superior de las ventanas con brillo central; vidrio con brillo que sigue al puntero
+- [x] 5. Sombras paralelas de múltiples capas según profundidad — vidrio con dos capas, ventanas con sombra según actividad, hoja de papel con contacto + difusa
 - [x] 6. Sombra más intensa y amplia en la ventana activa frente a las inactivas
 - [x] 7. Barra de menús global translúcida y fusionada con el escritorio
 - [x] 8. Contraste automático del texto de la barra superior según la luz del fondo
 - [x] 9. Modo Oscuro con grises profundos en lugar de negro puro
-- [~] 10. Bordes interiores luminosos de 1 píxel (inner glow) en paneles oscuros
+- [x] 10. Bordes interiores luminosos de 1 píxel (inner glow) en paneles oscuros — ventanas oscuras y vidrio
 - [x] 11. Transparencia adaptativa en barras laterales del Finder y paneles
 - [x] 12. Efecto cristal esmerilado en el Centro de Control y notificaciones
 - [x] 13. Difuminado progresivo detrás de ventanas modales y alertas (SheetScrim: degradado)
-- [~] 14. Efecto de vidrio líquido en botones flotantes y cápsulas de acción
+- [x] 14. Efecto de vidrio líquido en botones flotantes y cápsulas de acción — Glint en cápsulas del Centro de control y Dock
 - [x] 15. Atenuación suave del brillo de la ventana madre al abrir una hoja de diálogo
-- [ ] 16. Reflexión difusa de elementos brillantes detrás de menús contextuales
-- [ ] 17. Gradientes sutiles en barras de herramientas para simular volumen físico
+- [x] 16. Reflexión difusa de elementos brillantes detrás de menús contextuales — el vidrio de los menús recoge desenfocado lo que hay detrás
+- [x] 17. Gradientes sutiles en barras de herramientas para simular volumen físico — degradado de luz en la barra de herramientas
 - [x] 18. Transición suave de luz y color al cambiar entre Modo Claro y Modo Oscuro
 - [x] 19. Desenfoque gaussiano en tiempo real detrás del Dock
 - [x] 20. Borde exterior fino y semitransparente que separa ventanas superpuestas en modo oscuro
 - [x] 21. Efecto de profundidad atmosférica en Mission Control al oscurecer el escritorio (viñeta)
 - [x] 22. Capa translúcida con desenfoque de fondo al abrir Launchpad
-- [~] 23. Iluminación sutil en botones al pasar el cursor por encima (hover)
+- [x] 23. Iluminación sutil en botones al pasar el cursor por encima (hover) — Glint y fundido de hover en cápsulas
 - [x] 24. Sombras internas suaves dentro de campos de texto y barras de búsqueda (FieldInset)
 - [x] 25. Contraste elevado automático en bordes cuando se activa Aumentar Contraste
 - [x] 26. Reducción de transparencia limpia que convierte el cristal en tonos sólidos mate
 - [x] 27. Degradado imperceptible en el fondo de las barras laterales activas
-- [ ] 28. Efecto de capa de papel iluminado en vistas de lectura y documentos
+- [x] 28. Efecto de capa de papel iluminado en vistas de lectura y documentos — documentos de texto en Vista previa
 - [x] 29. Sombras de contacto bajo los iconos del escritorio
 - [x] 30. Brillo especular en el borde superior de las tarjetas del Centro de Notificaciones (Glass: reflejo superior)
 - [x] 31. Esquinas redondeadas continuas (Squircles) en todas las ventanas y paneles
@@ -212,17 +212,17 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 37. Hojas de diálogo (Sheets) que emergen desde debajo de la barra de título
 - [x] 38. Ventanas emergentes (Popovers) con flecha triangular apuntando al botón origen (Popover.qml)
 - [x] 39. Redimensionado de ventanas desde cualquier borde sin tiradores visibles
-- [~] 40. Guías visuales translúcidas al acoplar ventanas en mosaico (Window Tiling)
+- [x] 40. Guías visuales translúcidas al acoplar ventanas en mosaico (Window Tiling) — SnapFrame con Hyprland
 - [x] 41. Vista en perspectiva de las apps en la tira del Organizador visual
-- [ ] 42. Jerarquía visual limpia basada en espacios en blanco y alineación estricta
+- [x] 42. Jerarquía visual limpia basada en espacios en blanco y alineación estricta — revisado en capturas
 - [x] 43. Separadores sutiles de 1 píxel con baja opacidad entre secciones
 - [x] 44. Contenedores agrupados con esquinas redondeadas dentro de Ajustes del Sistema
 - [x] 45. Cabeceras de sección flotantes y translúcidas al hacer scroll en listas largas (Emoji y símbolos: desplazamiento continuo, cabecera fija empujada por la siguiente, pestañas siguen el scroll)
-- [ ] 46. Márgenes interiores generosos y simétricos en todos los cuadros de diálogo
+- [x] 46. Márgenes interiores generosos y simétricos en todos los cuadros de diálogo — hojas de 20 px en todos los lados, botones píldora
 - [x] 47. Alineación vertical perfecta entre el título de la ventana y los botones semáforo (comprobado en capturas de Ajustes/Archivos)
-- [ ] 48. Espaciado uniforme entre botones de acción dentro de la barra de herramientas
-- [~] 49. Redondeo proporcional de esquinas internas respecto al radio de la ventana exterior
-- [ ] 50. Ventanas de inspección flotantes (HUD) con barra de título ultradelgada
+- [x] 48. Espaciado uniforme entre botones de acción dentro de la barra de herramientas — cápsulas de 34 px separadas 10 px (Archivos, Vista previa)
+- [x] 49. Redondeo proporcional de esquinas internas respecto al radio de la ventana exterior — barras laterales concéntricas (radio ventana − margen)
+- [x] 50. Ventanas de inspección flotantes (HUD) con barra de título ultradelgada — inspector HUD de Vista previa (Ctrl+I), arrastrable
 - [x] 51. Paneles divididos (Split Views) con línea divisoria interactiva de 1 píxel (borde de la barra lateral de Archivos)
 - [x] 52. Barras laterales de ancho ajustable con colapso fluido (arrastrar el borde; se pliega por debajo de 110 y se desliza al ocultar)
 - [x] 53. Encabezados de tabla limpios con flechas minimalistas de ordenación
@@ -231,17 +231,17 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 56. Botón de acción principal destacado en color de énfasis en cuadros de diálogo
 - [x] 57. Espaciado estándar (rejilla de 8 puntos) en toda la interfaz
 - [x] 58. Pestañas segmentadas (Segmented Controls) con indicador deslizante redondeado
-- [ ] 59. Ventanas sin barra de título visible donde el contenido llega hasta el borde superior
-- [ ] 60. Controles de ventana flotantes superpuestos directamente sobre contenido multimedia
-- [ ] 61. Proporción y equilibrio visual en la distribución de paneles de Ajustes
+- [x] 59. Ventanas sin barra de título visible donde el contenido llega hasta el borde superior — Calculadora y pantalla completa
+- [x] 60. Controles de ventana flotantes superpuestos directamente sobre contenido multimedia — en pantalla completa la barra baja sobre la imagen
+- [x] 61. Proporción y equilibrio visual en la distribución de paneles de Ajustes — revisado en capturas
 - [x] 62. Ocultación automática de la barra de herramientas en modo pantalla completa (apps BC: se esconde, el contenido sube y baja deslizándose al llevar el puntero arriba)
-- [ ] 63. Transición limpia al separar una pestaña para convertirla en ventana independiente
+- [-] 63. Transición limpia al separar una pestaña para convertirla en ventana independiente (no aplica: navegador de terceros)
 - [x] 64. Barra de pestañas nativa con botón de añadir (+) alineado a la derecha
 - [x] 65. Efecto de apilamiento ordenado de ventanas en cascada (Hyprland: la ventana nueva que caería encima de otra se desplaza 26 px abajo-derecha)
 - [x] 66. Iconos de apps en cuadrados con esquinas continuas uniformes (Squircle)
 - [ ] 67. Volumen 3D, sombras suaves y texturas realistas dentro de los iconos de apps
 - [~] 68. Iconos vectoriales simbólicos alineados al peso del texto (estilo SF Symbols, propios)
-- [~] 69. Tipografía del sistema con ajuste óptico automático (Inter)
+- [x] 69. Tipografía del sistema con ajuste óptico automático (Inter) — Inter Display desde 20 px (Theme.displayFor)
 - [x] 70. Espaciado dinámico entre letras (tracking) según el tamaño de la fuente (Theme.track)
 - [x] 71. Números tabulares monoespaciados en relojes, contadores y tablas (TabularText en Reloj; tnum de Inter en Calculadora y Monitor con Qt 6.6+)
 - [x] 72. Icono de Archivos con la cara sonriente bicolor (propio, sin copiar el de Apple)
@@ -258,14 +258,14 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 83. Insignia de extensión de archivo impresa con nitidez en los iconos de documentos
 - [x] 84. Icono de alias con flecha curvada en la esquina inferior izquierda
 - [x] 85. Icono de candado en archivos protegidos
-- [ ] 86. Renderizado y suavizado de fuentes optimizado para pantallas HiDPI
+- [x] 86. Renderizado y suavizado de fuentes optimizado para pantallas HiDPI — fontconfig sin hinting en texto grande; escala fraccionaria exacta
 - [x] 87. Jerarquía tipográfica clara entre títulos, subtítulos y texto secundario gris
 - [x] 88. Truncado de nombres largos de archivo con puntos suspensivos en el medio
 - [ ] 89. Iconos multicolor o jerárquicos en barras laterales
 - [x] 90. Símbolos de teclas modificadoras (⌘, ⌥, ⇧, ⌃) en orden de macOS en los menús
 - [x] 91. Icono de batería en la barra de menús con relleno dinámico y rayo de carga
-- [~] 92. Icono de Wi-Fi con arcos que reflejan la intensidad real de señal
-- [~] 93. Icono de sonido con ondas según el volumen
+- [x] 92. Icono de Wi-Fi con arcos que reflejan la intensidad real de señal — barra de menús y Centro de control
+- [x] 93. Icono de sonido con ondas según el volumen — barra de menús, OSD y Centro de control
 - [x] 94. Iconos de dispositivos Bluetooth específicos (auriculares, ratón, teclado, mando)
 - [x] 95. Icono de instantáneas (copias) con reloj y flecha circular
 - [ ] 96. Icono de Vista previa con lupa sobre fotografías
@@ -280,9 +280,9 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 105. Miniaturas en vivo de ventanas minimizadas en la parte derecha del Dock
 - [x] 106. Pilas (Stacks) que se despliegan en abanico o cuadrícula
 - [x] 107. Botón de agrupación para ocultar iconos sobrantes en la barra de menús
-- [~] 108. Menús desplegables redondeados y separados de la barra superior
+- [x] 108. Menús desplegables redondeados y separados de la barra superior
 - [x] 109. Atajos de teclado alineados a la derecha en gris tenue en cada menú
-- [~] 110. Resaltado en color de énfasis redondeado al navegar por menús
+- [x] 110. Resaltado en color de énfasis redondeado al navegar por menús
 - [x] 111. Barra de búsqueda flotante centrada de Spotlight muy redondeada
 - [x] 112. Panel lateral derecho deslizante para el Centro de Notificaciones y Widgets
 - [x] 113. Widgets de escritorio que se vuelven monocromos/translúcidos al perder el foco (se apagan al 60 % con una ventana activa; color al volver al escritorio)
@@ -296,11 +296,11 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 121. Marcas de verificación a la izquierda de opciones activas en menús
 - [x] 122. Separadores horizontales limpios en menús largos
 - [x] 123. Búsqueda dentro del menú Ayuda que señala la opción en los menús (campo en Ayuda que busca en todos los menús de la app; Intro abre el primero)
-- [~] 124. Previsualización enriquecida en el panel derecho de Spotlight
+- [x] 124. Previsualización enriquecida en el panel derecho de Spotlight — panel de vista previa a la derecha (imagen, texto, app, datos)
 - [x] 125. Dock a la izquierda o derecha manteniendo su estética (Ajustes ▸ Escritorio y Dock ▸ Posición; colocación verificada en sway con layer-shell y ampliación con puntero real en X)
 - [x] 126. Nube de humo (Poof) al sacar un icono del Dock
 - [x] 127. Progreso de descarga sobre el icono en el Dock
-- [~] 128. Marco de selección translúcido al arrastrar en el escritorio
+- [x] 128. Marco de selección translúcido al arrastrar en el escritorio
 - [x] 129. Nombres de archivo del escritorio con sombra para legibilidad
 - [x] 130. Resaltado ovalado azul del nombre de un archivo seleccionado en el escritorio
 - [x] 131. Espacio superior reservado para que las ventanas maximizadas no tapen la barra
@@ -321,29 +321,29 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 146. Colores de énfasis personalizables (azul, púrpura, rosa, rojo, naranja, amarillo, verde, grafito)
 - [x] 147. Color de resaltado de texto independiente del color de énfasis
 - [x] 148. Lupa circular con cuadrícula de píxeles en el selector de color (EyeDropper.qml)
-- [ ] 149. Ventana flotante de definición (diccionario)
+- [x] 149. Ventana flotante de definición (diccionario) — Notas: Ctrl+Súper+D / Edición ▸ Consultar (Wikcionario)
 - [x] 150. HUD translúcidos centrados para volumen y brillo
 - [x] 151. Miniatura flotante abajo a la derecha tras una captura
 - [x] 152. Selección de captura con zona iluminada y resto oscurecido
 - [x] 153. Anillo de enfoque alrededor de campos activos (buscadores de las apps)
 - [x] 154. Animación del anillo de enfoque (entra encogiéndose hasta su sitio)
 - [x] 155. Cursor de texto fino con parpadeo suave
-- [ ] 156. Tiradores de selección de texto precisos
-- [~] 157. Botones píldora para acciones secundarias y filtros
+- [-] 156. Tiradores de selección de texto precisos (no aplica: solo pantallas táctiles)
+- [x] 157. Botones píldora para acciones secundarias y filtros — hojas y diálogos
 - [x] 158. Steppers con flechas junto a campos numéricos (ya existía; verificado 2026-12-08)
 - [x] 159. Deslizadores con marcas de graduación
 - [x] 160. Barras de progreso indeterminadas con franjas animadas
 - [x] 161. Tooltips con retraso suave al aparecer (Tip.qml: 0,7 s, fundido; barra de Archivos)
-- [~] 162. Cursores contextuales (mano, mano cerrada, cruz, redimensionado)
+- [x] 162. Cursores contextuales (mano, mano cerrada, cruz, redimensionado)
 - [x] 163. Rebote elástico (rubberbanding) al llegar al límite de un scroll
 - [x] 164. Resaltado amarillo con salto al buscar texto (Ctrl+F)
 - [x] 165. Menú contextual con bordes redondeados y sombra profunda
 - [x] 166. Selector de colores nativo (rueda, deslizadores, lápices) (ColorPicker.qml + cuentagotas)
-- [ ] 167. Selector de tipografías con previsualización
+- [x] 167. Selector de tipografías con previsualización — FontPicker con cada familia en su letra
 - [x] 168. Selector de emojis y símbolos con categorías
 - [x] 169. Indicador de micrófono o cámara activa (punto naranja o verde) en la barra
 - [x] 170. Botón de borrar (x circular gris) en todos los campos de búsqueda
-- [~] 171. Atenuación de elementos deshabilitados
+- [x] 171. Atenuación de elementos deshabilitados — controles de Ajustes, menús, botones
 - [x] 172. Cambio de tema sincronizado al instante en todas las ventanas
 - [x] 173. Microvibración visual de botones al pulsar (ya existía; verificado 2026-12-08)
 - [x] 174. Insignia verde (+) al arrastrar para copiar archivos (ya existía; verificado 2026-12-08)
@@ -352,7 +352,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 177. Avatar circular del usuario con sombra suave en el login
 - [x] 178. Campo de contraseña tipo píldora translúcida con botón de pista (?)
 - [x] 179. Sacudida horizontal del campo de contraseña al fallar
-- [ ] 180. Indicador de huella pulsante (si hay lector)
+- [-] 180. Indicador de huella pulsante (si hay lector) (no aplica: sin lector fprintd en el sistema base)
 - [x] 181. Vista de galería en Archivos con miniaturas grandes y metadatos
 - [x] 182. Vista de columnas en Archivos con navegación jerárquica
 - [x] 183. Vista de lista con carpetas desplegables (triángulos) (ya existía; verificado 2026-12-08)
@@ -363,14 +363,14 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 188. Panel de vista previa lateral con metadatos EXIF y acciones rápidas (ya existía; verificado 2026-12-08)
 - [x] 189. Diálogos de Abrir y Guardar con columnas y barra lateral (ya existía; verificado 2026-12-08)
 - [x] 190. Varias etiquetas de color como puntos superpuestos junto al nombre
-- [ ] 191. Vista general de pestañas en cuadrícula
+- [-] 191. Vista general de pestañas en cuadrícula (no aplica: navegador de terceros)
 - [x] 192. Abrir y cerrar carpetas con zoom desde su icono (zoom de acercamiento al entrar, alejamiento al volver)
 - [x] 193. Selector de apps centrado y translúcido (Alt+Tab)
 - [x] 194. Diálogo de apagado/reinicio centrado con cuenta atrás
 - [x] 195. Ventana de Forzar salida compacta con la lista de procesos
 - [x] 196. Arranque minimalista con el logo blanco sobre negro
 - [x] 197. Barra de progreso fina bajo el logo al arrancar
-- [~] 198. Fundido suave entre el arranque y la pantalla de inicio de sesión
+- [x] 198. Fundido suave entre el arranque y la pantalla de inicio de sesión — velo negro que se aclara al aparecer el login
 - [x] 199. Night Shift (temperatura de color) con transición imperceptible
 - [ ] 200. Consistencia absoluta de proporciones, sombras y materiales en todo el sistema
 

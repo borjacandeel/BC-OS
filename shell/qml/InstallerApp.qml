@@ -315,12 +315,12 @@ AppWindow {
         SheetScrim { anchors.fill: parent; anchors.topMargin: -win.titlebarHeight; level: 0.35 }
         MouseArea { anchors.fill: parent }
         Rectangle {
-            anchors.horizontalCenter: parent.horizontalCenter; y: licenseSheet.open ? 0 : -20; width: 420; height: 150; radius: 14
+            anchors.horizontalCenter: parent.horizontalCenter; y: licenseSheet.open ? 0 : -20; width: 420; height: 156; radius: 16
             color: Theme.windowFill; border.width: 1; border.color: Theme.hairline
             Behavior on y { NumberAnimation { duration: Theme.dur(Theme.durSheet); easing.type: Easing.OutCubic } }
             Text { x: 20; y: 18; width: parent.width - 40; wrapMode: Text.WordWrap; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13
                    text: qsTr("Para continuar con la instalación, debes aceptar los términos de la licencia.") }
-            Row { anchors.right: parent.right; anchors.rightMargin: 16; anchors.bottom: parent.bottom; anchors.bottomMargin: 16; spacing: 10
+            Row { anchors.right: parent.right; anchors.rightMargin: 20; anchors.bottom: parent.bottom; anchors.bottomMargin: 20; spacing: 8
                 Rectangle { width: 96; height: 30; radius: 15; color: Theme.tileFill
                     Text { anchors.centerIn: parent; text: qsTr("No acepto"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
                     MouseArea { anchors.fill: parent; onClicked: licenseSheet.open = false } }

@@ -112,6 +112,7 @@ void AppSettings::setDockApps(const QStringList &l) { if (l == m_dockApps) retur
 void AppSettings::setCcModules(const QString &j) { if (j == m_ccModules) return; m_ccModules = j; store("centroControles", j); }
 void AppSettings::setWidgetLayout(const QString &j) { if (j == m_widgetLayout) return; m_widgetLayout = j; store("widgetsPosicion", j); }
 void AppSettings::setDockRecent(const QStringList &l) { const QStringList v = l.mid(0, 3); if (v == m_dockRecent) return; m_dockRecent = v; store("dockRecientes", v); }
+void AppSettings::setMissionGroup(bool on) { if (on == m_missionGroup) return; m_missionGroup = on; store("missionAgrupar", on); }
 void AppSettings::setDockShowRecent(bool on) { if (on == m_dockShowRecent) return; m_dockShowRecent = on; store("dockMostrarRecientes", on); }
 void AppSettings::setSounds(bool on) { if (on == m_sounds) return; m_sounds = on; store("sonidos", on); }
 
@@ -150,6 +151,7 @@ void AppSettings::reload() {
     m_sounds = s.value("sonidos", true).toBool();
     m_dockRecent = s.value("dockRecientes").toStringList();
     m_dockShowRecent = s.value("dockMostrarRecientes", true).toBool();
+    m_missionGroup = s.value("missionAgrupar", false).toBool();
     m_clock24 = s.value("reloj24", false).toBool();
     m_hot = s.value("esquinas", QStringList{"", "", "", "notes"}).toStringList();
     if (m_hot.size() != 4) m_hot = QStringList{"", "", "", "notes"};

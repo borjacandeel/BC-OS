@@ -213,6 +213,36 @@ Window {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
         }
+        // Materiales del marco (Golden Gate), por encima del contenido y sin coger el puntero:
+        //  · borde interior luminoso de 1 px en modo oscuro (el canto del panel atrapa la luz)
+        //  · brillo especular en el canto superior: más intenso en el centro y apagado hacia los lados; se
+        //    atenúa con la ventana inactiva, como el reflejo de las ventanas de macOS
+        //  · volumen: la barra de herramientas recibe un leve degradado de luz de arriba abajo
+        Rectangle {
+            visible: Theme.gg && Theme.dark && !frame.fs && win.visibility !== Window.Maximized; z: 10
+            anchors.fill: parent; anchors.margins: 1; radius: Math.max(0, frame.radius - 1); color: "transparent"
+            border.width: 1; border.color: Qt.rgba(1, 1, 1, win.active ? 0.05 : 0.03)
+        }
+        Rectangle {
+            visible: Theme.gg && !frame.fs; z: 10
+            x: frame.radius; width: parent.width - 2 * frame.radius; y: 1; height: 1
+            opacity: win.active ? 1 : 0.45
+            Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durHover) } }
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0) }
+                GradientStop { position: 0.5; color: Qt.rgba(1, 1, 1, Theme.dark ? 0.22 : 0.9) }
+                GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0) }
+            }
+        }
+        Rectangle {
+            visible: Theme.gg && !frame.fs; z: 1
+            width: parent.width; height: win.titlebarHeight
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, Theme.dark ? 0.035 : 0.28) }
+                GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0) }
+            }
+        }
     }
 
     // Bordes de redimensionado (el compositor hace el trabajo).

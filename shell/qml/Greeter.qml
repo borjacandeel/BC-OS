@@ -199,4 +199,6 @@ Window {
         function onErrorOccurred(message) { panel.fail(message) }
         function onSucceeded() { leave.start() }
     }
+    // Del arranque (pantalla negra con la barra blanca) al login: velo negro que se aclara despacio, sin corte brusco
+    Rectangle { anchors.fill: parent; z: 100; color: "black"; opacity: 1 - win.stage(0, 0.55); visible: opacity > 0.003 }
 }
