@@ -19,6 +19,10 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] Barrido visual (68 capturas claro/oscuro revisadas) de todas las apps y paneles (claro/oscuro) y arreglar todo lo que se vea mal. Hecho: tipografía Inter con tracking dinámico e Inter Display, cifras tabulares, textos sobre fondos claros, Bienvenida en 800×600.
 - [x] Optimización (reposo medido: ~0,05 % de CPU): Reloj con refresco adaptativo (33 ms solo con cronómetro en marcha y visible); escritorio y papelera del Dock por inotify en vez de sondeo cada 4-5 s. Seguir revisando.
 
+- [x] 2026-12-08 tanda «todo lo pendiente»: Launchpad desenfocado, resplandor de Spotlight, Vista rápida desde el icono, Spinner macOS, progreso fluido, deslizar para actualizar (Tienda), Vaciar Papelera en segundo plano con progreso, pila del Dock en abanico, galería, viñeta de Mission Control, menú Ayuda con búsqueda, pilas en el escritorio, velo progresivo de hojas, banner de la Tienda.
+- [x] 2026-12-08 (creador: «login pulido, animaciones súper fluidas»): login y bloqueo con entrada escalonada, fondo con acercamiento solo con GPU, salida suave, sacudida amortiguada. README 41–44, notas y web al día.
+- [ ] Siguiente: nueva beta (0.9.26) cuando el creador lo pida; probar en VirtualBox real (ARM) y en el portátil (Hyprland).
+
 ## Pendiente del creador 2026-12-03: categorías 2 y 3 enteras + Ghostty, «a fondo todo»
 - [x] Ghostty: ya compilaba en la imagen (0.9.23); ahora paquete en [bc] (aarch64, reutilizado de la release si es la misma versión; x86_64 de [extra]), bc-os depende de él, Terminal por defecto con Hyprland y elegible en Ajustes. CI de repo.yml OK (2026-12-07): ghostty-1.4.0-1-aarch64 publicado; la release se limpia sola (prune-release.sh, límite de 1000 archivos).
 - [x] 2.1 Mosaico: encajar ventanas en los bordes con marco translúcido (Hyprland: atajos de ratón no consumidores avisan al shell de pulsar/soltar; probado con Hyprland simulado y test). Falta probarlo en Hyprland real.
