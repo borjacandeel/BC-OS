@@ -122,6 +122,7 @@ AppWindow {
                             rightPadding: 12
                             color: row.modelData.pid === win.selPid ? "white" : (modelData.k === "name" ? Theme.textPrimary : Theme.textSecondary)
                             font.family: Theme.fontFamily; font.pixelSize: 12
+                            Component.onCompleted: if (modelData.k !== "name" && modelData.k !== "user") Theme.tabular(this)
                         }
                     }
                 }
@@ -145,7 +146,7 @@ AppWindow {
             property color c: Theme.textPrimary
             spacing: 8
             Text { width: 150; text: parent.k; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12; horizontalAlignment: Text.AlignRight }
-            Text { text: parent.v; color: parent.c; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.DemiBold }
+            Text { text: parent.v; color: parent.c; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.DemiBold; Component.onCompleted: Theme.tabular(this) }
         }
         Column {
             x: 16; anchors.verticalCenter: parent.verticalCenter; spacing: 6

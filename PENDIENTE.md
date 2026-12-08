@@ -243,7 +243,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [~] 68. Iconos vectoriales simbólicos alineados al peso del texto (estilo SF Symbols, propios)
 - [~] 69. Tipografía del sistema con ajuste óptico automático (Inter)
 - [x] 70. Espaciado dinámico entre letras (tracking) según el tamaño de la fuente (Theme.track)
-- [~] 71. Números tabulares monoespaciados en relojes, contadores y tablas
+- [x] 71. Números tabulares monoespaciados en relojes, contadores y tablas (TabularText en Reloj; tnum de Inter en Calculadora y Monitor con Qt 6.6+)
 - [x] 72. Icono de Archivos con la cara sonriente bicolor (propio, sin copiar el de Apple)
 - [x] 73. Icono de Papelera que cambia visualmente entre vacía y llena
 - [x] 74. Iconos monocromáticos minimalistas en la barra de menús superior

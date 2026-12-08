@@ -64,6 +64,7 @@ AppWindow {
         width: parent.width - 36; horizontalAlignment: Text.AlignRight
         text: win.display; color: Theme.textPrimary; font.family: Theme.fontFamily; font.weight: Font.Light
         font.pixelSize: 52; font.letterSpacing: Theme.track(52); fontSizeMode: Text.HorizontalFit; minimumPixelSize: 20; height: 66; verticalAlignment: Text.AlignBottom
+        Component.onCompleted: Theme.tabular(this)
     }
     Grid {
         id: keys

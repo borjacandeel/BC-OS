@@ -182,6 +182,8 @@ QtObject {
     // Duraciones cortas como macOS: casi instantáneas pero animadas (el creador las veía muy lentas en un equipo real).
     // Ninguna duración de Golden Gate está publicada: todas «sin confirmar», medidas a ojo sobre vídeos.
     readonly property bool reduced: AppConfig.reducedMotion || Settings.reducedMotion
+    // Cifras tabulares (tnum de Inter) donde Qt lo permite (6.6+): columnas y contadores sin «bailar»
+    function tabular(t) { if (t && t.font && t.font.features !== undefined) t.font.features = { "tnum": 1 } }
     function d(ms) { return reduced ? 0 : Math.round(ms * Render.animScale) }   // BC Adaptive Renderer: duraciones según el nivel
     readonly property int durMenuOpen: 100
     readonly property int durMenuClose: 80
