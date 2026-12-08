@@ -3,6 +3,7 @@
 #include <QSet>
 #include <QStringList>
 #include <QTimer>
+#include <QProcess>
 #include <functional>
 
 // Estado real del sistema para la barra y el Centro de control: audio (wpctl), red (nmcli),
@@ -78,6 +79,13 @@ private:
     static bool cameraInUse();
     bool m_mic = false, m_cam = false;
     QTimer m_timer;
+    // Audio por eventos: «pactl subscribe» avisa de cambios de volumen/micrófono (antes se lanzaban pactl y wpctl
+    // cada 5 s). Si no está disponible se vuelve al sondeo.
+    QProcess m_paSub;
+    QTimer m_paSettle;
+    bool m_paLive = false;
+    void refreshAudio();
+    void refreshSlow();
     bool m_audio = false, m_muted = false, m_hasWifi = false, m_wifiEnabled = false, m_online = false, m_wired = false;
     QSet<QString> m_running;
     bool m_camBusy = false;

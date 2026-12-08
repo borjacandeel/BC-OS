@@ -9,6 +9,7 @@
 #include <QRegularExpression>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QStandardPaths>
 #include <QtMath>
 
 namespace {
@@ -37,6 +38,25 @@ SystemStatus::SystemStatus(QObject *parent) : QObject(parent) {
     connect(&m_timer, &QTimer::timeout, this, &SystemStatus::refresh);
     m_timer.start();
     QTimer::singleShot(0, this, &SystemStatus::refresh);
+    m_paSettle.setSingleShot(true);
+    m_paSettle.setInterval(120);
+    connect(&m_paSettle, &QTimer::timeout, this, &SystemStatus::refreshAudio);
+    connect(&m_paSub, &QProcess::readyReadStandardOutput, this, [this] {
+        const QByteArray ev = m_paSub.readAllStandardOutput();
+        if (ev.contains("sink") || ev.contains("source-output") || ev.contains("server")) m_paSettle.start();
+    });
+    connect(&m_paSub, &QProcess::started, this, [this] { m_paLive = true; });
+    connect(&m_paSub, &QProcess::finished, this, [this] {
+        m_paLive = false;
+        QTimer::singleShot(10000, this, [this] { if (m_paSub.state() == QProcess::NotRunning) m_paSub.start(); });   // PipeWire reiniciado
+    });
+    const QString pactl = QStandardPaths::findExecutable("pactl");
+    if (!pactl.isEmpty() && qEnvironmentVariableIsEmpty("BC_FIXED_TIME")) {
+        m_paSub.setProgram(pactl);
+        m_paSub.setArguments({"subscribe"});
+        m_paSub.setStandardErrorFile(QProcess::nullDevice());
+        m_paSub.start();
+    }
 }
 
 SystemStatus::Volume SystemStatus::parseWpctl(const QString &out) {
@@ -167,6 +187,13 @@ void SystemStatus::refresh() {
             }, Qt::QueuedConnection);
         });
     }
+    if (!m_paLive || m_tick % 12 == 0) refreshAudio();   // con eventos, solo una comprobación de seguridad por minuto
+    // Red, Bluetooth y brillo cambian poco (y se refrescan al momento cuando BC los cambia): cada 15 s en vez de cada 5
+    if (m_tick++ % 3 != 0) return;
+    refreshSlow();
+}
+
+void SystemStatus::refreshAudio() {
     run("pactl", {"list", "short", "source-outputs"}, [this](int code, const QString &out) {
         const bool mic = code == 0 && !out.trimmed().isEmpty();
         if (mic != m_mic) { m_mic = mic; emit changed(); }
@@ -178,8 +205,9 @@ void SystemStatus::refresh() {
             emit changed();
         }
     });
-    // Red, Bluetooth y brillo cambian poco (y se refrescan al momento cuando BC los cambia): cada 15 s en vez de cada 5
-    if (m_tick++ % 3 != 0) return;
+}
+
+void SystemStatus::refreshSlow() {
     run("nmcli", {"-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "device"}, [this](int code, const QString &out) {
         const Net n = code == 0 ? parseNmcliDevices(out) : Net();
         if (n.hasWifi != m_hasWifi || n.online != m_online || n.wired != m_wired || n.connection != m_connection) {
