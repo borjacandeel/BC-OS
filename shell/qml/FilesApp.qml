@@ -32,7 +32,12 @@ AppWindow {
     property bool recents: false
     property var recentList: []
     Connections { target: Files; function onPathChanged() { win.recents = false } }
-    readonly property real sideW: sidebar ? 220 : 0
+    // Barra lateral: ancho ajustable arrastrando su borde (160–320; por debajo de 110 se pliega, como el Finder) y
+    // ocultar/mostrar deslizándose (sideT 0–1) mientras el contenido se ensancha a la vez
+    property real userSideW: 220
+    property real sideT: sidebar ? 1 : 0
+    Behavior on sideT { enabled: !Theme.reduced; NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
+    readonly property real sideW: Math.round(userSideW * sideT)
     readonly property var places: [
         { key: "home", name: qsTr("Inicio"), icon: Icons.home },
         { key: "desktop", name: qsTr("Escritorio"), icon: Icons.desktop },
@@ -237,8 +242,24 @@ AppWindow {
         // ---- Barra lateral --------------------------------------------------------------------
         Rectangle {
             id: side
-            visible: win.sidebar
-            y: -win.titlebarHeight; width: win.sideW; height: parent.height + win.titlebarHeight
+            visible: win.sideT > 0.001
+            x: win.sideW - win.userSideW
+            opacity: Math.min(1, win.sideT * 1.6)
+            y: -win.titlebarHeight; width: win.userSideW; height: parent.height + win.titlebarHeight
+            // Borde arrastrable (zona de 8 px sobre la línea de 1 px): cambia el ancho; muy estrecho, se pliega
+            MouseArea {
+                z: 20; anchors.right: parent.right; anchors.rightMargin: -4; width: 8; height: parent.height
+                cursorShape: Qt.SplitHCursor; hoverEnabled: true
+                property real x0: 0
+                property real w0: 0
+                onPressed: (m) => { x0 = mapToItem(null, m.x, 0).x; w0 = win.userSideW }
+                onPositionChanged: (m) => {
+                    if (!pressed) return
+                    const w = w0 + mapToItem(null, m.x, 0).x - x0
+                    if (w < 110) { win.sidebar = false; win.userSideW = Math.max(160, w0) }
+                    else win.userSideW = Math.max(160, Math.min(320, w))
+                }
+            }
             color: Theme.gg ? "transparent" : Theme.sidebarFill
             SidebarGlass { anchors.fill: parent; active: win.active; z: -1 }
             Rectangle { visible: !Theme.gg; anchors.right: parent.right; width: 1; height: parent.height; color: Theme.hairline }   // Golden Gate: barra flotante, sin línea

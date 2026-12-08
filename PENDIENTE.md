@@ -223,8 +223,8 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [ ] 48. Espaciado uniforme entre botones de acción dentro de la barra de herramientas
 - [~] 49. Redondeo proporcional de esquinas internas respecto al radio de la ventana exterior
 - [ ] 50. Ventanas de inspección flotantes (HUD) con barra de título ultradelgada
-- [ ] 51. Paneles divididos (Split Views) con línea divisoria interactiva de 1 píxel
-- [~] 52. Barras laterales de ancho ajustable con colapso fluido
+- [x] 51. Paneles divididos (Split Views) con línea divisoria interactiva de 1 píxel (borde de la barra lateral de Archivos)
+- [x] 52. Barras laterales de ancho ajustable con colapso fluido (arrastrar el borde; se pliega por debajo de 110 y se desliza al ocultar)
 - [x] 53. Encabezados de tabla limpios con flechas minimalistas de ordenación
 - [x] 54. Filas alternas con coloración sutil en listas de datos y tablas del sistema
 - [x] 55. Cuadros de alerta centrados con icono de la aplicación a la izquierda o arriba
