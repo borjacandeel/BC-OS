@@ -34,6 +34,8 @@ apply() {
     fi
     # shellcheck disable=SC2086
     feh $FEH_BG_OPTS "$img"
+    # El escritorio de iconos (pcmanfm) pinta su propio fondo: que cambie también
+    command -v bc-bspwm-desktop >/dev/null 2>&1 && bc-bspwm-desktop --wallpaper "$img" >/dev/null 2>&1 &
 }
 
 current_index() {

@@ -40,7 +40,7 @@ QtObject {
             { label: qsTr("Cortar"), key: "Ctrl+X", cmd: "app:cut" }, { label: qsTr("Copiar"), key: "Ctrl+C", cmd: "app:copy" },
             { label: qsTr("Pegar"), key: "Ctrl+V", cmd: "app:paste" }, { label: qsTr("Seleccionar todo"), key: "Ctrl+A", cmd: "app:selectAll" }, sep,
             { label: qsTr("Consultar en el diccionario"), key: "Ctrl+Súper+D", cmd: "app:lookUp" },
-            { label: qsTr("Historial del portapapeles"), key: "Súper+V", cmd: "bc:clipboard" },
+            { label: qsTr("Historial del portapapeles"), key: "Súper+Mayús+V", cmd: "bc:clipboard" },
             { label: qsTr("Emoji y símbolos"), key: "Ctrl+Súper+Espacio", cmd: "bc:emoji" } ] }
         return { title: qsTr("Edición"), items: [
             { label: qsTr("Deshacer"), key: "Ctrl+Z", cmd: keys("-M ctrl z -m ctrl") },
@@ -51,7 +51,7 @@ QtObject {
             { label: qsTr("Seleccionar todo"), key: "Ctrl+A", cmd: keys("-M ctrl a -m ctrl") }, sep,
             { label: qsTr("Buscar"), items: [ { label: qsTr("Buscar…"), key: "Ctrl+F", cmd: keys("-M ctrl f -m ctrl") },
                                               { label: qsTr("Buscar siguiente"), key: "Ctrl+G", cmd: keys("-M ctrl g -m ctrl") } ] },
-            { label: qsTr("Historial del portapapeles"), key: "Súper+V", cmd: "bc:clipboard" } ] }
+            { label: qsTr("Historial del portapapeles"), key: "Súper+Mayús+V", cmd: "bc:clipboard" } ] }
     }
     function windowMenu() {
         return { title: qsTr("Ventana"), items: [
@@ -60,7 +60,7 @@ QtObject {
             { label: qsTr("Mover y redimensionar"), items: [
                 { label: qsTr("Mitad izquierda"), cmd: "bc:tile:left" }, { label: qsTr("Mitad derecha"), cmd: "bc:tile:right" },
                 { label: qsTr("Rellenar"), cmd: "bc:tile:fill" }, { label: qsTr("Centrar"), cmd: "bc:tile:center" } ] },
-            { label: qsTr("Pantalla completa"), key: "Súper+F", cmd: "sway:fullscreen toggle" },
+            { label: qsTr("Pantalla completa"), key: "Ctrl+Súper+F", cmd: "sway:fullscreen toggle" },
             { label: qsTr("Flotante"), key: "Súper+Mayús+F", cmd: "sway:floating toggle" }, sep,
             { label: qsTr("Mission Control"), key: "Ctrl+↑", cmd: "bc:mission" },
             { label: qsTr("Escritorio siguiente"), key: "Ctrl+→", cmd: "sway:exec swaymsg workspace next" },
@@ -69,7 +69,7 @@ QtObject {
     function viewMenu(extra) {
         const items = extra.concat(extra.length ? [sep] : [])
         items.push({ label: qsTr("Mosaico automático"), key: "Súper+Mayús+Espacio", cmd: "bc:tiling", checked: tilingState })
-        items.push({ label: qsTr("Pantalla completa"), key: "Súper+F", cmd: "sway:fullscreen toggle" })
+        items.push({ label: qsTr("Pantalla completa"), key: "Ctrl+Súper+F", cmd: "sway:fullscreen toggle" })
         return { title: qsTr("Visualización"), items: items }
     }
     property bool tilingState: false

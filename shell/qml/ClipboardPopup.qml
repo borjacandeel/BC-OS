@@ -1,7 +1,7 @@
 import QtQuick
 import BCShell
 
-// Historial del portapapeles (Súper+V): elegir un elemento lo vuelve a copiar.
+// Historial del portapapeles (Súper+Mayús+V): elegir un elemento lo vuelve a copiar.
 Rectangle {
     id: card
     signal closeRequested()

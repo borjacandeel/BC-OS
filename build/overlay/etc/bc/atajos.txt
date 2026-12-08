@@ -1,18 +1,24 @@
 ATAJOS DE TECLADO DE BC OS  (Súper = tecla Windows)
 
+⌘ como en macOS (en todas las apps; Súper+letra llega a la app como Ctrl+letra)
+  Súper+C / V / X       Copiar / pegar / cortar  ·  Súper+Z deshacer (con Mayús: rehacer)
+  Súper+A / S / F / G   Seleccionar todo / guardar / buscar / buscar siguiente
+  Súper+T / N / O / P   Pestaña nueva / ventana nueva / abrir / imprimir  ·  Súper+Mayús+T: reabrir pestaña
+  Súper+R / L / K / D   Recargar / barra de direcciones / buscar en la web / marcador
+  Súper+B / I / U       Negrita / cursiva / subrayado  ·  Súper+, / + / -: ajustes / acercar / alejar
+
 Aplicaciones
   Ctrl+Intro            Abrir terminal (también Súper+Intro)
-  Ctrl+B                Abrir Firefox (también Súper+B)
   Súper+E               Abrir Archivos
   Súper+W               Cerrar la ventana (también Súper+Q y Ctrl+Q)
   Súper+1…9             Ir al escritorio N  ·  Súper+Alt+1…9: llevar la ventana
   Súper+Mayús+3 / 4 / 5 Captura de pantalla / de zona o ventana / panel de capturas y grabación (con Ctrl: al portapapeles)
   Ctrl+Espacio          Spotlight: apps, archivos, cálculos y acciones (también Súper+Espacio)
-  F4 / Súper+A          Aplicaciones (rejilla a pantalla completa)
+  F4                    Aplicaciones (rejilla a pantalla completa)
   F3 / Ctrl+↑           Mission Control  ·  F11: ver el escritorio
-  Súper+N               Centro de notificaciones
-  Súper+C               Centro de control
-  Súper+V               Historial del portapapeles
+  Súper+Mayús+N         Centro de notificaciones
+  Súper+Mayús+C         Centro de control
+  Súper+Mayús+V         Historial del portapapeles
   Ctrl+Súper+Q          Bloquear pantalla
   Súper+Mayús+E         Cerrar sesión
   Súper+F1              Esta lista
@@ -20,7 +26,7 @@ Aplicaciones
 Ventanas
   Ctrl+arrastrar        Mover cualquier ventana (botón izquierdo) · redimensionar (botón derecho)
   Súper+Q / Ctrl+Q      Cerrar ventana
-  Súper+F               Pantalla completa
+  Ctrl+Súper+F          Pantalla completa (⌃⌘F, como macOS)
   Súper+M               Minimizar al Dock  ·  Súper+Mayús+M: restaurar
   Súper+flechas         Cambiar de ventana  ·  Ctrl+Mayús+flechas: mover la ventana
   Alt+Tab / Súper+Tab   Selector de aplicaciones (Mayús: hacia atrás)
@@ -33,9 +39,9 @@ Mosaico (como bspwm) y flotante (como macOS)
   Súper+Mayús+Espacio   Alternar todo el escritorio entre mosaico y flotante
                         (también el botón de la barra superior)
   Súper+Mayús+F         Alternar solo esta ventana
-  Súper+H / Súper+Mayús+V Dividir en horizontal / vertical
-  Súper+T               Cambiar la disposición de la división
-  Súper+R               Redimensionar con flechas (Intro/Esc para salir)
+  Súper+H / Súper+Alt+V Dividir en horizontal / vertical (sway)
+  Súper+Alt+T           Cambiar la disposición de la división (sway)
+  Súper+Alt+R           Redimensionar con flechas (sway) (Intro/Esc para salir)
   Súper+Mayús+R         Recargar la configuración
 
 Otros

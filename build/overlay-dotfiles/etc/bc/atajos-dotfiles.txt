@@ -1,32 +1,42 @@
 ATAJOS DEL ENTORNO «DOTFILES» (bspwm)  —  Súper = tecla Windows (⌘). Todos van con Súper, como en BC OS
 
+⌘ como en macOS (en todas las apps; Súper+letra llega como Ctrl+letra)
+  Súper+C / V / X            Copiar / pegar / cortar    Súper+Z (Mayús: rehacer)  Deshacer
+  Súper+A / S / F / G        Todo / guardar / buscar / siguiente
+  Súper+T / N / O / P / R    Pestaña / ventana / abrir / imprimir / recargar   (Súper+Mayús+T: reabrir pestaña)
+  Súper+B / I / U            Negrita / cursiva / subrayado   Súper+, / + / -   Ajustes / acercar / alejar
+
 Aplicaciones
   Súper+Intro                Terminal              Súper+Espacio / Súper+D  Lanzador (rofi)
-  Súper+B                    Firefox               Súper+E                  Archivos (pcmanfm)
-  Súper+Tab                  Cambiar de ventana    Súper+X                  Menú de energía
-  Ctrl+Súper+Q               Bloquear              Súper+F1                 Esta lista
+  Súper+E                    Archivos (pcmanfm)    Súper+Tab                Cambiar de ventana
+  Súper+Mayús+E              Menú de energía       Ctrl+Súper+Q             Bloquear
+  Súper+F1                   Esta lista
+
+Escritorio
+  Los mismos iconos que en BC OS (~/Escritorio) y el mismo fondo: doble clic abre, clic derecho menú, se pueden arrastrar.
 
 Ventanas
   Súper+W / Súper+Q          Cerrar (Súper+Mayús+W: forzar)
-                Súper+T / Mayús+T / S / F  Mosaico / pseudo / flotante / pantalla completa
+  Ctrl+Súper+T / P / S / F   Mosaico / pseudo / flotante / pantalla completa (⌃⌘F, como macOS)
   Súper+H J K L              Foco (con Mayús: intercambiar)
   Súper+flechas              Cambiar de ventana por dirección (con Mayús: intercambiar)
-  Súper+M                    Mosaico ↔ monóculo    Súper+G                  Intercambiar con la mayor
+  Súper+M                    Mosaico ↔ monóculo    Súper+Alt+G              Intercambiar con la mayor
+  Súper+Alt+C (Mayús: atrás) Siguiente ventana     Súper+Alt+O / I          Historial de foco
   Súper+1…0 (Alt: enviar)    Escritorios           Súper+[ / ]              Escritorio anterior / siguiente
   Súper+Alt+H J K L          Redimensionar (con Mayús: contraer)
   Súper+Ctrl+H J K L / 1…9   Preselección de dirección / de proporción
   Súper+Alt+flechas          Mover una ventana flotante
   Súper+arrastrar            Mover (botón izq.) · redimensionar (botón der.)
 
-Capturas
-  Súper+Mayús+3 / 4          Pantalla / zona (con Ctrl: solo al portapapeles)
-
 Sesión
   Súper+Mayús+R              Recargar bspwm        Súper+Escape             Recargar los atajos
   Súper+Alt+Q                Salir de bspwm
 
 Capturas y fondos
+  Súper+Mayús+3 / 4          Pantalla / zona (con Ctrl: solo al portapapeles)
   Impr                       Pantalla completa     Súper+Mayús+S            Área al portapapeles     Alt+Impr  Ventana
-  Súper+N / Mayús+N / Alt+N  Fondo siguiente / anterior / aleatorio
+  Súper+Alt+N / Alt+Mayús+N  Fondo siguiente / anterior    Ctrl+Súper+N  Fondo aleatorio
+
+Barra: la red muestra el icono de la interfaz y la IP local. Clic: Wi-Fi · clic derecho: nmtui.
 
 Personaliza en ~/.config/{bspwm,sxhkd,polybar,picom,rofi,dunst,alacritty}. «bc-dotfiles-setup --reset» restaura los originales.

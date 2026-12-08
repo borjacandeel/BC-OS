@@ -1,0 +1,47 @@
+#!/bin/sh
+# Escritorio de BC OS en bspwm (X11): los mismos iconos de ~/Escritorio que en BC OS, clicables (doble clic abre,
+# clic derecho menú, arrastrar), con el mismo fondo y el tema de iconos del sistema. Lo dibuja pcmanfm --desktop.
+# Uso: bc-bspwm-desktop [--wallpaper RUTA]
+command -v pcmanfm >/dev/null 2>&1 || exit 1
+CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
+P="$CFG/pcmanfm/bc"; mkdir -p "$P"
+wp="$2"; [ "$1" = "--wallpaper" ] || wp=""
+[ -n "$wp" ] || wp="$(head -n1 "$CFG/bc/wallpaper" 2>/dev/null)"
+[ -f "$wp" ] || wp="/usr/share/bc/wallpapers/dunas-noche.jpg"
+# Iconos como en BC OS: texto blanco con sombra, sin fondo tras la etiqueta, papelera y unidades fuera (están en el Dock)
+cat > "$P/desktop-items-0.conf" <<CONF
+[*]
+wallpaper_mode=crop
+wallpaper_common=1
+wallpaper=$wp
+desktop_bg=#14222e
+desktop_fg=#ffffff
+desktop_shadow=#000000
+desktop_font=Inter 10
+show_wm_menu=0
+sort=mtime;ascending;
+show_documents=0
+show_trash=0
+show_mounts=0
+CONF
+[ -f "$P/pcmanfm.conf" ] || cat > "$P/pcmanfm.conf" <<'CONF'
+[config]
+bm_open_method=0
+
+[volume]
+mount_on_startup=0
+mount_removable=0
+autorun=0
+
+[desktop]
+desktop_icon_size=64
+
+[ui]
+big_icon_size=64
+show_hidden=0
+CONF
+if pgrep -f "pcmanfm --desktop --profile bc" >/dev/null 2>&1; then
+  pcmanfm --profile bc --set-wallpaper="$wp" --wallpaper-mode=crop >/dev/null 2>&1
+else
+  exec pcmanfm --desktop --profile bc
+fi

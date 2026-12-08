@@ -38,31 +38,59 @@ input type:touchpad {
 # --- Aplicaciones ---
 bindsym Ctrl+Return exec $term
 bindsym $mod+Return exec $term
-bindsym Ctrl+b exec firefox
-bindsym $mod+b exec firefox
 bindsym $mod+e exec bc-shell --app files
 # Golden Gate: Spotlight (Ctrl/Súper+Espacio), Aplicaciones (F4), Mission Control (Ctrl+↑, F3), Centro de notificaciones
 bindsym Ctrl+space exec bc-ctl spotlight
 bindsym $mod+space exec bc-ctl spotlight
 bindsym F4 exec bc-ctl launchpad
-bindsym $mod+a exec bc-ctl launchpad
 bindsym F3 exec bc-ctl mission
 bindsym Ctrl+Up exec bc-ctl mission
-bindsym $mod+n exec bc-ctl notifications
+bindsym $mod+Shift+n exec bc-ctl notifications
 bindsym F11 exec bc-ctl desktop
-bindsym $mod+c exec bc-ctl center
-bindsym $mod+v exec bc-ctl clipboard
+bindsym $mod+Shift+c exec bc-ctl center
+bindsym $mod+Shift+v exec bc-ctl clipboard
 bindsym Ctrl+$mod+q exec bc-ctl lock
 bindsym $mod+Shift+e exec bc-ctl power logout
 bindsym $mod+F1 exec mousepad /etc/bc/atajos.txt
 
 # --- Ventanas ---
 # Cerrar con la animación de macOS (el panel captura, cierra y desvanece)
+# ⌘ como en macOS: Súper+letra llega a la app como Ctrl+letra (copiar, pegar, deshacer, guardar, buscar, pestañas…);
+# en las terminales, ⌘C/⌘V como Ctrl+Mayús (bc-cmd)
+bindsym --release $mod+c exec bc-cmd c
+bindsym --release $mod+v exec bc-cmd v
+bindsym --release $mod+x exec bc-cmd x
+bindsym --release $mod+z exec bc-cmd z
+bindsym --release $mod+a exec bc-cmd a
+bindsym --release $mod+s exec bc-cmd s
+bindsym --release $mod+f exec bc-cmd f
+bindsym --release $mod+g exec bc-cmd g
+bindsym --release $mod+t exec bc-cmd t
+bindsym --release $mod+n exec bc-cmd n
+bindsym --release $mod+o exec bc-cmd o
+bindsym --release $mod+p exec bc-cmd p
+bindsym --release $mod+r exec bc-cmd r
+bindsym --release $mod+l exec bc-cmd l
+bindsym --release $mod+k exec bc-cmd k
+bindsym --release $mod+d exec bc-cmd d
+bindsym --release $mod+b exec bc-cmd b
+bindsym --release $mod+i exec bc-cmd i
+bindsym --release $mod+u exec bc-cmd u
+bindsym --release $mod+y exec bc-cmd y
+bindsym --release $mod+j exec bc-cmd j
+bindsym --release $mod+comma exec bc-cmd comma
+bindsym --release $mod+period exec bc-cmd period
+bindsym --release $mod+plus exec bc-cmd plus
+bindsym --release $mod+minus exec bc-cmd minus
+bindsym --release $mod+Shift+z exec bc-cmd z shift
+bindsym --release $mod+Shift+t exec bc-cmd t shift
+bindsym --release $mod+Shift+g exec bc-cmd g shift
+bindsym --release $mod+Shift+p exec bc-cmd p shift
 bindsym $mod+q exec bc-ctl close
 # Mismos atajos en todos los entornos (Hyprland, sway y bspwm): Súper+W cierra, Súper+Intro Terminal, Súper+B Firefox
 bindsym $mod+w exec bc-ctl close
 bindsym Ctrl+q exec bc-ctl close
-bindsym $mod+f fullscreen toggle
+bindsym Ctrl+$mod+f fullscreen toggle
 bindsym $mod+m exec bc-ctl minimize
 # Forzar salida de las aplicaciones (⌥⌘⎋ en macOS)
 bindsym Ctrl+Alt+Escape exec bc-ctl forcequit
@@ -104,9 +132,9 @@ bindgesture pinch:4:inward exec bc-ctl launchpad
 
 # Mosaico (como bspwm): dividir y cambiar disposición
 bindsym $mod+h splith
-bindsym $mod+Shift+v splitv
-bindsym $mod+t layout toggle split
-bindsym $mod+r mode "redimensionar"
+bindsym $mod+Mod1+v splitv
+bindsym $mod+Mod1+t layout toggle split
+bindsym $mod+Mod1+r mode "redimensionar"
 mode "redimensionar" {
     bindsym Left resize shrink width 40px
     bindsym Right resize grow width 40px

@@ -2,6 +2,16 @@
 
 Llegan también a los equipos instalados con `sudo bc-actualizar` (después, reinicia).
 
+**⌘ como en macOS**
+- La tecla Comando (Súper) hace en todas las apps lo mismo que en macOS: ⌘C copiar, ⌘V pegar, ⌘X cortar, ⌘Z deshacer (⇧⌘Z rehacer), ⌘A todo, ⌘S guardar, ⌘F buscar, ⌘T pestaña, ⌘N ventana, ⌘O abrir, ⌘P imprimir, ⌘R recargar, ⌘L dirección, ⌘B/⌘I/⌘U negrita, cursiva y subrayado, ⌘+ y ⌘- zoom. Funciona en Firefox, apps GTK/Qt, Flatpak y las apps de BC OS, con Hyprland, sway y bspwm.
+- En las terminales ⌘C/⌘V copian y pegan (como Terminal de macOS) sin interrumpir el programa.
+- Los menús muestran ⌘ en vez de ⌃. Cambian de sitio: pantalla completa ⌃⌘F, Centro de control ⇧⌘C, notificaciones ⇧⌘N, historial del portapapeles ⇧⌘V; Aplicaciones con F4.
+
+**Entorno bspwm**
+- El escritorio de bspwm muestra los mismos iconos que BC OS (~/Escritorio) sobre el mismo fondo: doble clic abre, clic derecho da el menú y se pueden arrastrar.
+- La barra (polybar) muestra la IP local junto al icono de la red (Wi-Fi o cable).
+- Atajos de bspwm reordenados para dejar sitio a ⌘ (lista con Súper+F1).
+
 **Fluidez (tirones en gráficas Intel)**
 - La gráfica Intel ya no baja a ~300 MHz entre fotogramas: su frecuencia mínima sube a 500 MHz (servicio `bc-gpu-freq`). Es el arreglo que recomienda la wiki de Hyprland para los tirones y las caídas a 20–40 fps en gráficas Intel integradas.
 - Sombras de las ventanas más ligeras en gráficas integradas (14 px en vez de 26), que era lo que más costaba. Con gráfica dedicada siguen grandes.

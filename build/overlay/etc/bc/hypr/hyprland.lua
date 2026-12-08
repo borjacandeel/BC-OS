@@ -153,28 +153,51 @@ local function b(k, d, o) hl.bind(k, d, o) end
 local sh = hl.dsp.exec_cmd
 b("CTRL + Return", sh("bc-terminal"))
 b(mod .. " + Return", sh("bc-terminal"))
-b("CTRL + B", sh("firefox"))
-b(mod .. " + B", sh("firefox"))
 b(mod .. " + E", sh("bc-shell --app files"))
 b("CTRL + space", sh("bc-ctl spotlight"))
 b(mod .. " + space", sh("bc-ctl spotlight"))
 b("F4", sh("bc-ctl launchpad"))
-b(mod .. " + A", sh("bc-ctl launchpad"))
 b("F3", sh("bc-ctl mission"))
 b("CTRL + up", sh("bc-ctl mission"))
 b("CTRL + down", sh("bc-ctl mission"))
-b(mod .. " + N", sh("bc-ctl notifications"))
+b(mod .. " + SHIFT + N", sh("bc-ctl notifications"))
 b("F11", sh("bc-ctl desktop"))
-b(mod .. " + C", sh("bc-ctl center"))
-b(mod .. " + V", sh("bc-ctl clipboard"))
+b(mod .. " + SHIFT + C", sh("bc-ctl center"))
+b(mod .. " + SHIFT + V", sh("bc-ctl clipboard"))
 b("CTRL + " .. mod .. " + Q", sh("bc-ctl lock"))
 b(mod .. " + SHIFT + E", sh("bc-ctl power logout"))
 b(mod .. " + F1", sh("mousepad /etc/bc/atajos.txt"))
+-- ⌘ como en macOS: Súper+letra llega a la app enfocada como Ctrl+letra (copiar, pegar, cortar, deshacer, todo,
+-- guardar, buscar, pestañas, ventana nueva, abrir, imprimir, recargar, barra de direcciones, negrita, cursiva…).
+-- Así ⌘C/⌘V valen en Firefox, apps GTK/Qt y las apps de BC OS. ⌘Q y ⌘W cierran la ventana, ⌘M la minimiza.
+-- En las terminales Ctrl+C interrumpe: allí ⌘C/⌘V/⌘T/⌘N/⌘F/⌘K/⌘A van como Ctrl+Mayús (lo que usan para copiar,
+-- pegar, pestaña…) y el resto no se envía (⌘Z no suspende el programa).
+local terminales = { ["bc-terminal"] = true, ["com.mitchellh.ghostty"] = true, ["Alacritty"] = true, ["foot"] = true,
+                     ["kitty"] = true, ["org.wezfurlong.wezterm"] = true, ["org.gnome.Console"] = true, ["xterm"] = true }
+local enTerminal = { C = true, V = true, T = true, N = true, F = true, K = true, A = true, plus = true, minus = true }
+local function cmd(k, extra)
+    return function()
+        local w = hl.get_active_window()
+        if w and terminales[w.class] then
+            if extra ~= "" or not enTerminal[k] then return end
+            local m = (k == "plus" or k == "minus") and "CTRL" or "CTRL SHIFT"
+            hl.dispatch(hl.dsp.send_shortcut({ mods = m, key = k }))
+        else
+            hl.dispatch(hl.dsp.send_shortcut({ mods = "CTRL" .. extra, key = k }))
+        end
+    end
+end
+for _, k in ipairs({ "C", "V", "X", "Z", "A", "S", "F", "G", "T", "N", "O", "P", "R", "L", "K", "D", "B", "I", "U", "Y", "J", "comma", "period", "plus", "minus" }) do
+    b(mod .. " + " .. k, cmd(k, ""))
+end
+for _, k in ipairs({ "Z", "T", "G", "P" }) do
+    b(mod .. " + SHIFT + " .. k, cmd(k, " SHIFT"))
+end
 -- Ventanas (Hyprland anima el cierre por sí mismo)
 b(mod .. " + Q", hl.dsp.window.close())
 b(mod .. " + W", hl.dsp.window.close())   -- mismos atajos en todos los entornos (también bspwm): Súper+W cierra
 b("CTRL + Q", hl.dsp.window.close())
-b(mod .. " + F", hl.dsp.window.fullscreen({ action = "toggle" }))
+b("CTRL + " .. mod .. " + F", hl.dsp.window.fullscreen({ action = "toggle" }))   -- ⌃⌘F, como macOS
 b(mod .. " + M", sh("bc-ctl minimize"))
 b("CTRL + ALT + Escape", sh("bc-ctl forcequit"))
 b("CTRL + " .. mod .. " + space", sh("bc-ctl emoji"))

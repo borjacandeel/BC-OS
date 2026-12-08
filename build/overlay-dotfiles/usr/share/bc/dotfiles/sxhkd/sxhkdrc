@@ -24,11 +24,11 @@ super + m
 	bspc desktop -l next
 
 # intercambiar con el mayor
-super + g
+super + alt + g
 	bspc node -s biggest
 
-# estado de la ventana: mosaico, pseudo-mosaico, flotante, pantalla completa
-super + {t,shift + t,s,f}
+# estado de la ventana: mosaico, pseudo-mosaico, flotante, pantalla completa (⌃⌘F, como macOS)
+super + ctrl + {t,p,s,f}
 	bspc node -t {tiled,pseudo_tiled,floating,fullscreen}
 
 # banderas
@@ -46,11 +46,11 @@ super + shift + {Left,Down,Up,Right}
 	bspc node -s {west,south,north,east}
 
 # foco por ruta
-super + {p,comma,period}
+super + alt + {p,comma,period}
 	bspc node -f @{parent,first,second}
 
 # siguiente / anterior en el escritorio
-super + {_,shift + }c
+super + alt + {_,shift + }c
 	bspc node -f {next,prev}.local
 
 # escritorio anterior / siguiente
@@ -62,7 +62,7 @@ super + grave
 	bspc node -f last
 
 # historial de foco
-super + {o,i}
+super + alt + {o,i}
 	bspc wm -h off; \
 	bspc node {older,newer} -f; \
 	bspc wm -h on
@@ -113,9 +113,7 @@ super + Tab
 	rofi -show window -theme ~/.config/rofi/config.rasi
 super + e
 	pcmanfm ~/
-super + b
-	firefox
-super + x
+super + shift + e
 	bc-powermenu
 # bloquear: Ctrl+Súper+Q, igual que en BC OS (Súper+L ya mueve el foco a la derecha)
 super + ctrl + q
@@ -150,9 +148,19 @@ XF86MonBrightness{Up,Down}
 #
 # fondos
 #
-super + n
-	~/.config/bin/wallpaper.sh next
-super + shift + n
-	~/.config/bin/wallpaper.sh prev
 super + alt + n
+	~/.config/bin/wallpaper.sh next
+super + alt + shift + n
+	~/.config/bin/wallpaper.sh prev
+super + ctrl + n
 	~/.config/bin/wallpaper.sh random
+
+#
+# ⌘ como en macOS: Súper+letra llega a la app como Ctrl+letra (copiar, pegar, cortar, deshacer, seleccionar todo,
+# guardar, buscar, pestañas, ventana nueva, abrir, imprimir, recargar, barra de direcciones, negrita, cursiva…).
+# Igual que en BC OS. ⌘Q / ⌘W cierran la ventana. En las terminales, ⌘C/⌘V van como Ctrl+Mayús+C/V.
+#
+super + {c,v,x,z,a,s,f,g,t,n,o,p,r,b,i,u,y,comma,period,plus,minus}
+	bc-cmd {c,v,x,z,a,s,f,g,t,n,o,p,r,b,i,u,y,comma,period,plus,minus}
+super + shift + {z,t,g,p}
+	bc-cmd {z,t,g,p} shift

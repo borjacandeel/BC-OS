@@ -255,15 +255,18 @@ Colección «Formas» (20 fondos 4K de formas minimalistas al estilo macOS, con 
 
 | Atajo | Acción |
 |---|---|
+| `Súper+C` · `V` · `X` · `Z` · `A` · `S` · `F` · `T` · `N`… | ⌘ como en macOS: copiar, pegar, cortar, deshacer, todo, guardar, buscar, pestaña, ventana… en todas las apps (Súper+letra llega como Ctrl+letra; igual en bspwm) |
 | `Ctrl+Espacio` / `Súper+Espacio` | Spotlight |
-| `F4` (o `Súper+A`) | Aplicaciones |
+| `F4` | Aplicaciones |
 | `Ctrl+↑` / `F3` | Mission Control |
 | `Ctrl+←` / `Ctrl+→` | Escritorio anterior / siguiente |
 | `Alt+Tab` (o `Súper+Tab`) | Selector de apps (con Mayús, hacia atrás) |
 | `Súper+M` | Minimizar al Dock (`Súper+Mayús+M`: restaurar) |
 | `Ctrl+Súper+Q` | Bloquear pantalla |
-| `Ctrl+Intro` · `Ctrl+B` · `Súper+E` | Terminal · Firefox · Archivos |
-| `Súper+W` · `Súper+Intro` · `Súper+B` | Cerrar ventana · Terminal · Firefox (iguales en BC OS y Dotfiles/bspwm) |
+| `Ctrl+Intro` · `Súper+E` | Terminal · Archivos |
+| `Ctrl+Súper+F` | Pantalla completa (⌃⌘F) |
+| `Súper+Mayús+C` · `N` · `V` | Centro de control · notificaciones · historial del portapapeles |
+| `Súper+W` / `Súper+Q` · `Súper+Intro` | Cerrar ventana · Terminal (iguales en BC OS y Dotfiles/bspwm) |
 | `Súper+1…9` / `Súper+Alt+1…9` | Ir al escritorio N / llevar la ventana (iguales en todos los entornos) |
 | `Súper+Mayús+3` · `4` · `5` | Captura de pantalla · de zona o ventana · panel de capturas y grabación, como macOS (con `Ctrl`: al portapapeles) |
 | `Súper+F1` | Lista completa de atajos |

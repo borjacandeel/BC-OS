@@ -1,15 +1,17 @@
 #!/bin/sh
-# Polybar: red con el nombre de la Wi-Fi (o cable / sin conexión)
+# Polybar: icono de la interfaz de red (Wi-Fi con su intensidad, cable) y, a su lado, la IP local
 command -v nmcli >/dev/null || { echo "󰤮"; exit 0; }
-line=$(nmcli -t -f TYPE,STATE,CONNECTION device 2>/dev/null | grep ':connected:' | head -n1)
-case $line in
-  wifi:*)
-    ssid=${line#wifi:connected:}
+line=$(nmcli -t -f DEVICE,TYPE,STATE device 2>/dev/null | grep ':connected$' | grep -v ':loopback:' | head -n1)
+dev=${line%%:*}; rest=${line#*:}; type=${rest%%:*}
+ip=""
+[ -n "$dev" ] && ip=$(ip -4 -o addr show dev "$dev" 2>/dev/null | awk '{print $4}' | cut -d/ -f1 | head -n1)
+[ -n "$dev" ] && [ -z "$ip" ] && ip=$(nmcli -g IP4.ADDRESS device show "$dev" 2>/dev/null | head -n1 | cut -d/ -f1)
+case $type in
+  wifi)
     sig=$(nmcli -t -f ACTIVE,SIGNAL dev wifi 2>/dev/null | grep '^yes' | cut -d: -f2 | head -n1); sig=${sig:-0}
-    if [ "$sig" -ge 75 ]; then i="󰤨"; elif [ "$sig" -ge 50 ]; then i="󰤥"; elif [ "$sig" -ge 25 ]; then i="󰤢"; else i="󰤟"; fi
-    [ ${#ssid} -gt 14 ] && ssid="$(printf '%s' "$ssid" | cut -c1-13)…"
-    echo "$i $ssid" ;;
-  ethernet:*) echo "󰈀 Cable" ;;
-  "") echo "%{F#7F95A3}󰤮 Sin red%{F-}" ;;
-  *) echo "󰛳" ;;
+    if [ "$sig" -ge 75 ]; then i="󰤨"; elif [ "$sig" -ge 50 ]; then i="󰤥"; elif [ "$sig" -ge 25 ]; then i="󰤢"; else i="󰤟"; fi ;;
+  ethernet) i="󰈀" ;;
+  "") echo "%{F#7F95A3}󰤮 Sin red%{F-}"; exit 0 ;;
+  *) i="󰛳" ;;
 esac
+echo "$i ${ip:-Sin IP}"

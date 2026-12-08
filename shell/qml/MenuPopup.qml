@@ -43,7 +43,12 @@ Item {
     function glyphs(k) {
         if (!k) return ""
         // Orden de macOS: ⌃ ⌥ ⇧ ⌘ y la tecla
-        const parts = k.split("+"), key = parts.pop(), mods = parts.join("+")
+        const parts = k.split("+"), key = parts.pop()
+        let mods = parts.join("+")
+        // ⌘ como en macOS: Súper+letra llega a la app como Ctrl+letra (el compositor lo traduce), así que los atajos de
+        // las apps («Ctrl+C») se muestran y se pulsan con ⌘. Ctrl con flechas o cifras sigue siendo ⌃ (escritorios).
+        if (mods.indexOf("Súper") < 0 && /^Ctrl/.test(mods) && /^([A-Za-zÑñ]|,|\.|\+|-|=)$/.test(key))
+            mods = mods.replace("Ctrl", "Súper")
         const order = [["Ctrl", "⌃"], ["Alt", "⌥"], ["Mayús", "⇧"], ["Súper", "⌘"]]
         let out = ""
         for (const m of order) if (mods.indexOf(m[0]) >= 0) out += m[1]

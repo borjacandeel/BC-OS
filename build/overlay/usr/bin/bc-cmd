@@ -1,0 +1,21 @@
+#!/bin/sh
+# ⌘ como en macOS en sway y bspwm: «bc-cmd TECLA [shift]» manda Ctrl+TECLA (o Ctrl+Mayús+TECLA) a la ventana enfocada.
+# En las terminales Ctrl+C interrumpe: allí ⌘C/⌘V/⌘T/⌘N/⌘F/⌘K/⌘A van como Ctrl+Mayús y el resto no se manda.
+# (Con Hyprland lo hace el propio compositor; ver /etc/bc/hypr/hyprland.lua.)
+k="$1"; sh_="$2"
+[ -n "$k" ] || exit 1
+if [ -n "$SWAYSOCK" ] || [ -n "$WAYLAND_DISPLAY" ]; then
+  cls="$(swaymsg -t get_tree 2>/dev/null | jq -r '.. | select(.focused? == true) | (.app_id // .window_properties.class // "")' 2>/dev/null | head -n1)"
+else
+  cls="$(xdotool getactivewindow getwindowclassname 2>/dev/null)"
+fi
+case "$cls" in
+  bc-terminal|com.mitchellh.ghostty|Alacritty|alacritty|foot|kitty|org.wezfurlong.wezterm|org.gnome.Console|xterm|XTerm|URxvt)
+    [ -z "$sh_" ] || exit 0
+    case "$k" in c|v|t|n|f|k|a) sh_=shift ;; plus|minus) ;; *) exit 0 ;; esac ;;
+esac
+if [ -n "$SWAYSOCK" ] || [ -n "$WAYLAND_DISPLAY" ]; then
+  if [ -n "$sh_" ]; then exec wtype -M ctrl -M shift -k "$k" -m shift -m ctrl; else exec wtype -M ctrl -k "$k" -m ctrl; fi
+else
+  if [ -n "$sh_" ]; then exec xdotool key --clearmodifiers "ctrl+shift+$k"; else exec xdotool key --clearmodifiers "ctrl+$k"; fi
+fi
