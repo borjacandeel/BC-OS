@@ -112,7 +112,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 17 Exposé de aplicación (Dock ▸ Mostrar todas las ventanas)
 - [~] 18 Cambio de escritorios (deslizamiento; fluido solo con Hyprland)
 - [x] 19 Selector de apps (Alt+Tab)
-- [~] 20 Spotlight (expansión; falta resplandor) / app Siri
+- [~] 20 Spotlight (expansión + resplandor al abrir hecho) / app Siri
 - [ ] 21 Resplandor perimetral de Siri
 - [ ] 22 Visual Intelligence
 - [ ] 23 Herramientas de escritura con IA
