@@ -759,21 +759,74 @@ LayerWindow {
                     id: lzStack; open: UiState.stackOpen
                     sourceComponent: Item {
                         width: pop.width; height: pop.height
-                        // Pila de Descargas (en rejilla, sobre su icono del Dock)
+                        // Pila de Descargas como en macOS («Automático»): en abanico con pocos elementos y el Dock abajo; si
+                        // no, en rejilla. El abanico sube desde el icono curvándose a la derecha.
+                        FileModel { id: dl; Component.onCompleted: place("downloads") }
+                        Connections { target: UiState; function onStackOpenChanged() { if (UiState.stackOpen) dl.reload() } }
+                        readonly property bool fan: !dockWin.side && dl.count > 0 && dl.count <= 9
+                        Item {
+                            id: fanStack
+                            visible: parent.fan && t > 0.001
+                            anchors.fill: parent
+                            property real t: lzStack.on && parent.fan ? 1 : 0
+                            Behavior on t { NumberAnimation { duration: Theme.d(lzStack.on ? 380 : 200); easing.type: lzStack.on ? Easing.OutCubic : Easing.InCubic } }
+                            readonly property real cx: dockGG.minimizeTarget.x
+                            readonly property real baseY: pop.height - dockGG.plateH - Theme.px(22)
+                            readonly property real ih: Theme.px(58)
+                            readonly property int n: Math.min(9, dl.count) + 1     // + «Abrir en Archivos» arriba
+                            Repeater {
+                                model: fanStack.n
+                                Item {
+                                    id: fi
+                                    readonly property bool opener: index === fanStack.n - 1
+                                    readonly property var info: opener || fanStack.t <= 0 ? ({}) : dl.infoAt(index)
+                                    readonly property string fname: opener ? qsTr("Abrir en Archivos") : (info.name || "")
+                                    readonly property string fpath: info.path || ""
+                                    // Cada elemento sale un poco después que el de debajo
+                                    readonly property real p: Math.max(0, Math.min(1, fanStack.t * (fanStack.n + 2) / 3 - index / 3))
+                                    width: Theme.px(64); height: fanStack.ih
+                                    x: fanStack.cx - width / 2 + Theme.px(1.1) * index * index * p
+                                    y: fanStack.baseY - (index + 1) * fanStack.ih * p
+                                    rotation: index * 1.6 * p
+                                    opacity: p
+                                    transformOrigin: Item.Right
+                                    // Icono
+                                    FileGlyph { visible: !fi.opener; anchors.centerIn: parent; width: Theme.px(50); height: Theme.px(46); path: fi.fpath
+                                                kind: fi.info.kind || "documento" }
+                                    Rectangle {
+                                        visible: fi.opener; anchors.centerIn: parent; width: Theme.px(40); height: width; radius: width / 2
+                                        color: Theme.dark ? Qt.rgba(0.2, 0.2, 0.22, 0.85) : Qt.rgba(1, 1, 1, 0.9)
+                                        border.width: 1; border.color: Theme.hairline
+                                        Text { anchors.centerIn: parent; text: "↗"; color: Theme.selection; font.family: Theme.font; font.pixelSize: Theme.px(18); font.weight: Font.DemiBold }
+                                    }
+                                    // Nombre en pastilla oscura a la izquierda del icono
+                                    Rectangle {
+                                        anchors.right: parent.left; anchors.rightMargin: Theme.px(2); anchors.verticalCenter: parent.verticalCenter
+                                        width: Math.min(Theme.px(240), lab.implicitWidth + Theme.px(18)); height: Theme.px(22); radius: height / 2
+                                        color: fm.containsMouse ? Theme.accent : Qt.rgba(0.12, 0.12, 0.14, 0.82)
+                                        Text { id: lab; anchors.centerIn: parent; width: Math.min(implicitWidth, Theme.px(222)); text: fi.fname; elide: Text.ElideMiddle
+                                               color: "white"; font.family: Theme.font; font.pixelSize: Theme.px(12); font.weight: Font.Medium }
+                                    }
+                                    MouseArea {
+                                        id: fm; anchors.fill: parent; anchors.leftMargin: -Theme.px(240); hoverEnabled: true
+                                        onClicked: { UiState.closePopups(); if (fi.opener) Launcher.launch("archivos", Files.placePath("downloads")); else Quick.open(fi.fpath) }
+                                    }
+                                }
+                            }
+                        }
+                        // Pila de Descargas en rejilla, sobre su icono del Dock
                         Item {
                             id: stack
-                            visible: opacity > 0
+                            visible: !parent.fan && opacity > 0
                             opacity: lzStack.on ? 1 : 0
                             Behavior on opacity { NumberAnimation { duration: Theme.d(lzStack.on ? Theme.durPopover : 160) } }
                             width: Theme.px(360); height: Theme.px(330)
                             // Junto a su icono: encima con el Dock abajo; al lado con el Dock a la izquierda o la derecha
                             x: dockWin.pos === "left" ? dockWin.thick - Theme.px(30)
                                : dockWin.pos === "right" ? pop.width - width - dockWin.thick + Theme.px(30)
-                               : Math.min(pop.width - width - Theme.px(10), dockGG.minimizeTarget.x + dockGG.bs - width / 2)
+                               : Math.min(pop.width - width - Theme.px(10), dockGG.minimizeTarget.x - width / 2)
                             y: dockWin.side ? Math.max(Theme.px(10), Math.min(pop.height - height - Theme.px(10), root.dockTarget().y - UiState.topInset - height / 2))
-                               : pop.height - height - dockGG.plateH - Theme.px(18)
-                            FileModel { id: dl; Component.onCompleted: place("downloads") }
-                            Connections { target: UiState; function onStackOpenChanged() { if (UiState.stackOpen) dl.reload() } }
+                               : pop.height - height - dockGG.plateH - Theme.px(28)
                             Glass { anchors.fill: parent; radius: Theme.px(18); tintBoost: 0.35; originY: UiState.topInset }
                             Text { x: Theme.px(16); y: Theme.px(12); text: qsTr("Descargas"); color: Theme.label; font.family: Theme.font; font.pixelSize: Theme.px(13); font.weight: Font.Bold }
                             GridView {
@@ -1074,6 +1127,7 @@ LayerWindow {
         if (d === "lock" || d === "fondo-animado-bloqueo") UiState.locked = true
         else if (d === "salvapantallas" || d === "fondo-animado-salvapantallas") UiState.screensaver = true
         else if (d === "center") UiState.centerOpen = true
+        else if (d === "pila") UiState.stackOpen = true
         else if (d === "tile") UiState.tilePop = { x: 300, y: 90 }
         else if (d === "center-edit") { UiState.centerOpen = true; if (ccRef) ccRef.editing = true }
         else if (d === "notif") UiState.notifCenterOpen = true

@@ -129,7 +129,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [~] 34 Galería / Cover Flow en Archivos
 - [x] 35 Vuelo de archivos al Dock o carpetas
 - [x] 36 Carpetas en Launchpad
-- [~] 37 Pilas del Dock (abanico/cuadrícula) — cuadrícula con entrada verificada
+- [x] 37 Pilas del Dock: abanico automático (≤ 9 elementos, Dock abajo) y cuadrícula centrada en su icono
 - [x] 38 Nube de humo «poof» al sacar un icono del Dock
 - [ ] 39 Smart Zoom con doble toque
 - [ ] 40 Deslizar historial atrás/adelante (navegador)
