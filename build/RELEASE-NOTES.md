@@ -81,6 +81,12 @@ Llegan también a los equipos instalados con `sudo bc-actualizar` (después, rei
 
 **Arreglos**
 - **VirtualBox en Mac (ARM64)**: si la gráfica virtual no carga, BC OS usa una pantalla de respaldo sobre el framebuffer de la UEFI (bc-efidrm) y el login y el escritorio arrancan igual. La gráfica de VirtualBox se carga antes y el login la espera hasta 20 s. Los mensajes de arranque salen en la pantalla.
+  - Probado en QEMU ARM64 sin gráfica virtio (solo el framebuffer de la UEFI): el login aparece.
+- El asistente de bienvenida cabe en pantallas pequeñas (800 × 600 de la UEFI): todo se reduce sin pisar los botones.
+- **Menos trabajo en reposo**:
+  - el escritorio, la papelera del Dock y Archivos vigilan las carpetas con inotify; antes se releían cada 4–5 s, y ahora Archivos se actualiza en vivo;
+  - volumen y micrófono llegan por eventos de PipeWire (`pactl subscribe`); antes se lanzaban dos procesos cada 5 s;
+  - el Reloj solo refresca rápido con el cronómetro en marcha y a la vista; las cifras ya no bailan (ancho fijo).
 - Las apps fijadas en el Dock por su archivo «.desktop» (Calendario, Instantáneas…) ya no salen con el icono genérico.
 - Animaciones revisadas fotograma a fotograma:
   - el Centro de notificaciones ya no cruza media pantalla al abrirse: entra desde la derecha;
