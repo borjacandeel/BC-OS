@@ -165,6 +165,7 @@ AppWindow {
                         required property var modelData; required property int index
                         Icon { anchors.centerIn: parent; name: modelData.name; size: 16; color: Theme.textPrimary; opacity: modelData.on ? 1 : 0.3 }
                         MouseArea { anchors.fill: parent; enabled: modelData.on; onClicked: modelData.act === 0 ? Files.back() : Files.forward() }
+                        Tip { text: modelData.act === 0 ? qsTr("Atrás") : qsTr("Adelante") }
                     }
                 }
             }
@@ -181,12 +182,13 @@ AppWindow {
                 Row {
                     x: 4; anchors.verticalCenter: parent.verticalCenter
                     Repeater {
-                        model: [ { v: "icons", i: "view-grid-symbolic" }, { v: "list", i: "view-list-symbolic" },
-                                 { v: "columns", i: "view-sidebar-symbolic" }, { v: "gallery", i: "image-x-generic" } ]
+                        model: [ { v: "icons", i: "view-grid-symbolic", t: qsTr("Iconos") }, { v: "list", i: "view-list-symbolic", t: qsTr("Lista") },
+                                 { v: "columns", i: "view-sidebar-symbolic", t: qsTr("Columnas") }, { v: "gallery", i: "image-x-generic", t: qsTr("Galería") } ]
                         Rectangle {
                             width: 38; height: 26; radius: 13; color: win.view === modelData.v ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.08)) : "transparent"
                             Icon { anchors.centerIn: parent; name: modelData.i; size: 16; color: Theme.textPrimary }
                             MouseArea { anchors.fill: parent; onClicked: win.view = modelData.v }
+                            Tip { text: modelData.t }
                         }
                     }
                 }
@@ -198,6 +200,7 @@ AppWindow {
                 Row { anchors.centerIn: parent; spacing: -4
                       Repeater { model: ["#FF453A", "#FFD60A", "#0A84FF"]; Rectangle { required property string modelData; width: 9; height: 9; radius: 4.5; color: modelData; border.width: 1; border.color: Theme.windowFill } } }
                 MouseArea { id: tg; anchors.fill: parent; hoverEnabled: true; enabled: win.current >= 0; onClicked: tagMenu.toggle(tagBtn) }
+                Tip { text: qsTr("Editar etiquetas") }
             }
             // Búsqueda (en ventanas estrechas se encoge hasta quedarse en la lupa, como en el Finder)
             Rectangle {

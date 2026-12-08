@@ -333,7 +333,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 158. Steppers con flechas junto a campos numéricos (ya existía; verificado 2026-12-08)
 - [x] 159. Deslizadores con marcas de graduación
 - [x] 160. Barras de progreso indeterminadas con franjas animadas
-- [~] 161. Tooltips con retraso suave al aparecer
+- [x] 161. Tooltips con retraso suave al aparecer (Tip.qml: 0,7 s, fundido; barra de Archivos)
 - [~] 162. Cursores contextuales (mano, mano cerrada, cruz, redimensionado)
 - [x] 163. Rebote elástico (rubberbanding) al llegar al límite de un scroll
 - [x] 164. Resaltado amarillo con salto al buscar texto (Ctrl+F)
