@@ -26,6 +26,39 @@ Item {
         const col = Math.floor(i / rows), row = i % rows
         return Qt.point(width - px(16) - UiState.dockRightInset - (col + 1) * cellW, UiState.topInset + px(12) + row * cellH)
     }
+    // ---- Pilas (Visualización ▸ Usar pilas, como macOS): agrupa por tipo; las carpetas y los tipos con un solo
+    // archivo quedan sueltos. Clic en una pila la abre en su sitio (sus archivos ocupan las casillas siguientes) y
+    // las demás se apartan con una animación; otro clic la cierra. Se guarda en el JSON de posiciones (clave «pilas»).
+    readonly property bool stacks: layout["pilas"] === true
+    property string openStack: ""
+    readonly property var stackNames: ({ imagen: qsTr("Imágenes"), pdf: qsTr("PDF"), texto: qsTr("Documentos"), codigo: qsTr("Documentos"), archivo: qsTr("Otros") })
+    function groupOf(kind) { return kind === "codigo" ? "texto" : kind }
+    property int rev: 0                                   // sube al cambiar la carpeta: rehace la disposición
+    Connections { target: fm; function onCountChanged() { desk.rev++ } function onPathChanged() { desk.rev++ } function onModelReset() { desk.rev++ } }
+    readonly property var plan: {
+        desk.rev
+        const r = { slot: {}, hidden: {}, stacks: [] }
+        if (!stacks) return r
+        const groups = {}, loose = []
+        for (let i = 0; i < fm.count; ++i) {
+            const inf = fm.infoAt(i)
+            if (inf.kind === "carpeta") { loose.push(inf.name); continue }
+            const g = groupOf(inf.kind); (groups[g] = groups[g] || []).push(inf)
+        }
+        let n = 0
+        for (const g of ["imagen", "pdf", "texto", "archivo"]) {
+            const list = groups[g]
+            if (!list) continue
+            if (list.length < 2) { loose.push(list[0].name); continue }
+            const at = n++
+            r.stacks.push({ key: g, name: stackNames[g], count: list.length, slot: at, first: list[0].path, kind: list[0].kind,
+                            second: list[1].kind, third: list.length > 2 ? list[2].kind : "" })
+            for (const f of list) { if (openStack === g) r.slot[f.name] = n++; else { r.slot[f.name] = at; r.hidden[f.name] = true } }
+        }
+        for (const nm of loose) r.slot[nm] = n++
+        return r
+    }
+    function setStacks(on) { const l = Object.assign({}, layout); if (on) l["pilas"] = true; else delete l["pilas"]; openStack = ""; Settings.widgetLayout = JSON.stringify(l) }
     function savePos(name, x, y) {
         const l = Object.assign({}, layout); l["icono:" + name] = [Math.round(x / s), Math.round(y / s)]
         Settings.widgetLayout = JSON.stringify(l)
@@ -55,6 +88,7 @@ Item {
             if (m.button === Qt.RightButton) UiState.openContextMenu([
                 { label: qsTr("Nueva carpeta"), cmd: "bc:desktopNewFolder" },
                 { label: qsTr("Pegar"), cmd: "bc:desktopPaste" }, { sep: true },
+                { label: qsTr("Usar pilas"), cmd: "bc:desktopStacks", checked: desk.stacks },
                 { label: qsTr("Ordenar por nombre"), cmd: "bc:desktopSort" },
                 { label: qsTr("Editar widgets…"), cmd: "bc:widgetGallery" },
                 { label: qsTr("Volver a colocar los widgets"), cmd: "bc:widgetsReset" }, { sep: true },
@@ -107,6 +141,32 @@ Item {
     }
     Rectangle { id: band; color: Qt.rgba(1, 1, 1, 0.12); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.5); radius: 2 }
 
+    // Pilas: tres hojas desplazadas con el primer archivo encima y el nombre del tipo (como macOS)
+    Repeater {
+        model: desk.plan.stacks
+        Item {
+            id: st
+            required property var modelData
+            readonly property bool isOpen: desk.openStack === modelData.key
+            x: desk.defaultPos(modelData.slot).x; y: desk.defaultPos(modelData.slot).y
+            Behavior on x { NumberAnimation { duration: Theme.d(320); easing.type: Easing.OutCubic } }
+            Behavior on y { NumberAnimation { duration: Theme.d(320); easing.type: Easing.OutCubic } }
+            width: desk.cellW; height: desk.cellH
+            Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: px(2); width: px(68); height: px(62); radius: px(6)
+                        color: st.isOpen ? Qt.rgba(1, 1, 1, 0.16) : "transparent"; border.width: st.isOpen ? 1 : 0; border.color: Qt.rgba(1, 1, 1, 0.3) }
+            FileGlyph { visible: st.modelData.third !== ""; x: (parent.width - width) / 2 + px(8); y: px(2); rotation: 8; kind: st.modelData.third; path: ""; width: px(56); height: px(48); opacity: 0.85 }
+            FileGlyph { x: (parent.width - width) / 2 + px(4); y: px(4); rotation: 4; kind: st.modelData.second; path: ""; width: px(58); height: px(50); opacity: 0.92 }
+            FileGlyph { visible: st.modelData.kind !== "imagen" || sthumb.status !== Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: px(6); kind: st.modelData.kind; path: st.modelData.first; width: px(60); height: px(52) }
+            Rectangle { visible: sthumb.status === Image.Ready; anchors.centerIn: sthumb; width: sthumb.paintedWidth + px(4); height: sthumb.paintedHeight + px(4); color: "white"; radius: px(2) }
+            Image { id: sthumb; visible: status === Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: px(10); width: px(56); height: px(46)
+                    fillMode: Image.PreserveAspectFit; asynchronous: true; sourceSize: Qt.size(112, 92); source: st.modelData.kind === "imagen" ? "file://" + st.modelData.first : "" }
+            Text { anchors.horizontalCenter: parent.horizontalCenter; y: px(66); width: desk.cellW - px(10); horizontalAlignment: Text.AlignHCenter
+                   text: st.modelData.name; elide: Text.ElideRight
+                   color: !desk.lightWall ? "white" : "#1D1D1F"; font.family: Theme.font; font.pixelSize: px(12); font.weight: Font.Medium
+                   style: desk.lightWall ? Text.Normal : Text.Raised; styleColor: Qt.rgba(0, 0, 0, 0.45) }
+            MouseArea { anchors.fill: parent; onClicked: desk.openStack = st.isOpen ? "" : st.modelData.key }
+        }
+    }
     Repeater {
         id: icons
         model: fm
@@ -117,8 +177,17 @@ Item {
             required property string filePath
             required property string kind
             readonly property var saved: desk.layout["icono:" + name]
-            x: saved ? saved[0] * desk.s : desk.defaultPos(index).x
-            y: saved ? saved[1] * desk.s : desk.defaultPos(index).y
+            readonly property bool stacked: desk.stacks && desk.plan.slot[name] !== undefined
+            readonly property bool tucked: stacked && desk.plan.hidden[name] === true     // dentro de una pila cerrada
+            x: stacked ? desk.defaultPos(desk.plan.slot[name]).x : saved ? saved[0] * desk.s : desk.defaultPos(index).x
+            y: stacked ? desk.defaultPos(desk.plan.slot[name]).y : saved ? saved[1] * desk.s : desk.defaultPos(index).y
+            Behavior on x { enabled: desk.stacks && !ima.drag.active && !flyAnim.running; NumberAnimation { duration: Theme.d(320); easing.type: Easing.OutCubic } }
+            Behavior on y { enabled: desk.stacks && !ima.drag.active && !flyAnim.running; NumberAnimation { duration: Theme.d(320); easing.type: Easing.OutCubic } }
+            visible: opacity > 0.01
+            opacity: tucked ? 0 : 1
+            scale: tucked ? 0.6 : 1
+            Behavior on opacity { enabled: !flyAnim.running; NumberAnimation { duration: Theme.d(220) } }
+            Behavior on scale { enabled: !flyAnim.running && !bumpAnim.running; NumberAnimation { duration: Theme.d(260); easing.type: Easing.OutCubic } }
             width: desk.cellW; height: desk.cellH
             readonly property string dropPath: kind === "carpeta" ? filePath : ""
             readonly property bool dropHere: desk.dropOn !== "" && desk.dropOn === name
@@ -198,6 +267,9 @@ Item {
                     } else if (f) {
                         const dir = f.dropPath
                         ic.flyTo(Qt.point(f.x + f.width / 2, f.y + px(34)), () => f.bump(() => desk.drop(src, dir, copy, false)))
+                    } else if (ic.stacked) {          // con pilas el orden es automático: vuelve a su casilla
+                        ic.x = Qt.binding(() => desk.defaultPos(desk.plan.slot[ic.name]).x)
+                        ic.y = Qt.binding(() => desk.defaultPos(desk.plan.slot[ic.name]).y)
                     } else desk.savePos(ic.name, ic.x, ic.y)
                 }
                 onDoubleClicked: Quick.open(ic.filePath)
@@ -221,6 +293,7 @@ Item {
         function onCommand(kind, arg) {
             if (kind !== "bc") return
             if (arg === "desktopNewFolder") { let n = qsTr("carpeta sin título"), i = 2; while (!fm.newFolder(n) && i < 50) n = qsTr("carpeta sin título %1").arg(i++); fm.reload() }
+            else if (arg === "desktopStacks") desk.setStacks(!desk.stacks)
             else if (arg === "desktopSort") { const l = Object.assign({}, desk.layout); for (const k in l) if (k.indexOf("icono:") === 0) delete l[k]; Settings.widgetLayout = JSON.stringify(l) }
             else if (arg.indexOf("desktopTrash:") === 0) { if (fm.trashAt(parseInt(arg.substring(13)))) Sounds.play("trash"); fm.reload() }
             else if (arg.indexOf("open:") === 0) Quick.open(arg.substring(5))

@@ -283,7 +283,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 112. Panel lateral derecho deslizante para el Centro de Notificaciones y Widgets
 - [~] 113. Widgets de escritorio que se vuelven monocromos/translúcidos al perder el foco
 - [x] 114. Escritorio limpio por defecto con iconos alineados a la derecha
-- [ ] 115. Pilas automáticas en el escritorio que agrupan archivos por tipo
+- [x] 115. Pilas automáticas en el escritorio que agrupan archivos por tipo (menú del escritorio ▸ Usar pilas; clic abre la pila en su sitio)
 - [x] 116. Fondos dinámicos que cambian de luz según la hora del día
 - [ ] 117. Salvapantallas en movimiento lento que se congelan al iniciar sesión
 - [x] 118. Menú BC fijo en la esquina superior izquierda
