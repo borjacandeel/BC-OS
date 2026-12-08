@@ -139,6 +139,10 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
     <td colspan="2" align="center"><img src="docs/escritorio/capturas/38-cursor-espera.jpg" alt="Cursor de espera"><br><sub><b>Cursor de espera propio</b>: rueda animada y flecha con rueda al cargar.</sub></td>
   </tr>
   <tr>
+    <td width="50%"><img src="docs/escritorio/capturas/39-vbox-arm-respaldo.jpg" alt="Login con la pantalla de respaldo"><br><sub><b>VirtualBox en Mac (ARM64)</b>: login sobre el framebuffer de la UEFI (bc-efidrm) cuando la gráfica virtual no carga. Captura real de la máquina virtual.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/40-ajustes-fondos.jpg" alt="Ajustes, Fondo de pantalla"><br><sub><b>Fondo de pantalla</b>: miniaturas al instante, esquinas redondeadas y anillo de selección.</sub></td>
+  </tr>
+  <tr>
     <td colspan="2" align="center"><img src="docs/escritorio/capturas/17-bienvenida-equipo.jpg" alt="Bienvenida: máquina virtual o equipo físico" width="70%"><br><sub><b>Primer arranque</b>: máquina virtual (ligero) o equipo físico (GPU, desenfoque real); se detecta solo.</sub></td>
   </tr>
 </table>
