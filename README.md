@@ -159,6 +159,11 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
 
 ### Fondos de pantalla
 
+Fondo por defecto (nuevo): **Dunas**, desierto claro de día renderizado como terreno 3D (crestas, sol bajo y bruma;
+`tools/wallpapers/dunas_claro.py`). La barra de menús pasa sola a texto oscuro sobre él.
+
+<img src="docs/escritorio/fondos/dunas-claro.jpg" alt="Fondo por defecto Dunas" width="100%">
+
 Colección «Bosques» (nueva en 0.9.9): 10 fondos 4K minimalistas al estilo macOS, 5 claros y 5 oscuros, con pinos en
 capas, niebla, lagos con reflejo, luna y aurora (generados con `assets/wallpapers/generar-bosques.py`).
 
@@ -446,6 +451,36 @@ que encoge y desvanece, Spaces que se deslizan, menús con zoom, esquinas contin
 detrás del vidrio. Gestos de 3 dedos que siguen al dedo. Sin 3D (p. ej. VirtualBox en Mac ARM) entra **sway** por
 software automáticamente; si Hyprland fallara, también. Configuración: `/etc/bc/hypr/hyprland.lua` (personalizable en
 `~/.config/bc/hypr-user.lua`); forzar uno u otro: `~/.config/bc/compositor` (`hyprland` o `sway`).
+
+## Fluidez: animaciones como macOS (antes y ahora)
+
+Las animaciones de BC Shell usaban curvas cúbicas (OutCubic/OutBack): arrancan a velocidad máxima y el primer
+fotograma ya recorre un 20–35 % del camino; eso se ve como un «golpe seco». Ahora usan los **muelles de Apple**
+(WWDC23 «Animate with springs»: duración perceptual + rebote; `.smooth` = rebote 0, `.snappy` = 0,15), calculados
+como curva física exacta en C++ (`Render.springSmooth/Snappy/Bouncy`), con duraciones de macOS. Hyprland usa los mismos
+muelles en ventanas, fundidos, capas y escritorios; picom (bspwm) anima abrir, cerrar y mover con vsync.
+
+<img src="docs/screenshots/mejora-animaciones.png" alt="Antes y ahora: suavidad de las animaciones" width="100%">
+
+| Animación | Antes | Ahora | Salto inicial (antes → ahora) | Mayor salto por fotograma | Mejora |
+|---|---|---|---|---|---|
+| Mission Control | OutCubic 250 ms | muelle .smooth 450 ms | 18,7 % → 2,4 % | 18,7 % → 8,7 % | **2,2×** |
+| Launchpad | OutCubic 220 ms | muelle .smooth 400 ms | 19,9 % → 2,9 % | 19,9 % → 9,7 % | **2,1×** |
+| Spotlight | OutCubic 150 ms | muelle .smooth 280 ms | 29,8 % → 5,4 % | 29,8 % → 13,7 % | **2,2×** |
+| Centro de control | OutCubic 180 ms | muelle .smooth 340 ms | 24,9 % → 3,7 % | 24,9 % → 11,1 % | **2,2×** |
+| Popover / menú contextual | OutBack 160 ms | muelle .snappy 300 ms | 34,4 % → 5,0 % | 34,4 % → 13,9 % | **2,5×** |
+| Hoja (sheet) | OutCubic 220 ms | muelle .smooth 400 ms | 19,9 % → 2,9 % | 19,9 % → 9,7 % | **2,1×** |
+| Abrir ventana | OutCubic 180 ms | muelle .smooth 320 ms | 24,9 % → 4,1 % | 24,9 % → 11,6 % | **2,1×** |
+| Notificación | OutCubic 300 ms | muelle .smooth 500 ms | 15,8 % → 1,9 % | 15,8 % → 7,8 % | **2,0×** |
+| Cambiar de escritorio | OutCubic 300 ms | muelle .smooth 480 ms | 15,8 % → 2,1 % | 15,8 % → 8,1 % | **2,0×** |
+| **Media** | | | **5–8× menor** | | **2,1×** |
+
+60 Hz; se reproduce con `python3 tools/bench/curvas.py`. Banco de fotogramas reales del shell:
+`BC_PERF=tools/bench/fluidez.guion bc-shell` + `tools/bench/fluidez.py` (latencia, huecos y coste por fotograma).
+
+Núcleo tipo CachyOS: x86_64 con **linux-zen** y el planificador **scx_lavd** (`bc-planificador.service`, vuelve solo a
+EEVDF si falla), Hyprland con prioridad de tiempo real (CAP_SYS_NICE), zram, sysctl de baja latencia y planificador de
+E/S por tipo de disco. En ARM (Arch Linux ARM no tiene zen) se mantiene linux-aarch64 con el mismo ajuste de sysctl.
 
 ## Primer arranque: máquina virtual o equipo físico
 

@@ -2,6 +2,17 @@
 
 Llegan también a los equipos instalados con `sudo bc-actualizar` (después, reinicia).
 
+**Animaciones como macOS, el doble de suaves**
+- Todas las animaciones usan los muelles de Apple (arrancan desde 0 y frenan suave) con las duraciones de macOS: se acabaron los «golpes» al abrir Mission Control, Launchpad, Spotlight, el Centro de control, menús, hojas, ventanas y notificaciones. Mayor salto entre fotogramas 2,1× menor de media; el primer fotograma, 5–8× más suave.
+- Hyprland con los mismos muelles en ventanas, fundidos, capas y escritorios; bspwm (picom) con vsync y animaciones al abrir, cerrar y mover.
+- El Dock rebota con gravedad (sube frenando, cae acelerando) como en macOS.
+
+**Fondo nuevo por defecto: Dunas**
+- Desierto claro de día, más profesional; la barra de menús usa texto oscuro sobre él.
+
+**Núcleo tipo CachyOS (x86_64)**
+- linux-zen y planificador scx_lavd (baja latencia con la CPU cargada; vuelve solo al normal si falla). Hyprland con prioridad de tiempo real.
+
 **⌘ como en macOS**
 - La tecla Comando (Súper) hace en todas las apps lo mismo que en macOS: ⌘C copiar, ⌘V pegar, ⌘X cortar, ⌘Z deshacer (⇧⌘Z rehacer), ⌘A todo, ⌘S guardar, ⌘F buscar, ⌘T pestaña, ⌘N ventana, ⌘O abrir, ⌘P imprimir, ⌘R recargar, ⌘L dirección, ⌘B/⌘I/⌘U negrita, cursiva y subrayado, ⌘+ y ⌘- zoom. Funciona en Firefox, apps GTK/Qt, Flatpak y las apps de BC OS, con Hyprland, sway y bspwm.
 - En las terminales ⌘C/⌘V copian y pegan (como Terminal de macOS) sin interrumpir el programa.
