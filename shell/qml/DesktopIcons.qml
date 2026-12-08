@@ -17,7 +17,8 @@ Item {
     function select(n, add) { const m = add ? Object.assign({}, selected) : {}; if (add && m[n]) delete m[n]; else m[n] = true; selected = m }
 
     FileModel { id: fm; Component.onCompleted: place("desktop") }
-    Timer { interval: 4000; running: desk.visible; repeat: true; onTriggered: fm.reload() }
+    // Sin sondeo: FileModel vigila la carpeta con inotify
+    Timer { interval: 5000; running: desk.visible && !fm.available; repeat: true; onTriggered: fm.reload() }
 
     property var layout: { try { return JSON.parse(Settings.widgetLayout || "{}") } catch (e) { return {} } }
     function defaultPos(i) {

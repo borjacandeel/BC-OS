@@ -14,6 +14,10 @@
 #include <sys/xattr.h>
 
 FileBrowser::FileBrowser(QObject *parent) : QAbstractListModel(parent) {
+    m_settle.setSingleShot(true);
+    m_settle.setInterval(120);   // agrupa ráfagas (copias, descargas) en una sola recarga
+    connect(&m_settle, &QTimer::timeout, this, &FileBrowser::reload);
+    connect(&m_watch, &QFileSystemWatcher::directoryChanged, &m_settle, qOverload<>(&QTimer::start));
     open(QDir::homePath());
 }
 
@@ -67,6 +71,12 @@ void FileBrowser::load(const QString &path) {
             same = fresh[i].fileName() == m_all[i].fileName() && fresh[i].lastModified() == m_all[i].lastModified()
                    && fresh[i].size() == m_all[i].size();
         if (same) return;
+    }
+    if (clean != m_path) {
+        if (!m_watch.directories().isEmpty()) m_watch.removePaths(m_watch.directories());
+        if (available) m_watch.addPath(clean);
+    } else if (available && m_watch.directories().isEmpty()) {
+        m_watch.addPath(clean);   // la carpeta no existía (p. ej. la papelera antes de usarla) y ya existe
     }
     m_path = clean;
     m_available = available;

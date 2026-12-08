@@ -2,6 +2,8 @@
 #include <QAbstractListModel>
 #include <QFileInfoList>
 #include <QVariantList>
+#include <QFileSystemWatcher>
+#include <QTimer>
 
 // Modelo del directorio real con historial, breadcrumb y filtro por nombre.
 class FileBrowser : public QAbstractListModel {
@@ -81,4 +83,7 @@ private:
     QFileInfoList m_all, m_items;
     QStringList m_history;
     int m_hpos = -1;
+    // Cambios en la carpeta abierta por inotify (antes el escritorio y la papelera del Dock se sondeaban cada 4-5 s)
+    QFileSystemWatcher m_watch;
+    QTimer m_settle;
 };

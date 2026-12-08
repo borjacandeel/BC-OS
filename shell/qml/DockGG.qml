@@ -429,7 +429,8 @@ Item {
     }
 
     FileModel { id: trashModel; Component.onCompleted: openTrash() }
-    Timer { interval: 5000; running: true; repeat: true; onTriggered: trashModel.reload() }
+    // Cambios por inotify; solo se sondea mientras la papelera aún no existe
+    Timer { interval: 5000; running: !trashModel.available; repeat: true; onTriggered: trashModel.reload() }
 
     // ---- Reordenar y menú contextual ----------------------------------------------------------
     function finishDrag(from, out) {
