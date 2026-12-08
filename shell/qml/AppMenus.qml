@@ -73,7 +73,8 @@ QtObject {
     }
     property bool tilingState: false
     function helpMenu() {
-        return { title: qsTr("Ayuda"), items: [ { label: qsTr("Ayuda de BC OS"), cmd: "sway:exec xdg-open https://github.com/borjacandeel/BC-OS" },
+        // Como macOS: arriba, un campo para buscar en todos los menús de la app (MenuPopup lo dibuja y busca)
+        return { title: qsTr("Ayuda"), items: [ { search: true }, { label: qsTr("Ayuda de BC OS"), cmd: "sway:exec xdg-open https://github.com/borjacandeel/BC-OS" },
                                                  { label: qsTr("Atajos de teclado"), cmd: "sway:exec bc-terminal -e less /etc/bc/atajos.txt" } ] }
     }
 

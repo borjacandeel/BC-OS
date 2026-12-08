@@ -198,7 +198,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 27. Degradado imperceptible en el fondo de las barras laterales activas
 - [ ] 28. Efecto de capa de papel iluminado en vistas de lectura y documentos
 - [x] 29. Sombras de contacto bajo los iconos del escritorio
-- [ ] 30. Brillo especular en el borde superior de las tarjetas del Centro de Notificaciones
+- [x] 30. Brillo especular en el borde superior de las tarjetas del Centro de Notificaciones (Glass: reflejo superior)
 - [x] 31. Esquinas redondeadas continuas (Squircles) en todas las ventanas y paneles
 - [x] 32. Botones semáforo (rojo, amarillo y verde) en la esquina superior izquierda
 - [x] 33. Símbolos internos de los botones semáforo ocultos hasta acercar el cursor
@@ -206,7 +206,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 35. Barra de título unificada con la barra de herramientas
 - [x] 36. Ausencia de bordes laterales e inferiores gruesos en las ventanas
 - [x] 37. Hojas de diálogo (Sheets) que emergen desde debajo de la barra de título
-- [ ] 38. Ventanas emergentes (Popovers) con flecha triangular apuntando al botón origen
+- [x] 38. Ventanas emergentes (Popovers) con flecha triangular apuntando al botón origen (Popover.qml)
 - [x] 39. Redimensionado de ventanas desde cualquier borde sin tiradores visibles
 - [~] 40. Guías visuales translúcidas al acoplar ventanas en mosaico (Window Tiling)
 - [x] 41. Vista en perspectiva de las apps en la tira del Organizador visual
@@ -238,7 +238,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [ ] 67. Volumen 3D, sombras suaves y texturas realistas dentro de los iconos de apps
 - [~] 68. Iconos vectoriales simbólicos alineados al peso del texto (estilo SF Symbols, propios)
 - [~] 69. Tipografía del sistema con ajuste óptico automático (Inter)
-- [ ] 70. Espaciado dinámico entre letras (tracking) según el tamaño de la fuente
+- [x] 70. Espaciado dinámico entre letras (tracking) según el tamaño de la fuente (Theme.track)
 - [~] 71. Números tabulares monoespaciados en relojes, contadores y tablas
 - [x] 72. Icono de Archivos con la cara sonriente bicolor (propio, sin copiar el de Apple)
 - [x] 73. Icono de Papelera que cambia visualmente entre vacía y llena
@@ -291,7 +291,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 120. Flechas de submenú alineadas a la derecha en los menús
 - [x] 121. Marcas de verificación a la izquierda de opciones activas en menús
 - [x] 122. Separadores horizontales limpios en menús largos
-- [ ] 123. Búsqueda dentro del menú Ayuda que señala la opción en los menús
+- [x] 123. Búsqueda dentro del menú Ayuda que señala la opción en los menús (campo en Ayuda que busca en todos los menús de la app; Intro abre el primero)
 - [~] 124. Previsualización enriquecida en el panel derecho de Spotlight
 - [x] 125. Dock a la izquierda o derecha manteniendo su estética (Ajustes ▸ Escritorio y Dock ▸ Posición; colocación verificada en sway con layer-shell y ampliación con puntero real en X)
 - [x] 126. Nube de humo (Poof) al sacar un icono del Dock
@@ -305,7 +305,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 134. Etiquetas con el nombre de cada ventana al pasar el cursor en Mission Control
 - [x] 135. Arrastrar una ventana al borde superior en Mission Control crea un escritorio
 - [x] 136. Puntero negro con borde blanco nítido y sombra sutil
-- [ ] 137. Aumento temporal del puntero al agitarlo
+- [x] 137. Aumento temporal del puntero al agitarlo (Hyprland: bc-agitar)
 - [x] 138. Barras de desplazamiento ocultas que aparecen al desplazar
 - [x] 139. Ensanchamiento de la barra de desplazamiento al acercar el cursor
 - [x] 140. Interruptores ovalados con sombra interior y deslizamiento elástico

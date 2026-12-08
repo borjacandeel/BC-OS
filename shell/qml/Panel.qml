@@ -685,7 +685,7 @@ LayerWindow {
     LayerWindow {
         layer: "overlay"; edges: ["top", "bottom", "left", "right"]; scope: "bc-popups"
         margins: [UiState.topInset, 0, UiState.win ? UiState.taskH : 0, 0]
-        keyboard: (UiState.centerOpen && UiState.centerPanel === "wifi") || UiState.launcherOpen || UiState.clipboardOpen || UiState.startOpen || UiState.spotlightOpen || UiState.emojiOpen || UiState.screenshotOpen || UiState.forceQuitOpen || UiState.powerAction !== "" ? "exclusive" : "ondemand"
+        keyboard: (UiState.centerOpen && UiState.centerPanel === "wifi") || UiState.launcherOpen || UiState.clipboardOpen || UiState.startOpen || UiState.spotlightOpen || UiState.emojiOpen || UiState.screenshotOpen || UiState.forceQuitOpen || UiState.powerAction !== "" || UiState.menuSearch ? "exclusive" : "ondemand"
         width: UiState.sw; height: UiState.sh
         // Al cerrar, la capa sigue visible un momento para que menús, Spotlight y paneles se desvanezcan
         shown: UiState.popupOpen || popHold.running
@@ -994,6 +994,10 @@ LayerWindow {
                     readonly property bool opened: UiState.menu !== "" && all.length > 0
                     onAllChanged: if (all.length) keep = all
                     items: keep
+                    searchMenus: UiState.menu.indexOf("m") === 0 ? AppMenus.menusFor(Sway.focusedAppId) : []
+                    readonly property bool helpSearch: opened && keep.length > 0 && keep[0].search === true
+                    Binding { target: UiState; property: "menuSearch"; value: menu.helpSearch }
+                    onHelpSearchChanged: if (helpSearch && AppConfig.demo === "ayuda") query = "ventana"   // capturas
                     visible: opacity > 0
                     opacity: opened ? 1 : 0
                     Behavior on opacity { NumberAnimation { duration: Theme.d(menu.opened ? Theme.durMenuOpen : Theme.durMenuClose) } }
@@ -1129,6 +1133,7 @@ LayerWindow {
         else if (d === "center") UiState.centerOpen = true
         else if (d === "pila") UiState.stackOpen = true
         else if (d === "mission") UiState.toggleMission()
+        else if (d === "ayuda") { const ms = AppMenus.menusFor(Sway.focusedAppId); UiState.openMenu("m" + (ms.length - 1), Theme.px(420)) }
         else if (d === "tile") UiState.tilePop = { x: 300, y: 90 }
         else if (d === "center-edit") { UiState.centerOpen = true; if (ccRef) ccRef.editing = true }
         else if (d === "notif") UiState.notifCenterOpen = true

@@ -13,6 +13,28 @@ Item {
     readonly property int itemH: Math.round(Theme.menuItemH * s)
     readonly property int pad: Math.round(Theme.menuPad * s)
     property int openSub: -1
+    // Búsqueda del menú Ayuda: menús donde buscar ([{title, items}]) y texto escrito. Con texto, debajo del campo
+    // salen las órdenes que coinciden con su ruta («Archivo ▸ Nueva carpeta»), como en macOS.
+    property var searchMenus: []
+    property string query: ""
+    onItemsChanged: query = ""
+    function _norm(x) { const t = (x || "").toLowerCase(); try { return t.normalize("NFD").replace(/[\u0300-\u036f]/g, "") } catch (e) { return t } }
+    readonly property var hits: {
+        const q = _norm(query.trim()), out = []
+        if (q === "") return out
+        const walk = (list, path) => {
+            for (const it of list || []) {
+                if (!it || it.sep || it.search) continue
+                if (it.items) walk(it.items, path + it.label + " ▸ ")
+                else if (it.cmd && !it.disabled && _norm(it.label).indexOf(q) >= 0 && out.length < 10) out.push({ label: path + it.label, cmd: it.cmd, key: it.key })
+            }
+        }
+        for (const m of searchMenus) if (m && m.title !== qsTr("Ayuda")) walk(m.items, m.title + " ▸ ")
+        return out
+    }
+    readonly property int hotIndex: query.trim() !== "" && hits.length ? 2 : -1     // Intro abre el primer resultado: se resalta
+    readonly property var shown: query.trim() === "" ? items
+        : items.slice(0, 1).concat(hits.length ? [{ sep: true }].concat(hits) : [{ label: qsTr("Sin resultados"), disabled: true }])
     width: Math.max(Math.round(230 * s), measure.width)
     height: col.height + pad * 2
     transformOrigin: Item.TopLeft
@@ -30,7 +52,7 @@ Item {
     // Ancho según el elemento más largo
     Row {
         id: measure; visible: false
-        Repeater { model: card.items
+        Repeater { model: card.shown
                    Text { text: (modelData.label || "") + "        " + card.glyphs(modelData.key); font.family: Theme.font; font.pixelSize: Math.round(13 * card.s) } }
         width: { let w = 0; for (let i = 0; i < children.length; ++i) w = Math.max(w, children[i].implicitWidth || 0); return w + Math.round(56 * card.s) }
     }
@@ -42,25 +64,49 @@ Item {
         x: card.pad; y: card.pad
         width: parent.width - card.pad * 2
         Repeater {
-            model: card.items
+            model: card.shown
             Item {
                 id: row
                 required property var modelData
                 required property int index
                 readonly property bool hasSub: modelData.items !== undefined
                 width: col.width
-                height: modelData.sep ? Math.round(11 * card.s) : card.itemH
+                height: modelData.sep ? Math.round(11 * card.s) : modelData.search ? Math.round(34 * card.s) : card.itemH
+                // Campo de búsqueda (menú Ayuda)
+                Rectangle {
+                    visible: row.modelData.search === true
+                    anchors.fill: parent; anchors.margins: Math.round(3 * card.s)
+                    radius: height / 2
+                    color: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06)
+                    border.width: hf.activeFocus ? 2 : 0; border.color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.6)
+                    Icon { x: Math.round(9 * card.s); anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: Math.round(14 * card.s); color: Theme.labelSecondary }
+                    TextInput {
+                        id: hf
+                        cursorDelegate: TextCursor {}
+                        x: Math.round(30 * card.s); width: parent.width - x - Math.round(10 * card.s); anchors.verticalCenter: parent.verticalCenter
+                        color: Theme.label; selectionColor: Theme.selection; clip: true
+                        font.family: Theme.font; font.pixelSize: Math.round(13 * card.s)
+                        enabled: row.modelData.search === true
+                        text: card.query
+                        onTextEdited: card.query = text
+                        Component.onCompleted: if (row.modelData.search) forceActiveFocus()
+                        Keys.onEscapePressed: UiState.closePopups()
+                        Keys.onReturnPressed: if (card.hits.length) card.activated(card.hits[0].cmd)
+                        Text { visible: !parent.text; text: qsTr("Buscar"); color: Theme.labelTertiary; font: parent.font }
+                    }
+                }
                 Rectangle {
                     visible: row.modelData.sep === true
                     anchors.verticalCenter: parent.verticalCenter
                     x: Math.round(12 * card.s); width: parent.width - Math.round(24 * card.s); height: 1; color: Theme.separator
                 }
                 Rectangle {
-                    visible: !row.modelData.sep
+                    visible: !row.modelData.sep && !row.modelData.search
                     anchors.fill: parent
                     radius: Math.round(8 * card.s)
-                    color: (ia.containsMouse || card.openSub === row.index) && !row.modelData.disabled ? Theme.selection : "transparent"
-                    readonly property color ink: (ia.containsMouse || card.openSub === row.index) && !row.modelData.disabled ? "#FFFFFF" : Theme.label
+                    readonly property bool hot: (ia.containsMouse || card.openSub === row.index || card.hotIndex === row.index) && !row.modelData.disabled
+                    color: hot ? Theme.selection : "transparent"
+                    readonly property color ink: hot ? "#FFFFFF" : Theme.label
                     opacity: row.modelData.disabled ? 0.38 : 1
                     Text { x: Math.round(7 * card.s); anchors.verticalCenter: parent.verticalCenter; text: row.modelData.checked ? "✓" : ""
                            color: parent.ink; font.family: Theme.font; font.pixelSize: Math.round(12 * card.s); font.weight: Font.DemiBold }
