@@ -5,7 +5,7 @@
 //   click | rclick | dclick    clic izquierdo, derecho o doble donde esté el puntero
 //   down | up        pulsar o soltar el botón izquierdo (arrastrar: down, move…, up)
 //   wheel DY         rueda (DY en píxeles; negativo = bajar)
-//   type TEXTO       teclear (un carácter cada 70 ms) en el campo con foco
+//   type TEXTO       teclear (un carácter cada 110 ms) en el campo con foco
 //   key NOMBRE       Return, Escape, Space, Tab, Up, Down, Left, Right, Backspace
 //   js CÓDIGO        evaluar JavaScript en el contexto del panel
 // Coordenadas lógicas de la pantalla (o de la ventana en modo app). Los eventos se entregan a la superficie que hay
@@ -35,8 +35,8 @@ public:
             const QString line = QString::fromUtf8(f.readLine()).trimmed();
             if (line.isEmpty() || line.startsWith('#')) continue;
             const QString t = line.section(' ', 0, 0), op = line.section(' ', 1, 1), rest = line.section(' ', 2);
-            if (op == "type") {   // un carácter cada 70 ms
-                for (int i = 0; i < rest.size(); ++i) m_cmds.append({t.toLongLong() + i * 70, "char", {rest.mid(i, 1)}});
+            if (op == "type") {   // un carácter cada 110 ms
+                for (int i = 0; i < rest.size(); ++i) m_cmds.append({t.toLongLong() + i * 110, "char", {rest.mid(i, 1)}});
                 continue;
             }
             m_cmds.append({t.toLongLong(), op, op == "js" ? QStringList{rest} : rest.split(' ', Qt::SkipEmptyParts)});
@@ -131,6 +131,8 @@ private:
     void button(QEvent::Type type, Qt::MouseButton b, Qt::MouseButtons after) {
         QPointF local; QQuickWindow *w = hit(m_pos, local);
         if (type == QEvent::MouseButtonPress) m_grab = w;
+        if (qEnvironmentVariableIsSet("BC_BURST_MOUSE_DEBUG"))
+            qWarning() << "ratón" << type << w->property("scope").toString() << w->property("layer").toString() << local;
         QQuickWindow *target = (type == QEvent::MouseButtonRelease && m_grab) ? m_grab.data() : w;
         if (target != w) local = m_pos - QPointF(target->property("originX").toReal(), target->property("originY").toReal());
         m_buttons = after;
