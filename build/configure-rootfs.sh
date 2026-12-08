@@ -107,6 +107,7 @@ MIME
 install -D -m644 "$HERE/overlay/etc/xdg/foot/foot.ini" "$R/etc/xdg/foot/foot.ini"
 install -D -m644 "$HERE/../shell/assets/wallpaper-default.png" "$R/usr/share/bc/wallpaper-default.png"
 mkdir -p "$R/usr/share/bc/wallpapers"; install -m644 "$HERE"/../assets/wallpapers/*.jpg "$R/usr/share/bc/wallpapers/"
+install -Dm644 -t "$R/usr/share/bc/wallpapers/mini" "$HERE"/../assets/wallpapers/mini/*.jpg   # miniaturas para Ajustes y Bienvenida
 # Sonidos originales de la interfaz (Golden Gate)
 mkdir -p "$R/usr/share/sounds/bc"; install -m644 "$HERE"/../assets/sounds/*.wav "$R/usr/share/sounds/bc/"
 install -D -m644 "$HERE/overlay/etc/bc/sway/config" "$R/etc/bc/sway/config"

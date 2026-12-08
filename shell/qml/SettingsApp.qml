@@ -603,9 +603,19 @@ AppWindow {
                     Rectangle {
                         required property string modelData
                         readonly property string path: "/usr/share/bc/wallpapers/" + modelData
-                        width: wallGrid.cellW; height: Math.round(width * 9 / 16); radius: 10; clip: true; color: Theme.tileFill
-                        border.width: (Settings.wallpaper === path || (Settings.wallpaper === "" && modelData === "dunas-noche.jpg")) ? 3 : 0; border.color: Theme.accent
-                        Image { anchors.fill: parent; anchors.margins: parent.border.width; source: win.page === 8 ? "file://" + parent.path : ""; sourceSize: Qt.size(340, 192); fillMode: Image.PreserveAspectCrop; asynchronous: true }
+                        readonly property bool sel: Settings.wallpaper === path || (Settings.wallpaper === "" && modelData === "dunas-noche.jpg")
+                        width: wallGrid.cellW; height: Math.round(width * 9 / 16); clip: true; color: "transparent"
+                        Image { id: wimg; anchors.fill: parent; anchors.margins: parent.sel ? 5 : 0   // Miniatura precalculada (400 px); si falta, el fondo entero
+                                property bool full: false
+                                onStatusChanged: if (status === Image.Error && !full) full = true
+                                source: win.page !== 8 ? "" : full ? "file://" + parent.path : "file:///usr/share/bc/wallpapers/mini/" + modelData
+                                sourceSize: Qt.size(340, 192); fillMode: Image.PreserveAspectCrop; asynchronous: true
+                                Rectangle { anchors.fill: parent; z: -1; color: Theme.tileFill } }
+                        // Esquinas redondeadas sin máscara: un marco del color de la ventana tapa las esquinas de la foto
+                        Rectangle { anchors.fill: wimg; anchors.margins: -10; radius: 10 + (parent.sel ? 6 : 9); color: "transparent"; border.width: 10
+                                    border.color: Theme.gg && !win.active ? Theme.windowBgInactive : Theme.windowFill }
+                        // Elegido: anillo del color de acento separado de la foto, como macOS
+                        Rectangle { anchors.fill: parent; radius: 11; color: "transparent"; border.width: 3; border.color: Theme.accent; visible: parent.sel }
                         MouseArea { anchors.fill: parent; onClicked: Settings.wallpaper = (modelData === "dunas-noche.jpg" ? "" : parent.path) }
                     }
                 }

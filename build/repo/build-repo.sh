@@ -55,6 +55,7 @@ install -D -m644 "$O/usr/lib/firefox/defaults/pref/bc-autoconfig.js" "$E2/usr/li
 install -m644 "$O/usr/lib/firefox/bc.cfg" "$O/usr/lib/firefox/bc-firefox.css" "$E2/usr/lib/firefox/"
 install -m644 "$O"/usr/share/applications/bc-*.desktop "$E2/usr/share/applications/"
 install -m644 "$TOP"/assets/wallpapers/*.jpg "$E2/usr/share/bc/wallpapers/"
+install -Dm644 -t "$E2/usr/share/bc/wallpapers/mini" "$TOP"/assets/wallpapers/mini/*.jpg
 install -m644 "$TOP"/assets/sounds/*.wav "$E2/usr/share/sounds/bc/"
 # También llegan con las actualizaciones: el arranque animado (Plymouth), las sesiones del login y su carpeta compartida
 install -d "$E2/usr/share/plymouth/themes/bcos" "$E2/usr/share/bc/sessions"

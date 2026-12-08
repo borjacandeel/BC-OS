@@ -281,7 +281,8 @@ Item {
                             width: 132; height: 80; radius: 10; color: "transparent"
                             border.width: parent.sel ? 3 : 0; border.color: Theme.accent
                             Rectangle { anchors.fill: parent; anchors.margins: parent.parent.sel ? 4 : 0; radius: parent.parent.sel ? 7 : 10; clip: true; color: "#0A1020"
-                                Image { anchors.fill: parent; source: root.step === 2 ? "file://" + root.wallDir + modelData.f : ""; fillMode: Image.PreserveAspectCrop
+                                Image { anchors.fill: parent; property bool full: false; onStatusChanged: if (status === Image.Error && !full) full = true
+                                        source: root.step !== 2 ? "" : full ? "file://" + root.wallDir + modelData.f : "file://" + root.wallDir + "mini/" + modelData.f; fillMode: Image.PreserveAspectCrop
                                         asynchronous: true; sourceSize.width: 280; smooth: true } }
                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.pickWallpaper(modelData.f) }
                         }
