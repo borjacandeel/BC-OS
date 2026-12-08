@@ -324,6 +324,7 @@ void SwayControl::hyprConnect() {
             const QString lua = "hl.dispatch(hl.dsp.focus({ window = \"" + target + "\" })); "
                                 "hl.dispatch(hl.dsp.window.alter_zorder({ mode = \"top\", window = \"" + target + "\" }))";
             QTimer::singleShot(40, this, [this, lua] { hyprEval(lua); });
+            hyprCascade("0x" + QString::fromLatin1(f.at(0)).trimmed());
         }
         // Solo el título cambió (terminal con progreso, navegador cargando): como mucho una consulta cada 0,5 s y sin
         // retrasar las demás. El resto (abrir, cerrar, foco, escritorios…) a los 60 ms.
@@ -359,6 +360,39 @@ void SwayControl::hyprConnect() {
     });
     m_snapTimer.setInterval(16);
     connect(&m_snapTimer, &QTimer::timeout, this, &SwayControl::snapTick);
+}
+
+// ---- Ventanas en cascada (como macOS) --------------------------------------------------------------
+// Las ventanas flotantes se abren centradas: si la nueva cae justo encima de otra del mismo escritorio, se desplaza
+// 26 px abajo y a la derecha (y otra vez si también ahí hay una), como la cascada de macOS.
+void SwayControl::hyprCascade(const QString &addr) {
+    hyprQuery("j/clients", [this, addr](bool ok, const QByteArray &data) {
+        if (!ok) return;
+        const QJsonArray all = QJsonDocument::fromJson(data).array();
+        QJsonObject me;
+        for (const QJsonValue &v : all) if (v.toObject().value("address").toString() == addr) { me = v.toObject(); break; }
+        if (me.isEmpty() || !me.value("floating").toBool() || me.value("fullscreen").toInt() != 0) return;
+        const QJsonArray at = me.value("at").toArray(), sz = me.value("size").toArray();
+        if (at.size() < 2 || sz.size() < 2) return;
+        const int wsId = me.value("workspace").toObject().value("id").toInt();
+        QList<QPoint> taken;
+        for (const QJsonValue &v : all) {
+            const QJsonObject o = v.toObject();
+            if (o.value("address").toString() == addr || !o.value("floating").toBool() || !o.value("mapped").toBool(true)) continue;
+            if (o.value("workspace").toObject().value("id").toInt() != wsId) continue;
+            const QJsonArray a = o.value("at").toArray();
+            if (a.size() >= 2) taken << QPoint(a.at(0).toInt(), a.at(1).toInt());
+        }
+        const QPoint start(at.at(0).toInt(), at.at(1).toInt());
+        QPoint p = start;
+        auto busy = [&taken](const QPoint &q) {
+            for (const QPoint &t : taken) if (qAbs(t.x() - q.x()) <= 6 && qAbs(t.y() - q.y()) <= 6) return true;
+            return false;
+        };
+        for (int i = 0; i < 12 && busy(p); ++i) p += QPoint(26, 26);
+        if (p == start) return;
+        hyprEval(QString("hl.dispatch(hl.dsp.window.move({ x = %1, y = %2, window = [==[address:%3]==] }))").arg(p.x()).arg(p.y()).arg(addr));
+    });
 }
 
 // ---- Agitar el ratón para encontrar el puntero -----------------------------------------------------

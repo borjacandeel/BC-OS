@@ -237,7 +237,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 62. Ocultación automática de la barra de herramientas en modo pantalla completa (apps BC: se esconde, el contenido sube y baja deslizándose al llevar el puntero arriba)
 - [ ] 63. Transición limpia al separar una pestaña para convertirla en ventana independiente
 - [x] 64. Barra de pestañas nativa con botón de añadir (+) alineado a la derecha
-- [ ] 65. Efecto de apilamiento ordenado de ventanas en cascada
+- [x] 65. Efecto de apilamiento ordenado de ventanas en cascada (Hyprland: la ventana nueva que caería encima de otra se desplaza 26 px abajo-derecha)
 - [x] 66. Iconos de apps en cuadrados con esquinas continuas uniformes (Squircle)
 - [ ] 67. Volumen 3D, sombras suaves y texturas realistas dentro de los iconos de apps
 - [~] 68. Iconos vectoriales simbólicos alineados al peso del texto (estilo SF Symbols, propios)

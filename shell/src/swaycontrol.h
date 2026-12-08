@@ -118,6 +118,7 @@ private:
     bool m_dirty = false;
     QString m_hyprReqPath;
     void hyprQuery(const QByteArray &req, std::function<void(bool, const QByteArray &)> done, bool allowEmpty = false);
+    void hyprCascade(const QString &addr);
     void hyprEval(const QString &lua);
     void doneRefresh();
     QFileSystemWatcher m_watch;
