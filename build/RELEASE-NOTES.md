@@ -38,6 +38,11 @@ Llegan también a los equipos instalados con `sudo bc-actualizar` (después, rei
 - **Emoji y símbolos**: desplazamiento continuo por todas las categorías con la cabecera de cada una flotando arriba, translúcida; las pestañas siguen al desplazamiento.
 - **Pantalla completa**: la barra de herramientas de las apps BC se oculta y baja deslizándose al llevar el puntero arriba.
 - **Ventanas en cascada** (Hyprland): una ventana nueva que caería justo encima de otra se abre un poco más abajo y a la derecha.
+- **Mission Control agrupado por app**, como macOS: las ventanas de una misma app quedan juntas.
+- **Liquid Glass** con un brillo que sigue al puntero; materiales de ventana más fieles; hojas con el mismo aspecto en todas las apps.
+- **Spotlight con vista previa** del resultado elegido; **HUD** de zoom en Vista previa; **diccionario** en Notas (consultar palabra).
+- **Smart Zoom** (doble toque o doble clic) en Vista previa; **Dock redimensionable** arrastrando su separador; cursores de macOS.
+- **Emojis en color** en todo el sistema (antes salían como contornos en blanco y negro).
 - Los widgets del escritorio se atenúan cuando hay una ventana activa delante; el fondo animado se congela con una app a pantalla completa (ahorra CPU).
 - Cifras tabulares en Calculadora y Monitor de Actividad: las columnas no «bailan».
 - **Vaciar la Papelera** ya no congela el escritorio: se hace en segundo plano con una ventana de progreso de vidrio.
