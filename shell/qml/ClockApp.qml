@@ -14,7 +14,13 @@ AppWindow {
     function nowMs() { return AppConfig.fixedTime !== "" ? new Date(AppConfig.fixedTime).getTime() + (Date.now() - started) : Date.now() }
     readonly property double started: Date.now()
     property double now: nowMs()
-    Timer { interval: 250; running: true; repeat: true; onTriggered: win.now = win.nowMs() }
+    // Refresco según lo que se ve: centésimas del cronómetro a ~30 fps; temporizador en marcha 4 veces por segundo;
+    // si no, una vez por segundo (segundero de las esferas). Minimizada, solo lo justo para que avise el temporizador.
+    readonly property bool shown: win.visibility !== Window.Minimized && win.visibility !== Window.Hidden
+    Timer {
+        interval: win.shown && win.tab === "cronometro" && win.swRunning ? 33 : win.shown && win.tab === "temporizador" && win.tEnd > 0 ? 250 : 1000
+        running: win.shown || win.tEnd > 0; repeat: true; onTriggered: win.now = win.nowMs()
+    }
 
     // ---- Hora mundial -------------------------------------------------------------------------
     readonly property var catalog: [
@@ -215,7 +221,7 @@ AppWindow {
     Item {
         visible: win.tab === "cronometro"
         anchors.fill: parent
-        Text {
+        TabularText {
             anchors.horizontalCenter: parent.horizontalCenter; y: 40
             text: win.fmt(win.swMs, true); color: Theme.textPrimary
             font.family: Theme.displayFor(86); font.pixelSize: 86; font.letterSpacing: Theme.track(86); font.weight: Font.Light
@@ -299,7 +305,7 @@ AppWindow {
                     c.strokeStyle = track; c.beginPath(); c.arc(width / 2, height / 2, r, 0, 2 * Math.PI); c.stroke()
                     c.strokeStyle = "#FF9F0A"; c.beginPath(); c.arc(width / 2, height / 2, r, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * frac); c.stroke()
                 }
-                Text { anchors.centerIn: parent; text: win.hms(win.tLeft); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: ring.width * 0.2; font.weight: Font.Light }
+                TabularText { anchors.centerIn: parent; text: win.hms(win.tLeft); color: Theme.textPrimary; font.family: Theme.displayFor(ring.width * 0.2); font.pixelSize: ring.width * 0.2; font.weight: Font.Light }
             }
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter; y: ring.y + ring.height + 20; spacing: ring.width * 0.5

@@ -151,7 +151,7 @@ Item {
             Image { id: dthumb; visible: status === Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: px(8); width: px(60); height: px(52)
                     fillMode: Image.PreserveAspectFit; asynchronous: true; sourceSize: Qt.size(120, 104); source: ic.kind === "imagen" ? "file://" + ic.filePath : "" }
             Rectangle {
-                anchors.horizontalCenter: parent.horizontalCenter; y: px(68)
+                anchors.horizontalCenter: parent.horizontalCenter; y: px(64)
                 width: Math.min(parent.width, lbl.implicitWidth + px(12)); height: lbl.height + px(3); radius: height / 2   // óvalo azul de macOS
                 color: desk.isSel(ic.name) ? Theme.selection : "transparent"
                 TextInput {
