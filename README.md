@@ -475,6 +475,15 @@ muelles en ventanas, fundidos, capas y escritorios; picom (bspwm) anima abrir, c
 | Cambiar de escritorio | OutCubic 300 ms | muelle .smooth 480 ms | 15,8 % → 2,1 % | 15,8 % → 8,1 % | **2,0×** |
 | **Media** | | | **5–8× menor** | | **2,1×** |
 
+Comparación con los tiempos de macOS (fuentes públicas):
+
+| Animación | macOS | BC OS |
+|---|---|---|
+| Curva | muelles (SwiftUI `.smooth` por defecto, 0,5 s; `.spring` respuesta 0,55) | los mismos muelles, calculados exactos |
+| Mission Control (`expose-animation-duration`) | 0,2–0,5 s | 0,45 s |
+| Minimizar con genio / restaurar | ≈ 0,55 s / ≈ 0,48 s | 0,55 s / 0,48 s |
+| Retardo al mostrar el Dock oculto (`autohide-delay`) | 0,5 s | 0,5 s |
+
 60 Hz; se reproduce con `python3 tools/bench/curvas.py`. Banco de fotogramas reales del shell:
 `BC_PERF=tools/bench/fluidez.guion bc-shell` + `tools/bench/fluidez.py` (latencia, huecos y coste por fotograma).
 

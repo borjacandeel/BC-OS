@@ -192,8 +192,8 @@ QtObject {
     readonly property int durSheet: 400
     readonly property int durWindowOpen: 320
     readonly property int durWindowClose: 220
-    readonly property int durMinimize: 500         // efecto «genio» hacia el Dock
-    readonly property int durRestore: 450
+    readonly property int durMinimize: 550         // efecto «genio» hacia el Dock
+    readonly property int durRestore: 480
     readonly property int durFullscreen: 550
     readonly property int durDockMagnify: 90
     readonly property int durDockHide: 300

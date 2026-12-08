@@ -160,7 +160,7 @@ Item {
     readonly property bool wantReveal: hot.containsMouse || plateMa.containsMouse || UiState.dockMenuOpen
     property bool latched: false
     onWantRevealChanged: { if (wantReveal) { hideDelay.stop(); if (!latched) showDelay.restart() } else { showDelay.stop(); if (latched) hideDelay.restart() } }
-    Timer { id: showDelay; interval: Theme.reduced ? 0 : 180; onTriggered: dock.latched = true }
+    Timer { id: showDelay; interval: Theme.reduced ? 0 : 500; onTriggered: dock.latched = true }   // macOS: autohide-delay 0,5 s
     Timer { id: hideDelay; interval: 350; onTriggered: dock.latched = false }
     property bool revealed: !Settings.dockAutohide || latched || UiState.dockMenuOpen
     property real hideShift: revealed ? 0 : plateH + px(Theme.dockBottom) + px(4)
