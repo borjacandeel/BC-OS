@@ -50,9 +50,9 @@ AppWindow {
         const m = /^(icons|list|columns|gallery):(.*)$/.exec(a)
         if (m) { view = m[1]; a = m[2] }
         if (a === "trash") Files.openTrash(); else if (a === "recientes") { recents = true; recentList = Quick.recentFiles() } else if (a !== "") Files.open(a)
-        if (AppConfig.demo === "vista-rapida") qlDemo.start()
+        if (AppConfig.demo === "vista-rapida" || AppConfig.demo === "seleccion") qlDemo.start()
     }
-    Timer { id: qlDemo; interval: 700; onTriggered: { win.current = Math.min(4, Files.count - 1); ql.open = true } }
+    Timer { id: qlDemo; interval: 700; onTriggered: { win.current = Math.min(AppConfig.demo === "seleccion" ? 1 : 4, Files.count - 1); ql.open = AppConfig.demo === "vista-rapida" } }
 
     function newTab() { const t = tabs.slice(); t.push(Files.path); tabs = t; tab = t.length - 1 }
     function closeTab(i) { if (tabs.length < 2) { win.closeRequested(); return } const t = tabs.slice(); t.splice(i, 1); tabs = t; tab = Math.min(tab, t.length - 1); Files.open(tabs[tab]) }
@@ -535,16 +535,44 @@ AppWindow {
                 Item {
                     visible: win.view === "gallery" && !win.searchAll && !win.recents
                     anchors.fill: parent
-                    Preview { anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: strip.top; anchors.margins: 16; info: win.sel; big: true }
+                    // Al cambiar de archivo, la vista previa entra con un fundido y un leve desplazamiento en el sentido del avance
+                    Preview {
+                        id: galPrev
+                        anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: strip.top; anchors.margins: 16; info: win.sel; big: true
+                        property int last: -1
+                        property real dx: 0
+                        transform: Translate { x: galPrev.dx }
+                        Connections {
+                            target: win
+                            function onCurrentChanged() {
+                                if (win.view !== "gallery" || Theme.reduced) return
+                                galPrev.dx = (win.current >= galPrev.last ? 18 : -18); galPrev.last = win.current
+                                galIn.restart()
+                            }
+                        }
+                        ParallelAnimation {
+                            id: galIn
+                            NumberAnimation { target: galPrev; property: "opacity"; from: 0.35; to: 1; duration: 220; easing.type: Easing.OutCubic }
+                            NumberAnimation { target: galPrev; property: "dx"; to: 0; duration: 260; easing.type: Easing.OutCubic }
+                        }
+                    }
+                    // Tira de miniaturas: la seleccionada se centra deslizándose y crece un poco, con anillo de resalte
                     ListView {
                         id: strip
-                        anchors.bottom: parent.bottom; anchors.bottomMargin: 8; x: 10; width: parent.width - 20; height: 84
-                        orientation: ListView.Horizontal; spacing: 6; clip: true; model: Files
+                        anchors.bottom: parent.bottom; anchors.bottomMargin: 8; x: 10; width: parent.width - 20; height: 88
+                        orientation: ListView.Horizontal; spacing: 8; clip: true; model: Files
+                        currentIndex: win.current
+                        preferredHighlightBegin: width / 2 - 38; preferredHighlightEnd: width / 2 + 38
+                        highlightRangeMode: ListView.ApplyRange; highlightMoveDuration: Theme.d(280); highlightFollowsCurrentItem: true
                         delegate: Rectangle {
                             required property int index
                             required property string kind
                             required property string filePath
-                            width: 72; height: 72; radius: 8; color: win.current === index ? Theme.accent : Theme.tileFill
+                            readonly property bool on: win.current === index
+                            y: 8; width: 72; height: 72; radius: 8; color: Theme.tileFill
+                            scale: on ? 1.1 : 1
+                            Behavior on scale { NumberAnimation { duration: Theme.d(180); easing.type: Easing.OutCubic } }
+                            border.width: on ? 2.5 : 0; border.color: Theme.accent
                             Image { anchors.fill: parent; anchors.margins: 4; visible: parent.kind === "imagen"; source: visible ? "file://" + parent.filePath : ""
                                     sourceSize: Qt.size(128, 128); fillMode: Image.PreserveAspectCrop; asynchronous: true }
                             FileGlyph { anchors.centerIn: parent; visible: parent.kind !== "imagen"; kind: parent.kind; path: parent.filePath; width: 48; height: 40 }

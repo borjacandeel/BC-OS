@@ -126,7 +126,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 31 Hojas de diálogo (Sheets)
 - [x] 32 Vista rápida (zoom de expansión desde el icono)
 - [x] 33 Desplazamiento en columnas del Finder (todas las carpetas de la ruta, deslizamiento suave)
-- [~] 34 Galería / Cover Flow en Archivos
+- [x] 34 Galería en Archivos (tira que centra la selección, miniatura ampliada con anillo, vista previa con fundido y desplazamiento)
 - [x] 35 Vuelo de archivos al Dock o carpetas
 - [x] 36 Carpetas en Launchpad
 - [x] 37 Pilas del Dock: abanico automático (≤ 9 elementos, Dock abajo) y cuadrícula centrada en su icono
