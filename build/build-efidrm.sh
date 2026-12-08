@@ -17,9 +17,17 @@ fi
 T="$(mktemp -d)"; trap 'bc_umount "$R" 2>/dev/null || true; rm -rf "$T"' EXIT
 # Rama del kernel (7.3.8-1-aarch64-ARCH → v7.3)
 TAG="v$(echo "$KV" | sed -E 's/^([0-9]+)\.([0-9]+).*/\1.\2/')"
+# Fuentes exactas de la versión (estable de gregkh / kernel.org) y, si no, de la rama; con reintentos
+FULL="v$(echo "$KV" | sed -E 's/^([0-9]+\.[0-9]+(\.[0-9]+)?).*/\1/')"
 for f in efidrm.c drm_sysfb_helper.h drm_sysfb.c drm_sysfb_modeset.c drm_sysfb_screen_info.c; do
-  curl -fsSL -o "$T/$f" "https://raw.githubusercontent.com/torvalds/linux/$TAG/drivers/gpu/drm/sysfb/$f" \
-    || { echo "AVISO: sin fuentes de efidrm para $TAG (se omite la pantalla de respaldo)"; exit 0; }
+  ok=0
+  for u in "https://raw.githubusercontent.com/gregkh/linux/$FULL/drivers/gpu/drm/sysfb/$f" \
+           "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/plain/drivers/gpu/drm/sysfb/$f?h=$FULL" \
+           "https://raw.githubusercontent.com/torvalds/linux/$TAG/drivers/gpu/drm/sysfb/$f"; do
+    curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors -o "$T/$f" "$u" && { ok=1; break; }
+    echo "  (falló $u)"
+  done
+  [ $ok = 1 ] || { echo "AVISO: sin fuentes de efidrm para $FULL (se omite la pantalla de respaldo)"; exit 0; }
 done
 # El nombre «efi-framebuffer» ya lo tiene efifb (integrado): el driver se registra como «bc-efidrm» y
 # bc-pantalla-respaldo lo ata al dispositivo efi-framebuffer.0 con driver_override.
