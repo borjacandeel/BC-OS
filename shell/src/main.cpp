@@ -37,6 +37,7 @@
 #include "geniemesh.h"
 #include "desktopdata.h"
 #include "renderengine.h"
+#include "burstmouse.h"
 
 static int g_warnings = 0;
 static QtMessageHandler g_prev = nullptr;
@@ -280,7 +281,9 @@ int main(int argc, char *argv[]) {
             const QString prop = burst.section(':', 0, 0);
             static const QRegularExpression okProp("^[A-Za-z]+$");
             if (!okProp.match(prop).hasMatch()) { qCritical() << "BC_BURST inválido"; app.exit(7); return; }
-            const int n = qBound(1, burst.section(':', 1, 1).toInt(), 240);
+            // Con puntero guionizado (BC_BURST_MOUSE) se permiten escenas largas (hasta 2 min de animación)
+            const QString mouseScript = qEnvironmentVariable("BC_BURST_MOUSE");
+            const int n = qBound(1, burst.section(':', 1, 1).toInt(), mouseScript.isEmpty() ? 240 : 7200);
             // BC_FRAMES=1 (con BC_ANIM_SLOW=k, p. ej. 40): fotogramas exactos de 60 Hz. Las animaciones van k veces más
             // lentas y se captura cada 16,67·k ms reales = cada 1/60 s de animación (fotograma-NNN.png + fotogramas.csv)
             const bool fixed = qEnvironmentVariable("BC_FRAMES") == QLatin1String("1");
@@ -306,11 +309,14 @@ int main(int argc, char *argv[]) {
             // BC_BURST_CLOSE=1: se abre, se espera a que termine y se capturan los fotogramas del CIERRE
             const bool closing = qEnvironmentVariable("BC_BURST_CLOSE") == QLatin1String("1") && js.startsWith("UiState.");
             auto *count = new int(0);
+            auto *mouse = new BurstMouse;
+            if (mouseScript.isEmpty() || !mouse->load(mouseScript, win, appMode)) { delete mouse; mouse = nullptr; }
             // BC_FRAMES=1: fotogramas exactos de 60 Hz (fotograma-NNN.png) y coste de dibujar cada uno (fotogramas.csv)
             auto *tick = new QTimer(&app); tick->setInterval(fixed ? int(16.667 * slow) : qMax(1, qEnvironmentVariableIntValue("BC_BURST_MS")));
-            QObject::connect(tick, &QTimer::timeout, &app, [&, t, count, n, tick, fixed, slow] {
+            QObject::connect(tick, &QTimer::timeout, &app, [&, t, count, n, tick, fixed, slow, mouse] {
                 QElapsedTimer cost; cost.start();
                 const qint64 ms = fixed ? qint64(t->elapsed() / slow) : t->elapsed();   // tiempo de ANIMACIÓN
+                if (mouse) mouse->step(ms);
                 // BC_BURST_SCOPE=<scope de LayerWindow> captura solo esa superficie (mucho más rápido que la compuesta)
                 QImage img;
                 const QString scope = qEnvironmentVariable("BC_BURST_SCOPE");
@@ -325,7 +331,9 @@ int main(int argc, char *argv[]) {
                 img.save(out);
                 if (fixed) {
                     QFile csv(base.left(base.lastIndexOf('/') + 1) + "fotogramas.csv");
-                    if (csv.open(QIODevice::Append)) csv.write(QString("%1,%2,%3\n").arg(*count + 1).arg(ms).arg(drawMs).toUtf8());
+                    if (csv.open(QIODevice::Append)) csv.write((QString("%1,%2,%3").arg(*count + 1).arg(ms).arg(drawMs)
+                                                         + (mouse ? QString(",%1,%2,%3,%4").arg(mouse->pos().x(), 0, 'f', 1).arg(mouse->pos().y(), 0, 'f', 1)
+                                                                        .arg(mouse->pressed() ? 1 : 0).arg(mouse->clicks()) : QString()) + "\n").toUtf8());
                 }
                 if (++*count >= n) { tick->stop(); app.exit(0); }
             });

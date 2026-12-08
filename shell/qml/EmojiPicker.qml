@@ -153,7 +153,7 @@ Item {
                             required property var modelData
                             width: grid.cell; height: grid.cell
                             Rectangle { anchors.fill: parent; anchors.margins: px(2); radius: px(8); color: Theme.accent; opacity: ema.containsMouse ? 0.35 : 0 }
-                            Text { anchors.centerIn: parent; text: modelData[0]; font.pixelSize: px(24); color: Theme.label }
+                            Text { anchors.centerIn: parent; text: modelData[0]; font.pixelSize: px(24); color: Theme.label; font.family: Theme.emojiFont }
                             MouseArea { id: ema; anchors.fill: parent; hoverEnabled: true; onClicked: ep.pick(modelData[0]) }
                         }
                     }
@@ -191,7 +191,7 @@ Item {
                     width: px(34); height: px(28); radius: px(7)
                     Behavior on color { ColorAnimation { duration: Theme.d(150) } }
                     color: ep.cat === index && !ep.query ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.3) : "transparent"
-                    Text { anchors.centerIn: parent; text: modelData.icon; font.pixelSize: px(16) }
+                    Text { anchors.centerIn: parent; text: modelData.icon; font.pixelSize: px(16); font.family: Theme.emojiFont }
                     MouseArea { anchors.fill: parent; onClicked: { search.text = ""; ep.cat = index; grid.go(index) } }
                 }
             }

@@ -133,6 +133,7 @@ QtObject {
     // ---- Tipografía ----------------------------------------------------------------------
     // Inter: fuente abierta (OFL) de métricas próximas a SF Pro. Interletrado ajustado para igualar la captura.
     readonly property string font: "Inter"
+    readonly property string emojiFont: "Noto Color Emoji"   // si no, fontconfig cae en DejaVu/Unifont (emojis en blanco y negro)
     readonly property real letterSpacing: -0.15
     // Como SF Pro Text/Display: desde 20 px, la variante «Display» (trazo más fino y apretado) si está instalada.
     readonly property bool hasDisplay: Qt.fontFamilies().indexOf("Inter Display") >= 0
