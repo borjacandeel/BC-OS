@@ -89,7 +89,10 @@ Item {
     }
     Timer { id: reloadSoon; interval: 6000; onTriggered: { Apps.reload(); lp.all = Apps.search(field.text) } }
 
-    // Clic fuera: se cierra (el escritorio se ve detrás, sin oscurecer); en modo edición, solo termina la edición
+    // Fondo: el escritorio desenfocado a pantalla completa con un velo muy ligero (Golden Gate); aparece con el
+    // fundido del propio Launchpad. Recorte precalculado (GlassProvider): sin coste extra por fotograma.
+    Glass { anchors.fill: parent; radius: 0; shadow: false; rim: false; tintBoost: (Theme.dark ? 0.10 : 0.14) - Theme.glassOpacity }
+    // Clic fuera: se cierra (el escritorio se ve detrás, desenfocado); en modo edición, solo termina la edición
     MouseArea { anchors.fill: parent; onClicked: { if (lp.editing) { lp.editing = false; lp.removing = null } else lp.done() } }
 
     property real zoom: 1

@@ -105,7 +105,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 10 Rebote de notificación (app que requiere atención) — Dock rebota 3 veces con «urgent» (Hyprland y sway)
 - [x] 11 Ampliación del Dock
 - [x] 12 Ocultación automática del Dock (aparece tras 180 ms en el borde y se va 350 ms después de salir, como macOS)
-- [~] 13 Abrir/cerrar Launchpad (zoom; falta desenfoque)
+- [x] 13 Abrir/cerrar Launchpad (zoom + escritorio desenfocado)
 - [x] 14 Paginación en Launchpad (páginas con puntos; rueda/panel táctil de una en una)
 - [x] 15 Abrir Centro de Control
 - [~] 16 Mission Control (apertura y cierre verificados fotograma a fotograma; falta agrupación por app)
@@ -190,7 +190,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 19. Desenfoque gaussiano en tiempo real detrás del Dock
 - [x] 20. Borde exterior fino y semitransparente que separa ventanas superpuestas en modo oscuro
 - [ ] 21. Efecto de profundidad atmosférica en Mission Control al oscurecer el escritorio
-- [~] 22. Capa translúcida con desenfoque de fondo al abrir Launchpad
+- [x] 22. Capa translúcida con desenfoque de fondo al abrir Launchpad
 - [~] 23. Iluminación sutil en botones al pasar el cursor por encima (hover)
 - [x] 24. Sombras internas suaves dentro de campos de texto y barras de búsqueda (FieldInset)
 - [x] 25. Contraste elevado automático en bordes cuando se activa Aumentar Contraste
