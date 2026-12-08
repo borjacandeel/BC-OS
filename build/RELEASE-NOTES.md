@@ -25,6 +25,17 @@ Llegan también a los equipos instalados con `sudo bc-actualizar` (después, rei
 - Ajustes ▸ General ▸ Terminal: Automática, Ghostty o Terminal de BC.
 
 **Detalles de macOS**
+- **Pila de Descargas en abanico**: con pocos archivos y el Dock abajo, la pila se abre en abanico curvado sobre su icono (como «Automático» en macOS); con muchos, en cuadrícula, ahora centrada sobre el icono.
+- **Pilas en el escritorio**: menú del escritorio ▸ «Usar pilas» agrupa los archivos por tipo (Imágenes, PDF, Documentos, Otros). Un clic abre la pila en su sitio y los demás iconos se apartan.
+- **Búsqueda en el menú Ayuda**: escribe y salen las órdenes de todos los menús de la app («Archivo ▸ Nueva carpeta»); Intro abre la primera.
+- **Aplicaciones** con el escritorio desenfocado detrás.
+- **Spotlight** se enciende con un resplandor suave del color de resalte al abrirse.
+- **Vista rápida** se expande desde el icono del archivo y vuelve a él al cerrarse.
+- **Galería de Archivos**: la miniatura seleccionada se centra deslizándose y crece; la vista previa entra con un fundido.
+- **Mission Control** con viñeta: bordes más oscuros, como la profundidad de macOS.
+- **Vaciar la Papelera** ya no congela el escritorio: se hace en segundo plano con una ventana de progreso de vidrio.
+- Indicador giratorio de macOS (12 radios) en la Tienda y en el inicio de sesión; la barra de progreso de Música avanza sin saltos.
+- **Tienda**: deslizar hacia abajo una lista la recarga; el banner destacado ya no tapa el texto con el logotipo y su botón «Obtener» es blanco y legible.
 - **Aplicaciones con páginas**, como el Launchpad: puntos abajo y una página por gesto de rueda o panel táctil.
 - **Borrar apps desde Aplicaciones**: al mantener pulsado un icono, los iconos tiemblan y las apps Flatpak muestran ✕ (pide confirmación).
 - **Exposé de app**: en el menú del Dock, «Mostrar todas las ventanas» abre Mission Control solo con las ventanas de esa app.
