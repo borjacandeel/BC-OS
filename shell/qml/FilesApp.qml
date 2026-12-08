@@ -329,6 +329,26 @@ AppWindow {
                 id: area
                 y: tabBar.height + scope.height; width: parent.width - (win.showPane ? pane.width : 0); height: parent.height - y - (pathRow.visible ? pathRow.height : 0)
                 clip: true
+                // Al entrar en una carpeta el contenido nuevo llega con un zoom de acercamiento; al volver atrás o subir,
+                // con uno de alejamiento (como el Finder). Solo opacidad y escala: barato también sin GPU.
+                property string lastPath: Files.path
+                Connections {
+                    target: Files
+                    function onPathChanged() {
+                        const deeper = Files.path.indexOf(area.lastPath + "/") === 0
+                        area.lastPath = Files.path
+                        if (Theme.reduced) return
+                        areaZoom.from = deeper ? 0.955 : 1.035; areaZoom.restart()
+                    }
+                }
+                property real z0: 1
+                ParallelAnimation {
+                    id: areaZoom
+                    property real from: 0.955
+                    NumberAnimation { target: area; property: "z0"; from: areaZoom.from; to: 1; duration: 260; easing.type: Easing.OutCubic }
+                    NumberAnimation { target: area; property: "opacity"; from: 0.25; to: 1; duration: 200; easing.type: Easing.OutQuad }
+                }
+                transform: Scale { origin.x: area.width / 2; origin.y: area.height / 3; xScale: area.z0; yScale: area.z0 }
 
                 // Iconos
                 GridView {
@@ -694,6 +714,15 @@ AppWindow {
                                    MouseArea { anchors.fill: parent; onClicked: Files.open(modelData.path) } }
                         }
                     }
+                }
+                // Barra de estado del Finder: elementos (o selección) y espacio disponible del volumen
+                Text {
+                    visible: !win.recents && crumbRow.width < parent.width - implicitWidth - 30
+                    anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
+                    readonly property string free: Files.count >= 0 && Files.path !== "" ? Files.freeSpace() : ""
+                    text: (win.current >= 0 ? qsTr("1 de %1 seleccionado").arg(Files.count) : Files.count === 1 ? qsTr("1 elemento") : qsTr("%1 elementos").arg(Files.count))
+                          + (free !== "" ? qsTr(", %1 disponibles").arg(free) : "")
+                    color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11
                 }
             }
         }

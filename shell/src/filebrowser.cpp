@@ -1,5 +1,6 @@
 #include "filebrowser.h"
 #include <QThread>
+#include <QStorageInfo>
 #include <QPointer>
 #include <QCoreApplication>
 #include <QDateTime>
@@ -453,4 +454,10 @@ QVariantMap FileBrowser::infoAt(int row) const {
     const QFileInfo &fi = m_items.at(row);
     return {{"name", fi.fileName()}, {"path", fi.absoluteFilePath()}, {"kind", kindFor(fi)}, {"isDir", fi.isDir()},
             {"size", data(index(row), SizeRole)}, {"modified", data(index(row), ModifiedRole)}, {"mime", data(index(row), MimeRole)}};
+}
+
+QString FileBrowser::freeSpace() const {
+    const QStorageInfo st(m_path);
+    if (!st.isValid() || !st.isReady()) return {};
+    return QLocale(QLocale::Spanish).formattedDataSize(st.bytesAvailable(), 1, QLocale::DataSizeSIFormat);
 }

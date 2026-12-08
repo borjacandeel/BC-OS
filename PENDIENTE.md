@@ -278,7 +278,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 103. Aumento en onda (Magnification) al pasar el puntero por el Dock
 - [x] 104. Punto indicador debajo de cada aplicación abierta en el Dock
 - [x] 105. Miniaturas en vivo de ventanas minimizadas en la parte derecha del Dock
-- [~] 106. Pilas (Stacks) que se despliegan en abanico o cuadrícula
+- [x] 106. Pilas (Stacks) que se despliegan en abanico o cuadrícula
 - [x] 107. Botón de agrupación para ocultar iconos sobrantes en la barra de menús
 - [~] 108. Menús desplegables redondeados y separados de la barra superior
 - [x] 109. Atajos de teclado alineados a la derecha en gris tenue en cada menú
@@ -315,9 +315,9 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 140. Interruptores ovalados con sombra interior y deslizamiento elástico
 - [x] 141. Radio buttons y casillas con brillo al activarse
 - [x] 142. Deslizadores de volumen y brillo con iconos dinámicos en el Centro de Control
-- [~] 143. Anillos de progreso y barras de carga con relleno fluido
-- [~] 144. Indicador giratorio de doce trazos (spinner)
-- [ ] 145. Cursor de espera giratorio multicolor (propio)
+- [x] 143. Anillos de progreso y barras de carga con relleno fluido
+- [x] 144. Indicador giratorio de doce trazos (spinner) (Spinner.qml)
+- [x] 145. Cursor de espera giratorio multicolor (propio) (ya existía; verificado 2026-12-08)
 - [x] 146. Colores de énfasis personalizables (azul, púrpura, rosa, rojo, naranja, amarillo, verde, grafito)
 - [x] 147. Color de resaltado de texto independiente del color de énfasis
 - [ ] 148. Lupa circular con cuadrícula de píxeles en el selector de color
@@ -330,7 +330,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 155. Cursor de texto fino con parpadeo suave
 - [ ] 156. Tiradores de selección de texto precisos
 - [~] 157. Botones píldora para acciones secundarias y filtros
-- [ ] 158. Steppers con flechas junto a campos numéricos
+- [x] 158. Steppers con flechas junto a campos numéricos (ya existía; verificado 2026-12-08)
 - [x] 159. Deslizadores con marcas de graduación
 - [x] 160. Barras de progreso indeterminadas con franjas animadas
 - [~] 161. Tooltips con retraso suave al aparecer
@@ -345,9 +345,9 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 170. Botón de borrar (x circular gris) en todos los campos de búsqueda
 - [~] 171. Atenuación de elementos deshabilitados
 - [x] 172. Cambio de tema sincronizado al instante en todas las ventanas
-- [ ] 173. Microvibración visual de botones al pulsar
-- [ ] 174. Insignia verde (+) al arrastrar para copiar archivos
-- [ ] 175. Vista previa semitransparente de lo que se arrastra
+- [x] 173. Microvibración visual de botones al pulsar (ya existía; verificado 2026-12-08)
+- [x] 174. Insignia verde (+) al arrastrar para copiar archivos (ya existía; verificado 2026-12-08)
+- [x] 175. Vista previa semitransparente de lo que se arrastra (ya existía; verificado 2026-12-08)
 - [x] 176. Reloj de bloqueo grande, fino y ligeramente translúcido
 - [x] 177. Avatar circular del usuario con sombra suave en el login
 - [x] 178. Campo de contraseña tipo píldora translúcida con botón de pista (?)
@@ -355,16 +355,16 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [ ] 180. Indicador de huella pulsante (si hay lector)
 - [x] 181. Vista de galería en Archivos con miniaturas grandes y metadatos
 - [x] 182. Vista de columnas en Archivos con navegación jerárquica
-- [ ] 183. Vista de lista con carpetas desplegables (triángulos)
+- [x] 183. Vista de lista con carpetas desplegables (triángulos) (ya existía; verificado 2026-12-08)
 - [x] 184. Vista de iconos con cuadrícula ajustable
 - [x] 185. Barra de ruta en la parte inferior de Archivos con iconos
-- [~] 186. Barra de estado con espacio disponible y elementos seleccionados
+- [x] 186. Barra de estado con espacio disponible y elementos seleccionados
 - [x] 187. Vista rápida con marco flotante oscuro o claro
-- [ ] 188. Panel de vista previa lateral con metadatos EXIF y acciones rápidas
-- [ ] 189. Diálogos de Abrir y Guardar con columnas y barra lateral
+- [x] 188. Panel de vista previa lateral con metadatos EXIF y acciones rápidas (ya existía; verificado 2026-12-08)
+- [x] 189. Diálogos de Abrir y Guardar con columnas y barra lateral (ya existía; verificado 2026-12-08)
 - [x] 190. Varias etiquetas de color como puntos superpuestos junto al nombre
 - [ ] 191. Vista general de pestañas en cuadrícula
-- [~] 192. Abrir y cerrar carpetas con zoom desde su icono
+- [x] 192. Abrir y cerrar carpetas con zoom desde su icono (zoom de acercamiento al entrar, alejamiento al volver)
 - [x] 193. Selector de apps centrado y translúcido (Alt+Tab)
 - [x] 194. Diálogo de apagado/reinicio centrado con cuenta atrás
 - [x] 195. Ventana de Forzar salida compacta con la lista de procesos

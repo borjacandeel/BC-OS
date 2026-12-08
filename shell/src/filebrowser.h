@@ -66,6 +66,7 @@ public:
     Q_INVOKABLE void setTagFilter(const QString &color);
     Q_INVOKABLE QString textPreview(const QString &path, int maxBytes = 20000) const;
     Q_INVOKABLE QVariantMap infoAt(int row) const;
+    Q_INVOKABLE QString freeSpace() const;          // espacio libre del volumen de la carpeta («12,3 GB»)
     Q_INVOKABLE QVariantMap infoForPath(const QString &path) const;   // lo mismo para un elemento de una carpeta desplegada
     // Datos de una foto para la vista previa (como «Más información» del Finder): tamaño en píxeles y, si es una
     // foto de cámara (EXIF), cámara, objetivo, exposición y fecha. Vacío si no es una imagen.
