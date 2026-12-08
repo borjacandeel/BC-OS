@@ -150,8 +150,8 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 54 Cursor de texto con parpadeo suave (TextCursor.qml, color de acento)
 - [ ] 55 Barra de pestañas compacta (navegador)
 - [x] 56 Interruptores con movimiento
-- [~] 57 Barras de progreso y anillos fluidos
-- [~] 58 Indicadores giratorios
+- [x] 57 Barras de progreso y anillos fluidos
+- [x] 58 Indicadores giratorios (Spinner de 12 radios: Tienda, inicio de sesión)
 - [x] 59 Cursor de espera (beachball propio)
 - [x] 60 Sacudida al fallar la contraseña
 - [ ] 61 Lupa del selector de color

@@ -121,15 +121,12 @@ Item {
                 Icon {
                     id: goIcon
                     anchors.centerIn: parent
-                    name: root.busy ? Icons.refresh : Icons.next
+                    visible: !root.busy
+                    name: Icons.next
                     size: 18
                     color: pw.text.length > 0 ? Theme.midnight : Qt.rgba(1, 1, 1, 0.7)
-                    RotationAnimator on rotation {
-                        running: root.busy
-                        from: 0; to: 360; duration: 900; loops: Animation.Infinite
-                        onRunningChanged: if (!running) goIcon.rotation = 0
-                    }
                 }
+                Spinner { anchors.centerIn: parent; visible: root.busy; size: 18; color: pw.text.length > 0 ? Theme.midnight : Qt.rgba(1, 1, 1, 0.8) }
                 MouseArea {
                     anchors.fill: parent
                     onClicked: pw.accepted()

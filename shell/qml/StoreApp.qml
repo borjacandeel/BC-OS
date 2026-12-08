@@ -148,14 +148,15 @@ AppWindow {
     component GetButton: Rectangle {
         id: gb
         property string pkg
+        property bool onBanner: false      // sobre el banner de color: cápsula blanca (como App Store)
         // Instalada o no según la base de datos local (se vuelve a mirar tras cada instalación)
         property bool installed: Store.stamp >= 0 && pkg !== "" && Store.isInstalled(pkg)
         width: Math.max(72, gt.implicitWidth + 28); height: 26; radius: 13
-        color: Theme.lightUi ? "#EEEEF0" : Qt.rgba(1, 1, 1, 0.12)
+        color: onBanner ? Qt.rgba(1, 1, 1, 0.92) : Theme.lightUi ? "#EEEEF0" : Qt.rgba(1, 1, 1, 0.12)
         opacity: Store.busy ? 0.5 : 1
         scale: gbM.pressed ? 0.94 : 1
         Behavior on scale { NumberAnimation { duration: Theme.dur(90) } }
-        Text { id: gt; anchors.centerIn: parent; text: gb.installed ? qsTr("Quitar") : qsTr("Obtener"); color: gb.installed ? Theme.textSecondary : Theme.accent
+        Text { id: gt; anchors.centerIn: parent; text: gb.installed ? qsTr("Quitar") : qsTr("Obtener"); color: gb.installed ? (gb.onBanner ? "#3C3C43" : Theme.textSecondary) : (gb.onBanner ? "#0A64D6" : Theme.accent)
                font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold }
         MouseArea { id: gbM; anchors.fill: parent; enabled: !Store.busy; onClicked: win.ask(gb.installed ? "remove" : "install", gb.pkg) }
     }
@@ -191,14 +192,16 @@ AppWindow {
                 Rectangle {
                     width: parent.width; height: 190; radius: 14; clip: true
                     gradient: Gradient { orientation: Gradient.Horizontal; GradientStop { position: 0; color: "#2C1F6B" } GradientStop { position: 1; color: "#0A4FA8" } }
-                    Image { anchors.fill: parent; source: "qrc:/BCShell/assets/wallpaper-default.png"; fillMode: Image.PreserveAspectCrop; opacity: 0.55; sourceSize.width: 900 }
+                    Image { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; height: parent.height * 2.6
+                            source: "qrc:/BCShell/assets/wallpaper-default.png"; fillMode: Image.PreserveAspectCrop; opacity: 0.55; sourceSize.width: 900
+                            verticalAlignment: Image.AlignBottom }   // solo las ondas: el logotipo del fondo no tapa el texto
                     Column {
                         x: 24; anchors.verticalCenter: parent.verticalCenter; spacing: 6
                         Text { text: qsTr("APP DESTACADA"); color: Qt.rgba(1, 1, 1, 0.75); font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.Bold }
                         Text { text: "LibreOffice"; color: "white"; font.family: Theme.displayFor(28); font.pixelSize: 28; font.letterSpacing: Theme.track(28); font.weight: Font.Bold }
                         Text { text: qsTr("La suite ofimática libre, lista para tus documentos."); color: Qt.rgba(1, 1, 1, 0.85); font.family: Theme.fontFamily; font.pixelSize: 13 }
                         Item { width: 1; height: 4 }
-                        GetButton { pkg: "libreoffice-fresh" }
+                        GetButton { pkg: "libreoffice-fresh"; onBanner: true }
                     }
                 }
                 Text { text: qsTr("Imprescindibles"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 18; font.letterSpacing: Theme.track(18); font.weight: Font.Bold }
@@ -249,8 +252,12 @@ AppWindow {
                 GetButton { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; pkg: model.id; installed: model.installed || (Store.stamp >= 0 && Store.isInstalled(model.id)) }
                 Rectangle { x: 72; anchors.bottom: parent.bottom; width: parent.width - 72; height: 1; color: Theme.hairline }
             }
-            Text { visible: Store.count === 0; anchors.centerIn: parent; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 15
-                   text: Store.busy ? qsTr("Buscando…") : (win.section === "installed" ? qsTr("No hay software instalado") : qsTr("Sin resultados")) }
+            Column {
+                visible: Store.count === 0; anchors.centerIn: parent; spacing: 12
+                Spinner { visible: Store.busy; size: 24; anchors.horizontalCenter: parent.horizontalCenter }
+                Text { anchors.horizontalCenter: parent.horizontalCenter; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 15
+                       text: Store.busy ? qsTr("Buscando…") : (win.section === "installed" ? qsTr("No hay software instalado") : qsTr("Sin resultados")) }
+            }
         }
         // ---- Actualizaciones ----
         Column {

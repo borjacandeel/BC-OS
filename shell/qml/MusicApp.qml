@@ -50,7 +50,8 @@ AppWindow {
                        text: win.cur ? [win.cur.artist, win.cur.album].filter(x => x).join(" — ") : "" }
                 Rectangle {
                     width: parent.width; height: 3; radius: 1.5; color: Theme.fill; visible: win.cur !== null
-                    Rectangle { width: Music.duration > 0 ? parent.width * Music.position / Music.duration : 0; height: parent.height; radius: 1.5; color: Theme.textSecondary }
+                    Rectangle { width: Music.duration > 0 ? parent.width * Music.position / Music.duration : 0; height: parent.height; radius: 1.5; color: Theme.textSecondary
+                                Behavior on width { enabled: Music.playing; NumberAnimation { duration: 500; easing.type: Easing.Linear } } }
                     MouseArea { anchors.fill: parent; anchors.margins: -4; onClicked: (m) => { if (Music.duration > 0) Music.seek(Music.duration * m.x / width) } }
                 }
             }
