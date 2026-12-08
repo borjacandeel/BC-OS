@@ -33,6 +33,13 @@ Llegan también a los equipos instalados con `sudo bc-actualizar` (después, rei
 - **Vista rápida** se expande desde el icono del archivo y vuelve a él al cerrarse.
 - **Galería de Archivos**: la miniatura seleccionada se centra deslizándose y crece; la vista previa entra con un fundido.
 - **Mission Control** con viñeta: bordes más oscuros, como la profundidad de macOS.
+- **Archivos**: barra de estado con elementos, selección y espacio libre; al entrar en una carpeta la vista se acerca con un zoom suave; la barra lateral se ensancha o se pliega arrastrando su borde; consejos (tooltips) al dejar el puntero en los botones.
+- **Cuentagotas** en el selector de color: lupa con los píxeles ampliados y el código del color bajo el puntero.
+- **Emoji y símbolos**: desplazamiento continuo por todas las categorías con la cabecera de cada una flotando arriba, translúcida; las pestañas siguen al desplazamiento.
+- **Pantalla completa**: la barra de herramientas de las apps BC se oculta y baja deslizándose al llevar el puntero arriba.
+- **Ventanas en cascada** (Hyprland): una ventana nueva que caería justo encima de otra se abre un poco más abajo y a la derecha.
+- Los widgets del escritorio se atenúan cuando hay una ventana activa delante; el fondo animado se congela con una app a pantalla completa (ahorra CPU).
+- Cifras tabulares en Calculadora y Monitor de Actividad: las columnas no «bailan».
 - **Vaciar la Papelera** ya no congela el escritorio: se hace en segundo plano con una ventana de progreso de vidrio.
 - Indicador giratorio de macOS (12 radios) en la Tienda y en el inicio de sesión; la barra de progreso de Música avanza sin saltos.
 - **Inicio de sesión y bloqueo** más fluidos: la hora baja a su sitio y, un instante después, sube el usuario con la contraseña; con GPU, el fondo se asienta con un leve acercamiento. Al entrar, la hora sube, el panel baja y todo se funde. La sacudida de contraseña incorrecta es amortiguada, como en macOS.
