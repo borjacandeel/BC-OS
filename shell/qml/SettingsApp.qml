@@ -110,16 +110,18 @@ AppWindow {
         width: Theme.gg ? 38 : 46; height: Theme.gg ? 22 : 28; radius: height / 2
         color: on ? (Theme.gg ? Theme.accent : "#34C759") : (Theme.lightUi ? Qt.rgba(0, 0, 0, 0.12) : Qt.rgba(1, 1, 1, 0.22))
         Behavior on color { ColorAnimation { duration: Theme.dur(160) } }
-        Rectangle { y: 2; x: sw.on ? sw.width - width - 2 : 2; width: sw.height - 4; height: width; radius: width / 2; color: "white"
+        // Tirador: al pulsar se estira hacia el centro, como el de macOS
+        Rectangle { y: 2; x: sw.on ? sw.width - width - 2 : 2; width: (sw.height - 4) * (swM.pressed ? 1.3 : 1); height: sw.height - 4; radius: height / 2; color: "white"
                     border.width: Theme.lightUi ? 0.5 : 0; border.color: Qt.rgba(0, 0, 0, 0.15)
-                    Behavior on x { NumberAnimation { duration: Theme.dur(160); easing.type: Theme.easing } } }
+                    Behavior on x { NumberAnimation { duration: Theme.dur(160); easing.type: Theme.easing } }
+                    Behavior on width { NumberAnimation { duration: Theme.dur(120); easing.type: Easing.OutCubic } } }
         // Brillo breve al activarse (como las casillas y conmutadores de macOS)
         Rectangle { anchors.fill: parent; anchors.margins: -3; radius: height / 2; color: "transparent"; border.width: 3
                     border.color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.45); opacity: 0
                     SequentialAnimation on opacity { id: glow; running: false
                         NumberAnimation { to: 1; duration: Theme.d(90) } NumberAnimation { to: 0; duration: Theme.d(220); easing.type: Easing.OutQuad } } }
         onOnChanged: if (on) glow.restart()
-        MouseArea { anchors.fill: parent; onClicked: sw.toggled(!sw.on) }
+        MouseArea { id: swM; anchors.fill: parent; onClicked: sw.toggled(!sw.on) }
     }
     // Deslizador como el de macOS 27: pista fina y tirador en cápsula blanca con sombra
     component GSlider: Item {
@@ -178,17 +180,27 @@ AppWindow {
         FontMetrics { id: fm; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.DemiBold }
         width: psRow.width + 4; height: 26; radius: 7
         color: Theme.lightUi ? Qt.rgba(0, 0, 0, 0.06) : Qt.rgba(1, 1, 1, 0.08)
+        // Selector que se desliza hasta la opción elegida (como el control segmentado de macOS)
+        Rectangle {
+            readonly property Item cur: psRep.count > 0 ? psRep.itemAt(Math.max(0, Math.min(ps.current, psRep.count - 1))) : null
+            visible: cur !== null; x: cur ? cur.x + 2 : 2; y: 2; width: cur ? cur.width : 0; height: 22; radius: 5
+            color: Theme.lightUi ? "white" : Qt.rgba(1, 1, 1, 0.22)
+            border.width: Theme.lightUi ? 0.5 : 0; border.color: Qt.rgba(0, 0, 0, 0.12)
+            Behavior on x { enabled: ps.ready; NumberAnimation { duration: Theme.dur(200); easing.type: Easing.OutCubic } }
+            Behavior on width { enabled: ps.ready; NumberAnimation { duration: Theme.dur(200); easing.type: Easing.OutCubic } }
+        }
+        property bool ready: false
+        Component.onCompleted: Qt.callLater(() => ps.ready = true)
         Row {
             id: psRow; x: 2; y: 2
             Repeater {
+                id: psRep
                 model: ps.options
                 Rectangle {
                     required property int index
                     required property string modelData
                     width: Math.min(psT.implicitWidth + ps.pad, ps.pad <= 8 ? (ps.maxW - 4) / Math.max(1, ps.options.length) : 100000); height: 22; radius: 5
-                    color: index === ps.current ? (Theme.lightUi ? "white" : Qt.rgba(1, 1, 1, 0.22)) : "transparent"
-                    border.width: index === ps.current && Theme.lightUi ? 0.5 : 0; border.color: Qt.rgba(0, 0, 0, 0.12)
-                    Behavior on color { ColorAnimation { duration: Theme.dur(140) } }
+                    color: "transparent"
                     Text { id: psT; anchors.centerIn: parent; width: Math.min(implicitWidth, parent.width - 6); elide: Text.ElideRight; text: modelData; color: Theme.textPrimary
                            font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: index === ps.current ? Font.DemiBold : Font.Normal }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: ps.picked(index) }
@@ -205,6 +217,8 @@ AppWindow {
         color: sbM.pressed ? Theme.fillHover : (Theme.lightUi ? "white" : Qt.rgba(1, 1, 1, 0.12))
         border.width: Theme.lightUi ? 0.5 : 0; border.color: Qt.rgba(0, 0, 0, 0.15)
         Text { id: sbT; anchors.centerIn: parent; text: sb.text; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
+        scale: sbM.pressed ? 0.96 : 1
+        Behavior on scale { NumberAnimation { duration: Theme.dur(90) } }
         MouseArea { id: sbM; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: sb.clicked() }
     }
     component Segmented: Row {
@@ -217,9 +231,12 @@ AppWindow {
             Rectangle {
                 width: 112; height: 32; radius: 9
                 color: index === parent.current ? Theme.accent : Theme.tileFill
+                Behavior on color { ColorAnimation { duration: Theme.dur(150) } }
+                scale: segM.pressed ? 0.97 : 1
+                Behavior on scale { NumberAnimation { duration: Theme.dur(90) } }
                 opacity: modelData.enabled === false ? 0.45 : 1
                 Text { anchors.centerIn: parent; text: modelData.label; color: index === parent.parent.current ? "white" : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: Theme.gg ? 13 : 14 }
-                MouseArea { anchors.fill: parent; enabled: modelData.enabled !== false; onClicked: parent.parent.picked(index) }
+                MouseArea { id: segM; anchors.fill: parent; enabled: modelData.enabled !== false; onClicked: parent.parent.picked(index) }
             }
         }
     }

@@ -104,7 +104,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 9 Rebote al abrir apps en el Dock
 - [x] 10 Rebote de notificación (app que requiere atención) — Dock rebota 3 veces con «urgent» (Hyprland y sway)
 - [x] 11 Ampliación del Dock
-- [~] 12 Ocultación automática del Dock (opción existe; revisar animación)
+- [x] 12 Ocultación automática del Dock (aparece tras 180 ms en el borde y se va 350 ms después de salir, como macOS)
 - [~] 13 Abrir/cerrar Launchpad (zoom; falta desenfoque)
 - [x] 14 Paginación en Launchpad (páginas con puntos; rueda/panel táctil de una en una)
 - [x] 15 Abrir Centro de Control
@@ -137,7 +137,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 42 Transición lateral entre paneles de Ajustes
 - [ ] 43 Recuerdos animados en Fotos
 ### Microtransiciones y efectos de interfaz
-- [~] 44 Semáforo (reacción al pasar/pulsar)
+- [x] 44 Semáforo (símbolos con fundido al pasar, se oscurece al pulsar; apps BC y ventanas externas)
 - [ ] 45 Accesorios de barra de título
 - [x] 46 Iconos ocultos en la barra de menús (flecha)
 - [ ] 47 Deslizar para actualizar
@@ -162,7 +162,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [ ] 66 Elevación de sujeto en fotos
 - [ ] 67 Efectos de mensajes
 - [~] 68 Vaciar Papelera / copiar archivos (progreso fluido + sonido)
-- [~] 69 Microtransiciones de controles (hover, hundirse al clic, listas)
+- [x] 69 Microtransiciones de controles (selector segmentado que se desliza, tirador del interruptor que se estira al pulsar, botones que se hunden)
 - [ ] 70 Texto y selección (tiradores, sugerencias, brillo al buscar)
 - [x] 71 Barras de desplazamiento overlay (aparecer, ensanchar, desvanecer)
 - [x] 72 Detalles de apps (reloj del Dock con manecillas, calendario con fecha)

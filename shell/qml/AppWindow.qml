@@ -156,10 +156,14 @@ Window {
                     Rectangle {
                         readonly property int d: Theme.gg ? Theme.trafficSize : 14
                         width: d; height: d; radius: d / 2
-                        color: !Theme.gg || win.active || tlHover.containsMouse ? modelData.c : Theme.trafficInactive
-                        Text { anchors.centerIn: parent; visible: Theme.gg && tlHover.containsMouse; text: modelData.g; color: Qt.rgba(0, 0, 0, 0.55)
+                        // Como macOS: al pulsar se oscurece; los símbolos aparecen con un fundido al acercar el puntero
+                        color: tlMa.pressed ? Qt.darker(modelData.c, 1.28) : (!Theme.gg || win.active || tlHover.containsMouse ? modelData.c : Theme.trafficInactive)
+                        Behavior on color { ColorAnimation { duration: Theme.dur(90) } }
+                        Text { anchors.centerIn: parent; opacity: Theme.gg && tlHover.containsMouse ? 1 : 0; visible: opacity > 0; text: modelData.g; color: Qt.rgba(0, 0, 0, tlMa.pressed ? 0.75 : 0.55)
+                               Behavior on opacity { NumberAnimation { duration: Theme.dur(120) } }
                                font.pixelSize: parent.d - 2; font.weight: Font.Black }
                         MouseArea {
+                            id: tlMa
                             anchors.fill: parent; anchors.margins: -3
                             onClicked: modelData.a === 0 ? win.closeRequested() : (modelData.a === 1 ? win.minimizeAnimated() : win.toggleZoom())
                         }

@@ -29,14 +29,17 @@ Instantiator {
                     required property var modelData
                     width: chrome.d; height: chrome.d; radius: chrome.d / 2
                     // Inactiva: gris (salvo al pasar por encima, como en macOS)
-                    color: !chrome.gg || chrome.modelData.focused || group.containsMouse ? modelData.c : Theme.trafficInactive
+                    color: tlMa.pressed ? Qt.darker(modelData.c, 1.28) : (!chrome.gg || chrome.modelData.focused || group.containsMouse ? modelData.c : Theme.trafficInactive)
+                    Behavior on color { ColorAnimation { duration: Theme.dur(90) } }
                     border.width: chrome.gg ? 0.5 : 0; border.color: Qt.rgba(0, 0, 0, 0.18)
                     Text {
-                        anchors.centerIn: parent; visible: chrome.gg && group.containsMouse
-                        text: modelData.g; color: Qt.rgba(0, 0, 0, 0.55)
+                        anchors.centerIn: parent; opacity: chrome.gg && group.containsMouse ? 1 : 0; visible: opacity > 0
+                        Behavior on opacity { NumberAnimation { duration: Theme.dur(120) } }
+                        text: modelData.g; color: Qt.rgba(0, 0, 0, tlMa.pressed ? 0.75 : 0.55)
                         font.pixelSize: chrome.d - 2; font.weight: Font.Black
                     }
                     MouseArea {
+                        id: tlMa
                         anchors.fill: parent; anchors.margins: -4
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
                         pressAndHoldInterval: 400

@@ -156,7 +156,13 @@ Item {
     function realX(i) { let x = padX; for (let k = 0; k < i; ++k) x += sizes[k] + gap; return x + sepBefore(i) }
 
     // ---- Ocultación automática ---------------------------------------------------------------
-    property bool revealed: !Settings.dockAutohide || hot.containsMouse || plateMa.containsMouse || UiState.dockMenuOpen
+    // Como macOS: aparece tras un instante con el puntero en el borde (rozarlo no lo saca) y se va poco después de salir
+    readonly property bool wantReveal: hot.containsMouse || plateMa.containsMouse || UiState.dockMenuOpen
+    property bool latched: false
+    onWantRevealChanged: { if (wantReveal) { hideDelay.stop(); if (!latched) showDelay.restart() } else { showDelay.stop(); if (latched) hideDelay.restart() } }
+    Timer { id: showDelay; interval: Theme.reduced ? 0 : 180; onTriggered: dock.latched = true }
+    Timer { id: hideDelay; interval: 350; onTriggered: dock.latched = false }
+    property bool revealed: !Settings.dockAutohide || latched || UiState.dockMenuOpen
     property real hideShift: revealed ? 0 : plateH + px(Theme.dockBottom) + px(4)
     Behavior on hideShift { NumberAnimation { duration: Theme.d(Theme.durDockHide); easing.type: Theme.easeStandard } }
     MouseArea { id: hot; anchors.bottom: parent.bottom; width: parent.width; height: px(3); hoverEnabled: true; visible: Settings.dockAutohide }

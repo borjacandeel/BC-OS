@@ -153,9 +153,11 @@ AppWindow {
         width: Math.max(72, gt.implicitWidth + 28); height: 26; radius: 13
         color: Theme.lightUi ? "#EEEEF0" : Qt.rgba(1, 1, 1, 0.12)
         opacity: Store.busy ? 0.5 : 1
+        scale: gbM.pressed ? 0.94 : 1
+        Behavior on scale { NumberAnimation { duration: Theme.dur(90) } }
         Text { id: gt; anchors.centerIn: parent; text: gb.installed ? qsTr("Quitar") : qsTr("Obtener"); color: gb.installed ? Theme.textSecondary : Theme.accent
                font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold }
-        MouseArea { anchors.fill: parent; enabled: !Store.busy; onClicked: win.ask(gb.installed ? "remove" : "install", gb.pkg) }
+        MouseArea { id: gbM; anchors.fill: parent; enabled: !Store.busy; onClicked: win.ask(gb.installed ? "remove" : "install", gb.pkg) }
     }
     component AppTile: Rectangle {
         id: at
