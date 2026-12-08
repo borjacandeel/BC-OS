@@ -140,7 +140,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 44 Semáforo (símbolos con fundido al pasar, se oscurece al pulsar; apps BC y ventanas externas)
 - [ ] 45 Accesorios de barra de título
 - [x] 46 Iconos ocultos en la barra de menús (flecha)
-- [ ] 47 Deslizar para actualizar
+- [x] 47 Deslizar para actualizar (listas de la Tienda, con indicador giratorio)
 - [x] 48 Rebote elástico al desplazar (rubberbanding)
 - [x] 49 HUD de volumen y brillo
 - [x] 50 Menús contextuales (aparición/desvanecimiento verificados fotograma a fotograma)

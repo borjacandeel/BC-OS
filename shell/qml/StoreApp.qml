@@ -239,6 +239,16 @@ AppWindow {
             visible: win.section !== "discover" && win.section !== "updates"
             x: 18; y: 64; width: parent.width - 36; height: parent.height - 64 - 12
             clip: true; model: Store; boundsBehavior: Flickable.DragAndOvershootBounds
+            // Deslizar para actualizar: tirar de la lista hacia abajo más de 70 pt y soltar vuelve a cargarla
+            property bool armed: false
+            onContentYChanged: if (contentY - originY < -70 && !Store.busy) armed = true
+            property bool reloading: false        // recarga pedida al tirar: el indicador sigue girando hasta acabar
+            function pullRefresh() { armed = false; reloading = true; win.go(win.section) }
+            onMovementEnded: if (armed) pullRefresh()
+            onDraggingChanged: if (!dragging && armed) pullRefresh()
+            Connections { target: Store; function onBusyChanged() { if (!Store.busy) list.reloading = false } }
+            onReloadingChanged: if (reloading) reloadGuard.restart()
+            Timer { id: reloadGuard; interval: 1200; onTriggered: if (!Store.busy) list.reloading = false; else restart() }
             delegate: Item {
                 width: list.width; height: 72
                 AppTile { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 48; height: 48; radius: 11; letter: model.name.charAt(0).toUpperCase(); icon: model.name
@@ -258,6 +268,16 @@ AppWindow {
                 Text { anchors.horizontalCenter: parent.horizontalCenter; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 15
                        text: Store.busy ? qsTr("Buscando…") : (win.section === "installed" ? qsTr("No hay software instalado") : qsTr("Sin resultados")) }
             }
+        }
+        // Indicador de «deslizar para actualizar»: aparece al tirar y gira mientras se carga
+        Spinner {
+            readonly property real pull: Math.max(0, list.originY - list.contentY)
+            visible: list.visible && (pull > 4 || list.reloading)
+            running: visible && (list.reloading || list.armed)
+            size: 22; color: Theme.textSecondary
+            anchors.horizontalCenter: list.horizontalCenter
+            y: list.y + Math.max(6, pull / 2 - size / 2)
+            opacity: list.reloading ? 1 : Math.min(1, pull / 70)
         }
         // ---- Actualizaciones ----
         Column {
