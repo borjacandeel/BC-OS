@@ -22,10 +22,10 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 2026-12-08 tanda «todo lo pendiente»: Launchpad desenfocado, resplandor de Spotlight, Vista rápida desde el icono, Spinner macOS, progreso fluido, deslizar para actualizar (Tienda), Vaciar Papelera en segundo plano con progreso, pila del Dock en abanico, galería, viñeta de Mission Control, menú Ayuda con búsqueda, pilas en el escritorio, velo progresivo de hojas, banner de la Tienda.
 - [x] 2026-12-08 (creador: «login pulido, animaciones súper fluidas»): login y bloqueo con entrada escalonada, fondo con acercamiento solo con GPU, salida suave, sacudida amortiguada. README 41–44, notas y web al día.
 - [x] 2026-12-08 (creador): vídeo 16:9 (3:01, 1080p60) de todo el SO con voz masculina en castellano (ElevenLabs). Capturas a 60 fps con BC_BURST_JS y ventanas con alfa (BC_SHOT_MATTE); montaje con ffmpeg.
-- [~] 2026-12-08 (creador: «estilo demo, un ratón clickando en todo»): vídeo nuevo con puntero guionizado real (BC_BURST_MOUSE: mover, clic, rueda, teclear), voz ElevenLabs y apps compuestas. Arreglado de paso: emojis en color (Noto Color Emoji).
+- [x] 2026-12-08 (creador: «estilo demo, un ratón clickando en todo»): vídeo nuevo con puntero guionizado real (BC_BURST_MOUSE: mover, clic, rueda, teclear), voz ElevenLabs y apps compuestas. Arreglado de paso: emojis en color (Noto Color Emoji).
 - [x] 2026-12-08 (creador) ⌘ como macOS en apps (Hyprland send_shortcut, sway/bspwm con bc-cmd; terminales con Ctrl+Mayús), menús con ⌘, IP en la polybar, iconos del escritorio de BC en bspwm (pcmanfm --desktop, bc-bspwm-desktop). Falta probarlo en equipo real (llega en la siguiente beta).
 - [x] 2026-12-08 Vídeo demo con puntero real (BC-OS-demo.mp4, 3:55, ElevenLabs) entregado.
-- [~] 2026-12-08 0.9.26-beta (ISO+VDI) lanzada en CI a petición del creador; falta su prueba en VirtualBox real (ARM) y en el portátil (Hyprland).
+- [~] 2026-12-08 0.9.26-beta (ISO+VDI) PUBLICADA a petición del creador; falta su prueba en VirtualBox real (ARM) y en el portátil (Hyprland).
 
 ## Pendiente del creador 2026-12-03: categorías 2 y 3 enteras + Ghostty, «a fondo todo»
 - [x] Ghostty: ya compilaba en la imagen (0.9.23); ahora paquete en [bc] (aarch64, reutilizado de la release si es la misma versión; x86_64 de [extra]), bc-os depende de él, Terminal por defecto con Hyprland y elegible en Ajustes. CI de repo.yml OK (2026-12-07): ghostty-1.4.0-1-aarch64 publicado; la release se limpia sola (prune-release.sh, límite de 1000 archivos).
