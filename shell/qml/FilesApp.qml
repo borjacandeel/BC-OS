@@ -50,7 +50,9 @@ AppWindow {
         const m = /^(icons|list|columns|gallery):(.*)$/.exec(a)
         if (m) { view = m[1]; a = m[2] }
         if (a === "trash") Files.openTrash(); else if (a === "recientes") { recents = true; recentList = Quick.recentFiles() } else if (a !== "") Files.open(a)
+        if (AppConfig.demo === "vista-rapida") qlDemo.start()
     }
+    Timer { id: qlDemo; interval: 700; onTriggered: { win.current = Math.min(4, Files.count - 1); ql.open = true } }
 
     function newTab() { const t = tabs.slice(); t.push(Files.path); tabs = t; tab = t.length - 1 }
     function closeTab(i) { if (tabs.length < 2) { win.closeRequested(); return } const t = tabs.slice(); t.splice(i, 1); tabs = t; tab = Math.min(tab, t.length - 1); Files.open(tabs[tab]) }
@@ -771,13 +773,26 @@ AppWindow {
             visible: opacity > 0
             opacity: open ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durQuickLook * 0.6) } }
+            // Zoom de expansión desde el icono del archivo (como macOS); si no está a la vista, desde el centro
+            property point from: Qt.point(width / 2, height / 2)
+            function originOf() {
+                let it = null
+                if (win.current >= 0 && grid.visible) it = grid.itemAtIndex(win.current)
+                else if (win.current >= 0 && list.visible) it = list.itemAtIndex(win.current)
+                if (!it) return Qt.point(width / 2, height / 2)
+                return it.mapToItem(ql, it.width / 2, Math.min(it.height / 2, 36))
+            }
+            onOpenChanged: if (open) from = originOf()
             Rectangle { anchors.fill: parent; color: Qt.rgba(0, 0, 0, 0.25) }
             MouseArea { anchors.fill: parent; onClicked: ql.open = false }
             Rectangle {
+                id: qlCard
                 anchors.centerIn: parent; width: parent.width * 0.72; height: parent.height * 0.82; radius: Theme.windowRadius
                 color: Theme.popupFill; border.width: 1; border.color: Theme.hairline
-                scale: ql.open ? 1 : 0.85
-                Behavior on scale { NumberAnimation { duration: Theme.d(Theme.durQuickLook); easing.type: Theme.easeSpring } }
+                property real t: ql.open ? 1 : 0
+                Behavior on t { NumberAnimation { duration: Theme.d(Theme.durQuickLook * 1.4); easing.type: Theme.easeEmphasized } }
+                scale: 0.08 + 0.92 * t
+                transform: Translate { x: (ql.from.x - ql.width / 2) * (1 - qlCard.t); y: (ql.from.y - ql.height / 2) * (1 - qlCard.t) }
                 MouseArea { anchors.fill: parent }
                 Text { x: 16; y: 12; text: win.sel ? win.sel.name : ""; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold; width: parent.width - 120; elide: Text.ElideMiddle }
                 Rectangle { anchors.right: parent.right; anchors.rightMargin: 12; y: 8; width: 84; height: 24; radius: 12; color: Theme.tileFill
