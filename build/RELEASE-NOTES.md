@@ -80,6 +80,7 @@ Llegan también a los equipos instalados con `sudo bc-actualizar` (después, rei
 - Mission Control: los escritorios de arriba muestran sus ventanas en miniatura, cada ventana lleva el icono de su app debajo y los widgets e iconos del escritorio se funden al entrar.
 
 **Arreglos**
+- **VirtualBox en Mac (ARM64)**: si la gráfica virtual no carga, BC OS usa una pantalla de respaldo sobre el framebuffer de la UEFI (bc-efidrm) y el login y el escritorio arrancan igual. La gráfica de VirtualBox se carga antes y el login la espera hasta 20 s. Los mensajes de arranque salen en la pantalla.
 - Las apps fijadas en el Dock por su archivo «.desktop» (Calendario, Instantáneas…) ya no salen con el icono genérico.
 - Animaciones revisadas fotograma a fotograma:
   - el Centro de notificaciones ya no cruza media pantalla al abrirse: entra desde la derecha;

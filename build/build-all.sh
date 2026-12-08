@@ -30,6 +30,8 @@ bash "$HERE/build-swayfx.sh" "$R"
 [ "$ARCH" = aarch64 ] && { bash "$HERE/build-box64.sh" "$R" || echo "AVISO: no se pudo compilar box64"; }
 # Guest Additions de VirtualBox en ARM64 (en x86_64 vienen con virtualbox-guest-utils)
 [ "$ARCH" = aarch64 ] && { bash "$HERE/build-vbox-guest.sh" "$R" || echo "AVISO: no se pudieron instalar las Guest Additions de VirtualBox"; }
+# Pantalla de respaldo en VMs ARM64 sin controlador gráfico (DRM sobre el framebuffer de la UEFI)
+[ "$ARCH" = aarch64 ] && { bash "$HERE/build-efidrm.sh" "$R" || echo "AVISO: no se pudo compilar la pantalla de respaldo (bc-efidrm)"; }
 [ "${BC_GHOSTTY:-1}" = 0 ] || bash "$HERE/build-ghostty.sh" "$R" || echo "AVISO: no se pudo compilar Ghostty; la terminal será Alacritty"
 sed -i "s/^PRETTY_NAME=.*/PRETTY_NAME=\"BC OS $VER\"/; s/^VERSION=.*/VERSION=\"$VER\"/; s/^VERSION_ID=.*/VERSION_ID=\"$VER\"/" "$HERE/overlay/etc/os-release"
 bash "$HERE/configure-rootfs.sh" "$R"

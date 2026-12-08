@@ -232,6 +232,8 @@ install -m644 "$HERE/overlay/etc/systemd/system/bc-autoactualizar.service" "$HER
 sh "systemctl enable bc-autoactualizar.timer" || true
 install -m644 "$HERE/overlay/etc/systemd/system/bc-gpu-freq.service" "$R/etc/systemd/system/"
 sh "systemctl enable bc-gpu-freq.service" || true   # gráfica Intel sin bajar a 300 MHz entre fotogramas (tirones)
+install -m644 "$HERE/overlay/etc/systemd/system/bc-pantalla-respaldo.service" "$R/etc/systemd/system/"
+sh "systemctl enable bc-pantalla-respaldo.service" || true   # VMs ARM sin controlador gráfico: DRM sobre el framebuffer UEFI
 sh "systemctl enable greetd.service bc-login-fallback.path && systemctl set-default graphical.target"
 sh "systemctl --global enable pipewire.socket pipewire-pulse.socket wireplumber.service"
 

@@ -1,0 +1,13 @@
+[Unit]
+Description=Pantalla de respaldo de BC OS si no carga ninguna gráfica
+After=systemd-udev-trigger.service systemd-modules-load.service
+Before=greetd.service display-manager.service plymouth-quit.service
+ConditionArchitecture=arm64
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bc-pantalla-respaldo
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
