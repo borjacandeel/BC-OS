@@ -382,12 +382,14 @@ AppWindow {
                             model: [ { x: 8, w: 72, t: "↗   ⋯" }, { x: 86, w: 34, t: "❐" }, { x: 126, w: 134, t: qsTr("Buscar") } ]
                             Rectangle {
                                 required property var modelData
+                                // Tinta del cristal: oscura si el cristal está tintado o el aspecto es claro (fondo claro detrás)
+                                readonly property color ink: Settings.glassTint > 0.5 || !Theme.dark ? "#1D1D1F" : "white"
                                 x: modelData.x; y: 8; width: modelData.w; height: 34; radius: 17
-                                color: Qt.rgba(1, 1, 1, 0.18 + 0.62 * Settings.glassTint); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.45)
+                                color: Qt.rgba(1, 1, 1, 0.18 + 0.62 * Settings.glassTint); border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.45) : Qt.rgba(1, 1, 1, 0.7)
                                 Icon { visible: modelData.w > 100; x: 11; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 14
-                                       color: Settings.glassTint > 0.5 ? "#1D1D1F" : "white" }
+                                       color: parent.ink }
                                 Text { anchors.verticalCenter: parent.verticalCenter; x: modelData.w > 100 ? 31 : (parent.width - width) / 2; text: modelData.t
-                                       color: Settings.glassTint > 0.5 ? "#1D1D1F" : "white"; font.family: Theme.fontFamily; font.pixelSize: 13 }
+                                       color: parent.ink; font.family: Theme.fontFamily; font.pixelSize: 13 }
                             }
                         }
                         Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 44; color: Qt.rgba(0.96, 0.95, 0.93, 0.92)

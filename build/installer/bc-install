@@ -11,7 +11,7 @@ BOOT_TIMEOUT=5
 BOOT_COMMON="rw fsck.mode=skip preempt=full nowatchdog transparent_hugepage=madvise"
 BOOT_SPLASH="splash plymouth.ignore-serial-consoles"
 BOOT_SAFE="plymouth.enable=0"
-BOOT_CONSOLE="console=tty0 console=ttyAMA0"
+BOOT_CONSOLE="console=ttyAMA0 console=tty0"
 BOOTLOADER=grub SECURE_BOOT=0   # GRUB con el tema de BC OS de serie (systemd-boot sigue disponible)
 INITRD_MODULES="virtio_blk virtio_pci virtio_scsi virtio_gpu nvme ahci xhci_pci vfat nls_cp437 nls_iso8859_1 ext4"
 PLYMOUTH_THEME=bcos
@@ -69,7 +69,7 @@ BIOS=0   # equipo sin UEFI (PC antiguo): GRUB para BIOS en una partición bios_g
 # Arquitectura del sistema que se instala (la del origen): kernel, cargador EFI y consola serie
 if [[ -e "$SOURCE/boot/vmlinuz-linux" && ! -e "$SOURCE/boot/Image" ]]; then
   ARCH=x86_64 KIMG=vmlinuz-linux EFI_ARCH=x64 EFI_NAME=BOOTX64.EFI GRUB_TARGET=x86_64-efi
-  BOOT_CONSOLE="console=tty0 console=ttyS0"
+  BOOT_CONSOLE="console=ttyS0 console=tty0"
 else
   ARCH=aarch64 KIMG=Image EFI_ARCH=aa64 EFI_NAME=BOOTAA64.EFI GRUB_TARGET=arm64-efi
 fi

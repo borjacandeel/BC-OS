@@ -14,6 +14,11 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - REGLA DE ORO (creador 2026-11-18): CADA cambio se documenta en README.md, build/RELEASE-NOTES.md y la web (bcos/index.html) en el mismo momento. Con capturas NUEVAS de lo nuevo (docs/escritorio/capturas y assets/projects/bcos de la web), sin dejar las viejas.
 - ARM64 únicamente. Base Arch Linux ARM.
 
+## Pendiente del creador 2026-12-07: «todo lo pendiente, pulido, perfecto y súper optimizado; la versión de VirtualBox no va en ARM, arréglalo; TODOS los detalles visuales»
+- [ ] VirtualBox ARM64: reproducir (VDI 0.9.23 en QEMU aarch64) y arreglar; nueva imagen solo con permiso (el creador pide «arreglarlo»).
+- [ ] Barrido visual de todas las apps y paneles (claro/oscuro) y arreglar todo lo que se vea mal.
+- [ ] Optimización: revisar coste en reposo y al animar.
+
 ## Pendiente del creador 2026-12-03: categorías 2 y 3 enteras + Ghostty, «a fondo todo»
 - [x] Ghostty: ya compilaba en la imagen (0.9.23); ahora paquete en [bc] (aarch64, reutilizado de la release si es la misma versión; x86_64 de [extra]), bc-os depende de él, Terminal por defecto con Hyprland y elegible en Ajustes. CI de repo.yml OK (2026-12-07): ghostty-1.4.0-1-aarch64 publicado; la release se limpia sola (prune-release.sh, límite de 1000 archivos).
 - [x] 2.1 Mosaico: encajar ventanas en los bordes con marco translúcido (Hyprland: atajos de ratón no consumidores avisan al shell de pulsar/soltar; probado con Hyprland simulado y test). Falta probarlo en Hyprland real.
@@ -81,7 +86,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 
 - [x] (2026-11-24) Animaciones del panel verificadas fotograma a fotograma, apertura y cierre (BC_FRAMES, BC_BURST_CLOSE=1): Spotlight, Centro de control, Centro de notificaciones (cruzaba media pantalla → arreglado), lanzador, Mission Control, portapapeles (aparecía de golpe → arreglado), capturas ⌘⇧5 (cruzaba la pantalla → arreglado), emoji, forzar salida, galería de widgets.
 - [x] (2026-12-02) Web con capturas de la versión actual en todas partes (shoot.sh + compose.py en scratch; 2×, 9:41, carpeta de muestra). Pulido visto en ellas: Mission Control con ventanas en miniatura en cada escritorio, icono de app bajo cada ventana y widgets fundidos; fecha de polybar en castellano; hora fija en widgets/NC/Calendario; próximo evento en widget de fecha y NC; Recordatorios solo pendientes; Notas «Ayer»; icono genérico si falta.
-- [ ] Iconos (icon-designer, solo si el creador lo pide): bc-calendar.svg pone «Tue 1» fijo (en inglés; macOS muestra el día real); bc-restore (Instantáneas) no tiene icono y sale el genérico.
+- [x] Iconos (icon-designer, solo si el creador lo pide): bc-calendar.svg pone «Tue 1» fijo (en inglés; macOS muestra el día real); bc-restore (Instantáneas) no tiene icono y sale el genérico.
 - [ ] Esperando del creador: `bc-diagnostico-fps` y fps de Hyprland (debug:overlay) en el portátil tras `bc-actualizar` + reinicio.
 
 ## En curso 2026-11-23 noche (creador): categorías 2 (animaciones) y 3 (detalles visuales), todo a 60 fps mínimo, revisando cada apartado. Por tandas, con fotogramas y capturas antes/ahora.
@@ -89,12 +94,12 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 ## Animaciones de macOS a replicar (lista del creador, 73). Estado: [x] hecho · [~] parcial · [ ] falta
 ### Principales y de navegación
 - [x] 1 Genio (minimizar en curva al Dock)
-- [~] 2 Efecto escala (minimizar lineal) — existía; hoy el genio es el único efecto (falta elegir en Ajustes)
+- [x] 2 Efecto escala (minimizar lineal) — existía; hoy el genio es el único efecto (falta elegir en Ajustes)
 - [~] 3 Abrir y cerrar ventanas (zoom y desvanecimiento) — BC sí; externas solo con Hyprland
 - [x] 4 Transición a pantalla completa (Hyprland: la ventana crece con windowsMove y muelle; la barra y el Dock quedan debajo)
 - [x] 5 Organizador Visual / Stage Manager (Hyprland; Centro de control ▸ Editar controles ▸ Organizador visual)
-- [ ] 6 Ajuste en mosaico con marco translúcido al encajar en bordes
-- [ ] 7 Mostrar escritorio / Exposé (ventanas hacia fuera)
+- [x] 6 Ajuste en mosaico con marco translúcido al encajar en bordes
+- [x] 7 Mostrar escritorio / Exposé (ventanas hacia fuera)
 - [~] 8 Liquid Glass interactivo (brillos especulares y refracción dinámica) — lente fija; falta dinámico
 - [x] 9 Rebote al abrir apps en el Dock
 - [x] 10 Rebote de notificación (app que requiere atención) — Dock rebota 3 veces con «urgent» (Hyprland y sway)
@@ -112,8 +117,8 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [ ] 22 Visual Intelligence
 - [ ] 23 Herramientas de escritura con IA
 - [ ] 24 Borrador generativo en Fotos
-- [ ] 25 Fondos animados Golden Gate (bloqueo/login)
-- [ ] 26 Salvapantallas aéreos
+- [x] 25 Fondos animados Golden Gate (bloqueo/login)
+- [x] 26 Salvapantallas aéreos
 - [x] 27 Notificaciones y widgets deslizándose
 - [ ] 28 Reacciones en videollamadas
 - [ ] 29 Duplicación del iPhone
@@ -122,8 +127,8 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [~] 32 Vista rápida (zoom de expansión)
 - [x] 33 Desplazamiento en columnas del Finder (todas las carpetas de la ruta, deslizamiento suave)
 - [~] 34 Galería / Cover Flow en Archivos
-- [ ] 35 Vuelo de archivos al Dock o carpetas
-- [ ] 36 Carpetas en Launchpad
+- [x] 35 Vuelo de archivos al Dock o carpetas
+- [x] 36 Carpetas en Launchpad
 - [~] 37 Pilas del Dock (abanico/cuadrícula) — cuadrícula con entrada verificada
 - [x] 38 Nube de humo «poof» al sacar un icono del Dock
 - [ ] 39 Smart Zoom con doble toque
@@ -139,15 +144,15 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] 48 Rebote elástico al desplazar (rubberbanding)
 - [x] 49 HUD de volumen y brillo
 - [x] 50 Menús contextuales (aparición/desvanecimiento verificados fotograma a fotograma)
-- [~] 51 Popovers con flecha
+- [x] 51 Popovers con flecha
 - [x] 52 Temblor de iconos en Launchpad (mantener pulsado; ✕ en apps Flatpak con confirmación)
-- [ ] 53 Agitar el ratón para agrandar el cursor
+- [x] 53 Agitar el ratón para agrandar el cursor
 - [x] 54 Cursor de texto con parpadeo suave (TextCursor.qml, color de acento)
 - [ ] 55 Barra de pestañas compacta (navegador)
 - [x] 56 Interruptores con movimiento
 - [~] 57 Barras de progreso y anillos fluidos
 - [~] 58 Indicadores giratorios
-- [ ] 59 Cursor de espera (beachball propio)
+- [x] 59 Cursor de espera (beachball propio)
 - [x] 60 Sacudida al fallar la contraseña
 - [ ] 61 Lupa del selector de color
 - [ ] 62 Lupa/definición (diccionario)
@@ -160,7 +165,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [~] 69 Microtransiciones de controles (hover, hundirse al clic, listas)
 - [ ] 70 Texto y selección (tiradores, sugerencias, brillo al buscar)
 - [x] 71 Barras de desplazamiento overlay (aparecer, ensanchar, desvanecer)
-- [ ] 72 Detalles de apps (reloj del Dock con manecillas, calendario con fecha)
+- [x] 72 Detalles de apps (reloj del Dock con manecillas, calendario con fecha)
 - [~] 73 Cursor dinámico (mano, texto, redimensionar en bordes)
 
 ## Detalles visuales de macOS (lista del creador, 200). Estado estimado: [x] hecho · [~] parcial · [ ] falta

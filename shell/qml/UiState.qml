@@ -49,7 +49,7 @@ QtObject {
     property string mode: ""                 // "", "relax", "focus" o "night"
     property bool widgets: true
     readonly property var pinned: [
-        { kind: "archivos", name: qsTr("Archivos") }, { kind: "ajustes", name: qsTr("Configuración") },
+        { kind: "archivos", name: qsTr("Archivos") }, { kind: "ajustes", name: qsTr("Ajustes del Sistema") },
         { kind: "monitor", name: qsTr("Monitor") }, { kind: "terminal", name: qsTr("Terminal") },
         { kind: "tienda", name: qsTr("Tienda") }, { kind: "navegador", name: qsTr("Navegador") },
         { kind: "musica", name: qsTr("Música") }, { kind: "papelera", name: qsTr("Papelera") }

@@ -62,9 +62,11 @@ Item {
         // Cabecera «Centro de notificaciones» con el botón de borrar (círculo ×)
         Item {
             width: parent.width; height: px(30)
-            Text { x: px(2); anchors.verticalCenter: parent.verticalCenter; text: qsTr("Centro de notificaciones"); color: Theme.barText
+            Text { x: px(2); anchors.verticalCenter: parent.verticalCenter; text: qsTr("Centro de notificaciones")
+                   readonly property bool light: Quick.wallpaperTopLight(Settings.wallpaper)
+                   color: light ? "#1D1D1F" : Theme.barText
                    font.family: Theme.font; font.pixelSize: px(17); font.weight: Font.DemiBold
-                   style: Text.Raised; styleColor: Qt.rgba(0, 0, 0, 0.18) }
+                   style: light ? Text.Normal : Text.Raised; styleColor: Qt.rgba(0, 0, 0, 0.18) }
             Rectangle {
                 anchors.right: parent.right; anchors.rightMargin: px(2); anchors.verticalCenter: parent.verticalCenter
                 width: px(22); height: width; radius: width / 2; color: Qt.rgba(1, 1, 1, Theme.dark ? (cma.containsMouse ? 0.42 : 0.3) : (cma.containsMouse ? 0.95 : 0.8))

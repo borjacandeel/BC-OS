@@ -14,7 +14,7 @@ Item {
     visible: live && base.status !== Image.Error   // sin su SVG base, el icono normal
     readonly property real u: width / 1024
     readonly property real dpr: Screen.devicePixelRatio > 0 ? Screen.devicePixelRatio : 1
-    readonly property int px: Math.max(16, Math.ceil(width * dpr / 16) * 16)
+    readonly property int texPx: Math.max(16, Math.ceil(width * dpr / 16) * 16)
     // Medidas de los SVG base (lienzo 1024), según shell/assets/apps/LEEME-dinamicos.md
     QtObject {
         id: m
@@ -51,7 +51,7 @@ Item {
         anchors.fill: parent
         visible: li.live
         source: li.key === "bc-calendar" ? "qrc:/BCShell/apps/bc-calendar-base.svg" : li.key === "bc-clock" ? "qrc:/BCShell/apps/bc-clock-base.svg" : ""
-        sourceSize: Qt.size(li.px, li.px); smooth: true; mipmap: true
+        sourceSize: Qt.size(li.texPx, li.texPx); smooth: true; mipmap: true
     }
 
     // ---- Calendario ----

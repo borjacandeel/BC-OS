@@ -11,6 +11,7 @@ Item {
     function px(v) { return Math.round(v * s) }
     readonly property real cellW: px(100)
     readonly property real cellH: px(96)
+    readonly property bool lightWall: Quick.wallpaperTopLight(Settings.wallpaper)
     property var selected: ({})
     function isSel(n) { return selected[n] === true }
     function select(n, add) { const m = add ? Object.assign({}, selected) : {}; if (add && m[n]) delete m[n]; else m[n] = true; selected = m }
@@ -145,9 +146,6 @@ Item {
             Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: px(2); width: px(68); height: px(62); radius: px(6)
                         color: ic.dropHere ? Qt.rgba(1, 1, 1, 0.28) : desk.isSel(ic.name) ? Qt.rgba(1, 1, 1, 0.16) : "transparent"
                         border.width: ic.dropHere || desk.isSel(ic.name) ? 1 : 0; border.color: Qt.rgba(1, 1, 1, ic.dropHere ? 0.7 : 0.3) }
-            // Sombra de contacto bajo el icono, como en el escritorio de macOS (dos óvalos difusos: sin efectos ni capas)
-            Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: px(57); width: px(48); height: px(8); radius: height / 2; color: Qt.rgba(0, 0, 0, 0.18) }
-            Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: px(58); width: px(36); height: px(5); radius: height / 2; color: Qt.rgba(0, 0, 0, 0.22) }
             FileGlyph { visible: ic.kind !== "imagen" || dthumb.status !== Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: px(6); kind: ic.kind; path: ic.filePath; width: px(64); height: px(54) }
             Rectangle { visible: dthumb.status === Image.Ready; anchors.centerIn: dthumb; width: dthumb.paintedWidth + px(4); height: dthumb.paintedHeight + px(4); color: "white"; radius: px(2) }
             Image { id: dthumb; visible: status === Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: px(8); width: px(60); height: px(52)
@@ -166,9 +164,12 @@ Item {
                     Keys.onEscapePressed: desk.renaming = -1
                     onActiveFocusChanged: if (!activeFocus && visible) accepted()
                 }
-                Text { id: lbl; visible: desk.renaming !== ic.index; anchors.centerIn: parent; width: Math.min(implicitWidth, desk.cellW - px(10)); text: ic.name; color: "white"
+                Text { id: lbl; visible: desk.renaming !== ic.index; anchors.centerIn: parent; width: Math.min(implicitWidth, desk.cellW - px(10)); text: ic.name
+                       // Blanco con sombra sobre fondos oscuros; sobre fondos claros, tinta oscura (legible), salvo seleccionado
+                       color: desk.isSel(ic.name) || !desk.lightWall ? "white" : "#1D1D1F"
                        horizontalAlignment: Text.AlignHCenter; elide: Text.ElideMiddle; maximumLineCount: 2; wrapMode: Text.Wrap
-                       font.family: Theme.font; font.pixelSize: px(12); font.weight: Font.Medium; style: Text.Raised; styleColor: Qt.rgba(0, 0, 0, 0.45) }
+                       font.family: Theme.font; font.pixelSize: px(12); font.weight: Font.Medium
+                       style: desk.lightWall ? Text.Normal : Text.Raised; styleColor: Qt.rgba(0, 0, 0, 0.45) }
             }
             MouseArea {
                 id: ima

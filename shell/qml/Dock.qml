@@ -12,7 +12,7 @@ Item {
     readonly property var apps: [
         { kind: "lanzador", name: qsTr("Lanzador") },
         { kind: "archivos", name: qsTr("Archivos") },
-        { kind: "ajustes", name: qsTr("Configuración") },
+        { kind: "ajustes", name: qsTr("Ajustes del Sistema") },
         { kind: "monitor", name: qsTr("Monitor") },
         { kind: "terminal", name: qsTr("Terminal") },
         { kind: "tienda", name: qsTr("Tienda") },

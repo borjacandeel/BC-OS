@@ -7,8 +7,8 @@ R="$(realpath "${1:?uso: $0 <rootfs> <salida.iso>}")"; OUT="$(realpath -m "${2:?
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ARCH="${BC_ARCH:-aarch64}"; LABEL="BCOS_LIVE"
 source "$HERE/lib/chroot.sh"
-if [ "$ARCH" = x86_64 ]; then KIMG=vmlinuz-linux; EFI=systemd-bootx64.efi; EFIN=BOOTX64.EFI; CON="console=tty0 console=ttyS0"
-else KIMG=Image; EFI=systemd-bootaa64.efi; EFIN=BOOTAA64.EFI; CON="console=tty0 console=ttyAMA0"; fi
+if [ "$ARCH" = x86_64 ]; then KIMG=vmlinuz-linux; EFI=systemd-bootx64.efi; EFIN=BOOTX64.EFI; CON="console=ttyS0 console=tty0"
+else KIMG=Image; EFI=systemd-bootaa64.efi; EFIN=BOOTAA64.EFI; CON="console=ttyAMA0 console=tty0"; fi
 T="$(mktemp -d)"; trap 'bc_umount "$R" 2>/dev/null || true; rm -rf "$T"' EXIT
 
 # 1) initramfs live con los ganchos de archiso (squashfs + capa en RAM)

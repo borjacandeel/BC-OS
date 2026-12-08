@@ -9,6 +9,9 @@ if [ "$n" -gt 3 ]; then
   : > "$D/failed" 2>/dev/null
   exec sleep 3600
 fi
+# La gráfica virtual (vmwgfx en VirtualBox/VMware, virtio-gpu…) puede cargarse unos segundos después de arrancar
+# greetd, sobre todo en VirtualBox con Mac ARM: sin /dev/dri cage falla y se gastan los intentos. Se espera hasta 20 s.
+i=0; while [ $i -lt 100 ] && ! ls /dev/dri/card* >/dev/null 2>&1; do sleep 0.2; i=$((i + 1)); done
 export WLR_RENDERER=pixman WLR_NO_HARDWARE_CURSORS=1 QT_QUICK_BACKEND=software
 export XCURSOR_THEME=McMojave-cursors XCURSOR_SIZE=24
 export QT_QPA_PLATFORM=wayland XDG_SESSION_TYPE=wayland LANG="${LANG:-es_ES.UTF-8}" BC_GREETER_DIR="$D"
