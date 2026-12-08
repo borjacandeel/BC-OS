@@ -161,7 +161,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [ ] 65 Texto en vivo (Live Text)
 - [ ] 66 Elevación de sujeto en fotos
 - [ ] 67 Efectos de mensajes
-- [~] 68 Vaciar Papelera / copiar archivos (progreso fluido + sonido)
+- [x] 68 Vaciar Papelera (en segundo plano, ventana de progreso fluida + sonido)
 - [x] 69 Microtransiciones de controles (selector segmentado que se desliza, tirador del interruptor que se estira al pulsar, botones que se hunden)
 - [ ] 70 Texto y selección (tiradores, sugerencias, brillo al buscar)
 - [x] 71 Barras de desplazamiento overlay (aparecer, ensanchar, desvanecer)

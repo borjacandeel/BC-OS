@@ -765,6 +765,9 @@ AppWindow {
             NumberAnimation { target: bump.target; property: "scale"; to: 1; duration: Theme.d(260); easing.type: Easing.OutBack }
         }
 
+        // Progreso de vaciar la Papelera
+        WorkProgress { z: 80; width: 300; height: 64; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 40 }
+
         // ---- Vista rápida (Espacio) -----------------------------------------------------------
         Item {
             id: ql

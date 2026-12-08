@@ -1,4 +1,7 @@
 #include "filebrowser.h"
+#include <QThread>
+#include <QPointer>
+#include <QCoreApplication>
 #include <QDateTime>
 #include <cerrno>
 #include <QProcess>
@@ -257,15 +260,36 @@ bool FileBrowser::deleteAt(int row) {
     return true;
 }
 
+// Vaciar la papelera en otro hilo (antes bloqueaba la interfaz con papeleras grandes), con progreso por elemento
 bool FileBrowser::emptyTrash() {
-    const QDir files(trashPath()), info(dataHome() + "/Trash/info");
-    bool ok = true;
-    for (const QFileInfo &fi : files.entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System))
-        ok &= fi.isDir() && !fi.isSymLink() ? QDir(fi.absoluteFilePath()).removeRecursively() : QFile::remove(fi.absoluteFilePath());
-    for (const QFileInfo &fi : info.entryInfoList(QDir::Files)) QFile::remove(fi.absoluteFilePath());
-    if (!ok) emit operationFailed(tr("No se pudo vaciar la papelera"));
-    if (inTrash()) reload();
-    return ok;
+    if (m_working) return false;
+    const QDir files(trashPath());
+    const QString infoDir = dataHome() + "/Trash/info";
+    const QFileInfoList entries = files.entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System);
+    const auto clearInfo = [infoDir] { for (const QFileInfo &fi : QDir(infoDir).entryInfoList(QDir::Files)) QFile::remove(fi.absoluteFilePath()); };
+    if (entries.isEmpty()) { clearInfo(); if (inTrash()) reload(); return true; }
+    m_working = true; m_workProgress = 0; m_workLabel = tr("Vaciando la Papelera…"); emit workChanged();
+    QPointer<FileBrowser> self(this);
+    QThread *t = QThread::create([self, entries, clearInfo] {
+        bool ok = true;
+        const int n = entries.size();
+        for (int i = 0; i < n; ++i) {
+            const QFileInfo &fi = entries.at(i);
+            ok &= fi.isDir() && !fi.isSymLink() ? QDir(fi.absoluteFilePath()).removeRecursively() : QFile::remove(fi.absoluteFilePath());
+            const double p = double(i + 1) / n;
+            QMetaObject::invokeMethod(qApp, [self, p] { if (self) { self->m_workProgress = p; emit self->workChanged(); } }, Qt::QueuedConnection);
+        }
+        clearInfo();
+        QMetaObject::invokeMethod(qApp, [self, ok] {
+            if (!self) return;
+            self->m_working = false; self->m_workProgress = 1; emit self->workChanged();
+            if (!ok) emit self->operationFailed(FileBrowser::tr("No se pudo vaciar la papelera"));
+            if (self->inTrash()) self->reload();
+        }, Qt::QueuedConnection);
+    });
+    connect(t, &QThread::finished, t, &QObject::deleteLater);
+    t->start(QThread::LowPriority);
+    return true;
 }
 
 void FileBrowser::back() {

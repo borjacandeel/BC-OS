@@ -17,6 +17,10 @@ class FileBrowser : public QAbstractListModel {
     Q_PROPERTY(int count READ rowCount NOTIFY countChanged)
     Q_PROPERTY(QVariantList crumbs READ crumbs NOTIFY pathChanged)
     Q_PROPERTY(bool inTrash READ inTrash NOTIFY pathChanged)
+    // Operación larga en segundo plano (vaciar la papelera): progreso 0–1 para la ventana de progreso
+    Q_PROPERTY(bool working READ working NOTIFY workChanged)
+    Q_PROPERTY(double workProgress READ workProgress NOTIFY workChanged)
+    Q_PROPERTY(QString workLabel READ workLabel NOTIFY workChanged)
 public:
     enum Roles { NameRole = Qt::UserRole + 1, PathRole, KindRole, IsDirRole, SizeRole, ModifiedRole, TagsRole, MimeRole };
     explicit FileBrowser(QObject *parent = nullptr);
@@ -25,6 +29,9 @@ public:
     QHash<int, QByteArray> roleNames() const override;
 
     QString path() const { return m_path; }
+    bool working() const { return m_working; }
+    double workProgress() const { return m_workProgress; }
+    QString workLabel() const { return m_workLabel; }
     QString filter() const { return m_filter; }
     void setFilter(const QString &f);
     bool canBack() const { return m_hpos > 0; }
@@ -73,6 +80,7 @@ signals:
     void filterChanged();
     void historyChanged();
     void countChanged();
+    void workChanged();
 
 private:
     void load(const QString &path);
@@ -86,4 +94,7 @@ private:
     // Cambios en la carpeta abierta por inotify (antes el escritorio y la papelera del Dock se sondeaban cada 4-5 s)
     QFileSystemWatcher m_watch;
     QTimer m_settle;
+    bool m_working = false;
+    double m_workProgress = 0;
+    QString m_workLabel;
 };

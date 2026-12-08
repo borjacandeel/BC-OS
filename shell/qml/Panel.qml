@@ -421,6 +421,15 @@ LayerWindow {
         SnapFrame { id: snapFrame; origin: Qt.point(snapWin.screen ? snapWin.screen.virtualX : 0, snapWin.screen ? snapWin.screen.virtualY : 0) }
     }
 
+    // Progreso de vaciar la Papelera (desde el Dock o el menú): pastilla de vidrio arriba a la derecha
+    LayerWindow {
+        id: workWin
+        layer: "overlay"; edges: ["top", "right"]; margins: [UiState.barH + Theme.px(6), Theme.px(10), 0, 0]
+        scope: "bc-progreso"; passthrough: true
+        width: Theme.px(300); height: Theme.px(64)
+        shown: !UiState.classic && (Files.working || workProg.visible || AppConfig.demo === "progreso")
+        WorkProgress { id: workProg; anchors.fill: parent }
+    }
     Timer { id: osdDelay; property string kind: "volume"; interval: 180; onTriggered: if (!UiState.locked) { osdWin.shown = true; osd.show(kind) } }
     // OSD de volumen y brillo
     LayerWindow {

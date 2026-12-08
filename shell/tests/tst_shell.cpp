@@ -100,6 +100,19 @@ private slots:
         QVERIFY(b.deleteAt(0));
         QCOMPARE(b.rowCount(), 0);
         QVERIFY(b.emptyTrash());
+        QTRY_VERIFY(!b.working());
+        // Papelera con contenido: se vacía en segundo plano con progreso
+        b.open(d.filePath("trabajo"));
+        QFile f2(d.filePath("trabajo/borrar.txt")); QVERIFY(f2.open(QIODevice::WriteOnly)); f2.write("x"); f2.close();
+        b.reload(); row = -1;
+        for (int i = 0; i < b.rowCount(); ++i) if (b.nameAt(i) == "borrar.txt") row = i;
+        QVERIFY(row >= 0 && b.trashAt(row));
+        b.openTrash();
+        QCOMPARE(b.rowCount(), 1);
+        QVERIFY(b.emptyTrash());
+        QTRY_VERIFY(!b.working());
+        QCOMPARE(b.workProgress(), 1.0);
+        QCOMPARE(b.rowCount(), 0);
         QVERIFY(!b.trashAt(0));  // no se puede enviar a la papelera desde la papelera
     }
     void carpetaInexistente() {
