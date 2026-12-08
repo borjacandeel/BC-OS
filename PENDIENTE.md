@@ -15,9 +15,9 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - ARM64 únicamente. Base Arch Linux ARM.
 
 ## Pendiente del creador 2026-12-07: «todo lo pendiente, pulido, perfecto y súper optimizado; la versión de VirtualBox no va en ARM, arréglalo; TODOS los detalles visuales»
-- [ ] VirtualBox ARM64: reproducir (VDI 0.9.23 en QEMU aarch64) y arreglar; nueva imagen solo con permiso (el creador pide «arreglarlo»).
-- [ ] Barrido visual de todas las apps y paneles (claro/oscuro) y arreglar todo lo que se vea mal.
-- [ ] Optimización: revisar coste en reposo y al animar.
+- [~] VirtualBox ARM64: causa probable = sin DRM (vmwgfx no carga y el kernel ALARM no trae simpledrm/efidrm) → vmwgfx en initramfs, consola en pantalla, espera a /dev/dri y respaldo bc-efidrm (efidrm externo atado al framebuffer UEFI con driver_override). Verificado en QEMU aarch64 sin gráfica virtio: login OK. Imagen 0.9.24-beta (VDI) lanzada en CI (run 47964862152); falta que el creador lo pruebe en VirtualBox.
+- [~] Barrido visual de todas las apps y paneles (claro/oscuro) y arreglar todo lo que se vea mal. Hecho: tipografía Inter con tracking dinámico e Inter Display, cifras tabulares, textos sobre fondos claros, Bienvenida en 800×600.
+- [~] Optimización: Reloj con refresco adaptativo (33 ms solo con cronómetro en marcha y visible); escritorio y papelera del Dock por inotify en vez de sondeo cada 4-5 s. Seguir revisando.
 
 ## Pendiente del creador 2026-12-03: categorías 2 y 3 enteras + Ghostty, «a fondo todo»
 - [x] Ghostty: ya compilaba en la imagen (0.9.23); ahora paquete en [bc] (aarch64, reutilizado de la release si es la misma versión; x86_64 de [extra]), bc-os depende de él, Terminal por defecto con Hyprland y elegible en Ajustes. CI de repo.yml OK (2026-12-07): ghostty-1.4.0-1-aarch64 publicado; la release se limpia sola (prune-release.sh, límite de 1000 archivos).
