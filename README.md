@@ -143,6 +143,14 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
     <td width="50%"><img src="docs/escritorio/capturas/40-ajustes-fondos.jpg" alt="Ajustes, Fondo de pantalla"><br><sub><b>Fondo de pantalla</b>: miniaturas al instante, esquinas redondeadas y anillo de selección.</sub></td>
   </tr>
   <tr>
+    <td width="50%"><img src="docs/escritorio/capturas/41-pila-abanico.jpg" alt="Pila de Descargas en abanico"><br><sub><b>Pila en abanico</b>: con pocos archivos, la pila de Descargas se abre en abanico sobre su icono del Dock.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/42-escritorio-pilas.jpg" alt="Pilas en el escritorio"><br><sub><b>Pilas en el escritorio</b>: agrupa por tipo; un clic abre la pila en su sitio.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/escritorio/capturas/43-menu-ayuda.jpg" alt="Búsqueda en el menú Ayuda"><br><sub><b>Ayuda</b>: busca en todos los menús de la app; Intro abre el primer resultado.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/44-archivos-galeria.jpg" alt="Galería de Archivos"><br><sub><b>Galería</b>: la miniatura seleccionada se centra y crece; la vista previa entra con un fundido.</sub></td>
+  </tr>
+  <tr>
     <td colspan="2" align="center"><img src="docs/escritorio/capturas/17-bienvenida-equipo.jpg" alt="Bienvenida: máquina virtual o equipo físico" width="70%"><br><sub><b>Primer arranque</b>: máquina virtual (ligero) o equipo físico (GPU, desenfoque real); se detecta solo.</sub></td>
   </tr>
 </table>

@@ -35,6 +35,8 @@ Llegan también a los equipos instalados con `sudo bc-actualizar` (después, rei
 - **Mission Control** con viñeta: bordes más oscuros, como la profundidad de macOS.
 - **Vaciar la Papelera** ya no congela el escritorio: se hace en segundo plano con una ventana de progreso de vidrio.
 - Indicador giratorio de macOS (12 radios) en la Tienda y en el inicio de sesión; la barra de progreso de Música avanza sin saltos.
+- **Inicio de sesión y bloqueo** más fluidos: la hora baja a su sitio y, un instante después, sube el usuario con la contraseña; con GPU, el fondo se asienta con un leve acercamiento. Al entrar, la hora sube, el panel baja y todo se funde. La sacudida de contraseña incorrecta es amortiguada, como en macOS.
+- **Hojas y alertas**: el velo de detrás se aclara progresivamente hacia abajo.
 - **Tienda**: deslizar hacia abajo una lista la recarga; el banner destacado ya no tapa el texto con el logotipo y su botón «Obtener» es blanco y legible.
 - **Aplicaciones con páginas**, como el Launchpad: puntos abajo y una página por gesto de rueda o panel táctil.
 - **Borrar apps desde Aplicaciones**: al mantener pulsado un icono, los iconos tiemblan y las apps Flatpak muestran ✕ (pide confirmación).
