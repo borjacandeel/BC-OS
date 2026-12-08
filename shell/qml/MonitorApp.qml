@@ -221,7 +221,7 @@ AppWindow {
         Rectangle {
             width: 420; height: 160; radius: 16; anchors.horizontalCenter: parent.horizontalCenter
             y: quitSheet.open ? 16 : -40
-            Behavior on y { NumberAnimation { duration: Theme.d(Theme.durSheet); easing.type: Theme.easeEmphasized } }
+            Behavior on y { NumberAnimation { duration: Theme.d(Theme.durSheet); easing: Theme.springSmooth } }
             color: Theme.popupFill; border.width: 1; border.color: Theme.hairline
             MouseArea { anchors.fill: parent }
             Text { x: 20; y: 20; width: parent.width - 40; wrapMode: Text.Wrap; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold

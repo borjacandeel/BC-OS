@@ -8,6 +8,8 @@
 #include <QSettings>
 #include <QTimer>
 #include <QElapsedTimer>
+#include <QFile>
+#include <QMutex>
 #include "installer.h"
 #include "portal.h"
 #include <QQmlExpression>
@@ -346,6 +348,49 @@ int main(int argc, char *argv[]) {
                 });
             } else tick->start();
         });
+        return app.exec();
+    }
+    // Banco de fluidez en tiempo real: BC_PERF=<guion> con líneas «<ms> <js>» (JS en el contexto del panel, a su hora
+    // real) y «<ms> fin». Escribe en BC_PERF_OUT (CSV) cada fotograma de cada superficie: hora (ms), superficie, coste
+    // de sincronizar+dibujar (µs). tools/bench/fluidez.py lo resume (fotogramas, huecos, coste medio y p95).
+    if (const QString perf = qEnvironmentVariable("BC_PERF"); !perf.isEmpty()) {
+        QFile sf(perf);
+        if (!sf.open(QIODevice::ReadOnly)) { qCritical() << "BC_PERF: no se puede leer" << perf; return 7; }
+        auto *clock = new QElapsedTimer; clock->start();
+        auto *out = new QFile(qEnvironmentVariable("BC_PERF_OUT", QStringLiteral("/tmp/bc-perf.csv")));
+        out->open(QIODevice::WriteOnly | QIODevice::Truncate);
+        out->write("ms,superficie,coste_us\n");
+        auto *mtx = new QMutex;
+        auto hook = [clock, out, mtx](QQuickWindow *qw) {
+            if (qw->property("_bcPerf").toBool()) return;
+            qw->setProperty("_bcPerf", true);
+            auto *t0 = new QElapsedTimer;
+            QObject::connect(qw, &QQuickWindow::beforeSynchronizing, qw, [t0] { t0->start(); }, Qt::DirectConnection);
+            QObject::connect(qw, &QQuickWindow::afterRendering, qw, [qw, t0, clock, out, mtx] {
+                if (!t0->isValid()) return;
+                const qint64 us = t0->nsecsElapsed() / 1000; t0->invalidate();
+                const QString sc = qw->property("scope").toString();
+                QMutexLocker l(mtx);
+                out->write(QStringLiteral("%1,%2,%3\n").arg(clock->nsecsElapsed() / 1e6, 0, 'f', 2)
+                               .arg(sc.isEmpty() ? QStringLiteral("app") : sc).arg(us).toUtf8());
+            }, Qt::DirectConnection);
+        };
+        auto hookAll = [hook] { for (QWindow *w : QGuiApplication::topLevelWindows()) if (auto *qw = qobject_cast<QQuickWindow *>(w)) hook(qw); };
+        hookAll();
+        auto *poll = new QTimer(&app); QObject::connect(poll, &QTimer::timeout, &app, hookAll); poll->start(100);
+        const QStringList lines = QString::fromUtf8(sf.readAll()).split('\n', Qt::SkipEmptyParts);
+        for (const QString &ln : lines) {
+            if (ln.startsWith('#')) continue;
+            const int ms = ln.section(' ', 0, 0).toInt();
+            const QString code = ln.section(' ', 1);
+            QTimer::singleShot(ms, &app, [&app, &win, code, out, mtx, clock] {
+                if (code.trimmed() == QLatin1String("fin")) { QMutexLocker l(mtx); out->flush(); app.exit(0); return; }
+                { QMutexLocker l(mtx); out->write(QStringLiteral("%1,#,%2\n").arg(clock->nsecsElapsed() / 1e6, 0, 'f', 2).arg(QString(code).replace(',', ';')).toUtf8()); }
+                QQmlExpression ex(QQmlEngine::contextForObject(win), win, code);
+                ex.evaluate();
+                if (ex.hasError()) qWarning() << "BC_PERF:" << ex.error().toString();
+            });
+        }
         return app.exec();
     }
     if (p.isSet(oShot) || p.isSet(oCheck)) {

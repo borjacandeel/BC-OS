@@ -175,8 +175,8 @@ AppWindow {
                 scale: 1
                 SequentialAnimation on scale {
                     running: index === find.cur
-                    NumberAnimation { to: 1.35; duration: Theme.d(90); easing.type: Easing.OutQuad }
-                    NumberAnimation { to: 1.0; duration: Theme.d(160); easing.type: Easing.OutBack }
+                    NumberAnimation { to: 1.35; duration: Theme.d(90); easing: Theme.springSmooth }
+                    NumberAnimation { to: 1.0; duration: Theme.d(160); easing: Theme.springSnappy }
                 }
             }
         }

@@ -149,8 +149,8 @@ Item {
             required property var modelData
             readonly property bool isOpen: desk.openStack === modelData.key
             x: desk.defaultPos(modelData.slot).x; y: desk.defaultPos(modelData.slot).y
-            Behavior on x { NumberAnimation { duration: Theme.d(320); easing.type: Easing.OutCubic } }
-            Behavior on y { NumberAnimation { duration: Theme.d(320); easing.type: Easing.OutCubic } }
+            Behavior on x { NumberAnimation { duration: Theme.d(320); easing: Theme.springSmooth } }
+            Behavior on y { NumberAnimation { duration: Theme.d(320); easing: Theme.springSmooth } }
             width: desk.cellW; height: desk.cellH
             Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: px(2); width: px(68); height: px(62); radius: px(6)
                         color: st.isOpen ? Qt.rgba(1, 1, 1, 0.16) : "transparent"; border.width: st.isOpen ? 1 : 0; border.color: Qt.rgba(1, 1, 1, 0.3) }
@@ -181,13 +181,13 @@ Item {
             readonly property bool tucked: stacked && desk.plan.hidden[name] === true     // dentro de una pila cerrada
             x: stacked ? desk.defaultPos(desk.plan.slot[name]).x : saved ? saved[0] * desk.s : desk.defaultPos(index).x
             y: stacked ? desk.defaultPos(desk.plan.slot[name]).y : saved ? saved[1] * desk.s : desk.defaultPos(index).y
-            Behavior on x { enabled: desk.stacks && !ima.drag.active && !flyAnim.running; NumberAnimation { duration: Theme.d(320); easing.type: Easing.OutCubic } }
-            Behavior on y { enabled: desk.stacks && !ima.drag.active && !flyAnim.running; NumberAnimation { duration: Theme.d(320); easing.type: Easing.OutCubic } }
+            Behavior on x { enabled: desk.stacks && !ima.drag.active && !flyAnim.running; NumberAnimation { duration: Theme.d(320); easing: Theme.springSmooth } }
+            Behavior on y { enabled: desk.stacks && !ima.drag.active && !flyAnim.running; NumberAnimation { duration: Theme.d(320); easing: Theme.springSmooth } }
             visible: opacity > 0.01
             opacity: tucked ? 0 : 1
             scale: tucked ? 0.6 : 1
             Behavior on opacity { enabled: !flyAnim.running; NumberAnimation { duration: Theme.d(220) } }
-            Behavior on scale { enabled: !flyAnim.running && !bumpAnim.running; NumberAnimation { duration: Theme.d(260); easing.type: Easing.OutCubic } }
+            Behavior on scale { enabled: !flyAnim.running && !bumpAnim.running; NumberAnimation { duration: Theme.d(260); easing: Theme.springSmooth } }
             width: desk.cellW; height: desk.cellH
             readonly property string dropPath: kind === "carpeta" ? filePath : ""
             readonly property bool dropHere: desk.dropOn !== "" && desk.dropOn === name
@@ -209,8 +209,8 @@ Item {
             function bump(done) { afterBump = done; bumpAnim.start() }
             SequentialAnimation {
                 id: bumpAnim
-                NumberAnimation { target: ic; property: "scale"; to: 1.14; duration: Theme.d(110); easing.type: Easing.OutQuad }
-                NumberAnimation { target: ic; property: "scale"; to: 1; duration: Theme.d(260); easing.type: Easing.OutBack }
+                NumberAnimation { target: ic; property: "scale"; to: 1.14; duration: Theme.d(110); easing: Theme.springSmooth }
+                NumberAnimation { target: ic; property: "scale"; to: 1; duration: Theme.d(260); easing: Theme.springSnappy }
                 onFinished: if (ic.afterBump) ic.afterBump()
             }
             Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: px(2); width: px(68); height: px(62); radius: px(6)

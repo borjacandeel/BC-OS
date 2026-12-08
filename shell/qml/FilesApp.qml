@@ -36,7 +36,7 @@ AppWindow {
     // ocultar/mostrar deslizándose (sideT 0–1) mientras el contenido se ensancha a la vez
     property real userSideW: 220
     property real sideT: sidebar ? 1 : 0
-    Behavior on sideT { enabled: !Theme.reduced; NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
+    Behavior on sideT { enabled: !Theme.reduced; NumberAnimation { duration: 280; easing: Theme.springSmooth } }
     readonly property real sideW: Math.round(userSideW * sideT)
     readonly property var places: [
         { key: "home", name: qsTr("Inicio"), icon: Icons.home },
@@ -369,8 +369,8 @@ AppWindow {
                 ParallelAnimation {
                     id: areaZoom
                     property real from: 0.955
-                    NumberAnimation { target: area; property: "z0"; from: areaZoom.from; to: 1; duration: 260; easing.type: Easing.OutCubic }
-                    NumberAnimation { target: area; property: "opacity"; from: 0.25; to: 1; duration: 200; easing.type: Easing.OutQuad }
+                    NumberAnimation { target: area; property: "z0"; from: areaZoom.from; to: 1; duration: 260; easing: Theme.springSmooth }
+                    NumberAnimation { target: area; property: "opacity"; from: 0.25; to: 1; duration: 200; easing: Theme.springSmooth }
                 }
                 transform: Scale { origin.x: area.width / 2; origin.y: area.height / 3; xScale: area.z0; yScale: area.z0 }
 
@@ -475,7 +475,7 @@ AppWindow {
                                        // Triángulo ▸ de las carpetas: despliega su contenido debajo, sangrado
                                        Text { visible: lr.kind === "carpeta"; x: 2; anchors.verticalCenter: parent.verticalCenter; text: "▸"; font.pixelSize: 11
                                               color: win.current === lr.index ? "white" : Theme.textSecondary; rotation: lr.open ? 90 : 0
-                                              Behavior on rotation { NumberAnimation { duration: Theme.d(160); easing.type: Easing.OutCubic } }
+                                              Behavior on rotation { NumberAnimation { duration: Theme.d(160); easing: Theme.springSmooth } }
                                               MouseArea { anchors.fill: parent; anchors.margins: -5; z: 2; onClicked: win.toggleExpand(lr.filePath) } }
                                        FileGlyph { x: 16; anchors.verticalCenter: parent.verticalCenter; kind: lr.kind; path: lr.name; width: 18; height: 16 }
                                        Text { x: 40; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 60; text: lr.name; elide: Text.ElideMiddle; color: lr.ink; font.family: Theme.fontFamily; font.pixelSize: 12 }
@@ -520,7 +520,7 @@ AppWindow {
                     function toEnd() { colScroll.to = Math.max(0, contentWidth - width); colScroll.restart() }
                     onContentWidthChanged: toEnd()
                     onWidthChanged: contentX = Math.max(0, contentWidth - width)
-                    NumberAnimation { id: colScroll; target: colFlick; property: "contentX"; duration: Theme.d(260); easing.type: Easing.OutCubic }
+                    NumberAnimation { id: colScroll; target: colFlick; property: "contentX"; duration: Theme.d(260); easing: Theme.springSmooth }
                 Row {
                     id: colRow
                     height: colFlick.height
@@ -596,8 +596,8 @@ AppWindow {
                         }
                         ParallelAnimation {
                             id: galIn
-                            NumberAnimation { target: galPrev; property: "opacity"; from: 0.35; to: 1; duration: 220; easing.type: Easing.OutCubic }
-                            NumberAnimation { target: galPrev; property: "dx"; to: 0; duration: 260; easing.type: Easing.OutCubic }
+                            NumberAnimation { target: galPrev; property: "opacity"; from: 0.35; to: 1; duration: 220; easing: Theme.springSmooth }
+                            NumberAnimation { target: galPrev; property: "dx"; to: 0; duration: 260; easing: Theme.springSmooth }
                         }
                     }
                     // Tira de miniaturas: la seleccionada se centra deslizándose y crece un poco, con anillo de resalte
@@ -615,7 +615,7 @@ AppWindow {
                             readonly property bool on: win.current === index
                             y: 8; width: 72; height: 72; radius: 8; color: Theme.tileFill
                             scale: on ? 1.1 : 1
-                            Behavior on scale { NumberAnimation { duration: Theme.d(180); easing.type: Easing.OutCubic } }
+                            Behavior on scale { NumberAnimation { duration: Theme.d(180); easing: Theme.springSmooth } }
                             border.width: on ? 2.5 : 0; border.color: Theme.accent
                             Image { anchors.fill: parent; anchors.margins: 4; visible: parent.kind === "imagen"; source: visible ? "file://" + parent.filePath : ""
                                     sourceSize: Qt.size(128, 128); fillMode: Image.PreserveAspectCrop; asynchronous: true }
@@ -810,7 +810,7 @@ AppWindow {
                 x: parent.width - 14; y: -6; width: 20; height: 20; radius: 10
                 color: "#30D158"; border.width: 1.5; border.color: "white"
                 scale: win.dragCopy && !win.dropTrash ? 1 : 0
-                Behavior on scale { NumberAnimation { duration: Theme.d(140); easing.type: Easing.OutBack } }
+                Behavior on scale { NumberAnimation { duration: Theme.d(140); easing: Theme.springSnappy } }
                 Rectangle { anchors.centerIn: parent; width: 10; height: 2; radius: 1; color: "white" }
                 Rectangle { anchors.centerIn: parent; width: 2; height: 10; radius: 1; color: "white" }
             }
@@ -826,8 +826,8 @@ AppWindow {
         }
         ParallelAnimation {
             id: back
-            NumberAnimation { target: proxy; property: "x"; to: win.drag ? win.drag.from.x - 32 : 0; duration: Theme.d(280); easing.type: Easing.OutCubic }
-            NumberAnimation { target: proxy; property: "y"; to: win.drag ? win.drag.from.y - 30 : 0; duration: Theme.d(280); easing.type: Easing.OutCubic }
+            NumberAnimation { target: proxy; property: "x"; to: win.drag ? win.drag.from.x - 32 : 0; duration: Theme.d(280); easing: Theme.springSmooth }
+            NumberAnimation { target: proxy; property: "y"; to: win.drag ? win.drag.from.y - 30 : 0; duration: Theme.d(280); easing: Theme.springSmooth }
             NumberAnimation { target: proxy; property: "opacity"; to: 0.2; duration: Theme.d(280) }
             onFinished: { win.drag = null; win.dropItem = null; win.dragCopy = false; proxy.opacity = 0.85
                           proxy.x = Qt.binding(() => win.dragPos.x - 32); proxy.y = Qt.binding(() => win.dragPos.y - 30) }
@@ -842,8 +842,8 @@ AppWindow {
                 if (bump.trash) Files.trashFile(bump.src); else Files.transfer(bump.src, bump.dir, bump.copy)
                 win.movedPath = ""
             }
-            NumberAnimation { target: bump.target; property: "scale"; to: 1.12; duration: Theme.d(110); easing.type: Easing.OutQuad }
-            NumberAnimation { target: bump.target; property: "scale"; to: 1; duration: Theme.d(260); easing.type: Easing.OutBack }
+            NumberAnimation { target: bump.target; property: "scale"; to: 1.12; duration: Theme.d(110); easing: Theme.springSmooth }
+            NumberAnimation { target: bump.target; property: "scale"; to: 1; duration: Theme.d(260); easing: Theme.springSnappy }
         }
 
         // Progreso de vaciar la Papelera
@@ -874,7 +874,7 @@ AppWindow {
                 anchors.centerIn: parent; width: parent.width * 0.72; height: parent.height * 0.82; radius: Theme.windowRadius
                 color: Theme.popupFill; border.width: 1; border.color: Theme.hairline
                 property real t: ql.open ? 1 : 0
-                Behavior on t { NumberAnimation { duration: Theme.d(Theme.durQuickLook * 1.4); easing.type: Theme.easeEmphasized } }
+                Behavior on t { NumberAnimation { duration: Theme.d(Theme.durQuickLook * 1.4); easing: Theme.springSmooth } }
                 scale: 0.08 + 0.92 * t
                 transform: Translate { x: (ql.from.x - ql.width / 2) * (1 - qlCard.t); y: (ql.from.y - ql.height / 2) * (1 - qlCard.t) }
                 MouseArea { anchors.fill: parent }
@@ -901,7 +901,7 @@ AppWindow {
                             required property string modelData
                             width: 22; height: 22; radius: 11; color: win.tagColors[modelData]
                             scale: tgm.containsMouse ? 1.18 : 1
-                            Behavior on scale { NumberAnimation { duration: Theme.dur(120); easing.type: Easing.OutCubic } }
+                            Behavior on scale { NumberAnimation { duration: Theme.dur(120); easing: Theme.springSmooth } }
                             MouseArea { id: tgm; anchors.fill: parent; hoverEnabled: true
                                         onContainsMouseChanged: tagMenu.hover = containsMouse ? parent.modelData : (tagMenu.hover === parent.modelData ? "" : tagMenu.hover)
                                         onClicked: { Files.setTag(win.current, parent.modelData); tagMenu.hide() } }
@@ -997,7 +997,7 @@ AppWindow {
             scale: open ? 1 : 0.95
             transformOrigin: Item.TopLeft
             Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durMenuOpen) } }
-            Behavior on scale { NumberAnimation { duration: Theme.d(Theme.durMenuOpen); easing.type: Theme.easeStandard } }
+            Behavior on scale { NumberAnimation { duration: Theme.d(Theme.durMenuOpen); easing: Theme.springSmooth } }
             Rectangle { anchors.fill: parent; radius: Theme.menuRadius; color: Theme.popupFill; border.width: 1; border.color: Theme.hairline }
             Column {
                 id: ctxCol
@@ -1064,7 +1064,7 @@ AppWindow {
             Rectangle {
                 width: 380; height: 152; radius: 16; anchors.horizontalCenter: parent.horizontalCenter
                 y: nameDialog.open ? 20 : -40
-                Behavior on y { NumberAnimation { duration: Theme.d(Theme.durSheet); easing.type: Theme.easeEmphasized } }
+                Behavior on y { NumberAnimation { duration: Theme.d(Theme.durSheet); easing: Theme.springSmooth } }
                 color: Theme.popupFill; border.width: 1; border.color: Theme.hairline
                 MouseArea { anchors.fill: parent }
                 Text { x: 20; y: 20; text: fx.nameMode === "new" ? qsTr("Nueva carpeta") : qsTr("Cambiar nombre")

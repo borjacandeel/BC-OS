@@ -1,3 +1,4 @@
+#include <cmath>
 #include "renderengine.h"
 #include <QTime>
 #include <QGuiApplication>
@@ -374,3 +375,25 @@ bool RenderEngine::frameWindow(qreal meanMs, qreal droppedPct) {
     publish();
     return tierIndex() != before;
 }
+
+// Muelle amortiguado (WWDC23 «Animate with springs»): duración perceptiva = periodo sin amortiguar (ω0 = 2π),
+// amortiguamiento ζ = 1 − rebote. Normalizado para terminar exactamente en 1 al acabar la animación.
+namespace {
+template <int B> qreal springAt(qreal t)
+{
+    constexpr double W = 6.283185307179586, z = 1.0 - B / 100.0;
+    auto y = [](double t) {
+        if (z >= 1.0) return 1.0 - (1.0 + W * t) * std::exp(-W * t);
+        const double wd = W * std::sqrt(1.0 - z * z);
+        return 1.0 - std::exp(-z * W * t) * (std::cos(wd * t) + z * W / wd * std::sin(wd * t));
+    };
+    static const double end = y(1.0);
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    return y(t) / end;
+}
+QEasingCurve make(QEasingCurve::EasingFunction f) { QEasingCurve c; c.setCustomType(f); return c; }
+}
+QEasingCurve RenderEngine::springSmooth() { static const QEasingCurve c = make(springAt<0>); return c; }
+QEasingCurve RenderEngine::springSnappy() { static const QEasingCurve c = make(springAt<15>); return c; }
+QEasingCurve RenderEngine::springBouncy() { static const QEasingCurve c = make(springAt<30>); return c; }

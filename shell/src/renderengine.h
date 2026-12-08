@@ -1,5 +1,6 @@
 #pragma once
 #include <QAtomicInt>
+#include <QEasingCurve>
 #include <QElapsedTimer>
 #include <QJsonObject>
 #include <QObject>
@@ -39,9 +40,16 @@ class RenderEngine : public QObject {
     Q_PROPERTY(int offscreenLayers READ offscreenLayers NOTIFY changed)
     Q_PROPERTY(QString profileJson READ profileJson NOTIFY changed)
     Q_PROPERTY(QString gpuSummary READ gpuSummary NOTIFY changed)
+    // Muelles de Apple (SwiftUI .smooth / .snappy / .bouncy): curva física exacta, arranca con velocidad 0
+    Q_PROPERTY(QEasingCurve springSmooth READ springSmooth CONSTANT)
+    Q_PROPERTY(QEasingCurve springSnappy READ springSnappy CONSTANT)
+    Q_PROPERTY(QEasingCurve springBouncy READ springBouncy CONSTANT)
     Q_PROPERTY(qreal frameMs READ frameMs NOTIFY statsChanged)     // media de la última ventana de medida
     Q_PROPERTY(qreal droppedPct READ droppedPct NOTIFY statsChanged)
 public:
+    static QEasingCurve springSmooth();
+    static QEasingCurve springSnappy();
+    static QEasingCurve springBouncy();
     static RenderEngine *instance();
     // Llamar ANTES de crear QGuiApplication: decide el backend de Qt Quick de este proceso
     static QString configureBackend();

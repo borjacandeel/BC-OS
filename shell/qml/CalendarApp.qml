@@ -190,7 +190,7 @@ AppWindow {
                     anchors.verticalCenter: parent.verticalCenter; width: 32; height: 18; radius: 9
                     color: newPop.allDay ? Theme.tileFill : Theme.accent
                     Rectangle { x: newPop.allDay ? 2 : 16; y: 2; width: 14; height: 14; radius: 7; color: "white"
-                                Behavior on x { NumberAnimation { duration: Theme.dur(160); easing.type: Easing.OutCubic } } }
+                                Behavior on x { NumberAnimation { duration: Theme.dur(160); easing: Theme.springSmooth } } }
                     MouseArea { anchors.fill: parent; onClicked: newPop.allDay = !newPop.allDay }
                 }
                 Stepper { visible: !newPop.allDay; fieldWidth: 34; value: newPop.hh; from: 0; to: 23; wrap: true; digits: 2; onEdited: (v) => newPop.hh = v }

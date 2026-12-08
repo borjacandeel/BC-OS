@@ -140,7 +140,7 @@ AppWindow {
                 anchors.centerIn: parent
                 width: implicitWidth * frame.s; height: implicitHeight * frame.s
                 rotation: win.rot
-                Behavior on rotation { NumberAnimation { duration: Theme.d(220); easing.type: Theme.easeStandard } }
+                Behavior on rotation { NumberAnimation { duration: Theme.d(220); easing: Theme.springSmooth } }
                 visible: win.info && win.info.kind === "imagen"
                 source: visible ? "file://" + win.info.path : ""
                 asynchronous: true; smooth: true; mipmap: true
@@ -173,8 +173,8 @@ AppWindow {
         visible: opacity > 0.01; z: 10
         opacity: shown ? 1 : 0
         scale: shown ? 1 : 0.96
-        Behavior on opacity { NumberAnimation { duration: Theme.d(160); easing.type: Easing.OutCubic } }
-        Behavior on scale { NumberAnimation { duration: Theme.d(180); easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: Theme.d(160); easing: Theme.springSmooth } }
+        Behavior on scale { NumberAnimation { duration: Theme.d(180); easing: Theme.springSmooth } }
         x: parent.width - width - 16; y: 12; width: 270; height: hudBar.height + infoCol.height + 22
         Rectangle { anchors.fill: parent; anchors.topMargin: 6; anchors.margins: -2; radius: 12; color: Qt.rgba(0, 0, 0, 0.25); z: -1 }
         Rectangle {

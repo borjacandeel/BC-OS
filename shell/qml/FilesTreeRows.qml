@@ -37,7 +37,7 @@ Column {
                         readonly property real indent: tree.depth * 16
                         Text { visible: tr.isFolder; x: parent.indent + 2; anchors.verticalCenter: parent.verticalCenter; text: "▸"; color: parent.parent.parent.ink2
                                font.pixelSize: 11; rotation: tr.open ? 90 : 0
-                               Behavior on rotation { NumberAnimation { duration: Theme.d(160); easing.type: Easing.OutCubic } }
+                               Behavior on rotation { NumberAnimation { duration: Theme.d(160); easing: Theme.springSmooth } }
                                MouseArea { anchors.fill: parent; anchors.margins: -5; onClicked: tree.host.toggleExpand(tr.filePath) } }
                         FileGlyph { x: parent.indent + 16; anchors.verticalCenter: parent.verticalCenter; kind: tr.kind; path: tr.name; width: 18; height: 16 }
                         Text { x: parent.indent + 40; anchors.verticalCenter: parent.verticalCenter; width: parent.width - x - 8; text: tr.name; elide: Text.ElideMiddle

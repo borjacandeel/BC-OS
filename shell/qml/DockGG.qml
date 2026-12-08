@@ -41,7 +41,7 @@ Item {
         property real t: 1
         visible: t < 1
         function play(px, py) { x = px; y = Math.max(dock.bs * 0.6, py); anim.restart() }   // dentro de la superficie del Dock
-        NumberAnimation { id: anim; target: poof; property: "t"; from: 0; to: 1; duration: Theme.d(300); easing.type: Easing.OutQuad }
+        NumberAnimation { id: anim; target: poof; property: "t"; from: 0; to: 1; duration: Theme.d(300); easing: Theme.springSmooth }
         Repeater {
             model: 7
             Rectangle {
@@ -134,7 +134,7 @@ Item {
     property real hoverX: -1
     // Intensidad de la ampliación (0–1): sube rápido al entrar y baja suave al salir, como macOS
     property real mag: 0
-    Behavior on mag { NumberAnimation { duration: Theme.dur(dock.mag > 0.5 ? 240 : 110); easing.type: Easing.OutCubic } }
+    Behavior on mag { NumberAnimation { duration: Theme.dur(dock.mag > 0.5 ? 240 : 110); easing: Theme.springSmooth } }
     // ¿El puntero sigue sobre el Dock? (HoverHandler pasivo: no lo «roban» los iconos)
     HoverHandler { id: dockHover }
     function pointerOnDock() {
@@ -164,7 +164,7 @@ Item {
     Timer { id: hideDelay; interval: 350; onTriggered: dock.latched = false }
     property bool revealed: !Settings.dockAutohide || latched || UiState.dockMenuOpen
     property real hideShift: revealed ? 0 : plateH + px(Theme.dockBottom) + px(4)
-    Behavior on hideShift { NumberAnimation { duration: Theme.d(Theme.durDockHide); easing.type: Theme.easeStandard } }
+    Behavior on hideShift { NumberAnimation { duration: Theme.d(Theme.durDockHide); easing: Theme.springSmooth } }
     MouseArea { id: hot; anchors.bottom: parent.bottom; width: parent.width; height: px(3); hoverEnabled: true; visible: Settings.dockAutohide }
 
     // Zona que recibe el puntero (el resto deja pasar los clics a las ventanas)
@@ -308,12 +308,12 @@ Item {
             return 0
         }
         property real shiftA: shift
-        Behavior on shiftA { NumberAnimation { duration: Theme.d(200); easing.type: Easing.OutCubic } }
+        Behavior on shiftA { NumberAnimation { duration: Theme.d(200); easing: Theme.springSmooth } }
         x: dock.realX(cellIndex) + dragDx + shiftA
         // Las ventanas minimizadas entran creciendo (no aparecen de golpe)
         property real grow: minimizedWindow ? 0 : 1
         Component.onCompleted: if (minimizedWindow) growIn.start()
-        NumberAnimation { id: growIn; target: cell; property: "grow"; to: 1; duration: Theme.d(240); easing.type: Easing.OutBack }
+        NumberAnimation { id: growIn; target: cell; property: "grow"; to: 1; duration: Theme.d(240); easing: Theme.springSnappy }
         scale: grow; opacity: 0.4 + 0.6 * grow; transformOrigin: Item.Bottom
         width: sz; height: dock.plateH
         property real jump: 0
@@ -328,7 +328,7 @@ Item {
             id: attentionAnim
             loops: 3
             NumberAnimation { target: cell; property: "jump"; to: dock.bs * 0.75; duration: Theme.d(260); easing.type: Easing.OutQuad }
-            NumberAnimation { target: cell; property: "jump"; to: 0; duration: Theme.d(320); easing.type: Easing.OutBounce }
+            NumberAnimation { target: cell; property: "jump"; to: 0; duration: Theme.d(260); easing.type: Easing.InQuad }
         }
         Connections {
             target: Sway
@@ -339,7 +339,7 @@ Item {
             id: bounceAnim
             loops: Theme.dockBounces
             NumberAnimation { target: cell; property: "jump"; to: dock.bs * 0.55; duration: Theme.durDockBounceUp; easing.type: Easing.OutQuad }
-            NumberAnimation { target: cell; property: "jump"; to: 0; duration: Theme.durDockBounceDown * 0.6; easing.type: Easing.OutBounce }
+            NumberAnimation { target: cell; property: "jump"; to: 0; duration: Theme.durDockBounceDown * 0.6; easing.type: Easing.InQuad }
         }
         Item {
             id: art
@@ -446,7 +446,7 @@ Item {
             onClicked: (m) => { if (dragging) return; if (m.button === Qt.RightButton) cell.context(dock.menuPoint(cell)); else cell.activated() }
             onPressAndHold: (m) => { if (!dragging) cell.context(dock.menuPoint(cell)) }
         }
-        Behavior on dragDy { enabled: !ma.pressed; NumberAnimation { duration: Theme.d(180); easing.type: Theme.easeStandard } }
+        Behavior on dragDy { enabled: !ma.pressed; NumberAnimation { duration: Theme.d(180); easing: Theme.springSmooth } }
     }
 
     FileModel { id: trashModel; Component.onCompleted: openTrash() }

@@ -15,7 +15,7 @@ Item {
     Behavior on opacity { NumberAnimation { duration: Theme.d(active ? Theme.durLock : Theme.durUnlock); easing.type: Easing.InOutCubic } }
     // Golden Gate: al desbloquear el reloj sube y se desvanece; al bloquear baja a su sitio
     property real lift: active ? 0 : -60
-    Behavior on lift { NumberAnimation { duration: Theme.d(Theme.durUnlock); easing.type: Theme.easeEmphasized } }
+    Behavior on lift { NumberAnimation { duration: Theme.d(Theme.durUnlock); easing: Theme.springSmooth } }
 
     // El panel de contraseña aparece un instante después que la hora (entrada escalonada)
     property real panelIn: 0
@@ -28,9 +28,9 @@ Item {
     // El fondo se acerca un poco al bloquear y se aleja al desbloquear (profundidad, como macOS)
     AnimatedWallpaper { anchors.fill: parent; running: root.active
                 scale: root.active || Render.software ? 1 : 1.04     // sin GPU no se escala la imagen entera (coste por fotograma)
-                Behavior on scale { NumberAnimation { duration: Theme.d(root.active ? 520 : Theme.durUnlock); easing.type: Easing.OutCubic } }
+                Behavior on scale { NumberAnimation { duration: Theme.d(root.active ? 520 : Theme.durUnlock); easing: Theme.springSmooth } }
                 source: !Theme.gg ? "qrc:/BCShell/assets/wallpaper-login.png"
-                      : Settings.wallpaper !== "" ? "file://" + Settings.wallpaper : "file:///usr/share/bc/wallpapers/dunas-noche.jpg" }
+                      : Settings.wallpaper !== "" ? "file://" + Settings.wallpaper : "file:///usr/share/bc/wallpapers/dunas-claro.jpg" }
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
@@ -52,7 +52,7 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         y: Math.round(root.height * (Theme.gg ? 0.70 : 0.42)) - root.lift * 0.4     // al desbloquear baja mientras la hora sube
         opacity: root.panelIn
-        Behavior on opacity { NumberAnimation { duration: Theme.d(root.active ? 380 : 160); easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: Theme.d(root.active ? 380 : 160); easing: Theme.springSmooth } }
         userName: PamAuth.currentUser
         displayName: root.displayName
         placeholder: qsTr("Introduce la contraseña")

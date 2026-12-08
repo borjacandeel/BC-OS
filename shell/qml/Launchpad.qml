@@ -65,7 +65,7 @@ Item {
     function openFolderAt(i, origin) { folderOrigin = origin; openFolder = i; folderAnim.from = 0; folderAnim.to = 1; folderAnim.restart() }
     function closeFolder() { if (openFolder < 0) return; folderAnim.from = folderT; folderAnim.to = 0; folderAnim.restart() }
     property real folderT: 0
-    NumberAnimation { id: folderAnim; target: lp; property: "folderT"; duration: Theme.d(260); easing.type: Theme.easeEmphasized
+    NumberAnimation { id: folderAnim; target: lp; property: "folderT"; duration: Theme.d(260); easing: Theme.springSmooth
                       onFinished: if (lp.folderT === 0) lp.openFolder = -1 }
     function renameFolder(i, name) {
         const list = folders.map(f => ({ name: f.name, apps: (f.apps || []).slice() }))
@@ -97,9 +97,9 @@ Item {
 
     property real zoom: 1
     onVisibleChanged: if (visible) { zoomOut.stop(); zoom = 0.94; zoomIn.restart() }
-    NumberAnimation { id: zoomIn; target: lp; property: "zoom"; to: 1; duration: Theme.d(Theme.durLaunchpad); easing.type: Theme.easeEmphasized }
+    NumberAnimation { id: zoomIn; target: lp; property: "zoom"; to: 1; duration: Theme.d(Theme.durLaunchpad); easing: Theme.springSmooth }
     function leave() { zoomIn.stop(); zoomOut.restart() }
-    NumberAnimation { id: zoomOut; target: lp; property: "zoom"; to: 0.96; duration: Theme.d(200); easing.type: Easing.InCubic }
+    NumberAnimation { id: zoomOut; target: lp; property: "zoom"; to: 0.96; duration: Theme.d(200); easing: Theme.springSmooth }
 
     Item {
         id: box
@@ -208,14 +208,14 @@ Item {
                                         color: Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.10)
                                         opacity: cell.dropHere && !cell.isFolder ? 1 : 0; scale: cell.dropHere ? 1.12 : 0.9
                                         Behavior on opacity { NumberAnimation { duration: Theme.d(160) } }
-                                        Behavior on scale { NumberAnimation { duration: Theme.d(200); easing.type: Easing.OutBack } }
+                                        Behavior on scale { NumberAnimation { duration: Theme.d(200); easing: Theme.springSnappy } }
                                     }
                                     Item {
                                         id: ic; anchors.horizontalCenter: parent.horizontalCenter; y: px(6)
                                         width: px(62); height: width
                                         opacity: lp.dragApp !== null && !cell.isFolder && cell.modelData.app.id === lp.dragApp.id ? 0.25 : 1
                                         scale: cell.dropHere ? (cell.isFolder ? 1.14 : 0.86) : (am.pressed ? 0.9 : (am.containsMouse ? 1.04 : 1))
-                                        Behavior on scale { NumberAnimation { duration: Theme.d(Theme.durHover); easing.type: Theme.easeStandard } }
+                                        Behavior on scale { NumberAnimation { duration: Theme.d(Theme.durHover); easing: Theme.springSmooth } }
                                         Image {
                                             visible: !cell.isFolder; anchors.fill: parent
                                             sourceSize: Qt.size(128, 128); smooth: true; mipmap: true; asynchronous: true

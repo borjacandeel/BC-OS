@@ -15,8 +15,8 @@ Item {
     z: 50
     visible: needed
     opacity: (active || hovered) ? 1 : 0
-    Behavior on opacity { NumberAnimation { duration: (sb.active || sb.hovered) ? 120 : 420; easing.type: Easing.OutCubic } }
-    Behavior on width { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+    Behavior on opacity { NumberAnimation { duration: (sb.active || sb.hovered) ? 120 : 420; easing: Theme.springSmooth } }
+    Behavior on width { NumberAnimation { duration: 140; easing: Theme.springSmooth } }
 
     // Declarada dentro de la vista: pasa a ser hermana suya (si no, se desplazaría con el contenido)
     Component.onCompleted: if (flick && parent !== flick.parent) parent = flick.parent

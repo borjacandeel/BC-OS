@@ -144,7 +144,7 @@ AppWindow {
         z: 50
         Rectangle { z: -1; anchors.fill: parent; anchors.margins: -1; anchors.topMargin: 3; radius: parent.radius + 1; color: Qt.rgba(0, 0, 0, 0.18) }
         scale: visible ? 1 : 0.96
-        Behavior on scale { NumberAnimation { duration: Theme.dur(120); easing.type: Easing.OutCubic } }
+        Behavior on scale { NumberAnimation { duration: Theme.dur(120); easing: Theme.springSmooth } }
         Column {
             id: popCol
             x: 5; y: 5; width: pop.width - 10
@@ -457,7 +457,7 @@ AppWindow {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 380; height: sCol.height + 36; radius: 14
                 y: win.askReplace ? win.titlebarHeight - 6 : -height - 10
-                Behavior on y { NumberAnimation { duration: Theme.dur(260); easing.type: Easing.OutCubic } }
+                Behavior on y { NumberAnimation { duration: Theme.dur(260); easing: Theme.springSmooth } }
                 color: Theme.dark ? Qt.rgba(0.17, 0.17, 0.19, 0.98) : Qt.rgba(0.97, 0.97, 0.98, 0.98)
                 border.width: 0.5; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
                 Column {

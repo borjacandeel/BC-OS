@@ -8,7 +8,7 @@ Item {
     anchors.fill: parent
     visible: opacity > 0
     opacity: UiState.emojiOpen ? 1 : 0
-    Behavior on opacity { NumberAnimation { duration: Theme.d(150); easing.type: Easing.OutCubic } }
+    Behavior on opacity { NumberAnimation { duration: Theme.d(150); easing: Theme.springSmooth } }
     readonly property real s: Theme.s
     function px(v) { return Math.round(v * s) }
     property int cat: 0
@@ -101,7 +101,7 @@ Item {
         width: px(360); height: px(400)
         anchors.horizontalCenter: parent.horizontalCenter; y: parent.height * 0.22
         scale: UiState.emojiOpen ? 1 : 0.96
-        Behavior on scale { NumberAnimation { duration: Theme.d(170); easing.type: Easing.OutCubic } }
+        Behavior on scale { NumberAnimation { duration: Theme.d(170); easing: Theme.springSmooth } }
         MouseArea { anchors.fill: parent }
         Glass { anchors.fill: parent; radius: px(16); tintBoost: 0.6 }
         Rectangle {
@@ -131,7 +131,7 @@ Item {
             readonly property real cell: width / 8
             readonly property int topIdx: Math.max(0, indexAt(px(4), contentY + 1))
             onTopIdxChanged: if (!ep.query && !jump.running) ep.cat = topIdx
-            NumberAnimation { id: jump; target: grid; property: "contentY"; duration: Theme.d(320); easing.type: Easing.OutCubic }
+            NumberAnimation { id: jump; target: grid; property: "contentY"; duration: Theme.d(320); easing: Theme.springSmooth }
             function go(i) {
                 const it = itemAtIndex(i); if (!it) { positionViewAtIndex(i, ListView.Beginning); return }
                 jump.stop(); jump.from = contentY

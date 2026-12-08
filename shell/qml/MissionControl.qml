@@ -35,8 +35,8 @@ Item {
         } else if (t > 0) outAnim.restart()
     }
     Connections { target: Quick; function onCaptured(tag, path, ok) { if (tag === mc.tag && ok) { mc.shot = ""; mc.shot = "file://" + path } } }
-    NumberAnimation { id: inAnim; target: mc; property: "t"; to: 1; duration: Theme.d(Theme.durMissionControl); easing.type: Theme.easeEmphasized }
-    NumberAnimation { id: outAnim; target: mc; property: "t"; to: 0; duration: Theme.d(Theme.durMissionControl * 0.8); easing.type: Theme.easeInOut; onFinished: mc.closed() }
+    NumberAnimation { id: inAnim; target: mc; property: "t"; to: 1; duration: Theme.d(Theme.durMissionControl); easing: Theme.springSmooth }
+    NumberAnimation { id: outAnim; target: mc; property: "t"; to: 0; duration: Theme.d(Theme.durMissionControl * 0.8); easing: Theme.springSmooth; onFinished: mc.closed() }
 
     function close(focusId) {
         if (focusId !== undefined && focusId >= 0) Sway.focusWindow(focusId)
@@ -114,7 +114,7 @@ Item {
             DropArea { id: addDrop; anchors.fill: parent; keys: ["bc-window"]
                        onDropped: (d) => { let n = 1; for (const w of mc.spaces) n = Math.max(n, w.num + 1); Sway.moveToWorkspace(d.source.winId, String(n)) } }
             scale: addDrop.containsDrag ? 1.15 : 1
-            Behavior on scale { NumberAnimation { duration: Theme.d(160); easing.type: Easing.OutCubic } }
+            Behavior on scale { NumberAnimation { duration: Theme.d(160); easing: Theme.springSmooth } }
             MouseArea { id: addMa; anchors.fill: parent; hoverEnabled: true
                         onClicked: { let n = 1; for (const w of mc.spaces) n = Math.max(n, w.num + 1); Sway.switchWorkspace(String(n)); mc.close() } }
         }

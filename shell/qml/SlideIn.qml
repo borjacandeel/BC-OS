@@ -32,10 +32,10 @@ Item {
     ParallelAnimation {
         id: anim
         // Duraciones con Theme.d: siguen el nivel gráfico (BC Adaptive Renderer) como el resto de animaciones
-        NumberAnimation { target: tr; property: "x"; from: root.dx; to: 0; duration: Theme.d(root.duration); easing.type: Easing.OutCubic }
-        NumberAnimation { target: tr; property: "y"; from: root.dy; to: 0; duration: Theme.d(root.duration); easing.type: Easing.OutCubic }
-        NumberAnimation { target: root.fade ? root.target : null; property: "opacity"; from: 0; to: 1; duration: Theme.d(root.duration * 0.8); easing.type: Easing.OutQuad }
+        NumberAnimation { target: tr; property: "x"; from: root.dx; to: 0; duration: Theme.d(root.duration); easing: Theme.springSmooth }
+        NumberAnimation { target: tr; property: "y"; from: root.dy; to: 0; duration: Theme.d(root.duration); easing: Theme.springSmooth }
+        NumberAnimation { target: root.fade ? root.target : null; property: "opacity"; from: 0; to: 1; duration: Theme.d(root.duration * 0.8); easing: Theme.springSmooth }
         NumberAnimation { target: sc; properties: "xScale,yScale"; from: root.fromScale; to: 1; duration: Theme.d(root.duration * 1.25)
-                          easing.type: Easing.OutBack; easing.overshoot: 0.7 }
+                          easing: Theme.springSnappy }
     }
 }

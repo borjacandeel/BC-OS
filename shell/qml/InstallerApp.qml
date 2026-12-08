@@ -190,7 +190,7 @@ AppWindow {
                 Rectangle { id: encSw; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
                             width: 38; height: 22; radius: 11; color: win.encrypt ? Theme.accent : (Theme.lightUi ? Qt.rgba(0, 0, 0, 0.12) : Qt.rgba(1, 1, 1, 0.22))
                             Rectangle { y: 2; x: win.encrypt ? parent.width - width - 2 : 2; width: 18; height: 18; radius: 9; color: "white"
-                                        Behavior on x { NumberAnimation { duration: Theme.dur(160); easing.type: Theme.easing } } }
+                                        Behavior on x { NumberAnimation { duration: Theme.dur(160); easing: Theme.springSmooth } } }
                             MouseArea { anchors.fill: parent; onClicked: win.encrypt = !win.encrypt } }
             }
         }
@@ -277,7 +277,7 @@ AppWindow {
                 anchors.horizontalCenter: parent.horizontalCenter; width: Math.min(parent.width, 380); height: 6; radius: 3
                 color: Theme.lightUi ? Qt.rgba(0, 0, 0, 0.10) : Qt.rgba(1, 1, 1, 0.14)
                 Rectangle { width: parent.width * Installer.progress / 100; height: parent.height; radius: 3; color: Theme.accent
-                            Behavior on width { NumberAnimation { duration: Theme.dur(400); easing.type: Easing.OutCubic } } }
+                            Behavior on width { NumberAnimation { duration: Theme.dur(400); easing: Theme.springSmooth } } }
             }
             Body { horizontalAlignment: Text.AlignHCenter
                    text: Installer.finished ? qsTr("Retira el medio de instalación y reinicia el equipo para empezar a usar BC OS.")
@@ -317,7 +317,7 @@ AppWindow {
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter; y: licenseSheet.open ? 0 : -20; width: 420; height: 156; radius: 16
             color: Theme.windowFill; border.width: 1; border.color: Theme.hairline
-            Behavior on y { NumberAnimation { duration: Theme.dur(Theme.durSheet); easing.type: Easing.OutCubic } }
+            Behavior on y { NumberAnimation { duration: Theme.dur(Theme.durSheet); easing: Theme.springSmooth } }
             Text { x: 20; y: 18; width: parent.width - 40; wrapMode: Text.WordWrap; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13
                    text: qsTr("Para continuar con la instalación, debes aceptar los términos de la licencia.") }
             Row { anchors.right: parent.right; anchors.rightMargin: 20; anchors.bottom: parent.bottom; anchors.bottomMargin: 20; spacing: 8

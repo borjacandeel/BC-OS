@@ -115,13 +115,13 @@ AppWindow {
         // Tirador: al pulsar se estira hacia el centro, como el de macOS
         Rectangle { y: 2; x: sw.on ? sw.width - width - 2 : 2; width: (sw.height - 4) * (swM.pressed ? 1.3 : 1); height: sw.height - 4; radius: height / 2; color: "white"
                     border.width: Theme.lightUi ? 0.5 : 0; border.color: Qt.rgba(0, 0, 0, 0.15)
-                    Behavior on x { NumberAnimation { duration: Theme.dur(160); easing.type: Theme.easing } }
-                    Behavior on width { NumberAnimation { duration: Theme.dur(120); easing.type: Easing.OutCubic } } }
+                    Behavior on x { NumberAnimation { duration: Theme.dur(160); easing: Theme.springSmooth } }
+                    Behavior on width { NumberAnimation { duration: Theme.dur(120); easing: Theme.springSmooth } } }
         // Brillo breve al activarse (como las casillas y conmutadores de macOS)
         Rectangle { anchors.fill: parent; anchors.margins: -3; radius: height / 2; color: "transparent"; border.width: 3
                     border.color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.45); opacity: 0
                     SequentialAnimation on opacity { id: glow; running: false
-                        NumberAnimation { to: 1; duration: Theme.d(90) } NumberAnimation { to: 0; duration: Theme.d(220); easing.type: Easing.OutQuad } } }
+                        NumberAnimation { to: 1; duration: Theme.d(90) } NumberAnimation { to: 0; duration: Theme.d(220); easing: Theme.springSmooth } } }
         onOnChanged: if (on) glow.restart()
         MouseArea { id: swM; anchors.fill: parent; enabled: sw.enabled; onClicked: sw.toggled(!sw.on) }
     }
@@ -194,8 +194,8 @@ AppWindow {
             visible: cur !== null; x: cur ? cur.x + 2 : 2; y: 2; width: cur ? cur.width : 0; height: 22; radius: 5
             color: Theme.lightUi ? "white" : Qt.rgba(1, 1, 1, 0.22)
             border.width: Theme.lightUi ? 0.5 : 0; border.color: Qt.rgba(0, 0, 0, 0.12)
-            Behavior on x { enabled: ps.ready; NumberAnimation { duration: Theme.dur(200); easing.type: Easing.OutCubic } }
-            Behavior on width { enabled: ps.ready; NumberAnimation { duration: Theme.dur(200); easing.type: Easing.OutCubic } }
+            Behavior on x { enabled: ps.ready; NumberAnimation { duration: Theme.dur(200); easing: Theme.springSmooth } }
+            Behavior on width { enabled: ps.ready; NumberAnimation { duration: Theme.dur(200); easing: Theme.springSmooth } }
         }
         property bool ready: false
         Component.onCompleted: Qt.callLater(() => ps.ready = true)
@@ -336,8 +336,8 @@ AppWindow {
     ParallelAnimation {
         id: pageIn
         property int dir: 1
-        NumberAnimation { target: pageShift; property: "x"; from: 18 * pageIn.dir; to: 0; duration: Theme.d(240); easing.type: Easing.OutCubic }
-        NumberAnimation { target: pageFlick; property: "opacity"; from: 0.25; to: 1; duration: Theme.d(200); easing.type: Easing.OutQuad }
+        NumberAnimation { target: pageShift; property: "x"; from: 18 * pageIn.dir; to: 0; duration: Theme.d(240); easing: Theme.springSmooth }
+        NumberAnimation { target: pageFlick; property: "opacity"; from: 0.25; to: 1; duration: Theme.d(200); easing: Theme.springSmooth }
     }
     Flickable {
         id: pageFlick
@@ -625,7 +625,7 @@ AppWindow {
                 columns: Math.max(3, Math.floor((parent.width + 12) / 162)); spacing: 12
                 readonly property real cellW: (parent.width - (columns - 1) * spacing) / columns
                 Repeater {
-                    model: ["bosque-niebla.jpg", "pinar-alba.jpg", "lago-claro.jpg", "nieve.jpg", "salvia.jpg",
+                    model: ["dunas-claro.jpg", "bosque-niebla.jpg", "pinar-alba.jpg", "lago-claro.jpg", "nieve.jpg", "salvia.jpg",
                             "bosque-noche.jpg", "aurora-boreal.jpg", "lago-noche.jpg", "bruma-verde.jpg", "luna.jpg",
                             "ondas.jpg", "aurora.jpg", "atardecer.jpg", "rubi.jpg", "bosque.jpg", "carbon.jpg", "noche.jpg", "medianoche.jpg",
                             "amanecer.jpg", "lavanda.jpg", "menta.jpg", "niebla.jpg", "oceano.jpg", "montanas.jpg", "grafito.jpg", "plata.jpg",
@@ -633,7 +633,7 @@ AppWindow {
                     Rectangle {
                         required property string modelData
                         readonly property string path: "/usr/share/bc/wallpapers/" + modelData
-                        readonly property bool sel: Settings.wallpaper === path || (Settings.wallpaper === "" && modelData === "dunas-noche.jpg")
+                        readonly property bool sel: Settings.wallpaper === path || (Settings.wallpaper === "" && modelData === "dunas-claro.jpg")
                         width: wallGrid.cellW; height: Math.round(width * 9 / 16); clip: true; color: "transparent"
                         Image { id: wimg; anchors.fill: parent; anchors.margins: parent.sel ? 5 : 0   // Miniatura precalculada (400 px); si falta, el fondo entero
                                 property bool full: false
@@ -646,7 +646,7 @@ AppWindow {
                                     border.color: Theme.gg && !win.active ? Theme.windowBgInactive : Theme.windowFill }
                         // Elegido: anillo del color de acento separado de la foto, como macOS
                         Rectangle { anchors.fill: parent; radius: 11; color: "transparent"; border.width: 3; border.color: Theme.accent; visible: parent.sel }
-                        MouseArea { anchors.fill: parent; onClicked: Settings.wallpaper = (modelData === "dunas-noche.jpg" ? "" : parent.path) }
+                        MouseArea { anchors.fill: parent; onClicked: Settings.wallpaper = (modelData === "dunas-claro.jpg" ? "" : parent.path) }
                     }
                 }
             }

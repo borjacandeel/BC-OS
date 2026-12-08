@@ -27,7 +27,7 @@ Item {
         opacity: f.focused ? 1 : 0
         scale: f.focused ? 1 : 1.08
         visible: opacity > 0
-        Behavior on opacity { NumberAnimation { duration: Theme.d(180); easing.type: Easing.OutQuad } }
-        Behavior on scale { NumberAnimation { duration: Theme.d(220); easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: Theme.d(180); easing: Theme.springSmooth } }
+        Behavior on scale { NumberAnimation { duration: Theme.d(220); easing: Theme.springSmooth } }
     }
 }

@@ -24,7 +24,7 @@ LayerWindow {
 
     // Bajo sway el fondo lo pinta swaybg con la misma imagen (sin parpadeos); aquí solo en modo ventana (pruebas).
     Wallpaper { id: wall; anchors.fill: parent; visible: !Layer.supported
-                source: Settings.wallpaper !== "" ? "file://" + Settings.wallpaper : "file:///usr/share/bc/wallpapers/dunas-noche.jpg" }
+                source: Settings.wallpaper !== "" ? "file://" + Settings.wallpaper : "file:///usr/share/bc/wallpapers/dunas-claro.jpg" }
     Loader {
         id: brand
         scale: root.u
@@ -46,7 +46,7 @@ LayerWindow {
     // y en Mission Control se funden (allí solo cuentan las ventanas)
     // También bajo el Centro de control y el de notificaciones: sin desenfoque real asomaban nítidos entre los módulos
     DesktopIcons { visible: !UiState.classic && !UiState.stageManager && opacity > 0
-                   opacity: UiState.missionOpen || UiState.centerOpen || UiState.notifCenterOpen ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.d(200); easing.type: Easing.OutCubic } } }
+                   opacity: UiState.missionOpen || UiState.centerOpen || UiState.notifCenterOpen ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.d(200); easing: Theme.springSmooth } } }
     DesktopWidgets { visible: !UiState.classic && UiState.widgets && !UiState.stageManager && opacity > 0
                      // Como macOS: con una ventana activa encima, los widgets se apagan y se funden con el fondo;
                      // vuelven a todo color al pasar al escritorio
@@ -55,7 +55,7 @@ LayerWindow {
                      property int focusSeen: -1
                      onFocusNowChanged: if (focusNow !== focusSeen) { focusSeen = focusNow; UiState.desktopClicked = false }
                      opacity: UiState.missionOpen ? 0 : deskFocused ? 1 : 0.6
-                     Behavior on opacity { NumberAnimation { duration: Theme.d(320); easing.type: Easing.OutCubic } } }
+                     Behavior on opacity { NumberAnimation { duration: Theme.d(320); easing: Theme.springSmooth } } }
     Widgets {
         visible: UiState.classic && UiState.widgets && !UiState.minimal
         scale: root.u
@@ -195,8 +195,8 @@ LayerWindow {
         }
         ParallelAnimation {
             id: closeAnim
-            NumberAnimation { target: closeShot; property: "scale"; from: 1; to: 0.92; duration: Theme.d(Theme.durWindowClose); easing.type: Easing.InCubic }
-            NumberAnimation { target: closeShot; property: "opacity"; from: 1; to: 0; duration: Theme.d(Theme.durWindowClose); easing.type: Easing.InQuad }
+            NumberAnimation { target: closeShot; property: "scale"; from: 1; to: 0.92; duration: Theme.d(Theme.durWindowClose); easing: Theme.springSmooth }
+            NumberAnimation { target: closeShot; property: "opacity"; from: 1; to: 0; duration: Theme.d(Theme.durWindowClose); easing: Theme.springSmooth }
             onFinished: if (!genie.source) genieWin.shown = false
         }
         Genie {
@@ -389,7 +389,7 @@ LayerWindow {
             else if (key === "mode") UiState.mode = value === "-" ? "" : value
             else if (key === "accent") AppConfig.setAccent(value)
             else if (key === "wallpaper") {
-                const p = value === "-" ? "/usr/share/bc/wallpapers/dunas-noche.jpg" : value
+                const p = value === "-" ? "/usr/share/bc/wallpapers/dunas-claro.jpg" : value
                 if (/^[^"\\$;,\n'`]+$/.test(p)) Sway.command("output * bg \"" + p + "\" fill #04111F")
             }
         }
@@ -615,7 +615,7 @@ LayerWindow {
         property real t: 0
         shown: path !== "" && !UiState.locked
         function show(p) { path = ""; path = p; slide.restart(); hideT.restart() }
-        NumberAnimation { id: slide; target: shotThumb; property: "t"; from: 0; to: 1; duration: Theme.d(240); easing.type: Easing.OutCubic }
+        NumberAnimation { id: slide; target: shotThumb; property: "t"; from: 0; to: 1; duration: Theme.d(240); easing: Theme.springSmooth }
         NumberAnimation { id: slideOut; target: shotThumb; property: "t"; to: 0; duration: Theme.d(260); easing.type: Easing.InCubic; onFinished: shotThumb.path = "" }
         Timer { id: hideT; interval: 5000; onTriggered: slideOut.start() }
         Item {
@@ -644,7 +644,7 @@ LayerWindow {
                 id: notifDrag; target: notifCard; yAxis.enabled: false; xAxis.minimum: 0; xAxis.maximum: notifCard.width
                 onActiveChanged: if (!active) { if (notifCard.x > notifCard.width * 0.3) Notifications.dismiss(); else notifBack.restart() }
             }
-            NumberAnimation on x { id: notifBack; running: false; to: 0; duration: Theme.dur(220); easing.type: Easing.OutCubic }
+            NumberAnimation on x { id: notifBack; running: false; to: 0; duration: Theme.dur(220); easing: Theme.springSmooth }
             scale: root.u
             transformOrigin: Item.TopLeft
             title: Notifications.title
@@ -660,8 +660,8 @@ LayerWindow {
             root._notifWasShown = Notifications.visible } }
         ParallelAnimation {
             id: notifLeave
-            NumberAnimation { target: notifCard; property: "x"; to: notifCard.width + 24; duration: Theme.durNotifyOut; easing.type: Easing.InCubic }
-            NumberAnimation { target: notifCard; property: "opacity"; to: 0; duration: Theme.durNotifyOut; easing.type: Easing.InQuad }
+            NumberAnimation { target: notifCard; property: "x"; to: notifCard.width + 24; duration: Theme.durNotifyOut; easing: Theme.springSmooth }
+            NumberAnimation { target: notifCard; property: "opacity"; to: 0; duration: Theme.durNotifyOut; easing: Theme.springSmooth }
             onFinished: { root.notifLeaving = false; notifCard.x = 0; notifCard.opacity = 1 }
         }
         SlideIn { id: notifSlide; target: notifCard; dx: UiState.classic ? 60 : 340; dy: 0; duration: UiState.classic ? 260 : Theme.durNotifyIn }   // Golden Gate: entra desde fuera por la derecha
@@ -724,8 +724,8 @@ LayerWindow {
                             opacity: lzCC.on ? 1 : 0
                             scale: lzCC.on ? 1 : 0.96
                             transformOrigin: Item.TopRight
-                            Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durControlCenter); easing.type: Theme.easeStandard } }
-                            Behavior on scale { NumberAnimation { duration: Theme.d(Theme.durControlCenter); easing.type: Theme.easeSpring } }
+                            Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durControlCenter); easing: Theme.springSmooth } }
+                            Behavior on scale { NumberAnimation { duration: Theme.d(Theme.durControlCenter); easing: Theme.springSnappy } }
                         }
                     }
                 }
@@ -743,8 +743,8 @@ LayerWindow {
                             opacity: lzNC.on ? 1 : 0
                             visible: opacity > 0
                             // Como macOS: sale rápido y frena al final
-                            Behavior on shift { NumberAnimation { duration: Theme.d(260); easing.type: Easing.OutCubic } }
-                            Behavior on opacity { NumberAnimation { duration: Theme.d(180); easing.type: Easing.OutQuad } }
+                            Behavior on shift { NumberAnimation { duration: Theme.d(260); easing: Theme.springSmooth } }
+                            Behavior on opacity { NumberAnimation { duration: Theme.d(180); easing: Theme.springSmooth } }
                         }
                     }
                 }
@@ -756,8 +756,8 @@ LayerWindow {
                     visible: opacity > 0
                     opacity: UiState.spotlightOpen ? 1 : 0
                     scale: UiState.spotlightOpen || !Render.scaleAnimations ? 1 : 0.97   // por software, sin escalar (CPU)
-                    Behavior on opacity { NumberAnimation { duration: Theme.d(UiState.spotlightOpen ? Theme.durSpotlight : 150); easing.type: Theme.easeStandard } }
-                    Behavior on scale { NumberAnimation { duration: Theme.d(Theme.durSpotlight); easing.type: Theme.easeStandard } }
+                    Behavior on opacity { NumberAnimation { duration: Theme.d(UiState.spotlightOpen ? Theme.durSpotlight : 150); easing: Theme.springSmooth } }
+                    Behavior on scale { NumberAnimation { duration: Theme.d(Theme.durSpotlight); easing: Theme.springSmooth } }
                     onDone: UiState.closePopups()
                     Connections { target: UiState; function onSpotlightOpenChanged() { if (UiState.spotlightOpen) spotlight.reset() } }
                 }
@@ -776,7 +776,7 @@ LayerWindow {
                             visible: parent.fan && t > 0.001
                             anchors.fill: parent
                             property real t: lzStack.on && parent.fan ? 1 : 0
-                            Behavior on t { NumberAnimation { duration: Theme.d(lzStack.on ? 380 : 200); easing.type: lzStack.on ? Easing.OutCubic : Easing.InCubic } }
+                            Behavior on t { NumberAnimation { duration: Theme.d(lzStack.on ? 380 : 200); easing: Theme.springSmooth } }
                             readonly property real cx: dockGG.minimizeTarget.x
                             readonly property real baseY: pop.height - dockGG.plateH - Theme.px(22)
                             readonly property real ih: Theme.px(58)
@@ -986,7 +986,7 @@ LayerWindow {
                             y: UiState.win ? pop.height - center.height * root.u - pop.m : pop.m + (Notifications.visible ? (80 + 10) * root.u : 0)
                             opacity: lzCCc.on ? 1 : 0
                             visible: opacity > 0
-                            Behavior on opacity { NumberAnimation { duration: Theme.dur(160); easing.type: Theme.easing } }
+                            Behavior on opacity { NumberAnimation { duration: Theme.dur(160); easing: Theme.springSmooth } }
                         }
         SlideIn { target: center; dy: -12; fade: false }
                     }
@@ -1020,7 +1020,7 @@ LayerWindow {
                             id: launchpad
                             visible: opacity > 0 && !UiState.classic
                             opacity: lzLP.on ? 1 : 0
-                            Behavior on opacity { NumberAnimation { duration: Theme.d(lzLP.on ? Theme.durLaunchpad : 220); easing.type: Theme.easeStandard } }
+                            Behavior on opacity { NumberAnimation { duration: Theme.d(lzLP.on ? Theme.durLaunchpad : 220); easing: Theme.springSmooth } }
                             Component.onCompleted: { launchpad.reset(); if (AppConfig.demo === "launchpad-editar") Qt.callLater(() => launchpad.editing = true)
                                                    if (AppConfig.demo === "launchpad-carpeta") Qt.callLater(() => launchpad.openFolderAt(0, Qt.point(launchpad.width / 2, launchpad.height / 2))) }
                             onDone: UiState.closePopups()

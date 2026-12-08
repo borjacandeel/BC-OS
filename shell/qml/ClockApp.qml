@@ -210,7 +210,7 @@ AppWindow {
         width: 86; height: 86; radius: 43
         color: filled ? Qt.rgba(tint.r, tint.g, tint.b, Theme.dark ? 0.28 : 0.18) : (Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06))
         scale: rbm.pressed ? 0.94 : 1
-        Behavior on scale { NumberAnimation { duration: Theme.dur(110); easing.type: Easing.OutCubic } }
+        Behavior on scale { NumberAnimation { duration: Theme.dur(110); easing: Theme.springSmooth } }
         opacity: enabled ? 1 : 0.4
         Text { anchors.centerIn: parent; width: parent.width - 14; horizontalAlignment: Text.AlignHCenter; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 10
                text: rb.text; color: rb.filled ? rb.tint : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.DemiBold }

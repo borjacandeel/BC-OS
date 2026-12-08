@@ -14,8 +14,8 @@ Item {
     signal finished()
     readonly property string wallDir: "/usr/share/bc/wallpapers/"
     readonly property var wallpapers: [
-        { f: "bosque-niebla.jpg", n: qsTr("Bosque en la niebla") }, { f: "pinar-alba.jpg", n: qsTr("Pinar al alba") }, { f: "lago-claro.jpg", n: qsTr("Lago") },
-        { f: "nieve.jpg", n: qsTr("Nieve") }, { f: "salvia.jpg", n: qsTr("Salvia") }, { f: "dunas-noche.jpg", n: qsTr("Dunas de noche") },
+        { f: "dunas-claro.jpg", n: qsTr("Dunas") }, { f: "bosque-niebla.jpg", n: qsTr("Bosque en la niebla") }, { f: "pinar-alba.jpg", n: qsTr("Pinar al alba") },
+        { f: "lago-claro.jpg", n: qsTr("Lago") }, { f: "nieve.jpg", n: qsTr("Nieve") }, { f: "dunas-noche.jpg", n: qsTr("Dunas de noche") },
         { f: "bosque-noche.jpg", n: qsTr("Bosque de noche") }, { f: "aurora-boreal.jpg", n: qsTr("Aurora boreal") }, { f: "lago-noche.jpg", n: qsTr("Lago de noche") },
         { f: "bruma-verde.jpg", n: qsTr("Bruma verde") }, { f: "luna.jpg", n: qsTr("Luna") }, { f: "eclipse.jpg", n: qsTr("Eclipse") }]
     // Solo los colores base de BC OS (los del semáforo y los de las tarjetas del Monitor)
@@ -66,7 +66,7 @@ Item {
         border.width: sel ? 2 : 1; border.color: sel ? Theme.accent : Theme.hairline
         Behavior on color { ColorAnimation { duration: Theme.dur(120) } }
         scale: hov.containsMouse ? 1.025 : 1
-        Behavior on scale { NumberAnimation { duration: Theme.dur(140); easing.type: Easing.OutCubic } }
+        Behavior on scale { NumberAnimation { duration: Theme.dur(140); easing: Theme.springSmooth } }
         HoverHandler { id: hov }
         Item { id: pv; x: 10; y: 10; width: parent.width - 20; height: 140; clip: true }
         Rectangle { visible: cardRoot.sel; x: parent.width - 36; y: 18; width: 22; height: 22; radius: 11; color: Theme.accent
@@ -152,7 +152,7 @@ Item {
         // Paso 0: dónde se ejecuta (adapta el render: por software en VM, GPU y efectos en equipo físico)
         Column {
             opacity: root.step === 0 ? 1 : 0; visible: opacity > 0
-            Behavior on opacity { NumberAnimation { duration: Theme.dur(220); easing.type: Easing.OutCubic } }
+            Behavior on opacity { NumberAnimation { duration: Theme.dur(220); easing: Theme.springSmooth } }
             anchors.horizontalCenter: parent.horizontalCenter; spacing: 16
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter; spacing: 18
@@ -209,9 +209,9 @@ Item {
         // Paso 1: estilo
         Row {
             opacity: root.step === 1 ? 1 : 0; visible: opacity > 0
-            Behavior on opacity { NumberAnimation { duration: Theme.dur(220); easing.type: Easing.OutCubic } }
+            Behavior on opacity { NumberAnimation { duration: Theme.dur(220); easing: Theme.springSmooth } }
             scale: root.step === 1 ? 1 : 0.97
-            Behavior on scale { NumberAnimation { duration: Theme.dur(260); easing.type: Easing.OutCubic } }
+            Behavior on scale { NumberAnimation { duration: Theme.dur(260); easing: Theme.springSmooth } }
             anchors.horizontalCenter: parent.horizontalCenter; spacing: 18
             Card { title: qsTr("Windows"); badge: qsTr("Lo de siempre"); desc: qsTr("Barra de tareas abajo con menú Inicio y los atajos de siempre.")
                    sel: UiState.style === "win" && !root.dotfilesChosen; onClicked: root.pickStyle("win"); Mock { kind: "win" } }
@@ -235,9 +235,9 @@ Item {
         // Paso 1: colores y fondo
         Column {
             opacity: root.step === 2 ? 1 : 0; visible: opacity > 0
-            Behavior on opacity { NumberAnimation { duration: Theme.dur(220); easing.type: Easing.OutCubic } }
+            Behavior on opacity { NumberAnimation { duration: Theme.dur(220); easing: Theme.springSmooth } }
             scale: root.step === 2 ? 1 : 0.97
-            Behavior on scale { NumberAnimation { duration: Theme.dur(260); easing.type: Easing.OutCubic } }
+            Behavior on scale { NumberAnimation { duration: Theme.dur(260); easing: Theme.springSmooth } }
             anchors.horizontalCenter: parent.horizontalCenter; spacing: 22
             // Aspecto: tres miniaturas como en Ajustes ▸ Aspecto de macOS
             Row {
@@ -278,7 +278,7 @@ Item {
                     model: root.wallpapers
                     delegate: Column {
                         required property var modelData
-                        readonly property bool sel: Settings.wallpaper === root.wallDir + modelData.f || (Settings.wallpaper === "" && modelData.f === "dunas-noche.jpg")
+                        readonly property bool sel: Settings.wallpaper === root.wallDir + modelData.f || (Settings.wallpaper === "" && modelData.f === "dunas-claro.jpg")
                         spacing: 5
                         Rectangle {
                             width: 132; height: 80; radius: 10; color: "transparent"
@@ -312,9 +312,9 @@ Item {
         // Paso 2: ventanas
         Column {
             opacity: root.step === 3 ? 1 : 0; visible: opacity > 0
-            Behavior on opacity { NumberAnimation { duration: Theme.dur(220); easing.type: Easing.OutCubic } }
+            Behavior on opacity { NumberAnimation { duration: Theme.dur(220); easing: Theme.springSmooth } }
             scale: root.step === 3 ? 1 : 0.97
-            Behavior on scale { NumberAnimation { duration: Theme.dur(260); easing.type: Easing.OutCubic } }
+            Behavior on scale { NumberAnimation { duration: Theme.dur(260); easing: Theme.springSmooth } }
             anchors.horizontalCenter: parent.horizontalCenter; spacing: 22
             Row { anchors.horizontalCenter: parent.horizontalCenter; spacing: 18
                   Card { title: qsTr("Flotantes"); badge: qsTr("Como siempre"); desc: qsTr("Las ventanas se colocan y se mueven libremente.")

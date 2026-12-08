@@ -1,0 +1,13 @@
+# Guion del banco de fluidez (BC_PERF): «<ms> <js>». Cada escena: abrir, esperar, cerrar, esperar.
+2500 UiState.spotlightOpen = true
+3500 UiState.closePopups()
+4500 UiState.centerOpen = true
+5500 UiState.closePopups()
+6500 UiState.notifCenterOpen = true
+7500 UiState.closePopups()
+8500 UiState.launcherOpen = true
+9500 UiState.closePopups()
+10500 UiState.toggleMission()
+11500 UiState.toggleMission()
+12500 Notifications.push("BC OS", "Aviso de prueba", "Entra, espera y sale", "", 600)
+14500 fin

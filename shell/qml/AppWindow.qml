@@ -34,7 +34,7 @@ Window {
     onCloseRequested: { if (!canClose) { Sounds.play("error"); return } if (Theme.reducedMotion || win.compositorAnimates) Qt.quit(); else closeAnim.start() }
     ParallelAnimation {
         id: closeAnim
-        NumberAnimation { target: frame; property: "scale"; to: !Render.scaleAnimations ? 1 : (Theme.gg ? 0.92 : 0.94); duration: Theme.gg ? Theme.durWindowClose : 140; easing.type: Easing.InCubic }
+        NumberAnimation { target: frame; property: "scale"; to: !Render.scaleAnimations ? 1 : (Theme.gg ? 0.92 : 0.94); duration: Theme.gg ? Theme.durWindowClose : 140; easing: Theme.springSmooth }
         NumberAnimation { target: frame; property: "opacity"; to: 0; duration: Theme.gg ? Theme.durWindowClose : 140 }
         onFinished: Qt.quit()
     }
@@ -48,8 +48,8 @@ Window {
     }
     ParallelAnimation {
         id: expandAnim
-        NumberAnimation { target: frame; property: "scale"; from: !Render.scaleAnimations ? 1 : 0.96; to: 1; duration: Theme.durFullscreen * 0.55; easing.type: Easing.OutCubic }
-        NumberAnimation { target: frame; property: "opacity"; from: 0.82; to: 1; duration: Theme.durFullscreen * 0.4; easing.type: Easing.OutQuad }
+        NumberAnimation { target: frame; property: "scale"; from: !Render.scaleAnimations ? 1 : 0.96; to: 1; duration: Theme.durFullscreen * 0.55; easing: Theme.springSmooth }
+        NumberAnimation { target: frame; property: "opacity"; from: 0.82; to: 1; duration: Theme.durFullscreen * 0.4; easing: Theme.springSmooth }
     }
 
     Connections {
@@ -109,7 +109,7 @@ Window {
         visible: win.sh > 0
         anchors.fill: parent
         anchors.margins: win.lifting ? -4 : 0
-        Behavior on anchors.margins { NumberAnimation { duration: Theme.d(180); easing.type: Easing.OutCubic } }
+        Behavior on anchors.margins { NumberAnimation { duration: Theme.d(180); easing: Theme.springSmooth } }
         source: "qrc:/BCShell/assets/window-shadow.png"
         border { left: 64; right: 64; top: 64; bottom: 64 }
         opacity: win.lifting ? 1 : (win.active ? 0.85 : 0.5)
@@ -130,8 +130,8 @@ Window {
         opacity: win.compositorAnimates ? 1 : 0
         transformOrigin: Item.Center
         Component.onCompleted: { scale = 1; opacity = 1 }
-        Behavior on scale { NumberAnimation { duration: Theme.dur(Theme.gg ? Theme.durWindowOpen : 220); easing.type: Theme.gg ? Theme.easeEmphasized : Easing.OutCubic } }
-        Behavior on opacity { NumberAnimation { duration: Theme.dur(Theme.gg ? Theme.durWindowOpen * 0.8 : 180); easing.type: Theme.easing } }
+        Behavior on scale { NumberAnimation { duration: Theme.dur(Theme.gg ? Theme.durWindowOpen : 220); easing: Theme.springSmooth } }
+        Behavior on opacity { NumberAnimation { duration: Theme.dur(Theme.gg ? Theme.durWindowOpen * 0.8 : 180); easing: Theme.springSmooth } }
 
         // Pantalla completa: la barra de herramientas se oculta y el contenido ocupa todo; al llevar el puntero al borde
         // superior baja deslizándose por encima del contenido y se vuelve a ocultar al salir (como macOS)
@@ -148,7 +148,7 @@ Window {
             width: parent.width
             height: win.titlebarHeight
             y: frame.fs && !frame.reveal ? -height - 2 : 0
-            Behavior on y { enabled: frame.fs; NumberAnimation { duration: Theme.d(260); easing.type: Easing.OutCubic } }
+            Behavior on y { enabled: frame.fs; NumberAnimation { duration: Theme.d(260); easing: Theme.springSmooth } }
             HoverHandler { id: tbHover; onHoveredChanged: if (frame.fs) { if (hovered) hideBar.stop(); else hideBar.restart() } }
             Rectangle { visible: frame.fs; anchors.fill: parent; color: Theme.gg ? frame.color : "transparent"; z: -1
                         Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.separator } }

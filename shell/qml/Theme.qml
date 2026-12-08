@@ -187,28 +187,28 @@ QtObject {
     function tabular(t) { if (t && t.font && t.font.features !== undefined) t.font.features = { "tnum": 1 } }
     function d(ms) { return reduced ? 0 : Math.round(ms * Render.animScale) }   // BC Adaptive Renderer: duraciones según el nivel
     readonly property int durMenuOpen: 100
-    readonly property int durMenuClose: 80
-    readonly property int durPopover: 160
-    readonly property int durSheet: 220
-    readonly property int durWindowOpen: 180
-    readonly property int durWindowClose: 150
-    readonly property int durMinimize: 340         // efecto «genio» hacia el Dock
-    readonly property int durRestore: 300
-    readonly property int durFullscreen: 380
+    readonly property int durMenuClose: 150
+    readonly property int durPopover: 300
+    readonly property int durSheet: 400
+    readonly property int durWindowOpen: 320
+    readonly property int durWindowClose: 220
+    readonly property int durMinimize: 500         // efecto «genio» hacia el Dock
+    readonly property int durRestore: 450
+    readonly property int durFullscreen: 550
     readonly property int durDockMagnify: 90
-    readonly property int durDockHide: 200
-    readonly property int durDockBounceUp: 180
-    readonly property int durDockBounceDown: 400
+    readonly property int durDockHide: 300
+    readonly property int durDockBounceUp: 300
+    readonly property int durDockBounceDown: 500
     readonly property int dockBounces: 2
-    readonly property int durMissionControl: 250
-    readonly property int durSpaceSwitch: 300
+    readonly property int durMissionControl: 450
+    readonly property int durSpaceSwitch: 480
     readonly property int durSwitcher: 100
-    readonly property int durSpotlight: 150
-    readonly property int durLaunchpad: 220
-    readonly property int durQuickLook: 200
-    readonly property int durControlCenter: 180
-    readonly property int durNotifyIn: 300
-    readonly property int durNotifyOut: 200
+    readonly property int durSpotlight: 280
+    readonly property int durLaunchpad: 400
+    readonly property int durQuickLook: 300
+    readonly property int durControlCenter: 340
+    readonly property int durNotifyIn: 500
+    readonly property int durNotifyOut: 300
     readonly property int durLock: 320
     readonly property int durUnlock: 280
     readonly property int durAppearance: 260
@@ -221,6 +221,16 @@ QtObject {
     readonly property int easeInOut: Easing.InOutCubic
     readonly property int easeSpring: Easing.OutBack
     readonly property real springOvershoot: 0.9
+
+    // Muelles de Apple (WWDC23 «Animate with springs»: duración perceptual + rebote). macOS no usa curvas cúbicas:
+    // todo arranca con velocidad 0, acelera suave y frena con una cola larga (con OutCubic se arrancaba a velocidad
+    // máxima y se notaba un «golpe seco» al empezar). La curva exacta del muelle se convierte aquí, una vez, en una
+    // spline de Bézier (Easing.BezierSpline) con 14 tramos Hermite; la duración de la animación es la perceptual.
+    //   springSmooth: rebote 0 (.smooth, el de por defecto de Apple) · springSnappy: 0,15 · springBouncy: 0,3
+    // Muelles de Apple (curva física exacta en C++, RenderEngine): smooth = rebote 0, snappy = 0.15, bouncy = 0.3
+    readonly property var springSmooth: Render.springSmooth
+    readonly property var springSnappy: Render.springSnappy
+    readonly property var springBouncy: Render.springBouncy
 
     // Cambio claro ↔ oscuro suave (como macOS): los colores del tema se funden en lugar de saltar
     Behavior on midnight { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }

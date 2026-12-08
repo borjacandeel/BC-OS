@@ -30,7 +30,7 @@ Item {
     }
     function close() { tick.stop(); opacity = 0 }
 
-    Behavior on opacity { NumberAnimation { duration: Theme.dur(180); easing.type: Theme.easing } }
+    Behavior on opacity { NumberAnimation { duration: Theme.dur(180); easing: Theme.springSmooth } }
 
     Timer {
         id: tick
@@ -54,7 +54,7 @@ Item {
         border.width: 1
         border.color: Theme.hairline
         scale: root.opacity > 0.5 ? 1 : 0.92
-        Behavior on scale { NumberAnimation { duration: Theme.dur(220); easing.type: Easing.OutBack } }
+        Behavior on scale { NumberAnimation { duration: Theme.dur(220); easing: Theme.springSnappy } }
         focus: true
         Keys.onEscapePressed: { root.close(); root.cancelled() }
         Keys.onReturnPressed: { root.close(); root.confirmed(root.action) }

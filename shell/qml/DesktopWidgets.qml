@@ -85,8 +85,8 @@ Item {
                 { label: qsTr("Volver a colocar los widgets"), cmd: "bc:widgetsReset" },
                 { label: qsTr("Ocultar widgets"), cmd: "bc:toggleWidgets" } ], w.mapToItem(null, m.x, m.y)) }
         }
-        Behavior on x { enabled: !Theme.reduced; NumberAnimation { duration: Theme.d(Theme.durPopover); easing.type: Theme.easeStandard } }
-        Behavior on y { enabled: !Theme.reduced; NumberAnimation { duration: Theme.d(Theme.durPopover); easing.type: Theme.easeStandard } }
+        Behavior on x { enabled: !Theme.reduced; NumberAnimation { duration: Theme.d(Theme.durPopover); easing: Theme.springSmooth } }
+        Behavior on y { enabled: !Theme.reduced; NumberAnimation { duration: Theme.d(Theme.durPopover); easing: Theme.springSmooth } }
     }
     Connections { target: UiState; function onCommand(kind, arg) {
         if (kind !== "bc") return

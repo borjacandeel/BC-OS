@@ -18,7 +18,7 @@ Item {
             x: hh.point.position.x - parent.x - width / 2; y: hh.point.position.y - parent.y - height / 2
             opacity: hh.hovered && !Settings.reduceTransparency ? gl.strength : 0
             visible: opacity > 0.002
-            Behavior on opacity { NumberAnimation { duration: Theme.d(260); easing.type: Easing.OutCubic } }
+            Behavior on opacity { NumberAnimation { duration: Theme.d(260); easing: Theme.springSmooth } }
             onWidthChanged: requestPaint()
             onPaint: {
                 const c = getContext("2d"), w = width

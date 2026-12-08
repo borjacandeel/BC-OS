@@ -19,13 +19,14 @@ mkfs.vfat -F32 -n BC-ESP "$ESP" >/dev/null
 export MTOOLS_SKIP_CHECK=1
 mmd -i "$ESP" ::/EFI ::/EFI/BOOT ::/loader ::/loader/entries
 mcopy -i "$ESP" "$HERE/overlay/boot/loader/loader.conf" ::/loader/loader.conf
-mcopy -i "$ESP" "$R/boot/initramfs-linux.img" ::/initramfs-linux.img
+INITRD=initramfs-linux.img; [ "${BC_ARCH:-aarch64}" = x86_64 ] && INITRD=initramfs-linux-zen.img   # x86_64: kernel Zen
+mcopy -i "$ESP" "$R/boot/$INITRD" ::/$INITRD
 if [ "${BC_ARCH:-aarch64}" = x86_64 ]; then
-  # x86_64 (VirtualBox con EFI activado): kernel vmlinuz-linux y consola serie ttyS0
+  # x86_64 (VirtualBox con EFI activado): kernel Zen (vmlinuz-linux-zen, baja latencia de escritorio) y consola serie ttyS0
   mcopy -i "$ESP" "$R/usr/lib/systemd/boot/efi/systemd-bootx64.efi" ::/EFI/BOOT/BOOTX64.EFI
-  mcopy -i "$ESP" "$R/boot/vmlinuz-linux" ::/vmlinuz-linux
+  mcopy -i "$ESP" "$R/boot/vmlinuz-linux-zen" ::/vmlinuz-linux-zen
   for e in bcos bcos-seguro; do
-    sed 's|^linux .*|linux   /vmlinuz-linux|; s|ttyAMA0|ttyS0|' "$HERE/overlay/boot/loader/entries/$e.conf" > "$TMP/$e.conf"
+    sed 's|^linux .*|linux   /vmlinuz-linux-zen|; s|^initrd .*|initrd  /initramfs-linux-zen.img|; s|ttyAMA0|ttyS0|' "$HERE/overlay/boot/loader/entries/$e.conf" > "$TMP/$e.conf"
     mcopy -i "$ESP" "$TMP/$e.conf" ::/loader/entries/$e.conf
   done
 else

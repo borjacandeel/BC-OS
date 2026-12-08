@@ -78,7 +78,7 @@ Item {
     onVisibleChanged: if (visible && !Theme.reduced) glowAnim.restart(); else { glowAnim.stop(); glow = 0 }
     SequentialAnimation {
         id: glowAnim
-        NumberAnimation { target: sp; property: "glow"; from: 0; to: 1; duration: 260; easing.type: Easing.OutCubic }
+        NumberAnimation { target: sp; property: "glow"; from: 0; to: 1; duration: 260; easing: Theme.springSmooth }
         NumberAnimation { target: sp; property: "glow"; to: 0; duration: 900; easing.type: Easing.InOutQuad }
     }
     Repeater {
@@ -105,9 +105,9 @@ Item {
         id: pv
         visible: opacity > 0.01
         opacity: sp.canPreview && sp.results.length > 0 ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.d(160); easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: Theme.d(160); easing: Theme.springSmooth } }
         x: sp.width + px(12) + (sp.canPreview ? 0 : -px(16)); y: sp.barH + px(12)
-        Behavior on x { NumberAnimation { duration: Theme.d(220); easing.type: Easing.OutCubic } }
+        Behavior on x { NumberAnimation { duration: Theme.d(220); easing: Theme.springSmooth } }
         width: px(300); height: Math.max(px(260), sp.listH + px(16))
         Glass { anchors.fill: parent; radius: px(28); tintBoost: 0.4 }
         MouseArea { anchors.fill: parent; enabled: pv.opacity > 0.5; onClicked: sp.run(sp.cur) }

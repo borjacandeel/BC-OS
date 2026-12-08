@@ -7,7 +7,7 @@ CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 P="$CFG/pcmanfm/bc"; mkdir -p "$P"
 wp="$2"; [ "$1" = "--wallpaper" ] || wp=""
 [ -n "$wp" ] || wp="$(head -n1 "$CFG/bc/wallpaper" 2>/dev/null)"
-[ -f "$wp" ] || wp="/usr/share/bc/wallpapers/dunas-noche.jpg"
+[ -f "$wp" ] || wp="/usr/share/bc/wallpapers/dunas-claro.jpg"
 # Iconos como en BC OS: texto blanco con sombra, sin fondo tras la etiqueta, papelera y unidades fuera (están en el Dock)
 cat > "$P/desktop-items-0.conf" <<CONF
 [*]

@@ -156,11 +156,11 @@ Item {
     // Sacudida de contraseña incorrecta como la de macOS: tres vaivenes amortiguados
     SequentialAnimation {
         id: shake
-        NumberAnimation { target: col; property: "shiftX"; to: -16; duration: Theme.dur(55); easing.type: Easing.OutQuad }
+        NumberAnimation { target: col; property: "shiftX"; to: -16; duration: Theme.dur(55); easing: Theme.springSmooth }
         NumberAnimation { target: col; property: "shiftX"; to: 14; duration: Theme.dur(90); easing.type: Easing.InOutQuad }
         NumberAnimation { target: col; property: "shiftX"; to: -10; duration: Theme.dur(85); easing.type: Easing.InOutQuad }
         NumberAnimation { target: col; property: "shiftX"; to: 6; duration: Theme.dur(75); easing.type: Easing.InOutQuad }
         NumberAnimation { target: col; property: "shiftX"; to: -3; duration: Theme.dur(65); easing.type: Easing.InOutQuad }
-        NumberAnimation { target: col; property: "shiftX"; to: 0; duration: Theme.dur(60); easing.type: Easing.OutQuad }
+        NumberAnimation { target: col; property: "shiftX"; to: 0; duration: Theme.dur(60); easing: Theme.springSmooth }
     }
 }

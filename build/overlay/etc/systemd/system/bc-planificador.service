@@ -1,0 +1,19 @@
+[Unit]
+Description=BC OS: planificador de CPU interactivo (scx_lavd, como CachyOS)
+Documentation=https://github.com/sched-ext/scx
+# Solo con núcleo con sched_ext (linux-zen x86_64) y el paquete scx-scheds; si no, el planificador normal (EEVDF)
+ConditionPathExists=/sys/kernel/sched_ext
+ConditionPathExists=/usr/bin/scx_lavd
+After=systemd-modules-load.service
+# Si scx_lavd falla tres veces seguidas, el núcleo vuelve solo a EEVDF: nunca deja el equipo sin planificador
+StartLimitBurst=3
+StartLimitIntervalSec=60
+
+[Service]
+# --autopower: prioriza latencia con corriente y ahorra en batería (perfil de energía del sistema)
+ExecStart=/usr/bin/scx_lavd --autopower
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

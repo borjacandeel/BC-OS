@@ -58,12 +58,12 @@ Item {
             readonly property real dist: Math.abs(dock.hoverX - centerX)
             readonly property real prox: dock.hoverX < 0 ? 0 : Math.max(0, 1 - dist / 140)
             property real factor: 1 + dock.magnification * prox * prox
-            Behavior on factor { NumberAnimation { duration: Theme.dur(110); easing.type: Theme.easing } }
+            Behavior on factor { NumberAnimation { duration: Theme.dur(110); easing: Theme.springSmooth } }
 
             property real jump: 0
             SequentialAnimation { id: bounce
-                NumberAnimation { target: cell; property: "jump"; to: 24; duration: 150; easing.type: Easing.OutQuad }
-                NumberAnimation { target: cell; property: "jump"; to: 0; duration: 420; easing.type: Easing.OutBounce } }
+                NumberAnimation { target: cell; property: "jump"; to: 24; duration: 150; easing: Theme.springSmooth }
+                NumberAnimation { target: cell; property: "jump"; to: 0; duration: 300; easing.type: Easing.InQuad } }
             x: centerX - 35
             y: 15
             width: 70

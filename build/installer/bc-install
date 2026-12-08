@@ -67,7 +67,12 @@ done
 SOURCE="${SOURCE%/}"; [[ -n "$SOURCE" ]] || SOURCE=/
 BIOS=0   # equipo sin UEFI (PC antiguo): GRUB para BIOS en una partición bios_grub
 # Arquitectura del sistema que se instala (la del origen): kernel, cargador EFI y consola serie
-if [[ -e "$SOURCE/boot/vmlinuz-linux" && ! -e "$SOURCE/boot/Image" ]]; then
+INITRD=initramfs-linux.img
+# x86_64: kernel Zen (baja latencia de escritorio); las imágenes anteriores a 0.9.27 traían el «linux» normal
+if [[ -e "$SOURCE/boot/vmlinuz-linux-zen" && ! -e "$SOURCE/boot/Image" ]]; then
+  ARCH=x86_64 KIMG=vmlinuz-linux-zen INITRD=initramfs-linux-zen.img EFI_ARCH=x64 EFI_NAME=BOOTX64.EFI GRUB_TARGET=x86_64-efi
+  BOOT_CONSOLE="console=ttyS0 console=tty0"
+elif [[ -e "$SOURCE/boot/vmlinuz-linux" && ! -e "$SOURCE/boot/Image" ]]; then
   ARCH=x86_64 KIMG=vmlinuz-linux EFI_ARCH=x64 EFI_NAME=BOOTX64.EFI GRUB_TARGET=x86_64-efi
   BOOT_CONSOLE="console=ttyS0 console=tty0"
 else
@@ -425,12 +430,12 @@ do_initramfs() {
     fi
   fi
   crun mkinitcpio -P
-  ((DRY)) || [[ -s "$TARGET/boot/initramfs-linux.img" ]] || die "$S_NO_INITRD"
+  ((DRY)) || [[ -s "$TARGET/boot/$INITRD" ]] || die "$S_NO_INITRD"
 }
 
 boot_entry() { # boot_entry <título> <raíz/cifrado> <parámetros propios>
-  printf 'title   %s\nlinux   /%s\ninitrd  /initramfs-linux.img\noptions %s %s %s %s lang=%s\n' \
-    "$1" "$KIMG" "$2" "$BOOT_COMMON" "$3" "$BOOT_CONSOLE" "${LOCALE%%.*}"
+  printf 'title   %s\nlinux   /%s\ninitrd  /%s\noptions %s %s %s %s lang=%s\n' \
+    "$1" "$KIMG" "$INITRD" "$2" "$BOOT_COMMON" "$3" "$BOOT_CONSOLE" "${LOCALE%%.*}"
 }
 
 do_boot() {

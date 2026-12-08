@@ -104,27 +104,32 @@ hl.curve("mac",       { type = "bezier", points = { {0.25, 1.0}, {0.5, 1.0} } })
 hl.curve("macIn",     { type = "bezier", points = { {0.42, 0.0}, {1.0, 1.0} } })      -- ease-in (salidas)
 hl.curve("macInOut",  { type = "bezier", points = { {0.42, 0.0}, {0.58, 1.0} } })
 hl.curve("muelle",    { type = "spring", mass = 1, stiffness = 420, damping = 35 })    -- rebote leve y rápido (abrir, ~0,2 s)
+-- Muelles de Apple (SwiftUI): rigidez k = (2π/duración)², amortiguamiento c = 2·ζ·√k, ζ = 1 − rebote.
+-- Arrancan con velocidad 0 (sin el «golpe» de una ease-out) y frenan como en macOS.
+hl.curve("suave",     { type = "spring", mass = 1, stiffness = 247, damping = 31.4 })  -- .smooth 0,4 s
+hl.curve("salida",    { type = "spring", mass = 1, stiffness = 632, damping = 50.3 })  -- .smooth 0,25 s (cerrar)
+hl.curve("espacio",   { type = "spring", mass = 1, stiffness = 171, damping = 26.2 })  -- .smooth 0,48 s (escritorios)
 hl.curve("lineal",    { type = "bezier", points = { {0, 0}, {1, 1} } })
 
 hl.animation({ leaf = "global",        enabled = true, speed = 2.5, bezier = "mac" })
 hl.animation({ leaf = "windowsIn",     enabled = true, speed = 2.2, spring = "muelle",  style = "popin 88%" })
-hl.animation({ leaf = "windowsOut",    enabled = true, speed = 1.5, bezier = "macIn",   style = "popin 90%" })
+hl.animation({ leaf = "windowsOut",    enabled = true, speed = 1.5, spring = "salida",   style = "popin 90%" })
 hl.animation({ leaf = "windowsMove",   enabled = true, speed = 2.0, spring = "muelle" })
-hl.animation({ leaf = "fadeIn",        enabled = true, speed = 1.6, bezier = "mac" })
-hl.animation({ leaf = "fadeOut",       enabled = true, speed = 1.3, bezier = "macIn" })
-hl.animation({ leaf = "fadeSwitch",    enabled = true, speed = 1.8, bezier = "mac" })
-hl.animation({ leaf = "fadeShadow",    enabled = true, speed = 1.8, bezier = "mac" })
-hl.animation({ leaf = "fadeDim",       enabled = true, speed = 1.8, bezier = "mac" })
+hl.animation({ leaf = "fadeIn",        enabled = true, speed = 1.6, spring = "suave" })
+hl.animation({ leaf = "fadeOut",       enabled = true, speed = 1.3, spring = "salida" })
+hl.animation({ leaf = "fadeSwitch",    enabled = true, speed = 1.8, spring = "suave" })
+hl.animation({ leaf = "fadeShadow",    enabled = true, speed = 1.8, spring = "suave" })
+hl.animation({ leaf = "fadeDim",       enabled = true, speed = 1.8, spring = "suave" })
 -- Capas (barra, Dock, menús, paneles): solo fundido; escalar capas de pantalla completa costaba mucho a la GPU
 -- (los paneles BC ya hacen su propia entrada con escala dentro de la capa)
-hl.animation({ leaf = "layersIn",      enabled = true, speed = 1.7, bezier = "mac",     style = "fade" })
-hl.animation({ leaf = "layersOut",     enabled = true, speed = 1.2, bezier = "macIn",   style = "fade" })
-hl.animation({ leaf = "fadeLayersIn",  enabled = true, speed = 1.5, bezier = "mac" })
-hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.2, bezier = "macIn" })
+hl.animation({ leaf = "layersIn",      enabled = true, speed = 1.7, spring = "suave",     style = "fade" })
+hl.animation({ leaf = "layersOut",     enabled = true, speed = 1.2, spring = "salida",   style = "fade" })
+hl.animation({ leaf = "fadeLayersIn",  enabled = true, speed = 1.5, spring = "suave" })
+hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.2, spring = "salida" })
 -- Cambio de escritorio: deslizamiento lateral como los Spaces de macOS
-hl.animation({ leaf = "workspaces",    enabled = true, speed = 2.8, bezier = "macInOut", style = "slide" })
+hl.animation({ leaf = "workspaces",    enabled = true, speed = 2.8, spring = "espacio", style = "slide" })
 -- Minimizar (escritorio especial): baja hacia el Dock
-hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 2.6, bezier = "mac", style = "slidevert" })
+hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 2.6, spring = "suave", style = "slidevert" })
 hl.animation({ leaf = "border",        enabled = false, speed = 1, bezier = "lineal" })
 hl.animation({ leaf = "zoomFactor",    enabled = true, speed = 5,   bezier = "mac" })
 
@@ -280,7 +285,7 @@ b("ALT + Print", sh("bc-screenshot ventana"))
 
 ---------------- Arranque de la sesión ----------------
 hl.on("hyprland.start", function()
-    local fondo = leer(home .. "/.config/bc/wallpaper") or "/usr/share/bc/wallpapers/dunas-noche.jpg"
+    local fondo = leer(home .. "/.config/bc/wallpaper") or "/usr/share/bc/wallpapers/dunas-claro.jpg"
     hl.exec_cmd("swaybg -m fill -i '" .. fondo:gsub("'", "") .. "'")
     hl.exec_cmd("bc-display watch")
     -- Portales (diálogos Abrir/Guardar de BC): el servicio de usuario necesita la pantalla Wayland y el escritorio

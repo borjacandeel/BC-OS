@@ -24,7 +24,7 @@ Item {
         scale: osd.open ? 1 : 0.9
         transformOrigin: UiState.classic ? Item.Bottom : Item.TopRight
         Behavior on opacity { NumberAnimation { duration: Theme.dur(140) } }
-        Behavior on scale { NumberAnimation { duration: Theme.dur(osd.open ? 320 : 160); easing.type: osd.open ? Easing.OutBack : Easing.InCubic } }
+        Behavior on scale { NumberAnimation { duration: Theme.dur(osd.open ? 320 : 160); easing: osd.open ? Theme.springSnappy : Theme.springSmooth } }
         onOpacityChanged: if (opacity === 0) osd.hidden()
 
         Icon {
@@ -39,7 +39,7 @@ Item {
             Rectangle {
                 width: parent.width * Math.max(0, Math.min(1, osd.value)); height: parent.height; radius: parent.radius
                 color: UiState.classic ? Theme.accent : Theme.label
-                Behavior on width { NumberAnimation { duration: Theme.dur(140); easing.type: Easing.OutCubic } }
+                Behavior on width { NumberAnimation { duration: Theme.dur(140); easing: Theme.springSmooth } }
             }
         }
     }

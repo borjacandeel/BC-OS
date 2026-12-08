@@ -17,7 +17,7 @@ Item {
     readonly property bool record: mode.indexOf("grabar") === 0
     visible: opacity > 0
     opacity: on ? 1 : 0
-    Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durPopover); easing.type: Theme.easeStandard } }
+    Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durPopover); easing: Theme.springSmooth } }
     Component.onCompleted: bar.forceActiveFocus()
 
     function go() {
@@ -60,7 +60,7 @@ Item {
         // Solo se anima el desplazamiento corto (no «y», que cambia al cargarse el panel y lo haría cruzar la pantalla)
         property real shift: sp.on ? 0 : sp.px(12)
         y: parent.height - height - sp.px(120) + shift
-        Behavior on shift { NumberAnimation { duration: Theme.d(Theme.durPopover); easing.type: Easing.OutCubic } }
+        Behavior on shift { NumberAnimation { duration: Theme.d(Theme.durPopover); easing: Theme.springSmooth } }
         width: row.width + sp.px(20); height: sp.px(56)
         Keys.onEscapePressed: UiState.closePopups()
         Keys.onReturnPressed: sp.go()

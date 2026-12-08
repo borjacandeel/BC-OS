@@ -75,7 +75,7 @@ Item {
     Column {
         x: px(14); y: px(24); spacing: px(18)
         opacity: st.active ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.d(220); easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: Theme.d(220); easing: Theme.springSmooth } }
         Repeater {
             model: st.order.filter(a => st.stagedOf(a).length > 0).slice(0, 5)
             delegate: Item {
@@ -90,9 +90,9 @@ Item {
                             sourceSize.width: 300; source: st.shots[card.modelData] || "" }
                     transform: Rotation { origin.x: 0; origin.y: thumb.height / 2; axis { x: 0; y: 1; z: 0 }
                                           angle: cma.containsMouse ? 8 : 22
-                                          Behavior on angle { NumberAnimation { duration: Theme.d(180); easing.type: Easing.OutCubic } } }
+                                          Behavior on angle { NumberAnimation { duration: Theme.d(180); easing: Theme.springSmooth } } }
                     scale: cma.containsMouse ? 1.04 : 1
-                    Behavior on scale { NumberAnimation { duration: Theme.d(180); easing.type: Easing.OutCubic } }
+                    Behavior on scale { NumberAnimation { duration: Theme.d(180); easing: Theme.springSmooth } }
                 }
                 Image {
                     readonly property var info: Apps.infoFor(card.modelData)
