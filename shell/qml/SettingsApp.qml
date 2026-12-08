@@ -48,7 +48,7 @@ AppWindow {
     Component.onCompleted: {
         Monitor.active = Qt.binding(() => win.visible && win.page === 5)
         const o = AppConfig.openArg
-        const map = { about: 5, red: 2, sonido: 1, energia: 3, usuarios: 4, aspecto: 6, dock: 7, fondo: 8, notificaciones: 9, general: 0,
+        const map = { about: 5, acerca: 5, red: 2, sonido: 1, energia: 3, usuarios: 4, aspecto: 6, dock: 7, fondo: 8, notificaciones: 9, general: 0,
                       wifi: 10, bluetooth: 11, pantallas: 12, teclado: 13, fecha: 14 }
         if (map[o] !== undefined) win.page = map[o]
     }
@@ -278,6 +278,8 @@ AppWindow {
                         // Golden Gate: iconos en color solo en la ventana activa
                         Rectangle { x: 7; anchors.verticalCenter: parent.verticalCenter; width: Theme.gg ? 22 : 20; height: width; radius: Theme.gg ? 6 : 5
                                     color: modelData.c || "#8E8E93"   // como macOS: iconos en color también con la ventana inactiva
+                                    // Teselas negras (Aspecto, Escritorio y Dock): filo claro en oscuro para que no se pierdan
+                                    border.width: Theme.dark && modelData.c === "#1C1C1E" ? 1 : 0; border.color: Qt.rgba(1, 1, 1, 0.22)
                                     Icon { visible: !modelData.g; anchors.centerIn: parent; name: modelData.icon || ""; size: 14; color: "white" }
                                     // Glifos dibujados como en macOS: Aspecto (círculo mitad blanco) y Escritorio y Dock (ventana con Dock)
                                     Rectangle { visible: modelData.g === "aspecto"; anchors.centerIn: parent; width: 13; height: 13; radius: 6.5; color: "white"

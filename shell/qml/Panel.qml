@@ -44,8 +44,9 @@ LayerWindow {
     // Golden Gate: widgets de escritorio a la izquierda (captura de referencia)
     // Con el Organizador visual se ocultan los elementos del escritorio (como macOS)
     // y en Mission Control se funden (allí solo cuentan las ventanas)
+    // También bajo el Centro de control y el de notificaciones: sin desenfoque real asomaban nítidos entre los módulos
     DesktopIcons { visible: !UiState.classic && !UiState.stageManager && opacity > 0
-                   opacity: UiState.missionOpen ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.d(200); easing.type: Easing.OutCubic } } }
+                   opacity: UiState.missionOpen || UiState.centerOpen || UiState.notifCenterOpen ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.d(200); easing.type: Easing.OutCubic } } }
     DesktopWidgets { visible: !UiState.classic && UiState.widgets && !UiState.stageManager && opacity > 0
                      opacity: UiState.missionOpen ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.d(200); easing.type: Easing.OutCubic } } }
     Widgets {
