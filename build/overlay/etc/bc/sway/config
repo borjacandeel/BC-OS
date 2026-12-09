@@ -9,6 +9,9 @@ set $term bc-terminal
 default_border normal 1
 # Flotantes: borde fino de 1 px como el filo de las ventanas de macOS (redimensionar: Ctrl + arrastrar con el derecho o por el borde)
 default_floating_border normal 1
+# Sin tope de tamaño para ventanas flotantes: las de BC llevan 32 px de sombra transparente alrededor y, con el tope
+# por defecto (el tamaño de la pantalla), sway las encogía al ampliarlas
+floating_maximum_size -1 x -1
 titlebar_border_thickness 0
 titlebar_padding 12 8
 title_align center

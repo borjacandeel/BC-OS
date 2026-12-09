@@ -605,13 +605,15 @@ void QuickTools::setRefreshRate(const QString &hz) {
     if (hz == "auto" || ok.match(hz).hasMatch()) run("bc-display", {"hz-set", hz}, [](int, const QString &) {});
 }
 void QuickTools::setUiScale(const QString &s) {
-    static const QStringList ok{"1", "1.25", "1.5", "1.75", "2", "auto"};
-    if (ok.contains(s)) run("bc-display", {"escala", s}, [](int, const QString &) {});
+    // 1–3 con hasta 3 decimales (los MacBook usan escalas como 1.741) o «auto»
+    static const QRegularExpression ok("^(auto|[1-3](\\.[0-9]{1,3})?)$");
+    if (ok.match(s).hasMatch()) run("bc-display", {"escala", s}, [](int, const QString &) {});
 }
 QString QuickTools::savedUiScale() const {
     QFile f(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/bc/escala");
     const QString v = f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()).trimmed() : QString();
-    return QStringList{"1", "1.25", "1.5", "1.75", "2"}.contains(v) ? v : QStringLiteral("auto");
+    static const QRegularExpression ok("^[1-3](\\.[0-9]{1,3})?$");
+    return ok.match(v).hasMatch() ? v : QStringLiteral("auto");
 }
 QString QuickTools::savedRefreshRate() const {
     QFile f(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/bc/frecuencia");

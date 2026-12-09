@@ -2,6 +2,13 @@
 
 Llegan también a los equipos instalados con `sudo bc-actualizar` (después, reinicia).
 
+**Ventanas y pantalla (pedido tras probar la 0.9.27)**
+- Esquinas de las ventanas limpias: ya no asoma un brillo cuadrado por fuera del canto redondeado.
+- Redimensionar desde las esquinas como en macOS: se coge aunque el puntero quede un poco fuera de la ventana.
+- Botón verde (ampliar): la ventana ocupa la pantalla entera bajo la barra de menús, sin hueco a la derecha.
+- Minimizar sin aceleración 3D (VirtualBox): la ventana se encoge y cae hacia el Dock en vez de desaparecer de golpe.
+- «Como en un MacBook» usa la resolución Retina real y la escala de macOS (Air 13″: 2560 × 1664 que parece 1470 × 956): se ve del mismo tamaño que en el MacBook.
+
 **Animaciones como macOS, el doble de suaves**
 - Todas las animaciones usan los muelles de Apple (arrancan desde 0 y frenan suave) con las duraciones de macOS: se acabaron los «golpes» al abrir Mission Control, Launchpad, Spotlight, el Centro de control, menús, hojas, ventanas y notificaciones. Mayor salto entre fotogramas 2,1× menor de media; el primer fotograma, 5–8× más suave.
 - Hyprland con los mismos muelles en ventanas, fundidos, capas y escritorios; bspwm (picom) con vsync y animaciones al abrir, cerrar y mover.

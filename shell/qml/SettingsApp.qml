@@ -191,7 +191,7 @@ AppWindow {
         // Selector que se desliza hasta la opción elegida (como el control segmentado de macOS)
         Rectangle {
             readonly property Item cur: psRep.count > 0 ? psRep.itemAt(Math.max(0, Math.min(ps.current, psRep.count - 1))) : null
-            visible: cur !== null; x: cur ? cur.x + 2 : 2; y: 2; width: cur ? cur.width : 0; height: 22; radius: 5
+            visible: cur !== null && ps.current >= 0; x: cur ? cur.x + 2 : 2; y: 2; width: cur ? cur.width : 0; height: 22; radius: 5
             color: Theme.lightUi ? "white" : Qt.rgba(1, 1, 1, 0.22)
             border.width: Theme.lightUi ? 0.5 : 0; border.color: Qt.rgba(0, 0, 0, 0.12)
             Behavior on x { enabled: ps.ready; NumberAnimation { duration: Theme.dur(200); easing: Theme.springSmooth } }
@@ -784,26 +784,35 @@ AppWindow {
                     }
                 }
             }
-            // Las de los MacBook (el tamaño «aparente» por defecto de macOS); en máquina virtual se crean al vuelo
+            // Las de los MacBook como las pone macOS: la resolución Retina REAL del panel y la escala que da su tamaño
+            // «aparente» por defecto (p. ej. Air 13″ M2–M4: 2560 × 1664 a 174 % = parece 1470 × 956). Así se ve igual que
+            // en el MacBook (VirtualBox a pantalla completa en el Mac, con «Use Unscaled HiDPI Output»).
             Section { visible: !dispPage.fixedRes; text: qsTr("Como en un MacBook") }
             Group {
                 visible: !dispPage.fixedRes
                 Repeater {
-                    model: [ { m: "1470x956", t: qsTr("MacBook Air 13″") }, { m: "1512x982", t: qsTr("MacBook Pro 14″") },
-                             { m: "1710x1112", t: qsTr("MacBook Air 15″") }, { m: "1728x1117", t: qsTr("MacBook Pro 16″") } ]
+                    model: [ { m: "2560x1664", l: "1470x956", e: "1.741", t: qsTr("MacBook Air 13″") },
+                             { m: "3024x1964", l: "1512x982", e: "2", t: qsTr("MacBook Pro 14″") },
+                             { m: "2880x1864", l: "1710x1112", e: "1.684", t: qsTr("MacBook Air 15″") },
+                             { m: "3456x2234", l: "1728x1117", e: "2", t: qsTr("MacBook Pro 16″") } ]
                     delegate: Row2 {
                         required property var modelData
+                        readonly property bool on: dispPage.chosen === modelData.m && dispPage.esc === modelData.e
                         label: modelData.t
                         value: ""
-                        Text { anchors.right: parent.right; anchors.rightMargin: dispPage.chosen === modelData.m ? 36 : 14; anchors.verticalCenter: parent.verticalCenter
-                               text: modelData.m.replace("x", " × "); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                        Text { anchors.right: parent.right; anchors.rightMargin: parent.on ? 36 : 14; anchors.verticalCenter: parent.verticalCenter
+                               text: qsTr("parece %1 · %2").arg(modelData.l.replace("x", " × ")).arg(modelData.m.replace("x", " × "))
+                               color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                         Text { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter
-                               visible: dispPage.chosen === modelData.m; text: "✓"; color: Theme.accent; font.pixelSize: 14; font.weight: Font.Bold }
+                               visible: parent.on; text: "✓"; color: Theme.accent; font.pixelSize: 14; font.weight: Font.Bold }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor
-                                    onClicked: { Quick.setDisplayMode(modelData.m); dispPage.chosen = modelData.m; hzTimer.restart() } }
+                                    onClicked: { dispPage.esc = modelData.e; Quick.setUiScale(modelData.e)
+                                                 Quick.setDisplayMode(modelData.m); dispPage.chosen = modelData.m; hzTimer.restart() } }
                     }
                 }
             }
+            Hint { visible: !dispPage.fixedRes; width: parent.width
+                   text: qsTr("Resolución Retina real con la escala de macOS: textos e iconos del mismo tamaño que en el MacBook y nítidos. Sin aceleración 3D pinta muchos más píxeles; si va lento, elige una resolución de la lista de arriba.") }
             Section { text: qsTr("Tamaño de la interfaz") }
             Group {
                 Row2 {
@@ -812,7 +821,7 @@ AppWindow {
                         anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
                         readonly property var vals: ["auto", "1", "1.25", "1.5", "2"]
                         options: [qsTr("Auto"), "100 %", "125 %", "150 %", "200 %"]
-                        current: Math.max(0, vals.indexOf(dispPage.esc))
+                        current: vals.indexOf(dispPage.esc)   // escala de un MacBook (1.741…): ninguna marcada
                         onPicked: (i) => { dispPage.esc = vals[i]; Quick.setUiScale(vals[i]) }
                     }
                 }

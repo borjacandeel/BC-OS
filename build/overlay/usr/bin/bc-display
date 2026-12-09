@@ -20,7 +20,8 @@ fhz="$(cat "$GHZ" 2>/dev/null)"; case "$fhz" in [0-9][0-9]|[0-9][0-9][0-9]) ;; *
 GESC="${XDG_CONFIG_HOME:-$HOME/.config}/bc/escala"
 if [ "$cmd" = escala ]; then
   mkdir -p "$(dirname "$GESC")"
-  case "$2" in 1|1.25|1.5|1.75|2) echo "$2" > "$GESC" ;; *) rm -f "$GESC" ;; esac
+  # 1–3 con hasta 3 decimales: 1.25, 1.5, 2… y las de los MacBook (1.741 = Air 13″, 1.684 = Air 15″)
+  if printf '%s' "$2" | grep -Eq '^[1-3](\.[0-9]{1,3})?$'; then echo "$2" > "$GESC"; else rm -f "$GESC"; fi
   para_login; exec "$0" inicio
 fi
 if [ "$cmd" = hz-set ]; then
@@ -31,7 +32,7 @@ fi
 # Hyprland: la frecuencia más alta la pone su configuración («highrr»); aquí solo la resolución elegida por el usuario
 if [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]; then
   G="${XDG_CONFIG_HOME:-$HOME/.config}/bc/resolucion"
-  HE="$(cat "$GESC" 2>/dev/null)"; case "$HE" in 1|1.25|1.5|1.75|2) ;; *) HE=1 ;; esac
+  HE="$(cat "$GESC" 2>/dev/null)"; printf '%s' "$HE" | grep -Eq '^[1-3](\.[0-9]{1,3})?$' || HE=1
   hmode() { hyprctl eval "hl.monitor({ output = \"\", mode = \"$1\", position = \"auto\", scale = \"$HE\" })" >/dev/null 2>&1; }
   R="${fhz:-60}"
   # Frecuencia elegida sin resolución elegida: la resolución actual del monitor a esa frecuencia

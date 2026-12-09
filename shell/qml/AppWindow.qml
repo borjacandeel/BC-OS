@@ -14,7 +14,10 @@ Window {
     property bool edgeFade: true
     // Posición en pantalla (sway) para que el cristal de las barras laterales recorte el fondo correcto
     // Sombra de ventana tipo macOS dibujada por la propia app (sway por software no hace sombras; Hyprland sí)
-    readonly property int sh: Theme.gg && !Quick.realBlur && win.visibility !== Window.FullScreen && win.visibility !== Window.Maximized ? 32 : 0
+    readonly property int sh: Theme.gg && !Quick.realBlur && !win.zoomed && win.visibility !== Window.FullScreen && win.visibility !== Window.Maximized ? 32 : 0
+    // Ampliada con el botón verde: sin sombra exterior, para ocupar la pantalla exacta (sway no deja ventanas flotantes
+    // más grandes que la pantalla: con la sombra de 32 px quedaba un hueco a la derecha)
+    property bool zoomed: false
     readonly property real originX: Quick.windowPos.x
     readonly property real originY: Quick.windowPos.y
     Binding { target: Quick; property: "trackWindow"; value: Theme.gg && win.active }
@@ -64,7 +67,9 @@ Window {
     function minimizeAnimated() {
         if (Theme.reducedMotion) { WindowControl.minimize(); return }
         // Golden Gate: el panel hace el efecto genio hacia el Dock (captura la ventana y la minimiza)
-        if (Theme.gg && Launcher.run("bc-ctl", ["minimize"])) return
+        // Con GPU: el panel hace el genio de verdad; por software (máquinas virtuales) la propia ventana se encoge y cae
+        // hacia el Dock dentro de su superficie, que es barato y no necesita capturas
+        if (Theme.gg && Render.genie && Launcher.run("bc-ctl", ["minimize"])) return
         minAnim.restart()
     }
     onActiveChanged: if (active) Quick.refreshWindowPos()
@@ -77,8 +82,9 @@ Window {
         id: minAnim
         ScriptAction { script: frame.transformOrigin = Item.Bottom }
         ParallelAnimation {
-            NumberAnimation { target: frame; property: "scale"; to: 0.55; duration: 200; easing.type: Easing.InCubic }
-            NumberAnimation { target: frame; property: "opacity"; to: 0; duration: 200; easing.type: Easing.InCubic }
+            // Como el genio de macOS: arranca despacio y acelera hacia el Dock (gravedad), y se desvanece al final
+            NumberAnimation { target: frame; property: "scale"; to: 0.18; duration: Theme.d(Theme.durMinimize * 0.6); easing.type: Easing.InQuad }
+            NumberAnimation { target: frame; property: "opacity"; to: 0; duration: Theme.d(Theme.durMinimize * 0.6); easing.type: Easing.InQuart }
         }
         ScriptAction { script: WindowControl.minimize() }
     }
@@ -93,12 +99,14 @@ Window {
         const s = win.screen, bar = Math.round(30 * Math.max(0.7, Math.min(2.0, (s ? s.height : 1080) / 1080)))
         if (zoomBack) {
             const b = zoomBack; zoomBack = null
+            zoomed = false
             WindowControl.setGeometry(b.x, b.y, b.w, b.h)
             if (!Theme.reducedMotion) expandAnim.restart()
         } else {
             zoomBack = { x: Quick.windowPos.x, y: Quick.windowPos.y, w: win.width, h: win.height }
-            // La sombra va por fuera del marco: la ventana se coloca de modo que el marco quede justo bajo la barra
-            WindowControl.setGeometry(-win.sh, bar - win.sh, (s ? s.width : 1280) + 2 * win.sh, (s ? s.height : 800) - bar + 2 * win.sh)
+            // Sin sombra mientras está ampliada: el marco ocupa justo la pantalla bajo la barra de menús
+            zoomed = true
+            WindowControl.setGeometry(0, bar, s ? s.width : 1280, (s ? s.height : 800) - bar)
             if (!Theme.reducedMotion) expandAnim.restart()
         }
     }
@@ -198,7 +206,7 @@ Window {
 
         Rectangle {
             visible: Theme.gg && win.edgeFade
-            z: 1; x: frame.fs ? 0 : win.sidebarWidth; y: titlebar.y + titlebar.height; width: parent.width - x; height: 14
+            z: 1; x: frame.fs ? 0 : win.sidebarWidth; y: titlebar.y + titlebar.height; width: parent.width - x - 1; height: 14   // −1: sin tapar el filo derecho
             opacity: frame.fs && !frame.reveal ? 0 : 1
             gradient: Gradient {
                 GradientStop { position: 0.0; color: Qt.rgba(frame.color.r, frame.color.g, frame.color.b, 0.85) }
@@ -237,7 +245,8 @@ Window {
         }
         Rectangle {
             visible: Theme.gg && !frame.fs; z: 1
-            width: parent.width; height: win.titlebarHeight
+            // Con las esquinas del marco: el «clip» de Qt es rectangular y, sin radio, el brillo asomaba en las esquinas
+            width: parent.width; height: win.titlebarHeight; radius: frame.radius
             gradient: Gradient {
                 GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, Theme.dark ? 0.035 : 0.28) }
                 GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0) }
@@ -258,8 +267,12 @@ Window {
     Edge { edges: Qt.RightEdge; x: parent.width - win.sh - win.grip; y: win.sh + 14; width: 2 * win.grip; height: parent.height - 2 * win.sh - 28; cursorShape: Qt.SizeHorCursor }
     Edge { edges: Qt.BottomEdge; x: win.sh + 14; y: parent.height - win.sh - win.grip; width: parent.width - 2 * win.sh - 28; height: 2 * win.grip; cursorShape: Qt.SizeVerCursor }
     Edge { edges: Qt.TopEdge; x: win.sh + 14; y: win.sh - win.grip; width: parent.width - 2 * win.sh - 28; height: win.grip + 2; cursorShape: Qt.SizeVerCursor }
-    Edge { edges: Qt.RightEdge | Qt.BottomEdge; x: parent.width - win.sh - 14; y: parent.height - win.sh - 14; width: 14 + win.grip; height: 14 + win.grip; cursorShape: Qt.SizeFDiagCursor }
-    Edge { edges: Qt.LeftEdge | Qt.BottomEdge; x: win.sh - win.grip; y: parent.height - win.sh - 14; width: 14 + win.grip; height: 14 + win.grip; cursorShape: Qt.SizeBDiagCursor }
-    Edge { edges: Qt.LeftEdge | Qt.TopEdge; x: win.sh - win.grip; y: win.sh - win.grip; width: 14 + win.grip; height: 14 + win.grip; cursorShape: Qt.SizeFDiagCursor }
-    Edge { edges: Qt.RightEdge | Qt.TopEdge; x: parent.width - win.sh - 14; y: win.sh - win.grip; width: 14 + win.grip; height: 14 + win.grip; cursorShape: Qt.SizeBDiagCursor }
+    // Esquinas: zona de 22 px hacia dentro (el canto redondeado queda dentro del marco) y hasta 12 px hacia fuera, como
+    // macOS, que deja coger la esquina aunque el puntero quede un poco fuera de la ventana
+    readonly property int cIn: 22
+    readonly property int cOut: Math.min(win.sh, 12)
+    Edge { edges: Qt.RightEdge | Qt.BottomEdge; x: parent.width - win.sh - win.cIn; y: parent.height - win.sh - win.cIn; width: win.cIn + win.cOut; height: win.cIn + win.cOut; cursorShape: Qt.SizeFDiagCursor }
+    Edge { edges: Qt.LeftEdge | Qt.BottomEdge; x: win.sh - win.cOut; y: parent.height - win.sh - win.cIn; width: win.cIn + win.cOut; height: win.cIn + win.cOut; cursorShape: Qt.SizeBDiagCursor }
+    Edge { edges: Qt.LeftEdge | Qt.TopEdge; x: win.sh - win.cOut; y: win.sh - win.cOut; width: win.cIn + win.cOut; height: win.cIn + win.cOut; cursorShape: Qt.SizeFDiagCursor }
+    Edge { edges: Qt.RightEdge | Qt.TopEdge; x: parent.width - win.sh - win.cIn; y: win.sh - win.cOut; width: win.cIn + win.cOut; height: win.cIn + win.cOut; cursorShape: Qt.SizeBDiagCursor }
 }
