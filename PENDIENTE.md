@@ -27,7 +27,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [~] 2026-12-08 (hecho: tiempos comparados con macOS en README (genio 0,55 s, Dock 0,5 s, MC 0,45 s); muelles exactos de Apple en C++ en todas las animaciones, duraciones de macOS, Hyprland con muelles, tabla en README (sección «Fluidez») e imagen docs/screenshots/mejora-animaciones.png: 2,1× de media; falta: verificar en QEMU/VirtualBox con la próxima beta; coste por fotograma por software sin bajar (medida con ruido en 4 núcleos)) (creador: «optimiza al máximo, el doble de fluido; las animaciones van a golpes, no parecen macOS»): banco de fluidez (antes/después), curvas de muelle tipo macOS en todas las animaciones, menos coste por fotograma, tabla en README/web e imagen de mejora al creador.
 - [x] 2026-12-08 (creador) ⌘ como macOS en apps (Hyprland send_shortcut, sway/bspwm con bc-cmd; terminales con Ctrl+Mayús), menús con ⌘, IP en la polybar, iconos del escritorio de BC en bspwm (pcmanfm --desktop, bc-bspwm-desktop). Falta probarlo en equipo real (llega en la siguiente beta).
 - [x] 2026-12-08 Vídeo demo con puntero real (BC-OS-demo.mp4, 3:55, ElevenLabs) entregado.
-- [~] 2026-12-09 0.9.27-beta (ISO+VDI) lanzada a petición del creador (muelles, Dunas, zen+scx_lavd, ⌘, bspwm); falta su prueba.
+- [~] 2026-12-09 0.9.27-beta (ISO+VDI) PUBLICADA a petición del creador (muelles, Dunas, zen+scx_lavd, ⌘, bspwm); falta su prueba.
 - [~] 2026-12-08 0.9.26-beta (ISO+VDI) PUBLICADA a petición del creador; falta su prueba en VirtualBox real (ARM) y en el portátil (Hyprland).
 
 ## Pendiente del creador 2026-12-03: categorías 2 y 3 enteras + Ghostty, «a fondo todo»
