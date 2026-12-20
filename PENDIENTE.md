@@ -21,7 +21,8 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
 - [ ] Portátil (Hyprland, Intel HD 620): fluidez a 120/144 Hz, `bc-diagnostico-fps`, Wi-Fi, avisos.
 - [ ] Sesión real: mosaico con marco en Hyprland, Abrir/Guardar propio en Firefox/GTK, ⌘ en apps de terceros.
 - [ ] PC con GT 710 (swayfx/nouveau).
-### B. Técnico (mío)
+### B. Técnico (mío) — creador 2026-12-20: «ahora todo eso pendiente, incluso el D»
+- [ ] GRUB: el tema propio (bcos) no funciona (creador 2026-12-20).
 - [ ] Barrido de bugs completo: arrancar 0.9.28 en QEMU, recorrer todas las apps/paneles claro/oscuro, capturas, arreglar todo.
 - [ ] Coste por fotograma por software (Launchpad ~7 ms/fotograma): bajarlo.
 - [ ] Ventanas externas: animación al abrir solo con Hyprland (sway no puede).
