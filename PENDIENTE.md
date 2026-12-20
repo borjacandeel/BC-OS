@@ -14,6 +14,26 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - REGLA DE ORO (creador 2026-11-18): CADA cambio se documenta en README.md, build/RELEASE-NOTES.md y la web (bcos/index.html) en el mismo momento. Con capturas NUEVAS de lo nuevo (docs/escritorio/capturas y assets/projects/bcos de la web), sin dejar las viejas.
 - ARM64 únicamente. Base Arch Linux ARM.
 
+## LISTA REAL DE PENDIENTE (consolidada 2026-12-20; creador: «lista completa, sin bugs, todos los detalles pulidos y perfectos»)
+Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.6) está hecho u obsoleto (verificado: antivirus en build-core.sh, clamav en base.txt, bc-restore con icono, splashing con seguro de 4,5 s).
+### A. Pruebas que solo puede hacer el creador
+- [ ] 0.9.28 en VirtualBox ARM: esquinas, redimensionar desde esquinas, minimizar, «Como en un MacBook», ampliar.
+- [ ] Portátil (Hyprland, Intel HD 620): fluidez a 120/144 Hz, `bc-diagnostico-fps`, Wi-Fi, avisos.
+- [ ] Sesión real: mosaico con marco en Hyprland, Abrir/Guardar propio en Firefox/GTK, ⌘ en apps de terceros.
+- [ ] PC con GT 710 (swayfx/nouveau).
+### B. Técnico (mío)
+- [ ] Barrido de bugs completo: arrancar 0.9.28 en QEMU, recorrer todas las apps/paneles claro/oscuro, capturas, arreglar todo.
+- [ ] Coste por fotograma por software (Launchpad ~7 ms/fotograma): bajarlo.
+- [ ] Ventanas externas: animación al abrir solo con Hyprland (sway no puede).
+- [ ] 200. Consistencia absoluta de proporciones, sombras y materiales (auditoría final).
+- [ ] Limpiar CLAUDE.md (Ghostty y versiones desfasadas).
+### C. Animaciones de macOS sin hacer (de 73)
+- [ ] 20 app Siri / 21 resplandor perimetral de Siri · 45 accesorios de barra de título · 63 AirDrop · 64 ventana tipo Touch ID · 65 Texto en vivo · 66 elevación de sujeto · 67 efectos de mensajes · 43 recuerdos en Fotos.
+- [ ] Requieren IA/servicios: 22 Visual Intelligence · 23 escritura con IA · 24 borrador generativo · 28 reacciones en videollamadas · 29 duplicación del iPhone.
+- [-] 40/41/55 navegador: no aplica (Firefox).
+### D. Iconos (solo si el creador lo pide; icon-designer)
+- [ ] 67 volumen 3D · 68 símbolos tipo SF (parcial) · 78 carpetas con relieve (parcial) · 79 brillo metálico · 89 multicolor en barras laterales · 96 Vista previa · 99 Ajustes.
+
 ## Pendiente del creador 2026-12-07: «todo lo pendiente, pulido, perfecto y súper optimizado; la versión de VirtualBox no va en ARM, arréglalo; TODOS los detalles visuales»
 - [x] VirtualBox ARM64 (2026-12-08): sin vmwgfx en VirtualBox ARM (/usr/lib/bc/vmwgfx-arranque, «bc.vmwgfx=1» lo fuerza) + bc-efidrm sobre el framebuffer UEFI (bc-pantalla-respaldo). 0.9.25-beta publicada (ISO+VDI) y su VDI ARM64 probada en QEMU con SMBIOS de VirtualBox y solo framebuffer UEFI: login, bienvenida y escritorio OK. 0.9.24-beta sin bc-efidrm (429 de GitHub). Falta solo la prueba del creador en VirtualBox real.
 - [x] Barrido visual (68 capturas claro/oscuro revisadas) de todas las apps y paneles (claro/oscuro) y arreglar todo lo que se vea mal. Hecho: tipografía Inter con tracking dinámico e Inter Display, cifras tabulares, textos sobre fondos claros, Bienvenida en 800×600.
