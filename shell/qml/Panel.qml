@@ -84,7 +84,12 @@ LayerWindow {
         const w = Sway.windows.find(x => x.id === id)
         // Sin GPU (máquinas virtuales) sin genio: capturar la ventana y dibujar una capa a pantalla completa cuesta tanto
         // que VirtualBox enseñaba fotogramas a medias (cortes). Se minimiza al instante, como «Reducir movimiento».
-        if (!w || UiState.classic || Theme.reduced || !Render.genie || w.rectW <= 0) { if (w) Sway.minimizeWindow(w.id); return }
+        if (!w) return
+        if (UiState.classic || w.rectW <= 0) { Sway.minimizeWindow(w.id); return }
+        if (Theme.reduced || !Render.genie) {      // sin genio, pero con su miniatura en el Dock (captura pequeña, una vez)
+            Quick.capture("min-" + w.id, w.decoX + "," + w.decoY + " " + w.rectW + "x" + w.rectH, Math.min(1, 480 / w.rectW))
+            return
+        }
         geniePending = { id: w.id, rect: Qt.rect(w.decoX, w.decoY, w.rectW, w.rectH), back: false }
         Quick.capture("genie-" + w.id, w.decoX + "," + w.decoY + " " + w.rectW + "x" + w.rectH)
     }
@@ -99,6 +104,11 @@ LayerWindow {
             if (root.seenWins !== null && !UiState.classic && !Theme.reduced)
                 for (const w of Sway.windows)
                     if (!root.seenWins[w.id] && !(w.appId || "").startsWith("bc-")) root.fadeIn(w.id)
+            // Miniaturas del Dock: se recoge la que deja cada app de BC y se borran las de ventanas que ya no están
+            const ms = Object.assign({}, UiState.minShots); let ch = false
+            for (const w of Sway.windows) if (w.minimized && !ms[w.id]) { const p = Quick.minShot(w.pid); if (p !== "") { ms[w.id] = "file://" + p; ch = true } }
+            for (const k of Object.keys(ms)) if (!now[k]) { Quick.forgetShot(ms[k].substring(7)); delete ms[k]; delete root.genieShots[k]; ch = true }
+            if (ch) UiState.minShots = ms
             root.seenWins = now
         }
     }
@@ -155,6 +165,12 @@ LayerWindow {
                 closeShot.source = ""; closeShot.source = "file://" + path
                 closeShot.x = cp.rect.x - genieWin.box.x; closeShot.y = cp.rect.y - genieWin.box.y; closeShot.width = cp.rect.width; closeShot.height = cp.rect.height
                 closeAnim.restart()
+                return
+            }
+            if (tag.indexOf("min-") === 0) {
+                const id = parseInt(tag.substring(4))
+                if (ok) { const ms = Object.assign({}, UiState.minShots); ms[id] = "file://" + path; UiState.minShots = ms }
+                Sway.minimizeWindow(id)
                 return
             }
             if (tag.indexOf("genie-") !== 0 || !root.geniePending) return
@@ -694,7 +710,7 @@ LayerWindow {
         layer: "overlay"; edges: ["top", "bottom", "left", "right"]; scope: "bc-popups"
         margins: [UiState.topInset, 0, UiState.win ? UiState.taskH : 0, 0]
         keyboard: (UiState.centerOpen && UiState.centerPanel === "wifi") || (UiState.notifCenterOpen && UiState.cityEdit) || UiState.launcherOpen || UiState.clipboardOpen || UiState.startOpen || UiState.spotlightOpen || UiState.emojiOpen || UiState.screenshotOpen || UiState.forceQuitOpen || UiState.powerAction !== "" || UiState.menuSearch ? "exclusive" : "ondemand"
-        width: UiState.sw; height: UiState.sh
+        width: UiState.sw; height: UiState.sh - margins[0] - margins[2]      // lo que le da el compositor (anclada a los cuatro bordes)
         // Al cerrar, la capa sigue visible un momento para que menús, Spotlight y paneles se desvanezcan
         shown: UiState.popupOpen || popHold.running
         Timer { id: popHold; interval: Theme.reduced ? 1 : Math.max(1, Theme.d(260)) }   // lo que dura el fundido de salida (sigue la escala de animación)

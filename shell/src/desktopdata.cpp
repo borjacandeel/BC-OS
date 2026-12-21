@@ -422,15 +422,28 @@ void SoundPlayer::play(const QString &name) {
     }
 }
 
-void QuickTools::capture(const QString &tag, const QString &geom) {
+QString QuickTools::captureDir() { return QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation) + "/bc-captures"; }
+QString QuickTools::minShotPath() const {
+    QDir().mkpath(captureDir());
+    return captureDir() + QString("/min-%1.png").arg(QCoreApplication::applicationPid());
+}
+QString QuickTools::minShot(int pid) const {
+    const QString p = captureDir() + QString("/min-%1.png").arg(pid);
+    return pid > 0 && QFileInfo::exists(p) ? p : QString();
+}
+void QuickTools::forgetShot(const QString &path) const {
+    const QFileInfo fi(path);
+    if (fi.isFile() && !fi.isSymLink() && fi.absolutePath() == QDir::cleanPath(captureDir())) QFile::remove(path);
+}
+void QuickTools::capture(const QString &tag, const QString &geom, double scale) {
     static const QRegularExpression g(R"(^-?\d+,-?\d+ \d+x\d+$)"), t(R"(^[a-z0-9-]{1,32}$)");
     if (!t.match(tag).hasMatch() || (!geom.isEmpty() && !g.match(geom).hasMatch())) { emit captured(tag, QString(), false); return; }
-    const QString dir = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation) + "/bc-captures";
+    const QString dir = captureDir();
     QDir().mkpath(dir);
     const QString path = dir + "/" + tag + ".ppm";      // PPM: sin compresión, lo más rápido de escribir y leer
     // A escala 1 (tamaño lógico): en pantallas ×2 son 4 veces menos píxeles que capturar, escribir y leer, y el genio
     // y las miniaturas no necesitan más
-    QStringList a{"-t", "ppm", "-s", "1"};
+    QStringList a{"-t", "ppm", "-s", QString::number(qBound(0.05, scale, 1.0), 'g', 3)};
     if (!geom.isEmpty()) a << "-g" << geom;
     a << path;
     run("grim", a, [this, tag, path](int code, const QString &) { emit captured(tag, path, code == 0); });

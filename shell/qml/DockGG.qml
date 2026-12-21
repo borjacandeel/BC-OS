@@ -9,12 +9,17 @@ Item {
     id: dock
     readonly property real s: Theme.s
     function px(v) { return Math.round(v * s) }
-    readonly property real bs: px(Theme.dockIcon)                  // tamaño base del icono
-    readonly property real gap: px(Theme.dockPitch - Theme.dockIcon)
-    readonly property real padX: px(Theme.dockPadX)
-    readonly property real padY: px(Theme.dockPadY)
+    // Si no cabe a lo largo de la pantalla (muchas apps abiertas o Dock a un lado), encoge entero, como macOS
+    readonly property int cells: items.length + minimized.length + 2
+    readonly property real natural: 2 * px(Theme.dockPadX) + cells * px(Theme.dockPitch) + (recents.length > 0 ? 2 : 1) * (2 * px(Theme.dockSeparatorGap) + 1)
+    readonly property real fit: width > 0 ? Math.max(0.3, Math.min(1, (width - px(12)) / natural)) : 1
+    readonly property real bs: Math.floor(px(Theme.dockIcon) * fit)                  // tamaño base del icono
+    readonly property real gap: Math.max(1, Math.floor(px(Theme.dockPitch - Theme.dockIcon) * fit))
+    readonly property real padX: Math.floor(px(Theme.dockPadX) * fit)
+    readonly property real padY: Math.floor(px(Theme.dockPadY) * fit)
+    readonly property real sepGap: Math.floor(px(Theme.dockSeparatorGap) * fit)
     readonly property real plateH: bs + 2 * padY
-    readonly property real sepW: px(Theme.dockSeparatorGap) * 2 + px(Theme.dockSeparatorW)
+    readonly property real sepW: sepGap * 2 + px(Theme.dockSeparatorW)
     readonly property real maxIcon: bs * (1 + Theme.dockMagnify)
     // Dock a un lado (Ajustes ▸ Escritorio y Dock ▸ Posición): el Panel gira el Dock entero ±90° y aquí se enderezan
     // iconos y etiquetas; abajo, «turn» es 0
@@ -188,7 +193,7 @@ Item {
         x: (dock.width - width) / 2
         y: dock.height - height - px(Theme.dockBottom) + dock.hideShift
 
-        Glass { anchors.fill: parent; radius: px(Theme.dockRadius); tintBoost: 0.05; glint: true }
+        Glass { anchors.fill: parent; radius: Math.round(dock.plateH * 0.3); tintBoost: 0.05; glint: true }
         MouseArea {
             id: plateMa
             anchors.fill: parent; anchors.topMargin: -(dock.maxIcon - dock.bs)
@@ -201,9 +206,9 @@ Item {
         Timer { id: hoverOff; interval: 60; onTriggered: if (!dock.pointerOnDock()) dock.mag = 0; else restart() }
         // Separador vertical fino
         Rectangle {
-            x: dock.realX(dock.items.length) - dock.sepW + px(Theme.dockSeparatorGap) - dock.gap / 2
+            x: dock.realX(dock.items.length) - dock.sepW + dock.sepGap - dock.gap / 2
             anchors.verticalCenter: parent.verticalCenter
-            width: px(Theme.dockSeparatorW); height: dock.bs * 0.8; color: Theme.separator
+            width: px(Theme.dockSeparatorW); height: Math.round(dock.plateH * 0.74); color: Theme.dark ? Qt.rgba(1, 1, 1, 0.32) : Qt.rgba(0, 0, 0, 0.22)
             // Arrastrar el separador cambia el tamaño del Dock (cursor de redimensionar), como macOS
             MouseArea {
                 anchors.centerIn: parent; width: px(14); height: parent.height
@@ -224,9 +229,9 @@ Item {
         // Separador de recientes
         Rectangle {
             visible: dock.recents.length > 0
-            x: dock.realX(dock.recentStart) - dock.sep2 + px(Theme.dockSeparatorGap) - dock.gap / 2
+            x: dock.realX(dock.recentStart) - dock.sep2 + dock.sepGap - dock.gap / 2
             anchors.verticalCenter: parent.verticalCenter
-            width: px(Theme.dockSeparatorW); height: dock.bs * 0.8; color: Theme.separator
+            width: px(Theme.dockSeparatorW); height: Math.round(dock.plateH * 0.74); color: Theme.dark ? Qt.rgba(1, 1, 1, 0.32) : Qt.rgba(0, 0, 0, 0.22)
         }
         // Apps
         Repeater {
@@ -260,6 +265,7 @@ Item {
                 kind: modelData.appId.indexOf("bc-") === 0 ? ({ "bc-files": "archivos", "bc-settings": "ajustes", "bc-monitor": "monitor", "bc-store": "tienda", "bc-notes": "notas", "bc-calculator": "calculadora", "bc-preview": "vista", "bc-music": "musica" })[modelData.appId] || "" : ""
                 icon: info.iconPath || ""; name: modelData.title; minimizedWindow: true
                 thumb: UiState.minShots[modelData.id] || ""
+                appIdForAttention: modelData.appId
                 onActivated: UiState.run("bc:restore:" + modelData.id)
             }
         }
@@ -299,6 +305,7 @@ Item {
         property bool trash: false
         property bool minimizedWindow: false
         property string thumb: ""
+        readonly property string iconUrl: icon !== "" ? "file://" + icon : Quick.iconPath("application-x-executable") !== "" ? "file://" + Quick.iconPath("application-x-executable") : "qrc:/BCShell/apps/text-x-script.svg"
         property bool dragEnabled: false
         signal activated()
         signal context(point p)
@@ -353,9 +360,12 @@ Item {
             anchors.bottom: parent.bottom; anchors.bottomMargin: dock.padY + cell.jump - cell.dragDy
             opacity: ma.dragging && dock.dragOut ? 0.45 : 1
             // Ventana minimizada: su miniatura real (captura) y el icono de la app pequeño en la esquina, como macOS
-            Image { id: thumbImg; visible: cell.minimizedWindow && cell.thumb !== ""; anchors.fill: parent; anchors.margins: parent.width * 0.04
-                    source: cell.thumb; fillMode: Image.PreserveAspectFit; smooth: true; mipmap: true; asynchronous: true
+            Image { id: thumbImg; readonly property bool on: cell.minimizedWindow && status === Image.Ready
+                    visible: on; anchors.fill: parent; source: cell.minimizedWindow ? cell.thumb : ""; fillMode: Image.PreserveAspectFit
+                    smooth: true; mipmap: true; asynchronous: true; cache: false      // la misma ruta se vuelve a escribir al minimizar otra vez
                     sourceSize.width: Math.round(dock.maxIcon * 2 * Screen.devicePixelRatio) }
+            Rectangle { visible: thumbImg.on; anchors.centerIn: parent; width: thumbImg.paintedWidth; height: thumbImg.paintedHeight
+                        color: "transparent"; border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.18) }
             // Progreso de descarga sobre el icono (Tienda instalando)
             Rectangle {
                 visible: cell.kind === "tienda" && dock.storeBusy; z: 5
@@ -376,12 +386,12 @@ Item {
                 Text { id: badgeTxt; anchors.centerIn: parent; text: parent.n > 99 ? "99+" : parent.n; color: "white"
                        font.family: Theme.font; font.pixelSize: Math.round(parent.height * 0.62); font.weight: Font.DemiBold }
             }
-            AppIcon { visible: cell.kind !== "" && !cell.stack && !thumbImg.visible; anchors.fill: parent; kind: cell.kind; size: cell.sz
+            AppIcon { visible: cell.kind !== "" && !cell.stack && !thumbImg.on; anchors.fill: parent; kind: cell.kind; size: cell.sz
                       full: cell.trash && trashModel.count > 0 }
-            Image { visible: cell.kind === "" && !cell.stack && !thumbImg.visible; anchors.fill: parent; smooth: true; fillMode: Image.PreserveAspectFit
+            Image { visible: cell.kind === "" && !cell.stack && !thumbImg.on; anchors.fill: parent; smooth: true; fillMode: Image.PreserveAspectFit
                     sourceSize: Qt.size(Math.ceil(dock.maxIcon * Screen.devicePixelRatio / 16) * 16, Math.ceil(dock.maxIcon * Screen.devicePixelRatio / 16) * 16); mipmap: true
-                    source: cell.icon !== "" ? "file://" + cell.icon : (Quick.iconPath("application-x-executable") !== "" ? "file://" + Quick.iconPath("application-x-executable") : "qrc:/BCShell/apps/text-x-script.svg") }
-            LiveIcon { visible: live && cell.kind === "" && !cell.stack && !thumbImg.visible; anchors.fill: parent; appId: cell.appIdForAttention }
+                    source: cell.iconUrl }
+            LiveIcon { visible: live && cell.kind === "" && !cell.stack && !thumbImg.on; anchors.fill: parent; appId: cell.appIdForAttention }
             // Pila de documentos: tres hojas apiladas con el archivo más reciente arriba
             Item {
                 visible: cell.stack; anchors.fill: parent
@@ -399,19 +409,22 @@ Item {
                     }
                 }
             }
-            // Icono de la app en la esquina de la miniatura
+            // Insignia: icono de la app abajo a la derecha de la miniatura, asomando un poco por debajo
             Item {
-                visible: thumbImg.visible
-                anchors.right: parent.right; anchors.bottom: parent.bottom; width: parent.width * 0.42; height: width
+                visible: thumbImg.on
+                width: Math.round(parent.width * 0.38); height: width
+                x: Math.round((parent.width + thumbImg.paintedWidth) / 2 - width * 0.92)
+                y: Math.round(Math.min(parent.height - height, (parent.height + thumbImg.paintedHeight) / 2 - height * 0.62))
                 AppIcon { visible: cell.kind !== ""; anchors.fill: parent; kind: cell.kind; size: parent.width }
-                Image { visible: cell.kind === ""; anchors.fill: parent; smooth: true; mipmap: true; fillMode: Image.PreserveAspectFit
-                        sourceSize: Qt.size(128, 128); source: cell.icon !== "" ? "file://" + cell.icon : "" }
+                Image { visible: cell.kind === "" && !badgeLive.live; anchors.fill: parent; smooth: true; mipmap: true; fillMode: Image.PreserveAspectFit
+                        sourceSize: Qt.size(128, 128); source: thumbImg.on ? cell.iconUrl : "" }
+                LiveIcon { id: badgeLive; visible: live && cell.kind === ""; anchors.fill: parent; appId: cell.appIdForAttention }
             }
         }
         // Punto de app abierta
         Rectangle {
             visible: cell.running && !cell.stack && !cell.trash && !cell.minimizedWindow
-            width: px(Theme.dockDot); height: width; radius: width / 2; color: Theme.label; opacity: 0.85
+            width: px(Theme.dockDot); height: width; radius: width / 2; color: Theme.label; opacity: 0.7
             anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: px(Theme.dockDotY)
         }
         // Nombre sobre el icono al pasar (vidrio)

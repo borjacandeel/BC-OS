@@ -70,7 +70,11 @@ Window {
         // Con GPU: el panel hace el genio de verdad; por software (máquinas virtuales) la propia ventana se encoge y cae
         // hacia el Dock dentro de su superficie, que es barato y no necesita capturas
         if (Theme.gg && Render.genie && Launcher.run("bc-ctl", ["minimize"])) return
-        minAnim.restart()
+        // Su miniatura para el Dock (lo que deja ver macOS de una ventana minimizada): una imagen pequeña, una sola vez
+        const k = Math.min(1, 480 / Math.max(1, frame.width))
+        const ok = Theme.gg && frame.grabToImage((r) => { r.saveToFile(Quick.minShotPath()); minAnim.restart() },
+                                                 Qt.size(Math.round(frame.width * k), Math.round(frame.height * k)))
+        if (!ok) minAnim.restart()
     }
     onActiveChanged: if (active) Quick.refreshWindowPos()
     Connections { target: win; function onActiveChanged() { if (!win.active || frame.opacity >= 0.1) return

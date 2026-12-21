@@ -453,7 +453,8 @@ QVariantMap FileBrowser::infoAt(int row) const {
     if (row < 0 || row >= m_items.size()) return {};
     const QFileInfo &fi = m_items.at(row);
     return {{"name", fi.fileName()}, {"path", fi.absoluteFilePath()}, {"kind", kindFor(fi)}, {"isDir", fi.isDir()},
-            {"size", data(index(row), SizeRole)}, {"modified", data(index(row), ModifiedRole)}, {"mime", data(index(row), MimeRole)}};
+            {"size", data(index(row), SizeRole)}, {"modified", data(index(row), ModifiedRole)}, {"mime", data(index(row), MimeRole)},
+            {"bytes", double(fi.isDir() ? 0 : fi.size())}, {"mtime", double(fi.lastModified().toMSecsSinceEpoch())}};
 }
 
 QString FileBrowser::freeSpace() const {

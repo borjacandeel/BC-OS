@@ -55,7 +55,7 @@ QtObject {
     }
     function windowMenu() {
         return { title: qsTr("Ventana"), items: [
-            { label: qsTr("Minimizar"), key: "Súper+M", cmd: "sway:move scratchpad" },
+            { label: qsTr("Minimizar"), key: "Súper+M", cmd: "bc:minimize:" },
             { label: qsTr("Zoom"), cmd: "sway:fullscreen toggle" },
             { label: qsTr("Mover y redimensionar"), items: [
                 { label: qsTr("Mitad izquierda"), cmd: "bc:tile:left" }, { label: qsTr("Mitad derecha"), cmd: "bc:tile:right" },

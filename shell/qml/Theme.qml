@@ -108,14 +108,14 @@ QtObject {
     // ---- Dock (captura) ------------------------------------------------------------------
     readonly property int dockIcon: Settings.dockSize   // captura: iconos de ≈46 px; por defecto 48 (ajustable)
     readonly property int dockPitch: Math.round(dockIcon * 1.18)   // macOS 27: iconos de 49 cada 58 pt (squircle visible de 43)
-    readonly property int dockPadX: 12                  // macOS 27: placa → squircle 15 pt (12 + margen del icono)
-    readonly property int dockPadY: 12                  // macOS 27: placa de 73 pt con iconos de 49
-    readonly property int dockBottom: 6                 // macOS 27: placa a 6 pt del borde inferior
-    readonly property int dockRadius: 22                // macOS 27: placa muy redondeada
+    // Medido en macOS 27 con dos tamaños (iconos de 34 → placa de 51, radio 15; de 49 → 73, radio 22): todo es proporcional (radio = 0,3 × placa)
+    readonly property int dockPadX: Math.max(7, Math.round(dockIcon * 0.25))
+    readonly property int dockPadY: Math.max(7, Math.round(dockIcon * 0.25))
+    readonly property int dockBottom: Math.max(4, Math.min(6, Math.round(dockIcon * 0.14)))
     readonly property int dockDot: 4                    // captura: punto pequeño bajo la app abierta
     readonly property int dockDotY: 3                   // macOS 27: punto a 3-4 pt del borde de la placa
     readonly property int dockSeparatorW: 1
-    readonly property int dockSeparatorGap: 10
+    readonly property int dockSeparatorGap: Math.max(7, Math.round(dockIcon * 0.21))
     readonly property real dockMagnify: Settings.dockMagnify ? 0.75 : 0.0   // sin confirmar (ajuste de macOS «Ampliación» a mitad)
     readonly property int dockMagnifyRange: 150         // sin confirmar: alcance de la ampliación en px
 

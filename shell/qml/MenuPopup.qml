@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import BCShell
 
 // Menú desplegable (barra, menús de app y contextuales) con material Liquid Glass.
@@ -136,7 +137,19 @@ Item {
                 }
                 Loader {
                     active: row.hasSub && card.openSub === row.index
-                    x: row.width + card.pad - Math.round(2 * card.s); y: -card.pad
+                    // A la derecha y a la altura de su fila; si no cabe en la pantalla, a la izquierda y más arriba (como macOS)
+                    property point shift: Qt.point(0, 0)
+                    x: row.width + card.pad - Math.round(2 * card.s) + shift.x; y: -card.pad + shift.y
+                    readonly property real itemH: item ? item.height : 0       // el alto final llega después de cargar las filas
+                    readonly property real itemW: item ? item.width : 0
+                    onItemHChanged: fit()
+                    onItemWChanged: fit()
+                    function fit() {
+                        const w = Window.window; if (!item || !w) return
+                        const p = row.mapToItem(null, row.width + card.pad, -card.pad)
+                        shift = Qt.point(p.x + item.width > w.width - 4 ? -(row.width + 2 * card.pad + item.width - Math.round(4 * card.s)) : 0,
+                                         Math.min(0, w.height - Math.round(8 * card.s) - p.y - item.height))
+                    }
                     z: 10
                     source: "MenuPopup.qml"     // submenú (Loader por URL: un componente no puede instanciarse a sí mismo)
                     onLoaded: { item.sub = true; item.items = row.modelData.items; item.activated.connect((c) => card.activated(c)) }

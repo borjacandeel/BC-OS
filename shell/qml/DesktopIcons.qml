@@ -9,8 +9,11 @@ Item {
     anchors.fill: parent
     readonly property real s: Theme.s
     function px(v) { return Math.round(v * s) }
-    readonly property real cellW: px(100)
-    readonly property real cellH: px(96)
+    readonly property real cellW: px(124)       // macOS 27: rejilla de 124×112, icono de 60 y nombre de 13
+    readonly property real cellH: px(112)
+    readonly property real iconY: px(6)
+    readonly property real iconS: px(60)
+    readonly property real labelY: px(71)
     readonly property bool lightWall: Quick.wallpaperTopLight(Settings.wallpaper)
     property var selected: ({})
     function isSel(n) { return selected[n] === true }
@@ -21,11 +24,44 @@ Item {
     Timer { interval: 5000; running: desk.visible && !fm.available; repeat: true; onTriggered: fm.reload() }
 
     property var layout: { try { return JSON.parse(Settings.widgetLayout || "{}") } catch (e) { return {} } }
-    function defaultPos(i) {
-        const rows = Math.max(1, Math.floor((height - UiState.topInset - px(120)) / cellH))
-        const col = Math.floor(i / rows), row = i % rows
-        return Qt.point(width - px(16) - UiState.dockRightInset - (col + 1) * cellW, UiState.topInset + px(12) + row * cellH)
+    readonly property int gridRows: Math.max(1, Math.floor((height - UiState.topInset - px(8) - px(84)) / cellH))
+    readonly property int gridCols: Math.max(1, Math.floor((width - px(4) - UiState.dockRightInset) / cellW))
+    function cellPos(col, row) { return Qt.point(width - px(4) - UiState.dockRightInset - (col + 1) * cellW, UiState.topInset + px(4) + row * cellH) }
+    function defaultPos(i) { return cellPos(Math.floor(i / gridRows), i % gridRows) }
+    // Casilla libre más cercana a un punto («Ajustar a la cuadrícula» y «Arreglar»); taken: casillas ocupadas «col,fila»
+    function snapPos(x, y, taken) {
+        const o = cellPos(0, 0)
+        let best = null, bd = 1e12
+        for (let c = 0; c < gridCols; ++c) for (let r = 0; r < gridRows; ++r) {
+            if (taken[c + "," + r]) continue
+            const px0 = o.x - c * cellW, py0 = o.y + r * cellH, d = (px0 - x) * (px0 - x) + (py0 - y) * (py0 - y)
+            if (d < bd) { bd = d; best = { x: px0, y: py0, key: c + "," + r } }
+        }
+        if (best) taken[best.key] = true
+        return best || { x: x, y: y, key: "" }
     }
+    function takenBy(except) {
+        const t = {}, o = cellPos(0, 0)
+        for (let i = 0; i < icons.count; ++i) { const it = icons.itemAt(i); if (it && it !== except) t[Math.round((o.x - it.x) / cellW) + "," + Math.round((it.y - o.y) / cellH)] = true }
+        return t
+    }
+    // Ordenar por (nombre, clase, fecha, tamaño): colocación automática; «» = libre, como las deja el usuario
+    readonly property string order: layout["orden"] || ""
+    readonly property bool snap: layout["cuadricula"] === true
+    readonly property bool auto: stacks || order !== ""
+    function setKey(k, v) { const l = Object.assign({}, layout); if (v) l[k] = v; else delete l[k]; Settings.widgetLayout = JSON.stringify(l) }
+    function cleanUp() {
+        const l = Object.assign({}, layout), taken = {}
+        for (let i = 0; i < icons.count; ++i) { const it = icons.itemAt(i); if (!it) continue; const p = snapPos(it.x, it.y, taken); l["icono:" + it.name] = [Math.round(p.x / s), Math.round(p.y / s)] }
+        delete l["orden"]; Settings.widgetLayout = JSON.stringify(l)
+    }
+    readonly property var sortMenu: ({ label: qsTr("Ordenar por"), items: [
+        { label: qsTr("Ninguno"), cmd: "bc:desktopOrder:", checked: order === "" && !snap },
+        { label: qsTr("Ajustar a la cuadrícula"), cmd: "bc:desktopSnap", checked: snap && order === "" }, { sep: true },
+        { label: qsTr("Nombre"), cmd: "bc:desktopOrder:nombre", checked: order === "nombre" },
+        { label: qsTr("Clase"), cmd: "bc:desktopOrder:clase", checked: order === "clase" },
+        { label: qsTr("Fecha de modificación"), cmd: "bc:desktopOrder:fecha", checked: order === "fecha" },
+        { label: qsTr("Tamaño"), cmd: "bc:desktopOrder:tamano", checked: order === "tamano" } ] })
     // ---- Pilas (Visualización ▸ Usar pilas, como macOS): agrupa por tipo; las carpetas y los tipos con un solo
     // archivo quedan sueltos. Clic en una pila la abre en su sitio (sus archivos ocupan las casillas siguientes) y
     // las demás se apartan con una animación; otro clic la cierra. Se guarda en el JSON de posiciones (clave «pilas»).
@@ -38,10 +74,16 @@ Item {
     readonly property var plan: {
         desk.rev
         const r = { slot: {}, hidden: {}, stacks: [] }
-        if (!stacks) return r
-        const groups = {}, loose = []
-        for (let i = 0; i < fm.count; ++i) {
-            const inf = fm.infoAt(i)
+        if (!auto) return r
+        const groups = {}, loose = [], all = []
+        for (let i = 0; i < fm.count; ++i) all.push(fm.infoAt(i))
+        const byName = (a, b) => a.name.localeCompare(b.name)
+        if (order === "nombre") all.sort(byName)
+        else if (order === "clase") all.sort((a, b) => a.kind.localeCompare(b.kind) || byName(a, b))
+        else if (order === "fecha") all.sort((a, b) => b.mtime - a.mtime || byName(a, b))
+        else if (order === "tamano") all.sort((a, b) => b.bytes - a.bytes || byName(a, b))
+        if (!stacks) { all.forEach((f, i) => r.slot[f.name] = i); return r }
+        for (const inf of all) {
             if (inf.kind === "carpeta") { loose.push(inf.name); continue }
             const g = groupOf(inf.kind); (groups[g] = groups[g] || []).push(inf)
         }
@@ -88,11 +130,12 @@ Item {
             if (m.button === Qt.RightButton) UiState.openContextMenu([
                 { label: qsTr("Nueva carpeta"), cmd: "bc:desktopNewFolder" },
                 { label: qsTr("Pegar"), cmd: "bc:desktopPaste" }, { sep: true },
+                { label: qsTr("Cambiar fondo de pantalla…"), cmd: "sway:exec bc-shell --app settings --open fondo" },
+                { label: qsTr("Editar widgets…"), cmd: "bc:widgetGallery" }, { sep: true },
                 { label: qsTr("Usar pilas"), cmd: "bc:desktopStacks", checked: desk.stacks },
-                { label: qsTr("Ordenar por nombre"), cmd: "bc:desktopSort" },
-                { label: qsTr("Editar widgets…"), cmd: "bc:widgetGallery" },
-                { label: qsTr("Volver a colocar los widgets"), cmd: "bc:widgetsReset" }, { sep: true },
-                { label: qsTr("Cambiar fondo de pantalla…"), cmd: "sway:exec bc-shell --app settings" },
+                desk.sortMenu,
+                { label: qsTr("Arreglar"), cmd: "bc:desktopClean", disabled: desk.auto }, { sep: true },
+                { label: qsTr("Volver a colocar los widgets"), cmd: "bc:widgetsReset" },
                 { label: Settings.widgets ? qsTr("Ocultar widgets") : qsTr("Mostrar widgets"), cmd: "bc:toggleWidgets" }
             ], Qt.point(m.x, m.y))
         }
@@ -107,10 +150,10 @@ Item {
         if (!ok) fm.reload()
     }
     function folderUnder(src) {
-        const cx = src.x + src.width / 2, cy = src.y + px(34)
+        const cx = src.x + src.width / 2, cy = src.y + desk.iconY + desk.iconS / 2
         for (let i = 0; i < icons.count; ++i) {
             const it = icons.itemAt(i)
-            if (it && it !== src && it.dropPath !== "" && cx > it.x && cx < it.x + it.width && cy > it.y && cy < it.y + px(70)) return it
+            if (it && it !== src && it.dropPath !== "" && cx > it.x && cx < it.x + it.width && cy > it.y && cy < it.y + desk.labelY) return it
         }
         return null
     }
@@ -152,18 +195,15 @@ Item {
             Behavior on x { NumberAnimation { duration: Theme.d(320); easing: Theme.springSmooth } }
             Behavior on y { NumberAnimation { duration: Theme.d(320); easing: Theme.springSmooth } }
             width: desk.cellW; height: desk.cellH
-            Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: px(2); width: px(68); height: px(62); radius: px(6)
+            Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: px(1); width: px(70); height: px(68); radius: px(8)
                         color: st.isOpen ? Qt.rgba(1, 1, 1, 0.16) : "transparent"; border.width: st.isOpen ? 1 : 0; border.color: Qt.rgba(1, 1, 1, 0.3) }
-            FileGlyph { visible: st.modelData.third !== ""; x: (parent.width - width) / 2 + px(8); y: px(2); rotation: 8; kind: st.modelData.third; path: ""; width: px(56); height: px(48); opacity: 0.85 }
-            FileGlyph { x: (parent.width - width) / 2 + px(4); y: px(4); rotation: 4; kind: st.modelData.second; path: ""; width: px(58); height: px(50); opacity: 0.92 }
-            FileGlyph { visible: st.modelData.kind !== "imagen" || sthumb.status !== Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: px(6); kind: st.modelData.kind; path: st.modelData.first; width: px(60); height: px(52) }
+            FileGlyph { visible: st.modelData.third !== ""; x: (parent.width - width) / 2 + px(8); y: px(3); rotation: 8; kind: st.modelData.third; path: ""; width: px(56); height: px(56); opacity: 0.85 }
+            FileGlyph { x: (parent.width - width) / 2 + px(4); y: px(5); rotation: 4; kind: st.modelData.second; path: ""; width: px(58); height: px(58); opacity: 0.92 }
+            FileGlyph { visible: st.modelData.kind !== "imagen" || sthumb.status !== Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: desk.iconY; kind: st.modelData.kind; path: st.modelData.first; width: desk.iconS; height: desk.iconS }
             Rectangle { visible: sthumb.status === Image.Ready; anchors.centerIn: sthumb; width: sthumb.paintedWidth + px(4); height: sthumb.paintedHeight + px(4); color: "white"; radius: px(2) }
-            Image { id: sthumb; visible: status === Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: px(10); width: px(56); height: px(46)
+            Image { id: sthumb; visible: status === Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: px(9); width: px(56); height: px(54)
                     fillMode: Image.PreserveAspectFit; asynchronous: true; sourceSize: Qt.size(112, 92); source: st.modelData.kind === "imagen" ? "file://" + st.modelData.first : "" }
-            Text { anchors.horizontalCenter: parent.horizontalCenter; y: px(66); width: desk.cellW - px(10); horizontalAlignment: Text.AlignHCenter
-                   text: st.modelData.name; elide: Text.ElideRight
-                   color: !desk.lightWall ? "white" : "#1D1D1F"; font.family: Theme.font; font.pixelSize: px(12); font.weight: Font.Medium
-                   style: desk.lightWall ? Text.Normal : Text.Raised; styleColor: Qt.rgba(0, 0, 0, 0.45) }
+            DeskLabel { anchors.horizontalCenter: parent.horizontalCenter; y: desk.labelY; maxW: desk.cellW - px(6); pixelSize: px(13); text: st.modelData.name; light: desk.lightWall }
             MouseArea { anchors.fill: parent; onClicked: desk.openStack = st.isOpen ? "" : st.modelData.key }
         }
     }
@@ -177,12 +217,14 @@ Item {
             required property string filePath
             required property string kind
             readonly property var saved: desk.layout["icono:" + name]
-            readonly property bool stacked: desk.stacks && desk.plan.slot[name] !== undefined
+            readonly property bool stacked: desk.auto && desk.plan.slot[name] !== undefined
             readonly property bool tucked: stacked && desk.plan.hidden[name] === true     // dentro de una pila cerrada
-            x: stacked ? desk.defaultPos(desk.plan.slot[name]).x : saved ? saved[0] * desk.s : desk.defaultPos(index).x
-            y: stacked ? desk.defaultPos(desk.plan.slot[name]).y : saved ? saved[1] * desk.s : desk.defaultPos(index).y
-            Behavior on x { enabled: desk.stacks && !ima.drag.active && !flyAnim.running; NumberAnimation { duration: Theme.d(320); easing: Theme.springSmooth } }
-            Behavior on y { enabled: desk.stacks && !ima.drag.active && !flyAnim.running; NumberAnimation { duration: Theme.d(320); easing: Theme.springSmooth } }
+            readonly property point spot: stacked ? desk.defaultPos(desk.plan.slot[name]) : saved ? Qt.point(saved[0] * desk.s, saved[1] * desk.s) : desk.defaultPos(index)
+            // Arrastrar rompe el enlace de x e y: se rehace al soltar (si no, «Arreglar» u «Ordenar por» no lo movían)
+            function place() { x = Qt.binding(() => spot.x); y = Qt.binding(() => spot.y) }
+            x: spot.x; y: spot.y
+            Behavior on x { enabled: (desk.auto || desk.snap) && !ima.drag.active && !flyAnim.running; NumberAnimation { duration: Theme.d(320); easing: Theme.springSmooth } }
+            Behavior on y { enabled: (desk.auto || desk.snap) && !ima.drag.active && !flyAnim.running; NumberAnimation { duration: Theme.d(320); easing: Theme.springSmooth } }
             visible: opacity > 0.01
             opacity: tucked ? 0 : 1
             scale: tucked ? 0.6 : 1
@@ -194,7 +236,7 @@ Item {
             z: ima.drag.active || flyAnim.running ? 10 : 0
             // Vuelo al soltar (a una carpeta o a la Papelera del Dock): encoge y se desvanece camino del destino
             property var afterFly: null
-            function flyTo(p, done) { flyAnim.tx = p.x - width / 2; flyAnim.ty = p.y - px(34); afterFly = done; flyAnim.start() }
+            function flyTo(p, done) { flyAnim.tx = p.x - width / 2; flyAnim.ty = p.y - desk.iconY - desk.iconS / 2; afterFly = done; flyAnim.start() }
             ParallelAnimation {
                 id: flyAnim
                 property real tx; property real ty
@@ -213,33 +255,31 @@ Item {
                 NumberAnimation { target: ic; property: "scale"; to: 1; duration: Theme.d(260); easing: Theme.springSnappy }
                 onFinished: if (ic.afterBump) ic.afterBump()
             }
-            Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: px(2); width: px(68); height: px(62); radius: px(6)
+            Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: px(1); width: px(70); height: px(68); radius: px(8)
                         color: ic.dropHere ? Qt.rgba(1, 1, 1, 0.28) : desk.isSel(ic.name) ? Qt.rgba(1, 1, 1, 0.16) : "transparent"
                         border.width: ic.dropHere || desk.isSel(ic.name) ? 1 : 0; border.color: Qt.rgba(1, 1, 1, ic.dropHere ? 0.7 : 0.3) }
-            FileGlyph { visible: ic.kind !== "imagen" || dthumb.status !== Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: px(6); kind: ic.kind; path: ic.filePath; width: px(64); height: px(54) }
+            FileGlyph { visible: ic.kind !== "imagen" || dthumb.status !== Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: desk.iconY; kind: ic.kind; path: ic.filePath; width: desk.iconS; height: desk.iconS }
             Rectangle { visible: dthumb.status === Image.Ready; anchors.centerIn: dthumb; width: dthumb.paintedWidth + px(4); height: dthumb.paintedHeight + px(4); color: "white"; radius: px(2) }
-            Image { id: dthumb; visible: status === Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: px(8); width: px(60); height: px(52)
+            Image { id: dthumb; visible: status === Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: px(9); width: px(58); height: px(54)
                     fillMode: Image.PreserveAspectFit; asynchronous: true; sourceSize: Qt.size(120, 104); source: ic.kind === "imagen" ? "file://" + ic.filePath : "" }
+            DeskLabel { visible: desk.renaming !== ic.index; anchors.horizontalCenter: parent.horizontalCenter; y: desk.labelY; maxW: desk.cellW - px(6); pixelSize: px(13)
+                        text: ic.name; selected: desk.isSel(ic.name); light: desk.lightWall }
+            // Renombrar: caja opaca con anillo de enfoque, como en el Finder
             Rectangle {
-                anchors.horizontalCenter: parent.horizontalCenter; y: px(64)
-                width: Math.min(parent.width, lbl.implicitWidth + px(12)); height: lbl.height + px(3); radius: height / 2   // óvalo azul de macOS
-                color: desk.isSel(ic.name) ? Theme.selection : "transparent"
+                visible: desk.renaming === ic.index
+                anchors.horizontalCenter: parent.horizontalCenter; y: desk.labelY - px(2)
+                width: Math.min(desk.cellW, Math.max(px(40), ren.contentWidth + px(14))); height: ren.contentHeight + px(5); radius: px(4)
+                color: Theme.dark ? "#1E1E1E" : "white"; border.width: Math.max(1, px(2)); border.color: Theme.selection
                 TextInput {
                     cursorDelegate: TextCursor {}
-                    id: ren; visible: desk.renaming === ic.index; anchors.centerIn: parent; width: desk.cellW - px(8)
-                    horizontalAlignment: Text.AlignHCenter; color: "white"; selectionColor: Theme.textSelection; selectByMouse: true
-                    font.family: Theme.font; font.pixelSize: px(12); font.weight: Font.Medium; clip: true
-                    onVisibleChanged: if (visible) { text = ic.name; forceActiveFocus(); const d = text.lastIndexOf("."); select(0, d > 0 ? d : text.length) }
+                    id: ren; visible: parent.visible; anchors.centerIn: parent; width: parent.width - px(8)
+                    horizontalAlignment: Text.AlignHCenter; color: Theme.label; selectionColor: Theme.textSelection; selectedTextColor: Theme.label; selectByMouse: true
+                    font.family: Theme.font; font.pixelSize: px(13); clip: true
+                    onVisibleChanged: if (visible) { text = ic.name; forceActiveFocus(); const d = text.lastIndexOf("."); select(d > 0 ? d : text.length, 0) }
                     onAccepted: { if (text !== "" && text !== ic.name) fm.renameAt(ic.index, text); desk.renaming = -1; fm.reload() }
                     Keys.onEscapePressed: desk.renaming = -1
                     onActiveFocusChanged: if (!activeFocus && visible) accepted()
                 }
-                Text { id: lbl; visible: desk.renaming !== ic.index; anchors.centerIn: parent; width: Math.min(implicitWidth, desk.cellW - px(10)); text: ic.name
-                       // Blanco con sombra sobre fondos oscuros; sobre fondos claros, tinta oscura (legible), salvo seleccionado
-                       color: desk.isSel(ic.name) || !desk.lightWall ? "white" : "#1D1D1F"
-                       horizontalAlignment: Text.AlignHCenter; elide: Text.ElideMiddle; maximumLineCount: 2; wrapMode: Text.Wrap
-                       font.family: Theme.font; font.pixelSize: px(12); font.weight: Font.Medium
-                       style: desk.lightWall ? Text.Normal : Text.Raised; styleColor: Qt.rgba(0, 0, 0, 0.45) }
             }
             MouseArea {
                 id: ima
@@ -266,11 +306,11 @@ Item {
                         ic.flyTo(p, () => desk.drop(src, "", false, true))
                     } else if (f) {
                         const dir = f.dropPath
-                        ic.flyTo(Qt.point(f.x + f.width / 2, f.y + px(34)), () => f.bump(() => desk.drop(src, dir, copy, false)))
-                    } else if (ic.stacked) {          // con pilas el orden es automático: vuelve a su casilla
-                        ic.x = Qt.binding(() => desk.defaultPos(desk.plan.slot[ic.name]).x)
-                        ic.y = Qt.binding(() => desk.defaultPos(desk.plan.slot[ic.name]).y)
-                    } else desk.savePos(ic.name, ic.x, ic.y)
+                        ic.flyTo(Qt.point(f.x + f.width / 2, f.y + desk.iconY + desk.iconS / 2), () => f.bump(() => desk.drop(src, dir, copy, false)))
+                    } else {          // con pilas u orden automático vuelve a su casilla; si no, se queda donde se suelta
+                        if (!ic.stacked) { const p = desk.snap ? desk.snapPos(ic.x, ic.y, desk.takenBy(ic)) : ic; desk.savePos(ic.name, p.x, p.y) }
+                        ic.place()
+                    }
                 }
                 onDoubleClicked: Quick.open(ic.filePath)
                 onClicked: (m) => {
@@ -294,6 +334,9 @@ Item {
             if (kind !== "bc") return
             if (arg === "desktopNewFolder") { let n = qsTr("carpeta sin título"), i = 2; while (!fm.newFolder(n) && i < 50) n = qsTr("carpeta sin título %1").arg(i++); fm.reload() }
             else if (arg === "desktopStacks") desk.setStacks(!desk.stacks)
+            else if (arg.indexOf("desktopOrder:") === 0) { desk.setKey("orden", arg.substring(13)); if (arg.length === 13) desk.setKey("cuadricula", false) }
+            else if (arg === "desktopSnap") { const on = !desk.snap; desk.setKey("orden", ""); desk.setKey("cuadricula", on); if (on) desk.cleanUp() }
+            else if (arg === "desktopClean") desk.cleanUp()
             else if (arg === "desktopSort") { const l = Object.assign({}, desk.layout); for (const k in l) if (k.indexOf("icono:") === 0) delete l[k]; Settings.widgetLayout = JSON.stringify(l) }
             else if (arg.indexOf("desktopTrash:") === 0) { if (fm.trashAt(parseInt(arg.substring(13)))) Sounds.play("trash"); fm.reload() }
             else if (arg.indexOf("open:") === 0) Quick.open(arg.substring(5))

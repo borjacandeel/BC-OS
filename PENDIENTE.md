@@ -33,7 +33,9 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
   - [x] Calendario (barra lateral con calendarios editables, mini mes, Día/Semana/Mes/Año, varios días, duración, festivos de España, búsqueda). Antes/después enviado.
   - [x] Ajustes: ventana 876×625, barra de 275 con teselas oscuras, General con tarjeta y 8 subpáginas (Información, Actualización, Almacenamiento con barra por categorías, Instantáneas, Rendimiento, Fecha, Idioma, Inicio de sesión), Accesibilidad, Barra de menús (Spotlight, fuente de entrada, % de batería), Aspecto, salidas de audio, menús emergentes, buscador de ajustes sueltos, barras de desplazamiento siempre a la vista con ratón. ctest 13/13, 46 escenas sin avisos, probado con puntero.
   - [ ] Traducción al inglés: ~990 textos sin traducir (la interfaz sale en español); comprobado 2026-12-21.
-  - [ ] Escritorio y Dock (etiquetas, miniaturas de minimizadas con insignia).
+  - [x] Escritorio y Dock: rejilla 124×112 con iconos de 60 y nombres de 13 en dos líneas (la segunda recortada por el medio) con sombra; «Ordenar por» (nombre, clase, fecha, tamaño), «Ajustar a la cuadrícula» y «Arreglar»; Dock proporcional que encoge si no cabe; miniatura real con insignia en las ventanas minimizadas también por software; submenús que no se salen de la pantalla. ctest 13/13, 46 escenas de panel sin avisos, probado con puntero y sway simulado.
+  - [~] Archivos como el Finder (barra lateral 194, filas de 20, pestañas, franjas de ruta y estado, carpetas desplegables) — EN CURSO.
+  - [ ] Terminal: barra de título de 32 como la de macOS.
 - [ ] Coste por fotograma por software (Launchpad ~7 ms/fotograma): bajarlo.
 - [ ] Ventanas externas: animación al abrir solo con Hyprland (sway no puede).
 - [ ] 200. Consistencia absoluta de proporciones, sombras y materiales (auditoría final).

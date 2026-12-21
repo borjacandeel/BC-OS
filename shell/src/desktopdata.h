@@ -198,7 +198,12 @@ public:
     // Instantáneas del sistema (/var/lib/bc/instantaneas, las crea un gancho de pacman): [{id, fecha, paquetes}]
     Q_INVOKABLE static QVariantList snapshots();
     // Captura con grim de la pantalla (geom vacía) o de una región «x,y wxh» → señal captured(tag, ruta)
-    Q_INVOKABLE void capture(const QString &tag, const QString &geom);
+    Q_INVOKABLE void capture(const QString &tag, const QString &geom, double scale = 1);
+    // Miniaturas de ventanas minimizadas (Dock): las apps de BC dejan la suya con el nombre de su proceso
+    static QString captureDir();
+    Q_INVOKABLE QString minShotPath() const;                      // dónde guarda esta app su miniatura
+    Q_INVOKABLE QString minShot(int pid) const;                   // la de otra app («» si no la hay)
+    Q_INVOKABLE void forgetShot(const QString &path) const;       // borra una captura (solo de la carpeta de capturas)
     // Cuentagotas: colores (#RRGGBB) de los n×n píxeles alrededor de (x, y) en una captura (la imagen se guarda en caché)
     Q_INVOKABLE QStringList pixelGrid(const QString &path, int x, int y, int n);
     Q_INVOKABLE QSize imageSize(const QString &path);

@@ -1,0 +1,37 @@
+import QtQuick
+import BCShell
+
+// Nombre de un elemento del escritorio como en macOS: hasta dos líneas centradas (la segunda se recorta por el medio,
+// para que se vea la extensión), blanco seminegrita con sombra difusa; elegido, sobre un rectángulo del color de selección.
+Item {
+    id: root
+    property string text: ""
+    property bool selected: false
+    property bool light: false                 // fondo claro: tinta oscura
+    property real maxW: 120
+    property real pixelSize: 13
+    implicitWidth: maxW
+    implicitHeight: main.height
+    readonly property color ink: selected || !light ? "white" : "#1D1D1F"
+    FontMetrics { id: fm; font: main.font }
+    // Corte en dos líneas: por el último espacio o guion que quepa; si no hay, por la letra que ya no cabe
+    readonly property string shown: {
+        const w = maxW - pixelSize
+        if (text === "" || fm.advanceWidth(text) <= w) return text
+        let n = text.length
+        while (n > 1 && fm.advanceWidth(text.substring(0, n)) > w) n--
+        const head = text.substring(0, n + 1), cut = Math.max(head.lastIndexOf(" "), head.lastIndexOf("-") + 1, head.lastIndexOf("_") + 1)
+        const at = cut > n * 0.35 ? Math.min(cut, n) : n
+        return text.substring(0, at).trim() + "\n" + fm.elidedText(text.substring(at).trim(), Text.ElideMiddle, w)
+    }
+    Rectangle { visible: root.selected; anchors.centerIn: main; width: main.implicitWidth + Math.round(root.pixelSize * 0.7); height: main.height + 2
+                radius: Math.round(root.pixelSize * 0.4); color: Theme.selection }
+    // Sombra difusa sin capas ni desenfoque: dos copias tenues del texto con contorno
+    Repeater {
+        model: root.selected || root.light ? 0 : 2
+        Text { required property int index; anchors.horizontalCenter: parent.horizontalCenter; y: 1 + index; text: root.shown; font: main.font
+               horizontalAlignment: Text.AlignHCenter; color: Qt.rgba(0, 0, 0, 0.28); style: Text.Outline; styleColor: Qt.rgba(0, 0, 0, index ? 0.10 : 0.20) }
+    }
+    Text { id: main; anchors.horizontalCenter: parent.horizontalCenter; text: root.shown; color: root.ink; horizontalAlignment: Text.AlignHCenter
+           font.family: Theme.font; font.pixelSize: root.pixelSize; font.weight: Font.DemiBold }
+}
