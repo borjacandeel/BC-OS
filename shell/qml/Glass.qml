@@ -40,15 +40,19 @@ Item {
     readonly property string wallpaperNow: Settings.wallpaper
     onWallpaperNowChanged: g.version++
 
-    // Sombra difusa (dos capas suaves en lugar de un desenfoque costoso)
-    Rectangle {
-        visible: g.shadow && Render.shadows > 0; anchors.fill: parent; anchors.margins: -1; anchors.topMargin: 3; anchors.bottomMargin: -6
-        radius: g.radius + 2; color: Theme.shadow; opacity: 0.35
-    }
-    Rectangle {
-        visible: g.shadow && Render.shadows > 1; anchors.fill: parent; anchors.margins: -6; anchors.topMargin: 2; anchors.bottomMargin: -14
-        radius: g.radius + 8; color: Theme.shadow; opacity: 0.12
-    }
+    // Sin desenfoque real, el material entero (tinte, reflejo, bordes y sombra) va ya pintado en la imagen del recorte:
+    // una sola capa por fotograma en vez de siete (por software, la diferencia entre ir fluido o a golpes)
+    property real shade: 0              // campo de búsqueda: oscurecido por arriba (macOS 27 en modo oscuro)
+    readonly property real tintAlpha: Settings.reduceTransparency ? 0.97 : Math.max(0, Math.min(0.97,
+        Quick.realBlur ? Math.max(Theme.dark ? 0.40 : 0.5, 0.75 * (Theme.glassOpacity + g.tintBoost)) : Theme.glassOpacity + g.tintBoost))
+    readonly property int shadowLayers: g.shadow && !g.leftOnly ? Math.min(2, Render.shadows) : 0
+    readonly property int rimWidth: !g.rim ? 0 : Settings.increaseContrast ? 2 : 1
+    readonly property color rimColor: Settings.increaseContrast ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.6) : Qt.rgba(0, 0, 0, 0.55)) : Theme.glassRim
+    function hex(c, k) { const v = (x) => Math.round(Math.max(0, Math.min(1, x)) * 255).toString(16).padStart(2, "0"); return v(c.a * k) + v(c.r) + v(c.g) + v(c.b) }
+    readonly property string material: "_" + [hex(g.tintColor, g.tintAlpha), Math.round(Theme.glassSpecular * 1000), Math.round(g.shade * 1000),
+                                              hex(g.rimColor, 1), hex(Theme.glassRimLow, 1), g.rimWidth, hex(Theme.shadow, 1), g.shadowLayers].join("_")
+    readonly property int mSide: shadowLayers > 0 ? 7 : 0      // GlassProvider::ShadowSide / ShadowBottom
+    readonly property int mBottom: shadowLayers > 0 ? 14 : 0
     // En movimiento (arrastrar la ventana): recortes rápidos sin lente (con sus esquinas redondeadas) cada fotograma
     // posible; al detenerse, el recorte completo con lente y luz en el borde.
     property bool moving: false
@@ -60,7 +64,7 @@ Item {
     // calcula en otro hilo y solo se muestra cuando está listo, así las animaciones (paneles que aparecen, Dock que se
     // amplía, ventanas que se mueven) no se frenan esperando al recorte. Como mucho uno cada 70 ms (16 ms moviendo).
     readonly property string want: !Quick.realBlur && g.width > 2 && g.height > 2
-        ? "image://glass/" + [g.gp.x, g.gp.y, Math.round(g.width), Math.round(g.height), Math.round(g.radius), Math.round(g.scrW), Math.round(g.scrH), g.version].join("_") + (g.leftOnly ? "_L" : "_R") + (g.moving || g.resizing || !Render.lens ? "_M" : "")
+        ? "image://glass/" + [g.gp.x, g.gp.y, Math.round(g.width), Math.round(g.height), Math.round(g.radius), Math.round(g.scrW), Math.round(g.scrH), g.version].join("_") + (g.leftOnly ? "_L" : "_R") + (g.moving || g.resizing || !Render.lens ? "_M" : "_N") + g.material
         : ""
     property int front: 0
     property string asked: ""
@@ -77,42 +81,54 @@ Item {
     Image {
         id: bufA
         visible: !Quick.realBlur && g.front === 0
-        anchors.fill: parent
+        x: -g.mSide; width: g.width + 2 * g.mSide; height: g.height + g.mBottom
         cache: false; asynchronous: true; smooth: true   // suavizado: sin bloques al escalar (HiDPI, paneles que se escalan al abrir)
         onStatusChanged: if (status === Image.Ready && source == g.asked) g.front = 0
     }
     Image {
         id: bufB
         visible: !Quick.realBlur && g.front === 1
-        anchors.fill: parent
+        x: -g.mSide; width: g.width + 2 * g.mSide; height: g.height + g.mBottom
         cache: false; asynchronous: true; smooth: true   // suavizado: sin bloques al escalar (HiDPI, paneles que se escalan al abrir)
         onStatusChanged: if (status === Image.Ready && source == g.asked) g.front = 1
     }
-    // Tinte (deslizador ultratransparente ↔ tintado)
-    // Con desenfoque real (Hyprland) el tinte es algo más ligero para que se vea lo de detrás, como Liquid Glass
-    // Barras laterales (leftOnly): esquinas derechas rectas recortando un rectángulo más ancho
-    Item {
-        anchors.fill: parent; clip: g.leftOnly
-    Rectangle { width: parent.width + (g.leftOnly ? g.radius : 0); height: parent.height; radius: g.radius; color: g.tintColor
-                opacity: Settings.reduceTransparency ? 0.97 : Math.min(0.97, Quick.realBlur ? Math.max(Theme.dark ? 0.40 : 0.5, 0.75 * (Theme.glassOpacity + g.tintBoost)) : Theme.glassOpacity + g.tintBoost) }
-    // Reflejo superior: refracción uniforme de Golden Gate
-    Rectangle {
-        width: parent.width + (g.leftOnly ? g.radius : 0); height: parent.height; radius: g.radius
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, Theme.glassSpecular) }
-            GradientStop { position: 0.35; color: Qt.rgba(1, 1, 1, 0) }
-            GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, Theme.glassSpecular * 0.35) }
+    // Con desenfoque real (Hyprland, con GPU): las mismas capas, dibujadas encima de lo que desenfoca el compositor
+    Loader {
+        anchors.fill: parent; active: Quick.realBlur
+        sourceComponent: Item {
+            // Sombra difusa (dos capas suaves en lugar de un desenfoque costoso)
+            Rectangle {
+                visible: g.shadowLayers > 0; anchors.fill: parent; anchors.margins: -1; anchors.topMargin: 3; anchors.bottomMargin: -6
+                radius: g.radius + 2; color: Theme.shadow; opacity: 0.35
+            }
+            Rectangle {
+                visible: g.shadowLayers > 1; anchors.fill: parent; anchors.margins: -6; anchors.topMargin: 2; anchors.bottomMargin: -14
+                radius: g.radius + 8; color: Theme.shadow; opacity: 0.12
+            }
+            // Tinte (deslizador ultratransparente ↔ tintado); barras laterales (leftOnly): esquinas derechas rectas
+            // recortando un rectángulo más ancho
+            Item {
+                anchors.fill: parent; clip: g.leftOnly
+                Rectangle { width: parent.width + (g.leftOnly ? g.radius : 0); height: parent.height; radius: g.radius; color: g.tintColor; opacity: g.tintAlpha }
+                Rectangle {
+                    visible: g.shade > 0; width: parent.width; height: parent.height; radius: g.radius
+                    gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(0, 0, 0, g.shade) } GradientStop { position: 1; color: "transparent" } }
+                }
+                // Reflejo superior: refracción uniforme de Golden Gate
+                Rectangle {
+                    width: parent.width + (g.leftOnly ? g.radius : 0); height: parent.height; radius: g.radius
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, Theme.glassSpecular) }
+                        GradientStop { position: 0.35; color: Qt.rgba(1, 1, 1, 0) }
+                        GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, Theme.glassSpecular * 0.35) }
+                    }
+                }
+            }
+            // Borde fino luminoso: más claro arriba (luz) que abajo
+            Rectangle { visible: g.rimWidth > 0; anchors.fill: parent; radius: g.radius; color: "transparent"; border.width: g.rimWidth; border.color: g.rimColor }
+            Rectangle { visible: g.rimWidth > 0; anchors.fill: parent; anchors.margins: 1; radius: Math.max(0, g.radius - 1); color: "transparent"
+                        border.width: 1; border.color: Theme.glassRimLow }
         }
-    }
-    }
-    // Borde fino luminoso: más claro arriba (luz) que abajo
-    Rectangle {
-        visible: g.rim; anchors.fill: parent; radius: g.radius; color: "transparent"
-        border.width: Settings.increaseContrast ? 2 : 1; border.color: Settings.increaseContrast ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.6) : Qt.rgba(0, 0, 0, 0.55)) : Theme.glassRim
-    }
-    Rectangle {
-        visible: g.rim; anchors.fill: parent; anchors.margins: 1; radius: Math.max(0, g.radius - 1); color: "transparent"
-        border.width: 1; border.color: Theme.glassRimLow
     }
     Loader { anchors.fill: parent; active: g.glint; sourceComponent: Glint { radius: g.radius } }
 }

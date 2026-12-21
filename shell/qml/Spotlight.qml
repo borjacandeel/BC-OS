@@ -91,7 +91,7 @@ Item {
             opacity: sp.glow * [0.38, 0.2, 0.1][index]
         }
     }
-    Glass { width: parent.width; height: sp.barH; radius: height / 2; tintBoost: 0.55 }
+    Glass { width: parent.width; height: sp.barH; radius: height / 2; tintBoost: Theme.dark ? 0.2 : 0.55; shade: Theme.dark ? 0.9 : 0 }
     Glass { visible: sp.results.length > 0; y: sp.barH + px(12); width: parent.width; height: sp.listH + px(16); radius: px(28); tintBoost: 0.4 }
     // Vista previa a la derecha del resultado elegido (como el panel de Spotlight en macOS): imagen, primeras líneas
     // de un texto o el icono grande de la app o carpeta, con nombre, tipo, tamaño y fecha. Aparece deslizándose.
@@ -154,7 +154,7 @@ Item {
     }
     Icon { x: px(24); y: (sp.barH - height) / 2; name: Icons.search; size: px(22); color: Theme.labelSecondary }
     TextInput {
-        cursorDelegate: TextCursor {}
+        cursorDelegate: TextCursor { glow: true }
         id: field
         x: px(58); width: parent.width - px(80); height: sp.barH
         verticalAlignment: TextInput.AlignVCenter

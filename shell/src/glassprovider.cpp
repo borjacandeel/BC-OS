@@ -138,6 +138,28 @@ QImage GlassProvider::requestImage(const QString &id, QSize *size, const QSize &
     pa.end();
     // «M»: ventana en movimiento, recorte rápido sin lente; sin lente tampoco en los niveles Eficiente y Mínimo
     if (p.value(9) != "M" && RenderEngine::lensAtomic()) refract(out, r, p.value(8) == "L");   // «M»: ventana en movimiento, recorte rápido sin lente
+    // Material completo en la propia imagen (tinte, reflejo, bordes y sombra): el renderizador por software mezcla UNA
+    // capa por fotograma en lugar de siete. Los datos van tras el recorte:
+    //   …_<tinte aarrggbb>_<reflejo ‰>_<sombreado ‰>_<borde>_<borde interior>_<grosor>_<sombra aarrggbb>_<capas de sombra>
+    const bool mat = p.size() >= 18;
+    const bool left = p.value(8) == "L";
+    auto col = [&](int i) { return QColor::fromRgba(QRgb(p.value(i).toUInt(nullptr, 16))); };
+    if (mat) {
+        QPainter mp(&out);
+        mp.fillRect(out.rect(), col(10));
+        const double spec = qBound(0, p[11].toInt(), 1000) / 1000.0, shade = qBound(0, p[12].toInt(), 1000) / 1000.0;
+        if (shade > 0) {   // campo de búsqueda de macOS 27: casi negro arriba, claro abajo
+            QLinearGradient g(0, 0, 0, h);
+            g.setColorAt(0, QColor::fromRgbF(0, 0, 0, shade)); g.setColorAt(1, QColor::fromRgbF(0, 0, 0, 0));
+            mp.fillRect(out.rect(), g);
+        }
+        if (spec > 0) {
+            QLinearGradient g(0, 0, 0, h);
+            g.setColorAt(0, QColor::fromRgbF(1, 1, 1, spec)); g.setColorAt(0.35, QColor::fromRgbF(1, 1, 1, 0));
+            g.setColorAt(1, QColor::fromRgbF(1, 1, 1, spec * 0.35));
+            mp.fillRect(out.rect(), g);
+        }
+    }
     {
         QImage mask(w, h, QImage::Format_ARGB32_Premultiplied);
         mask.fill(Qt::transparent);
@@ -148,6 +170,42 @@ QImage GlassProvider::requestImage(const QString &id, QSize *size, const QSize &
         QPainter ap(&out);
         ap.setCompositionMode(QPainter::CompositionMode_DestinationIn);
         ap.drawImage(0, 0, mask);
+    }
+    if (mat) {
+        const int bw = qBound(0, p[15].toInt(), 4), sl = qBound(0, p[17].toInt(), 2);
+        if (bw > 0) {
+            QPainter mp(&out);
+            mp.setRenderHint(QPainter::Antialiasing);
+            mp.setBrush(Qt::NoBrush);
+            auto ring = [&](const QColor &c, double in, double wd) {
+                if (c.alpha() == 0) return;
+                const double k = in + wd / 2, rr = qMax(0.0, qMin<double>(r, qMin(w, h) / 2.0) - k);
+                mp.setPen(QPen(c, wd));
+                mp.drawRoundedRect(QRectF(k, k, w - 2 * k, h - 2 * k), rr, rr);
+            };
+            ring(col(13), 0, bw);
+            ring(col(14), 1, 1);
+        }
+        if (sl > 0 && !left) {   // sombra solo por fuera (debajo del cristal no se ve): margen de 7 a los lados y 14 abajo
+            QImage big(w + 2 * ShadowSide, h + ShadowBottom, QImage::Format_ARGB32_Premultiplied);
+            big.fill(Qt::transparent);
+            QPainter mp(&big);
+            mp.setRenderHint(QPainter::Antialiasing);
+            mp.setPen(Qt::NoPen);
+            auto layer = [&](int side, int top, int bottom, double rr, double op) {
+                QColor c = col(16); c.setAlphaF(c.alphaF() * op);
+                mp.setBrush(c);
+                const QRectF q(ShadowSide - side, top, w + 2 * side, h - top + bottom);
+                rr = qMin(rr, qMin(q.width(), q.height()) / 2);
+                mp.drawRoundedRect(q, rr, rr);
+            };
+            if (sl > 1) layer(6, 2, 14, r + 8, 0.12);
+            layer(1, 3, 6, r + 2, 0.35);
+            // El cristal tiene el interior opaco: sustituye a la sombra donde está
+            mp.drawImage(ShadowSide, 0, out);
+            mp.end();
+            out = big;
+        }
     }
     if (size) *size = out.size();
     return out;
@@ -249,6 +307,27 @@ QImage RoundProvider::requestImage(const QString &id, QSize *size, const QSize &
         p.setBrush(g);
         const double r = qMin(a[1].toDouble(), qMin(want.width(), want.height()) / 2.0);
         p.drawRoundedRect(QRectF(QPointF(0, 0), want), r, r);
+        p.end();
+        if (size) *size = want;
+        return out;
+    }
+    if (id == QLatin1String("brillo")) {   // halo del cursor de Spotlight y Aplicaciones: azul arriba, ámbar abajo
+        const QSize want = requested.width() > 0 && requested.height() > 0 ? requested : QSize(24, 48);
+        if (want.width() > 512 || want.height() > 512) return {};
+        QImage out(want, QImage::Format_ARGB32_Premultiplied);
+        out.fill(Qt::transparent);
+        QPainter p(&out);
+        p.setPen(Qt::NoPen);
+        const double w = want.width(), h = want.height();
+        auto halo = [&](double cy, const QColor &c) {
+            p.save();
+            p.translate(w / 2, cy); p.scale(1, h * 0.36 / (w / 2));
+            QRadialGradient g(0, 0, w / 2);
+            for (int i = 0; i <= 8; ++i) { const double t = i / 8.0; QColor k = c; k.setAlphaF(c.alphaF() * std::pow(1 - t, 2.2)); g.setColorAt(t, k); }
+            p.setBrush(g); p.drawEllipse(QPointF(0, 0), w / 2, w / 2);
+            p.restore();
+        };
+        halo(h * 0.36, QColor(92, 158, 255, 210)); halo(h * 0.64, QColor(255, 158, 74, 200));
         p.end();
         if (size) *size = want;
         return out;

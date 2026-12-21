@@ -29,7 +29,7 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
   - [x] Barras laterales de borde a borde (todas las apps), línea bajo la barra, colores medidos, controles de barra comunes (ToolBtn, Segmented). Antes/después enviado.
   - [x] Centro de control (64, separación 12, activos en blanco, ⏪ ▶ ⏩, botón de salida de audio).
   - [x] Centro de notificaciones (cabecera arriba, tarjetas de alto variable, pilas, «N notificaciones más», Tiempo y Baterías con aros).
-  - [~] Aplicaciones (7 columnas, sugerencias, desplazamiento continuo).
+  - [x] Aplicaciones (7 columnas, sugerencias por uso, desplazamiento continuo, lista, teclado; sin desenfoque a pantalla completa: 5,8 → 2,3 ms por fotograma por software).
   - [x] Calendario (barra lateral con calendarios editables, mini mes, Día/Semana/Mes/Año, varios días, duración, festivos de España, búsqueda). Antes/después enviado.
   - [ ] Ajustes (medidas, General con tarjeta y subpáginas, Aspecto).
   - [ ] Escritorio y Dock (etiquetas, miniaturas de minimizadas con insignia).

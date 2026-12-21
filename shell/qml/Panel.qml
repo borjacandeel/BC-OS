@@ -1023,6 +1023,8 @@ LayerWindow {
                             opacity: lzLP.on ? 1 : 0
                             Behavior on opacity { NumberAnimation { duration: Theme.d(lzLP.on ? Theme.durLaunchpad : 220); easing: Theme.springSmooth } }
                             Component.onCompleted: { launchpad.reset(); if (AppConfig.demo === "launchpad-editar") Qt.callLater(() => launchpad.editing = true)
+                                                   if (AppConfig.demo === "launchpad-buscar") Qt.callLater(() => launchpad.demoSearch("libre"))
+                                                   if (AppConfig.demo === "launchpad-menu") Qt.callLater(() => launchpad.more = true)
                                                    if (AppConfig.demo === "launchpad-carpeta") Qt.callLater(() => launchpad.openFolderAt(0, Qt.point(launchpad.width / 2, launchpad.height / 2))) }
                             onDone: UiState.closePopups()
                             onLaunch: (id, name) => { UiState.closePopups(); if (!Apps.launch(id)) Notifications.push("BC OS", name, qsTr("No se pudo abrir la aplicación"), "", 4000) }
@@ -1147,7 +1149,7 @@ LayerWindow {
         else if (d === "spotlight") UiState.spotlightOpen = true
         else if (d === "spotlight-q") { UiState.spotlightOpen = true; demoQ.start() }
         else if (d === "spotlight-f") { UiState.spotlightOpen = true; demoQ.q = "lago"; demoQ.start() }
-        else if (d === "launchpad" || d === "launchpad-editar" || d === "launchpad-carpeta") UiState.launcherOpen = true
+        else if (d.indexOf("launchpad") === 0) UiState.launcherOpen = true
         else if (d === "menu") UiState.menu = "system"
         else if (d === "light") Settings.appearance = "light"
         else if (d === "widgets") UiState.widgetGalleryOpen = true

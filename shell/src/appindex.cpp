@@ -8,7 +8,12 @@
 #include <QProcess>
 #include <QRegularExpression>
 #include <QStandardPaths>
+#include <QDateTime>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QSaveFile>
 #include <algorithm>
+#include <cmath>
 
 AppIndex::AppIndex(const QStringList &dirs, const QString &lang, QObject *parent) : QObject(parent), m_dirs(dirs), m_lang(lang) {
     // BC_APPS_DIRS (separadas por «:») sustituye a las carpetas estándar: capturas y pruebas reproducibles
@@ -138,6 +143,50 @@ QString AppIndex::resolveIconUncached(const QString &name, const QStringList &ro
     return {};
 }
 
+QVariantMap AppIndex::toMap(const Entry &e) {
+    return {{"id", e.id}, {"name", e.name}, {"icon", e.icon}, {"comment", e.comment}, {"iconPath", resolveIcon(e.icon)}, {"category", e.category}, {"flatpak", e.flatpak}};
+}
+
+QString AppIndex::usagePath() { return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/bc/uso-apps.json"); }
+
+static QJsonObject readUsage(const QString &path) {
+    QFile f(path);
+    return f.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(f.readAll()).object() : QJsonObject();
+}
+// Peso de una app: cada apertura vale 1 y pierde la mitad cada semana sin usarla
+static double weightNow(const QJsonObject &o, double now) { return o["n"].toDouble() * std::pow(0.5, qMax(0.0, now - o["t"].toDouble()) / (7 * 86400.0)); }
+
+void AppIndex::noteUse(const QString &id) {
+    if (std::none_of(m_entries.cbegin(), m_entries.cend(), [&](const Entry &e) { return e.id == id; })) return;
+    const QString path = usagePath();
+    QJsonObject u = readUsage(path);
+    const double now = QDateTime::currentSecsSinceEpoch();
+    if (now - u[id].toObject()["t"].toDouble() < 4) return;   // la misma apertura, vista al lanzarla y al aparecer su ventana
+    u[id] = QJsonObject{{"n", weightNow(u[id].toObject(), now) + 1}, {"t", now}};
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    QSaveFile f(path);
+    if (f.open(QIODevice::WriteOnly)) { f.write(QJsonDocument(u).toJson(QJsonDocument::Compact)); f.commit(); }
+}
+
+QVariantList AppIndex::suggestions(int n) const {
+    const QJsonObject u = readUsage(usagePath());
+    const double now = QDateTime::currentSecsSinceEpoch();
+    // Sin uso todavía: las de siempre, en este orden
+    static const QStringList first{"firefox.desktop", "bc-files.desktop", "bc-store.desktop", "bc-music.desktop", "bc-terminal.desktop", "bc-calendar.desktop", "bc-notes.desktop"};
+    struct W { double w; const Entry *e; };
+    QList<W> l;
+    for (const Entry &e : m_entries) {
+        double w = u.contains(e.id) ? weightNow(u[e.id].toObject(), now) : 0;
+        const int i = first.indexOf(e.id);
+        if (i >= 0) w += 0.01 * (first.size() - i) / first.size();
+        if (w > 1e-6) l.append({w, &e});
+    }
+    std::stable_sort(l.begin(), l.end(), [](const W &a, const W &b) { return a.w > b.w; });
+    QVariantList out;
+    for (const W &x : l) { if (out.size() >= n) break; out.append(toMap(*x.e)); }
+    return out;
+}
+
 QVariantList AppIndex::search(const QString &query) const {
     const QString q = query.trimmed();
     QVariantList out;
@@ -154,8 +203,7 @@ QVariantList AppIndex::search(const QString &query) const {
     }
     std::stable_sort(hits.begin(), hits.end(), [](const Scored &a, const Scored &b) { return a.score > b.score; });
     for (const Scored &h : hits)
-        out.append(QVariantMap{{"id", h.e->id}, {"name", h.e->name}, {"icon", h.e->icon}, {"comment", h.e->comment},
-                               {"iconPath", resolveIcon(h.e->icon)}, {"category", h.e->category}, {"flatpak", h.e->flatpak}});
+        out.append(toMap(*h.e));
     return out;
 }
 
@@ -165,7 +213,9 @@ bool AppIndex::launch(const QString &id) {
         const QStringList a = commandFor(e.exec, e.terminal);
         if (a.isEmpty()) return false;
         const QString exe = QStandardPaths::findExecutable(a.first());
-        return QProcess::startDetached(exe.isEmpty() ? a.first() : exe, a.mid(1));
+        const bool ok = QProcess::startDetached(exe.isEmpty() ? a.first() : exe, a.mid(1));
+        if (ok) noteUse(id);
+        return ok;
     }
     return false;
 }
@@ -198,10 +248,11 @@ QString AppIndex::categoryFor(const QString &cats) {
     const QStringList c = cats.split(';', Qt::SkipEmptyParts);
     auto has = [&](std::initializer_list<const char *> l) { for (const char *x : l) if (c.contains(QLatin1String(x))) return true; return false; };
     if (has({"Game"})) return "juegos";
-    if (has({"Graphics", "AudioVideo", "Audio", "Video", "Photography"})) return "creatividad";
-    if (has({"Office", "Calendar", "TextEditor", "WordProcessor", "Spreadsheet"})) return "productividad";
-    if (has({"Network", "WebBrowser", "Email", "Chat"})) return "internet";
-    if (has({"Development", "IDE"})) return "desarrollo";
-    if (has({"Settings", "System", "Monitor", "PackageManager", "TerminalEmulator", "FileManager"})) return "sistema";
+    if (has({"Development", "IDE", "WebDevelopment"})) return "desarrollo";
+    if (has({"Chat", "InstantMessaging", "VideoConference", "Telephony", "IRCClient"})) return "social";
+    if (has({"Graphics", "Photography", "AudioVideoEditing", "Midi", "Mixer", "Sequencer", "Recorder", "2DGraphics", "3DGraphics"})) return "creatividad";
+    if (has({"AudioVideo", "Audio", "Video", "Player", "Music", "TV"})) return "entretenimiento";
+    if (has({"Education", "Science", "News", "Dictionary", "Literature", "Documentation", "Feed"})) return "informacion";
+    if (has({"Office", "Calendar", "TextEditor", "WordProcessor", "Spreadsheet", "Email", "ProjectManagement", "Finance", "WebBrowser"})) return "productividad";
     return "utilidades";
 }

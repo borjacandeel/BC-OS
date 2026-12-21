@@ -73,6 +73,7 @@ public:
                 QPointF local; QQuickWindow *w = hit(m_pos, local);
                 const int dy = c.a[0].toInt();
                 QWheelEvent ev(local, m_pos, QPoint(0, dy), QPoint(0, dy * 3), m_buttons, Qt::NoModifier, Qt::NoScrollPhase, false);
+                ev.setTimestamp(quint64(ms) + 1000);   // sin marca de tiempo, Flickable descarta los giros seguidos
                 QCoreApplication::sendEvent(w, &ev);
             } else if (c.op == "char" && !c.a.isEmpty()) {
                 key(0, c.a[0]);

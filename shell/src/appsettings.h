@@ -27,6 +27,8 @@ class AppSettings : public QObject {
     Q_PROPERTY(QString widgetStyle READ widgetStyle WRITE setWidgetStyle NOTIFY changed)
     Q_PROPERTY(QString dockPosition READ dockPosition WRITE setDockPosition NOTIFY changed)   // bottom | left | right
     Q_PROPERTY(QString minimizeEffect READ minimizeEffect WRITE setMinimizeEffect NOTIFY changed)   // genio | escala
+    Q_PROPERTY(bool appsAsList READ appsAsList WRITE setAppsAsList NOTIFY changed)             // Aplicaciones en lista en vez de cuadrícula
+    Q_PROPERTY(bool appsSuggestions READ appsSuggestions WRITE setAppsSuggestions NOTIFY changed)   // fila de sugerencias
     Q_PROPERTY(QString launchpadFolders READ launchpadFolders WRITE setLaunchpadFolders NOTIFY changed)   // JSON: [{name, apps:[id]}]
     Q_PROPERTY(bool dockAutohide READ dockAutohide WRITE setDockAutohide NOTIFY changed)
     Q_PROPERTY(bool dockMagnify READ dockMagnify WRITE setDockMagnify NOTIFY changed)
@@ -56,6 +58,10 @@ public:
     QString dockPosition() const { return m_dockPosition; }
     void setDockPosition(const QString &p);
     QString minimizeEffect() const { return m_minimizeEffect; }
+    bool appsAsList() const { return m_appsAsList; }
+    void setAppsAsList(bool on) { if (on == m_appsAsList) return; m_appsAsList = on; store("aplicacionesLista", on); }
+    bool appsSuggestions() const { return m_appsSuggestions; }
+    void setAppsSuggestions(bool on) { if (on == m_appsSuggestions) return; m_appsSuggestions = on; store("aplicacionesSugerencias", on); }
     QString launchpadFolders() const { return m_launchpadFolders; }
     void setLaunchpadFolders(const QString &j);
     void setMinimizeEffect(const QString &e);
@@ -132,6 +138,7 @@ private:
     double m_glass = 0.35;
     bool m_dockAutohide = false, m_dockMagnify = true, m_sounds = true, m_edgeTiling = true, m_animatedWallpaper = true, m_shakeCursor = true;
     int m_dockSize = 49;
+    bool m_appsAsList = false, m_appsSuggestions = true;
     QStringList m_dockApps, m_dockRecent, m_hot{"", "", "", "notes"};
     bool m_dockShowRecent = true, m_clock24 = false, m_missionGroup = false;
     class QFileSystemWatcher *m_watch = nullptr;

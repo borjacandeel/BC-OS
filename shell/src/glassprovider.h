@@ -6,10 +6,12 @@
 
 // Liquid Glass sin shaders (funciona con el renderizador por software de Qt en máquinas virtuales):
 // el fondo de pantalla se desenfoca UNA vez y cada superficie de cristal pide su recorte ya redondeado.
-//   image://glass/<x>_<y>_<w>_<h>_<radio>_<anchoPantalla>_<altoPantalla>_<versión>
+//   image://glass/<x>_<y>_<w>_<h>_<radio>_<anchoPantalla>_<altoPantalla>_<versión>_<L|R>_<M|N>[_<material>]
+// Con material (ver requestImage), la imagen ya lleva tinte, reflejo, bordes y sombra: una sola capa por fotograma.
 // El fondo se toma de ~/.config/bc/wallpaper (o el de BC OS por defecto).
 class GlassProvider : public QQuickImageProvider {
 public:
+    static constexpr int ShadowSide = 7, ShadowBottom = 14;   // margen de la sombra alrededor del cristal (igual en Glass.qml)
     GlassProvider();
     QImage requestImage(const QString &id, QSize *size, const QSize &requested) override;
     static QString wallpaperPath();

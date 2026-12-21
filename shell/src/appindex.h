@@ -23,12 +23,19 @@ public:
     static bool parseDesktop(const QString &text, const QString &lang, Entry &out);
     // Quita códigos de campo (%f %u ...) y separa en programa + argumentos.
     static QStringList commandFor(const QString &exec, bool terminal);
-    // Categoría de la vista Aplicaciones a partir de Categories= (Productividad, Creatividad, Utilidades, Juegos, Sistema, Internet)
+    // Apps sugeridas (primera fila de Aplicaciones): las más usadas y recientes; se completa con las de siempre. El uso
+    // se guarda solo en este equipo (~/.local/share/bc/uso-apps.json).
+    Q_INVOKABLE QVariantList suggestions(int n = 7) const;
+    Q_INVOKABLE void noteUse(const QString &id);
+    // Categoría de la vista Aplicaciones a partir de Categories= (las de la App Store: utilidades, productividad,
+    // desarrollo, social, entretenimiento, informacion, creatividad, juegos)
     static QString categoryFor(const QString &categories);
 signals:
     void changed();
 
 private:
+    static QVariantMap toMap(const Entry &e);
+    static QString usagePath();
     static QString resolveIconUncached(const QString &name, const QStringList &roots);
     QStringList m_dirs;
     QString m_lang;

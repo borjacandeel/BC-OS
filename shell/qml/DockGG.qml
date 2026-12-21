@@ -103,6 +103,10 @@ Item {
     Connections {
         target: Sway
         function onWindowsChanged() {
+            // Uso de cada app (sugerencias de Aplicaciones): cuenta al aparecer su primera ventana, se abra desde donde se abra
+            const now = [...new Set(Sway.windows.map(w => w.appId).filter(a => a))]
+            for (const a of now) if (dock._seenIds.indexOf(a) < 0) { const i = Apps.infoFor(a); if (i.id) Apps.noteUse(i.id) }
+            dock._seenIds = now
             if (!Settings.dockShowRecent) return
             const pinnedIds = dock.pinnedKinds.map(k => dock.appIdOf(k))
             let rec = Settings.dockRecent.slice(), changed = false

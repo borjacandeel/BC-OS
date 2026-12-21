@@ -8,13 +8,17 @@ Item {
     readonly property bool needed: flick && flick.contentHeight > flick.height + 1
     property bool hovered: area.containsMouse || area.pressed
     property bool active: false
-    x: flick ? flick.x + flick.width - width - 2 : 0
-    y: flick ? flick.y + 3 : 0
-    width: hovered ? 11 : 7
-    height: flick ? flick.height - 6 : 0
+    property bool always: false         // carril y barra siempre a la vista (Aplicaciones, o ratón conectado en macOS)
+    property real insetTop: 3
+    property real insetBottom: 3
+    property real edge: 2
+    x: flick ? flick.x + flick.width - width - edge : 0
+    y: flick ? flick.y + insetTop : 0
+    width: hovered || always ? 11 : 7
+    height: flick ? flick.height - insetTop - insetBottom : 0
     z: 50
     visible: needed
-    opacity: (active || hovered) ? 1 : 0
+    opacity: (active || hovered || always) ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: (sb.active || sb.hovered) ? 120 : 420; easing: Theme.springSmooth } }
     Behavior on width { NumberAnimation { duration: 140; easing: Theme.springSmooth } }
 
@@ -32,8 +36,8 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: width / 2
-        color: Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.04)
-        opacity: sb.hovered ? 1 : 0
+        color: sb.always ? (Theme.dark ? Qt.rgba(0, 0, 0, 0.5) : Qt.rgba(0, 0, 0, 0.07)) : Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.04)
+        opacity: sb.hovered || sb.always ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 140 } }
     }
     Rectangle {
@@ -43,7 +47,7 @@ Item {
         readonly property real pos: sb.flick ? (sb.flick.contentY - sb.flick.originY) / range : 0
         // Rebote elástico: la barra encoge al estirarse más allá de los extremos
         readonly property real over: sb.flick ? Math.max(0, -pos * sb.height) + Math.max(0, (pos - 1) * sb.height) : 0
-        x: 2; width: parent.width - 4
+        x: sb.always ? 0 : 2; width: parent.width - 2 * x
         height: Math.max(18, ratio * sb.height - over)
         y: Math.max(0, Math.min(sb.height - height, Math.max(0, Math.min(1, pos)) * (sb.height - height)))
         radius: width / 2

@@ -223,6 +223,23 @@ private slots:
         QCOMPARE(idx.infoFor("code").value("name").toString(), QString("Visual Studio Code"));
         QCOMPARE(idx.infoFor("navegador").value("id").toString(), QString("navegador.desktop"));
         QVERIFY(idx.infoFor("no-existe").isEmpty());
+        // Categorías de la App Store y sugerencias por uso
+        QCOMPARE(AppIndex::categoryFor("Development;IDE;"), QString("desarrollo"));
+        QCOMPARE(AppIndex::categoryFor("Network;InstantMessaging;"), QString("social"));
+        QCOMPARE(AppIndex::categoryFor("AudioVideo;Player;"), QString("entretenimiento"));
+        QCOMPARE(AppIndex::categoryFor("Office;WordProcessor;"), QString("productividad"));
+        QCOMPARE(AppIndex::categoryFor("Game;"), QString("juegos"));
+        QCOMPARE(AppIndex::categoryFor("System;Settings;"), QString("utilidades"));
+        const QByteArray oldData = qgetenv("XDG_DATA_HOME");
+        qputenv("XDG_DATA_HOME", t.filePath("datos").toUtf8());
+        QCOMPARE(idx.suggestions().size(), 0);
+        idx.noteUse("visual-studio-code.desktop");
+        idx.noteUse("no-existe.desktop");
+        QCOMPARE(idx.suggestions().size(), 1);
+        QCOMPARE(idx.suggestions().first().toMap().value("id").toString(), QString("visual-studio-code.desktop"));
+        idx.noteUse("navegador.desktop");
+        QCOMPARE(idx.suggestions(1).size(), 1);
+        if (oldData.isNull()) qunsetenv("XDG_DATA_HOME"); else qputenv("XDG_DATA_HOME", oldData);
     }
     void tiendaPacman() {
         const auto r = PackageStore::parseSearch("extra/firefox 160.0-1 [installed]\n    Standalone web browser from mozilla.org\n"
