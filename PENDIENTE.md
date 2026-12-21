@@ -36,7 +36,7 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
   - [ ] Traducción al inglés: ~990 textos sin traducir (la interfaz sale en español); comprobado 2026-12-21.
   - [x] Escritorio y Dock: rejilla 124×112 con iconos de 60 y nombres de 13 en dos líneas (la segunda recortada por el medio) con sombra; «Ordenar por» (nombre, clase, fecha, tamaño), «Ajustar a la cuadrícula» y «Arreglar»; Dock proporcional que encoge si no cabe; miniatura real con insignia en las ventanas minimizadas también por software; submenús que no se salen de la pantalla. ctest 13/13, 46 escenas de panel sin avisos, probado con puntero y sway simulado.
   - [x] Archivos como el Finder (2026-12-21): barra lateral de 194 con filas de 32, menús de vista / orden y grupos / compartir / acciones, pestañas en cápsula, lista de filas de 20 con columnas que ordenan y se redimensionan, selección múltiple, fechas («hoy, 8:30 p. m.») y tamaños de macOS, franjas de ruta y estado, comprimir y descomprimir, «Obtener información», escribir para elegir. Fallos cazados: los globos de ayuda se comían el clic de sus botones; desplegar una carpeta podía cerrar la app.
-  - [~] Terminal: barra de título como la captura — EN CURSO.
+  - [ ] Terminal: barra de título como la captura (32 de alto, semáforo de 14, título a la izquierda, contenido #10141A). SIGUIENTE: se retoma el 2026-12-22 a las 3:00 por orden del creador (tarea programada), sin código escrito aún.
   - [ ] Terminal: barra de título de 32 como la de macOS.
 - [ ] Coste por fotograma por software (Launchpad ~7 ms/fotograma): bajarlo.
 - [ ] Ventanas externas: animación al abrir solo con Hyprland (sway no puede).
