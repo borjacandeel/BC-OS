@@ -120,9 +120,13 @@ QtObject {
             windowMenu(), helpMenu() ]
         if (appId === "bc-settings") return [
             editMenu(false),
-            viewMenu([ { label: qsTr("Aspecto"), cmd: "app:page0" }, { label: qsTr("Sonido"), cmd: "app:page1" },
-                       { label: qsTr("Red"), cmd: "app:page2" }, { label: qsTr("Energía"), cmd: "app:page3" },
-                       { label: qsTr("Usuarios"), cmd: "app:page4" }, { label: qsTr("General"), cmd: "app:page5" } ]),
+            viewMenu([ { label: qsTr("Wi-Fi"), cmd: "app:page10" }, { label: qsTr("Bluetooth"), cmd: "app:page11" }, { label: qsTr("Red"), cmd: "app:page2" },
+                       { label: qsTr("Batería"), cmd: "app:page3" }, sep,
+                       { label: qsTr("General"), cmd: "app:page0" }, { label: qsTr("Accesibilidad"), cmd: "app:page15" }, { label: qsTr("Aspecto"), cmd: "app:page6" },
+                       { label: qsTr("Barra de menús"), cmd: "app:page16" }, { label: qsTr("Escritorio y Dock"), cmd: "app:page7" },
+                       { label: qsTr("Fondo de pantalla"), cmd: "app:page8" }, { label: qsTr("Pantallas"), cmd: "app:page12" }, sep,
+                       { label: qsTr("Notificaciones"), cmd: "app:page9" }, { label: qsTr("Sonido"), cmd: "app:page1" }, sep,
+                       { label: qsTr("Teclado"), cmd: "app:page13" }, { label: qsTr("Usuarios"), cmd: "app:page4" } ]),
             windowMenu(), helpMenu() ]
         if (appId === "bc-monitor") return [
             { title: qsTr("Archivo"), items: [ { label: qsTr("Cerrar ventana"), key: "Ctrl+W", cmd: "app:close" } ] },

@@ -1,4 +1,5 @@
 #include "sysmonitor.h"
+#include <QLocale>
 #include <QDir>
 #include <QFile>
 #include <QRegularExpression>
@@ -201,5 +202,10 @@ QString SysMonitor::formatBytes(qint64 b) {
     double v = b;
     int i = 0;
     while (v >= 1024 && i < 4) { v /= 1024; ++i; }
-    return QString::number(v, 'f', i == 0 ? 0 : (v < 10 ? 2 : 1)) + " " + u[i];
+    // Como macOS: coma decimal del idioma y sin ceros de relleno («4 KB», «183,74 GB»)
+    static const int dec[] = {0, 0, 1, 2, 2};
+    QLocale loc; loc.setNumberOptions(QLocale::OmitGroupSeparator);
+    QString s = loc.toString(v, 'f', dec[i]);
+    if (s.contains(loc.decimalPoint())) { while (s.endsWith('0')) s.chop(1); if (s.endsWith(loc.decimalPoint())) s.chop(loc.decimalPoint().size()); }
+    return s + " " + u[i];
 }

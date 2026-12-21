@@ -2040,5 +2040,84 @@
       "calendar"
     ],
     "category": "places"
+  },
+  "preferences-accessibility": {
+    "es": "Accesibilidad",
+    "tags": [
+      "accesibilidad",
+      "persona",
+      "figura",
+      "ajustes",
+      "accessibility"
+    ],
+    "category": "actions"
+  },
+  "preferences-locale": {
+    "es": "Idioma y región",
+    "tags": [
+      "idioma",
+      "región",
+      "globo",
+      "mundo",
+      "language",
+      "locale"
+    ],
+    "category": "actions"
+  },
+  "software-update": {
+    "es": "Actualización de software",
+    "tags": [
+      "actualizar",
+      "engranaje",
+      "flecha",
+      "sistema",
+      "update"
+    ],
+    "category": "actions"
+  },
+  "snapshots": {
+    "es": "Instantáneas",
+    "tags": [
+      "instantánea",
+      "restaurar",
+      "copia",
+      "reloj",
+      "atrás",
+      "snapshot"
+    ],
+    "category": "actions"
+  },
+  "login-items": {
+    "es": "Ítems de inicio",
+    "tags": [
+      "inicio",
+      "sesión",
+      "arranque",
+      "lista",
+      "login"
+    ],
+    "category": "actions"
+  },
+  "about-computer": {
+    "es": "Acerca de este equipo",
+    "tags": [
+      "acerca de",
+      "información",
+      "portátil",
+      "equipo",
+      "about"
+    ],
+    "category": "devices"
+  },
+  "emblem-system": {
+    "es": "Sistema",
+    "tags": [
+      "engranaje",
+      "general",
+      "ajustes",
+      "sistema",
+      "gear"
+    ],
+    "category": "emblems"
   }
 }

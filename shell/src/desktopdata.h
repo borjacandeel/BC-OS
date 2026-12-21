@@ -142,6 +142,7 @@ public:
     // Ajustes ▸ General ▸ Actualizaciones: versión instalada y paquetes pendientes (checkupdates, sin root)
     Q_INVOKABLE QString systemVersion() const;
     Q_INVOKABLE void checkUpdates();
+    Q_INVOKABLE void scanStorage();                            // → storageScanned({documentos, descargas, …}) en bytes
     Q_INVOKABLE void pasteFilesInto(const QString &dir);
     Q_INVOKABLE QVariantMap fileInfo(const QString &path) const;   // nombre, tipo, tamaño, fechas, ruta              // la recordada por bc-display o «auto»
     Q_INVOKABLE void setRefreshRate(const QString &hz);        // «60», «144»… o «auto» (la más alta)
@@ -207,6 +208,7 @@ signals:
     void networksChanged();
     void btChanged();
     void audioChanged();
+    void storageScanned(const QVariantMap &sizes);
     void mediaChanged();
     void busyChanged();
     void activeChanged();

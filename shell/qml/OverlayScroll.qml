@@ -1,4 +1,5 @@
 import QtQuick
+import BCShell
 
 // Barra de desplazamiento superpuesta de macOS: invisible en reposo, aparece al desplazar, se ensancha con el
 // puntero encima y se puede arrastrar. Uso: OverlayScroll { flick: miLista } dentro del mismo padre que la vista.
@@ -8,7 +9,7 @@ Item {
     readonly property bool needed: flick && flick.contentHeight > flick.height + 1
     property bool hovered: area.containsMouse || area.pressed
     property bool active: false
-    property bool always: false         // carril y barra siempre a la vista (Aplicaciones, o ratón conectado en macOS)
+    property bool always: Settings.scrollAlways   // carril y barra siempre a la vista (con ratón, como macOS; Ajustes ▸ Aspecto)
     property real insetTop: 3
     property real insetBottom: 3
     property real edge: 2

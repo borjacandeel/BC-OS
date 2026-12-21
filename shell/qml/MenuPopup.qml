@@ -8,6 +8,7 @@ Item {
     id: card
     property var items: []
     property bool sub: false
+    property bool solid: false          // dentro de la ventana de una app: fondo casi opaco (el cristal enseñaría el escritorio)
     signal activated(string cmd)
     readonly property real s: Theme.s
     readonly property int itemH: Math.round(Theme.menuItemH * s)
@@ -62,7 +63,10 @@ Item {
         width: { let w = 0; for (let i = 0; i < children.length; ++i) w = Math.max(w, children[i].implicitWidth || 0); return w + Math.round(56 * card.s) }
     }
 
-    Glass { anchors.fill: parent; radius: Math.round(Theme.menuRadius * card.s); tintBoost: 0.55 }
+    Glass { visible: !card.solid; anchors.fill: parent; radius: Math.round(Theme.menuRadius * card.s); tintBoost: 0.55 }
+    Rectangle { visible: card.solid; x: -5; y: 2; width: parent.width + 10; height: parent.height + 8; radius: 19; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.16 : 0.05) }
+    Rectangle { visible: card.solid; x: -1; y: 1; width: parent.width + 2; height: parent.height + 3; radius: 16; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.28 : 0.09) }
+    Rectangle { visible: card.solid; anchors.fill: parent; radius: 15; color: Theme.dark ? "#2A2A2D" : "#FAFAFB"; border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.12) }
 
     Column {
         id: col

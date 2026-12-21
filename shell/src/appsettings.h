@@ -44,6 +44,13 @@ class AppSettings : public QObject {
     Q_PROPERTY(bool dockShowRecent READ dockShowRecent WRITE setDockShowRecent NOTIFY changed)
     Q_PROPERTY(bool missionGroup READ missionGroup WRITE setMissionGroup NOTIFY changed)   // Mission Control: agrupar por app
     Q_PROPERTY(bool clock24 READ clock24 WRITE setClock24 NOTIFY changed)
+    // Barra de menús: porcentaje de la batería, lupa de Spotlight y fuente de entrada
+    Q_PROPERTY(bool barPercent READ barPercent WRITE setBarPercent NOTIFY changed)
+    Q_PROPERTY(bool barSpotlight READ barSpotlight WRITE setBarSpotlight NOTIFY changed)
+    Q_PROPERTY(bool barLayout READ barLayout WRITE setBarLayout NOTIFY changed)
+    // Barras de desplazamiento: "auto" (siempre a la vista con ratón, como macOS) | "desplazar" | "siempre"
+    Q_PROPERTY(QString scrollBars READ scrollBars WRITE setScrollBars NOTIFY changed)
+    Q_PROPERTY(bool scrollAlways READ scrollAlways NOTIFY changed)
     // Esquinas activas: [arriba-izq, arriba-der, abajo-izq, abajo-der] → "", mission, desktop, launchpad, notes, lock, notifications
     Q_PROPERTY(QStringList hotCorners READ hotCorners WRITE setHotCorners NOTIFY changed)
 public:
@@ -58,6 +65,17 @@ public:
     QString dockPosition() const { return m_dockPosition; }
     void setDockPosition(const QString &p);
     QString minimizeEffect() const { return m_minimizeEffect; }
+    bool barPercent() const { return m_barPercent; }
+    void setBarPercent(bool on) { if (on == m_barPercent) return; m_barPercent = on; store("barraPorcentaje", on); }
+    bool barSpotlight() const { return m_barSpotlight; }
+    void setBarSpotlight(bool on) { if (on == m_barSpotlight) return; m_barSpotlight = on; store("barraSpotlight", on); }
+    bool barLayout() const { return m_barLayout; }
+    void setBarLayout(bool on) { if (on == m_barLayout) return; m_barLayout = on; store("barraTeclado", on); }
+    QString scrollBars() const { return m_scrollBars; }
+    void setScrollBars(const QString &m) { if (m == m_scrollBars || (m != "auto" && m != "desplazar" && m != "siempre")) return; m_scrollBars = m; store("barrasDesplazamiento", m); }
+    bool scrollAlways() const { return m_scrollBars == "siempre" || (m_scrollBars == "auto" && mousePresent()); }
+    static bool mousePresent();                       // hay un ratón (no solo un trackpad)
+    static bool mouseIn(const QString &devices);      // ídem, a partir del texto de /proc/bus/input/devices
     bool appsAsList() const { return m_appsAsList; }
     void setAppsAsList(bool on) { if (on == m_appsAsList) return; m_appsAsList = on; store("aplicacionesLista", on); }
     bool appsSuggestions() const { return m_appsSuggestions; }
@@ -138,6 +156,8 @@ private:
     double m_glass = 0.35;
     bool m_dockAutohide = false, m_dockMagnify = true, m_sounds = true, m_edgeTiling = true, m_animatedWallpaper = true, m_shakeCursor = true;
     int m_dockSize = 49;
+    bool m_barPercent = true, m_barSpotlight = true, m_barLayout = true;
+    QString m_scrollBars = "auto";
     bool m_appsAsList = false, m_appsSuggestions = true;
     QStringList m_dockApps, m_dockRecent, m_hot{"", "", "", "notes"};
     bool m_dockShowRecent = true, m_clock24 = false, m_missionGroup = false;

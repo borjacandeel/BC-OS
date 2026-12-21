@@ -1,6 +1,6 @@
 # SPEC — Pack de iconos BC OS (macOS minimal)
 
-Fuente de verdad del pack. Versión 0.5.0 (añade §3.9, Centro de control y Ajustes; 0.4.0: §3.7, símbolos de barra lateral a 16 px, §3.8, Tiempo y Baterías, y §7.10, volumen común del Dock; 0.3.0: §7.8, iconos propios del Dock MacOS-Like, y §7.9, cursor de espera; 0.2.0: §7.7, capas de vidrio «Golden Gate»). La parte ejecutable vive en `icons/scripts/lib/spec.mjs` (constantes) y `icons/scripts/lint.mjs` (reglas): si algo de aquí cambia, cambia también allí. Todo icono nuevo debe pasar `npm run lint` sin errores ni avisos.
+Fuente de verdad del pack. Versión 0.6.0 (añade §3.10, Ajustes ▸ General; 0.5.0: §3.9, Centro de control y Ajustes; 0.4.0: §3.7, símbolos de barra lateral a 16 px, §3.8, Tiempo y Baterías, y §7.10, volumen común del Dock; 0.3.0: §7.8, iconos propios del Dock MacOS-Like, y §7.9, cursor de espera; 0.2.0: §7.7, capas de vidrio «Golden Gate»). La parte ejecutable vive en `icons/scripts/lib/spec.mjs` (constantes) y `icons/scripts/lint.mjs` (reglas): si algo de aquí cambia, cambia también allí. Todo icono nuevo debe pasar `npm run lint` sin errores ni avisos.
 
 Originalidad: se capta la sensación de macOS (proporciones, suavidad, luz) sin copiar glifos de SF Symbols ni iconos de apps de Apple. Cada path es propio. Sin logo ni nombres de Apple.
 
@@ -98,6 +98,20 @@ Se pintan de 15 a 26 px, teñidos, sobre vidrio o sobre un círculo blanco.
 - `desktop-dock`: pantalla de §3.7 con bandeja maciza 12×3.75; se distingue de `user-desktop`, que lleva una línea.
 - `window-duplicate`: dos ventanas (trasera 15×10.5, delantera 13.5×10.5) con hueco de 3 entre trazos. `stage-manager`: ventana 13.5×13.5 con barra de título y tres miniaturas macizas 4.5×3.
 - `sidebar-calendar`: hoja 16.5×16.5 con cabecera maciza y 3×2 puntos r 1.1.
+
+### 3.10 Ajustes ▸ General (0.6.0)
+Se pintan a 13–14 px en blanco sobre una loseta de color y a 30 px en la cabecera. Los detalles finos van macizos y los recortes sobre masa miden 1.7 o más de ancho.
+- `preferences-accessibility`: círculo r 9.25 y figura de brazos abiertos en un solo arco, cabeza maciza r 1.6.
+- `preferences-locale`: círculo r 9.25, un meridiano (elipse 4.25×9.25) y dos paralelos en y=8.75 y 15.25. `folder-remote` (red) lleva solo el ecuador.
+- `software-update`: engranaje macizo de 8 dientes (raíz 7.9, punta 10.25) con flecha hacia arriba en hueco real (`evenodd`, asta de 2.8).
+- `snapshots`: esfera maciza r 6.5 en (15,14.25) con manecillas en hueco y, aparte, un arco antihorario r 10 con punta de brazos 2.25. La flecha no forma la esfera ni la rodea entera (misma cautela que `bc-restore`, §7.8); la masa la distingue de `document-open-recent`.
+- `login-items`: dos filas (y=7.5 y 16.5), la primera marcada y la segunda con aro r 2.75: lo que se abre y lo que no.
+- `about-computer`: pantalla 16.5×12 rx 2.5 con «i» maciza (punto r 1.3, asta de 2.2) sobre la base de `laptop`, bajada 1.5.
+
+Teselas de 20 px de la barra lateral de Ajustes (símbolo a 15–16 px):
+- `emblem-system`: corona de 10 dientes (raíz 8.5, punta 10.5, hueco r 6.75), aro interior r 2.25 y cinco radios, uno vertical. `software-update` es el engranaje macizo; este, el calado.
+- `network-wireless-signal-excellent-fill`: centro (12,18.75), tres arcos macizos de 2.4 de grueso (radios 5/9.25/13.5, ±43°) y punto r 1.9. `@16`: radios 5.25/9.75/14.25, ±39.5°.
+- `battery-level-100-fill`: cuerpo macizo 18×11 rx 4 desde x=1.5 y polo de 1.5×5.5 separado 1.5 (llega a 22.5). `@16`: cuerpo de 12 de alto y polo de 6.
 
 ## 4. Iconos color (48x48): diálogos, lugares, MIME, dispositivos
 

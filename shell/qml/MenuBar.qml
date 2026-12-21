@@ -145,7 +145,7 @@ Item {
         }
         // Fuente de entrada: «ES» en una placa redondeada rellena
         BarItem {
-            visible: Sway.layout !== "" && (!bar.overflow || bar.expanded)
+            visible: Settings.barLayout && Sway.layout !== "" && (!bar.overflow || bar.expanded)
             width: rightRow.cell
             Rectangle {
                 anchors.centerIn: parent
@@ -176,7 +176,7 @@ Item {
                 id: batRow
                 anchors.centerIn: parent
                 spacing: Math.round(5 * bar.s)
-                Text { anchors.verticalCenter: parent.verticalCenter; text: batItem.pct + " %"; color: bar.ink; opacity: 0.9
+                Text { visible: Settings.barPercent; anchors.verticalCenter: parent.verticalCenter; text: batItem.pct + " %"; color: bar.ink; opacity: 0.9
                        font.family: Theme.font; font.pixelSize: Math.round(12 * bar.s); font.weight: Font.Medium }
                 Item {
                     anchors.verticalCenter: parent.verticalCenter
@@ -227,7 +227,7 @@ Item {
         }
         // Spotlight (lupa), como en la barra de macOS
         BarItem {
-            visible: !bar.overflow || bar.expanded
+            visible: Settings.barSpotlight && (!bar.overflow || bar.expanded)
             width: rightRow.cell
             open: UiState.spotlightOpen
             onClicked: UiState.toggleSpotlight()

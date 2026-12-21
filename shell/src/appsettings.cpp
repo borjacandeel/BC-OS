@@ -155,6 +155,10 @@ void AppSettings::reload() {
     m_dockShowRecent = s.value("dockMostrarRecientes", true).toBool();
     m_missionGroup = s.value("missionAgrupar", false).toBool();
     m_clock24 = s.value("reloj24", false).toBool();
+    m_barPercent = s.value("barraPorcentaje", true).toBool();
+    m_barSpotlight = s.value("barraSpotlight", true).toBool();
+    m_barLayout = s.value("barraTeclado", true).toBool();
+    m_scrollBars = s.value("barrasDesplazamiento", "auto").toString();
     m_hot = s.value("esquinas", QStringList{"", "", "", "notes"}).toStringList();
     if (m_hot.size() != 4) m_hot = QStringList{"", "", "", "notes"};
 }
@@ -165,6 +169,18 @@ void AppSettings::setReducedMotion(bool on) {
     m_reduced = on;
     QSettings("BC-OS", "bc-shell").setValue("movimientoReducido", on);
     emit changed();
+}
+
+bool AppSettings::mouseIn(const QString &devices) {
+    static const QRegularExpression pad("touchpad|trackpad|glidepoint|synaptics|trackpoint", QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression handler("^H: Handlers=.*\\bmouse\\d+", QRegularExpression::MultilineOption);
+    for (const QString &b : devices.split("\n\n", Qt::SkipEmptyParts))
+        if (handler.match(b).hasMatch() && !pad.match(b).hasMatch()) return true;
+    return false;
+}
+bool AppSettings::mousePresent() {
+    static const bool has = [] { QFile f("/proc/bus/input/devices"); return f.open(QIODevice::ReadOnly) && mouseIn(QString::fromUtf8(f.readAll())); }();
+    return has;
 }
 
 static QString hintPath(const QString &user) {

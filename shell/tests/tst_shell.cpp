@@ -18,10 +18,38 @@
 #include "../src/swaycontrol.h"
 #include "../src/installer.h"
 #include "../src/weather.h"
+#include "../src/appsettings.h"
+#include "../src/desktopdata.h"
 
 class TstShell : public QObject {
     Q_OBJECT
 private slots:
+    void ratonYBarras() {
+        const QString raton = "I: Bus=0003\nN: Name=\"USB Optical Mouse\"\nH: Handlers=event3 mouse0 \n";
+        const QString pad = "I: Bus=0018\nN: Name=\"ELAN Touchpad\"\nH: Handlers=event5 mouse1 \n";
+        const QString teclado = "I: Bus=0011\nN: Name=\"AT Keyboard\"\nH: Handlers=sysrq kbd event0 \n";
+        QVERIFY(AppSettings::mouseIn(teclado + "\n" + raton));
+        QVERIFY(!AppSettings::mouseIn(teclado + "\n" + pad));       // solo trackpad: barras al desplazarse
+        QVERIFY(AppSettings::mouseIn(pad + "\n" + raton));
+        QVERIFY(!AppSettings::mouseIn(""));
+    }
+    void tamanosComoMacOS() {
+        const QLocale antes;
+        QLocale::setDefault(QLocale("es_ES"));
+        QCOMPARE(SysMonitor::formatBytes(0), QString("0 B"));
+        QCOMPARE(SysMonitor::formatBytes(4096), QString("4 KB"));
+        QCOMPARE(SysMonitor::formatBytes(qint64(1572864)), QString("1,5 MB"));
+        QCOMPARE(SysMonitor::formatBytes(qint64(2) << 30), QString("2 GB"));
+        QCOMPARE(SysMonitor::formatBytes(qint64(183.74 * 1073741824.0)), QString("183,74 GB"));
+        QLocale::setDefault(antes);
+    }
+    void almacenamientoPorCarpetas() {
+        QuickTools q;
+        QSignalSpy sp(&q, &QuickTools::storageScanned);
+        q.scanStorage();
+        QVERIFY(sp.wait(20000));
+        for (const QVariant &v : sp[0][0].toMap()) QVERIFY(v.toLongLong() >= 0);
+    }
     void navegacionYFiltro() {
         QTemporaryDir t;
         QVERIFY(t.isValid());

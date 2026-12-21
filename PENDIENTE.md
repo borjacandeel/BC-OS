@@ -31,7 +31,8 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
   - [x] Centro de notificaciones (cabecera arriba, tarjetas de alto variable, pilas, «N notificaciones más», Tiempo y Baterías con aros).
   - [x] Aplicaciones (7 columnas, sugerencias por uso, desplazamiento continuo, lista, teclado; sin desenfoque a pantalla completa: 5,8 → 2,3 ms por fotograma por software).
   - [x] Calendario (barra lateral con calendarios editables, mini mes, Día/Semana/Mes/Año, varios días, duración, festivos de España, búsqueda). Antes/después enviado.
-  - [ ] Ajustes (medidas, General con tarjeta y subpáginas, Aspecto).
+  - [x] Ajustes: ventana 876×625, barra de 275 con teselas oscuras, General con tarjeta y 8 subpáginas (Información, Actualización, Almacenamiento con barra por categorías, Instantáneas, Rendimiento, Fecha, Idioma, Inicio de sesión), Accesibilidad, Barra de menús (Spotlight, fuente de entrada, % de batería), Aspecto, salidas de audio, menús emergentes, buscador de ajustes sueltos, barras de desplazamiento siempre a la vista con ratón. ctest 13/13, 46 escenas sin avisos, probado con puntero.
+  - [ ] Traducción al inglés: ~990 textos sin traducir (la interfaz sale en español); comprobado 2026-12-21.
   - [ ] Escritorio y Dock (etiquetas, miniaturas de minimizadas con insignia).
 - [ ] Coste por fotograma por software (Launchpad ~7 ms/fotograma): bajarlo.
 - [ ] Ventanas externas: animación al abrir solo con Hyprland (sway no puede).
@@ -44,6 +45,8 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
 ### D. Iconos (icon-designer)
 - [x] Hecho 2026-12-21 (comparativa enviada; lint 0/0): volumen, brillo, Vista previa, Ajustes, carpetas con relieve, símbolos laterales nítidos y 21 símbolos nuevos. Queda: carpetas especiales del tema MacOS-Like.
 - [x] 2026-12-21 (icon-designer; lint 0/0, SPEC §3.9; falta usarlos en QML): símbolos para Centro de control y Ajustes (aspecto, volumen relleno, salida de audio, Escritorio y Dock, duplicar ventana, Organizador Visual, brillo bajo/alto, calendario) y «MAR» en vez de «Tue» en el icono de Calendario.
+- [x] 2026-12-21 (icon-designer; lint 0/0, SPEC §3.10; falta usarlos en QML): seis símbolos para Ajustes ▸ General (`preferences-accessibility`, `preferences-locale`, `software-update`, `snapshots`, `login-items`, `about-computer`).
+- [x] 2026-12-21 (icon-designer; lint 0/0, SPEC §3.10): `emblem-system`, `network-wireless-signal-excellent-fill` y `battery-level-100-fill` para las teselas de Ajustes.
 - [x] 67 volumen 3D · 68 símbolos tipo SF (parcial) · 78 carpetas con relieve (parcial) · 79 brillo metálico · 89 multicolor en barras laterales · 96 Vista previa · 99 Ajustes.
 
 ## Pendiente del creador 2026-12-07: «todo lo pendiente, pulido, perfecto y súper optimizado; la versión de VirtualBox no va en ARM, arréglalo; TODOS los detalles visuales»

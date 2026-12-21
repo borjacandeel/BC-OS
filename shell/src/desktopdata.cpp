@@ -1175,6 +1175,33 @@ QString QuickTools::systemVersion() const {
             if (l.startsWith("VERSION_ID=") || l.startsWith("VERSION=")) return l.section('=', 1).remove('"');
     return QStringLiteral("?");
 }
+// Almacenamiento por categorías (Ajustes ▸ General): «du» con prioridad baja, sin cruzar a otros discos
+void QuickTools::scanStorage() {
+    const QList<QPair<QString, QString>> dirs{
+        {"documentos", QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)},
+        {"descargas", QStandardPaths::writableLocation(QStandardPaths::DownloadLocation)},
+        {"imagenes", QStandardPaths::writableLocation(QStandardPaths::PicturesLocation)},
+        {"musica", QStandardPaths::writableLocation(QStandardPaths::MusicLocation)},
+        {"videos", QStandardPaths::writableLocation(QStandardPaths::MoviesLocation)},
+        {"papelera", QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/Trash"},
+        {"paquetes", QStringLiteral("/var/cache/pacman/pkg")}};
+    QStringList args{"-n", "19", "du", "-sxk", "--"};
+    QHash<QString, QString> key;
+    for (const auto &d : dirs)
+        if (QFileInfo(d.second).isDir() && d.second != QDir::homePath() && !key.contains(d.second)) { args << d.second; key.insert(d.second, d.first); }
+    auto *p = new QProcess(this);
+    const auto finish = [this, p, key] {
+        QVariantMap m;
+        for (const QString &l : QString::fromUtf8(p->readAllStandardOutput()).split('\n', Qt::SkipEmptyParts))
+            if (const QString k = key.value(l.section('\t', 1)); !k.isEmpty()) m[k] = l.section('\t', 0, 0).toLongLong() * 1024;
+        emit storageScanned(m);
+        p->deleteLater();
+    };
+    connect(p, &QProcess::finished, this, finish);   // «du» sale con 1 si no puede leer algo: lo leído vale
+    connect(p, &QProcess::errorOccurred, this, [finish](QProcess::ProcessError e) { if (e == QProcess::FailedToStart) finish(); });
+    p->setStandardErrorFile(QProcess::nullDevice());
+    p->start("nice", args);
+}
 void QuickTools::checkUpdates() {
     const QString exe = QStandardPaths::findExecutable("checkupdates");
     if (exe.isEmpty()) { emit updatesChecked({}, false); return; }

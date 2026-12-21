@@ -51,7 +51,7 @@
       "label": "Acciones",
       "context": "Actions",
       "lote": "A",
-      "count": 50
+      "count": 55
     },
     {
       "id": "status",
@@ -93,14 +93,14 @@
       "label": "Dispositivos",
       "context": "Devices",
       "lote": "C",
-      "count": 27
+      "count": 28
     },
     {
       "id": "emblems",
       "label": "Emblemas",
       "context": "Emblems",
       "lote": "C",
-      "count": 6
+      "count": 7
     }
   ],
   "icons": [
@@ -697,6 +697,32 @@
       "file": "dist/svg/list-remove-symbolic.svg"
     },
     {
+      "name": "login-items",
+      "label": "Ítems de inicio",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "login-items-symbolic"
+      },
+      "tags": [
+        "inicio",
+        "sesión",
+        "arranque",
+        "lista",
+        "login"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/login-items-symbolic.svg"
+    },
+    {
       "name": "media-playback-pause",
       "label": "Pausa",
       "category": "actions",
@@ -817,6 +843,59 @@
       "file": "dist/svg/object-select-symbolic.svg"
     },
     {
+      "name": "preferences-accessibility",
+      "label": "Accesibilidad",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "preferences-accessibility-symbolic"
+      },
+      "tags": [
+        "accesibilidad",
+        "persona",
+        "figura",
+        "ajustes",
+        "accessibility"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/preferences-accessibility-symbolic.svg"
+    },
+    {
+      "name": "preferences-locale",
+      "label": "Idioma y región",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "preferences-locale-symbolic"
+      },
+      "tags": [
+        "idioma",
+        "región",
+        "globo",
+        "mundo",
+        "language",
+        "locale"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/preferences-locale-symbolic.svg"
+    },
+    {
       "name": "preferences-system",
       "label": "Configuración",
       "category": "actions",
@@ -868,6 +947,59 @@
         48
       ],
       "file": "dist/svg/process-stop-symbolic.svg"
+    },
+    {
+      "name": "snapshots",
+      "label": "Instantáneas",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "snapshots-symbolic"
+      },
+      "tags": [
+        "instantánea",
+        "restaurar",
+        "copia",
+        "reloj",
+        "atrás",
+        "snapshot"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/snapshots-symbolic.svg"
+    },
+    {
+      "name": "software-update",
+      "label": "Actualización de software",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "software-update-symbolic"
+      },
+      "tags": [
+        "actualizar",
+        "engranaje",
+        "flecha",
+        "sistema",
+        "update"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/software-update-symbolic.svg"
     },
     {
       "name": "starred",
@@ -2366,6 +2498,32 @@
       "file": "dist/svg/video-display.svg"
     },
     {
+      "name": "about-computer",
+      "label": "Acerca de este equipo",
+      "category": "devices",
+      "context": "Devices",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "about-computer-symbolic"
+      },
+      "tags": [
+        "acerca de",
+        "información",
+        "portátil",
+        "equipo",
+        "about"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/about-computer-symbolic.svg"
+    },
+    {
       "name": "audio-headphones",
       "label": "Auriculares",
       "category": "devices",
@@ -3224,6 +3382,32 @@
         48
       ],
       "file": "dist/svg/emblem-symbolic-link-symbolic.svg"
+    },
+    {
+      "name": "emblem-system",
+      "label": "Sistema",
+      "category": "emblems",
+      "context": "Emblems",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "emblem-system-symbolic"
+      },
+      "tags": [
+        "engranaje",
+        "general",
+        "ajustes",
+        "sistema",
+        "gear"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/emblem-system-symbolic.svg"
     },
     {
       "name": "application-octet-stream",
@@ -5454,6 +5638,7 @@
       "kind": "symbolic",
       "viewBox": "0 0 24 24",
       "variants": {
+        "fill": "battery-level-100-fill-symbolic",
         "regular": "battery-level-100-symbolic"
       },
       "tags": [
@@ -5469,6 +5654,7 @@
         48
       ],
       "hints": [
+        16,
         16
       ],
       "file": "dist/svg/battery-level-100-symbolic.svg"
@@ -5845,6 +6031,7 @@
       "kind": "symbolic",
       "viewBox": "0 0 24 24",
       "variants": {
+        "fill": "network-wireless-signal-excellent-fill-symbolic",
         "regular": "network-wireless-signal-excellent-symbolic"
       },
       "tags": [
@@ -5861,6 +6048,7 @@
         48
       ],
       "hints": [
+        16,
         16
       ],
       "file": "dist/svg/network-wireless-signal-excellent-symbolic.svg"
