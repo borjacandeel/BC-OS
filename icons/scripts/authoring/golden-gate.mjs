@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { squircle, f } from '../lib/geom.mjs';
+import { orb } from '../lib/orb.mjs';
 import { ROOT } from '../lib/spec.mjs';
 
 const APPS = path.join(ROOT, 'src', 'app', 'apps');
@@ -363,6 +364,25 @@ const out = {};
     `<path d="${arrow(216, 100)}" ${STROKE(64, W, '.7')}/><circle cx="${cx}" cy="${cy}" r="132" fill="${W}"/><path d="${hands(76, 64)}" ${STROKE(64, VI)}/>` });
   out['bc-restore@16'] = app({ ...base, gl: false, glyph:
     `<path d="${arrow(208, 112)}${hands(96, 76)}" ${STROKE(88)}/>` });
+}
+
+// ===== Asistente (bc-assistant): núcleo frío, órbita abierta y destello (SPEC §7.11) =====
+{
+  const base = { top: '#3A4660', bottom: '#0B1220', gl: false };
+  const o = orb(492, 532, 256);
+  out['bc-assistant'] = app({ ...base, defs: o.defs, glyph:
+    `<circle cx="492" cy="532" r="${f(256 * 1.12)}" fill="url(#oa)"/>` +
+    `<path d="${o.path(16)}" ${SHADOW('.3')}/><path d="${o.path()}" fill="url(#od)"/>` +
+    o.disc(SHADOW('.3'), 16) + o.disc('fill="url(#ob)"') + o.disc('fill="url(#oc)"') + o.disc('fill="url(#ot)"') +
+    `<path d="${o.star(16)}" ${SHADOW('.3')}/><path d="${o.star()}" fill="url(#os)"/>` });
+  // Los degradados de @32 y @16 se quedan en los dos que se notan; órbita y destello, más gruesos.
+  const only = (defs, ...ids) => defs.split(/(?=<(?:linear|radial)Gradient )/).filter((d) => ids.some((i) => d.includes(`id="${i}"`))).join('');
+  const m = orb(488, 536, 272, { core: 0.52, s: 0.54, w: 0.11, g0: 0.15, g1: 0.2, a: [92, 358] });
+  out['bc-assistant@32'] = app({ ...base, defs: only(m.defs, 'ob', 'od'), glyph:
+    `<path d="${m.path()}" fill="url(#od)"/>` + m.disc('fill="url(#ob)"') + `<path d="${m.star()}" fill="${W}"/>` });
+  const p = orb(476, 548, 280, { core: 0.6, s: 0.7, w: 0.2 });
+  out['bc-assistant@16'] = app({ ...base, glyph:
+    `<circle cx="476" cy="548" r="240" fill="#6AA8FF"/><path d="${p.star()}" fill="${W}"/>` });
 }
 
 for (const [k, v] of Object.entries(out)) fs.writeFileSync(path.join(APPS, k + '.svg'), v);

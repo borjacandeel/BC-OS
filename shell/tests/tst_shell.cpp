@@ -88,6 +88,43 @@ private slots:
         QCOMPARE(c.last().toMap().value("name").toString(), QString("Sub"));
         QCOMPARE(c.first().toMap().value("path").toString(), QString("/"));
     }
+    void archivosOrdenYFechas() {
+        const QDate hoy(2026, 12, 21);
+        const QString nb = QString(QChar(0xa0));
+        QCOMPARE(FileBrowser::whenText(QDateTime(hoy, QTime(20, 30)), hoy, false), QString("hoy, 8:30 p.%1m.").arg(nb));
+        QCOMPARE(FileBrowser::whenText(QDateTime(hoy.addDays(-2), QTime(13, 5)), hoy, false), QString("anteayer, 1:05 p.%1m.").arg(nb));
+        QCOMPARE(FileBrowser::whenText(QDateTime(hoy.addDays(-1), QTime(0, 7)), hoy, true), QString("ayer, 0:07"));
+        QCOMPARE(FileBrowser::whenText(QDateTime(QDate(2026, 12, 18), QTime(18, 21)), hoy, false), QString("18 dic 2026, 6:21 p.%1m.").arg(nb));
+        QCOMPARE(FileBrowser::sizeText(407, false), QString("407 bytes"));
+        QCOMPARE(FileBrowser::sizeText(4096, false), QString("4 KB"));
+        QCOMPARE(FileBrowser::sizeText(928800000, false), QString("928,8 MB"));
+        QCOMPARE(FileBrowser::sizeText(12000000, false), QString("12 MB"));
+        QCOMPARE(FileBrowser::sizeText(183740000000, false), QString("183,74 GB"));
+        QCOMPARE(FileBrowser::sizeText(9, true), QString("--"));
+        QTemporaryDir t;
+        const QDir d(t.path());
+        QVERIFY(d.mkpath("Z carpeta"));
+        const QList<QPair<QString, int>> files{{"Tema 10.txt", 10}, {"Tema 2.txt", 500}, {"foto.png", 90}};
+        int i = 0;
+        for (const auto &[n, s] : files) {
+            QFile f(d.filePath(n)); QVERIFY(f.open(QIODevice::WriteOnly)); f.write(QByteArray(s, 'x'));
+            f.flush(); f.setFileTime(QDateTime(QDate(2026, 1, 1 + i++), QTime(12, 0)), QFileDevice::FileModificationTime);
+        }
+        FileBrowser b;
+        b.open(t.path());
+        auto names = [&b] { QStringList l; for (int k = 0; k < b.rowCount(); ++k) l << b.nameAt(k); return l; };
+        QCOMPARE(names(), (QStringList{"Z carpeta", "foto.png", "Tema 2.txt", "Tema 10.txt"}));     // natural, carpetas primero
+        b.sortBy("tamano");
+        QVERIFY(b.sortDesc());
+        QCOMPARE(names(), (QStringList{"Tema 2.txt", "foto.png", "Tema 10.txt", "Z carpeta"}));
+        b.sortBy("tamano");
+        QCOMPARE(names().last(), QString("Tema 2.txt"));
+        b.sortBy("fecha");
+        QCOMPARE(names().mid(1), (QStringList{"foto.png", "Tema 2.txt", "Tema 10.txt"}));
+        b.setGroups(true);
+        QCOMPARE(b.data(b.index(0), FileBrowser::SectionRole).toString(), QString("Hoy"));
+        QVERIFY(FileBrowser::isArchive("a.tar.gz") && FileBrowser::isArchive("B.ZIP") && !FileBrowser::isArchive("zip.txt"));
+    }
     void papeleraYOperaciones() {
         QTemporaryDir t;
         QVERIFY(t.isValid());

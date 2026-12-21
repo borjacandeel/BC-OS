@@ -1,4 +1,5 @@
 #pragma once
+#include <QDateTime>
 #include <QAbstractListModel>
 #include <QFileInfoList>
 #include <QVariantList>
@@ -18,11 +19,15 @@ class FileBrowser : public QAbstractListModel {
     Q_PROPERTY(QVariantList crumbs READ crumbs NOTIFY pathChanged)
     Q_PROPERTY(bool inTrash READ inTrash NOTIFY pathChanged)
     // Operación larga en segundo plano (vaciar la papelera): progreso 0–1 para la ventana de progreso
+    // Orden y grupos de la vista (como el Finder): nombre | clase | fecha | tamano | etiquetas
+    Q_PROPERTY(QString sortKey READ sortKey WRITE setSortKey NOTIFY sortChanged)
+    Q_PROPERTY(bool sortDesc READ sortDesc WRITE setSortDesc NOTIFY sortChanged)
+    Q_PROPERTY(bool groups READ groups WRITE setGroups NOTIFY sortChanged)
     Q_PROPERTY(bool working READ working NOTIFY workChanged)
     Q_PROPERTY(double workProgress READ workProgress NOTIFY workChanged)
     Q_PROPERTY(QString workLabel READ workLabel NOTIFY workChanged)
 public:
-    enum Roles { NameRole = Qt::UserRole + 1, PathRole, KindRole, IsDirRole, SizeRole, ModifiedRole, TagsRole, MimeRole };
+    enum Roles { NameRole = Qt::UserRole + 1, PathRole, KindRole, IsDirRole, SizeRole, ModifiedRole, TagsRole, MimeRole, SectionRole };
     explicit FileBrowser(QObject *parent = nullptr);
     int rowCount(const QModelIndex &p = {}) const override { return p.isValid() ? 0 : m_items.size(); }
     QVariant data(const QModelIndex &i, int role) const override;
@@ -34,6 +39,18 @@ public:
     QString workLabel() const { return m_workLabel; }
     QString filter() const { return m_filter; }
     void setFilter(const QString &f);
+    QString sortKey() const { return m_sort; }
+    bool sortDesc() const { return m_desc; }
+    bool groups() const { return m_groups; }
+    void setSortKey(const QString &k) { if (k != m_sort) applySort(k, m_desc, m_groups); }
+    void setSortDesc(bool d) { if (d != m_desc) applySort(m_sort, d, m_groups); }
+    void setGroups(bool g) { if (g != m_groups) applySort(m_sort, m_desc, g); }
+    Q_INVOKABLE void sortBy(const QString &key);          // clic en una columna: la misma invierte el sentido
+    Q_INVOKABLE void restoreSort();                        // recupera el orden guardado y, desde ahí, lo recuerda
+    Q_INVOKABLE int rowOf(const QString &path) const;
+    static QString whenText(const QDateTime &t, const QDate &today, bool h24);   // «hoy, 8:30 p. m.», «18 dic 2026, 6:21 p. m.»
+    static QString sizeText(qint64 bytes, bool dir);                              // «407 bytes», «4 KB», «928,8 MB», «--»
+    static QString classText(const QFileInfo &fi);
     bool canBack() const { return m_hpos > 0; }
     bool canForward() const { return m_hpos + 1 < m_history.size(); }
     bool canUp() const;
@@ -56,6 +73,11 @@ public:
     Q_INVOKABLE bool transfer(const QString &src, const QString &dir, bool copy);   // arrastrar a una carpeta (mover o, con ⌥, copiar)
     Q_INVOKABLE bool trashFile(const QString &src);
     Q_INVOKABLE bool trashAt(int row);                    // mueve a la papelera (especificación FreeDesktop)
+    // Utilidad de Compresión (bsdtar): .zip junto a los originales; al descomprimir, un solo elemento queda suelto y varios,
+    // en una carpeta con el nombre del archivo
+    Q_INVOKABLE bool compress(const QStringList &paths);
+    Q_INVOKABLE bool extract(const QString &archive);
+    static bool isArchive(const QString &name);
     Q_INVOKABLE bool restoreAt(int row);                  // solo dentro de la papelera
     Q_INVOKABLE bool deleteAt(int row);                   // eliminación definitiva, solo en la papelera
     Q_INVOKABLE bool emptyTrash();
@@ -82,10 +104,16 @@ signals:
     void historyChanged();
     void countChanged();
     void workChanged();
+    void sortChanged();
 
 private:
     void load(const QString &path);
     void refilter();
+    void rebuild();                 // m_items = m_all filtrado y ordenado
+    void applySort(const QString &key, bool desc, bool groups);
+    QString sectionOf(const QFileInfo &fi) const;
+    QString m_sort = QStringLiteral("nombre");
+    bool m_desc = false, m_groups = false, m_keepSort = false, m_h24 = false;
     QString m_path, m_filter, m_tagFilter;
     QString m_appliedTag;   // filtro de etiqueta con el que se cargó la lista (para no recargar si no cambia nada)
     bool m_available = false;

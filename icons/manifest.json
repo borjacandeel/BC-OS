@@ -44,21 +44,21 @@
       "label": "Navegación",
       "context": "Actions",
       "lote": "A",
-      "count": 25
+      "count": 27
     },
     {
       "id": "actions",
       "label": "Acciones",
       "context": "Actions",
       "lote": "A",
-      "count": 55
+      "count": 59
     },
     {
       "id": "status",
       "label": "Barra de menús y estado",
       "context": "Status",
       "lote": "A",
-      "count": 53
+      "count": 56
     },
     {
       "id": "dialogs",
@@ -72,14 +72,14 @@
       "label": "Apps del sistema",
       "context": "Apps",
       "lote": "B",
-      "count": 22
+      "count": 23
     },
     {
       "id": "places",
       "label": "Lugares y carpetas",
       "context": "Places",
       "lote": "C",
-      "count": 26
+      "count": 27
     },
     {
       "id": "mimetypes",
@@ -697,6 +697,33 @@
       "file": "dist/svg/list-remove-symbolic.svg"
     },
     {
+      "name": "live-text",
+      "label": "Texto en la imagen",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "live-text-symbolic"
+      },
+      "tags": [
+        "texto",
+        "reconocer",
+        "detectar",
+        "ocr",
+        "imagen",
+        "live text"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/live-text-symbolic.svg"
+    },
+    {
       "name": "login-items",
       "label": "Ítems de inicio",
       "category": "actions",
@@ -816,6 +843,33 @@
         48
       ],
       "file": "dist/svg/media-skip-forward-symbolic.svg"
+    },
+    {
+      "name": "nearby-share",
+      "label": "Enviar a un equipo cercano",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "nearby-share-symbolic"
+      },
+      "tags": [
+        "cercano",
+        "enviar",
+        "equipos",
+        "inalámbrico",
+        "nearby",
+        "share"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/nearby-share-symbolic.svg"
     },
     {
       "name": "object-select",
@@ -949,6 +1003,31 @@
       "file": "dist/svg/process-stop-symbolic.svg"
     },
     {
+      "name": "share",
+      "label": "Compartir",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "share-symbolic"
+      },
+      "tags": [
+        "compartir",
+        "enviar",
+        "exportar",
+        "share"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/share-symbolic.svg"
+    },
+    {
       "name": "snapshots",
       "label": "Instantáneas",
       "category": "actions",
@@ -1025,6 +1104,33 @@
         48
       ],
       "file": "dist/svg/starred-symbolic.svg"
+    },
+    {
+      "name": "subject-lift",
+      "label": "Recortar el sujeto",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "subject-lift-symbolic"
+      },
+      "tags": [
+        "recortar",
+        "sujeto",
+        "persona",
+        "fondo",
+        "silueta",
+        "subject"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/subject-lift-symbolic.svg"
     },
     {
       "name": "system-lock-screen",
@@ -1564,6 +1670,38 @@
         32
       ],
       "file": "dist/svg/accessories-text-editor.svg"
+    },
+    {
+      "name": "bc-assistant",
+      "label": "Asistente",
+      "category": "apps",
+      "context": "Apps",
+      "kind": "app",
+      "viewBox": "0 0 1024 1024",
+      "variants": {
+        "regular": "bc-assistant"
+      },
+      "tags": [
+        "asistente",
+        "ayuda",
+        "orbe",
+        "app",
+        "assistant"
+      ],
+      "sizes": [
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024
+      ],
+      "hints": [
+        16,
+        32
+      ],
+      "file": "dist/svg/bc-assistant.svg"
     },
     {
       "name": "bc-launcher",
@@ -4093,6 +4231,32 @@
       "file": "dist/svg/pan-up-symbolic.svg"
     },
     {
+      "name": "pan-up-down",
+      "label": "Desplegar opciones",
+      "category": "navigation",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "pan-up-down-symbolic"
+      },
+      "tags": [
+        "menú",
+        "desplegable",
+        "selector",
+        "arriba y abajo",
+        "popup"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/pan-up-down-symbolic.svg"
+    },
+    {
       "name": "stage-manager",
       "label": "Organizador visual",
       "category": "navigation",
@@ -4169,6 +4333,32 @@
         48
       ],
       "file": "dist/svg/view-grid-symbolic.svg"
+    },
+    {
+      "name": "view-group",
+      "label": "Agrupar elementos",
+      "category": "navigation",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "view-group-symbolic"
+      },
+      "tags": [
+        "agrupar",
+        "grupos",
+        "secciones",
+        "vista",
+        "group"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/view-group-symbolic.svg"
     },
     {
       "name": "view-list",
@@ -4996,6 +5186,33 @@
       "file": "dist/svg/folder-videos-symbolic.svg"
     },
     {
+      "name": "memories",
+      "label": "Recuerdos",
+      "category": "places",
+      "context": "Places",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "memories-symbolic"
+      },
+      "tags": [
+        "recuerdos",
+        "fotos",
+        "pase",
+        "vídeo",
+        "álbum",
+        "memories"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/memories-symbolic.svg"
+    },
+    {
       "name": "network-server",
       "label": "Servidor de red",
       "category": "places",
@@ -5177,6 +5394,32 @@
         48
       ],
       "file": "dist/svg/appearance-symbolic.svg"
+    },
+    {
+      "name": "assistant",
+      "label": "Asistente",
+      "category": "status",
+      "context": "Status",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "assistant-symbolic"
+      },
+      "tags": [
+        "asistente",
+        "ayuda",
+        "orbe",
+        "destello",
+        "assistant"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/assistant-symbolic.svg"
     },
     {
       "name": "audio-input-microphone",
@@ -5865,6 +6108,35 @@
       "file": "dist/svg/do-not-disturb-symbolic.svg"
     },
     {
+      "name": "fingerprint",
+      "label": "Huella digital",
+      "category": "status",
+      "context": "Status",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "fingerprint-symbolic"
+      },
+      "tags": [
+        "huella",
+        "dedo",
+        "autenticación",
+        "seguridad",
+        "fingerprint"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "hints": [
+        16
+      ],
+      "file": "dist/svg/fingerprint-symbolic.svg"
+    },
+    {
       "name": "focus-moon",
       "label": "Concentración",
       "category": "status",
@@ -6291,6 +6563,33 @@
         48
       ],
       "file": "dist/svg/preferences-system-power-symbolic.svg"
+    },
+    {
+      "name": "waveform",
+      "label": "Onda de voz",
+      "category": "status",
+      "context": "Status",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "waveform-symbolic"
+      },
+      "tags": [
+        "voz",
+        "onda",
+        "dictado",
+        "escuchando",
+        "audio",
+        "waveform"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/waveform-symbolic.svg"
     },
     {
       "name": "weather-clear",

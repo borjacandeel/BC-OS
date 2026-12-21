@@ -2,7 +2,7 @@ import QtQuick
 import BCShell
 
 // Globo de ayuda de macOS: aparece bajo el control tras 0,7 s con el puntero quieto encima y se funde al salir.
-// Uso: Tip { text: qsTr("Vista de iconos") } como hijo del botón (no roba clics: HoverHandler).
+// Uso: Tip { text: qsTr("Vista de iconos") } como hijo del botón (no roba clics).
 Item {
     id: tip
     property string text
@@ -13,7 +13,7 @@ Item {
     property bool show: false
     Timer { id: wait; interval: 700; onTriggered: tip.show = true }
     Connections { target: hh; function onHoveredChanged() { if (hh.hovered) wait.restart(); else { wait.stop(); tip.show = false } } }
-    TapHandler { onTapped: { wait.stop(); tip.show = false } }
+    PointHandler { onActiveChanged: if (active) { wait.stop(); tip.show = false } }   // solo mira: un TapHandler aquí se quedaba el clic del botón
     Rectangle {
         id: bub
         visible: opacity > 0

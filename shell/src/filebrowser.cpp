@@ -15,6 +15,10 @@
 #include <QMimeDatabase>
 #include <QStandardPaths>
 #include <QLocale>
+#include <QCollator>
+#include <QRegularExpression>
+#include <QSettings>
+#include <algorithm>
 #include <sys/xattr.h>
 
 FileBrowser::FileBrowser(QObject *parent) : QAbstractListModel(parent) {
@@ -27,7 +31,7 @@ FileBrowser::FileBrowser(QObject *parent) : QAbstractListModel(parent) {
 
 QHash<int, QByteArray> FileBrowser::roleNames() const {
     return {{NameRole, "name"}, {PathRole, "filePath"}, {KindRole, "kind"}, {IsDirRole, "isDir"},
-            {SizeRole, "sizeText"}, {ModifiedRole, "modifiedText"}, {TagsRole, "tags"}, {MimeRole, "mime"}};
+            {SizeRole, "sizeText"}, {ModifiedRole, "modifiedText"}, {TagsRole, "tags"}, {MimeRole, "mime"}, {SectionRole, "section"}};
 }
 
 QVariant FileBrowser::data(const QModelIndex &i, int role) const {
@@ -38,12 +42,125 @@ QVariant FileBrowser::data(const QModelIndex &i, int role) const {
     case PathRole: return fi.absoluteFilePath();
     case KindRole: return kindFor(fi);
     case IsDirRole: return fi.isDir();
-    case SizeRole: return fi.isDir() ? QString("—") : QLocale(QLocale::Spanish).formattedDataSize(fi.size(), 1, QLocale::DataSizeSIFormat);
-    case ModifiedRole: return QLocale(QLocale::Spanish).toString(fi.lastModified(), "d MMM yyyy, H:mm");
+    case SizeRole: return sizeText(fi.size(), fi.isDir());
+    case ModifiedRole: return whenText(fi.lastModified(), QDate::currentDate(), m_h24);
     case TagsRole: return tagsOf(fi.absoluteFilePath());
-    case MimeRole: return QMimeDatabase().mimeTypeForFile(fi, QMimeDatabase::MatchExtension).comment();
+    case MimeRole: return classText(fi);
+    case SectionRole: return m_groups ? sectionOf(fi) : QString();
     }
     return {};
+}
+
+QString FileBrowser::classText(const QFileInfo &fi) {
+    if (fi.isDir()) return tr("Carpeta");
+    const QString c = QMimeDatabase().mimeTypeForFile(fi, QMimeDatabase::MatchExtension).comment();
+    return c.isEmpty() ? tr("Documento") : c.left(1).toUpper() + c.mid(1);
+}
+
+QString FileBrowser::sizeText(qint64 b, bool dir) {
+    if (dir) return QStringLiteral("--");
+    if (b < 1000) return b == 1 ? tr("1 byte") : tr("%1 bytes").arg(b);
+    const QLocale es(QLocale::Spanish);
+    if (b < 999500) return es.toString(qRound64(b / 1e3)) + " KB";
+    auto dec = [&es](double v, int n) {      // sin ceros de relleno: «12 MB», «928,8 MB», «1,25 GB»
+        QString s = es.toString(v, 'f', n);
+        while (s.contains(es.decimalPoint()) && (s.endsWith('0') || s.endsWith(es.decimalPoint()))) { const bool p = s.endsWith(es.decimalPoint()); s.chop(1); if (p) break; }
+        return s;
+    };
+    if (b < 999950000) return dec(b / 1e6, 1) + " MB";
+    if (b < 999995000000) return dec(b / 1e9, 2) + " GB";
+    return dec(b / 1e12, 2) + " TB";
+}
+
+QString FileBrowser::whenText(const QDateTime &t, const QDate &today, bool h24) {
+    if (!t.isValid()) return QStringLiteral("--");
+    const int h = t.time().hour();
+    const QString mm = QString("%1").arg(t.time().minute(), 2, 10, QChar('0'));
+    const QString clock = h24 ? QString("%1:%2").arg(h).arg(mm) : QString("%1:%2 %3").arg(h % 12 ? h % 12 : 12).arg(mm, h < 12 ? "a.\u00a0m." : "p.\u00a0m.");
+    const qint64 d = t.date().daysTo(today);
+    const QString day = d == 0 ? tr("hoy") : d == 1 ? tr("ayer") : d == 2 ? tr("anteayer") : QLocale(QLocale::Spanish).toString(t.date(), "d MMM yyyy").remove('.');
+    return day + ", " + clock;
+}
+
+QString FileBrowser::sectionOf(const QFileInfo &fi) const {
+    if (m_sort == "clase") return classText(fi);
+    if (m_sort == "etiquetas") { const QStringList t = tagsOf(fi.absoluteFilePath()); return t.isEmpty() ? tr("Sin etiquetas") : t.first().left(1).toUpper() + t.first().mid(1); }
+    if (m_sort == "tamano") {
+        if (fi.isDir()) return tr("Carpetas");
+        const qint64 s = fi.size();
+        return s >= 1000000000 ? tr("Más de 1 GB") : s >= 100000000 ? tr("De 100 MB a 1 GB") : s >= 1000000 ? tr("De 1 MB a 100 MB") : tr("Menos de 1 MB");
+    }
+    if (m_sort == "fecha") {
+        const QDate d = fi.lastModified().date(), hoy = QDate::currentDate();
+        const qint64 n = d.daysTo(hoy);
+        if (n <= 0) return tr("Hoy");
+        if (n == 1) return tr("Ayer");
+        if (n <= 7) return tr("7 días anteriores");
+        if (n <= 30) return tr("30 días anteriores");
+        if (d.year() == hoy.year()) { const QString m = QLocale(QLocale::Spanish).standaloneMonthName(d.month()); return m.left(1).toUpper() + m.mid(1); }
+        return QString::number(d.year());
+    }
+    const QChar c = fi.fileName().normalized(QString::NormalizationForm_D).at(0).toUpper();
+    return c.isLetter() ? QString(c) : QStringLiteral("#");
+}
+
+// Nombre: carpetas primero y orden natural («Tema 2» antes que «Tema 10»). El resto mezcla carpetas y archivos, como el Finder.
+void FileBrowser::rebuild() {
+    m_h24 = QSettings("BC-OS", "bc-shell").value("reloj24", false).toBool();
+    struct Row { QFileInfo fi; QString key; double n; };
+    QList<Row> rows;
+    for (const auto &fi : std::as_const(m_all)) {
+        if (!m_filter.isEmpty() && !fi.fileName().contains(m_filter, Qt::CaseInsensitive)) continue;
+        if (!m_tagFilter.isEmpty() && !tagsOf(fi.absoluteFilePath()).contains(m_tagFilter)) continue;
+        Row r{fi, {}, 0};
+        if (m_sort == "clase") r.key = classText(fi);
+        else if (m_sort == "etiquetas") r.key = tagsOf(fi.absoluteFilePath()).join(',');
+        else if (m_sort == "fecha") r.n = double(fi.lastModified().toMSecsSinceEpoch());
+        else if (m_sort == "tamano") r.n = fi.isDir() ? -1 : double(fi.size());
+        rows << r;
+    }
+    QCollator col(QLocale(QLocale::Spanish));
+    col.setNumericMode(true);
+    col.setCaseSensitivity(Qt::CaseInsensitive);
+    const bool byName = m_sort == "nombre", byNumber = m_sort == "fecha" || m_sort == "tamano", tags = m_sort == "etiquetas";
+    std::stable_sort(rows.begin(), rows.end(), [&](const Row &a, const Row &b) {
+        if (byName && a.fi.isDir() != b.fi.isDir() && !m_groups) return a.fi.isDir();
+        if (byNumber && a.n != b.n) return m_desc ? a.n > b.n : a.n < b.n;
+        if (tags && a.key.isEmpty() != b.key.isEmpty()) return b.key.isEmpty();          // sin etiqueta, al final
+        if (!byName && !byNumber) if (const int c = col.compare(a.key, b.key)) return m_desc ? c > 0 : c < 0;
+        const int c = col.compare(a.fi.fileName(), b.fi.fileName());
+        return byName && m_desc ? c > 0 : c < 0;
+    });
+    m_items.clear();
+    for (const Row &r : std::as_const(rows)) m_items << r.fi;
+}
+
+void FileBrowser::applySort(const QString &key, bool desc, bool groups) {
+    static const QStringList ok{"nombre", "clase", "fecha", "tamano", "etiquetas"};
+    m_sort = ok.contains(key) ? key : ok.first();
+    m_desc = desc;
+    m_groups = groups;
+    beginResetModel();
+    rebuild();
+    endResetModel();
+    if (m_keepSort) {
+        QSettings s("BC-OS", "bc-shell");
+        s.setValue("archivosOrden", m_sort); s.setValue("archivosDescendente", m_desc); s.setValue("archivosGrupos", m_groups);
+    }
+    emit sortChanged();
+}
+void FileBrowser::sortBy(const QString &key) {
+    if (key == m_sort) applySort(key, !m_desc, m_groups);
+    else applySort(key, key == "fecha" || key == "tamano", m_groups);     // lo más nuevo o lo más grande, primero
+}
+void FileBrowser::restoreSort() {
+    QSettings s("BC-OS", "bc-shell");
+    applySort(s.value("archivosOrden", "nombre").toString(), s.value("archivosDescendente", false).toBool(), s.value("archivosGrupos", false).toBool());
+    m_keepSort = true;
+}
+int FileBrowser::rowOf(const QString &path) const {
+    for (int i = 0; i < m_items.size(); ++i) if (m_items.at(i).absoluteFilePath() == path) return i;
+    return -1;
 }
 
 QString FileBrowser::kindFor(const QFileInfo &fi) {
@@ -87,10 +204,7 @@ void FileBrowser::load(const QString &path) {
     m_appliedTag = m_tagFilter;
     beginResetModel();
     m_all = fresh;
-    m_items.clear();
-    for (const auto &fi : std::as_const(m_all))
-        if ((m_filter.isEmpty() || fi.fileName().contains(m_filter, Qt::CaseInsensitive))
-            && (m_tagFilter.isEmpty() || tagsOf(fi.absoluteFilePath()).contains(m_tagFilter))) m_items << fi;
+    rebuild();
     endResetModel();
     emit pathChanged();
     emit countChanged();
@@ -98,9 +212,7 @@ void FileBrowser::load(const QString &path) {
 
 void FileBrowser::refilter() {
     beginResetModel();
-    m_items.clear();
-    for (const auto &fi : std::as_const(m_all))
-        if (m_filter.isEmpty() || fi.fileName().contains(m_filter, Qt::CaseInsensitive)) m_items << fi;
+    rebuild();
     endResetModel();
     emit countChanged();
 }
@@ -128,6 +240,7 @@ void FileBrowser::activate(int row) {
     const QFileInfo &fi = m_items.at(row);
     if (fi.isDir()) { open(fi.absoluteFilePath()); return; }
     if (inTrash()) return;
+    if (isArchive(fi.fileName()) && extract(fi.absoluteFilePath())) return;      // doble clic: se descomprime al lado
     const QString xdg = QStandardPaths::findExecutable("xdg-open");
     if (xdg.isEmpty() || !QProcess::startDetached(xdg, {fi.absoluteFilePath()}))
         emit operationFailed(tr("No hay ninguna aplicación para abrir «%1»").arg(fi.fileName()));
@@ -228,6 +341,50 @@ bool FileBrowser::trashFile(const QString &src) {
         return false;
     }
     reload();
+    return true;
+}
+
+bool FileBrowser::isArchive(const QString &name) {
+    static const QRegularExpression re(R"(\.(zip|tar|tgz|tbz2|txz|tar\.(gz|bz2|xz|zst)|7z|rar)$)", QRegularExpression::CaseInsensitiveOption);
+    return re.match(name).hasMatch();
+}
+bool FileBrowser::compress(const QStringList &paths) {
+    const QString exe = QStandardPaths::findExecutable("bsdtar");
+    if (paths.isEmpty() || exe.isEmpty()) { emit operationFailed(tr("No se pudo comprimir")); return false; }
+    const QFileInfo first(paths.first());
+    const QDir dir(first.absolutePath());
+    const QString out = dir.filePath(uniqueName(dir, (paths.size() == 1 ? first.fileName() : tr("Archivo")) + ".zip"));
+    QStringList a{"--format", "zip", "-cf", out, "-C", dir.path()};
+    for (const QString &p : paths) {
+        const QFileInfo fi(p);
+        if (fi.absolutePath() != dir.path()) continue;
+        a << (fi.fileName().startsWith('@') || fi.fileName().startsWith('-') ? "./" + fi.fileName() : fi.fileName());   // «@x» y «-x» tienen otro sentido para bsdtar
+    }
+    auto *p = new QProcess(this);
+    connect(p, &QProcess::finished, this, [this, p, out](int code) { p->deleteLater(); if (code != 0) { QFile::remove(out); emit operationFailed(tr("No se pudo comprimir")); } reload(); });
+    p->start(exe, a);
+    return true;
+}
+bool FileBrowser::extract(const QString &archive) {
+    const QString exe = QStandardPaths::findExecutable("bsdtar");
+    const QFileInfo fi(archive);
+    if (exe.isEmpty() || !fi.isFile()) return false;
+    const QDir dir(fi.absolutePath());
+    const QString tmp = dir.filePath(uniqueName(dir, ".descomprimir-" + QString::number(QDateTime::currentMSecsSinceEpoch())));
+    if (!QDir().mkpath(tmp)) { emit operationFailed(tr("No se puede escribir en esta carpeta")); return true; }
+    auto *p = new QProcess(this);
+    connect(p, &QProcess::finished, this, [this, p, tmp, fi, dir](int code) {      // sin -P: bsdtar rechaza rutas absolutas y «..»
+        p->deleteLater();
+        const QDir t(tmp);
+        const QStringList got = t.entryList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot);
+        if (code != 0 || got.isEmpty()) { QDir(tmp).removeRecursively(); emit operationFailed(tr("No se pudo descomprimir «%1»").arg(fi.fileName())); return; }
+        QString base = fi.fileName();
+        base.remove(QRegularExpression(R"((\.tar)?\.[^.]+$)"));
+        if (got.size() == 1) { QDir().rename(t.filePath(got.first()), dir.filePath(uniqueName(dir, got.first()))); QDir().rmdir(tmp); }
+        else QDir().rename(tmp, dir.filePath(uniqueName(dir, base.isEmpty() ? tr("Carpeta") : base)));
+        reload();
+    });
+    p->start(exe, {"-xf", fi.absoluteFilePath(), "-C", tmp});
     return true;
 }
 
@@ -442,11 +599,9 @@ QVariantMap FileBrowser::imageInfo(const QString &path) {
 QVariantMap FileBrowser::infoForPath(const QString &path) const {
     const QFileInfo fi(path);
     if (!fi.exists()) return {};
-    const QLocale es(QLocale::Spanish);
     return {{"name", fi.fileName()}, {"path", fi.absoluteFilePath()}, {"kind", kindFor(fi)}, {"isDir", fi.isDir()},
-            {"size", fi.isDir() ? QString("—") : es.formattedDataSize(fi.size(), 1, QLocale::DataSizeSIFormat)},
-            {"modified", es.toString(fi.lastModified(), "d MMM yyyy, H:mm")},
-            {"mime", QMimeDatabase().mimeTypeForFile(fi, QMimeDatabase::MatchExtension).comment()}};
+            {"size", sizeText(fi.size(), fi.isDir())}, {"modified", whenText(fi.lastModified(), QDate::currentDate(), m_h24)},
+            {"mime", classText(fi)}};
 }
 
 QVariantMap FileBrowser::infoAt(int row) const {
@@ -460,5 +615,5 @@ QVariantMap FileBrowser::infoAt(int row) const {
 QString FileBrowser::freeSpace() const {
     const QStorageInfo st(m_path);
     if (!st.isValid() || !st.isReady()) return {};
-    return QLocale(QLocale::Spanish).formattedDataSize(st.bytesAvailable(), 1, QLocale::DataSizeSIFormat);
+    return sizeText(st.bytesAvailable(), false);
 }

@@ -1,0 +1,32 @@
+import QtQuick
+import QtQuick.Window
+import BCShell
+
+// Menú emergente dentro de la ventana de una app (botones con ⌄, menús contextuales): cubre la ventana, se cierra al
+// pulsar fuera o con Esc y no se sale nunca del marco. items: como en MenuPopup ({label, checked, disabled, cmd, items}).
+//   PopMenu { id: menu }  …  menu.drop(boton, items, (cmd) => …)   |   menu.at(x, y, items, (cmd) => …)
+Item {
+    id: pm
+    property bool up: false
+    property var cb: null
+    property point anchor: Qt.point(0, 0)
+    property bool alignRight: false
+    property int edge: 0                // sombra de la ventana (win.sh)
+    parent: Window.window ? Window.window.contentItem : null
+    anchors.fill: parent; z: 900
+    visible: menu.opacity > 0.01
+    function open(p, items, f, right) { cb = f; menu.items = items; alignRight = right === true; anchor = p; up = true; menu.forceActiveFocus() }
+    function drop(src, items, f, right) { open(src.mapToItem(pm, right ? src.width : 0, src.height + 5), items, f, right) }
+    function at(src, x, y, items, f) { open(src.mapToItem(pm, x, y), items, f, false) }
+    function close() { up = false; menu.openSub = -1 }
+    MouseArea { anchors.fill: parent; enabled: pm.up; acceptedButtons: Qt.AllButtons; onPressed: pm.close(); onWheel: (w) => w.accepted = true }
+    MenuPopup {
+        id: menu; solid: true
+        opacity: pm.up ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.d(pm.up ? Theme.durMenuOpen : Theme.durMenuClose) } }
+        x: Math.max(pm.edge + 6, Math.min(pm.width - pm.edge - 6 - width, pm.anchor.x - (pm.alignRight ? width : 0)))
+        y: Math.max(pm.edge + 6, Math.min(pm.height - pm.edge - 6 - height, pm.anchor.y))
+        onActivated: (c) => { const f = pm.cb; pm.close(); if (f) f(c) }
+        Keys.onEscapePressed: pm.close()
+    }
+}

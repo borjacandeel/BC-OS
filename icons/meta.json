@@ -2119,5 +2119,130 @@
       "gear"
     ],
     "category": "emblems"
+  },
+  "view-group": {
+    "es": "Agrupar elementos",
+    "tags": [
+      "agrupar",
+      "grupos",
+      "secciones",
+      "vista",
+      "group"
+    ],
+    "category": "navigation"
+  },
+  "pan-up-down": {
+    "es": "Desplegar opciones",
+    "tags": [
+      "menú",
+      "desplegable",
+      "selector",
+      "arriba y abajo",
+      "popup"
+    ],
+    "category": "navigation"
+  },
+  "share": {
+    "es": "Compartir",
+    "tags": [
+      "compartir",
+      "enviar",
+      "exportar",
+      "share"
+    ],
+    "category": "actions"
+  },
+  "nearby-share": {
+    "es": "Enviar a un equipo cercano",
+    "tags": [
+      "cercano",
+      "enviar",
+      "equipos",
+      "inalámbrico",
+      "nearby",
+      "share"
+    ],
+    "category": "actions"
+  },
+  "live-text": {
+    "es": "Texto en la imagen",
+    "tags": [
+      "texto",
+      "reconocer",
+      "detectar",
+      "ocr",
+      "imagen",
+      "live text"
+    ],
+    "category": "actions"
+  },
+  "subject-lift": {
+    "es": "Recortar el sujeto",
+    "tags": [
+      "recortar",
+      "sujeto",
+      "persona",
+      "fondo",
+      "silueta",
+      "subject"
+    ],
+    "category": "actions"
+  },
+  "memories": {
+    "es": "Recuerdos",
+    "tags": [
+      "recuerdos",
+      "fotos",
+      "pase",
+      "vídeo",
+      "álbum",
+      "memories"
+    ],
+    "category": "places"
+  },
+  "fingerprint": {
+    "es": "Huella digital",
+    "tags": [
+      "huella",
+      "dedo",
+      "autenticación",
+      "seguridad",
+      "fingerprint"
+    ],
+    "category": "status"
+  },
+  "assistant": {
+    "es": "Asistente",
+    "tags": [
+      "asistente",
+      "ayuda",
+      "orbe",
+      "destello",
+      "assistant"
+    ],
+    "category": "status"
+  },
+  "waveform": {
+    "es": "Onda de voz",
+    "tags": [
+      "voz",
+      "onda",
+      "dictado",
+      "escuchando",
+      "audio",
+      "waveform"
+    ],
+    "category": "status"
+  },
+  "bc-assistant": {
+    "es": "Asistente",
+    "tags": [
+      "asistente",
+      "ayuda",
+      "orbe",
+      "app",
+      "assistant"
+    ],
+    "category": "apps"
   }
 }

@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Autoría de los iconos del Dock «MacOS-Like» propios de BC (SPEC §7.8): bases dinámicas de
-// Calendario y Reloj, Reloj a las 10:10 e Instantáneas (bc-restore). Escribe SVG limpios en
+// Calendario y Reloj, Reloj a las 10:10, Instantáneas (bc-restore) y Asistente (bc-assistant). Escribe SVG limpios en
 // shell/assets/apps/. Coordenadas del glifo escritas a mano; la loseta y su volumen salen de lib/dock.mjs.
 //   node scripts/authoring/dock-dynamic.mjs
 import fs from 'node:fs';
 import path from 'node:path';
 import { f } from '../lib/geom.mjs';
 import { tile as dockTile, DARK, lg, st } from '../lib/dock.mjs';
+import { orb } from '../lib/orb.mjs';
 import { ROOT } from '../lib/spec.mjs';
 
 const OUT = path.resolve(ROOT, '..', 'shell', 'assets', 'apps');
@@ -125,12 +126,24 @@ const restoreDefs =
   lg('gl', 512, BY - BR, 512, BY + BR, st(0, '#FFFFFF'), st(1, '#E4E9F2'));
 const restore = tile(restoreGlyph + badge, restoreDefs, true);
 
+// ---------- 5. Asistente (bc-assistant) ----------
+// Núcleo esférico frío, órbita abierta y destello blanco en la abertura (SPEC §7.11).
+const O = orb(490, 534, 296);
+const assistantGlyph =
+  `<circle cx="490" cy="534" r="${f(296 * 1.12)}" fill="url(#oa)"/>` +
+  `<path d="${O.path(12)}" fill="#000000" fill-opacity=".3"/><path d="${O.path()}" fill="url(#od)"/>` +
+  O.disc('fill="#000000" fill-opacity=".16"', 22, 1.02) + O.disc('fill="#000000" fill-opacity=".3"', 12) +
+  O.disc('fill="url(#ob)"') + O.disc('fill="url(#oc)"') + O.disc('fill="url(#ot)"') +
+  `<path d="${O.star(12)}" fill="#000000" fill-opacity=".3"/><path d="${O.star()}" fill="url(#os)"/>`;
+const assistant = tile(assistantGlyph, O.defs);
+
 // ---------- escritura ----------
 const files = {
   'bc-calendar-base.svg': calendarBase,
   'bc-clock-base.svg': clockBase,
   'bc-clock.svg': clock,
   'bc-restore.svg': restore,
+  'bc-assistant.svg': assistant,
 };
 for (const [n, s] of Object.entries(files)) {
   fs.writeFileSync(path.join(OUT, n), s);

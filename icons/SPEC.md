@@ -1,6 +1,6 @@
 # SPEC — Pack de iconos BC OS (macOS minimal)
 
-Fuente de verdad del pack. Versión 0.6.0 (añade §3.10, Ajustes ▸ General; 0.5.0: §3.9, Centro de control y Ajustes; 0.4.0: §3.7, símbolos de barra lateral a 16 px, §3.8, Tiempo y Baterías, y §7.10, volumen común del Dock; 0.3.0: §7.8, iconos propios del Dock MacOS-Like, y §7.9, cursor de espera; 0.2.0: §7.7, capas de vidrio «Golden Gate»). La parte ejecutable vive en `icons/scripts/lib/spec.mjs` (constantes) y `icons/scripts/lint.mjs` (reglas): si algo de aquí cambia, cambia también allí. Todo icono nuevo debe pasar `npm run lint` sin errores ni avisos.
+Fuente de verdad del pack. Versión 0.7.0 (añade §3.11, símbolos de imagen, envío y asistente, y §7.11, app Asistente; 0.6.0: §3.10, Ajustes ▸ General; 0.5.0: §3.9, Centro de control y Ajustes; 0.4.0: §3.7, símbolos de barra lateral a 16 px, §3.8, Tiempo y Baterías, y §7.10, volumen común del Dock; 0.3.0: §7.8, iconos propios del Dock MacOS-Like, y §7.9, cursor de espera; 0.2.0: §7.7, capas de vidrio «Golden Gate»). La parte ejecutable vive en `icons/scripts/lib/spec.mjs` (constantes) y `icons/scripts/lint.mjs` (reglas): si algo de aquí cambia, cambia también allí. Todo icono nuevo debe pasar `npm run lint` sin errores ni avisos.
 
 Originalidad: se capta la sensación de macOS (proporciones, suavidad, luz) sin copiar glifos de SF Symbols ni iconos de apps de Apple. Cada path es propio. Sin logo ni nombres de Apple.
 
@@ -113,6 +113,19 @@ Teselas de 20 px de la barra lateral de Ajustes (símbolo a 15–16 px):
 - `network-wireless-signal-excellent-fill`: centro (12,18.75), tres arcos macizos de 2.4 de grueso (radios 5/9.25/13.5, ±43°) y punto r 1.9. `@16`: radios 5.25/9.75/14.25, ±39.5°.
 - `battery-level-100-fill`: cuerpo macizo 18×11 rx 4 desde x=1.5 y polo de 1.5×5.5 separado 1.5 (llega a 22.5). `@16`: cuerpo de 12 de alto y polo de 6.
 
+### 3.11 Imagen, envío y asistente (0.7.0)
+Barras de herramientas, menús y ventanas emergentes, de 16 a 32 px. Trazos principales en la rejilla de §3.7; con una sola línea vertical, el símbolo se centra en x=11.25.
+- `view-group`: dos grupos iguales; título de 7.5 de largo (y=3.75 y 14.25) y, debajo, tres teselas macizas 4.5×4.5 rx 1 separadas 3.
+- `pan-up-down`: dos chevrons de 9×4.5 a 45° con vértices en y=4.5 y 19.5 y separación de 6. Más pequeños que `pan-up` y `pan-down` (12×6).
+- `share`: caja en U de 15×10.5 (esquinas 3), sin labios arriba, y flecha de brazos 3.75 que sale por la abertura. `emblem-shared` conserva los labios; `document-send` es una bandeja baja.
+- `nearby-share`: emisor macizo r 2.25 abajo a la izquierda, dos ondas concéntricas (r 6.5 y 11) y receptor en aro r 2.25 arriba a la derecha. El aro cuenta que alguien recibe; las ondas nunca rodean al emisor ni llevan triángulo.
+- `live-text`: cuatro esquinas de visor (cuadrado de 18, radio 2.5) y tres líneas a 4.5 de separación, la última más corta.
+- `subject-lift`: busto macizo (cabeza r 2.6, hombros de 9 de ancho) y contorno discontinuo de cinco tramos separado unos 3 de la silueta.
+- `memories`: foto delantera de 16.5×12 con triángulo macizo y otra detrás girada 12°, de la que solo asoman el borde superior y el derecho. Sin flecha circular.
+- `fingerprint`: tres arcos concéntricos (r 2.25, 5.25 y 8.25, centro (12,12)) con seis colas de distinto largo, algo curvadas. `@16`: dos arcos (r 4.5 y 9) y una línea central.
+- `assistant`: núcleo macizo r 3.25, órbita r 8.5 abierta arriba a la derecha (de 82° a 368°) y destello de cuatro puntas r 4 en la abertura. Es la versión de trazo de `bc-assistant` (§7.11).
+- `waveform`: cinco barras separadas 4.5, de alturas 4.5, 13.5, 7.5, 18 y 6 (dos picos, como dos sílabas). `media-now-playing` tiene un solo pico central.
+
 ## 4. Iconos color (48x48): diálogos, lugares, MIME, dispositivos
 
 - Lienzo 48x48, área viva 3 a 45. Cuerpo principal centrado en (24,24), caben en 38x38 (silueta circular R=19, cuadrada hasta 36x36).
@@ -189,7 +202,7 @@ Familia común de saturación/luminosidad: tono claro arriba (L≈72%), oscuro a
 | teal | `#5BE0C8` | `#16A085` | Tienda (`gnome-software`), Instalar software (`system-software-install`) |
 | grafito | `#B4BDCC` | `#5E6A80` | Configuración (`preferences-system`), Lanzador (`bc-launcher`) |
 | verde | `#6BE591` | `#1FA84F` | Monitor de actividad (`utilities-system-monitor`) |
-| noche | `#3A4660` | `#0B1220` | Terminal (`utilities-terminal`) |
+| noche | `#3A4660` | `#0B1220` | Terminal (`utilities-terminal`), Asistente (`bc-assistant`) |
 | rojo | `#FF8F87` | `#E8453C` | Reloj (`preferences-system-time`), Calendario (`x-office-calendar`, copia `bc-calendar`) |
 | naranja | `#FFA66B` | `#EB5B1E` | Recordatorios (`bc-reminders`); `#EB5B1E` es también el color de los operadores de la Calculadora |
 | ámbar | `#FFD27D` | `#F29A1F` | Notas (`accessories-notes`) |
@@ -226,7 +239,7 @@ Opcional para cualquier app y obligatorio en las apps del Dock rediseñadas desd
 Variantes oscura y tintada: aún no forman parte del formato (ver propuesta en `REVIEW.md`, «Propuesta 0.3»).
 
 ### 7.8 Iconos propios del Dock «MacOS-Like» (v0.3)
-El Dock usa el tema MacOS-Like (terceros, GPL) en `shell/assets/apps/`. Los iconos que BC añade a ese conjunto siguen este formato, no el de §7.1–7.7, para no desentonar. Viven solo en `shell/assets/apps/` (no en `src/`, no entran en el tema `BC`) y se escriben con `node scripts/authoring/dock-dynamic.mjs` y `dock-relief.mjs`. Lista en `DOCK_OWN` (`spec.mjs`): `bc-calendar-base`, `bc-clock-base`, `bc-clock`, `bc-restore`, `preferences-system`, `multimedia-photo-viewer`. El lint los comprueba (viewBox, sin raster/texto/filtros/`transform`, colores, loseta).
+El Dock usa el tema MacOS-Like (terceros, GPL) en `shell/assets/apps/`. Los iconos que BC añade a ese conjunto siguen este formato, no el de §7.1–7.7, para no desentonar. Viven solo en `shell/assets/apps/` (no en `src/`, no entran en el tema `BC`) y se escriben con `node scripts/authoring/dock-dynamic.mjs` y `dock-relief.mjs`. Lista en `DOCK_OWN` (`spec.mjs`): `bc-calendar-base`, `bc-clock-base`, `bc-clock`, `bc-restore`, `bc-assistant`, `preferences-system`, `multimedia-photo-viewer`. El lint los comprueba (viewBox, sin raster/texto/filtros/`transform`, colores, loseta).
 - Lienzo `0 0 1024 1024`, sin `width`/`height`. Vectorial puro: sin `<image>`, `<filter>` ni `<text>` (QtSvg).
 - Loseta: `squircle(896, 232, 0.4, 64, 64)` (de 64 a 960; misma silueta medida que la del tema). Degradado vertical `bg` de y 64 a 960: `#414144` (0) → `#232326` (.55) → `#1C1C1E` (1). Estos tres grises solo se admiten aquí (`DOCK_COLORS`).
 - Sombra sin filtros: 6 losetas crecientes `e` = 3, 9, 16, 24, 32, 40, bajadas `2 + 0.55·e`, `#000000` con opacidad .08, .05, .04, .03, .02, .012 (≈ .20 en el borde, se apaga a 40–60 px; más larga abajo). Nada sale del lienzo.
@@ -251,6 +264,15 @@ Una sola luz, cenital, igual en todas las losetas de `shell/assets/apps`. Códig
 - Metal (solo utilidades: Terminal, Monitor de Actividad, Calculadora, Instantáneas y Ajustes): banda diagonal blanca de .095 como máximo, reflejo secundario de .045 y bisel de 15.
 - Sin `<filter>`, `mix-blend-mode`, máscaras ni recortes (lo comprueba el lint): Qt 6.4 ignora los filtros y Qt ≥ 6.7 los pinta con dientes de sierra en piezas giradas. Los desenfoques se imitan con capas de opacidad.
 - Papelera (vacía y llena): brillo en los costados, sombra interior y sombra de contacto. `folder.svg`: relieve sobre la silueta y los azules del tema, para que case con las carpetas especiales, que vienen del tema externo.
+
+### 7.11 Asistente (`bc-assistant`, 0.7.0)
+Orbe propio de BC: un núcleo, una órbita abierta y un destello en la abertura. Un solo dibujo (`scripts/lib/orb.mjs`) para el tema BC (`src/app/apps`, fondo noche, R 256 en (492,532)) y para el Dock (`shell/assets/apps`, loseta oscura de §7.8, R 296 en (490,534)). Medidas en proporción al radio exterior R de la órbita:
+- Núcleo: r .58 R, degradado radial `#67D3FF`→`#2F7BFF`→`#3A45C4`→`#1B2742` con el foco arriba a la izquierda, luz blanca difusa arriba y rebote `#5BE0C8` abajo.
+- Órbita: de 84° a 366°, grosor de .05 R junto al destello a .15 R en el lado opuesto, `#6B77F0`→`#6AA8FF`→`#67D3FF`.
+- Destello: blanco (`#FFFFFF`→`#E4E9F2`), cuatro puntas romas, radio .46 R, centro a .76 R en X y en Y.
+- Halo: radial `#2F7BFF` de .42 a 0, radio 1.12 R. Sombras de §7.7 y §7.8.
+- `@32`: órbita más gruesa y más abierta, sin halo ni sombras. `@16`: disco `#6AA8FF` r 240 y destello, sin órbita.
+- Solo azules fríos y blanco. Prohibido: ondas o cintas de color dentro del orbe, arcoíris y mordiscos en el disco (recuerdan a marcas ajenas).
 
 ## 8. Proceso de diseño de un icono
 

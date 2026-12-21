@@ -101,7 +101,10 @@ QtObject {
             viewMenu([
                 { label: qsTr("Como iconos"), key: "Ctrl+1", cmd: "app:view-icons" }, { label: qsTr("Como lista"), key: "Ctrl+2", cmd: "app:view-list" },
                 { label: qsTr("Como columnas"), key: "Ctrl+3", cmd: "app:view-columns" }, { label: qsTr("Como galería"), key: "Ctrl+4", cmd: "app:view-gallery" }, sep,
-                { label: qsTr("Mostrar barra de ruta"), cmd: "app:togglePath" }, { label: qsTr("Ocultar barra lateral"), cmd: "app:toggleSidebar" },
+                { label: qsTr("Ordenar por"), items: [ { label: qsTr("Nombre"), cmd: "app:sort-nombre" }, { label: qsTr("Clase"), cmd: "app:sort-clase" }, { label: qsTr("Fecha de modificación"), cmd: "app:sort-fecha" },
+                                                       { label: qsTr("Tamaño"), cmd: "app:sort-tamano" }, { label: qsTr("Etiquetas"), cmd: "app:sort-etiquetas" } ] },
+                { label: qsTr("Usar grupos"), cmd: "app:sort-grupos" }, sep,
+                { label: qsTr("Barra de pestañas"), cmd: "app:toggleTabs" }, { label: qsTr("Barra de ruta"), cmd: "app:togglePath" }, { label: qsTr("Barra de estado"), cmd: "app:toggleStatus" }, { label: qsTr("Ocultar barra lateral"), cmd: "app:toggleSidebar" },
                 { label: qsTr("Mostrar vista previa"), key: "Ctrl+Shift+P", cmd: "app:togglePreview" } ]),
             { title: qsTr("Ir"), items: [
                 { label: qsTr("Atrás"), key: "Ctrl+[", cmd: "app:back" }, { label: qsTr("Adelante"), key: "Ctrl+]", cmd: "app:forward" },

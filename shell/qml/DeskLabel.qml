@@ -8,11 +8,13 @@ Item {
     property string text: ""
     property bool selected: false
     property bool light: false                 // fondo claro: tinta oscura
+    property bool plain: false                 // dentro de una ventana (Archivos): tinta del tema, sin sombra
+    property color fill: Theme.selection
     property real maxW: 120
     property real pixelSize: 13
     implicitWidth: maxW
     implicitHeight: main.height
-    readonly property color ink: selected || !light ? "white" : "#1D1D1F"
+    readonly property color ink: selected ? "white" : plain ? Theme.textPrimary : !light ? "white" : "#1D1D1F"
     FontMetrics { id: fm; font: main.font }
     // Corte en dos líneas: por el último espacio o guion que quepa; si no hay, por la letra que ya no cabe
     readonly property string shown: {
@@ -25,13 +27,13 @@ Item {
         return text.substring(0, at).trim() + "\n" + fm.elidedText(text.substring(at).trim(), Text.ElideMiddle, w)
     }
     Rectangle { visible: root.selected; anchors.centerIn: main; width: main.implicitWidth + Math.round(root.pixelSize * 0.7); height: main.height + 2
-                radius: Math.round(root.pixelSize * 0.4); color: Theme.selection }
+                radius: Math.round(root.pixelSize * 0.4); color: root.fill }
     // Sombra difusa sin capas ni desenfoque: dos copias tenues del texto con contorno
     Repeater {
-        model: root.selected || root.light ? 0 : 2
+        model: root.selected || root.light || root.plain ? 0 : 2
         Text { required property int index; anchors.horizontalCenter: parent.horizontalCenter; y: 1 + index; text: root.shown; font: main.font
                horizontalAlignment: Text.AlignHCenter; color: Qt.rgba(0, 0, 0, 0.28); style: Text.Outline; styleColor: Qt.rgba(0, 0, 0, index ? 0.10 : 0.20) }
     }
     Text { id: main; anchors.horizontalCenter: parent.horizontalCenter; text: root.shown; color: root.ink; horizontalAlignment: Text.AlignHCenter
-           font.family: Theme.font; font.pixelSize: root.pixelSize; font.weight: Font.DemiBold }
+           font.family: Theme.font; font.pixelSize: root.pixelSize; font.weight: root.plain ? Font.Normal : Font.DemiBold }
 }
