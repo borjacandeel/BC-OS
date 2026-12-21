@@ -9,6 +9,8 @@ TEMA="${BC_GRUB_TEMA:-/usr/share/grub/themes/bcos}"
 BOOT="${BC_BOOT:-/boot}"   # (otra carpeta: pruebas)
 GRUBDIR="$BOOT/grub"
 TIMEOUT="${BC_GRUB_TIMEOUT:-5}"
+PATRON="${BC_GRUB_PATRON:-bcos}"   # entradas $BOOT/loader/entries/<patrón>*.conf (la ISO usa «live»)
+UEFI=0; [ -d /sys/firmware/efi ] && UEFI=1; [ -n "${BC_GRUB_UEFI:-}" ] && UEFI="$BC_GRUB_UEFI"   # (imágenes: se fuerza)
 
 configurar() {
   mkdir -p "$GRUBDIR/themes"
@@ -17,14 +19,16 @@ configurar() {
   {
     echo "# Generado por bc-grub (BC OS). Se rehace al actualizar: personaliza en /etc/bc/grub-extra.cfg"
     echo "insmod part_gpt"; echo "insmod part_msdos"; echo "insmod fat"; echo "insmod ext2"
-    echo "insmod all_video"; echo "insmod gfxterm"; echo "insmod png"
+    echo "insmod all_video"; echo "insmod gfxterm"; echo "insmod gfxmenu"; echo "insmod font"; echo "insmod png"
     echo "set gfxmode=auto"; echo "set gfxpayload=keep"
-    for f in inter-16 inter-22 inter-sb-22; do echo "loadfont \$prefix/themes/bcos/$f.pf2"; done
+    # Las fuentes DESPUÉS de gfxterm: cargadas antes, la de 22 px hace fallar gfxterm con gfxmode=auto
+    # («glyphs too large to fit on screen») y GRUB cae al menú de texto sin tema (reproducido en QEMU/OVMF).
     echo "terminal_output gfxterm"
+    for f in inter-16 inter-22 inter-sb-22; do echo "loadfont \$prefix/themes/bcos/$f.pf2"; done
     echo "set theme=\$prefix/themes/bcos/theme.txt"
     echo "set timeout_style=menu"; echo "set timeout=$TIMEOUT"; echo "set default=0"
     hechos=""
-    for e in "$BOOT"/loader/entries/bcos.conf "$BOOT"/loader/entries/bcos-seguro.conf "$BOOT"/loader/entries/bcos*.conf; do
+    for e in "$BOOT/loader/entries/$PATRON.conf" "$BOOT/loader/entries/$PATRON-seguro.conf" "$BOOT"/loader/entries/"$PATRON"*.conf; do
       [ -f "$e" ] || continue
       case " $hechos " in *" $e "*) continue ;; esac; hechos="${hechos:-} $e"
       titulo="$(sed -n 's/^title[[:space:]]*//p' "$e" | head -n1)"; [ -n "$titulo" ] || titulo="BC OS"
@@ -34,10 +38,14 @@ configurar() {
       [ -n "$nucleo" ] || continue
       printf 'menuentry "%s" {\n  linux %s %s\n  initrd %s\n}\n' "$titulo" "$nucleo" "$opciones" "$initrd"
     done
-    [ -d /sys/firmware/efi ] && printf 'menuentry "Ajustes del firmware (UEFI)" {\n  fwsetup\n}\n'
-    [ -f /etc/bc/grub-extra.cfg ] && cat /etc/bc/grub-extra.cfg
+    # systemd-boot de respaldo (imágenes VDI/ISO y equipos que pasaron de systemd-boot a GRUB)
+    for sd in "$BOOT"/EFI/systemd/systemd-boot*.efi; do
+      [ -f "$sd" ] && printf 'menuentry "Arranque alternativo (systemd-boot)" {\n  chainloader /EFI/systemd/%s\n}\n' "${sd##*/}"
+    done
+    [ "$UEFI" = 1 ] && printf 'menuentry "Ajustes del firmware (UEFI)" {\n  fwsetup\n}\n'
+    [ -z "${BC_BOOT:-}" ] && [ -f /etc/bc/grub-extra.cfg ] && cat /etc/bc/grub-extra.cfg
   } > "$tmp"
-  grep -q '^menuentry "' "$tmp" || { rm -f "$tmp"; echo "bc-grub: no hay entradas de BC OS en $BOOT/loader/entries" >&2; exit 1; }
+  grep -q '^  linux ' "$tmp" || { rm -f "$tmp"; echo "bc-grub: no hay entradas de BC OS en $BOOT/loader/entries" >&2; exit 1; }
   mv "$tmp" "$GRUBDIR/grub.cfg"
   echo "GRUB de BC OS configurado ($GRUBDIR/grub.cfg)."
 }
@@ -48,9 +56,16 @@ instalar() {
   command -v grub-install >/dev/null || pacman -S --noconfirm --needed grub efibootmgr
   if [ -d /sys/firmware/efi ]; then
     case "$(uname -m)" in aarch64) t=arm64-efi ;; *) t=x86_64-efi ;; esac
+    # systemd-boot de la ruta de respaldo se guarda (queda como «Arranque alternativo» en el menú de GRUB)
+    case "$t" in arm64-efi) sb=BOOTAA64.EFI; sdn=systemd-bootaa64.efi ;; *) sb=BOOTX64.EFI; sdn=systemd-bootx64.efi ;; esac
+    if [ ! -f "/boot/EFI/systemd/$sdn" ] && [ -f "/boot/EFI/BOOT/$sb" ] && grep -aq systemd-boot "/boot/EFI/BOOT/$sb"; then
+      mkdir -p /boot/EFI/systemd; cp "/boot/EFI/BOOT/$sb" "/boot/EFI/systemd/$sdn"
+    fi
     # Entrada propia en el firmware (primera en el orden) y copia en la ruta de respaldo EFI/BOOT
     grub-install --target="$t" --efi-directory=/boot --boot-directory=/boot --bootloader-id="BC OS"
-    grub-install --target="$t" --efi-directory=/boot --boot-directory=/boot --removable >/dev/null 2>&1 || true
+    # (BC_GRUB_SIN_RUTA_COMUN=1: EFI/BOOT se queda como está)
+    [ -n "${BC_GRUB_SIN_RUTA_COMUN:-}" ] || \
+      grub-install --target="$t" --efi-directory=/boot --boot-directory=/boot --removable >/dev/null 2>&1 || true
   else
     disco="${1:-}"
     if [ -z "$disco" ]; then

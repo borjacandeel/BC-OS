@@ -49,22 +49,22 @@ mksquashfs "$R" "$T/iso/arch/$ARCH/airootfs.sfs" $COMP -b 1M -noappend -quiet \
   -e proc sys dev run tmp var/cache/pacman/pkg
 sha512sum "$T/iso/arch/$ARCH/airootfs.sfs" | sed "s| .*/| |" > "$T/iso/arch/$ARCH/airootfs.sha512"
 
-# 3) imagen EFI (FAT) con systemd-boot, kernel e initramfs live
-ESZ=$(( ( $(stat -c %s "$R/boot/$KIMG") + $(stat -c %s "$T/initramfs-live.img") ) / 1048576 + 24 ))
-truncate -s "${ESZ}M" "$T/efiboot.img"; mkfs.vfat -F32 -n BCOS_EFI "$T/efiboot.img" >/dev/null
-export MTOOLS_SKIP_CHECK=1
-mmd -i "$T/efiboot.img" ::/EFI ::/EFI/BOOT ::/loader ::/loader/entries
-mcopy -i "$T/efiboot.img" "$R/usr/lib/systemd/boot/efi/$EFI" "::/EFI/BOOT/$EFIN"
-mcopy -i "$T/efiboot.img" "$R/boot/$KIMG" "::/$KIMG"
-mcopy -i "$T/efiboot.img" "$T/initramfs-live.img" ::/initramfs-live.img
-printf 'default live.conf\ntimeout 5\nconsole-mode max\n' > "$T/loader.conf"
+# 3) imagen EFI (FAT) con GRUB de BC OS (tema; systemd-boot si no hay GRUB), kernel e initramfs live
 OPTS="archisobasedir=arch archisolabel=$LABEL rw quiet splash plymouth.ignore-serial-consoles $CON lang=es_ES"
-printf 'title   BC OS (live)\nlinux   /%s\ninitrd  /initramfs-live.img\noptions %s\n' "$KIMG" "$OPTS" > "$T/live.conf"
-printf 'title   BC OS (live, modo seguro)\nlinux   /%s\ninitrd  /initramfs-live.img\noptions %s\n' "$KIMG" "${OPTS/quiet splash/plymouth.enable=0}" > "$T/live-seguro.conf"
+G="$T/gesp"; mkdir -p "$G/loader/entries"
+printf 'default live.conf\ntimeout 5\nconsole-mode max\n' > "$G/loader/loader.conf"
+printf 'title   BC OS (live)\nlinux   /%s\ninitrd  /initramfs-live.img\noptions %s\n' "$KIMG" "$OPTS" > "$G/loader/entries/live.conf"
+printf 'title   BC OS (live, modo seguro)\nlinux   /%s\ninitrd  /initramfs-live.img\noptions %s\n' "$KIMG" "${OPTS/quiet splash/plymouth.enable=0}" > "$G/loader/entries/live-seguro.conf"
 # Copiar todo a la RAM: tarda más en arrancar pero luego va fluido aunque el USB sea 2.0 (necesita ~6 GB de RAM)
-printf 'title   BC OS (live, cargar en RAM: USB lento)\nlinux   /%s\ninitrd  /initramfs-live.img\noptions %s copytoram=y\n' "$KIMG" "$OPTS" > "$T/live-ram.conf"
-mcopy -i "$T/efiboot.img" "$T/loader.conf" ::/loader/loader.conf
-mcopy -i "$T/efiboot.img" "$T/live.conf" "$T/live-seguro.conf" "$T/live-ram.conf" ::/loader/entries/
+printf 'title   BC OS (live, cargar en RAM: USB lento)\nlinux   /%s\ninitrd  /initramfs-live.img\noptions %s copytoram=y\n' "$KIMG" "$OPTS" > "$G/loader/entries/live-ram.conf"
+mkdir -p "$G/EFI/BOOT"; cp "$R/usr/lib/systemd/boot/efi/$EFI" "$G/EFI/BOOT/$EFIN"
+source "$HERE/lib/grub-efi.sh"
+bc_grub_efi "$R" "$G" live || echo "AVISO: la ISO arranca en UEFI con systemd-boot (sin GRUB)"
+cp "$R/boot/$KIMG" "$G/$KIMG"; cp "$T/initramfs-live.img" "$G/initramfs-live.img"
+ESZ=$(( $(du -sm "$G" | cut -f1) + 24 ))
+truncate -s "${ESZ}M" "$T/efiboot.img"; mkfs.vfat -n BCOS_EFI "$T/efiboot.img" >/dev/null   # (FAT16/32 según tamaño: FAT32 con pocos clústeres no lo lee la UEFI)
+export MTOOLS_SKIP_CHECK=1
+mcopy -s -i "$T/efiboot.img" "$G"/* ::/
 mkdir -p "$T/iso/EFI"; cp "$T/efiboot.img" "$T/iso/EFI/efiboot.img"
 if [ -f "$T/eltorito.img" ]; then
   mkdir -p "$T/iso/boot/grub"; cp "$T/eltorito.img" "$T/iso/boot/grub/eltorito.img"
@@ -75,10 +75,10 @@ if [ -f "$T/eltorito.img" ]; then
 search --no-floppy --label $LABEL --set=root
 set gfxmode=auto
 set gfxpayload=keep
+terminal_output gfxterm
 loadfont \$prefix/themes/bcos/inter-16.pf2
 loadfont \$prefix/themes/bcos/inter-22.pf2
 loadfont \$prefix/themes/bcos/inter-sb-22.pf2
-terminal_output gfxterm
 set theme=\$prefix/themes/bcos/theme.txt
 set timeout_style=menu
 set timeout=5

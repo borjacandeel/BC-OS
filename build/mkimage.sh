@@ -37,6 +37,17 @@ else
 fi
 # La entrada de efectos (swayfx, bc.gpu=1) no se incluye: falla en VirtualBox. Se puede activar a mano añadiendo bc.gpu=1 en el editor de arranque.
 
+# GRUB de BC OS con su tema como cargador por defecto (systemd-boot queda de respaldo en EFI/systemd y en su menú);
+# en el sistema, bc-actualizar lo mantiene con «bc-grub configurar». Si falla, se arranca con systemd-boot.
+source "$HERE/lib/chroot.sh"; source "$HERE/lib/grub-efi.sh"
+G="$TMP/grub-esp"; mkdir -p "$G/loader/entries"; mcopy -i "$ESP" ::/loader/entries/bcos.conf ::/loader/entries/bcos-seguro.conf "$G/loader/entries/"
+if bc_binfmt && bc_grub_efi "$R" "$G" bcos; then
+  mcopy -o -i "$ESP" "$G"/EFI/BOOT/* ::/EFI/BOOT/
+  mcopy -s -i "$ESP" "$G/EFI/systemd" ::/EFI/
+  mcopy -s -i "$ESP" "$G/grub" ::/
+  echo "ESP: GRUB de BC OS (tema) + systemd-boot de respaldo"
+else echo "AVISO: sin GRUB en la imagen; arranca con systemd-boot"; fi
+
 # Root ext4 poblada con mke2fs -d
 ROOT_MIB=$((SIZE - ESP_MIB - 2))
 ROOTIMG="$TMP/root.img"; truncate -s "${ROOT_MIB}M" "$ROOTIMG"

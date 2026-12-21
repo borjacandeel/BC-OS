@@ -22,7 +22,7 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
 - [ ] Sesión real: mosaico con marco en Hyprland, Abrir/Guardar propio en Firefox/GTK, ⌘ en apps de terceros.
 - [ ] PC con GT 710 (swayfx/nouveau).
 ### B. Técnico (mío) — creador 2026-12-20: «ahora todo eso pendiente, incluso el D»
-- [ ] GRUB: el tema propio (bcos) no funciona (creador 2026-12-20).
+- [x] GRUB: el tema propio no funcionaba (creador 2026-12-20). Causa: `loadfont` antes de `terminal_output gfxterm` → «glyphs too large to fit on screen» y menú de texto. Arreglado en bc-grub y mkiso. Además VDI e ISO UEFI (x86_64 y ARM64) arrancan con GRUB + tema (build/lib/grub-efi.sh; systemd-boot de respaldo en la VDI) y bc-actualizar lo pone en VMs ARM64 ya instaladas sin tocar EFI/BOOT. Probado en QEMU con GRUB 2.16 y núcleos de Arch: VDI, CD, USB y BIOS (x86_64) y VDI, CD y USB (ARM64, solo framebuffer UEFI) llegan al núcleo. Falta: verlo en VirtualBox y en el portátil; construcción real en CI.
 - [ ] Barrido de bugs completo: arrancar 0.9.28 en QEMU, recorrer todas las apps/paneles claro/oscuro, capturas, arreglar todo.
 - [ ] Coste por fotograma por software (Launchpad ~7 ms/fotograma): bajarlo.
 - [ ] Ventanas externas: animación al abrir solo con Hyprland (sway no puede).

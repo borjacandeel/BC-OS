@@ -37,14 +37,16 @@ if [ "$(cat /usr/share/plymouth/themes/bcos/* 2>/dev/null | md5sum)" != "$ply0" 
 fi
 # GRUB de BC OS: si el equipo arranca con GRUB, tema y entradas al día (microcódigo, opciones nuevas…)
 # Equipos instalados antes de 0.9.23 arrancan con systemd-boot: se pasa UNA vez al GRUB de BC OS (con su tema) si
-# es UEFI x86_64 sin Secure Boot y hay entradas de BC OS. systemd-boot sigue en el menú del firmware como respaldo.
+# es UEFI sin Secure Boot y hay entradas de BC OS. systemd-boot queda de respaldo en el menú de GRUB y, en ARM64
+# (máquinas virtuales), también en EFI/BOOT: si el firmware no pudiera con GRUB, se sigue arrancando con él.
 # Para no hacerlo nunca: sudo touch /etc/bc/sin-grub
 sb="$(od -An -t u1 /sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-e0d1755f2a5c 2>/dev/null | awk '{print $NF}')"
-if [ ! -f /boot/grub/grub.cfg ] && [ -d /sys/firmware/efi ] && [ "$(uname -m)" = x86_64 ] && [ "${sb:-0}" != 1 ] \
+if [ ! -f /boot/grub/grub.cfg ] && [ -d /sys/firmware/efi ] && [ "${sb:-0}" != 1 ] \
    && [ ! -e /etc/bc/sin-grub ] && [ ! -e /var/lib/bc/grub-intentado ] && ls /boot/loader/entries/bcos*.conf >/dev/null 2>&1 \
    && command -v bc-grub >/dev/null 2>&1; then
   mkdir -p /var/lib/bc; touch /var/lib/bc/grub-intentado
   echo "Instalando el GRUB de BC OS (tema de arranque)…"
+  [ "$(uname -m)" = aarch64 ] && export BC_GRUB_SIN_RUTA_COMUN=1
   bc-grub instalar >/dev/null 2>&1 && { echo "GRUB de BC OS instalado."; REINICIAR=1; } || echo "Aviso: no se pudo instalar GRUB; se sigue arrancando con systemd-boot." >&2
 fi
 if [ -f /boot/grub/grub.cfg ] && command -v bc-grub >/dev/null 2>&1; then bc-grub configurar >/dev/null 2>&1 || true; fi

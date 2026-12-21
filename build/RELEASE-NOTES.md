@@ -2,6 +2,10 @@
 
 Llegan también a los equipos instalados con `sudo bc-actualizar` (después, reinicia).
 
+**Arranque con el tema de BC OS (posterior a la 0.9.28, llega con `bc-actualizar`)**
+- El tema propio de GRUB ya se ve: GRUB cargaba las fuentes antes de tiempo y caía al menú de texto. Menú rehecho: caben todas las entradas.
+- También en las máquinas virtuales ARM64 (antes solo x86_64 instalado). systemd-boot queda en el menú como «Arranque alternativo».
+
 **Ventanas y pantalla (pedido tras probar la 0.9.27)**
 - Esquinas de las ventanas limpias: ya no asoma un brillo cuadrado por fuera del canto redondeado.
 - Redimensionar desde las esquinas como en macOS: se coge aunque el puntero quede un poco fuera de la ventana.
