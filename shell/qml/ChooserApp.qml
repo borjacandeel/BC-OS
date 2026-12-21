@@ -111,7 +111,7 @@ AppWindow {
         x: 10; width: win.sideW - 20; height: 28; radius: 7
         readonly property bool on: Files.path === target
         color: on ? Theme.tileFill : (ph.containsMouse ? Qt.rgba(0.5, 0.5, 0.5, 0.08) : "transparent")
-        Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: pl.icon; size: 16; color: win.active ? Theme.accent : Theme.textSecondary; filled: pl.on }
+        Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: pl.icon; size: 16; color: win.active ? Theme.accentText : Theme.textSecondary; filled: pl.on }
         Text { x: 34; anchors.verticalCenter: parent.verticalCenter; text: pl.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
         MouseArea { id: ph; anchors.fill: parent; hoverEnabled: true; onClicked: Files.open(pl.target) }
     }
@@ -172,8 +172,8 @@ AppWindow {
         Row {
             x: win.sideW + 10; anchors.verticalCenter: parent.verticalCenter; spacing: 8
             Rectangle {
-                width: 72; height: 34; radius: 17; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.05)
-                border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08)
+                width: 73; height: Theme.toolH; radius: height / 2; color: Theme.toolFill
+                border.width: 1; border.color: Theme.toolRim
                 Rectangle { anchors.centerIn: parent; width: 1; height: 18; color: Theme.hairline }
                 Repeater {
                     model: [ { name: Icons.chevronLeft, on: Files.canBack, act: 0 }, { name: Icons.chevronRight, on: Files.canForward, act: 1 } ]
@@ -202,8 +202,8 @@ AppWindow {
         Row {
             anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; spacing: 10
             Rectangle {
-                width: 2 * 38 + 8; height: 34; radius: 17; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.05)
-                border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08)
+                width: 2 * 38 + 8; height: Theme.toolH; radius: height / 2; color: Theme.toolFill
+                border.width: 1; border.color: Theme.toolRim
                 Row {
                     x: 4; anchors.verticalCenter: parent.verticalCenter
                     Repeater {
@@ -218,17 +218,18 @@ AppWindow {
                 }
             }
             Rectangle {
-                width: Math.max(30, Math.min(200, win.width - 2 * win.sh - win.sideW - 470)); height: 28; radius: 8; color: Theme.tileFill; clip: true
-                Icon { x: 8; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 14; color: Theme.textSecondary }
+                width: Math.max(30, Math.min(200, win.width - 2 * win.sh - win.sideW - 470)); height: Theme.toolH; radius: height / 2; color: Theme.toolFill
+                anchors.verticalCenter: parent.verticalCenter
+                Icon { x: 11; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 14; color: Theme.textSecondary }
                 FieldInset { radius: parent.radius; focused: search.activeFocus }
                 TextInput {
                     id: search
                     cursorDelegate: TextCursor {}
-                    x: 28; width: parent.width - 36; anchors.verticalCenter: parent.verticalCenter
+                    x: 32; width: Math.max(0, parent.width - 44); anchors.verticalCenter: parent.verticalCenter
                     onTextEdited: Files.filter = text
                     color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; selectionColor: Theme.textSelection; clip: true
                     Keys.onEscapePressed: { text = ""; Files.filter = ""; body.forceActiveFocus() }
-                    Text { visible: !search.text && !search.activeFocus; text: qsTr("Buscar"); color: Theme.textSecondary; font: search.font }
+                    Text { x: 2; visible: !search.text && !search.activeFocus; text: qsTr("Buscar"); color: Theme.textSecondary; font: search.font }
                 }
             }
         }

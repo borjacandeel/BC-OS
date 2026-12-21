@@ -1792,5 +1792,161 @@
       "bc-restaurar"
     ],
     "category": "apps"
+  },
+  "view-gallery": {
+    "es": "Galería",
+    "tags": [
+      "galería",
+      "miniaturas",
+      "vista",
+      "gallery"
+    ],
+    "category": "actions"
+  },
+  "audio-note": {
+    "es": "Canciones",
+    "tags": [
+      "canción",
+      "nota musical",
+      "música",
+      "song",
+      "note"
+    ],
+    "category": "actions"
+  },
+  "tag": {
+    "es": "Etiqueta",
+    "tags": [
+      "etiqueta",
+      "editar etiquetas",
+      "tag",
+      "label"
+    ],
+    "category": "actions"
+  },
+  "color-select": {
+    "es": "Cuentagotas",
+    "tags": [
+      "cuentagotas",
+      "color",
+      "eyedropper",
+      "picker"
+    ],
+    "category": "actions"
+  },
+  "weather-overcast": {
+    "es": "Nublado",
+    "tags": [
+      "tiempo",
+      "nube",
+      "nublado",
+      "cloud",
+      "overcast"
+    ],
+    "category": "status"
+  },
+  "weather-few-clouds": {
+    "es": "Parcialmente nublado",
+    "tags": [
+      "tiempo",
+      "sol",
+      "nube",
+      "intervalos",
+      "partly cloudy"
+    ],
+    "category": "status"
+  },
+  "weather-few-clouds-night": {
+    "es": "Parcialmente nublado (noche)",
+    "tags": [
+      "tiempo",
+      "luna",
+      "nube",
+      "noche",
+      "night"
+    ],
+    "category": "status"
+  },
+  "weather-showers": {
+    "es": "Lluvia",
+    "tags": [
+      "tiempo",
+      "lluvia",
+      "chubascos",
+      "rain"
+    ],
+    "category": "status"
+  },
+  "weather-snow": {
+    "es": "Nieve",
+    "tags": [
+      "tiempo",
+      "nieve",
+      "snow"
+    ],
+    "category": "status"
+  },
+  "weather-storm": {
+    "es": "Tormenta",
+    "tags": [
+      "tiempo",
+      "tormenta",
+      "rayo",
+      "storm",
+      "thunder"
+    ],
+    "category": "status"
+  },
+  "weather-fog": {
+    "es": "Niebla",
+    "tags": [
+      "tiempo",
+      "niebla",
+      "bruma",
+      "fog",
+      "mist"
+    ],
+    "category": "status"
+  },
+  "weather-windy": {
+    "es": "Viento",
+    "tags": [
+      "tiempo",
+      "viento",
+      "wind"
+    ],
+    "category": "status"
+  },
+  "laptop": {
+    "es": "Portátil",
+    "tags": [
+      "portátil",
+      "ordenador",
+      "laptop",
+      "notebook"
+    ],
+    "category": "devices"
+  },
+  "document-open-recent": {
+    "es": "Recientes",
+    "tags": [
+      "recientes",
+      "reloj",
+      "historial",
+      "recent",
+      "clock"
+    ],
+    "category": "actions"
+  },
+  "process-stop": {
+    "es": "Detener proceso",
+    "tags": [
+      "detener",
+      "forzar salida",
+      "cerrar",
+      "stop",
+      "quit"
+    ],
+    "category": "actions"
   }
 }

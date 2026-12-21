@@ -51,14 +51,14 @@
       "label": "Acciones",
       "context": "Actions",
       "lote": "A",
-      "count": 44
+      "count": 50
     },
     {
       "id": "status",
       "label": "Barra de menús y estado",
       "context": "Status",
       "lote": "A",
-      "count": 41
+      "count": 49
     },
     {
       "id": "dialogs",
@@ -93,7 +93,7 @@
       "label": "Dispositivos",
       "context": "Devices",
       "lote": "C",
-      "count": 26
+      "count": 27
     },
     {
       "id": "emblems",
@@ -104,6 +104,32 @@
     }
   ],
   "icons": [
+    {
+      "name": "audio-note",
+      "label": "Canciones",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "audio-note-symbolic"
+      },
+      "tags": [
+        "canción",
+        "nota musical",
+        "música",
+        "song",
+        "note"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/audio-note-symbolic.svg"
+    },
     {
       "name": "bookmark-new",
       "label": "Marcador",
@@ -152,6 +178,31 @@
         48
       ],
       "file": "dist/svg/browser-download-symbolic.svg"
+    },
+    {
+      "name": "color-select",
+      "label": "Cuentagotas",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "color-select-symbolic"
+      },
+      "tags": [
+        "cuentagotas",
+        "color",
+        "eyedropper",
+        "picker"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/color-select-symbolic.svg"
     },
     {
       "name": "document-edit",
@@ -226,6 +277,32 @@
         48
       ],
       "file": "dist/svg/document-open-symbolic.svg"
+    },
+    {
+      "name": "document-open-recent",
+      "label": "Recientes",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "document-open-recent-symbolic"
+      },
+      "tags": [
+        "recientes",
+        "reloj",
+        "historial",
+        "recent",
+        "clock"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/document-open-recent-symbolic.svg"
     },
     {
       "name": "document-properties",
@@ -767,6 +844,32 @@
       "file": "dist/svg/preferences-system-symbolic.svg"
     },
     {
+      "name": "process-stop",
+      "label": "Detener proceso",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "process-stop-symbolic"
+      },
+      "tags": [
+        "detener",
+        "forzar salida",
+        "cerrar",
+        "stop",
+        "quit"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/process-stop-symbolic.svg"
+    },
+    {
       "name": "starred",
       "label": "Favorito",
       "category": "actions",
@@ -946,6 +1049,31 @@
       "file": "dist/svg/system-suspend-symbolic.svg"
     },
     {
+      "name": "tag",
+      "label": "Etiqueta",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "tag-symbolic"
+      },
+      "tags": [
+        "etiqueta",
+        "editar etiquetas",
+        "tag",
+        "label"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/tag-symbolic.svg"
+    },
+    {
       "name": "view-conceal",
       "label": "Ocultar",
       "category": "actions",
@@ -1014,6 +1142,31 @@
         48
       ],
       "file": "dist/svg/view-fullscreen-symbolic.svg"
+    },
+    {
+      "name": "view-gallery",
+      "label": "Galería",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "view-gallery-symbolic"
+      },
+      "tags": [
+        "galería",
+        "miniaturas",
+        "vista",
+        "gallery"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/view-gallery-symbolic.svg"
     },
     {
       "name": "view-refresh",
@@ -2220,6 +2373,7 @@
       "kind": "symbolic",
       "viewBox": "0 0 24 24",
       "variants": {
+        "fill": "audio-headphones-fill-symbolic",
         "regular": "audio-headphones-symbolic"
       },
       "tags": [
@@ -2399,6 +2553,7 @@
       "kind": "symbolic",
       "viewBox": "0 0 24 24",
       "variants": {
+        "fill": "input-gaming-fill-symbolic",
         "regular": "input-gaming-symbolic"
       },
       "tags": [
@@ -2425,6 +2580,7 @@
       "kind": "symbolic",
       "viewBox": "0 0 24 24",
       "variants": {
+        "fill": "input-keyboard-fill-symbolic",
         "regular": "input-keyboard-symbolic"
       },
       "tags": [
@@ -2449,6 +2605,7 @@
       "kind": "symbolic",
       "viewBox": "0 0 24 24",
       "variants": {
+        "fill": "input-mouse-fill-symbolic",
         "regular": "input-mouse-symbolic"
       },
       "tags": [
@@ -2464,6 +2621,32 @@
         48
       ],
       "file": "dist/svg/input-mouse-symbolic.svg"
+    },
+    {
+      "name": "laptop",
+      "label": "Portátil",
+      "category": "devices",
+      "context": "Devices",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "fill": "laptop-fill-symbolic",
+        "regular": "laptop-symbolic"
+      },
+      "tags": [
+        "portátil",
+        "ordenador",
+        "laptop",
+        "notebook"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/laptop-symbolic.svg"
     },
     {
       "name": "media-optical",
@@ -2500,6 +2683,7 @@
       "kind": "symbolic",
       "viewBox": "0 0 24 24",
       "variants": {
+        "fill": "phone-fill-symbolic",
         "regular": "phone-symbolic"
       },
       "tags": [
@@ -5753,6 +5937,209 @@
         48
       ],
       "file": "dist/svg/weather-clear-night-symbolic.svg"
+    },
+    {
+      "name": "weather-few-clouds",
+      "label": "Parcialmente nublado",
+      "category": "status",
+      "context": "Status",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "weather-few-clouds-symbolic"
+      },
+      "tags": [
+        "tiempo",
+        "sol",
+        "nube",
+        "intervalos",
+        "partly cloudy"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/weather-few-clouds-symbolic.svg"
+    },
+    {
+      "name": "weather-few-clouds-night",
+      "label": "Parcialmente nublado (noche)",
+      "category": "status",
+      "context": "Status",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "weather-few-clouds-night-symbolic"
+      },
+      "tags": [
+        "tiempo",
+        "luna",
+        "nube",
+        "noche",
+        "night"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/weather-few-clouds-night-symbolic.svg"
+    },
+    {
+      "name": "weather-fog",
+      "label": "Niebla",
+      "category": "status",
+      "context": "Status",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "weather-fog-symbolic"
+      },
+      "tags": [
+        "tiempo",
+        "niebla",
+        "bruma",
+        "fog",
+        "mist"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/weather-fog-symbolic.svg"
+    },
+    {
+      "name": "weather-overcast",
+      "label": "Nublado",
+      "category": "status",
+      "context": "Status",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "weather-overcast-symbolic"
+      },
+      "tags": [
+        "tiempo",
+        "nube",
+        "nublado",
+        "cloud",
+        "overcast"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/weather-overcast-symbolic.svg"
+    },
+    {
+      "name": "weather-showers",
+      "label": "Lluvia",
+      "category": "status",
+      "context": "Status",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "weather-showers-symbolic"
+      },
+      "tags": [
+        "tiempo",
+        "lluvia",
+        "chubascos",
+        "rain"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/weather-showers-symbolic.svg"
+    },
+    {
+      "name": "weather-snow",
+      "label": "Nieve",
+      "category": "status",
+      "context": "Status",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "weather-snow-symbolic"
+      },
+      "tags": [
+        "tiempo",
+        "nieve",
+        "snow"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/weather-snow-symbolic.svg"
+    },
+    {
+      "name": "weather-storm",
+      "label": "Tormenta",
+      "category": "status",
+      "context": "Status",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "weather-storm-symbolic"
+      },
+      "tags": [
+        "tiempo",
+        "tormenta",
+        "rayo",
+        "storm",
+        "thunder"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/weather-storm-symbolic.svg"
+    },
+    {
+      "name": "weather-windy",
+      "label": "Viento",
+      "category": "status",
+      "context": "Status",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "weather-windy-symbolic"
+      },
+      "tags": [
+        "tiempo",
+        "viento",
+        "wind"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/weather-windy-symbolic.svg"
     }
   ]
 }

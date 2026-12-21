@@ -99,7 +99,7 @@ AppWindow {
                 property string icon
                 property string label
                 property bool on: false
-                property color tint: Theme.accent
+                property color tint: Theme.accentText
                 property bool fill: true
                 property string dropPath: ""
                 property bool isTrash: false
@@ -160,8 +160,8 @@ AppWindow {
             x: win.sideW + 10; anchors.verticalCenter: parent.verticalCenter; spacing: 6
             // Cápsula ‹ › como en el Finder de macOS 27
             Rectangle {
-                width: 72; height: 34; radius: 17; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.05)
-                border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08)
+                width: 73; height: Theme.toolH; radius: height / 2; color: Theme.toolFill
+                border.width: 1; border.color: Theme.toolRim
                 Rectangle { anchors.centerIn: parent; width: 1; height: 18; color: Theme.hairline }
                 Repeater {
                     model: [ { name: Icons.chevronLeft, on: Files.canBack, act: 0 }, { name: Icons.chevronRight, on: Files.canForward, act: 1 } ]
@@ -182,13 +182,13 @@ AppWindow {
             anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; spacing: 10
             // Selector de vista (control segmentado)
             Rectangle {
-                width: 4 * 38 + 8; height: 34; radius: 17; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.05)
-                border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08)
+                width: 4 * 38 + 8; height: Theme.toolH; radius: height / 2; color: Theme.toolFill
+                border.width: 1; border.color: Theme.toolRim
                 Row {
                     x: 4; anchors.verticalCenter: parent.verticalCenter
                     Repeater {
                         model: [ { v: "icons", i: "view-grid-symbolic", t: qsTr("Iconos") }, { v: "list", i: "view-list-symbolic", t: qsTr("Lista") },
-                                 { v: "columns", i: "view-sidebar-symbolic", t: qsTr("Columnas") }, { v: "gallery", i: "image-x-generic", t: qsTr("Galería") } ]
+                                 { v: "columns", i: "view-sidebar-symbolic", t: qsTr("Columnas") }, { v: "gallery", i: "view-gallery-symbolic", t: qsTr("Galería") } ]
                         Rectangle {
                             width: 38; height: 26; radius: 13; color: win.view === modelData.v ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.08)) : "transparent"
                             Icon { anchors.centerIn: parent; name: modelData.i; size: 16; color: Theme.textPrimary }
@@ -201,32 +201,33 @@ AppWindow {
             // Etiquetar
             Rectangle {
                 id: tagBtn
-                width: 30; height: 28; radius: 8; color: tg.containsMouse || tagMenu.open ? Theme.tileFill : "transparent"; opacity: win.current >= 0 ? 1 : 0.35
-                Row { anchors.centerIn: parent; spacing: -4
-                      Repeater { model: ["#FF453A", "#FFD60A", "#0A84FF"]; Rectangle { required property string modelData; width: 9; height: 9; radius: 4.5; color: modelData; border.width: 1; border.color: Theme.windowFill } } }
+                anchors.verticalCenter: parent.verticalCenter
+                width: Theme.toolH; height: Theme.toolH; radius: height / 2; color: tg.containsMouse || tagMenu.open ? Theme.fillHover : (Theme.toolFill)
+                border.width: 1; border.color: Theme.toolRim
+                Icon { anchors.centerIn: parent; name: "tag-symbolic"; size: 16; color: Theme.textPrimary; opacity: win.current >= 0 ? 1 : 0.35 }
                 MouseArea { id: tg; anchors.fill: parent; hoverEnabled: true; enabled: win.current >= 0; onClicked: tagMenu.toggle(tagBtn) }
                 Tip { text: qsTr("Editar etiquetas") }
             }
             // Búsqueda (en ventanas estrechas se encoge hasta quedarse en la lupa, como en el Finder)
             Rectangle {
-                width: Math.max(30, Math.min(220, win.width - 2 * win.sh - win.sideW - 470)); height: 28; radius: 8; color: Theme.tileFill
-                clip: true
-                Icon { x: 8; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 14; color: Theme.textSecondary }
+                width: Math.max(30, Math.min(220, win.width - 2 * win.sh - win.sideW - 470)); height: Theme.toolH; radius: height / 2; color: Theme.toolFill
+                anchors.verticalCenter: parent.verticalCenter
+                Icon { x: 11; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 14; color: Theme.textSecondary }
                 FieldInset { radius: parent.radius; focused: search.activeFocus }   // hundido y anillo de foco, como macOS
                 TextInput {
                     cursorDelegate: TextCursor {}
                     id: search
-                    x: 28; width: parent.width - 52; anchors.verticalCenter: parent.verticalCenter
+                    x: 32; width: Math.max(0, parent.width - 60); anchors.verticalCenter: parent.verticalCenter
                     text: Files.filter
                     onTextEdited: { Files.filter = text; if (win.searchAll) Quick.searchFiles(text) }
                     color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13
                     selectionColor: Theme.textSelection; clip: true
                     Keys.onEscapePressed: { Files.filter = ""; win.searchAll = false; focus = false }
-                    Text { visible: !search.text && !search.activeFocus; text: qsTr("Buscar"); color: Theme.textSecondary; font: search.font }
+                    Text { x: 2; visible: !search.text && !search.activeFocus; text: qsTr("Buscar"); color: Theme.textSecondary; font: search.font }
                 }
                 Item {
                     visible: search.text !== ""
-                    x: parent.width - 24; width: 20; height: 20; anchors.verticalCenter: parent.verticalCenter
+                    x: parent.width - 27; width: 20; height: 20; anchors.verticalCenter: parent.verticalCenter
                     Icon { anchors.centerIn: parent; name: Icons.closeX; size: 11; color: Theme.textSecondary }
                     MouseArea { anchors.fill: parent; onClicked: { Files.filter = ""; win.searchAll = false } }
                 }
@@ -722,8 +723,10 @@ AppWindow {
                     id: crumbRow
                     x: 10; anchors.verticalCenter: parent.verticalCenter; spacing: 4
                     Text { visible: win.recents; text: qsTr("Recientes"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; anchors.verticalCenter: parent.verticalCenter }
+                    Icon { visible: Files.inTrash; name: Icons.trash; size: 12; color: Theme.textSecondary; anchors.verticalCenter: parent.verticalCenter }
+                    Text { visible: Files.inTrash; text: qsTr("Papelera"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; anchors.verticalCenter: parent.verticalCenter }
                     Repeater {
-                        model: win.recents ? [] : Files.crumbs
+                        model: win.recents || Files.inTrash ? [] : Files.crumbs
                         Row {
                             id: crumb
                             required property var modelData

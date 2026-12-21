@@ -32,15 +32,7 @@ Item {
                 required property int index
                 width: col.width; height: px(72)
                 Glass { anchors.fill: parent; radius: px(20); tintBoost: 0.18 }
-                Item {
-                    x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(32); height: width
-                    readonly property string ico: Quick.iconPath(card.modelData.icon || card.modelData.app || "")
-                    Image { anchors.fill: parent; visible: parent.ico !== ""; source: parent.ico !== "" ? "file://" + parent.ico : ""
-                            sourceSize: Qt.size(64, 64); smooth: true; mipmap: true }
-                    Rectangle { anchors.fill: parent; visible: parent.ico === ""; radius: px(8); color: Theme.accent
-                                Text { anchors.centerIn: parent; text: (card.modelData.app || "BC").charAt(0).toUpperCase(); color: "white"
-                                       font.family: Theme.font; font.pixelSize: px(15); font.weight: Font.Bold } }
-                }
+                NotifIcon { x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(32); app: card.modelData.app || ""; icon: card.modelData.icon || "" }
                 Column {
                     x: px(56); anchors.verticalCenter: parent.verticalCenter; width: parent.width - px(68); spacing: px(1)
                     Item { width: parent.width; height: px(17)
@@ -69,7 +61,7 @@ Item {
                    style: light ? Text.Normal : Text.Raised; styleColor: Qt.rgba(0, 0, 0, 0.18) }
             Rectangle {
                 anchors.right: parent.right; anchors.rightMargin: px(2); anchors.verticalCenter: parent.verticalCenter
-                width: px(22); height: width; radius: width / 2; color: Qt.rgba(1, 1, 1, Theme.dark ? (cma.containsMouse ? 0.42 : 0.3) : (cma.containsMouse ? 0.95 : 0.8))
+                width: px(22); height: width; radius: width / 2; color: Theme.chip(cma.containsMouse)
                 Text { anchors.centerIn: parent; text: "×"; color: Theme.dark ? "white" : "#1D1D1F"; font.pixelSize: px(15); font.weight: Font.Bold }
                 MouseArea { id: cma; anchors.fill: parent; hoverEnabled: true
                             onClicked: Notifications.history.length > 0 ? Notifications.clearHistory() : UiState.closePopups() }
@@ -85,7 +77,7 @@ Item {
             Column {
                 x: px(17); y: px(14); width: px(120); spacing: px(2)
                 Text { text: { const s = nc.now.toLocaleDateString(Qt.locale(AppConfig.language), "dddd"); return s.charAt(0).toUpperCase() + s.slice(1) }
-                       color: "#FF3B30"; font.family: Theme.font; font.pixelSize: px(13); font.weight: Font.DemiBold }
+                       color: Theme.systemRed; font.family: Theme.font; font.pixelSize: px(13); font.weight: Font.DemiBold }
                 Text { text: nc.now.getDate(); color: Theme.label; font.family: Theme.font; font.pixelSize: px(40); font.letterSpacing: Theme.track(px(40)) }
                 // Eventos de hoy que quedan (Calendario), como el widget de macOS; antes ponía siempre «Sin eventos hoy»
                 Text { visible: cal.today.length === 0; text: qsTr("Sin eventos hoy"); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(12) }
@@ -119,7 +111,7 @@ Item {
                         readonly property int day: index - cal.first + 1
                         width: px(25); height: px(19.5)
                         visible: index < cal.first + cal.days
-                        Rectangle { anchors.centerIn: parent; width: px(18); height: width; radius: width / 2; color: "#FF3B30"; visible: parent.day === nc.now.getDate() }
+                        Rectangle { anchors.centerIn: parent; width: px(18); height: width; radius: width / 2; color: Theme.systemRed; visible: parent.day === nc.now.getDate() }
                         Text { anchors.centerIn: parent; text: parent.day >= 1 ? parent.day : ""; font.family: Theme.font; font.pixelSize: px(11); font.weight: Font.DemiBold
                                color: parent.day === nc.now.getDate() ? "white" : (index % 7 >= 5 ? Theme.labelSecondary : Theme.label) }
                     }
@@ -133,7 +125,7 @@ Item {
             Rectangle { x: px(17); y: px(16); width: px(30); height: width; radius: width / 2; color: Theme.accent
                         Icon { anchors.centerIn: parent; name: "view-list-symbolic"; size: px(15); color: "white" } }
             Text { x: px(17); y: px(96); text: Reminders.pending; color: Theme.label; font.family: Theme.font; font.pixelSize: px(28); font.letterSpacing: Theme.track(px(28)); font.weight: Font.Bold }
-            Text { x: px(17); y: px(132); text: qsTr("Recordatorios"); color: Theme.accent; font.family: Theme.font; font.pixelSize: px(14); font.weight: Font.DemiBold }
+            Text { x: px(17); y: px(132); text: qsTr("Recordatorios"); color: Theme.accentText; font.family: Theme.font; font.pixelSize: px(14); font.weight: Font.DemiBold }
             Column {
                 x: px(140); y: px(16); spacing: px(10)
                 Repeater {
@@ -158,10 +150,10 @@ Item {
         // «Editar widgets» y cerrar
         Row {
             anchors.horizontalCenter: parent.horizontalCenter; spacing: px(8)
-            Rectangle { width: ew.implicitWidth + px(20); height: px(24); radius: height / 2; color: Qt.rgba(1, 1, 1, Theme.dark ? (ewm.containsMouse ? 0.42 : 0.3) : (ewm.containsMouse ? 0.95 : 0.8))
+            Rectangle { width: ew.implicitWidth + px(20); height: px(24); radius: height / 2; color: Theme.chip(ewm.containsMouse)
                         Text { id: ew; anchors.centerIn: parent; text: qsTr("Editar widgets"); color: Theme.dark ? "white" : "#1D1D1F"; font.family: Theme.font; font.pixelSize: px(12); font.weight: Font.DemiBold }
                         MouseArea { id: ewm; anchors.fill: parent; hoverEnabled: true; onClicked: { UiState.closePopups(); UiState.widgetGalleryOpen = true } } }
-            Rectangle { width: px(24); height: width; radius: width / 2; color: Qt.rgba(1, 1, 1, Theme.dark ? (xm.containsMouse ? 0.42 : 0.3) : (xm.containsMouse ? 0.95 : 0.8))
+            Rectangle { width: px(24); height: width; radius: width / 2; color: Theme.chip(xm.containsMouse)
                         Text { anchors.centerIn: parent; text: "×"; color: Theme.dark ? "white" : "#1D1D1F"; font.pixelSize: px(15); font.weight: Font.Bold }
                         MouseArea { id: xm; anchors.fill: parent; hoverEnabled: true; onClicked: UiState.closePopups() } }
         }

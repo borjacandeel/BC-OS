@@ -26,3 +26,12 @@ private:
     QMutex m_lock;
     QHash<QString, QImage> m_blur;   // un fondo desenfocado por tamaño de pantalla (multimonitor)
 };
+
+// Imágenes con las esquinas redondeadas de verdad (alfa, sin capas ni shaders): el recorte rectangular de «clip» dejaba
+// ver las esquinas de la foto. Rellena el tamaño pedido (sourceSize) recortando lo que sobra.
+//   image://redonda/<radio>/<alineación vertical 0…100>/<ruta o :/recurso>   (radio en px del sourceSize)
+class RoundProvider : public QQuickImageProvider {
+public:
+    RoundProvider() : QQuickImageProvider(QQuickImageProvider::Image) {}
+    QImage requestImage(const QString &id, QSize *size, const QSize &requested) override;
+};

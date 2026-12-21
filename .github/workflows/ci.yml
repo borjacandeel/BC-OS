@@ -166,6 +166,9 @@ jobs:
       - name: Compilar
         if: steps.shell.outputs.existe == 'true'
         run: cmake --build shell/build
+      - name: Fondos de pantalla (los tests de carga usan la ruta instalada)
+        if: steps.shell.outputs.existe == 'true'
+        run: sudo mkdir -p /usr/share/bc && sudo ln -sfn "$PWD/assets/wallpapers" /usr/share/bc/wallpapers
       - name: Tests
         if: steps.shell.outputs.existe == 'true'
         # Render por software y plataforma offscreen: no hace falta GPU ni servidor gráfico.

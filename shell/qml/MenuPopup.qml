@@ -97,7 +97,7 @@ Item {
                         Component.onCompleted: if (row.modelData.search) forceActiveFocus()
                         Keys.onEscapePressed: UiState.closePopups()
                         Keys.onReturnPressed: if (card.hits.length) card.activated(card.hits[0].cmd)
-                        Text { visible: !parent.text; text: qsTr("Buscar"); color: Theme.labelTertiary; font: parent.font }
+                        Text { x: 2; visible: !parent.text; text: qsTr("Buscar"); color: Theme.labelTertiary; font: parent.font }
                     }
                 }
                 Rectangle {

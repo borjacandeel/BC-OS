@@ -115,7 +115,7 @@ AppWindow {
                     id: inp; x: 10; width: parent.width - 20; anchors.verticalCenter: parent.verticalCenter; color: Theme.textPrimary
                             font.family: Theme.fontFamily; font.pixelSize: 13; clip: true; echoMode: fld.secret ? TextInput.Password : TextInput.Normal
                             selectByMouse: true
-                            Text { visible: !parent.text; text: fld.placeholder; color: Theme.textSecondary; font: parent.font } }
+                            Text { x: 2; visible: !parent.text; text: fld.placeholder; color: Theme.textSecondary; font: parent.font } }
             }
         }
         component Choice: Rectangle {

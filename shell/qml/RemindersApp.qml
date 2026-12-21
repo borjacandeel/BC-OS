@@ -16,12 +16,8 @@ AppWindow {
     readonly property var items: Reminders.items.filter(r => view === "done" ? r.done : !r.done)
 
     titlebarContent: [
-        Rectangle {
-            anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter
-            width: 30; height: 26; radius: 7; color: am.containsMouse ? Theme.tileFill : "transparent"
-            Text { anchors.centerIn: parent; text: "+"; color: Theme.textSecondary; font.pixelSize: 20; font.letterSpacing: Theme.track(20) }
-            MouseArea { id: am; anchors.fill: parent; hoverEnabled: true; onClicked: { win.view = "all"; if (lv.footerItem) lv.footerItem.children[1].forceActiveFocus() } }
-        }
+        ToolBtn { anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter; icon: "list-add-symbolic"
+                  onClicked: { win.view = "all"; if (lv.footerItem) lv.footerItem.children[1].forceActiveFocus() } }
     ]
 
     Rectangle {
@@ -64,20 +60,20 @@ AppWindow {
 
     Item {
         x: side.width; width: parent.width - side.width; height: parent.height
-        Text { x: 28; y: 6; text: win.view === "done" ? qsTr("Completados") : qsTr("Recordatorios"); color: win.view === "done" ? Theme.textSecondary : win.blue
+        Text { x: 28; y: 12; text: win.view === "done" ? qsTr("Completados") : qsTr("Recordatorios"); color: win.view === "done" ? Theme.textSecondary : win.blue
                font.family: Theme.displayFor(26); font.pixelSize: 26; font.letterSpacing: Theme.track(26); font.weight: Font.Bold }
-        Text { anchors.right: parent.right; anchors.rightMargin: 28; y: 6; text: win.items.length; color: win.view === "done" ? Theme.textSecondary : win.blue
+        Text { anchors.right: parent.right; anchors.rightMargin: 28; y: 12; text: win.items.length; color: win.view === "done" ? Theme.textSecondary : win.blue
                font.family: Theme.displayFor(26); font.pixelSize: 26; font.letterSpacing: Theme.track(26); font.weight: Font.Bold }
         Rectangle {
             visible: win.view === "done" && win.items.length > 0
-            anchors.right: parent.right; anchors.rightMargin: 28; y: 46; width: ct.implicitWidth + 20; height: 22; radius: 6; color: Theme.tileFill
+            anchors.right: parent.right; anchors.rightMargin: 28; y: 52; width: ct.implicitWidth + 20; height: 22; radius: 6; color: Theme.tileFill
             Text { id: ct; anchors.centerIn: parent; text: qsTr("Borrar completados"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 11 }
             MouseArea { anchors.fill: parent; onClicked: Reminders.clearDone() }
         }
         ListView {
             id: lv
             OverlayScroll { flick: lv }
-            x: 20; y: 78; width: parent.width - 40; height: parent.height - 78 - 10; clip: true
+            x: 20; y: 84; width: parent.width - 40; height: parent.height - 84 - 10; clip: true
             model: win.items
             delegate: Item {
                 required property var modelData
@@ -105,7 +101,7 @@ AppWindow {
                     x: 40; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 48
                     color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13
                     onAccepted: { Reminders.add(text); text = "" }
-                    Text { visible: !parent.text; text: qsTr("Nuevo recordatorio"); color: Theme.textSecondary; font: parent.font }
+                    Text { x: 2; visible: !parent.text; text: qsTr("Nuevo recordatorio"); color: Theme.textSecondary; font: parent.font }
                 }
             }
             Text { visible: win.items.length === 0 && win.view === "done"; anchors.centerIn: parent; text: qsTr("Sin recordatorios completados"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 14 }

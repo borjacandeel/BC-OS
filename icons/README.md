@@ -15,6 +15,10 @@ icons/
   scripts/lib/geom.mjs           squircle() y polígonos redondeados para autoría
   scripts/authoring/golden-gate.mjs  apps del Dock con capas de vidrio (SPEC §7.7) y pila de Descargas
   scripts/authoring/dock-dynamic.mjs iconos propios del Dock MacOS-Like (SPEC §7.8): Calendario y Reloj dinámicos, Instantáneas
+  scripts/authoring/dock-relief.mjs  Ajustes y Vista previa en relieve (SPEC §7.8)
+  scripts/authoring/dock-volume.mjs  volumen común sobre los iconos del tema MacOS-Like (SPEC §7.10)
+  scripts/authoring/folder-relief.mjs carpetas de color con símbolo grabado (SPEC §4)
+  scripts/lib/dock.mjs           loseta, sombras y volumen del Dock
   scripts/authoring/cursor-espera.mjs cursor de espera y de progreso (SPEC §7.9) en mcmojave/espera y mcmojave/progreso
   templates/app-template.svg     plantilla de icono de app
 ```

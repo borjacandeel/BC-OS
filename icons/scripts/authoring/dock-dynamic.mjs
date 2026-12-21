@@ -1,45 +1,18 @@
 #!/usr/bin/env node
 // Autoría de los iconos del Dock «MacOS-Like» propios de BC (SPEC §7.8): bases dinámicas de
 // Calendario y Reloj, Reloj a las 10:10 e Instantáneas (bc-restore). Escribe SVG limpios en
-// shell/assets/apps/. Coordenadas del glifo escritas a mano; el squircle sale de lib/geom.mjs.
+// shell/assets/apps/. Coordenadas del glifo escritas a mano; la loseta y su volumen salen de lib/dock.mjs.
 //   node scripts/authoring/dock-dynamic.mjs
 import fs from 'node:fs';
 import path from 'node:path';
-import { squircle, f } from '../lib/geom.mjs';
+import { f } from '../lib/geom.mjs';
+import { tile as dockTile, DARK, lg, st } from '../lib/dock.mjs';
 import { ROOT } from '../lib/spec.mjs';
 
 const OUT = path.resolve(ROOT, '..', 'shell', 'assets', 'apps');
 
-// ---------- loseta oscura (SPEC §7.8) ----------
-// Cuerpo 896 en (64,64): mismo tamaño y silueta que los iconos MacOS-Like del Dock.
-const SIZE = 896, R = 232, SM = 0.4, X0 = 64;
-const BODY = squircle(SIZE, R, SM, X0, X0);
-const RIM = squircle(SIZE - 16, R - 8, SM, X0 + 8, X0 + 8);
-// Sombra difusa sin filtros (QtSvg): seis capas que crecen «e» y bajan 2 + 0.55·e (más larga abajo).
-const SHADOW = [[3, '.08'], [9, '.05'], [16, '.04'], [24, '.03'], [32, '.02'], [40, '.012']]
-  .map(([e, o]) => `<path d="${squircle(SIZE + 2 * e, R + e, SM, X0 - e, X0 - e + Math.round(2 + 0.55 * e))}" fill="#000000" fill-opacity="${o}"/>`)
-  .join('');
-
-const st = (o, c, op) => `<stop offset="${o}" stop-color="${c}"${op !== undefined ? ` stop-opacity="${op}"` : ''}/>`;
-const lg = (id, x1, y1, x2, y2, ...stops) =>
-  `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" gradientUnits="userSpaceOnUse">${stops.join('')}</linearGradient>`;
-
-function tile(glyph = '', defs = '') {
-  return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><defs>` +
-    lg('bg', 512, 64, 512, 960, st(0, '#414144'), st(0.55, '#232326'), st(1, '#1C1C1E')) +
-    lg('ra', 157, 171, 640, 684, st(0, '#FFFFFF', '.38'), st(1, '#FFFFFF', '0')) +
-    lg('rb', 912, 896, 768, 736, st(0, '#FFFFFF', '.3'), st(1, '#FFFFFF', '0')) +
-    defs +
-    `</defs>` +
-    SHADOW +
-    `<path d="${BODY}" fill="url(#bg)"/>` +
-    `<path d="${RIM}" fill="none" stroke="url(#ra)" stroke-width="10"/>` +
-    `<path d="${RIM}" fill="none" stroke="url(#rb)" stroke-width="10"/>` +
-    glyph +
-    `</svg>\n`
-  );
-}
+// Loseta oscura neutra con el volumen común (SPEC §7.8 y §7.10). bc-restore es una utilidad: brillo metálico.
+const tile = (glyph = '', defs = '', metal = false) => dockTile({ bg: DARK, glyph, defs, metal });
 
 // ---------- utilidades ----------
 const rad = (d) => (d * Math.PI) / 180;
@@ -150,7 +123,7 @@ const badge =
 const restoreDefs =
   lg('vt', 512, 331, 512, 645, st(0, '#B49CFF'), st(1, '#6B4FE0')) +
   lg('gl', 512, BY - BR, 512, BY + BR, st(0, '#FFFFFF'), st(1, '#E4E9F2'));
-const restore = tile(restoreGlyph + badge, restoreDefs);
+const restore = tile(restoreGlyph + badge, restoreDefs, true);
 
 // ---------- escritura ----------
 const files = {

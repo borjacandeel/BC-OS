@@ -377,7 +377,7 @@ LayerWindow {
                 else if (arg.indexOf("minimize:") === 0) root.minimizeGenie(parseInt(arg.substring(9)))
                 else if (arg.indexOf("close:") === 0) root.closeAnimated(parseInt(arg.substring(6)))
                 else if (arg.indexOf("restore:") === 0) root.restoreGenie(parseInt(arg.substring(8)))
-                else if (arg === "about") { if (UiState.classic) Notifications.push("BC OS", qsTr("BC OS"), qsTr("Versión alpha · ARM64"), "", 4000)
+                else if (arg === "about") { if (UiState.classic) Notifications.push("BC OS", qsTr("BC OS"), Monitor.osName + " · " + Monitor.arch, "", 4000)
                                             else Launcher.run("bc-shell", ["--app", "settings", "--open", "about"]) }
             }
         }
@@ -645,10 +645,11 @@ LayerWindow {
                 onActiveChanged: if (!active) { if (notifCard.x > notifCard.width * 0.3) Notifications.dismiss(); else notifBack.restart() }
             }
             NumberAnimation on x { id: notifBack; running: false; to: 0; duration: Theme.dur(220); easing: Theme.springSmooth }
-            scale: root.u
-            transformOrigin: Item.TopLeft
+            u: root.u
             title: Notifications.title
             body: Notifications.body
+            app: Notifications.app
+            icon: Notifications.icon
             onDismissed: Notifications.dismiss()
         }
         }
@@ -664,7 +665,7 @@ LayerWindow {
             NumberAnimation { target: notifCard; property: "opacity"; to: 0; duration: Theme.durNotifyOut; easing: Theme.springSmooth }
             onFinished: { root.notifLeaving = false; notifCard.x = 0; notifCard.opacity = 1 }
         }
-        SlideIn { id: notifSlide; target: notifCard; dx: UiState.classic ? 60 : 340; dy: 0; duration: UiState.classic ? 260 : Theme.durNotifyIn }   // Golden Gate: entra desde fuera por la derecha
+        SlideIn { id: notifSlide; target: notifCard; onSettled: notifCard.sync(); dx: UiState.classic ? 60 : 340; dy: 0; duration: UiState.classic ? 260 : Theme.durNotifyIn }   // Golden Gate: entra desde fuera por la derecha
     }
 
     // Pantalla completa (sin márgenes): bienvenida, bloqueo y pantalla de carga
@@ -1133,7 +1134,6 @@ LayerWindow {
         // En la ISO live no hay bienvenida (taparía el instalador): se abre «Instalar BC OS»
         if (AppConfig.splash && !Settings.welcomed && !Installer.live) welcomeTimer.start()
         if (AppConfig.demo === "win") UiState.style = "win"
-        if (!AppConfig.splash && AppConfig.demo === "") Notifications.push("BC OS", qsTr("Actualizaciones"), qsTr("BC OS está al día"), "", 600000)
         const d = AppConfig.demo
         if (d === "lock" || d === "fondo-animado-bloqueo") UiState.locked = true
         else if (d === "salvapantallas" || d === "fondo-animado-salvapantallas") UiState.screensaver = true

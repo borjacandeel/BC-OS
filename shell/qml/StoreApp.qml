@@ -95,7 +95,7 @@ AppWindow {
                     id: field; x: 28; width: parent.width - 34; anchors.verticalCenter: parent.verticalCenter
                     color: Theme.textPrimary; selectionColor: Theme.textSelection; font.family: Theme.fontFamily; font.pixelSize: 13; clip: true
                     onAccepted: if (text !== "") win.go("search")
-                    Text { visible: !parent.text; text: qsTr("Buscar"); color: Theme.textSecondary; font: parent.font }
+                    Text { x: 2; visible: !parent.text; text: qsTr("Buscar"); color: Theme.textSecondary; font: parent.font }
                 }
             }
             Item { width: 1; height: 6 }
@@ -156,7 +156,7 @@ AppWindow {
         opacity: Store.busy ? 0.5 : 1
         scale: gbM.pressed ? 0.94 : 1
         Behavior on scale { NumberAnimation { duration: Theme.dur(90) } }
-        Text { id: gt; anchors.centerIn: parent; text: gb.installed ? qsTr("Quitar") : qsTr("Obtener"); color: gb.installed ? (gb.onBanner ? "#3C3C43" : Theme.textSecondary) : (gb.onBanner ? "#0A64D6" : Theme.accent)
+        Text { id: gt; anchors.centerIn: parent; text: gb.installed ? qsTr("Quitar") : qsTr("Obtener"); color: gb.installed ? (gb.onBanner ? "#3C3C43" : Theme.textSecondary) : (gb.onBanner ? "#0A64D6" : Theme.accentText)
                font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold }
         MouseArea { id: gbM; anchors.fill: parent; enabled: !Store.busy; onClicked: win.ask(gb.installed ? "remove" : "install", gb.pkg) }
     }
@@ -190,11 +190,12 @@ AppWindow {
                 Text { text: qsTr("Descubrir"); color: Theme.textPrimary; font.family: Theme.displayFor(26); font.pixelSize: 26; font.letterSpacing: Theme.track(26); font.weight: Font.Bold }
                 // Destacado (banner)
                 Rectangle {
-                    width: parent.width; height: 190; radius: 14; clip: true
+                    id: banner
+                    width: parent.width; height: 190; radius: 14
                     gradient: Gradient { orientation: Gradient.Horizontal; GradientStop { position: 0; color: "#2C1F6B" } GradientStop { position: 1; color: "#0A4FA8" } }
-                    Image { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; height: parent.height * 2.6
-                            source: "qrc:/BCShell/assets/wallpaper-default.png"; fillMode: Image.PreserveAspectCrop; opacity: 0.55; sourceSize.width: 900
-                            verticalAlignment: Image.AlignBottom }   // solo las ondas: el logotipo del fondo no tapa el texto
+                    Image { anchors.fill: parent; opacity: 0.55; asynchronous: true
+                            // Redondeada en origen (sin «clip», que dejaba las esquinas de la foto fuera de la curva); solo la parte baja
+                            sourceSize: Qt.size(Math.round(banner.width), 190); source: "image://redonda/14/100/:/BCShell/assets/wallpaper-default.png" }
                     Column {
                         x: 24; anchors.verticalCenter: parent.verticalCenter; spacing: 6
                         Text { text: qsTr("APP DESTACADA"); color: Qt.rgba(1, 1, 1, 0.75); font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.Bold }
@@ -285,7 +286,7 @@ AppWindow {
             x: 28; y: 18; width: parent.width - 56; spacing: 14
             Text { text: qsTr("Actualizaciones"); color: Theme.textPrimary; font.family: Theme.displayFor(26); font.pixelSize: 26; font.letterSpacing: Theme.track(26); font.weight: Font.Bold }
             Text { width: parent.width; wrapMode: Text.Wrap; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 13
-                   text: qsTr("Actualiza BC OS y todas las apps instaladas desde los repositorios de Arch Linux ARM.") }
+                   text: qsTr("Actualiza BC OS y todas las apps instaladas desde los repositorios de BC OS y de Arch Linux.") }
             Rectangle {
                 width: ut.implicitWidth + 32; height: 30; radius: 15; color: Theme.accent; opacity: Store.busy ? 0.5 : 1
                 Text { id: ut; anchors.centerIn: parent; text: qsTr("Actualizar todo"); color: "white"; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold }

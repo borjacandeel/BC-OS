@@ -1036,6 +1036,21 @@ QColor QuickTools::wallpaperAverage(const QString &path) {
     return out;
 }
 
+qreal QuickTools::wallpaperLuma(const QString &path) {
+    static QHash<QString, qreal> cache;
+    const QString file = path.isEmpty() ? QStringLiteral(":/BCShell/assets/wallpaper-default.png") : path;
+    if (cache.contains(file)) return cache.value(file);
+    QImageReader r(file);
+    r.setScaledSize(QSize(32, 20));
+    const QImage img = r.read();
+    qreal sum = 0; int n = 0;
+    for (int y = 0; y < img.height(); ++y)
+        for (int x = 0; x < img.width(); ++x) { const QColor c = img.pixelColor(x, y); sum += 0.2126 * c.redF() + 0.7152 * c.greenF() + 0.0722 * c.blueF(); ++n; }
+    const qreal out = n ? sum / n : 0.5;
+    cache.insert(file, out);
+    return out;
+}
+
 bool QuickTools::wallpaperTopLight(const QString &path) {
     static QHash<QString, bool> cache;
     const QString file = path.isEmpty() ? QStringLiteral(":/BCShell/assets/wallpaper-default.png") : path;

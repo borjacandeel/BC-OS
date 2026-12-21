@@ -103,7 +103,9 @@ pub struct Hardware {
 
 impl Hardware {
     pub fn nuevo() -> Self {
-        Hardware { render: Arc::new(Mutex::new(render::Estado::nuevo("/".into()))) }
+        Hardware {
+            render: Arc::new(Mutex::new(render::Estado::nuevo("/".into()))),
+        }
     }
 }
 
@@ -111,12 +113,18 @@ impl Hardware {
 impl Hardware {
     /// Perfil del equipo, nivel de calidad y parámetros por efecto (JSON).
     fn perfil_render(&self) -> String {
-        self.render.lock().map(|e| e.json.clone()).unwrap_or_default()
+        self.render
+            .lock()
+            .map(|e| e.json.clone())
+            .unwrap_or_default()
     }
 
     /// Nivel de calidad vigente: ultra, alto, equilibrado, eficiente o minimo.
     fn nivel_render(&self) -> String {
-        self.render.lock().map(|e| e.nivel.como_str().to_string()).unwrap_or_default()
+        self.render
+            .lock()
+            .map(|e| e.nivel.como_str().to_string())
+            .unwrap_or_default()
     }
 
     /// Vuelve a sondear (p. ej. tras cambiar la calidad en Ajustes) y avisa si el nivel cambia.
@@ -125,7 +133,11 @@ impl Hardware {
         #[zbus(signal_emitter)] em: zbus::object_server::SignalEmitter<'_>,
     ) -> String {
         let (cambio, nivel, json) = match self.render.lock() {
-            Ok(mut e) => (e.reevaluar(), e.nivel.como_str().to_string(), e.json.clone()),
+            Ok(mut e) => (
+                e.reevaluar(),
+                e.nivel.como_str().to_string(),
+                e.json.clone(),
+            ),
             Err(_) => return String::new(),
         };
         if cambio {
@@ -142,7 +154,9 @@ impl Hardware {
         #[zbus(signal_emitter)] em: zbus::object_server::SignalEmitter<'_>,
     ) {
         let r = match self.render.lock() {
-            Ok(mut e) => e.reportar(media_ms, perdidos_pct).then(|| (e.nivel.como_str().to_string(), e.json.clone())),
+            Ok(mut e) => e
+                .reportar(media_ms, perdidos_pct)
+                .then(|| (e.nivel.como_str().to_string(), e.json.clone())),
             Err(_) => None,
         };
         if let Some((nivel, json)) = r {

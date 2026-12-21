@@ -1,6 +1,6 @@
 # SPEC — Pack de iconos BC OS (macOS minimal)
 
-Fuente de verdad del pack. Versión 0.3.0 (añade §7.8, iconos propios del Dock MacOS-Like, y §7.9, cursor de espera; 0.2.0: §7.7, capas de vidrio «Golden Gate»). La parte ejecutable vive en `icons/scripts/lib/spec.mjs` (constantes) y `icons/scripts/lint.mjs` (reglas): si algo de aquí cambia, cambia también allí. Todo icono nuevo debe pasar `npm run lint` sin errores ni avisos.
+Fuente de verdad del pack. Versión 0.4.0 (añade §3.7, símbolos de barra lateral a 16 px, §3.8, Tiempo y Baterías, y §7.10, volumen común del Dock; 0.3.0: §7.8, iconos propios del Dock MacOS-Like, y §7.9, cursor de espera; 0.2.0: §7.7, capas de vidrio «Golden Gate»). La parte ejecutable vive en `icons/scripts/lib/spec.mjs` (constantes) y `icons/scripts/lint.mjs` (reglas): si algo de aquí cambia, cambia también allí. Todo icono nuevo debe pasar `npm run lint` sin errores ni avisos.
 
 Originalidad: se capta la sensación de macOS (proporciones, suavidad, luz) sin copiar glifos de SF Symbols ni iconos de apps de Apple. Cada path es propio. Sin logo ni nombres de Apple.
 
@@ -78,6 +78,17 @@ Iconos de estado a la derecha de la barra, pensados para 16–18 px lógicos:
 - `media-now-playing`: forma de onda de cinco barras verticales separadas 4 (alturas 3, 10, 16, 7, 4).
 - `network-wireless-offline`: arcos y punto a .3 y barra diagonal (4.5,4.5)→(19.5,19.5) a plena opacidad. Llevan `@16`: `control-center`, `system-search`, `network-wireless-offline`.
 
+### 3.7 Símbolos de barra lateral y de vista (0.4.0)
+Se pintan a 16 px, cada uno con su color, junto a texto de 13 px. A ese tamaño 1.5 unidades son 1 px, así que los trazos horizontales y verticales se centran en `0.75 + 1.5·k` (2.25, 3.75, 5.25, 6.75, 8.25, 9.75, 11.25, 12.75, 14.25, 15.75, 17.25, 18.75, 20.25, 21.75) y salen de 1 px exacto, sin medios tonos (excepción a los múltiplos de 0.5 de §3.1).
+- Se aplica a: `user-home`, `user-desktop`, `folder`, `folder-*`, `user-trash`, `document-open`, `computer`, `laptop`, `drive-*`, `system-users`, `view-grid|list|sidebar|gallery`, `audio-note` y sus `-fill`.
+- Alto común de 13.5 (5.25 a 18.75) para lo apaisado y 16.5 (3.75 a 20.25) para lo vertical. Ancho 19.5 (carpeta, escritorio, vídeo, disco) o 16.5 (casa, imagen, papelera).
+- Un trazo vertical único no puede ir en x=12 (cae entre dos píxeles): va en 11.25 y el símbolo entero se centra ahí (`folder-download`).
+- Nada de contornos menores de 3 px: el triángulo de `folder-videos` va relleno.
+
+### 3.8 Tiempo y Baterías (0.4.0)
+- `weather-*` son rellenos, para pintar en blanco sobre degradado a 16–28 px; hacen familia con `weather-clear-fill` y `weather-clear-night-fill`. Sin sufijo `-fill` porque no tienen variante de contorno. Nube baja (base en y=20) si asoma un astro detrás; nube alta (base en y=13.5) si cae algo. Entre astro y nube, hueco real de 1.4. `weather-windy` es de trazo.
+- `laptop-fill`, `input-mouse-fill`, `input-keyboard-fill`, `audio-headphones-fill`, `phone-fill`, `input-gaming-fill`: siluetas macizas para el aro de batería (22 px). Los detalles son huecos reales (`evenodd`) de 1.5 a 2 de ancho; en esos casos la silueta va sin trazo y ampliada 0.75.
+
 ## 4. Iconos color (48x48): diálogos, lugares, MIME, dispositivos
 
 - Lienzo 48x48, área viva 3 a 45. Cuerpo principal centrado en (24,24), caben en 38x38 (silueta circular R=19, cuadrada hasta 36x36).
@@ -87,7 +98,7 @@ Iconos de estado a la derecha de la barra, pensados para 16–18 px lógicos:
 - Glifo: blanco `#FFFFFF`, trazo 4.4 a 4.6, terminaciones redondeadas (equivale a 1.5 de UI x 3). Puntos r=2.4 a 2.5.
 - Formas: info = círculo; aviso = triángulo con vértices redondeados (radio de esquina 5.5); error = octógono redondeado (radio 5); correcto = círculo; pregunta = círculo. Se distinguen por forma y color.
 - Documentos MIME (lote C): hoja 30x38 con esquina doblada de 9 (radio 3), etiqueta de tipo (texto convertido en path, nunca `<text>`) o glifo blanco 4.4.
-- Carpetas (lote C): silueta original en azul del sistema, degradado `#7CC0FF`→`#3B9BFF`→`#1E7BF0` (pestaña y delantera con tonos distintos), con símbolo grabado del mismo lenguaje que los de UI (trazo 3, `#FFFFFF` opacidad .85 sobre delantera).
+- Carpetas (lote C): silueta original en azul del sistema, degradado `#7CC0FF`→`#3B9BFF`→`#1E7BF0` (pestaña y delantera con tonos distintos), con el símbolo grabado en relieve (0.4.0): tres capas del mismo dibujo, filo de luz blanco .55 desplazado +0.8 en Y, hueco `#1565D0` de trazo 2.4 y fondo `#1E7BF0` de trazo 1.9 desplazado +0.45. Arista de luz en pestaña y cara delantera, penumbra abajo y sombra de contacto doble. Se escriben con `node scripts/authoring/folder-relief.mjs`; las `@16` conservan el símbolo blanco plano, que a ese tamaño se lee mejor.
 - Colores solo de la paleta §6. MIME: el color del glifo identifica el tipo y no usa colores de estado: audio verde, código azul, vídeo violeta, paquete grafito; PDF conserva el rojo por convención universal.
 - Octógono de error: lados rectos, esquinas redondeadas con `Q` de radio nominal 6 (color) o 2.2 (symbolic).
 - Emblemas (`emblems`, color): insignia redonda que el gestor de archivos superpone en una esquina del icono. Halo `#000000` .12 r 19.5, aro blanco r 19 y disco r 16 con degradado de §6; glifo blanco 4.4. `emblem-symbolic-link` (alias): disco info `#6AA8FF`→`#1F63D6`, flecha que sube desde abajo a la izquierda y gira a la derecha (radio 6, punta de brazos 5 a 45°). `emblem-readonly` y `emblem-locked` (mismo dibujo): disco noche `#3A4660`→`#0B1220`, candado blanco (cuerpo 15×11.5 rx 3, arco 9 de ancho) con bocallave `#1B2742`. `@16`: sin halo, disco r 16.5, glifo 5–5.5 y sin bocallave. En symbolic, la misma metáfora a 1.5 (el candado añade un punto de bocallave r 1.1 para distinguirse de `system-lock-screen`).
@@ -191,20 +202,31 @@ Opcional para cualquier app y obligatorio en las apps del Dock rediseñadas desd
 Variantes oscura y tintada: aún no forman parte del formato (ver propuesta en `REVIEW.md`, «Propuesta 0.3»).
 
 ### 7.8 Iconos propios del Dock «MacOS-Like» (v0.3)
-El Dock usa el tema MacOS-Like (terceros, GPL) en `shell/assets/apps/`. Los iconos que BC añade a ese conjunto siguen este formato, no el de §7.1–7.7, para no desentonar. Viven solo en `shell/assets/apps/` (no en `src/`, no entran en el tema `BC`) y se escriben con `node scripts/authoring/dock-dynamic.mjs`. Lista en `DOCK_OWN` (`spec.mjs`): `bc-calendar-base`, `bc-clock-base`, `bc-clock`, `bc-restore`. El lint los comprueba (viewBox, sin raster/texto/filtros/`transform`, colores, loseta).
+El Dock usa el tema MacOS-Like (terceros, GPL) en `shell/assets/apps/`. Los iconos que BC añade a ese conjunto siguen este formato, no el de §7.1–7.7, para no desentonar. Viven solo en `shell/assets/apps/` (no en `src/`, no entran en el tema `BC`) y se escriben con `node scripts/authoring/dock-dynamic.mjs` y `dock-relief.mjs`. Lista en `DOCK_OWN` (`spec.mjs`): `bc-calendar-base`, `bc-clock-base`, `bc-clock`, `bc-restore`, `preferences-system`, `multimedia-photo-viewer`. El lint los comprueba (viewBox, sin raster/texto/filtros/`transform`, colores, loseta).
 - Lienzo `0 0 1024 1024`, sin `width`/`height`. Vectorial puro: sin `<image>`, `<filter>` ni `<text>` (QtSvg).
 - Loseta: `squircle(896, 232, 0.4, 64, 64)` (de 64 a 960; misma silueta medida que la del tema). Degradado vertical `bg` de y 64 a 960: `#414144` (0) → `#232326` (.55) → `#1C1C1E` (1). Estos tres grises solo se admiten aquí (`DOCK_COLORS`).
 - Sombra sin filtros: 6 losetas crecientes `e` = 3, 9, 16, 24, 32, 40, bajadas `2 + 0.55·e`, `#000000` con opacidad .08, .05, .04, .03, .02, .012 (≈ .20 en el borde, se apaga a 40–60 px; más larga abajo). Nada sale del lienzo.
-- Borde de luz: loseta interior `squircle(880, 224, 0.4, 72, 72)` con trazo 10 y dos degradados blancos: `ra` de (157,171) .38 a (640,684) 0 y `rb` de (912,896) .3 a (768,736) 0.
+- Luz, penumbra y aristas: las comunes de §7.10 (sustituyen al borde diagonal de la 0.3.0).
 - Glifo: colores de §6 y §7.4. Sombra del objeto +8 a +22 en Y con `#000000` .14–.34. Grosores libres (el Dock nunca baja de 64 px reales).
 - Iconos dinámicos (`-base`): la loseta y lo fijo; el escritorio dibuja encima lo que cambia. Medidas en `shell/assets/apps/LEEME-dinamicos.md`: Calendario (día de la semana `#FF5F57` Inter SemiBold y número `#F5F5F7` Inter Light) y Reloj (esfera clara `#FFFFFF`→`#E4E9F2` r 340 en (512,512), 12 marcas `#0B1220`, la de las 12 en `#2F7BFF`, segundero `#2F7BFF`; sin números ni aro blanco).
 - `bc-restore` (Instantáneas): tres capas isométricas (dos de vidrio blanco .12/.2 y la actual en violeta `#B49CFF`→`#6B4FE0` con canto `#4F5BDB`) y una insignia blanca con flecha antihoraria y manecillas. Sin flecha que rodee un reloj (no recordar a apps de Apple).
+
+- `preferences-system` (Ajustes): loseta gris del tema (`#A9A9AF`→`#616065`), corona de 24 dientes (raíz 318, punta 368, hueco 240) y, dentro de un rebaje oscuro, rueda de 14 dientes (raíz 164, punta 200) con seis ventanas. Cada pieza en relieve: sombra, canto de 10–13, cara con degradado vertical y bisel claro arriba y oscuro abajo.
+- `multimedia-photo-viewer` (Vista previa): loseta azul del tema (`#ACCFFF`→`#457AFF`), tres fotografías apiladas (13°, -15° y -5°) y lupa de mango a 45° (cristal r 170, aro hasta r 206). El paisaje se ve ampliado dentro del cristal con paths cerrados por su propio arco (sin `clipPath`).
 
 ### 7.9 Cursor de espera (v0.3)
 Propio de BC y animado; sustituye `wait`/`watch` y `progress`/`left_ptr_watch` de McMojave. Fotogramas SVG de 32×32 (tamaño nominal Xcursor 24) en `icons/mcmojave/espera/espera-NN.svg` y `icons/mcmojave/progreso/progreso-NN.svg`, escritos por `node scripts/authoring/cursor-espera.mjs`. Medidas, punto caliente y tiempos en `icons/mcmojave/espera/LEEME.md`.
 - Anillo (no disco ni pétalos de colores): contorno `#04111F` (r 12.75 a 5.75, hueco transparente), pista `#E4E9F2` (r 12 a 6.5) y cometa de 210° (14 arcos superpuestos `#67D3FF`/`#2F7BFF` a .16, cabeza de 30° `#1F63D6` con terminación redonda). 24 fotogramas de 15°, sentido horario.
 - Progreso: la flecha de McMojave redibujada en vector en la misma posición (negro `#151515`, contorno `#FDFDFD` 1 px, sombra suave) y el anillo a escala .55 centrado en (23,23).
 - Sin `transform`, `width`/`height`, filtros ni texto; colores de §6 más `#151515` y `#FDFDFD` (`CURSOR_COLORS`).
+
+### 7.10 Volumen común del Dock (v0.4)
+Una sola luz, cenital, igual en todas las losetas de `shell/assets/apps`. Código en `scripts/lib/dock.mjs`; lista y tono de cada icono en `DOCK_VOLUME` (`spec.mjs`). En los iconos del tema MacOS-Like (GPL-3.0) lo aplica `node scripts/authoring/dock-volume.mjs`, que conserva dibujo, silueta y colores, sustituye sus propias capas (`id="bc-vol-*"`) y se puede repetir.
+- Capas: `under` (sombra de contacto: loseta bajada 4, 9 y 15 con negro .13, .09 y .06), `over` (luz superior y penumbra inferior, bajo el glifo) y `rim` (anillos `evenodd`: arista superior de 7, halo de 20, línea oscura inferior de 7 y rebote de 6).
+- Tonos (luz / penumbra / arista / rebote): oscuro .07 / .2 / .44 / .15; color .12 / .1 / .62 / .24; papel 0 / .05 / .9 / 0 con línea inferior .14.
+- Metal (solo utilidades: Terminal, Monitor de Actividad, Calculadora, Instantáneas y Ajustes): banda diagonal blanca de .095 como máximo, reflejo secundario de .045 y bisel de 15.
+- Sin `<filter>`, `mix-blend-mode`, máscaras ni recortes (lo comprueba el lint): Qt 6.4 ignora los filtros y Qt ≥ 6.7 los pinta con dientes de sierra en piezas giradas. Los desenfoques se imitan con capas de opacidad.
+- Papelera (vacía y llena): brillo en los costados, sombra interior y sombra de contacto. `folder.svg`: relieve sobre la silueta y los azules del tema, para que case con las carpetas especiales, que vienen del tema externo.
 
 ## 8. Proceso de diseño de un icono
 

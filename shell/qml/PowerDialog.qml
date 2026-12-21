@@ -66,7 +66,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 26
             color: Theme.fill
-            Icon { anchors.centerIn: parent; name: root.current.icon; size: 32 }
+            Icon { anchors.centerIn: parent; name: root.current.icon; size: 32; color: Theme.textPrimary }
         }
         Text {
             id: title

@@ -61,10 +61,30 @@ export const ALLOWED_COLORS = new Set(Object.values(PALETTE).flat().map((c) => c
 export const NAME_RE = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 
 // SPEC §7.8: iconos propios del Dock «MacOS-Like» (shell/assets/apps), escritos por
-// scripts/authoring/dock-dynamic.mjs. Loseta oscura neutra para casar con el resto del Dock.
-export const DOCK_OWN = ['bc-calendar-base', 'bc-clock-base', 'bc-clock', 'bc-restore'];
+// scripts/authoring/dock-dynamic.mjs (loseta oscura neutra) y dock-relief.mjs (Ajustes y Vista previa).
+export const DOCK_OWN = ['bc-calendar-base', 'bc-clock-base', 'bc-clock', 'bc-restore', 'preferences-system', 'multimedia-photo-viewer'];
+// SPEC §7.10: iconos del tema MacOS-Like a los que scripts/authoring/dock-volume.mjs añade el volumen común.
+// tone: dark | color | paper; metal: brillo metálico de las utilidades; shape: silueta del tema o radio (en 1024).
+export const DOCK_VOLUME = {
+  'accessories-calculator': { tone: 'dark', metal: true },
+  'utilities-system-monitor': { tone: 'dark', metal: true },
+  'utilities-terminal': { tone: 'dark', metal: true },
+  'accessories-notes': { tone: 'paper' },
+  'bc-notes': { tone: 'paper' },
+  'bc-reminders': { tone: 'paper', shape: 208 },
+  'bc-calendar': { tone: 'dark' },
+  'x-office-calendar': { tone: 'dark' },
+  'bc-music': { tone: 'color' },
+  'multimedia-audio-player': { tone: 'color' },
+  'gnome-software': { tone: 'color' },
+  'system-file-manager': { tone: 'dark' },
+  'view-app-grid': { tone: 'dark' },
+  firefox: { tone: 'dark', shape: 224 },
+};
 export const DOCK = { viewBox: '0 0 1024 1024', size: 1024, body: [64, 960] };
-export const DOCK_COLORS = new Set(['#414144', '#232326', '#1C1C1E']);
+export const DOCK_COLORS = new Set(['#414144', '#232326', '#1C1C1E',
+  // losetas del tema (Ajustes, Vista previa) y metales de los engranajes
+  '#A9A9AF', '#616065', '#ACCFFF', '#457AFF', '#E3E3E6', '#B8B8BA', '#9A9A9F', '#5B5B60', '#3A3A3E', '#66666B', '#D6D6DA', '#96969B', '#77777C', '#434347']);
 // SPEC §7.9: cursor de espera (icons/mcmojave/espera, progreso), scripts/authoring/cursor-espera.mjs.
 // #151515 y #FDFDFD son el negro y el blanco de la flecha de McMojave (para que no salte al cambiar).
 export const CURSOR = { viewBox: '0 0 32 32', size: 32, dirs: ['espera', 'progreso'] };

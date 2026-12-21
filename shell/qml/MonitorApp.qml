@@ -33,47 +33,31 @@ AppWindow {
     // ---- Barra de herramientas unificada ----------------------------------------------------
     titlebarContent: [
         Column {
-            x: 92; anchors.verticalCenter: parent.verticalCenter
+            x: 100; anchors.verticalCenter: parent.verticalCenter
             Text { text: win.title; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold }
             Text { text: qsTr("Todos los procesos"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
         },
         Row {
             x: 250; anchors.verticalCenter: parent.verticalCenter; spacing: 8
             // Detener (Salir / Forzar salida) e información
-            Rectangle {
-                width: 30; height: 26; radius: 7; color: stopMa.containsMouse ? Theme.tileFill : "transparent"; opacity: win.selPid > 0 ? 1 : 0.35
-                Text { anchors.centerIn: parent; text: "⊗"; color: Theme.textPrimary; font.pixelSize: 17 }
-                MouseArea { id: stopMa; anchors.fill: parent; hoverEnabled: true; enabled: win.selPid > 0; onClicked: quitSheet.open = true }
-            }
+            ToolBtn { icon: "process-stop-symbolic"; enabled: win.selPid > 0; onClicked: quitSheet.open = true }
         },
         // Pestañas (control segmentado centrado, como en macOS)
-        Rectangle {
+        Segmented {
             anchors.horizontalCenter: parent.horizontalCenter; anchors.horizontalCenterOffset: 60; anchors.verticalCenter: parent.verticalCenter
-            width: tabs.width + 6; height: 26; radius: 7; color: Theme.tileFill
-            Row {
-                id: tabs; x: 3; anchors.verticalCenter: parent.verticalCenter
-                Repeater {
-                    model: [ { k: "cpu", t: qsTr("CPU") }, { k: "mem", t: qsTr("Memoria") }, { k: "disk", t: qsTr("Disco") }, { k: "net", t: qsTr("Red") } ]
-                    Rectangle {
-                        required property var modelData
-                        width: tl.implicitWidth + 24; height: 20; radius: 5
-                        color: win.tab === modelData.k ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : "white") : "transparent"
-                        Text { id: tl; anchors.centerIn: parent; text: modelData.t; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
-                        MouseArea { anchors.fill: parent; onClicked: { win.tab = modelData.k; Processes.sortKey = modelData.k === "mem" || modelData.k === "disk" ? "mem" : "cpu" } }
-                    }
-                }
-            }
+            current: win.tab; onPicked: (k) => { win.tab = k; Processes.sortKey = k === "mem" || k === "disk" ? "mem" : "cpu" }
+            options: [ { k: "cpu", t: qsTr("CPU") }, { k: "mem", t: qsTr("Memoria") }, { k: "disk", t: qsTr("Disco") }, { k: "net", t: qsTr("Red") } ]
         },
         Rectangle {
             anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
-            width: 180; height: 26; radius: 7; color: Theme.tileFill
-            Icon { x: 7; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 13; color: Theme.textSecondary }
+            width: 180; height: Theme.toolH; radius: height / 2; color: Theme.toolFill
+            Icon { x: 11; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 14; color: Theme.textSecondary }
             FieldInset { radius: parent.radius; focused: q.activeFocus }   // hundido y anillo de foco, como macOS
             TextInput {
                 cursorDelegate: TextCursor {}
-                id: q; x: 26; width: parent.width - 32; anchors.verticalCenter: parent.verticalCenter; color: Theme.textPrimary
-                        font.family: Theme.fontFamily; font.pixelSize: 12; clip: true; onTextChanged: Processes.filter = text
-                        Text { visible: !parent.text; text: qsTr("Buscar"); color: Theme.textSecondary; font: parent.font } }
+                id: q; x: 32; width: parent.width - 44; anchors.verticalCenter: parent.verticalCenter; color: Theme.textPrimary
+                        font.family: Theme.fontFamily; font.pixelSize: 13; clip: true; onTextChanged: Processes.filter = text
+                        Text { x: 2; visible: !parent.text; text: qsTr("Buscar"); color: Theme.textSecondary; font: parent.font } }
         }
     ]
 

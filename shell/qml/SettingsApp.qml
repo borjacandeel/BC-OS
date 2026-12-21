@@ -85,8 +85,7 @@ AppWindow {
     // Grupo de filas en una tarjeta con separadores finos (como en Ajustes de macOS 27)
     component Group: Rectangle {
         default property alias content: gcol.data
-        width: parent.width; height: gcol.height; radius: Theme.gg ? 12 : 12; color: Theme.tileFill
-        border.width: Theme.gg && Theme.lightUi ? 0.5 : 0; border.color: Qt.rgba(0, 0, 0, 0.05)
+        width: parent.width; height: gcol.height; radius: 12; color: Theme.gg ? Theme.cardBg : Theme.tileFill
         Column { id: gcol; width: parent.width; objectName: "grp" }
     }
     component Row2: Rectangle {
@@ -267,7 +266,7 @@ AppWindow {
                 cursorDelegate: TextCursor {}
                 id: q; x: 30; width: parent.width - 36; anchors.verticalCenter: parent.verticalCenter; color: Theme.textPrimary
                         font.family: Theme.fontFamily; font.pixelSize: 13; onTextChanged: win.query = text.toLowerCase()
-                        Text { visible: !parent.text; text: qsTr("Buscar"); color: Theme.textSecondary; font: parent.font } }
+                        Text { x: 2; visible: !parent.text; text: qsTr("Buscar"); color: Theme.textSecondary; font: parent.font } }
         }
         // Tarjeta de la cuenta (como en macOS: avatar, nombre y tipo de cuenta)
         Rectangle {
@@ -402,25 +401,26 @@ AppWindow {
                     Label { x: 10; y: 12; text: qsTr("Liquid Glass") }
                     Rectangle {
                         id: lgPrev
-                        anchors.right: parent.right; anchors.rightMargin: 10; y: 10; width: 268; height: 180; radius: 12; clip: true; color: "#33415C"
-                        Image { anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(536, 360)
-                                source: win.page !== 6 ? "" : (Settings.wallpaper !== "" ? "file://" + Settings.wallpaper : "qrc:/BCShell/assets/wallpaper-default.png") }
+                        anchors.right: parent.right; anchors.rightMargin: 10; y: 10; width: 268; height: 180; radius: 12; color: "#33415C"
+                        Image { anchors.fill: parent; asynchronous: true; smooth: true; sourceSize: Qt.size(536, 360)
+                                source: win.page !== 6 ? "" : "image://redonda/24/50/" + (Settings.wallpaper !== "" ? Settings.wallpaper : ":/BCShell/assets/wallpaper-default.png") }
                         Repeater {
                             model: [ { x: 8, w: 72, t: "↗   ⋯" }, { x: 86, w: 34, t: "❐" }, { x: 126, w: 134, t: qsTr("Buscar") } ]
                             Rectangle {
                                 required property var modelData
                                 // Tinta del cristal: oscura si el cristal está tintado o el aspecto es claro (fondo claro detrás)
-                                readonly property color ink: Settings.glassTint > 0.5 || !Theme.dark ? "#1D1D1F" : "white"
+                                readonly property color ink: Theme.dark ? "white" : "#1D1D1F"
                                 x: modelData.x; y: 8; width: modelData.w; height: 34; radius: 17
-                                color: Qt.rgba(1, 1, 1, 0.18 + 0.62 * Settings.glassTint); border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.45) : Qt.rgba(1, 1, 1, 0.7)
+                                color: Theme.dark ? Qt.rgba(0.10, 0.10, 0.15, 0.30 + 0.60 * Settings.glassTint) : Qt.rgba(1, 1, 1, 0.18 + 0.62 * Settings.glassTint); border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(1, 1, 1, 0.7)
                                 Icon { visible: modelData.w > 100; x: 11; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 14
                                        color: parent.ink }
                                 Text { anchors.verticalCenter: parent.verticalCenter; x: modelData.w > 100 ? 31 : (parent.width - width) / 2; text: modelData.t
                                        color: parent.ink; font.family: Theme.fontFamily; font.pixelSize: 13 }
                             }
                         }
-                        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 44; color: Qt.rgba(0.96, 0.95, 0.93, 0.92)
-                                    Text { x: 14; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Bienvenido a BC OS"); color: "#1D1D1F"
+                        Item { anchors.bottom: parent.bottom; width: parent.width; height: 44; clip: true
+                                    Rectangle { y: -20; width: parent.width; height: 64; radius: 12; color: Theme.dark ? Qt.rgba(0.12, 0.12, 0.14, 0.92) : Qt.rgba(0.96, 0.95, 0.93, 0.92) }
+                                    Text { x: 14; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Bienvenido a BC OS"); color: Theme.textPrimary
                                            font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.DemiBold } }
                     }
                     GSlider { anchors.right: parent.right; anchors.rightMargin: 34; y: lgPrev.y + lgPrev.height + 12; width: 222
@@ -702,7 +702,7 @@ AppWindow {
                     id: wpwIn; anchors.fill: parent; anchors.leftMargin: 12; verticalAlignment: TextInput.AlignVCenter; echoMode: TextInput.Password
                             color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13
                             onAccepted: { Quick.connectWifi(wpw.ssid, text); text = ""; wpw.visible = false }
-                            Text { visible: !parent.text; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Contraseña de «%1»").arg(wpw.ssid); color: Theme.textSecondary; font: parent.font } }
+                            Text { x: 2; visible: !parent.text; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Contraseña de «%1»").arg(wpw.ssid); color: Theme.textSecondary; font: parent.font } }
             }
         }
 
@@ -1169,7 +1169,7 @@ AppWindow {
                 Label { anchors.horizontalCenter: parent.horizontalCenter; y: 110; text: Monitor.osName; font.pixelSize: 22; font.letterSpacing: Theme.track(22); font.weight: Font.Bold }
             }
             Group {
-                Row2 { label: qsTr("Sistema"); value: Monitor.osName + " (ARM64)" }
+                Row2 { label: qsTr("Sistema"); value: Monitor.osName + " (" + Monitor.arch + ")" }
                 Row2 { label: qsTr("Equipo"); value: Monitor.hostname }
                 Row2 { label: qsTr("Kernel"); value: "Linux " + Monitor.kernel }
                 Row2 { label: qsTr("Procesador"); value: Monitor.cpuModel + " · " + Monitor.cpuCount }

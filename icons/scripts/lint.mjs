@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { svgPathBbox } from 'svg-path-bbox';
-import { ROOT, KINDS, CATEGORIES, STROKE, NAME_RE, ALLOWED_COLORS, DOCK_OWN, DOCK, DOCK_COLORS, CURSOR, CURSOR_COLORS } from './lib/spec.mjs';
+import { ROOT, KINDS, CATEGORIES, STROKE, NAME_RE, ALLOWED_COLORS, DOCK_OWN, DOCK_VOLUME, DOCK, DOCK_COLORS, CURSOR, CURSOR_COLORS } from './lib/spec.mjs';
 import { listSources, rootAttrs, readJSON } from './lib/util.mjs';
 
 const argv = process.argv.slice(2);
@@ -199,6 +199,14 @@ if (i0 < 0) {
   const SHELL_APPS = path.join(ROOT, '..', 'shell', 'assets', 'apps');
   let n = 0;
   for (const name of DOCK_OWN) { checkLoose(path.join(SHELL_APPS, name + '.svg'), { viewBox: DOCK.viewBox, colors: DOCK_COLORS, body: DOCK.body }); n++; }
+  // SPEC §7.10: iconos del tema con el volumen común: sin filtros ni modos de fusión y con las tres capas una sola vez.
+  for (const name of [...Object.keys(DOCK_VOLUME), 'user-trash', 'user-trash-full', 'folder']) {
+    const f = path.join(SHELL_APPS, name + '.svg'); n++;
+    if (!fs.existsSync(f)) { err(f, 'no existe'); continue; }
+    const svg = fs.readFileSync(f, 'utf8');
+    if (/<filter\b|\bfilter=|mix-blend-mode|<mask\b|<clipPath\b/.test(svg)) err(f, 'filtro, máscara o modo de fusión (SPEC §7.10; ejecuta scripts/authoring/dock-volume.mjs)');
+    if (name in DOCK_VOLUME) for (const id of ['defs', 'under', 'over', 'rim']) if (svg.split(`id="bc-vol-${id}"`).length !== 2) err(f, `capa bc-vol-${id} ausente o repetida (SPEC §7.10)`);
+  }
   for (const d of CURSOR.dirs) {
     const dir = path.join(ROOT, 'mcmojave', d);
     const frames = fs.existsSync(dir) ? fs.readdirSync(dir).filter((x) => x.endsWith('.svg')).sort() : [];

@@ -5,43 +5,44 @@ import BCShell
 // En la sesión «BC clásico» conserva el aspecto anterior.
 Item {
     id: card
-    width: 321
-    height: 80
+    // Medidas a escala propia (no con «scale»: por software las esquinas escaladas salían dentadas y el texto borroso)
+    property real u: 1
+    function px(v) { return Math.round(v * u) }
+    function sync() { glass.sync() }
+    width: px(321)
+    height: px(80)
     property string title: qsTr("Actualizaciones")
     property string body: qsTr("BC OS está al día")
     property string app: "BC OS"
+    property string icon: ""
     signal dismissed()
 
-    Glass { visible: !UiState.classic; anchors.fill: parent; radius: 20; tintBoost: 0.3 }
-    Rectangle { visible: UiState.classic; anchors.fill: parent; radius: 22; color: Theme.panelFill; border.width: 1; border.color: Theme.hairline }
+    Glass { id: glass; visible: !UiState.classic; anchors.fill: parent; radius: card.px(20); tintBoost: 0.3 }
+    Rectangle { visible: UiState.classic; anchors.fill: parent; radius: card.px(22); color: Theme.panelFill; border.width: card.px(1); border.color: Theme.hairline }
 
-    Rectangle {
-        visible: !UiState.classic
-        x: 14; anchors.verticalCenter: parent.verticalCenter; width: 38; height: 38; radius: 9; color: Theme.fill
-        Brand { anchors.centerIn: parent; logoHeight: 11 }
-    }
-    Icon { visible: UiState.classic; x: 18; y: 22; name: Icons.refresh; size: 38; color: Theme.accent }
+    NotifIcon { visible: !UiState.classic; x: card.px(14); anchors.verticalCenter: parent.verticalCenter; width: card.px(38); app: card.app; icon: card.icon }
+    Icon { visible: UiState.classic; x: card.px(18); y: card.px(22); name: Icons.refresh; size: card.px(38); color: Theme.accent }
     Column {
-        x: UiState.classic ? 75 : 64; anchors.verticalCenter: parent.verticalCenter; spacing: 2; width: parent.width - x - 40
+        x: card.px(UiState.classic ? 75 : 64); anchors.verticalCenter: parent.verticalCenter; spacing: 2; width: parent.width - x - card.px(40)
         Text { text: card.title; textFormat: Text.PlainText; color: UiState.classic ? Theme.textPrimary : Theme.label
-               font.family: UiState.classic ? Theme.fontFamily : Theme.font; font.pixelSize: UiState.classic ? 15 : 13; font.weight: Font.Bold
+               font.family: UiState.classic ? Theme.fontFamily : Theme.font; font.pixelSize: card.px(UiState.classic ? 15 : 13); font.weight: Font.Bold
                width: parent.width; elide: Text.ElideRight }
         Text { text: card.body; textFormat: Text.PlainText; color: UiState.classic ? Theme.textPrimary : Theme.label
-               font.family: UiState.classic ? Theme.fontFamily : Theme.font; font.pixelSize: UiState.classic ? 14 : 13
+               font.family: UiState.classic ? Theme.fontFamily : Theme.font; font.pixelSize: card.px(UiState.classic ? 14 : 13)
                width: parent.width; elide: Text.ElideRight; maximumLineCount: 2; wrapMode: Text.Wrap }
     }
-    Text { visible: !UiState.classic; anchors.right: parent.right; anchors.rightMargin: 14; y: 14; text: qsTr("ahora")
-           color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: 11 }
+    Text { visible: !UiState.classic; anchors.right: parent.right; anchors.rightMargin: card.px(14); y: card.px(14); text: qsTr("ahora")
+           color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: card.px(11) }
     Rectangle {
         visible: !UiState.classic && hov.containsMouse
-        x: -6; y: -6; width: 20; height: 20; radius: 10; color: Theme.windowBg; border.width: 1; border.color: Theme.separator
-        Text { anchors.centerIn: parent; text: "×"; color: Theme.label; font.pixelSize: 13 }
+        x: -card.px(6); y: -card.px(6); width: card.px(20); height: card.px(20); radius: card.px(10); color: Theme.windowBg; border.width: card.px(1); border.color: Theme.separator
+        Text { anchors.centerIn: parent; text: "×"; color: Theme.label; font.pixelSize: card.px(13) }
         MouseArea { anchors.fill: parent; onClicked: card.dismissed() }
     }
     Item {
         visible: UiState.classic
-        x: parent.width - 46; y: 10; width: 36; height: 36
-        Icon { anchors.centerIn: parent; name: Icons.closeX; size: 18; }
+        x: parent.width - card.px(46); y: card.px(10); width: card.px(36); height: card.px(36)
+        Icon { anchors.centerIn: parent; name: Icons.closeX; size: card.px(18); }
         MouseArea { anchors.fill: parent; onClicked: card.dismissed() }
     }
     MouseArea { id: hov; anchors.fill: parent; hoverEnabled: true; z: -1; onClicked: { if (Notifications.activate()) return; if (!UiState.classic) { card.dismissed(); UiState.toggleNotifCenter() } } }

@@ -216,7 +216,7 @@ Item {
                     cursorDelegate: TextCursor {}
                     id: input; x: root.px(32); anchors.verticalCenter: parent.verticalCenter; width: parent.width - x
                     color: Theme.label; font.family: Theme.font; font.pixelSize: root.px(13); clip: true
-                    Text { visible: !parent.text; text: qsTr("Nuevo recordatorio"); color: Theme.labelTertiary; font: parent.font }
+                    Text { x: 2; visible: !parent.text; text: qsTr("Nuevo recordatorio"); color: Theme.labelTertiary; font: parent.font }
                     onAccepted: { Reminders.add(text); text = ""; remW.adding = false }
                     Keys.onEscapePressed: { text = ""; remW.adding = false }
                 }
@@ -255,7 +255,7 @@ Item {
         readonly property int days: new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
         readonly property real colW: root.px(19.4)
         Label { x: root.px(17); y: root.px(12); text: calW.now.toLocaleDateString(Qt.locale(AppConfig.language), "MMMM").toUpperCase()
-                color: "#FF3B30"; font.pixelSize: root.px(11); font.weight: Font.Bold; font.letterSpacing: 0.2 }
+                color: Theme.systemRed; font.pixelSize: root.px(11); font.weight: Font.Bold; font.letterSpacing: 0.2 }
         Grid {
             x: root.px(14); y: root.px(28); columns: 7; rowSpacing: root.px(0)
             Repeater { model: ["L", "M", "X", "J", "V", "S", "D"]
@@ -266,7 +266,7 @@ Item {
                 Item { required property int index; readonly property int d: index - calW.first + 1
                        readonly property bool hoy: d === calW.now.getDate()
                        width: calW.colW; height: root.px(17.5)
-                       Rectangle { visible: parent.hoy; anchors.centerIn: parent; width: root.px(17); height: width; radius: width / 2; color: "#FF3B30" }
+                       Rectangle { visible: parent.hoy; anchors.centerIn: parent; width: root.px(17); height: width; radius: width / 2; color: Theme.systemRed }
                        Label { anchors.centerIn: parent; text: parent.d >= 1 && parent.d <= calW.days ? parent.d : ""
                                font.pixelSize: root.px(11.5); font.weight: Font.DemiBold
                                color: parent.hoy ? "white" : (index % 7 >= 5 ? Theme.labelSecondary : Theme.label) } } }
@@ -280,7 +280,7 @@ Item {
         Timer { interval: 60050 - (Date.now() % 60000); running: clockW.visible; repeat: true; triggeredOnStart: true; onTriggered: { clockW.now = (AppConfig.fixedTime !== "" ? new Date(AppConfig.fixedTime) : new Date()); interval = 60050 - (Date.now() % 60000) } }   // al minuto (antes cada segundo)
         Label { x: root.px(17); y: root.px(14)
                 text: { const s = clockW.now.toLocaleDateString(Qt.locale(AppConfig.language), "dddd"); return s.charAt(0).toUpperCase() + s.slice(1) }
-                color: "#FF3B30"; font.pixelSize: root.px(13); font.weight: Font.DemiBold }
+                color: Theme.systemRed; font.pixelSize: root.px(13); font.weight: Font.DemiBold }
         Label { x: root.px(16); y: root.px(30); text: clockW.now.getDate(); font.pixelSize: root.px(40); font.letterSpacing: Theme.track(root.px(40)); font.weight: Font.Normal }
         // Próximo evento de hoy (Calendario), como el widget «Siguiente» de macOS; se relee al minuto
         readonly property var next: {

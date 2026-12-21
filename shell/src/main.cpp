@@ -38,6 +38,7 @@
 #include "genieitem.h"
 #include "geniemesh.h"
 #include "desktopdata.h"
+#include "weather.h"
 #include "renderengine.h"
 #include "burstmouse.h"
 
@@ -120,6 +121,7 @@ int main(int argc, char *argv[]) {
     SessionList sessionList;
     WindowControl windowControl;
     Batteries batteries;
+    Weather weather;
     Reminders reminders;
     SoundPlayer sounds;
     Processes processes;
@@ -136,6 +138,7 @@ int main(int argc, char *argv[]) {
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Sessions", &sessionList);
     qmlRegisterSingletonInstance("BCShell", 1, 0, "WindowControl", &windowControl);
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Batteries", &batteries);
+    qmlRegisterSingletonInstance("BCShell", 1, 0, "Weather", &weather);
     qmlRegisterType<FileBrowser>("BCShell", 1, 0, "FileModel");
     qmlRegisterType<GenieItem>("BCShell", 1, 0, "GenieItem");
     qmlRegisterType<GenieMesh>("BCShell", 1, 0, "GenieMesh");   // genio en la GPU
@@ -194,6 +197,7 @@ int main(int argc, char *argv[]) {
     QQuickWindow::setDefaultAlphaBuffer(true);   // superficies del panel transparentes (y capturas compuestas con alfa)
     QQmlApplicationEngine engine;
     engine.addImageProvider("glass", new GlassProvider);
+    engine.addImageProvider("redonda", new RoundProvider);
     // Qt.quit() desde QML (cerrar la ventana de una app) debe terminar el proceso
     // (se usa exit(0): con QCoreApplication::quit() el bucle de eventos seguía vivo en Qt 6.4)
     QObject::connect(&engine, &QQmlEngine::quit, &app, [] { QCoreApplication::exit(0); });

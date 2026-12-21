@@ -93,6 +93,11 @@ Entregado: 10 lugares color (`folder`, `user-home`, `user-desktop`, `folder-docu
 - Instantáneas: app `bc-restore` (violeta, capas de vidrio) y `document-revert-symbolic` (espejo de `view-refresh` con agujas).
 - Revisión de trazo symbolic: todos a 1.5 (solo el rayo de la batería usa 1, excepción de §3.2); `view-app-grid-symbolic` tenía puntos r 1.4 y pasa a 1.3 (§3.2: 0.9–1.3).
 
+### 2.6 Ampliación 2026-12-21 (HECHO): bloque D
+
+- Symbolic nuevos: `view-gallery`, `audio-note`, `tag`, `color-select` (lo pide `ColorPicker.qml`), `document-open-recent`, `process-stop` (lo pide `MonitorApp.qml`), `laptop[-fill]`, `weather-overcast|few-clouds|few-clouds-night|showers|snow|storm|fog|windy` e `input-mouse-fill`, `input-keyboard-fill`, `audio-headphones-fill`, `phone-fill`, `input-gaming-fill`.
+- Barra lateral ajustada al píxel a 16 px (SPEC §3.7), carpetas de color grabadas (SPEC §4), Ajustes y Vista previa en relieve (SPEC §7.8) y volumen común del Dock (SPEC §7.10).
+
 ## 3. Tamaños necesarios (de tokens)
 
 - UI: 16, 20, 24, 32 (tokens `size.icon.ui`) + 48 para vista grande.

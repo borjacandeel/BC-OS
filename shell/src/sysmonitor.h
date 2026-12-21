@@ -2,6 +2,7 @@
 #include <QAbstractListModel>
 #include <QElapsedTimer>
 #include <QHash>
+#include <QSysInfo>
 #include <QTimer>
 
 // Monitor del sistema: CPU, memoria, disco, red, temperatura y procesos, leídos de /proc y /sys.
@@ -23,6 +24,7 @@ class SysMonitor : public QAbstractListModel {
     Q_PROPERTY(int processCount READ processCount NOTIFY updated)
     Q_PROPERTY(QString hostname READ hostname CONSTANT)
     Q_PROPERTY(QString kernel READ kernel CONSTANT)
+    Q_PROPERTY(QString arch READ arch CONSTANT)
     Q_PROPERTY(QString cpuModel READ cpuModel CONSTANT)
     Q_PROPERTY(QString osName READ osName CONSTANT)
     Q_PROPERTY(int cpuCount READ cpuCount CONSTANT)
@@ -46,6 +48,8 @@ public:
     int processCount() const { return m_procCount; }
     QString hostname() const;
     QString kernel() const;
+    // Arquitectura como la nombra el resto del sistema: «ARM64» o «x86_64»
+    QString arch() const { const QString a = QSysInfo::currentCpuArchitecture(); return a == QLatin1String("arm64") ? QStringLiteral("ARM64") : a; }
     QString cpuModel() const { return m_cpuModel; }
     QString osName() const { return m_osName; }
     // Nombre del procesador a partir de /proc/cpuinfo (en ARM no hay «model name»: se usa el fabricante).

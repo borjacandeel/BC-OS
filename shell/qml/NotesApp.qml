@@ -43,7 +43,7 @@ AppWindow {
         Row {
             x: 230; anchors.verticalCenter: parent.verticalCenter; spacing: 6
             Rectangle {
-                width: 30; height: 26; radius: 7; color: dm.containsMouse ? Theme.tileFill : "transparent"; opacity: win.current !== "" ? 1 : 0.35
+                width: Theme.toolH; height: Theme.toolH; radius: height / 2; border.width: 1; border.color: Theme.toolRim; color: dm.containsMouse ? Theme.fillHover : Theme.toolFill; opacity: win.current !== "" ? 1 : 0.35
                 Icon { anchors.centerIn: parent; name: "user-trash-symbolic"; size: 16; color: Theme.textSecondary }
                 MouseArea { id: dm; anchors.fill: parent; hoverEnabled: true; enabled: win.current !== ""
                             onClicked: { const id = win.current; win.current = ""; editor.text = ""; Notes.remove(id); if (win.list.length) win.open(win.list[0].id) } }
@@ -52,28 +52,28 @@ AppWindow {
         Row {
             x: notesList.x + notesList.width + 16; anchors.verticalCenter: parent.verticalCenter; spacing: 6
             Rectangle {
-                width: 30; height: 26; radius: 7; color: nm.containsMouse ? Theme.tileFill : "transparent"
+                width: Theme.toolH; height: Theme.toolH; radius: height / 2; border.width: 1; border.color: Theme.toolRim; color: nm.containsMouse ? Theme.fillHover : Theme.toolFill
                 Icon { anchors.centerIn: parent; name: "document-edit-symbolic"; size: 16; color: Theme.textSecondary }
                 MouseArea { id: nm; anchors.fill: parent; hoverEnabled: true; onClicked: win.newNote() }
             }
             // «Aa»: tipo de letra y tamaño en un popover
             Rectangle {
                 id: aaBtn
-                width: 34; height: 26; radius: 7; color: aam.containsMouse || fontPop.open ? Theme.tileFill : "transparent"
+                width: Theme.toolH; height: Theme.toolH; radius: height / 2; border.width: 1; border.color: Theme.toolRim; color: aam.containsMouse || fontPop.open ? Theme.fillHover : Theme.toolFill
                 Text { anchors.centerIn: parent; text: "Aa"; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 14; font.weight: Font.DemiBold }
                 MouseArea { id: aam; anchors.fill: parent; hoverEnabled: true; onClicked: fontPop.toggle(aaBtn) }
             }
         },
         Rectangle {
             anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
-            width: 200; height: 26; radius: 7; color: Theme.tileFill
-            Icon { x: 7; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 13; color: Theme.textSecondary }
-            FieldInset { radius: parent.radius; focused: false }   // hundido y anillo de foco, como macOS
+            width: 200; height: Theme.toolH; radius: height / 2; color: Theme.toolFill
+            Icon { x: 11; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 14; color: Theme.textSecondary }
+            FieldInset { radius: parent.radius; focused: q.activeFocus }   // hundido y anillo de foco, como macOS
             TextInput {
                 cursorDelegate: TextCursor {}
-                x: 26; width: parent.width - 32; anchors.verticalCenter: parent.verticalCenter; color: Theme.textPrimary
-                        font.family: Theme.fontFamily; font.pixelSize: 12; clip: true; onTextChanged: win.query = text
-                        Text { visible: !parent.text; text: qsTr("Buscar"); color: Theme.textSecondary; font: parent.font } }
+                id: q; x: 32; width: parent.width - 44; anchors.verticalCenter: parent.verticalCenter; color: Theme.textPrimary
+                        font.family: Theme.fontFamily; font.pixelSize: 13; clip: true; onTextChanged: win.query = text
+                        Text { x: 2; visible: !parent.text; text: qsTr("Buscar"); color: Theme.textSecondary; font: parent.font } }
         }
     ]
 

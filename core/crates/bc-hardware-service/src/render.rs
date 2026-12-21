@@ -66,13 +66,26 @@ impl Perfil {
     }
     /// Huella que invalida la caché: cambia si cambia el hardware gráfico, su controlador o el kernel
     pub fn huella(&self) -> String {
-        let g: Vec<String> = self.gpus.iter().map(|g| format!("{}:{}", g.vendor_id, g.controlador)).collect();
-        format!("{}|{}|{}|{}|{}", self.arquitectura, self.nucleos, self.ram_mb / 1024, g.join(","), self.kernel)
+        let g: Vec<String> = self
+            .gpus
+            .iter()
+            .map(|g| format!("{}:{}", g.vendor_id, g.controlador))
+            .collect();
+        format!(
+            "{}|{}|{}|{}|{}",
+            self.arquitectura,
+            self.nucleos,
+            self.ram_mb / 1024,
+            g.join(","),
+            self.kernel
+        )
     }
 }
 
 fn leer(raiz: &Path, rel: &str) -> Option<String> {
-    std::fs::read_to_string(raiz.join(rel.trim_start_matches('/'))).ok().map(|s| s.trim().to_string())
+    std::fs::read_to_string(raiz.join(rel.trim_start_matches('/')))
+        .ok()
+        .map(|s| s.trim().to_string())
 }
 
 fn hijos(raiz: &Path, rel: &str) -> Vec<PathBuf> {
@@ -105,13 +118,11 @@ fn fabricante(vid: &str, controlador: &str) -> &'static str {
 /// Clasifica una GPU por su controlador del kernel.
 pub fn tipo_por_controlador(controlador: &str) -> TipoGpu {
     match controlador {
-        "i915" | "xe" | "v3d" | "vc4" | "panfrost" | "panthor" | "msm" | "lima" | "etnaviv" | "asahi" | "mediatek" => {
-            TipoGpu::Integrada
-        }
+        "i915" | "xe" | "v3d" | "vc4" | "panfrost" | "panthor" | "msm" | "lima" | "etnaviv"
+        | "asahi" | "mediatek" => TipoGpu::Integrada,
         "amdgpu" | "radeon" | "nouveau" | "nvidia" | "nvidia-drm" => TipoGpu::Dedicada,
-        "virtio_gpu" | "virtio-gpu" | "vmwgfx" | "vboxvideo" | "qxl" | "bochs" | "bochs-drm" | "cirrus" | "hyperv_drm" => {
-            TipoGpu::Virtual
-        }
+        "virtio_gpu" | "virtio-gpu" | "vmwgfx" | "vboxvideo" | "qxl" | "bochs" | "bochs-drm"
+        | "cirrus" | "hyperv_drm" => TipoGpu::Virtual,
         _ => TipoGpu::Software,
     }
 }
@@ -119,7 +130,10 @@ pub fn tipo_por_controlador(controlador: &str) -> TipoGpu {
 /// Sondea el equipo. `raiz` es `/` en un sistema real o una carpeta con la misma estructura en las pruebas.
 pub fn sondear(raiz: &Path) -> Perfil {
     let cpuinfo = leer(raiz, "proc/cpuinfo").unwrap_or_default();
-    let nucleos = cpuinfo.lines().filter(|l| l.split(':').next().map(str::trim) == Some("processor")).count() as u32;
+    let nucleos = cpuinfo
+        .lines()
+        .filter(|l| l.split(':').next().map(str::trim) == Some("processor"))
+        .count() as u32;
     let flags: Vec<&str> = cpuinfo
         .lines()
         .find(|l| l.starts_with("flags") || l.starts_with("Features"))
@@ -137,7 +151,13 @@ pub fn sondear(raiz: &Path) -> Perfil {
     let simd: Vec<String> = ["sse4_2", "avx", "avx2", "avx512f", "asimd", "neon"]
         .iter()
         .filter(|f| flags.contains(f))
-        .map(|f| if *f == "asimd" { "neon".to_string() } else { f.to_string() })
+        .map(|f| {
+            if *f == "asimd" {
+                "neon".to_string()
+            } else {
+                f.to_string()
+            }
+        })
         .fold(Vec::new(), |mut v, f| {
             if !v.contains(&f) {
                 v.push(f)
@@ -159,7 +179,10 @@ pub fn sondear(raiz: &Path) -> Perfil {
     // GPU: /sys/class/drm/cardN/device/{vendor, driver → enlace al módulo}; la de arranque (boot_vga = 1) primero
     let mut gpus: Vec<(bool, Gpu)> = Vec::new();
     for card in hijos(raiz, "sys/class/drm") {
-        let nombre = card.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        let nombre = card
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
         if !nombre.starts_with("card") || nombre.contains('-') {
             continue; // card0-HDMI-A-1 son conectores
         }
@@ -167,24 +190,43 @@ pub fn sondear(raiz: &Path) -> Perfil {
         let controlador = std::fs::read_link(dev.join("driver"))
             .ok()
             .and_then(|p| p.file_name().map(|n| n.to_string_lossy().into_owned()))
-            .or_else(|| std::fs::read_to_string(dev.join("driver_name")).ok().map(|s| s.trim().to_string()))
+            .or_else(|| {
+                std::fs::read_to_string(dev.join("driver_name"))
+                    .ok()
+                    .map(|s| s.trim().to_string())
+            })
             .unwrap_or_default();
         if controlador.is_empty() {
             continue;
         }
-        let vendor_id = std::fs::read_to_string(dev.join("vendor")).map(|s| s.trim().to_string()).unwrap_or_default();
-        let boot = std::fs::read_to_string(dev.join("boot_vga")).map(|s| s.trim() == "1").unwrap_or(false);
+        let vendor_id = std::fs::read_to_string(dev.join("vendor"))
+            .map(|s| s.trim().to_string())
+            .unwrap_or_default();
+        let boot = std::fs::read_to_string(dev.join("boot_vga"))
+            .map(|s| s.trim() == "1")
+            .unwrap_or(false);
         let tipo = tipo_por_controlador(&controlador);
-        let g = Gpu { fabricante: fabricante(&vendor_id, &controlador).to_string(), vendor_id, controlador, tipo };
+        let g = Gpu {
+            fabricante: fabricante(&vendor_id, &controlador).to_string(),
+            vendor_id,
+            controlador,
+            tipo,
+        };
         if !gpus.iter().any(|(_, x)| *x == g) {
             gpus.push((boot, g));
         }
     }
-    gpus.sort_by_key(|(boot, g)| (!boot, matches!(g.tipo, TipoGpu::Virtual | TipoGpu::Software)));
+    gpus.sort_by_key(|(boot, g)| {
+        (
+            !boot,
+            matches!(g.tipo, TipoGpu::Virtual | TipoGpu::Software),
+        )
+    });
     let gpus: Vec<Gpu> = gpus.into_iter().map(|(_, g)| g).collect();
-    let nodo_render = hijos(raiz, "dev/dri")
-        .iter()
-        .any(|p| p.file_name().is_some_and(|n| n.to_string_lossy().starts_with("renderD")));
+    let nodo_render = hijos(raiz, "dev/dri").iter().any(|p| {
+        p.file_name()
+            .is_some_and(|n| n.to_string_lossy().starts_with("renderD"))
+    });
 
     let dmi = format!(
         "{} {} {}",
@@ -195,19 +237,35 @@ pub fn sondear(raiz: &Path) -> Perfil {
     .to_lowercase();
     let maquina_virtual = flags.contains(&"hypervisor")
         || gpus.iter().any(|g| g.tipo == TipoGpu::Virtual)
-        || ["virtualbox", "innotek", "qemu", "vmware", "parallels", "kvm", "hyper-v", "utm", "apple virtualization"]
-            .iter()
-            .any(|s| dmi.contains(s));
+        || [
+            "virtualbox",
+            "innotek",
+            "qemu",
+            "vmware",
+            "parallels",
+            "kvm",
+            "hyper-v",
+            "utm",
+            "apple virtualization",
+        ]
+        .iter()
+        .any(|s| dmi.contains(s));
 
     let mut bateria = None;
     let mut enchufado = false;
     for ps in hijos(raiz, "sys/class/power_supply") {
         let tipo = std::fs::read_to_string(ps.join("type")).unwrap_or_default();
-        if tipo.trim() == "Mains" && std::fs::read_to_string(ps.join("online")).map(|s| s.trim() == "1").unwrap_or(false) {
+        if tipo.trim() == "Mains"
+            && std::fs::read_to_string(ps.join("online"))
+                .map(|s| s.trim() == "1")
+                .unwrap_or(false)
+        {
             enchufado = true;
         }
         if tipo.trim() == "Battery" && bateria.is_none() {
-            let cap = std::fs::read_to_string(ps.join("capacity")).ok().and_then(|s| s.trim().parse::<u8>().ok());
+            let cap = std::fs::read_to_string(ps.join("capacity"))
+                .ok()
+                .and_then(|s| s.trim().parse::<u8>().ok());
             let estado = std::fs::read_to_string(ps.join("status")).unwrap_or_default();
             if let Some(c) = cap {
                 bateria = Some((c, estado.trim() == "Charging" || estado.trim() == "Full"));
@@ -220,27 +278,48 @@ pub fn sondear(raiz: &Path) -> Perfil {
 
     let mut temps: Vec<f64> = Vec::new();
     for z in hijos(raiz, "sys/class/thermal") {
-        if z.file_name().is_some_and(|n| n.to_string_lossy().starts_with("thermal_zone")) {
-            if let Some(t) = std::fs::read_to_string(z.join("temp")).ok().and_then(|s| s.trim().parse::<f64>().ok()) {
+        if z.file_name()
+            .is_some_and(|n| n.to_string_lossy().starts_with("thermal_zone"))
+        {
+            if let Some(t) = std::fs::read_to_string(z.join("temp"))
+                .ok()
+                .and_then(|s| s.trim().parse::<f64>().ok())
+            {
                 temps.push(t / 1000.0);
             }
         }
     }
     for h in hijos(raiz, "sys/class/hwmon") {
-        for f in hijos(raiz, &format!("sys/class/hwmon/{}", h.file_name().unwrap_or_default().to_string_lossy())) {
-            let n = f.file_name().unwrap_or_default().to_string_lossy().into_owned();
+        for f in hijos(
+            raiz,
+            &format!(
+                "sys/class/hwmon/{}",
+                h.file_name().unwrap_or_default().to_string_lossy()
+            ),
+        ) {
+            let n = f
+                .file_name()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .into_owned();
             if n.starts_with("temp") && n.ends_with("_input") {
-                if let Some(t) = std::fs::read_to_string(&f).ok().and_then(|s| s.trim().parse::<f64>().ok()) {
+                if let Some(t) = std::fs::read_to_string(&f)
+                    .ok()
+                    .and_then(|s| s.trim().parse::<f64>().ok())
+                {
                     temps.push(t / 1000.0);
                 }
             }
         }
     }
-    let temperatura = temps.into_iter().filter(|t| *t > 0.0 && *t < 150.0).fold(None, |m: Option<f64>, t| {
-        Some(m.map_or(t, |m| m.max(t)))
+    let temperatura = temps
+        .into_iter()
+        .filter(|t| *t > 0.0 && *t < 150.0)
+        .fold(None, |m: Option<f64>, t| Some(m.map_or(t, |m| m.max(t))));
+    let perfil_energia = leer(raiz, "var/lib/power-profiles-daemon/state.ini").and_then(|s| {
+        s.lines()
+            .find_map(|l| l.strip_prefix("Profile=").map(str::to_string))
     });
-    let perfil_energia = leer(raiz, "var/lib/power-profiles-daemon/state.ini")
-        .and_then(|s| s.lines().find_map(|l| l.strip_prefix("Profile=").map(str::to_string)));
     let kernel = leer(raiz, "proc/sys/kernel/osrelease").unwrap_or_default();
 
     Perfil {
@@ -270,7 +349,13 @@ pub enum Nivel {
 }
 
 impl Nivel {
-    pub const TODOS: [Nivel; 5] = [Nivel::Ultra, Nivel::Alto, Nivel::Equilibrado, Nivel::Eficiente, Nivel::Minimo];
+    pub const TODOS: [Nivel; 5] = [
+        Nivel::Ultra,
+        Nivel::Alto,
+        Nivel::Equilibrado,
+        Nivel::Eficiente,
+        Nivel::Minimo,
+    ];
     pub fn como_str(self) -> &'static str {
         match self {
             Nivel::Ultra => "ultra",
@@ -281,11 +366,16 @@ impl Nivel {
         }
     }
     pub fn desde_str(s: &str) -> Option<Nivel> {
-        Nivel::TODOS.into_iter().find(|n| n.como_str() == s.trim().to_lowercase())
+        Nivel::TODOS
+            .into_iter()
+            .find(|n| n.como_str() == s.trim().to_lowercase())
     }
     fn bajar(self, pasos: u8) -> Nivel {
         let v = (self as u8).saturating_sub(pasos);
-        Nivel::TODOS.into_iter().find(|n| *n as u8 == v).unwrap_or(Nivel::Minimo)
+        Nivel::TODOS
+            .into_iter()
+            .find(|n| *n as u8 == v)
+            .unwrap_or(Nivel::Minimo)
     }
 }
 
@@ -311,7 +401,9 @@ pub fn nivel_base(p: &Perfil) -> Nivel {
                 }
             }
             TipoGpu::Integrada => {
-                if matches!(g.controlador.as_str(), "v3d" | "vc4" | "lima" | "etnaviv") || p.ram_mb < 6000 {
+                if matches!(g.controlador.as_str(), "v3d" | "vc4" | "lima" | "etnaviv")
+                    || p.ram_mb < 6000
+                {
                     Nivel::Equilibrado // Raspberry Pi y equipos con poca memoria
                 } else {
                     Nivel::Alto
@@ -367,7 +459,11 @@ pub fn rebajas(p: &Perfil, antes: Rebaja) -> Rebaja {
         }
         None => 0,
     };
-    Rebaja { bateria, calor, fotogramas: antes.fotogramas }
+    Rebaja {
+        bateria,
+        calor,
+        fotogramas: antes.fotogramas,
+    }
 }
 
 /// Nivel efectivo: el del hardware rebajado por energía/temperatura, o el forzado por el usuario
@@ -378,8 +474,20 @@ pub fn nivel(p: &Perfil, r: Rebaja, forzado: Option<Nivel>) -> Nivel {
     match forzado {
         // El usuario puede pedir menos que el equipo siempre; más, solo si hay GPU de verdad
         // (con nouveau, como mucho «Equilibrado»: más arriba la GPU sin reloj no da los fotogramas)
-        Some(f) if f <= base || (p.nodo_render && p.gpu_principal().is_some_and(|g| matches!(g.tipo, TipoGpu::Integrada | TipoGpu::Dedicada))) => {
-            if p.gpu_principal().is_some_and(|g| g.controlador == "nouveau") { f.min(Nivel::Equilibrado) } else { f }
+        Some(f)
+            if f <= base
+                || (p.nodo_render
+                    && p.gpu_principal().is_some_and(|g| {
+                        matches!(g.tipo, TipoGpu::Integrada | TipoGpu::Dedicada)
+                    })) =>
+        {
+            if p.gpu_principal()
+                .is_some_and(|g| g.controlador == "nouveau")
+            {
+                f.min(Nivel::Equilibrado)
+            } else {
+                f
+            }
         }
         _ => n,
     }
@@ -451,16 +559,35 @@ fn esc(s: &str) -> String {
 pub fn json(p: &Perfil, r: Rebaja, n: Nivel, par: &Parametros, compositor: &str) -> String {
     let mut s = String::from("{");
     let _ = write!(s, "\"version\":1,\"huella\":\"{}\",", esc(&p.huella()));
-    let _ = write!(s, "\"arquitectura\":\"{}\",\"nucleos\":{},\"simd\":[{}],", esc(&p.arquitectura), p.nucleos,
-        p.simd.iter().map(|x| format!("\"{x}\"")).collect::<Vec<_>>().join(","));
-    let _ = write!(s, "\"ram_mb\":{},\"ram_libre_mb\":{},", p.ram_mb, p.ram_libre_mb);
+    let _ = write!(
+        s,
+        "\"arquitectura\":\"{}\",\"nucleos\":{},\"simd\":[{}],",
+        esc(&p.arquitectura),
+        p.nucleos,
+        p.simd
+            .iter()
+            .map(|x| format!("\"{x}\""))
+            .collect::<Vec<_>>()
+            .join(",")
+    );
+    let _ = write!(
+        s,
+        "\"ram_mb\":{},\"ram_libre_mb\":{},",
+        p.ram_mb, p.ram_libre_mb
+    );
     let gp: Vec<String> = p
         .gpus
         .iter()
         .map(|g| format!("{{\"fabricante\":\"{}\",\"vendor_id\":\"{}\",\"controlador\":\"{}\",\"tipo\":\"{}\"}}",
             esc(&g.fabricante), esc(&g.vendor_id), esc(&g.controlador), g.tipo.como_str()))
         .collect();
-    let _ = write!(s, "\"gpus\":[{}],\"nodo_render\":{},\"maquina_virtual\":{},", gp.join(","), p.nodo_render, p.maquina_virtual);
+    let _ = write!(
+        s,
+        "\"gpus\":[{}],\"nodo_render\":{},\"maquina_virtual\":{},",
+        gp.join(","),
+        p.nodo_render,
+        p.maquina_virtual
+    );
     match p.bateria {
         Some((c, e)) => {
             let _ = write!(s, "\"bateria\":{c},\"enchufado\":{e},");
@@ -473,7 +600,12 @@ pub fn json(p: &Perfil, r: Rebaja, n: Nivel, par: &Parametros, compositor: &str)
         }
         None => s.push_str("\"temperatura\":null,"),
     }
-    let _ = write!(s, "\"perfil_energia\":\"{}\",\"kernel\":\"{}\",", esc(p.perfil_energia.as_deref().unwrap_or("")), esc(&p.kernel));
+    let _ = write!(
+        s,
+        "\"perfil_energia\":\"{}\",\"kernel\":\"{}\",",
+        esc(p.perfil_energia.as_deref().unwrap_or("")),
+        esc(&p.kernel)
+    );
     let _ = write!(s, "\"rebaja_fotogramas\":{},", r.fotogramas);
     let _ = write!(s, "\"rebaja_bateria\":{},\"rebaja_calor\":{},\"compositor\":\"{}\",\"nivel_base\":\"{}\",\"nivel\":\"{}\",",
         r.bateria, r.calor, esc(compositor), nivel_base(p).como_str(), n.como_str());
@@ -497,12 +629,16 @@ pub fn nivel_forzado(config: Option<&Path>) -> Option<Nivel> {
             return Some(n);
         }
     }
-    config.and_then(|c| std::fs::read_to_string(c.join("bc/calidad")).ok()).and_then(|s| Nivel::desde_str(&s))
+    config
+        .and_then(|c| std::fs::read_to_string(c.join("bc/calidad")).ok())
+        .and_then(|s| Nivel::desde_str(&s))
 }
 
 /// Compositor de la sesión: el que anuncia bc-session (`BC_COMPOSITOR`, `BC_FX`) o X11 en la sesión bspwm.
 pub fn compositor_actual() -> String {
-    if std::env::var("HYPRLAND_INSTANCE_SIGNATURE").is_ok() || std::env::var("BC_COMPOSITOR").as_deref() == Ok("hyprland") {
+    if std::env::var("HYPRLAND_INSTANCE_SIGNATURE").is_ok()
+        || std::env::var("BC_COMPOSITOR").as_deref() == Ok("hyprland")
+    {
         return "hyprland".into();
     }
     if std::env::var("XDG_SESSION_TYPE").as_deref() == Ok("x11") {
@@ -515,11 +651,18 @@ pub fn compositor_actual() -> String {
 }
 
 /// Calcula todo y devuelve (nivel, json).
-pub fn evaluar(raiz: &Path, config: Option<&Path>, antes: Rebaja, compositor: &str) -> (Nivel, Rebaja, String) {
+pub fn evaluar(
+    raiz: &Path,
+    config: Option<&Path>,
+    antes: Rebaja,
+    compositor: &str,
+) -> (Nivel, Rebaja, String) {
     let p = sondear(raiz);
     let r = rebajas(&p, antes);
     let n = nivel(&p, r, nivel_forzado(config));
-    let gpu_real = p.nodo_render && p.gpu_principal().is_some_and(|g| matches!(g.tipo, TipoGpu::Integrada | TipoGpu::Dedicada));
+    let gpu_real = p.nodo_render
+        && p.gpu_principal()
+            .is_some_and(|g| matches!(g.tipo, TipoGpu::Integrada | TipoGpu::Dedicada));
     let par = parametros(n, compositor, gpu_real);
     (n, r, json(&p, r, n, &par, compositor))
 }
@@ -552,7 +695,14 @@ mod tests {
             self.f("proc/cpuinfo", &s)
         }
         fn ram(&self, mb: u64) -> &Self {
-            self.f("proc/meminfo", &format!("MemTotal: {} kB\nMemAvailable: {} kB\n", mb * 1024, mb * 512))
+            self.f(
+                "proc/meminfo",
+                &format!(
+                    "MemTotal: {} kB\nMemAvailable: {} kB\n",
+                    mb * 1024,
+                    mb * 512
+                ),
+            )
         }
         fn gpu(&self, card: &str, vendor: &str, driver: &str, boot: bool) -> &Self {
             let dev = self.0.join(format!("sys/class/drm/{card}/device"));
@@ -575,10 +725,16 @@ mod tests {
                 .f("sys/class/power_supply/BAT0/capacity", &cap.to_string())
                 .f("sys/class/power_supply/BAT0/status", estado)
                 .f("sys/class/power_supply/AC/type", "Mains")
-                .f("sys/class/power_supply/AC/online", if ac { "1" } else { "0" })
+                .f(
+                    "sys/class/power_supply/AC/online",
+                    if ac { "1" } else { "0" },
+                )
         }
         fn temp(&self, c: f64) -> &Self {
-            self.f("sys/class/thermal/thermal_zone0/temp", &((c * 1000.0) as i64).to_string())
+            self.f(
+                "sys/class/thermal/thermal_zone0/temp",
+                &((c * 1000.0) as i64).to_string(),
+            )
         }
         fn eval(&self) -> (Nivel, Rebaja, String) {
             evaluar(&self.0, None, Rebaja::default(), "sway")
@@ -596,27 +752,40 @@ mod tests {
     #[test]
     fn virtualbox_mac_arm_sin_3d() {
         let m = Maquina::nueva("vbox-arm");
-        m.cpu(4, ARM).ram(4096).gpu("card0", "0x15ad", "vmwgfx", true).dmi("innotek GmbH");
+        m.cpu(4, ARM)
+            .ram(4096)
+            .gpu("card0", "0x15ad", "vmwgfx", true)
+            .dmi("innotek GmbH");
         let (n, _, j) = m.eval();
         assert_eq!(n, Nivel::Eficiente);
         let p = sondear(&m.0);
         assert!(p.maquina_virtual);
         assert_eq!(p.arquitectura, "aarch64");
         assert_eq!(p.simd, vec!["neon"]);
-        assert!(j.contains("\"backend\":\"software\"") && j.contains("\"genio\":false") && j.contains("\"vidrio_lente\":false"));
+        assert!(
+            j.contains("\"backend\":\"software\"")
+                && j.contains("\"genio\":false")
+                && j.contains("\"vidrio_lente\":false")
+        );
     }
 
     #[test]
     fn vm_x86_pequena_minimo() {
         let m = Maquina::nueva("vm-x86");
-        m.cpu(2, &format!("{X86} hypervisor")).ram(2048).gpu("card0", "0x80ee", "vboxvideo", true);
+        m.cpu(2, &format!("{X86} hypervisor"))
+            .ram(2048)
+            .gpu("card0", "0x80ee", "vboxvideo", true);
         assert_eq!(m.eval().0, Nivel::Minimo);
     }
 
     #[test]
     fn raspberry_pi() {
         let m = Maquina::nueva("rpi");
-        m.cpu(4, ARM).ram(4096).render().gpu("card1", "", "v3d", false).gpu("card0", "", "vc4", false);
+        m.cpu(4, ARM)
+            .ram(4096)
+            .render()
+            .gpu("card1", "", "v3d", false)
+            .gpu("card0", "", "vc4", false);
         let p = sondear(&m.0);
         assert_eq!(p.gpus[0].fabricante, "Broadcom (Raspberry Pi)");
         assert_eq!(m.eval().0, Nivel::Equilibrado);
@@ -625,7 +794,12 @@ mod tests {
     #[test]
     fn portatil_intel() {
         let m = Maquina::nueva("intel");
-        m.cpu(8, X86).ram(32000).render().gpu("card0", "0x8086", "i915", true).bateria(80, "Discharging", false).temp(55.0);
+        m.cpu(8, X86)
+            .ram(32000)
+            .render()
+            .gpu("card0", "0x8086", "i915", true)
+            .bateria(80, "Discharging", false)
+            .temp(55.0);
         let (n, r, j) = m.eval();
         assert_eq!(n, Nivel::Alto);
         assert_eq!(r, Rebaja::default());
@@ -638,18 +812,31 @@ mod tests {
     #[test]
     fn nvidia_nouveau_eficiente_y_techo() {
         let m = Maquina::nueva("nouveau");
-        m.cpu(4, X86).ram(8000).render().gpu("card0", "0x10de", "nouveau", true);
+        m.cpu(4, X86)
+            .ram(8000)
+            .render()
+            .gpu("card0", "0x10de", "nouveau", true);
         assert_eq!(m.eval().0, Nivel::Eficiente);
         let p = sondear(&m.0);
         // Forzar «Ultra» en Ajustes con nouveau se queda en «Equilibrado»
-        assert_eq!(nivel(&p, Rebaja::default(), Some(Nivel::Ultra)), Nivel::Equilibrado);
-        assert_eq!(nivel(&p, Rebaja::default(), Some(Nivel::Minimo)), Nivel::Minimo);
+        assert_eq!(
+            nivel(&p, Rebaja::default(), Some(Nivel::Ultra)),
+            Nivel::Equilibrado
+        );
+        assert_eq!(
+            nivel(&p, Rebaja::default(), Some(Nivel::Minimo)),
+            Nivel::Minimo
+        );
     }
 
     #[test]
     fn amd_dedicada_ultra_y_arranque_primero() {
         let m = Maquina::nueva("amd");
-        m.cpu(12, X86).ram(32000).render().gpu("card1", "0x8086", "i915", false).gpu("card0", "0x1002", "amdgpu", true);
+        m.cpu(12, X86)
+            .ram(32000)
+            .render()
+            .gpu("card1", "0x8086", "i915", false)
+            .gpu("card0", "0x1002", "amdgpu", true);
         let p = sondear(&m.0);
         assert_eq!(p.gpus[0].controlador, "amdgpu");
         assert_eq!(m.eval().0, Nivel::Ultra);
@@ -658,28 +845,58 @@ mod tests {
     #[test]
     fn bateria_baja_y_calor_con_histeresis() {
         let m = Maquina::nueva("calor");
-        m.cpu(8, X86).ram(16000).render().gpu("card0", "0x8086", "i915", true).bateria(20, "Discharging", false).temp(90.0);
+        m.cpu(8, X86)
+            .ram(16000)
+            .render()
+            .gpu("card0", "0x8086", "i915", true)
+            .bateria(20, "Discharging", false)
+            .temp(90.0);
         let (n, r, _) = m.eval();
-        assert_eq!(r, Rebaja { bateria: true, calor: 1, fotogramas: false });
+        assert_eq!(
+            r,
+            Rebaja {
+                bateria: true,
+                calor: 1,
+                fotogramas: false
+            }
+        );
         assert_eq!(n, Nivel::Eficiente); // Alto − batería − calor
-        // A 35 % y 82 °C no se sube todavía (histéresis); a 45 % y 70 °C sí
+                                         // A 35 % y 82 °C no se sube todavía (histéresis); a 45 % y 70 °C sí
         m.bateria(35, "Discharging", false).temp(82.0);
         let r2 = rebajas(&sondear(&m.0), r);
-        assert_eq!(r2, Rebaja { bateria: true, calor: 1, fotogramas: false });
+        assert_eq!(
+            r2,
+            Rebaja {
+                bateria: true,
+                calor: 1,
+                fotogramas: false
+            }
+        );
         m.bateria(45, "Discharging", false).temp(70.0);
         assert_eq!(rebajas(&sondear(&m.0), r2), Rebaja::default());
         // Enchufado no rebaja por batería
         m.bateria(10, "Charging", true).temp(40.0);
-        assert_eq!(rebajas(&sondear(&m.0), Rebaja::default()), Rebaja::default());
+        assert_eq!(
+            rebajas(&sondear(&m.0), Rebaja::default()),
+            Rebaja::default()
+        );
     }
 
     #[test]
     fn forzado_no_sube_sin_gpu() {
         let m = Maquina::nueva("forzado");
-        m.cpu(4, ARM).ram(4096).gpu("card0", "0x15ad", "vmwgfx", true);
+        m.cpu(4, ARM)
+            .ram(4096)
+            .gpu("card0", "0x15ad", "vmwgfx", true);
         let p = sondear(&m.0);
-        assert_eq!(nivel(&p, Rebaja::default(), Some(Nivel::Ultra)), Nivel::Eficiente);
-        assert_eq!(nivel(&p, Rebaja::default(), Some(Nivel::Minimo)), Nivel::Minimo);
+        assert_eq!(
+            nivel(&p, Rebaja::default(), Some(Nivel::Ultra)),
+            Nivel::Eficiente
+        );
+        assert_eq!(
+            nivel(&p, Rebaja::default(), Some(Nivel::Minimo)),
+            Nivel::Minimo
+        );
     }
 
     #[test]
@@ -696,7 +913,10 @@ mod tests {
     #[test]
     fn huella_cambia_con_el_controlador() {
         let m = Maquina::nueva("huella");
-        m.cpu(4, X86).ram(8000).render().gpu("card0", "0x8086", "i915", true);
+        m.cpu(4, X86)
+            .ram(8000)
+            .render()
+            .gpu("card0", "0x8086", "i915", true);
         let a = sondear(&m.0).huella();
         let _ = fs::remove_file(m.0.join("sys/class/drm/card0/device/driver"));
         m.gpu("card0", "0x8086", "xe", true);
@@ -747,13 +967,25 @@ pub struct Estado {
 
 impl Estado {
     pub fn nuevo(raiz: PathBuf) -> Self {
-        let mut e = Estado { raiz, rebaja: Rebaja::default(), nivel: Nivel::Equilibrado, json: String::new(), malos: 0, buenos: 0 };
+        let mut e = Estado {
+            raiz,
+            rebaja: Rebaja::default(),
+            nivel: Nivel::Equilibrado,
+            json: String::new(),
+            malos: 0,
+            buenos: 0,
+        };
         e.reevaluar();
         e
     }
     /// Recalcula; devuelve `true` si el nivel ha cambiado.
     pub fn reevaluar(&mut self) -> bool {
-        let (n, r, j) = evaluar(&self.raiz, ruta_config().as_deref(), self.rebaja, &compositor_actual());
+        let (n, r, j) = evaluar(
+            &self.raiz,
+            ruta_config().as_deref(),
+            self.rebaja,
+            &compositor_actual(),
+        );
         let cambio = n != self.nivel || self.json.is_empty();
         self.nivel = n;
         self.rebaja = r;
@@ -798,7 +1030,11 @@ mod tests_estado {
         let d = std::env::temp_dir().join(format!("bc-render-estado-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(d.join("proc")).unwrap();
-        std::fs::write(d.join("proc/cpuinfo"), "processor\t: 0\nprocessor\t: 1\nprocessor\t: 2\nprocessor\t: 3\nflags\t: sse2 lm\n").unwrap();
+        std::fs::write(
+            d.join("proc/cpuinfo"),
+            "processor\t: 0\nprocessor\t: 1\nprocessor\t: 2\nprocessor\t: 3\nflags\t: sse2 lm\n",
+        )
+        .unwrap();
         std::fs::write(d.join("proc/meminfo"), "MemTotal: 8000000 kB\n").unwrap();
         std::env::set_var("XDG_CACHE_HOME", d.join("cache"));
         std::env::set_var("XDG_CONFIG_HOME", d.join("config"));

@@ -35,7 +35,7 @@ Rectangle {
             onTextChanged: card.results = card.searching ? Apps.search(text) : []
             Keys.onEscapePressed: card.closeRequested()
             Keys.onReturnPressed: if (card.results.length > 0) card.launchApp(card.results[0].id, card.results[0].name)
-            Text { visible: field.text.length === 0; anchors.verticalCenter: parent.verticalCenter
+            Text { x: 2; visible: field.text.length === 0; anchors.verticalCenter: parent.verticalCenter
                    text: qsTr("Escribe aquí para buscar"); color: Theme.textSecondary; font: field.font }
         }
     }

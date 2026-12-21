@@ -10,6 +10,7 @@ Item {
     property real dy: -10
     property int duration: 200
     property bool fade: true
+    signal settled()          // terminó la entrada (el cristal recalcula su recorte en la posición final)
     // Liquid Glass (Golden Gate): además de deslizarse, el cristal «brota» desde su origen con un leve muelle.
     // El origen por defecto es el borde por el que entra (arriba si baja, abajo si sube, el lateral si entra de lado).
     property real fromScale: Theme.gg && dx === 0 && Render.scaleAnimations ? 0.94 : 1   // por software, sin escalar (CPU)
@@ -31,6 +32,7 @@ Item {
     }
     ParallelAnimation {
         id: anim
+        onFinished: root.settled()
         // Duraciones con Theme.d: siguen el nivel gráfico (BC Adaptive Renderer) como el resto de animaciones
         NumberAnimation { target: tr; property: "x"; from: root.dx; to: 0; duration: Theme.d(root.duration); easing: Theme.springSmooth }
         NumberAnimation { target: tr; property: "y"; from: root.dy; to: 0; duration: Theme.d(root.duration); easing: Theme.springSmooth }

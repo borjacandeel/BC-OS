@@ -9,7 +9,9 @@ const RUTA: &str = "/org/bcos/Hardware";
 async fn main() -> ExitCode {
     // `bc-hardware-service --perfil`: imprime el perfil gráfico (y lo deja en caché) sin D-Bus
     if std::env::args().any(|a| a == "--perfil") {
-        let raiz = std::env::var_os("BC_HW_ROOT").map(Into::into).unwrap_or_else(|| "/".into());
+        let raiz = std::env::var_os("BC_HW_ROOT")
+            .map(Into::into)
+            .unwrap_or_else(|| "/".into());
         println!("{}", render::Estado::nuevo(raiz).json);
         return ExitCode::SUCCESS;
     }
@@ -30,11 +32,19 @@ async fn main() -> ExitCode {
         t.tick().await;
         loop {
             t.tick().await;
-            let cambio = estado.lock().ok().and_then(|mut e| e.reevaluar().then(|| (e.nivel.como_str().to_string(), e.json.clone())));
+            let cambio = estado.lock().ok().and_then(|mut e| {
+                e.reevaluar()
+                    .then(|| (e.nivel.como_str().to_string(), e.json.clone()))
+            });
             if let Some((nivel, json)) = cambio {
                 tracing::info!(nivel, "nivel gráfico cambiado");
-                if let Ok(iface) = conexion.object_server().interface::<_, Hardware>(RUTA).await {
-                    let _ = Hardware::nivel_render_cambiado(iface.signal_emitter(), &nivel, &json).await;
+                if let Ok(iface) = conexion
+                    .object_server()
+                    .interface::<_, Hardware>(RUTA)
+                    .await
+                {
+                    let _ = Hardware::nivel_render_cambiado(iface.signal_emitter(), &nivel, &json)
+                        .await;
                 }
             }
         }

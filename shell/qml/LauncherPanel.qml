@@ -42,7 +42,7 @@ Rectangle {
                 Keys.onReturnPressed: card.launchSelected()
                 Keys.onDownPressed: card.selected = Math.min(card.results.length - 1, card.selected + 1)
                 Keys.onUpPressed: card.selected = Math.max(0, card.selected - 1)
-                Text { visible: field.text.length === 0; anchors.verticalCenter: parent.verticalCenter
+                Text { x: 2; visible: field.text.length === 0; anchors.verticalCenter: parent.verticalCenter
                        text: qsTr("Buscar aplicaciones"); color: Theme.textSecondary
                        font: field.font }
             }

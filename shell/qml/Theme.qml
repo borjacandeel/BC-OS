@@ -120,7 +120,7 @@ QtObject {
     readonly property int dockMagnifyRange: 150         // sin confirmar: alcance de la ampliación en px
 
     // ---- Ventanas ------------------------------------------------------------------------
-    readonly property int windowRadius: 20         // Golden Gate: radio único ≈20 pt (Tahoe 26, antes 10) — fuentes secundarias
+    readonly property int windowRadius: 16         // medido en macOS 27 (capturas del creador, 2026-12-21)
     readonly property int titlebarH: 52            // barra de herramientas unificada (sin confirmar)
     readonly property int trafficSize: 14          // macOS 27 (captura 2x): botones de 14 pt cada 23.5
     readonly property int trafficGap: 9
@@ -148,16 +148,19 @@ QtObject {
     property color labelTertiary: dark ? Qt.rgba(1, 1, 1, 0.38) : Qt.rgba(0, 0, 0, 0.32)
     property color separator: dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.10)
     property color fill: dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06)
+    readonly property color fillPressed: dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.16)
     property color fillHover: dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.10)
     property color selection: AppConfig.accent
     // Selección de texto: color propio, más claro que el de énfasis (como macOS), con el texto legible encima
     readonly property color _hl: typeof Settings !== "undefined" && Settings.highlight ? Settings.highlight : AppConfig.accent
     readonly property color textSelection: Qt.rgba(_hl.r, _hl.g, _hl.b, dark ? 0.45 : 0.32)
     property color barText: "#FFFFFF"    // la barra transparente va sobre el fondo oscuro: texto blanco
-    property color windowBg: dark ? "#1E1E22" : "#F5F5F7"
-    property color windowBgInactive: dark ? "#26262A" : "#ECECEE"
-    property color sidebarBg: dark ? "#232328" : "#E8E8EC"
-    property color sidebarBgActive: dark ? "#1B1B20" : "#E1E1E6"  // Golden Gate: barra lateral más oscura en la ventana activa
+    property color windowBg: dark ? "#181818" : "#FFFFFF"      // medido en macOS 27: grises neutros
+    property color windowBgInactive: dark ? "#1C1C1C" : "#F7F7F7"
+    property color sidebarBg: dark ? "#242424" : "#ECECEC"
+    property color sidebarBgActive: dark ? "#242424" : "#ECECEC"
+    // Tarjetas agrupadas de Ajustes, instalador… sobre el fondo de la ventana (macOS 27: #1F1F1F / #F7F7F7)
+    readonly property color cardBg: dark ? "#1F1F1F" : "#F7F7F7"
     property color controlBg: dark ? Qt.rgba(1, 1, 1, 0.08) : "#FFFFFF"
     property color trafficInactive: dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.18)
 
@@ -166,14 +169,27 @@ QtObject {
     readonly property real glassBlur: 48                       // radio de desenfoque del fondo (px a 1080p)
     // Tinte ambiental: el cristal toma un poco del color del fondo de pantalla (como macOS)
     property color ambient: typeof Quick !== "undefined" ? Quick.wallpaperAverage(Settings.wallpaper) : "#808080"   // el login no tiene Quick
+    // Fondos claros con el aspecto oscuro: el cristal se tinta más (como macOS), si no quedaba gris medio y el texto y los
+    // colores (rojo del día, azul de los títulos) no se leían. Sobre fondos oscuros no cambia nada.
+    readonly property real wallLuma: typeof Quick !== "undefined" ? Quick.wallpaperLuma(Settings.wallpaper) : 0.3
+    readonly property real glassAdapt: dark ? Math.max(0, wallLuma - 0.35) * 0.62 : 0
+    // Botones sueltos sobre el fondo de pantalla («Editar widgets», «Editar controles», ×): oscuros en aspecto oscuro
+    // Botones y buscadores sueltos de las barras de herramientas: cápsula de cristal de 34 px en todas las apps
+    readonly property int toolH: 36
+    readonly property color toolFill: dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.05)
+    readonly property color toolRim: dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08)
+    function chip(hover) { return dark ? Qt.rgba(0.14, 0.14, 0.19, hover ? 0.86 : 0.72) : Qt.rgba(1, 1, 1, hover ? 0.95 : 0.80) }
+    readonly property color systemRed: dark ? "#FF5147" : "#FF3B30"      // rojo del sistema sobre cristal
+    // Acento para TEXTO e iconos finos sobre superficies oscuras: un punto más claro que el de los botones
+    readonly property color accentText: dark ? Qt.lighter(AppConfig.accent, 1.22) : AppConfig.accent
     property color glassTintColor: widgetStyle === "tintado"
-                                   ? Qt.tint(dark ? Qt.rgba(0.035, 0.04, 0.11, 1) : Qt.rgba(0.97, 0.97, 0.99, 1), Qt.rgba(AppConfig.accent.r, AppConfig.accent.g, AppConfig.accent.b, 0.32))
-                                   : dark ? Qt.tint(Qt.rgba(0.035, 0.04, 0.11, 1), Qt.rgba(ambient.r, ambient.g, ambient.b, 0.10))
+                                   ? Qt.tint(dark ? Qt.rgba(0.115, 0.115, 0.12, 1) : Qt.rgba(0.97, 0.97, 0.99, 1), Qt.rgba(AppConfig.accent.r, AppConfig.accent.g, AppConfig.accent.b, 0.32))
+                                   : dark ? Qt.tint(Qt.rgba(0.115, 0.115, 0.12, 1), Qt.rgba(ambient.r, ambient.g, ambient.b, 0.10))
                                           : Qt.tint(Qt.rgba(0.97, 0.97, 0.99, 1), Qt.rgba(ambient.r, ambient.g, ambient.b, 0.07))
     readonly property real glassTintMin: dark ? 0.10 : 0.25    // ultratransparente (claro: suelo más alto para que el texto oscuro se lea sobre fondos oscuros)
     readonly property real glassTintMax: dark ? 0.86 : 0.94    // totalmente tintado
     readonly property string widgetStyle: typeof Settings !== "undefined" && Settings.widgetStyle !== undefined ? Settings.widgetStyle : ""
-    readonly property real glassOpacity: (glassTintMin + (glassTintMax - glassTintMin) * tint) * (widgetStyle === "traslucido" ? 0.45 : 1) + (widgetStyle === "oscuro" && dark ? 0.2 : 0)
+    readonly property real glassOpacity: (glassTintMin + (glassTintMax - glassTintMin) * tint) * (widgetStyle === "traslucido" ? 0.45 : 1) + (widgetStyle === "oscuro" && dark ? 0.2 : 0) + glassAdapt
     property color glassRim: dark ? Qt.rgba(1, 1, 1, 0.13) : Qt.rgba(1, 1, 1, 0.75)       // borde fino luminoso (captura)
     property color glassRimLow: dark ? Qt.rgba(1, 1, 1, 0.05) : Qt.rgba(1, 1, 1, 0.30)
     readonly property real glassSpecular: dark ? 0.04 : 0.18   // reflejo superior (refracción uniforme Golden Gate)

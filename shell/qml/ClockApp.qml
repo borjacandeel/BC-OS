@@ -88,33 +88,13 @@ AppWindow {
     }
 
     titlebarContent: [
-        Rectangle {
+        Segmented {
             anchors.horizontalCenter: parent.horizontalCenter; anchors.verticalCenter: parent.verticalCenter
-            width: seg.width + 6; height: 28; radius: 8; color: Theme.tileFill
-            Row {
-                id: seg; x: 3; anchors.verticalCenter: parent.verticalCenter
-                Repeater {
-                    model: [ { k: "mundial", t: qsTr("Hora mundial") }, { k: "cronometro", t: qsTr("Cronómetro") }, { k: "temporizador", t: qsTr("Temporizador") } ]
-                    Rectangle {
-                        required property var modelData
-                        width: st.implicitWidth + 26; height: 22; radius: 6
-                        color: win.tab === modelData.k ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : "white") : "transparent"
-                        Behavior on color { ColorAnimation { duration: Theme.dur(140) } }
-                        Text { id: st; anchors.centerIn: parent; text: modelData.t; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12
-                               font.weight: win.tab === modelData.k ? Font.DemiBold : Font.Normal }
-                        MouseArea { anchors.fill: parent; onClicked: win.tab = modelData.k }
-                    }
-                }
-            }
+            current: win.tab; onPicked: (k) => win.tab = k
+            options: [ { k: "mundial", t: qsTr("Hora mundial") }, { k: "cronometro", t: qsTr("Cronómetro") }, { k: "temporizador", t: qsTr("Temporizador") } ]
         },
-        Rectangle {
-            id: addBtn
-            visible: win.tab === "mundial"
-            anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter
-            width: 30; height: 26; radius: 7; color: addM.containsMouse || cityPop.open ? Theme.tileFill : "transparent"
-            Text { anchors.centerIn: parent; text: "+"; color: Theme.textSecondary; font.pixelSize: 20; font.letterSpacing: Theme.track(20) }
-            MouseArea { id: addM; anchors.fill: parent; hoverEnabled: true; onClicked: cityPop.toggle(addBtn) }
-        }
+        ToolBtn { id: addBtn; visible: win.tab === "mundial"; anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter
+                  icon: "list-add-symbolic"; on: cityPop.open; onClicked: cityPop.toggle(addBtn) }
     ]
 
     // Esfera analógica (también la usan el Dock y los widgets con otro tamaño)

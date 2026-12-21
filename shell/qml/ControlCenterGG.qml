@@ -282,7 +282,7 @@ Item {
             width: parent.width; height: px(26)
             Rectangle {
                 anchors.centerIn: parent; height: px(24); width: editTxt.implicitWidth + px(22); radius: height / 2
-                color: cc.editing ? Theme.accent : Qt.rgba(1, 1, 1, Theme.dark ? (ema.containsMouse ? 0.42 : 0.30) : (ema.containsMouse ? 0.95 : 0.80))
+                color: cc.editing ? Theme.accent : Theme.chip(ema.containsMouse)
                 Text { id: editTxt; anchors.centerIn: parent; text: cc.editing ? qsTr("Listo") : qsTr("Editar controles")
                        color: cc.editing || Theme.dark ? "white" : "#1D1D1F"; font.family: Theme.font; font.pixelSize: px(12); font.weight: Font.DemiBold }
                 MouseArea { id: ema; anchors.fill: parent; hoverEnabled: true; onClicked: cc.editing = !cc.editing }
@@ -319,7 +319,7 @@ Item {
                                     color: Theme.label; font.family: Theme.font; font.pixelSize: px(13)
                                     onAccepted: { Quick.connectWifi(pw.ssid, text); text = ""; pw.visible = false }
                                     Keys.onEscapePressed: { text = ""; pw.visible = false }
-                                    Text { visible: !parent.text; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Contraseña de «%1»").arg(pw.ssid); color: Theme.labelTertiary; font: parent.font } } }
+                                    Text { x: 2; visible: !parent.text; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Contraseña de «%1»").arg(pw.ssid); color: Theme.labelTertiary; font: parent.font } } }
                 }
                 Text { visible: Quick.networks.length === 0; padding: px(10); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(12)
                        text: Quick.busy ? qsTr("Buscando redes…") : qsTr("No se encontraron redes") }

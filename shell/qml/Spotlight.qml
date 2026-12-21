@@ -166,7 +166,7 @@ Item {
         Keys.onReturnPressed: sp.run(sp.results[sp.selected])
         Keys.onDownPressed: sp.stepSel(1)
         Keys.onUpPressed: sp.stepSel(-1)
-        Text { visible: field.text.length === 0; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Búsqueda Spotlight"); color: Theme.labelTertiary; font: field.font }
+        Text { x: 2; visible: field.text.length === 0; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Búsqueda Spotlight"); color: Theme.labelTertiary; font: field.font }
     }
     // Accesos de la barra vacía (como en Tahoe/Golden Gate): Aplicaciones, Archivos, Acciones y Portapapeles
     Row {

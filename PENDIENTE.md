@@ -12,6 +12,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - Releases (creador 2026-11-17): SOLO ISO (ARM64 y x86_64). build/RELEASE-NOTES.md = SOLO las novedades de esa versión, nada más (al empezar la siguiente, se vacía y se empieza de cero).
 - REGLA DE ORO (creador 2026-11-18): si se está generando una imagen y hay que lanzar otra, cancelar la anterior y lanzar la nueva con todo.
 - REGLA DE ORO (creador 2026-11-18): CADA cambio se documenta en README.md, build/RELEASE-NOTES.md y la web (bcos/index.html) en el mismo momento. Con capturas NUEVAS de lo nuevo (docs/escritorio/capturas y assets/projects/bcos de la web), sin dejar las viejas.
+- REGLA (creador 2026-12-21): al acabar CADA parte, pasarle siempre una foto comparativa antes/después (y mandar cosas según salgan).
 - ARM64 únicamente. Base Arch Linux ARM.
 
 ## LISTA REAL DE PENDIENTE (consolidada 2026-12-20; creador: «lista completa, sin bugs, todos los detalles pulidos y perfectos»)
@@ -23,7 +24,15 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
 - [ ] PC con GT 710 (swayfx/nouveau).
 ### B. Técnico (mío) — creador 2026-12-20: «ahora todo eso pendiente, incluso el D»
 - [x] GRUB: el tema propio no funcionaba (creador 2026-12-20). Causa: `loadfont` antes de `terminal_output gfxterm` → «glyphs too large to fit on screen» y menú de texto. Arreglado en bc-grub y mkiso. Además VDI e ISO UEFI (x86_64 y ARM64) arrancan con GRUB + tema (build/lib/grub-efi.sh; systemd-boot de respaldo en la VDI) y bc-actualizar lo pone en VMs ARM64 ya instaladas sin tocar EFI/BOOT. Probado en QEMU con GRUB 2.16 y núcleos de Arch: VDI, CD, USB y BIOS (x86_64) y VDI, CD y USB (ARM64, solo framebuffer UEFI) llegan al núcleo. Falta: verlo en VirtualBox y en el portátil; construcción real en CI.
-- [ ] Barrido de bugs completo: arrancar 0.9.28 en QEMU, recorrer todas las apps/paneles claro/oscuro, capturas, arreglar todo.
+- [~] Barrido de bugs completo (2026-12-21, 112 escenas claro/oscuro revisadas). Corregido: cristal oscuro sobre fondos claros (Theme.glassAdapt), icono de apagar, avisos (cristal vacío, esquinas dentadas, icono de la app: NotifIcon), falso aviso «BC OS está al día» al entrar, cápsulas de 34 px en todas las barras, ruta de la Papelera, banner de la Tienda y vista previa de Liquid Glass (image://redonda), cursor sobre el texto de ayuda, arquitectura real en Acerca de, CI (cargo fmt y fondos en los tests). Falta: repetir barrido al acabar la referencia.
+- [~] Referencia real del creador (8 capturas de su macOS 27, 2026-12-21; NO subirlas). Medidas en docs/escritorio/REFERENCIA-MACOS27.md. Recrear, en este orden:
+  - [x] Barras laterales de borde a borde (todas las apps), línea bajo la barra, colores medidos, controles de barra comunes (ToolBtn, Segmented). Antes/después enviado.
+  - [~] Centro de control (64, separación 12, activos en blanco, ⏪ ▶ ⏩, botón de salida de audio).
+  - [ ] Centro de notificaciones (cabecera arriba, tarjetas de alto variable, pilas, «N notificaciones más», Tiempo y Baterías con aros).
+  - [ ] Aplicaciones (7 columnas, sugerencias, desplazamiento continuo).
+  - [x] Calendario (barra lateral con calendarios editables, mini mes, Día/Semana/Mes/Año, varios días, duración, festivos de España, búsqueda). Antes/después enviado.
+  - [ ] Ajustes (medidas, General con tarjeta y subpáginas, Aspecto).
+  - [ ] Escritorio y Dock (etiquetas, miniaturas de minimizadas con insignia).
 - [ ] Coste por fotograma por software (Launchpad ~7 ms/fotograma): bajarlo.
 - [ ] Ventanas externas: animación al abrir solo con Hyprland (sway no puede).
 - [ ] 200. Consistencia absoluta de proporciones, sombras y materiales (auditoría final).
@@ -32,8 +41,9 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
 - [ ] 20 app Siri / 21 resplandor perimetral de Siri · 45 accesorios de barra de título · 63 AirDrop · 64 ventana tipo Touch ID · 65 Texto en vivo · 66 elevación de sujeto · 67 efectos de mensajes · 43 recuerdos en Fotos.
 - [ ] Requieren IA/servicios: 22 Visual Intelligence · 23 escritura con IA · 24 borrador generativo · 28 reacciones en videollamadas · 29 duplicación del iPhone.
 - [-] 40/41/55 navegador: no aplica (Firefox).
-### D. Iconos (solo si el creador lo pide; icon-designer)
-- [ ] 67 volumen 3D · 68 símbolos tipo SF (parcial) · 78 carpetas con relieve (parcial) · 79 brillo metálico · 89 multicolor en barras laterales · 96 Vista previa · 99 Ajustes.
+### D. Iconos (icon-designer)
+- [x] Hecho 2026-12-21 (comparativa enviada; lint 0/0): volumen, brillo, Vista previa, Ajustes, carpetas con relieve, símbolos laterales nítidos y 21 símbolos nuevos. Queda: carpetas especiales del tema MacOS-Like y «Tue» en bc-calendar.svg (icono fijo de reserva).
+- [x] 67 volumen 3D · 68 símbolos tipo SF (parcial) · 78 carpetas con relieve (parcial) · 79 brillo metálico · 89 multicolor en barras laterales · 96 Vista previa · 99 Ajustes.
 
 ## Pendiente del creador 2026-12-07: «todo lo pendiente, pulido, perfecto y súper optimizado; la versión de VirtualBox no va en ARM, arréglalo; TODOS los detalles visuales»
 - [x] VirtualBox ARM64 (2026-12-08): sin vmwgfx en VirtualBox ARM (/usr/lib/bc/vmwgfx-arranque, «bc.vmwgfx=1» lo fuerza) + bc-efidrm sobre el framebuffer UEFI (bc-pantalla-respaldo). 0.9.25-beta publicada (ISO+VDI) y su VDI ARM64 probada en QEMU con SMBIOS de VirtualBox y solo framebuffer UEFI: login, bienvenida y escritorio OK. 0.9.24-beta sin bc-efidrm (429 de GitHub). Falta solo la prueba del creador en VirtualBox real.

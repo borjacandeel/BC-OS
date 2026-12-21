@@ -89,8 +89,11 @@ QImage GlassProvider::blurredBackground(const QString &path, int sw, int sh, int
 QImage GlassProvider::requestImage(const QString &id, QSize *size, const QSize &) {
     const QStringList p = id.section('?', 0, 0).split('_');
     if (p.size() < 7) return {};
-    const int x = p[0].toInt(), y = p[1].toInt(), w = qMax(1, p[2].toInt()), h = qMax(1, p[3].toInt());
+    const int w = qMax(1, p[2].toInt()), h = qMax(1, p[3].toInt());
     const int r = p[4].toInt(), sw = qMax(1, p[5].toInt()), sh = qMax(1, p[6].toInt());
+    // Superficie que entra desde fuera de la pantalla (avisos): se usa la franja más cercana, nunca un cristal vacío
+    // (se veían los iconos del escritorio a través del aviso)
+    const int x = qBound(1 - w, p[0].toInt(), sw - 1), y = qBound(1 - h, p[1].toInt(), sh - 1);
     const QString path = wallpaperPath();
     // Radio del desenfoque según el nivel de BC Adaptive Renderer (px a 1080p: ultra 32 … mínimo 18)
     const int radius = qMax(10, RenderEngine::blurPxAtomic() * sh / 1080);
@@ -229,4 +232,29 @@ void GlassProvider::refract(QImage &img, int radius, bool leftOnly) {
     pa.setBrush(top);
     QPainterPath inner; inner.addRoundedRect(QRectF(0, 0, rw, h), rr, rr);
     pa.drawPath(inner);
+}
+
+QImage RoundProvider::requestImage(const QString &id, QSize *size, const QSize &requested) {
+    const int radius = id.section('/', 0, 0).toInt(), align = qBound(0, id.section('/', 1, 1).toInt(), 100);
+    QImageReader rd(id.section('/', 2));
+    rd.setAutoTransform(true);
+    const QSize full = rd.size();
+    const QSize want = requested.width() > 0 && requested.height() > 0 ? requested : full;
+    if (!want.isValid() || want.isEmpty()) return {};
+    if (full.isValid() && !full.isEmpty()) rd.setScaledSize(full.scaled(want, Qt::KeepAspectRatioByExpanding));
+    QImage src = rd.read();
+    if (src.isNull()) return {};
+    if (src.width() < want.width() || src.height() < want.height()) src = src.scaled(want, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
+    QImage out(want, QImage::Format_ARGB32_Premultiplied);
+    out.fill(Qt::transparent);
+    QPainter p(&out);
+    p.setRenderHint(QPainter::Antialiasing);
+    p.setPen(Qt::NoPen);
+    QBrush b(src);
+    b.setTransform(QTransform::fromTranslate(-(src.width() - want.width()) / 2, -(src.height() - want.height()) * align / 100));
+    p.setBrush(b);
+    p.drawRoundedRect(QRectF(QPointF(0, 0), want), radius, radius);
+    p.end();
+    if (size) *size = want;
+    return out;
 }

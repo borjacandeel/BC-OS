@@ -117,7 +117,7 @@ Item {
                 onTextChanged: ep.query = text
                 Keys.onEscapePressed: UiState.emojiOpen = false
                 Keys.onReturnPressed: if (ep.shown.length) ep.pick(ep.shown[0][0])
-                Text { visible: !search.text; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Buscar emoji")
+                Text { x: 2; visible: !search.text; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Buscar emoji")
                        color: Theme.labelSecondary; font: search.font }
             }
         }

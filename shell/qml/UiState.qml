@@ -55,7 +55,7 @@ QtObject {
         { kind: "musica", name: qsTr("Música") }, { kind: "papelera", name: qsTr("Papelera") }
     ]
     property bool centerOpen: false
-    property string centerPanel: ""          // subpanel del Control Center abierto («wifi», «bluetooth», «sound»…)
+    property string centerPanel: ""          // subpanel del Control Center abierto («wifi», «bluetooth», «focus»)
     property bool notifCenterOpen: false
     property bool spotlightOpen: false
     property bool missionOpen: false

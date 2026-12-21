@@ -125,7 +125,7 @@ Item {
                 onTextChanged: { lp.all = Apps.search(text); pager.currentIndex = 0 }
                 Keys.onEscapePressed: { if (lp.openFolder >= 0) lp.closeFolder(); else lp.done() }
                 Keys.onReturnPressed: if (lp.apps.length) lp.launch(lp.apps[0].id, lp.apps[0].name)
-                Text { visible: !parent.text; text: qsTr("Aplicaciones"); color: Theme.labelSecondary; font: parent.font }
+                Text { x: 2; visible: !parent.text; text: qsTr("Aplicaciones"); color: Theme.labelSecondary; font: parent.font }
             }
         }
 

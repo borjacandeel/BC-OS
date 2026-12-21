@@ -13,7 +13,7 @@ AppWindow {
     title: qsTr("Música")
     property string section: "songs"     // songs | albums | artists
     property string query: ""
-    readonly property color red: "#FA2D48"
+    readonly property color red: Theme.dark ? "#FF4D66" : "#FA2D48"
     readonly property var cur: Music.current >= 0 ? Music.songs[Music.current] : null
     readonly property var list: Music.songs.map((s, i) => Object.assign({ i: i }, s)).filter(s => query === "" || (s.title + " " + s.artist + " " + s.album).toLowerCase().indexOf(query.toLowerCase()) >= 0)
     readonly property var groups: {
@@ -28,9 +28,9 @@ AppWindow {
         Row {
             x: side.width + 20; anchors.verticalCenter: parent.verticalCenter; spacing: 14
             Repeater {
-                model: [ { t: "⏮", a: "prev" }, { t: Music.playing ? "⏸" : "▶", a: "toggle" }, { t: "⏭", a: "next" } ]
-                Text { required property var modelData; anchors.verticalCenter: parent.verticalCenter; text: modelData.t; color: Theme.textPrimary
-                       font.pixelSize: modelData.a === "toggle" ? 22 : 16
+                model: [ { i: "media-skip-backward-symbolic", a: "prev" }, { i: Music.playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic", a: "toggle" }, { i: "media-skip-forward-symbolic", a: "next" } ]
+                Icon { required property var modelData; anchors.verticalCenter: parent.verticalCenter; name: modelData.i; color: Theme.textPrimary
+                       size: modelData.a === "toggle" ? 24 : 18
                        MouseArea { anchors.fill: parent; anchors.margins: -6
                                    onClicked: modelData.a === "toggle" ? Music.toggle() : (modelData.a === "next" ? Music.next() : Music.previous()) } }
             }
@@ -58,14 +58,14 @@ AppWindow {
         },
         Rectangle {
             anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
-            width: 180; height: 26; radius: 7; color: Theme.tileFill
-            Icon { x: 7; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 13; color: Theme.textSecondary }
-            FieldInset { radius: parent.radius; focused: false }   // hundido y anillo de foco, como macOS
+            width: 180; height: Theme.toolH; radius: height / 2; color: Theme.toolFill
+            Icon { x: 11; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 14; color: Theme.textSecondary }
+            FieldInset { radius: parent.radius; focused: search.activeFocus }   // hundido y anillo de foco, como macOS
             TextInput {
                 cursorDelegate: TextCursor {}
-                x: 26; width: parent.width - 32; anchors.verticalCenter: parent.verticalCenter; color: Theme.textPrimary
-                        font.family: Theme.fontFamily; font.pixelSize: 12; clip: true; onTextChanged: win.query = text
-                        Text { visible: !parent.text; text: qsTr("Buscar"); color: Theme.textSecondary; font: parent.font } }
+                id: search; x: 32; width: parent.width - 44; anchors.verticalCenter: parent.verticalCenter; color: Theme.textPrimary
+                        font.family: Theme.fontFamily; font.pixelSize: 13; clip: true; onTextChanged: win.query = text
+                        Text { x: 2; visible: !parent.text; text: qsTr("Buscar"); color: Theme.textSecondary; font: parent.font } }
         }
     ]
 
@@ -77,7 +77,7 @@ AppWindow {
             y: win.titlebarHeight + 8; x: 10; width: parent.width - 20; spacing: 2
             Text { leftPadding: 8; bottomPadding: 4; text: qsTr("Biblioteca"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.Bold }
             Repeater {
-                model: [ { k: "songs", t: qsTr("Canciones"), i: "audio-x-generic" }, { k: "albums", t: qsTr("Álbumes"), i: "folder-music-symbolic" }, { k: "artists", t: qsTr("Artistas"), i: "system-users-symbolic" } ]
+                model: [ { k: "songs", t: qsTr("Canciones"), i: "audio-note-symbolic" }, { k: "albums", t: qsTr("Álbumes"), i: "folder-music-symbolic" }, { k: "artists", t: qsTr("Artistas"), i: "system-users-symbolic" } ]
                 Rectangle {
                     required property var modelData
                     width: parent.width; height: 30; radius: 7; color: win.section === modelData.k ? Theme.tileFill : "transparent"
