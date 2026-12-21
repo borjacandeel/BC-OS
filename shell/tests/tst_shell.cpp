@@ -17,6 +17,7 @@
 #include "../src/userlist.h"
 #include "../src/swaycontrol.h"
 #include "../src/installer.h"
+#include "../src/weather.h"
 
 class TstShell : public QObject {
     Q_OBJECT
@@ -162,6 +163,30 @@ private slots:
         bool ok = false; double f = 0;
         SystemStatus::parseBrightnessctl("intel_backlight,backlight,500,50%,1000\n", ok, f);
         QVERIFY(ok); QCOMPARE(f, 0.5);
+    }
+    void tiempo() {
+        QCOMPARE(Weather::cityFromZone("Europe/Madrid"), QString("Madrid"));
+        QCOMPARE(Weather::cityFromZone("America/New_York"), QString("Nueva York"));
+        QCOMPARE(Weather::iconFor(0, false), QString("weather-clear-night-fill-symbolic"));
+        QCOMPARE(Weather::iconFor(3, true, 50), QString("weather-windy-symbolic"));
+        QCOMPARE(Weather::iconFor(61, true, 50), QString("weather-showers-symbolic"));   // la lluvia manda sobre el viento
+        QTemporaryDir d;
+        Weather w(nullptr, d.filePath("tiempo.json"));
+        QVERIFY(!w.parse("{}"));
+        QVERIFY(!w.parse("{\"error\":true,\"reason\":\"limit\"}"));
+        QStringList t, te, co, da, wi;
+        for (int i = 0; i < 48; ++i) { t << QString::number(1798000000 / 3600 * 3600 + i * 3600); te << QString::number(10 + i * 0.5); co << "3"; da << "1"; wi << "5"; }
+        const QString j = QString("{\"utc_offset_seconds\":3600,\"current\":{\"temperature_2m\":10.6,\"weather_code\":3,\"is_day\":0,\"wind_speed_10m\":4},"
+            "\"hourly\":{\"time\":[%1],\"temperature_2m\":[%2],\"weather_code\":[%3],\"is_day\":[%4],\"wind_speed_10m\":[%5]},"
+            "\"daily\":{\"temperature_2m_max\":[14.4],\"temperature_2m_min\":[6.5]}}").arg(t.join(','), te.join(','), co.join(','), da.join(','), wi.join(','));
+        const qint64 base = 1798000000 / 3600 * 3600;
+        QVERIFY(w.parse(j.toUtf8(), QDateTime::fromSecsSinceEpoch(base + 5 * 3600 + 60)));
+        QCOMPARE(w.now().value("temp").toInt(), 11);
+        QCOMPARE(w.now().value("max").toInt(), 14);
+        QCOMPARE(w.now().value("text").toString(), QString("Nublado"));
+        QCOMPARE(w.hours().size(), 6);
+        QCOMPARE(w.hours().first().toMap().value("temp").toInt(), 13);   // la primera hora en punto que viene
+        QCOMPARE(w.hours().first().toMap().value("time").toString(), QDateTime::fromSecsSinceEpoch(base + 7 * 3600, Qt::UTC).toString("yyyy-MM-ddTHH:mm:ss"));
     }
     void indiceDeAplicaciones() {
         AppIndex::Entry e;

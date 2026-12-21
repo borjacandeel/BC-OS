@@ -251,11 +251,9 @@ Item {
                         Rectangle {
                             width: 112; height: 72; radius: 12; color: "transparent"
                             border.width: parent.sel ? 3 : 0; border.color: Theme.accent
-                            Rectangle {
+                            RoundGrad {
                                 anchors.fill: parent; anchors.margins: parent.parent.sel ? 5 : 0; radius: 8; clip: true
-                                gradient: Gradient {
-                                    GradientStop { position: 0; color: modelData.v === "dark" ? "#27305A" : "#CFE3FA" }
-                                    GradientStop { position: 1; color: modelData.v === "dark" ? "#141A30" : "#8DB6E6" } }
+                                from: modelData.v === "dark" ? "#27305A" : "#CFE3FA"; to: modelData.v === "dark" ? "#141A30" : "#8DB6E6"
                                 Rectangle { x: 8; y: 8; width: parent.width * 0.62; height: parent.height - 16; radius: 5; color: modelData.v === "dark" ? "#2C2C31" : "#FFFFFF"
                                     Row { x: 5; y: 5; spacing: 3; Repeater { model: [Theme.close, Theme.minimize, Theme.zoom]
                                           Rectangle { required property color modelData; width: 5; height: 5; radius: 2.5; color: modelData } } } }

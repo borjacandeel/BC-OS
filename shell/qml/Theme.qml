@@ -82,7 +82,7 @@ QtObject {
     readonly property int barStatusGap: 18         // captura: centros de iconos cada ≈38 px (icono 20 + 18)
     readonly property int barIconPx: 17
     readonly property int barClockGap: 26          // captura: último icono (1727) → hora (1757)
-    readonly property int barHoverRadius: 6        // sin confirmar
+    readonly property int barHoverRadius: 12       // cápsula completa (medida: 46×24)
     readonly property real barFillGG: 0.0           // captura: barra totalmente transparente sobre el fondo
 
     // ---- Widgets de escritorio (captura) -------------------------------------------------

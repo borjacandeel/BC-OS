@@ -272,8 +272,7 @@ AppWindow {
         Rectangle {
             x: 10; y: 42; width: parent.width - 20; height: 52; radius: 8; color: um.containsMouse ? Theme.tileFill : "transparent"
             readonly property var me: Users.users.find(u => u.name === Sessions.currentUserName()) || Users.users[0]
-            Rectangle { x: 6; anchors.verticalCenter: parent.verticalCenter; width: 38; height: 38; radius: 19
-                        gradient: Gradient { GradientStop { position: 0; color: "#8E9BB2" } GradientStop { position: 1; color: "#5A6478" } }
+            RoundGrad { x: 6; anchors.verticalCenter: parent.verticalCenter; width: 38; height: 38; radius: 19; from: "#8E9BB2"; to: "#5A6478"
                         Text { anchors.centerIn: parent; text: parent.parent.me ? parent.parent.me.display.charAt(0).toUpperCase() : "?"; color: "white"
                                font.family: Theme.fontFamily; font.pixelSize: 17; font.weight: Font.DemiBold } }
             Column { x: 52; anchors.verticalCenter: parent.verticalCenter
@@ -1163,8 +1162,7 @@ AppWindow {
             // Como «Acerca de este Mac»: logo grande, nombre y versión del sistema
             Item {
                 visible: Theme.gg; width: parent.width; height: 150
-                Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: 4; width: 96; height: 96; radius: 22
-                            gradient: Gradient { GradientStop { position: 0; color: "#2B2F6E" } GradientStop { position: 1; color: "#0B1033" } }
+                RoundGrad { anchors.horizontalCenter: parent.horizontalCenter; y: 4; width: 96; height: 96; radius: 22; from: "#2B2F6E"; to: "#0B1033"
                             Brand { anchors.centerIn: parent; logoHeight: 26 } }
                 Label { anchors.horizontalCenter: parent.horizontalCenter; y: 110; text: Monitor.osName; font.pixelSize: 22; font.letterSpacing: Theme.track(22); font.weight: Font.Bold }
             }

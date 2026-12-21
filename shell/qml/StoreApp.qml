@@ -189,10 +189,9 @@ AppWindow {
                 id: disc; x: 28; y: 18; width: parent.width - 56; spacing: 16
                 Text { text: qsTr("Descubrir"); color: Theme.textPrimary; font.family: Theme.displayFor(26); font.pixelSize: 26; font.letterSpacing: Theme.track(26); font.weight: Font.Bold }
                 // Destacado (banner)
-                Rectangle {
+                RoundGrad {
                     id: banner
-                    width: parent.width; height: 190; radius: 14
-                    gradient: Gradient { orientation: Gradient.Horizontal; GradientStop { position: 0; color: "#2C1F6B" } GradientStop { position: 1; color: "#0A4FA8" } }
+                    width: parent.width; height: 190; radius: 14; horizontal: true; from: "#2C1F6B"; to: "#0A4FA8"
                     Image { anchors.fill: parent; opacity: 0.55; asynchronous: true
                             // Redondeada en origen (sin «clip», que dejaba las esquinas de la foto fuera de la curva); solo la parte baja
                             sourceSize: Qt.size(Math.round(banner.width), 190); source: "image://redonda/14/100/:/BCShell/assets/wallpaper-default.png" }

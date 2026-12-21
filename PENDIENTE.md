@@ -27,9 +27,9 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
 - [~] Barrido de bugs completo (2026-12-21, 112 escenas claro/oscuro revisadas). Corregido: cristal oscuro sobre fondos claros (Theme.glassAdapt), icono de apagar, avisos (cristal vacío, esquinas dentadas, icono de la app: NotifIcon), falso aviso «BC OS está al día» al entrar, cápsulas de 34 px en todas las barras, ruta de la Papelera, banner de la Tienda y vista previa de Liquid Glass (image://redonda), cursor sobre el texto de ayuda, arquitectura real en Acerca de, CI (cargo fmt y fondos en los tests). Falta: repetir barrido al acabar la referencia.
 - [~] Referencia real del creador (8 capturas de su macOS 27, 2026-12-21; NO subirlas). Medidas en docs/escritorio/REFERENCIA-MACOS27.md. Recrear, en este orden:
   - [x] Barras laterales de borde a borde (todas las apps), línea bajo la barra, colores medidos, controles de barra comunes (ToolBtn, Segmented). Antes/después enviado.
-  - [~] Centro de control (64, separación 12, activos en blanco, ⏪ ▶ ⏩, botón de salida de audio).
-  - [ ] Centro de notificaciones (cabecera arriba, tarjetas de alto variable, pilas, «N notificaciones más», Tiempo y Baterías con aros).
-  - [ ] Aplicaciones (7 columnas, sugerencias, desplazamiento continuo).
+  - [x] Centro de control (64, separación 12, activos en blanco, ⏪ ▶ ⏩, botón de salida de audio).
+  - [x] Centro de notificaciones (cabecera arriba, tarjetas de alto variable, pilas, «N notificaciones más», Tiempo y Baterías con aros).
+  - [~] Aplicaciones (7 columnas, sugerencias, desplazamiento continuo).
   - [x] Calendario (barra lateral con calendarios editables, mini mes, Día/Semana/Mes/Año, varios días, duración, festivos de España, búsqueda). Antes/después enviado.
   - [ ] Ajustes (medidas, General con tarjeta y subpáginas, Aspecto).
   - [ ] Escritorio y Dock (etiquetas, miniaturas de minimizadas con insignia).
@@ -42,7 +42,8 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
 - [ ] Requieren IA/servicios: 22 Visual Intelligence · 23 escritura con IA · 24 borrador generativo · 28 reacciones en videollamadas · 29 duplicación del iPhone.
 - [-] 40/41/55 navegador: no aplica (Firefox).
 ### D. Iconos (icon-designer)
-- [x] Hecho 2026-12-21 (comparativa enviada; lint 0/0): volumen, brillo, Vista previa, Ajustes, carpetas con relieve, símbolos laterales nítidos y 21 símbolos nuevos. Queda: carpetas especiales del tema MacOS-Like y «Tue» en bc-calendar.svg (icono fijo de reserva).
+- [x] Hecho 2026-12-21 (comparativa enviada; lint 0/0): volumen, brillo, Vista previa, Ajustes, carpetas con relieve, símbolos laterales nítidos y 21 símbolos nuevos. Queda: carpetas especiales del tema MacOS-Like.
+- [x] 2026-12-21 (icon-designer; lint 0/0, SPEC §3.9; falta usarlos en QML): símbolos para Centro de control y Ajustes (aspecto, volumen relleno, salida de audio, Escritorio y Dock, duplicar ventana, Organizador Visual, brillo bajo/alto, calendario) y «MAR» en vez de «Tue» en el icono de Calendario.
 - [x] 67 volumen 3D · 68 símbolos tipo SF (parcial) · 78 carpetas con relieve (parcial) · 79 brillo metálico · 89 multicolor en barras laterales · 96 Vista previa · 99 Ajustes.
 
 ## Pendiente del creador 2026-12-07: «todo lo pendiente, pulido, perfecto y súper optimizado; la versión de VirtualBox no va en ARM, arréglalo; TODOS los detalles visuales»

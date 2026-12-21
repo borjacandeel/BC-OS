@@ -7,7 +7,7 @@ Item {
     id: cc
     readonly property real s: Theme.s
     function px(v) { return Math.round(v * s) }
-    // macOS 27: sin panel de fondo, módulos de vidrio sueltos (pastillas de 140×62, círculos de 62, sliders de 292×60)
+    // macOS 27: sin panel de fondo, módulos de vidrio sueltos (pastillas de 140×64, círculos de 64, deslizadores de 292×64, cada 12)
     width: px(292) + (main ? 0 : px(24))
     height: col.height + (main ? px(2) : px(24))
     Binding { target: Quick; property: "active"; value: cc.visible }
@@ -15,7 +15,7 @@ Item {
     // Controles editables (como «Editar controles» de macOS): qué módulos se muestran, guardado en Ajustes
     readonly property var defaults: ["red", "accesos", "pantalla", "sonido", "musica"]
     readonly property var catalog: [
-        { k: "red", t: qsTr("Red, Concentración y Mosaico"), i: "network-wireless-signal-excellent-symbolic" },
+        { k: "red", t: qsTr("Red, Modos y Mosaico"), i: "network-wireless-signal-excellent-symbolic" },
         { k: "accesos", t: qsTr("Aspecto, Captura, Bloquear, Portapapeles"), i: "camera-photo-symbolic" },
         { k: "pantalla", t: qsTr("Pantalla"), i: "display-brightness-symbolic" },
         { k: "sonido", t: qsTr("Sonido"), i: "audio-volume-high-symbolic" },
@@ -24,7 +24,7 @@ Item {
         { k: "calculadora", t: qsTr("Calculadora"), i: "view-grid-symbolic" },
         { k: "notas", t: qsTr("Nota rápida"), i: "document-edit-symbolic" },
         { k: "ajustes", t: qsTr("Ajustes del Sistema"), i: "preferences-system-symbolic" } ].concat(Sway.hyprland ? [
-        { k: "organizador", t: qsTr("Organizador visual"), i: "view-sidebar-symbolic" } ] : [])
+        { k: "organizador", t: qsTr("Organizador visual"), i: "stage-manager-symbolic" } ] : [])
     readonly property var extras: ["noche", "calculadora", "notas", "ajustes", "organizador"]
     readonly property var shownList: { try { const v = JSON.parse(Settings.ccModules || "null"); return Array.isArray(v) ? v : defaults } catch (e) { return defaults } }
     property bool editing: false
@@ -43,62 +43,87 @@ Item {
         Rectangle { anchors.centerIn: parent; width: px(9); height: px(2); radius: 1; color: "white" }
         MouseArea { anchors.fill: parent; anchors.margins: -px(4); onClicked: cc.toggleModule(parent.key) }
     }
-    // Pastilla: círculo con icono (activo: blanco con el icono en azul) + nombre y estado
+    // Pastilla: círculo de 36 con icono (activo: blanco con el icono en el color de énfasis) + nombre y estado (hasta 2 líneas)
     component Pill: Item {
         id: pl
         property string icon; property string label; property string status
         property bool on: false; property bool available: true; property string key: ""
         signal toggled(); signal expand()
-        width: px(140); height: px(62)
+        width: px(140); height: px(64)
         rotation: cc.editing && key !== "" ? wob.r : 0
         Glass { anchors.fill: parent; radius: height / 2; tintBoost: 0.10; shadow: false; glint: true }
         // No disponible: velo del color del cristal sobre el contenido (el cristal sigue opaco y legible en modo claro)
         Rectangle { z: 5; anchors.fill: parent; radius: height / 2; visible: !pl.available; color: Theme.glassTintColor; opacity: 0.55 }
-        Rectangle { x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(38); height: width; radius: width / 2
-                    color: pl.on ? "#FFFFFF" : Qt.rgba(1, 1, 1, Theme.dark ? 0.16 : 0.55)
+        Rectangle { x: px(14); anchors.verticalCenter: parent.verticalCenter; width: px(36); height: width; radius: width / 2
+                    color: pl.on ? "#FFFFFF" : Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.10)
                     Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
-                    Icon { anchors.centerIn: parent; name: pl.icon; size: px(18); color: pl.on ? Theme.accent : Theme.label }
+                    Icon { anchors.centerIn: parent; name: pl.icon; size: px(19); color: pl.on ? Theme.accent : Theme.label }
                     MouseArea { anchors.fill: parent; enabled: pl.available && !cc.editing; onClicked: pl.toggled() } }
-        Column { x: px(58); anchors.verticalCenter: parent.verticalCenter; width: parent.width - px(64)
+        Column { x: px(56); anchors.verticalCenter: parent.verticalCenter; width: parent.width - px(66); spacing: 1
                  Text { text: pl.label; color: Theme.label; font.family: Theme.font; font.pixelSize: px(13); font.weight: Font.DemiBold; width: parent.width; fontSizeMode: Text.HorizontalFit; minimumPixelSize: px(10); elide: Text.ElideRight }
-                 Text { visible: text !== ""; text: pl.status; color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(11); width: parent.width; elide: Text.ElideRight } }
+                 Text { visible: text !== ""; text: pl.status; color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(11); lineHeight: 0.95; width: parent.width
+                        wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight } }
         MouseArea { x: px(54); width: parent.width - px(54); height: parent.height; enabled: pl.available && !cc.editing; onClicked: pl.expand() }
         Badge { key: pl.key }
     }
-    // Botón redondo de 62
+    // Botón redondo de 64: activo, relleno blanco con el símbolo negro
     component Round: Item {
         id: rd
         property string icon; property bool on: false; property string key: ""; property string tip
         signal clicked()
-        width: px(62); height: px(62)
+        width: px(64); height: px(64)
         rotation: cc.editing && key !== "" ? wob.r : 0
         Glass { anchors.fill: parent; radius: width / 2; tintBoost: 0.10; shadow: false; glint: true }
-        Rectangle { anchors.fill: parent; radius: width / 2; color: rd.on ? Theme.accent : (rma.containsMouse ? Qt.rgba(1, 1, 1, 0.10) : "transparent") }
-        Icon { anchors.centerIn: parent; name: rd.icon; size: px(22); color: rd.on ? "white" : Theme.label }
+        Rectangle { anchors.fill: parent; radius: width / 2; color: rd.on ? "white" : Theme.label; opacity: rd.on ? 1 : rma.pressed ? 0.20 : rma.containsMouse ? 0.10 : 0
+                    Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durHover) } } }
+        Icon { anchors.centerIn: parent; name: rd.icon; size: px(24); color: rd.on ? "#000000" : Theme.label }
         MouseArea { id: rma; anchors.fill: parent; hoverEnabled: true; enabled: !cc.editing; onClicked: rd.clicked() }
         Badge { key: rd.key }
     }
-    // Deslizador en pastilla de 292×60 (título arriba, iconos a los lados)
+    // Deslizador de 292×64: título arriba, barra fina de 4 sin tirador entre los símbolos y, si procede, botón redondo a la derecha
     component SliderPill: Item {
         id: sp
         property string title; property string icon; property string iconMax; property real value: 0; property bool available: true; property string key: ""
+        property string button: ""         // símbolo del botón de la derecha (salida de audio)
         signal moved(real v)
-        width: px(292); height: px(60)
+        signal buttonClicked()
+        width: px(292); height: px(64)
         rotation: cc.editing && key !== "" ? wob.r : 0
-        Glass { anchors.fill: parent; radius: px(26); tintBoost: 0.10; shadow: false; glint: true }
-        Rectangle { z: 5; anchors.fill: parent; radius: px(26); visible: !sp.available; color: Theme.glassTintColor; opacity: 0.55 }
-        Text { x: px(16); y: px(9); text: sp.title; color: Theme.label; font.family: Theme.font; font.pixelSize: px(13); font.weight: Font.DemiBold }
-        Icon { x: px(14); y: px(33); name: sp.icon; size: px(15); color: Theme.label }
-        Icon { anchors.right: parent.right; anchors.rightMargin: px(14); y: px(33); name: sp.iconMax || sp.icon; size: px(17); color: Theme.label }
+        Glass { anchors.fill: parent; radius: px(24); tintBoost: 0.10; shadow: false; glint: true }
+        Text { x: px(16); y: px(19) - height / 2; text: sp.title; color: Theme.label; font.family: Theme.font; font.pixelSize: px(13); font.weight: Font.DemiBold }
         Item {
-            x: px(38); y: px(36); width: parent.width - px(76); height: px(8)
-            Rectangle { anchors.fill: parent; radius: height / 2; color: Qt.rgba(Theme.label.r, Theme.label.g, Theme.label.b, 0.18) }
-            Rectangle { width: Math.max(height, sp.value * parent.width); height: parent.height; radius: height / 2; color: Theme.label }
-            MouseArea { anchors.fill: parent; anchors.margins: -px(10); enabled: sp.available && !cc.editing
-                        function upd(m) { sp.moved(Math.max(0, Math.min(1, (m.x - px(10)) / (width - px(20))))) }
-                        onPressed: (m) => upd(m); onPositionChanged: (m) => { if (pressed) upd(m) } }
+            anchors.fill: parent; opacity: sp.available ? 1 : 0.4
+            Icon { x: px(22) - width / 2; y: px(42) - height / 2; name: sp.icon; size: px(15); color: Theme.label }
+            Icon { x: parent.width - px(sp.button ? 61 : 24) - width / 2; y: px(42) - height / 2; name: sp.iconMax || sp.icon; size: px(17); color: Theme.label }
+            Item {
+                id: trk
+                x: px(36); y: px(42) - height / 2; width: parent.width - x - px(sp.button ? 77 : 37); height: px(4)
+                Rectangle { anchors.fill: parent; radius: height / 2; color: Qt.rgba(Theme.label.r, Theme.label.g, Theme.label.b, 0.18) }
+                // Al arrastrar la barra engorda un poco, como en macOS 27
+                Rectangle { anchors.verticalCenter: parent.verticalCenter; width: sp.available ? Math.max(sp.value > 0 ? height : 0, sp.value * parent.width) : 0
+                            height: trkMa.pressed ? px(7) : px(4); radius: height / 2; color: Theme.label
+                            Behavior on height { NumberAnimation { duration: Theme.d(160); easing: Theme.springSmooth } } }
+                MouseArea { id: trkMa; anchors.fill: parent; anchors.margins: -px(12); enabled: sp.available && !cc.editing
+                            function upd(m) { sp.moved(Math.max(0, Math.min(1, (m.x - px(12)) / (width - px(24))))) }
+                            onPressed: (m) => upd(m); onPositionChanged: (m) => { if (pressed) upd(m) } 
+                            onWheel: (w) => sp.moved(Math.max(0, Math.min(1, sp.value + (w.angleDelta.y > 0 ? 0.04 : -0.04)))) }
+            }
         }
+        Rectangle {
+            visible: sp.button !== ""; x: parent.width - px(27) - width / 2; y: px(42) - height / 2; width: px(26); height: width; radius: width / 2
+            color: Theme.label; opacity: spb.pressed ? 0.42 : spb.containsMouse ? 0.34 : 0.24
+        }
+        Icon { visible: sp.button !== ""; x: parent.width - px(27) - width / 2; y: px(42) - height / 2; size: px(15); name: sp.button || "audio-headphones-symbolic"; color: Theme.label
+               MouseArea { id: spb; anchors.fill: parent; anchors.margins: -px(6); hoverEnabled: true; enabled: sp.available && !cc.editing; onClicked: sp.buttonClicked() } }
         Badge { key: sp.key }
+    }
+    // ⏪ ⏩: dos triángulos seguidos, como los controles de reproducción de macOS
+    component Skip: Item {
+        id: sk
+        property bool back: false
+        width: px(23); height: px(16)
+        transform: Scale { origin.x: sk.width / 2; xScale: sk.back ? -1 : 1 }
+        Repeater { model: 2; Icon { required property int index; x: index * px(9.5); size: px(16); name: "media-playback-start-symbolic"; color: Theme.label } }
     }
 
     component Module: Item {
@@ -175,13 +200,13 @@ Item {
     }
     Column {
         id: col
-        x: cc.main ? 0 : px(12); y: cc.main ? 0 : px(12); width: px(292); spacing: px(14)
+        x: cc.main ? 0 : px(12); y: cc.main ? 0 : px(12); width: px(292); spacing: px(12)
 
         // Filas 1-2: Wi-Fi y Bluetooth (izquierda) y En reproducción (derecha, 140×140)
         Row {
             visible: cc.main && (cc.has("red") || cc.has("musica")); spacing: px(12)
             Column {
-                visible: cc.has("red"); spacing: px(14)
+                visible: cc.has("red"); spacing: px(12)
                 Pill { key: "red"; icon: Icons.networkIcon(true, false, SystemStatus.online && !SystemStatus.wired ? SystemStatus.signalBars(SystemStatus.signal) : 3); label: qsTr("Wi-Fi"); available: SystemStatus.hasWifi
                        on: SystemStatus.wifiEnabled; status: SystemStatus.online && !SystemStatus.wired ? SystemStatus.connection : (SystemStatus.wifiEnabled ? qsTr("Activado") : qsTr("Desactivado"))
                        onToggled: SystemStatus.setWifi(!SystemStatus.wifiEnabled); onExpand: { UiState.centerPanel = "wifi"; Quick.scanWifi() } }
@@ -190,22 +215,24 @@ Item {
                        onToggled: SystemStatus.setBluetooth(!SystemStatus.bluetoothOn); onExpand: { UiState.centerPanel = "bluetooth"; Quick.scanBluetooth() } }
             }
             Item {
-                visible: cc.has("musica"); width: px(140); height: px(138)
+                visible: cc.has("musica"); width: px(140); height: px(140)
                 rotation: cc.editing ? wob.r : 0
                 Glass { anchors.fill: parent; radius: px(30); tintBoost: 0.10; shadow: false; glint: true }
-                Rectangle { x: px(14); y: px(14); width: px(42); height: width; radius: px(9); color: Qt.rgba(1, 1, 1, 0.16)
-                            Icon { anchors.centerIn: parent; name: "media-playback-start-symbolic"; size: px(16); color: Theme.labelSecondary } }
-                Text { x: px(14); y: px(70); width: parent.width - px(28); elide: Text.ElideRight
-                       text: Quick.media.available ? Quick.media.title : qsTr("Sin reproducción"); color: Theme.label
+                Rectangle { x: px(14); y: px(14); width: px(40); height: width; radius: px(8); color: Theme.label; opacity: 0.13 }
+                Icon { visible: Quick.media.available; x: px(34) - width / 2; y: px(34) - height / 2; name: "audio-note-symbolic"; size: px(18); color: Theme.labelSecondary }
+                Text { x: px(14); y: px(79) - height / 2; width: parent.width - px(28); elide: Text.ElideRight
+                       text: Quick.media.available ? Quick.media.title : qsTr("Sin contenido"); color: Theme.label
                        font.family: Theme.font; font.pixelSize: px(13); font.weight: Font.DemiBold }
-                Row {
-                    x: px(18); y: px(100); spacing: px(18); opacity: Quick.media.available ? 1 : 0.45
+                Item {
+                    anchors.fill: parent; opacity: Quick.media.available ? 1 : 0.4
+                    Skip { back: true; x: px(29) - width / 2; y: px(112) - height / 2 }
+                    Icon { x: px(71) - width / 2; y: px(112) - height / 2; size: px(26); color: Theme.label
+                           name: Quick.media.playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic" }
+                    Skip { x: px(111) - width / 2; y: px(112) - height / 2 }
                     Repeater {
-                        model: [ { i: "media-skip-backward-symbolic", c: "previous" },
-                                 { i: Quick.media.playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic", c: "play-pause" },
-                                 { i: "media-skip-forward-symbolic", c: "next" } ]
-                        Icon { required property var modelData; name: modelData.i; size: px(20); color: Theme.label
-                               MouseArea { anchors.fill: parent; anchors.margins: -px(4); enabled: Quick.media.available && !cc.editing; onClicked: Quick.mediaCommand(modelData.c) } }
+                        model: ["previous", "play-pause", "next"]
+                        MouseArea { required property string modelData; required property int index; x: px(8) + index * px(42); y: px(94); width: px(42); height: px(36)
+                                    enabled: Quick.media.available && !cc.editing; onClicked: Quick.mediaCommand(modelData) }
                     }
                 }
                 Badge { key: "musica" }
@@ -223,17 +250,18 @@ Item {
         // Fila 4: Aspecto y Captura (círculos) y Concentración (pastilla)
         Row {
             visible: cc.main && cc.has("accesos"); spacing: px(12)
-            Round { key: "accesos"; icon: Theme.dark ? "weather-clear-symbolic" : "weather-clear-night-symbolic"
+            Round { key: "accesos"; icon: "appearance-symbolic"; on: Theme.dark
                     onClicked: Settings.appearance = Theme.dark ? "light" : "dark" }
             Round { icon: "camera-photo-symbolic"; onClicked: { UiState.closePopups(); Launcher.run("bc-screenshot", []) } }
-            Pill { icon: "weather-clear-night-fill-symbolic"; label: qsTr("Concentración")
+            Pill { icon: "weather-clear-night-fill-symbolic"; label: qsTr("Modos")
                    on: UiState.mode === "focus" || SystemStatus.dnd; status: on ? qsTr("Activado") : ""
                    onToggled: Settings.mode = (UiState.mode === "focus" ? "" : "focus"); onExpand: UiState.centerPanel = "focus" }
         }
-        SliderPill { visible: cc.main && cc.has("pantalla"); key: "pantalla"; title: qsTr("Pantalla"); icon: "display-brightness-symbolic"
+        SliderPill { visible: cc.main && cc.has("pantalla"); key: "pantalla"; title: qsTr("Pantalla"); icon: "brightness-low-symbolic"; iconMax: "brightness-high-symbolic"
                      available: SystemStatus.hasBacklight; value: SystemStatus.brightness; onMoved: (v) => SystemStatus.setBrightness(Math.max(0.05, v)) }
-        SliderPill { visible: cc.main && cc.has("sonido"); key: "sonido"; title: qsTr("Sonido"); icon: Icons.volumeIcon(SystemStatus.volume, SystemStatus.muted); iconMax: "audio-volume-high-symbolic"
-                     available: SystemStatus.audioAvailable; value: SystemStatus.muted ? 0 : SystemStatus.volume; onMoved: (v) => SystemStatus.setVolume(v) }
+        SliderPill { visible: cc.main && cc.has("sonido"); key: "sonido"; title: qsTr("Sonido"); icon: SystemStatus.muted || SystemStatus.volume <= 0.001 ? "audio-volume-muted-fill-symbolic" : "audio-volume-low-fill-symbolic"; iconMax: "audio-volume-high-fill-symbolic"
+                     available: SystemStatus.audioAvailable; value: SystemStatus.muted ? 0 : SystemStatus.volume; onMoved: (v) => SystemStatus.setVolume(v)
+                     button: "audio-output-symbolic"; onButtonClicked: { UiState.centerPanel = "sound"; Quick.scanAudio() } }
         // Controles añadidos: círculos
         Flow {
             visible: cc.main && cc.extras.some(k => cc.has(k)); width: parent.width; spacing: px(12)
@@ -279,12 +307,12 @@ Item {
         // «Editar controles» (pastilla centrada, como en macOS 27)
         Item {
             visible: cc.main
-            width: parent.width; height: px(26)
+            width: parent.width; height: px(28)
             Rectangle {
-                anchors.centerIn: parent; height: px(24); width: editTxt.implicitWidth + px(22); radius: height / 2
-                color: cc.editing ? Theme.accent : Theme.chip(ema.containsMouse)
+                anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; height: px(24); width: editTxt.implicitWidth + px(20); radius: height / 2
+                color: cc.editing ? Theme.accent : Theme.chip(ema.containsMouse); border.width: cc.editing ? 0 : 1; border.color: Theme.toolRim
                 Text { id: editTxt; anchors.centerIn: parent; text: cc.editing ? qsTr("Listo") : qsTr("Editar controles")
-                       color: cc.editing || Theme.dark ? "white" : "#1D1D1F"; font.family: Theme.font; font.pixelSize: px(12); font.weight: Font.DemiBold }
+                       color: cc.editing ? "white" : Theme.dark ? "#B8B8BC" : "#5A5A5E"; font.family: Theme.font; font.pixelSize: px(12); font.weight: cc.editing ? Font.DemiBold : Font.Medium }
                 MouseArea { id: ema; anchors.fill: parent; hoverEnabled: true; onClicked: cc.editing = !cc.editing }
             }
         }
@@ -294,7 +322,7 @@ Item {
             visible: UiState.centerPanel !== ""
             width: parent.width; height: px(34)
             Text { anchors.verticalCenter: parent.verticalCenter; x: px(4); color: Theme.label; font.family: Theme.font; font.pixelSize: px(15); font.weight: Font.Bold
-                   text: ({ wifi: qsTr("Wi-Fi"), bluetooth: qsTr("Bluetooth"), focus: qsTr("Concentración") })[UiState.centerPanel] || "" }
+                   text: ({ wifi: qsTr("Wi-Fi"), bluetooth: qsTr("Bluetooth"), focus: qsTr("Modos"), sound: qsTr("Sonido") })[UiState.centerPanel] || "" }
             Rectangle {
                 anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; width: px(26); height: width; radius: width / 2; color: Theme.fill
                 Icon { anchors.centerIn: parent; name: "go-previous-symbolic"; size: px(14); color: Theme.label }
@@ -359,6 +387,29 @@ Item {
                         Text { x: px(36); anchors.verticalCenter: parent.verticalCenter; text: modelData.name; color: Theme.label; font.family: Theme.font
                                font.pixelSize: px(13); width: parent.width - px(46); elide: Text.ElideRight }
                         MouseArea { id: bma; anchors.fill: parent; hoverEnabled: true; onClicked: Quick.toggleBluetoothDevice(modelData.mac, !modelData.connected) }
+                    }
+                }
+            }
+        }
+        Module {
+            visible: UiState.centerPanel === "sound"
+            width: parent.width; height: Math.min(px(320), auCol.height + px(12))
+            clip: true
+            Column {
+                id: auCol; x: px(6); y: px(6); width: parent.width - px(12)
+                Text { padding: px(8); bottomPadding: px(4); text: qsTr("Salida"); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(11); font.weight: Font.Bold }
+                Text { visible: Quick.audioOutputs.length === 0; padding: px(10); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(12); text: qsTr("No hay salidas de audio") }
+                Repeater {
+                    model: Quick.audioOutputs.slice(0, 8)
+                    delegate: Rectangle {
+                        required property var modelData
+                        width: auCol.width; height: px(36); radius: px(10); color: aum.containsMouse ? Theme.fillHover : "transparent"
+                        Rectangle { x: px(6); anchors.verticalCenter: parent.verticalCenter; width: px(26); height: width; radius: width / 2
+                                    color: modelData.active ? Theme.selection : Theme.fill
+                                    Icon { anchors.centerIn: parent; name: modelData.icon; size: px(14); color: modelData.active ? "white" : Theme.label } }
+                        Text { x: px(42); anchors.verticalCenter: parent.verticalCenter; width: parent.width - px(50); elide: Text.ElideRight; text: modelData.name; color: Theme.label
+                               font.family: Theme.font; font.pixelSize: px(13); font.weight: modelData.active ? Font.DemiBold : Font.Normal }
+                        MouseArea { id: aum; anchors.fill: parent; hoverEnabled: true; onClicked: Quick.setAudioOutput(modelData.id) }
                     }
                 }
             }

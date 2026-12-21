@@ -1,6 +1,6 @@
 # SPEC — Pack de iconos BC OS (macOS minimal)
 
-Fuente de verdad del pack. Versión 0.4.0 (añade §3.7, símbolos de barra lateral a 16 px, §3.8, Tiempo y Baterías, y §7.10, volumen común del Dock; 0.3.0: §7.8, iconos propios del Dock MacOS-Like, y §7.9, cursor de espera; 0.2.0: §7.7, capas de vidrio «Golden Gate»). La parte ejecutable vive en `icons/scripts/lib/spec.mjs` (constantes) y `icons/scripts/lint.mjs` (reglas): si algo de aquí cambia, cambia también allí. Todo icono nuevo debe pasar `npm run lint` sin errores ni avisos.
+Fuente de verdad del pack. Versión 0.5.0 (añade §3.9, Centro de control y Ajustes; 0.4.0: §3.7, símbolos de barra lateral a 16 px, §3.8, Tiempo y Baterías, y §7.10, volumen común del Dock; 0.3.0: §7.8, iconos propios del Dock MacOS-Like, y §7.9, cursor de espera; 0.2.0: §7.7, capas de vidrio «Golden Gate»). La parte ejecutable vive en `icons/scripts/lib/spec.mjs` (constantes) y `icons/scripts/lint.mjs` (reglas): si algo de aquí cambia, cambia también allí. Todo icono nuevo debe pasar `npm run lint` sin errores ni avisos.
 
 Originalidad: se capta la sensación de macOS (proporciones, suavidad, luz) sin copiar glifos de SF Symbols ni iconos de apps de Apple. Cada path es propio. Sin logo ni nombres de Apple.
 
@@ -88,6 +88,16 @@ Se pintan a 16 px, cada uno con su color, junto a texto de 13 px. A ese tamaño 
 ### 3.8 Tiempo y Baterías (0.4.0)
 - `weather-*` son rellenos, para pintar en blanco sobre degradado a 16–28 px; hacen familia con `weather-clear-fill` y `weather-clear-night-fill`. Sin sufijo `-fill` porque no tienen variante de contorno. Nube baja (base en y=20) si asoma un astro detrás; nube alta (base en y=13.5) si cae algo. Entre astro y nube, hueco real de 1.4. `weather-windy` es de trazo.
 - `laptop-fill`, `input-mouse-fill`, `input-keyboard-fill`, `audio-headphones-fill`, `phone-fill`, `input-gaming-fill`: siluetas macizas para el aro de batería (22 px). Los detalles son huecos reales (`evenodd`) de 1.5 a 2 de ancho; en esos casos la silueta va sin trazo y ampliada 0.75.
+
+### 3.9 Centro de control y Ajustes (0.5.0)
+Se pintan de 15 a 26 px, teñidos, sobre vidrio o sobre un círculo blanco.
+- `audio-volume-<muted|low|medium|high>-fill`: el mismo altavoz macizo en los cuatro (`M3 9.5v5h3.2l4.3 3.8V5.7L6.2 9.5z`), para que no salte al cambiar de nivel. Ondas de §3.2 con centro en (11,12), 0.5 más a la derecha que en la variante regular, para separarlas de la masa. Los cuatro llevan `@16`, también con altavoz común.
+- `audio-output`: sector macizo de ±32° con vértice en (12,12.75) y base concéntrica (r 8.75), dentro de dos anillos abiertos por abajo (r 4.75 hasta ±112°, r 8.75 hasta ±128°).
+- `appearance`: círculo r 8.75, mitad derecha llena y disco central r 4.5 invertido.
+- `brightness-low` y `brightness-high`: núcleo macizo r 2.75 con rayos de 1 (6 a 7), y r 3.75 con rayos de 2.5 (7.25 a 9.75). `display-brightness` sigue siendo el símbolo general.
+- `desktop-dock`: pantalla de §3.7 con bandeja maciza 12×3.75; se distingue de `user-desktop`, que lleva una línea.
+- `window-duplicate`: dos ventanas (trasera 15×10.5, delantera 13.5×10.5) con hueco de 3 entre trazos. `stage-manager`: ventana 13.5×13.5 con barra de título y tres miniaturas macizas 4.5×3.
+- `sidebar-calendar`: hoja 16.5×16.5 con cabecera maciza y 3×2 puntos r 1.1.
 
 ## 4. Iconos color (48x48): diálogos, lugares, MIME, dispositivos
 

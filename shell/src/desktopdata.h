@@ -80,6 +80,7 @@ private:
 class QuickTools : public QObject {
     Q_OBJECT
     Q_PROPERTY(QVariantList networks READ networks NOTIFY networksChanged)     // [{ssid, signal, secure, active}]
+    Q_PROPERTY(QVariantList audioOutputs READ audioOutputs NOTIFY audioChanged)   // [{id, name, icon, active}]
     Q_PROPERTY(QVariantList btDevices READ btDevices NOTIFY btChanged)         // [{mac, name, connected, paired}]
     Q_PROPERTY(QVariantMap media READ media NOTIFY mediaChanged)               // {title, artist, playing, available}
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
@@ -101,6 +102,7 @@ public:
     void setActive(bool on) { if (on == active()) return; if (on) { refreshMedia(); m_mediaTimer.start(); } else m_mediaTimer.stop(); emit activeChanged(); }
     explicit QuickTools(QObject *parent = nullptr);
     QVariantList networks() const { return m_networks; }
+    QVariantList audioOutputs() const { return m_audio; }
     QVariantList btDevices() const { return m_bt; }
     QVariantMap media() const { return m_media; }
     QVariantList fileResults() const { return m_files; }
@@ -115,6 +117,10 @@ public:
     bool busy() const { return m_busy > 0; }
     Q_INVOKABLE void scanWifi();
     Q_INVOKABLE void connectWifi(const QString &ssid, const QString &password = QString());
+    // Salidas de audio (altavoces, HDMI, auriculares…): lista y elección, como el botón de Sonido del Centro de control
+    Q_INVOKABLE void scanAudio();
+    Q_INVOKABLE void setAudioOutput(const QString &id);
+    static QVariantList parseSinks(const QByteArray &json, const QString &def);
     Q_INVOKABLE void scanBluetooth();
     Q_INVOKABLE void toggleBluetoothDevice(const QString &mac, bool connect);
     Q_INVOKABLE void refreshMedia();
@@ -200,6 +206,7 @@ public:
 signals:
     void networksChanged();
     void btChanged();
+    void audioChanged();
     void mediaChanged();
     void busyChanged();
     void activeChanged();
@@ -211,7 +218,7 @@ signals:
     void captured(const QString &tag, const QString &path, bool ok);
 private:
     void run(const QString &prog, const QStringList &args, std::function<void(int, const QString &)> done, int timeoutMs = 20000);
-    QVariantList m_networks, m_bt, m_files;
+    QVariantList m_networks, m_bt, m_audio, m_files;
     QStringList m_modes;
     QStringList m_rates;
     QPoint m_winPos;

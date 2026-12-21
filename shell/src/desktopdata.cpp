@@ -52,7 +52,7 @@ QString Batteries::kindFor(const QString &type, const QString &name) {
 
 void Batteries::refresh() {
     QVariantList out;
-    QDir ps("/sys/class/power_supply");
+    QDir ps(qEnvironmentVariable("BC_POWER_SUPPLY", "/sys/class/power_supply"));   // variable: pruebas y capturas
     for (const QString &e : ps.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name)) {
         const QString d = ps.filePath(e);
         if (readLine(d + "/type") != "Battery") continue;
@@ -65,6 +65,8 @@ void Batteries::refresh() {
         out.append(QVariantMap{{"name", name}, {"percent", cap.toInt()}, {"charging", readLine(d + "/status") == "Charging"},
                                {"kind", device ? kindFor(readLine(d + "/type"), name) : QString("laptop")}});
     }
+    // Las del equipo se enseñan ya; las de Bluetooth se añaden cuando responda BlueZ
+    if (m_devices.isEmpty() && !out.isEmpty()) { m_devices = out; emit changed(); }
     // Bluetooth (BlueZ expone el nivel de batería de auriculares, ratones, etc.). Asíncrono: antes la llamada bloqueaba
     // el hilo de la interfaz hasta 1,5 s cada minuto (tirón visible en todas las animaciones del panel)
     QDBusMessage m = QDBusMessage::createMethodCall("org.bluez", "/", "org.freedesktop.DBus.ObjectManager", "GetManagedObjects");
@@ -285,6 +287,31 @@ QVariantList QuickTools::parseBluetooth(const QString &devs, const QString &conn
         out.append(QVariantMap{{"mac", mac}, {"name", name}, {"connected", conn.contains(mac)}});
     }
     return out;
+}
+QVariantList QuickTools::parseSinks(const QByteArray &json, const QString &def) {
+    QVariantList out;
+    for (const QJsonValue &v : QJsonDocument::fromJson(json).array()) {
+        const QJsonObject o = v.toObject();
+        const QString id = o.value("name").toString();
+        if (id.isEmpty()) continue;
+        const QString what = (id + ' ' + o.value("active_port").toString() + ' ' + o.value("properties").toObject().value("device.form_factor").toString()).toLower();
+        const QString icon = what.contains("head") ? "audio-headphones-symbolic" : what.contains("hdmi") || what.contains("displayport") ? "video-display-symbolic" : "audio-volume-high-symbolic";
+        const QString name = o.value("description").toString();
+        out.append(QVariantMap{{"id", id}, {"name", name.isEmpty() ? id : name}, {"icon", icon}, {"active", id == def}});
+    }
+    return out;
+}
+void QuickTools::scanAudio() {
+    run("pactl", {"get-default-sink"}, [this](int, const QString &d) {
+        run("pactl", {"-f", "json", "list", "sinks"}, [this, d](int, const QString &o) {
+            const QVariantList l = parseSinks(o.toUtf8(), d.trimmed());
+            if (l != m_audio) { m_audio = l; emit audioChanged(); }
+        });
+    });
+}
+void QuickTools::setAudioOutput(const QString &id) {
+    if (id.isEmpty() || id.startsWith('-')) return;
+    run("pactl", {"set-default-sink", id}, [this](int, const QString &) { scanAudio(); });
 }
 void QuickTools::scanBluetooth() {
     run("bluetoothctl", {"devices"}, [this](int, const QString &all) {

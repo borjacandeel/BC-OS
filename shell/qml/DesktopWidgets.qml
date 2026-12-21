@@ -11,7 +11,8 @@ Item {
     readonly property real s: Theme.s
     function px(v) { return Math.round(v * s) }
 
-    Binding { target: Batteries; property: "active"; value: root.visible }
+    Binding { target: Batteries; property: "active"; value: root.visible || UiState.notifCenterOpen }
+    Binding { target: Weather; property: "active"; value: (root.visible && root.isOn("tiempo")) || UiState.notifCenterOpen }
     // Solo si el widget «Uso del equipo» está puesto: antes leía todos los procesos cada 2 s aunque no se viera (tirones)
     Binding { target: Monitor; property: "active"; value: root.visible && root.isOn("app") && WidgetHost.widgets.length === 0 }
 
@@ -21,7 +22,7 @@ Item {
         const l = Object.assign({}, layout); l[id] = [Math.round(x / s), Math.round(y / s)]
         Settings.widgetLayout = JSON.stringify(l)
     }
-    function resetLayout() { const l = {}; if (layout._activos) l._activos = layout._activos; Settings.widgetLayout = JSON.stringify(l) }
+    function resetLayout() { const l = {}; if (layout._activos) l._activos = layout._activos; if (layout._centro) l._centro = layout._centro; Settings.widgetLayout = JSON.stringify(l) }
     function setOn(id, on) {
         const l = Object.assign({}, layout); let a = active.slice()
         if (on && a.indexOf(id) < 0) a.push(id)
@@ -29,7 +30,7 @@ Item {
         l._activos = a; Settings.widgetLayout = JSON.stringify(l)
     }
     // Widgets activos (Editar widgets…): orden de la columna. Por defecto, los de la captura de referencia.
-    readonly property var heights: ({ baterias: Theme.widgetLargeH, app: Theme.widgetMediumH, recordatorios: Theme.widgetMediumH,
+    readonly property var heights: ({ baterias: Theme.widgetLargeH, app: Theme.widgetMediumH, recordatorios: Theme.widgetMediumH, tiempo: 164,
                                       calendario: Theme.widgetSmall, reloj: Theme.widgetSmall })
     readonly property var smalls: ["calendario", "reloj"]
     // Sin baterías (máquina virtual, sobremesa) el widget de baterías no aparece: en su lugar, calendario y reloj
@@ -243,6 +244,12 @@ Item {
         }
         // Como en macOS, los completados desaparecen al poco
         Timer { id: purge; interval: 2500; onTriggered: { Reminders.clearDone(); remW.keep = ({}) } }
+    }
+
+    // ---- Tiempo (mediano, el mismo que en el Centro de notificaciones) --------------------------
+    Widget {
+        wid: "tiempo"
+        WeatherCard { anchors.fill: parent; u: root.s; radius: root.px(Theme.widgetRadius); onCityClicked: { UiState.notifCenterOpen = true; UiState.cityEdit = true } }
     }
 
     // ---- 4. Calendario (pequeño, 164×164, calcado del de macOS 27) ------------------------------

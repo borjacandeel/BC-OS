@@ -57,6 +57,7 @@ QtObject {
     property bool centerOpen: false
     property string centerPanel: ""          // subpanel del Control Center abierto («wifi», «bluetooth», «focus»)
     property bool notifCenterOpen: false
+    property bool cityEdit: false            // Centro de notificaciones: eligiendo la ciudad del Tiempo
     property bool spotlightOpen: false
     property bool missionOpen: false
     property bool switcherOpen: false

@@ -34,8 +34,8 @@ QtObject {
     readonly property string next: "go-next-symbolic"
 
     function volumeIcon(v, muted) {
-        if (muted || v <= 0.001) return "audio-volume-muted-symbolic"
-        return v < 0.34 ? "audio-volume-low-symbolic" : (v < 0.67 ? "audio-volume-medium-symbolic" : "audio-volume-high-symbolic")
+        if (muted || v <= 0.001) return "audio-volume-muted-fill-symbolic"
+        return v < 0.34 ? "audio-volume-low-fill-symbolic" : (v < 0.67 ? "audio-volume-medium-fill-symbolic" : "audio-volume-high-fill-symbolic")
     }
     function networkIcon(online, wired, bars) {
         if (!online) return "network-wireless-offline-symbolic"

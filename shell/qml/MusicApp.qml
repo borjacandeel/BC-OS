@@ -39,8 +39,7 @@ AppWindow {
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter; anchors.horizontalCenterOffset: 60; anchors.verticalCenter: parent.verticalCenter
             width: Math.min(440, parent.width - side.width - 420); height: 38; radius: 7; color: Theme.tileFill; border.width: 1; border.color: Theme.hairline
-            Rectangle { x: 4; anchors.verticalCenter: parent.verticalCenter; width: 30; height: 30; radius: 4
-                        gradient: Gradient { GradientStop { position: 0; color: "#FF6B81" } GradientStop { position: 1; color: win.red } }
+            RoundGrad { x: 4; anchors.verticalCenter: parent.verticalCenter; width: 30; height: 30; radius: 4; from: "#FF6B81"; to: win.red
                         Text { anchors.centerIn: parent; text: "♪"; color: "white"; font.pixelSize: 16 } }
             Column {
                 x: 42; width: parent.width - 52; anchors.verticalCenter: parent.verticalCenter; spacing: 1
@@ -138,9 +137,9 @@ AppWindow {
             delegate: Item {
                 required property var modelData
                 width: 170; height: 210
-                Rectangle { x: 10; width: 150; height: 150; radius: win.section === "artists" ? 75 : 8
-                            gradient: Gradient { GradientStop { position: 0; color: Qt.hsla((modelData.name.charCodeAt(0) * 37 % 360) / 360, 0.55, 0.55, 1) }
-                                                 GradientStop { position: 1; color: Qt.hsla((modelData.name.charCodeAt(0) * 37 % 360) / 360, 0.6, 0.32, 1) } }
+                RoundGrad { x: 10; width: 150; height: 150; radius: win.section === "artists" ? 75 : 8
+                            readonly property real hue: (modelData.name.charCodeAt(0) * 37 % 360) / 360
+                            from: Qt.hsla(hue, 0.55, 0.55, 1); to: Qt.hsla(hue, 0.6, 0.32, 1)
                             Text { anchors.centerIn: parent; text: win.section === "artists" ? modelData.name.charAt(0).toUpperCase() : "♪"; color: "white"; font.pixelSize: 54; font.letterSpacing: Theme.track(54); font.weight: Font.Bold } }
                 Text { x: 10; y: 158; width: 150; elide: Text.ElideRight; text: modelData.name; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.DemiBold }
                 Text { x: 10; y: 176; text: qsTr("%n canciones", "", modelData.songs.length); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }

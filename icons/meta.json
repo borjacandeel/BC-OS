@@ -1948,5 +1948,97 @@
       "quit"
     ],
     "category": "actions"
+  },
+  "appearance": {
+    "es": "Aspecto",
+    "tags": [
+      "aspecto",
+      "apariencia",
+      "claro",
+      "oscuro",
+      "tema",
+      "appearance",
+      "dark mode"
+    ],
+    "category": "status"
+  },
+  "audio-output": {
+    "es": "Salida de audio",
+    "tags": [
+      "salida",
+      "audio",
+      "sonido",
+      "altavoz",
+      "transmitir",
+      "output"
+    ],
+    "category": "status"
+  },
+  "desktop-dock": {
+    "es": "Escritorio y Dock",
+    "tags": [
+      "escritorio",
+      "dock",
+      "pantalla",
+      "ajustes",
+      "desktop"
+    ],
+    "category": "places"
+  },
+  "window-duplicate": {
+    "es": "Duplicar ventana",
+    "tags": [
+      "ventanas",
+      "duplicar",
+      "superpuestas",
+      "pantalla duplicada",
+      "duplicate",
+      "mirroring"
+    ],
+    "category": "navigation"
+  },
+  "stage-manager": {
+    "es": "Organizador visual",
+    "tags": [
+      "organizador",
+      "ventanas",
+      "miniaturas",
+      "escenario",
+      "stage manager"
+    ],
+    "category": "navigation"
+  },
+  "brightness-low": {
+    "es": "Brillo bajo",
+    "tags": [
+      "brillo",
+      "bajo",
+      "sol",
+      "pantalla",
+      "brightness"
+    ],
+    "category": "status"
+  },
+  "brightness-high": {
+    "es": "Brillo alto",
+    "tags": [
+      "brillo",
+      "alto",
+      "sol",
+      "pantalla",
+      "brightness"
+    ],
+    "category": "status"
+  },
+  "sidebar-calendar": {
+    "es": "Calendario (barra lateral)",
+    "tags": [
+      "calendario",
+      "fecha",
+      "mes",
+      "días",
+      "calendar"
+    ],
+    "category": "places"
   }
 }

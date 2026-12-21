@@ -693,7 +693,7 @@ LayerWindow {
     LayerWindow {
         layer: "overlay"; edges: ["top", "bottom", "left", "right"]; scope: "bc-popups"
         margins: [UiState.topInset, 0, UiState.win ? UiState.taskH : 0, 0]
-        keyboard: (UiState.centerOpen && UiState.centerPanel === "wifi") || UiState.launcherOpen || UiState.clipboardOpen || UiState.startOpen || UiState.spotlightOpen || UiState.emojiOpen || UiState.screenshotOpen || UiState.forceQuitOpen || UiState.powerAction !== "" || UiState.menuSearch ? "exclusive" : "ondemand"
+        keyboard: (UiState.centerOpen && UiState.centerPanel === "wifi") || (UiState.notifCenterOpen && UiState.cityEdit) || UiState.launcherOpen || UiState.clipboardOpen || UiState.startOpen || UiState.spotlightOpen || UiState.emojiOpen || UiState.screenshotOpen || UiState.forceQuitOpen || UiState.powerAction !== "" || UiState.menuSearch ? "exclusive" : "ondemand"
         width: UiState.sw; height: UiState.sh
         // Al cerrar, la capa sigue visible un momento para que menús, Spotlight y paneles se desvanezcan
         shown: UiState.popupOpen || popHold.running
@@ -721,7 +721,7 @@ LayerWindow {
                             Component.onCompleted: root.ccRef = centerGG
                             visible: !UiState.classic && opacity > 0
                             x: pop.width - pop.m - width
-                            y: Theme.px(6)
+                            y: Theme.px(10)
                             opacity: lzCC.on ? 1 : 0
                             scale: lzCC.on ? 1 : 0.96
                             transformOrigin: Item.TopRight
@@ -740,7 +740,7 @@ LayerWindow {
                             // al cargarse el panel (su ancho), y el panel cruzaba media pantalla desde la izquierda.
                             property real shift: lzNC.on ? 0 : Theme.px(48)
                             x: pop.width - width - Theme.px(16) + shift
-                            y: Theme.px(6)
+                            y: 0; maxH: pop.height
                             opacity: lzNC.on ? 1 : 0
                             visible: opacity > 0
                             // Como macOS: sale rápido y frena al final
@@ -885,11 +885,11 @@ LayerWindow {
                                 Repeater {
                                     model: [ { k: "baterias", t: qsTr("Baterías"), i: "battery-level-80-symbolic" }, { k: "app", t: qsTr("Uso del equipo"), i: "power-profile-performance-symbolic" },
                                              { k: "recordatorios", t: qsTr("Recordatorios"), i: "view-list-symbolic" }, { k: "calendario", t: qsTr("Calendario"), i: "office-calendar" },
-                                             { k: "reloj", t: qsTr("Reloj"), i: "preferences-system-time" } ]
+                                             { k: "reloj", t: qsTr("Reloj"), i: "preferences-system-time" }, { k: "tiempo", t: qsTr("Tiempo"), i: "weather-few-clouds-symbolic" } ]
                                     Item {
                                         required property var modelData
                                         readonly property bool on: gallery.act.indexOf(modelData.k) >= 0
-                                        width: (gallery.width - Theme.px(48) - 4 * Theme.px(14)) / 5; height: Theme.px(150)
+                                        width: (gallery.width - Theme.px(48) - 5 * Theme.px(14)) / 6; height: Theme.px(150)
                                         Rectangle { anchors.fill: parent; radius: Theme.px(18); color: Theme.fill; border.width: parent.on ? 2 : 1; border.color: parent.on ? Theme.selection : Theme.separator }
                                         Icon { anchors.horizontalCenter: parent.horizontalCenter; y: Theme.px(30); name: modelData.i; size: Theme.px(40); color: Theme.label }
                                         Text { anchors.horizontalCenter: parent.horizontalCenter; y: Theme.px(88); text: modelData.t; color: Theme.label; font.family: Theme.font; font.pixelSize: Theme.px(13); font.weight: Font.DemiBold }

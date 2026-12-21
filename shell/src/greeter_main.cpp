@@ -10,6 +10,7 @@
 #include <QTimer>
 #include <QTranslator>
 #include <QtQml/qqml.h>
+#include "glassprovider.h"
 #include "appconfig.h"
 #include "appsettings.h"
 #include "greetd.h"
@@ -105,6 +106,7 @@ int main(int argc, char *argv[]) {
         }
     };
     engine.addImageProvider("blur", new BlurProvider);
+    engine.addImageProvider("redonda", new RoundProvider);
     QObject::connect(&engine, &QQmlEngine::quit, &app, [] { QCoreApplication::exit(0); });   // Qt.quit() de QML
     engine.load(QUrl("qrc:/BCShell/Greeter.qml"));
     if (engine.rootObjects().isEmpty()) return 2;

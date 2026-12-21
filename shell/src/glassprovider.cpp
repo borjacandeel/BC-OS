@@ -235,6 +235,24 @@ void GlassProvider::refract(QImage &img, int radius, bool leftOnly) {
 }
 
 QImage RoundProvider::requestImage(const QString &id, QSize *size, const QSize &requested) {
+    if (id.startsWith("degradado/")) {   // degradado/<radio>/<color>/<color>/<v|h>
+        const QStringList a = id.split('/');
+        const QSize want = requested.width() > 0 && requested.height() > 0 ? requested : QSize(64, 64);
+        if (a.size() < 5 || want.width() > 4096 || want.height() > 4096) return {};
+        QImage out(want, QImage::Format_ARGB32_Premultiplied);
+        out.fill(Qt::transparent);
+        QLinearGradient g(0, 0, a[4] == "h" ? want.width() : 0, a[4] == "h" ? 0 : want.height());
+        g.setColorAt(0, QColor('#' + a[2])); g.setColorAt(1, QColor('#' + a[3]));
+        QPainter p(&out);
+        p.setRenderHint(QPainter::Antialiasing);
+        p.setPen(Qt::NoPen);
+        p.setBrush(g);
+        const double r = qMin(a[1].toDouble(), qMin(want.width(), want.height()) / 2.0);
+        p.drawRoundedRect(QRectF(QPointF(0, 0), want), r, r);
+        p.end();
+        if (size) *size = want;
+        return out;
+    }
     const int radius = id.section('/', 0, 0).toInt(), align = qBound(0, id.section('/', 1, 1).toInt(), 100);
     QImageReader rd(id.section('/', 2));
     rd.setAutoTransform(true);

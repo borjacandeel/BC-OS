@@ -44,7 +44,7 @@
       "label": "Navegación",
       "context": "Actions",
       "lote": "A",
-      "count": 23
+      "count": 25
     },
     {
       "id": "actions",
@@ -58,7 +58,7 @@
       "label": "Barra de menús y estado",
       "context": "Status",
       "lote": "A",
-      "count": 49
+      "count": 53
     },
     {
       "id": "dialogs",
@@ -79,7 +79,7 @@
       "label": "Lugares y carpetas",
       "context": "Places",
       "lote": "C",
-      "count": 24
+      "count": 26
     },
     {
       "id": "mimetypes",
@@ -3909,6 +3909,32 @@
       "file": "dist/svg/pan-up-symbolic.svg"
     },
     {
+      "name": "stage-manager",
+      "label": "Organizador visual",
+      "category": "navigation",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "stage-manager-symbolic"
+      },
+      "tags": [
+        "organizador",
+        "ventanas",
+        "miniaturas",
+        "escenario",
+        "stage manager"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/stage-manager-symbolic.svg"
+    },
+    {
       "name": "view-app-grid",
       "label": "Aplicaciones",
       "category": "navigation",
@@ -4083,6 +4109,33 @@
         48
       ],
       "file": "dist/svg/window-close-symbolic.svg"
+    },
+    {
+      "name": "window-duplicate",
+      "label": "Duplicar ventana",
+      "category": "navigation",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "window-duplicate-symbolic"
+      },
+      "tags": [
+        "ventanas",
+        "duplicar",
+        "superpuestas",
+        "pantalla duplicada",
+        "duplicate",
+        "mirroring"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/window-duplicate-symbolic.svg"
     },
     {
       "name": "window-maximize",
@@ -4534,6 +4587,32 @@
       "file": "dist/svg/user-home.svg"
     },
     {
+      "name": "desktop-dock",
+      "label": "Escritorio y Dock",
+      "category": "places",
+      "context": "Places",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "desktop-dock-symbolic"
+      },
+      "tags": [
+        "escritorio",
+        "dock",
+        "pantalla",
+        "ajustes",
+        "desktop"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/desktop-dock-symbolic.svg"
+    },
+    {
       "name": "folder",
       "label": "Carpeta",
       "category": "places",
@@ -4760,6 +4839,32 @@
       "file": "dist/svg/network-server-symbolic.svg"
     },
     {
+      "name": "sidebar-calendar",
+      "label": "Calendario (barra lateral)",
+      "category": "places",
+      "context": "Places",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "sidebar-calendar-symbolic"
+      },
+      "tags": [
+        "calendario",
+        "fecha",
+        "mes",
+        "días",
+        "calendar"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/sidebar-calendar-symbolic.svg"
+    },
+    {
       "name": "user-desktop",
       "label": "Escritorio",
       "category": "places",
@@ -4862,6 +4967,34 @@
       "file": "dist/svg/airplane-mode-symbolic.svg"
     },
     {
+      "name": "appearance",
+      "label": "Aspecto",
+      "category": "status",
+      "context": "Status",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "appearance-symbolic"
+      },
+      "tags": [
+        "aspecto",
+        "apariencia",
+        "claro",
+        "oscuro",
+        "tema",
+        "appearance",
+        "dark mode"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/appearance-symbolic.svg"
+    },
+    {
       "name": "audio-input-microphone",
       "label": "Micrófono",
       "category": "status",
@@ -4886,6 +5019,33 @@
       "file": "dist/svg/audio-input-microphone-symbolic.svg"
     },
     {
+      "name": "audio-output",
+      "label": "Salida de audio",
+      "category": "status",
+      "context": "Status",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "audio-output-symbolic"
+      },
+      "tags": [
+        "salida",
+        "audio",
+        "sonido",
+        "altavoz",
+        "transmitir",
+        "output"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/audio-output-symbolic.svg"
+    },
+    {
       "name": "audio-volume-high",
       "label": "Volumen alto",
       "category": "status",
@@ -4893,6 +5053,7 @@
       "kind": "symbolic",
       "viewBox": "0 0 24 24",
       "variants": {
+        "fill": "audio-volume-high-fill-symbolic",
         "regular": "audio-volume-high-symbolic"
       },
       "tags": [
@@ -4909,6 +5070,7 @@
         48
       ],
       "hints": [
+        16,
         16
       ],
       "file": "dist/svg/audio-volume-high-symbolic.svg"
@@ -4921,6 +5083,7 @@
       "kind": "symbolic",
       "viewBox": "0 0 24 24",
       "variants": {
+        "fill": "audio-volume-low-fill-symbolic",
         "regular": "audio-volume-low-symbolic"
       },
       "tags": [
@@ -4937,6 +5100,7 @@
         48
       ],
       "hints": [
+        16,
         16
       ],
       "file": "dist/svg/audio-volume-low-symbolic.svg"
@@ -4949,6 +5113,7 @@
       "kind": "symbolic",
       "viewBox": "0 0 24 24",
       "variants": {
+        "fill": "audio-volume-medium-fill-symbolic",
         "regular": "audio-volume-medium-symbolic"
       },
       "tags": [
@@ -4965,6 +5130,7 @@
         48
       ],
       "hints": [
+        16,
         16
       ],
       "file": "dist/svg/audio-volume-medium-symbolic.svg"
@@ -4977,6 +5143,7 @@
       "kind": "symbolic",
       "viewBox": "0 0 24 24",
       "variants": {
+        "fill": "audio-volume-muted-fill-symbolic",
         "regular": "audio-volume-muted-symbolic"
       },
       "tags": [
@@ -4993,6 +5160,9 @@
         24,
         32,
         48
+      ],
+      "hints": [
+        16
       ],
       "file": "dist/svg/audio-volume-muted-symbolic.svg"
     },
@@ -5377,6 +5547,58 @@
         48
       ],
       "file": "dist/svg/bluetooth-disabled-symbolic.svg"
+    },
+    {
+      "name": "brightness-high",
+      "label": "Brillo alto",
+      "category": "status",
+      "context": "Status",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "brightness-high-symbolic"
+      },
+      "tags": [
+        "brillo",
+        "alto",
+        "sol",
+        "pantalla",
+        "brightness"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/brightness-high-symbolic.svg"
+    },
+    {
+      "name": "brightness-low",
+      "label": "Brillo bajo",
+      "category": "status",
+      "context": "Status",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "brightness-low-symbolic"
+      },
+      "tags": [
+        "brillo",
+        "bajo",
+        "sol",
+        "pantalla",
+        "brightness"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/brightness-low-symbolic.svg"
     },
     {
       "name": "control-center",
