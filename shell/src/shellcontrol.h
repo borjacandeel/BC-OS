@@ -23,6 +23,7 @@ public slots:
     void ShowOsd(const QString &kind) { if (kind == "volume" || kind == "brightness") emit osdRequested(kind); }
     void SetStyle(const QString &style) { emit styleChanged(style); }
     void SetOption(const QString &key, const QString &value);   // valida clave y valor antes de emitir
+    void SendNearby(const QStringList &paths) { emit nearbyRequested(paths); }   // Archivos ▸ Compartir ▸ Enviar a un equipo cercano
     // Golden Gate: spotlight, mission, switcher, switcher-back, launchpad, notifications, minimize, appearance
     void Action(const QString &name) {
         static const QStringList ok{"spotlight", "mission", "switcher", "switcher-back", "launchpad", "notifications", "minimize", "close", "appearance", "desktop", "forcequit", "emoji"};
@@ -33,6 +34,7 @@ public slots:
     }
 signals:
     void actionRequested(const QString &name);
+    void nearbyRequested(const QStringList &paths);
     void launcherToggled();
     void controlCenterToggled();
     void lockRequested();
@@ -67,6 +69,7 @@ class NotificationClient : public QObject {
 public:
     explicit NotificationClient(QObject *parent = nullptr) : QObject(parent) {}
     Q_INVOKABLE void push(const QString &app, const QString &title, const QString &body, const QString &icon, int timeoutMs = 5000);
+    Q_INVOKABLE void sendNearby(const QStringList &paths);       // el panel hace el envío
 };
 
 // Control de la ventana propia de una app (minimizar a scratchpad / pantalla completa) vía swaymsg.

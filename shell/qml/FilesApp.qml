@@ -106,7 +106,7 @@ AppWindow {
     property var drag: null              // { path, name, kind, from: punto de origen en fx }
     property point dragPos: Qt.point(0, 0)
     property bool dragCopy: false
-    function sendNearby(path) { }
+    function sendNearby(paths) { if (paths.length) Notifications.sendNearby(paths) }
     property Item dropItem: null
     property string dropPath: ""
     property bool dropTrash: false
@@ -1072,7 +1072,7 @@ AppWindow {
         function showMenu(x, y, onItem) { menu.at(fx, x, y, ctxItems(onItem), act) }
         function tagSel(color) { for (const p of win.selPaths()) { const i = Files.rowOf(p); if (i >= 0) Files.setTag(i, color) } }
         function shareItems() {
-            return [{ label: qsTr("Enviar a un equipo cercano…"), cmd: "nearby", disabled: !win.sel || win.sel.isDir }, { sep: true },
+            return [{ label: qsTr("Enviar a un equipo cercano…"), cmd: "nearby", disabled: !win.nPicked }, { sep: true },
                     { label: qsTr("Copiar"), cmd: "copy" }, { label: qsTr("Copiar la ruta"), cmd: "copyPath" }, { label: qsTr("Comprimir"), cmd: "zip" }]
         }
         function ctxItems(onItem) {
@@ -1112,7 +1112,7 @@ AppWindow {
             else if (a === "zip") Files.compress(paths)
             else if (a === "unzip") Files.extract(paths[0])
             else if (a === "info") { if (paths.length === 1) info = Quick.fileInfo(paths[0]) }
-            else if (a === "nearby") win.sendNearby(paths[0])
+            else if (a === "nearby") win.sendNearby(paths)
             else if (a === "restore") Files.restoreAt(win.current)
             else if (a === "delete") Files.deleteAt(win.current)
             else if (a === "empty") { if (Files.emptyTrash()) Sounds.play("trash") }

@@ -67,3 +67,8 @@ void WindowControl::setGeometry(int x, int y, int w, int h) {
     }
     swayForSelf(QString("resize set %1 %2, move absolute position %3 %4").arg(w).arg(h).arg(x).arg(y));
 }
+
+void NotificationClient::sendNearby(const QStringList &paths) {
+    QDBusMessage m = QDBusMessage::createMethodCall("org.bcos.Shell", "/org/bcos/Shell", "org.bcos.Shell", "SendNearby");
+    m << paths; QDBusConnection::sessionBus().asyncCall(m);
+}

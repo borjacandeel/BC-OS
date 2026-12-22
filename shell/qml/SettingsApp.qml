@@ -61,7 +61,7 @@ AppWindow {
     ]
     readonly property var keys: ({ about: 5, acerca: 5, red: 2, sonido: 1, energia: 3, usuarios: 4, aspecto: 6, dock: 7, fondo: 8, notificaciones: 9, general: 0,
                   wifi: 10, bluetooth: 11, pantallas: 12, teclado: 13, fecha: 14, accesibilidad: 15, barra: 16, actualizacion: 17,
-                  almacenamiento: 18, idioma: 19, inicio: 20, instantaneas: 21, rendimiento: 22, huella: 23 })
+                  almacenamiento: 18, idioma: 19, inicio: 20, instantaneas: 21, rendimiento: 22, huella: 23, envio: 24 })
     Component.onCompleted: {
         Monitor.active = Qt.binding(() => win.visible && (win.page === 5 || win.page === 18))
         const o = keys[AppConfig.openArg]
@@ -105,6 +105,7 @@ AppWindow {
         { idx: 5, grp: 0, name: qsTr("Información"), icon: "about-computer-symbolic", c: grey },
         { idx: 17, grp: 0, name: qsTr("Actualización de software"), icon: "software-update-symbolic", c: grey },
         { idx: 18, grp: 0, name: qsTr("Almacenamiento"), icon: "drive-harddisk-symbolic", c: grey },
+        { idx: 24, grp: 0, name: qsTr("Envío cercano"), icon: "nearby-share-symbolic", c: "#0A84FF" },
         { idx: 21, grp: 1, name: qsTr("Instantáneas del sistema"), icon: "snapshots-symbolic", c: "#30D158" },
         { idx: 22, grp: 1, name: qsTr("Rendimiento"), icon: "power-profile-performance-symbolic", c: "#0A84FF" },
         { idx: 14, grp: 2, name: qsTr("Fecha y hora"), icon: "", g: "reloj", c: "#0A84FF" },
@@ -120,7 +121,7 @@ AppWindow {
         [7, qsTr("Widgets")], [7, qsTr("Esquinas activas")], [7, qsTr("Mission Control")], [8, qsTr("Salvapantallas")], [12, qsTr("Resolución")],
         [12, qsTr("Tamaño de la interfaz")], [12, qsTr("Frecuencia de actualización")], [12, qsTr("Calidad gráfica")], [9, qsTr("No molestar")],
         [1, qsTr("Volumen")], [1, qsTr("Salida de sonido")], [1, qsTr("Efectos de sonido")], [3, qsTr("Apagar la pantalla")], [3, qsTr("Reposo")],
-        [4, qsTr("Pista de la contraseña")], [23, qsTr("Cambiar la contraseña")], [23, qsTr("Lector de huellas")], [5, qsTr("Versión")], [5, qsTr("Procesador y memoria")], [18, qsTr("Espacio en disco")], [21, qsTr("Restaurar una versión anterior")],
+        [4, qsTr("Pista de la contraseña")], [23, qsTr("Cambiar la contraseña")], [23, qsTr("Lector de huellas")], [24, qsTr("Recibir archivos de otros equipos")], [24, qsTr("Nombre de este equipo")], [5, qsTr("Versión")], [5, qsTr("Procesador y memoria")], [18, qsTr("Espacio en disco")], [21, qsTr("Restaurar una versión anterior")],
         [22, qsTr("Motor gráfico")], [22, qsTr("Terminal")], [22, qsTr("Esquinas redondeadas")], [20, qsTr("Escritorio al iniciar sesión")], [20, qsTr("Asistente de bienvenida")]
     ]
     property string query: ""
@@ -1280,6 +1281,21 @@ AppWindow {
                                                            : (Quick.hasGpu() ? qsTr("Detectado: equipo físico con GPU (desenfoque, sombras y esquinas por GPU). ")
                                                                              : qsTr("Detectado: equipo físico sin GPU utilizable. ")))
                          + qsTr("Los cambios se aplican al volver a iniciar sesión.") }
+        }
+
+        // 24 Envío cercano
+        Column {
+            y: 11; visible: win.page === 24; width: parent.width; spacing: 10
+            HeaderCard { m: win.subs.find((x) => x.idx === 24); text: qsTr("Manda archivos a equipos de tu misma red, cifrados y sin pasar por internet.") }
+            Group {
+                SwRow { label: qsTr("Recibir de equipos de la red local"); on: Settings.nearbyShare; onToggled: (v) => Settings.nearbyShare = v }
+                Row2 { label: qsTr("Nombre de este equipo"); value: ""
+                       TextInput { id: nName; anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; width: 240; horizontalAlignment: TextInput.AlignRight; clip: true; selectByMouse: true
+                                   text: Settings.nearbyName; color: Theme.textPrimary; selectionColor: Theme.accent; font.family: Theme.fontFamily; font.pixelSize: 13; maximumLength: 60
+                                   onEditingFinished: Settings.nearbyName = text
+                                   Text { anchors.right: parent.right; visible: parent.text === "" && !parent.activeFocus; text: qsTr("El del sistema"); color: Theme.textSecondary; font: parent.font } } }
+            }
+            Hint { width: parent.width; text: qsTr("Siempre se pregunta antes de recibir y los archivos van a Descargas. Para enviar: en Archivos, Compartir ▸ Enviar a un equipo cercano. Con iPhone, Android, Windows y macOS funciona mediante la app gratuita LocalSend, abierta en los dos lados.") }
         }
 
         // 23 Huella y contraseña

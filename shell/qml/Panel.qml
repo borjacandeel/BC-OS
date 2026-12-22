@@ -453,6 +453,31 @@ LayerWindow {
         shown: !UiState.classic && (Files.working || workProg.visible || AppConfig.demo === "progreso")
         WorkProgress { id: workProg; anchors.fill: parent }
     }
+    // Envío cercano: buscador de equipos (al enviar) y tarjeta de lo que llega
+    property var nearbyFiles: []
+    property bool nearbyOpen: false
+    function nearbyApply() { Nearby.setReceiving(Settings.nearbyShare, Settings.nearbyName) }
+    Connections { target: Settings; function onChanged() { root.nearbyApply() } }
+    Connections { target: Shell; function onNearbyRequested(paths) { root.nearbyFiles = paths; Nearby.clearSend(); root.nearbyOpen = true; Nearby.startSearch() } }
+    Connections { target: Nearby; function onOfferChanged() { if (Nearby.offer.name) Sounds.play("notify") } }
+    LayerWindow {
+        id: nearWin
+        layer: "overlay"; edges: ["top", "bottom", "left", "right"]; scope: "bc-envio"; keyboard: "exclusive"
+        width: UiState.sw; height: UiState.sh
+        shown: (root.nearbyOpen || nearLoad.leaving) && !UiState.locked
+        Loader { id: nearLoad; property bool leaving: false; anchors.fill: parent; active: nearWin.shown; focus: true; sourceComponent: NearbyPanel {
+            focus: true; files: root.nearbyFiles; open: root.nearbyOpen
+            onCloseRequested: { nearLoad.leaving = true; root.nearbyOpen = false; Nearby.stopSearch(); nearOut.restart() } } }
+        Timer { id: nearOut; interval: Theme.d(220) + 20; onTriggered: { nearLoad.leaving = false; Nearby.clearSend() } }
+    }
+    LayerWindow {
+        id: nearCardWin
+        layer: "overlay"; edges: ["top", "right"]; scope: "bc-envio-aviso"
+        margins: [UiState.topInset + Math.round(14 * root.u) - 16, Math.round(14 * root.u) - 20, 0, 0]
+        width: Theme.px(330) + 40; height: Theme.px(nearCard.wanted) + 36
+        shown: nearCard.busy && !UiState.locked && !UiState.splashing
+        NearbyCard { id: nearCard; x: 20; y: 16; width: Theme.px(330); height: Theme.px(wanted) }
+    }
     // Autorización de administrador (huella o contraseña): por encima de todo y con el teclado para ella
     LayerWindow {
         id: authWin
@@ -1149,6 +1174,7 @@ LayerWindow {
 
     Timer { id: liveInstall; interval: 2500; onTriggered: Launcher.run("bc-shell", ["--app", "installer"]) }
     Component.onCompleted: {
+        if (AppConfig.demo === "") nearbyApply()
         UiState.classic = AppConfig.classic
         UiState.splashing = AppConfig.splash
         // El panel se reinició con la pantalla bloqueada (fallo): sigue bloqueada

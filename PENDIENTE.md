@@ -42,7 +42,8 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
 - [ ] 200. Consistencia absoluta de proporciones, sombras y materiales (auditoría final).
 - [x] Limpiar CLAUDE.md (2026-12-22): fuera estados y versiones viejas; quedan las reglas y dónde está cada cosa.
 ### C. Animaciones de macOS sin hacer (de 73)
-- [ ] 20 app Siri / 21 resplandor perimetral de Siri · 45 accesorios de barra de título · 63 AirDrop · 67 efectos de mensajes.
+- [ ] 20 app Siri / 21 resplandor perimetral de Siri · 45 accesorios de barra de título · 67 efectos de mensajes.
+- [x] 63 Envío cercano (2026-12-22): Archivos ▸ Compartir ▸ «Enviar a un equipo cercano…» (ondas, equipos, anillo de progreso) y tarjeta al recibir; Ajustes ▸ General ▸ Envío cercano. Cifrado TLS con huella comprobada, siempre pide permiso, solo red local. Probado entre procesos reales de esta máquina; sin probar con un iPhone o entre dos equipos físicos.
 - [x] 2026-12-22 Ventana de autorización (64): agente polkit propio (PolkitAgent, AuthDialog), PAM «polkit-1» con huella y salida a contraseña, Ajustes ▸ Huella y contraseña (Fingerprints, fprintd). Probado con polkitd real (acierto, fallo, cancelar y ayudante por socket) y con un fprintd simulado; falta un lector de verdad.
 - [x] 2026-12-22 Vista previa: 65 Texto en vivo, 66 elevación de sujeto, 24 borrador (no generativo) y 43 Recuerdos. ctest 13/13 y probado con puntero.
 - [ ] Requieren IA/servicios: 22 Visual Intelligence · 23 escritura con IA · 28 reacciones en videollamadas · 29 duplicación del iPhone.
@@ -208,7 +209,7 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
 - [x] 60 Sacudida al fallar la contraseña
 - [x] 61 Lupa del selector de color (cuentagotas: EyeDropper.qml)
 - [x] 62 Lupa/definición (diccionario) — Notas: Ctrl+Súper+D
-- [ ] 63 AirDrop (ondas y progreso)
+- [x] 63 AirDrop (ondas y progreso): «Envío cercano», compatible con LocalSend (iPhone, Android, Windows, macOS)
 - [x] 64 Ventana tipo Touch ID (agente polkit propio: huella o contraseña; registro de huellas en Ajustes)
 - [x] 65 Texto en vivo (Vista previa: seleccionar, copiar, abrir enlaces y buscar; Tesseract en el equipo)
 - [x] 66 Elevación de sujeto (Vista previa: red U²-Netp ejecutada con código propio, 0,8 s; copiar o guardar PNG)

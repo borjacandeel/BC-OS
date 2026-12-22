@@ -36,6 +36,7 @@
 #include "imagelab.h"
 #include "fingerprints.h"
 #include "polkitagent.h"
+#include "nearbyshare.h"
 #include "launcher.h"
 #include "glassprovider.h"
 #include "genieitem.h"
@@ -157,6 +158,8 @@ int main(int argc, char *argv[]) {
     // Solo del panel
     PamAuth pam;
     PolkitAgent polkit;
+    std::unique_ptr<NearbyShare> nearby;
+    if (!appMode) nearby = std::make_unique<NearbyShare>();
     Fingerprints fingerprints;
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Fingerprints", &fingerprints);
     AppIndex apps({}, lang);
@@ -180,6 +183,7 @@ int main(int argc, char *argv[]) {
         QObject::connect(&status, &SystemStatus::changed, &notifications, [&] { notifications.setDnd(status.dnd()); });
         qmlRegisterSingletonInstance("BCShell", 1, 0, "PamAuth", &pam);
         qmlRegisterSingletonInstance("BCShell", 1, 0, "PolkitAgent", &polkit);
+        qmlRegisterSingletonInstance("BCShell", 1, 0, "Nearby", nearby.get());
         qmlRegisterSingletonInstance("BCShell", 1, 0, "Apps", &apps);
         qmlRegisterSingletonInstance("BCShell", 1, 0, "Sway", swayPtr.get());
         qmlRegisterSingletonInstance("BCShell", 1, 0, "Shell", &shell);

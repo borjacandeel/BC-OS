@@ -57,6 +57,12 @@ echo "Aplicando las novedades…"
 systemctl daemon-reload 2>/dev/null || true
 # greetd ocupa la consola 1: un agetty ahí fallaba cada 10 s (equipos ya instalados)
 systemctl is-enabled -q greetd 2>/dev/null && [ ! -e /etc/systemd/system/getty@tty1.service.d/autologin.conf ] && systemctl mask getty@tty1.service >/dev/null 2>&1 || true
+# Cortafuegos de BC OS sin tocar por el usuario: abre el Envío cercano solo a la red local
+if grep -q 'tcp dport 22 ct state new limit rate 10/minute accept' /etc/nftables.conf 2>/dev/null && ! grep -q 53317 /etc/nftables.conf; then
+  cp -p /etc/nftables.conf /etc/nftables.conf.antes
+  sed -i 's|^    tcp dport 22 ct state new limit rate 10/minute accept|    # Envío cercano (LocalSend): solo desde redes locales\n    ip saddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16 } tcp dport 53317-53320 accept\n    ip saddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16 } udp dport 53317 accept\n&|' /etc/nftables.conf
+  if nft -c -f /etc/nftables.conf 2>/dev/null; then systemctl reload-or-restart nftables >/dev/null 2>&1 || true; else mv /etc/nftables.conf.antes /etc/nftables.conf; fi
+fi
 # Bluetooth y el «dispatcher» de NetworkManager activos (si no, «Activation request for org.bluez failed»)
 systemctl enable bluetooth.service NetworkManager-dispatcher.service >/dev/null 2>&1 || true
 # Actualizaciones automáticas diarias (equipos instalados antes de que existieran)
