@@ -1,6 +1,6 @@
 // Terminal de BC OS: como el Terminal de macOS. Ventana sin marco con esquinas redondeadas y fondo translúcido
-// dibujados por la propia app (funciona igual con sway por software, sin GPU), semáforo, título centrado
-// «usuario — proceso — columnas×filas» con el icono de carpeta, paleta clara u oscura según el aspecto del sistema,
+// dibujados por la propia app (funciona igual con sway por software, sin GPU), barra de 32 con semáforo y el título
+// «usuario@equipo:carpeta» a la izquierda (medido en macOS 27: docs/escritorio/REFERENCIA-MACOS27.md), paleta clara u oscura según el aspecto del sistema,
 // redimensionable desde los bordes y con atajos de macOS (⌃⇧C/V, ⌃N, ⌃W, ⌃+/⌃−).
 // El texto lo dibuja QTermWidget con la CPU (QPainter): rápido aunque no haya aceleración 3D.
 #include <qtermwidget.h>
@@ -25,6 +25,7 @@
 #include <QSettings>
 #include <QShortcut>
 #include <QStandardPaths>
+#include <QSysInfo>
 #include <QTime>
 #include <QTimer>
 #include <QVBoxLayout>
@@ -34,10 +35,10 @@ namespace {
 // Margen transparente para la sombra propia (sway por software no dibuja sombras). Con Hyprland, 0: el compositor ya
 // pone sombra y desenfoque a toda la ventana, y el margen se veía como un halo/doble borde alrededor.
 static const int kShadow = qEnvironmentVariableIsEmpty("HYPRLAND_INSTANCE_SIGNATURE") && qEnvironmentVariable("BC_COMPOSITOR") != "hyprland" ? 18 : 0;
-constexpr int kRadius = 20;      // radio único de ventana de Golden Gate (el mismo que recorta Hyprland: si no, esquinas cortadas)
-constexpr int kTitleH = 28;      // barra de título del Terminal de macOS
+constexpr int kRadius = 16;      // radio de ventana de macOS 27 (el mismo que Theme.windowRadius)
+constexpr int kTitleH = 32;      // barra de título del Terminal de macOS
 constexpr int kGrip = 6;
-constexpr qreal kOpacity = 0.94;  // translucidez del perfil «Básico» con transparencia
+constexpr qreal kOpacity = 0.97;  // casi opaco: se intuye el escritorio sin restar lectura
 
 bool systemDark() {
     QSettings s("BC-OS", "bc-shell");
@@ -52,7 +53,7 @@ class TitleBar;
 
 class TerminalWindow : public QWidget {
 public:
-    explicit TerminalWindow(const QString &workdir) {
+    explicit TerminalWindow(const QString &workdir) : startDir(workdir) {
         setAttribute(Qt::WA_TranslucentBackground);
         setWindowFlag(Qt::FramelessWindowHint);
         setWindowTitle(QStringLiteral("Terminal"));
@@ -138,18 +139,18 @@ protected:
         }
         QPainterPath win; win.addRoundedRect(r, kRadius, kRadius);
         // Fondo translúcido como el perfil «Básico» con transparencia del Terminal de macOS
-        p.fillPath(win, dark ? QColor(30, 30, 30, int(255 * kOpacity)) : QColor(255, 255, 255, int(255 * kOpacity)));
+        p.fillPath(win, dark ? QColor(16, 20, 26, int(255 * kOpacity)) : QColor(255, 255, 255, int(255 * kOpacity)));
         // Barra de título: un poco más clara/oscura que el contenido y separada por una línea fina
         QPainterPath tb; tb.addRoundedRect(QRectF(r.x(), r.y(), r.width(), kTitleH + kRadius), kRadius, kRadius);
         QPainterPath tbClip; tbClip.addRect(QRectF(r.x(), r.y(), r.width(), kTitleH));
-        p.fillPath(tb.intersected(tbClip), dark ? QColor(56, 56, 58, 245) : QColor(236, 236, 236, 250));
-        p.setPen(QPen(dark ? QColor(0, 0, 0, 160) : QColor(0, 0, 0, 40), 1));
+        p.fillPath(tb.intersected(tbClip), dark ? QColor(30, 31, 33) : QColor(240, 240, 241));
+        p.setPen(QPen(dark ? QColor(255, 255, 255, 20) : QColor(0, 0, 0, 34), 1));
         p.drawLine(QPointF(r.x(), r.y() + kTitleH - 0.5), QPointF(r.right(), r.y() + kTitleH - 0.5));
         // Borde fino de la ventana
         p.setPen(QPen(dark ? QColor(255, 255, 255, 38) : QColor(0, 0, 0, 46), 1));
         p.setBrush(Qt::NoBrush);
         p.drawRoundedRect(r.adjusted(0.5, 0.5, -0.5, -0.5), kRadius, kRadius);
-        // Semáforo (12 px, separación 8, como macOS) con los símbolos al pasar el puntero
+        // Semáforo (14 cada 23, como las demás ventanas) con los símbolos al pasar el puntero
         const QColor cols[3] = {QColor("#FF5F57"), QColor("#FEBC2E"), QColor("#28C840")};
         const bool on = isActiveWindow() || hoverLights;
         for (int i = 0; i < 3; ++i) {
@@ -159,7 +160,7 @@ protected:
             p.drawEllipse(c);
             if (hoverLights) {
                 p.setPen(QPen(QColor(0, 0, 0, 150), 1.2, Qt::SolidLine, Qt::RoundCap));
-                const QPointF m = c.center(); const qreal d = 2.6;
+                const QPointF m = c.center(); const qreal d = 3.0;
                 if (i == 0) { p.drawLine(m + QPointF(-d, -d), m + QPointF(d, d)); p.drawLine(m + QPointF(-d, d), m + QPointF(d, -d)); }
                 else if (i == 1) p.drawLine(m + QPointF(-d - 0.6, 0), m + QPointF(d + 0.6, 0));
                 else { p.setBrush(QColor(0, 0, 0, 150)); p.setPen(Qt::NoPen);
@@ -167,19 +168,21 @@ protected:
                        p.drawPolygon(QPolygonF({m + QPointF(d, d), m + QPointF(-d * 0.7, d), m + QPointF(d, -d * 0.7)})); }
             }
         }
-        // Título centrado con el icono de carpeta: «usuario — fish — 80×24»
-        QString t = term && !term->title().isEmpty() && term->title() != QLatin1String("QTermWidget") ? term->title()
-                    : QStringLiteral("%1 — %2×%3").arg(qEnvironmentVariable("USER", "bc")).arg(term ? term->screenColumnsCount() : 80).arg(term ? term->screenLinesCount() : 24);
-        QFont tf(QStringLiteral("Inter")); tf.setPixelSize(13); tf.setWeight(QFont::DemiBold);
-        p.setFont(tf);
-        const QFontMetrics tm(tf);
-        t = tm.elidedText(t, Qt::ElideMiddle, int(r.width() - 160));
-        const int iconSz = 16, tw = tm.horizontalAdvance(t) + iconSz + 6;
-        const qreal tx = r.center().x() - tw / 2.0, ty = r.y() + kTitleH / 2.0;
-        const QIcon folder = QIcon::fromTheme(QStringLiteral("folder"));
-        if (!folder.isNull()) folder.paint(&p, QRect(int(tx), int(ty - iconSz / 2.0), iconSz, iconSz));
-        p.setPen(isActiveWindow() ? (dark ? QColor(230, 230, 232) : QColor(40, 40, 42)) : (dark ? QColor(140, 140, 144) : QColor(150, 150, 150)));
-        p.drawText(QRectF(tx + iconSz + 6, r.y(), tw, kTitleH), Qt::AlignVCenter | Qt::AlignLeft, t);
+        // Título a la izquierda, junto al semáforo: «usuario@equipo:carpeta» en negrita atenuada; a la derecha, el tamaño
+        const QString shellTitle = term ? term->title() : QString();
+        QString t = !shellTitle.isEmpty() && shellTitle != QLatin1String("QTermWidget") ? shellTitle : defaultTitle();
+        QFont tf(QStringLiteral("Inter")); tf.setPixelSize(13); tf.setWeight(QFont::Bold);
+        QFont sf(tf); sf.setPixelSize(11); sf.setWeight(QFont::DemiBold);
+        const QString dims = term ? QStringLiteral("%1×%2").arg(term->screenColumnsCount()).arg(term->screenLinesCount()) : QString();
+        const int dimsW = QFontMetrics(sf).horizontalAdvance(dims);
+        const qreal tx = light(2).right() + 16;
+        const QColor ink = isActiveWindow() ? (dark ? QColor(150, 151, 154) : QColor(96, 96, 100)) : (dark ? QColor(98, 99, 102) : QColor(168, 168, 172));
+        p.setFont(tf); p.setPen(ink);
+        p.drawText(QRectF(tx, r.y(), qMax(0.0, r.right() - tx - dimsW - 32), kTitleH), Qt::AlignVCenter | Qt::AlignLeft,
+                   QFontMetrics(tf).elidedText(t, Qt::ElideMiddle, qMax(0, int(r.right() - tx - dimsW - 32))));
+        QColor faint = ink; faint.setAlphaF(0.7);
+        p.setFont(sf); p.setPen(faint);
+        p.drawText(QRectF(r.right() - dimsW - 14, r.y(), dimsW + 2, kTitleH), Qt::AlignVCenter | Qt::AlignLeft, dims);
     }
 
     void mousePressEvent(QMouseEvent *e) override {
@@ -210,9 +213,14 @@ protected:
     }
 
 private:
+    QString startDir;
+    QString defaultTitle() const {
+        const QString home = QDir::homePath(), dir = startDir.isEmpty() ? home : startDir;
+        return QStringLiteral("%1@%2:%3").arg(qEnvironmentVariable("USER", "bc"), QSysInfo::machineHostName(), dir.startsWith(home) ? "~" + dir.mid(home.size()) : dir);
+    }
     QRectF frameRect() const { return QRectF(rect()).adjusted(kShadow, kShadow, -kShadow, -kShadow); }
     QRectF titleRect() const { const QRectF r = frameRect(); return QRectF(r.x(), r.y(), r.width(), kTitleH); }
-    QRectF light(int i) const { const QRectF r = frameRect(); return QRectF(r.x() + 13 + i * 20, r.y() + (kTitleH - 12) / 2.0, 12, 12); }
+    QRectF light(int i) const { const QRectF r = frameRect(); return QRectF(r.x() + 10 + i * 23, r.y() + (kTitleH - 14) / 2.0, 14, 14); }
     Qt::Edges edgesAt(const QPointF &p) const {
         const QRectF r = frameRect(); Qt::Edges e;
         if (isMaximized() || isFullScreen()) return e;

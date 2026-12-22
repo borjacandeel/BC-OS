@@ -1,11 +1,11 @@
 [Background]
-Color=30,30,30
+Color=16,20,26
 
 [BackgroundIntense]
-Color=30,30,30
+Color=16,20,26
 
 [BackgroundFaint]
-Color=30,30,30
+Color=16,20,26
 
 [Foreground]
 Color=242,242,242

@@ -37,7 +37,7 @@ hl.config({
         allow_tearing = false,
     },
     decoration = {
-        rounding = 20,               -- radio de ventana Golden Gate
+        rounding = 16,               -- radio de ventana Golden Gate
         rounding_power = 2,          -- arco circular: el MISMO que dibujan las apps BC y la Terminal (con 4, squircle,
                                      -- el recorte no coincidía con su filo y las esquinas se veían cortadas y con halo)
         active_opacity = 1.0,
@@ -139,7 +139,7 @@ hl.animation({ leaf = "zoomFactor",    enabled = true, speed = 5,   bezier = "ma
 local modo = leer(home .. "/.config/bc/layout-mode") or "floating"
 if modo ~= "tiling" then hl.window_rule({ name = "flotar", match = { class = ".*" }, float = true }) end
 hl.window_rule({ name = "centrar",      match = { class = ".*", float = true }, center = true })
--- Las apps de BC dibujan su marco con el mismo radio (20): Hyprland las recorta igual y les da la sombra de macOS
+-- Las apps de BC dibujan su marco con el mismo radio (16): Hyprland las recorta igual y les da la sombra de macOS
 hl.window_rule({ name = "panel-archivos", match = { class = "^bc-chooser$" }, float = true })   -- Abrir/Guardar, también en mosaico
 hl.window_rule({ name = "no-maximizar", match = { class = ".*" }, suppress_event = "maximize" })
 -- Superficies del panel (barra, Dock, menús, avisos): vidrio con el desenfoque del compositor

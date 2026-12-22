@@ -36,12 +36,11 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
   - [ ] Traducción al inglés: ~990 textos sin traducir (la interfaz sale en español); comprobado 2026-12-21.
   - [x] Escritorio y Dock: rejilla 124×112 con iconos de 60 y nombres de 13 en dos líneas (la segunda recortada por el medio) con sombra; «Ordenar por» (nombre, clase, fecha, tamaño), «Ajustar a la cuadrícula» y «Arreglar»; Dock proporcional que encoge si no cabe; miniatura real con insignia en las ventanas minimizadas también por software; submenús que no se salen de la pantalla. ctest 13/13, 46 escenas de panel sin avisos, probado con puntero y sway simulado.
   - [x] Archivos como el Finder (2026-12-21): barra lateral de 194 con filas de 32, menús de vista / orden y grupos / compartir / acciones, pestañas en cápsula, lista de filas de 20 con columnas que ordenan y se redimensionan, selección múltiple, fechas («hoy, 8:30 p. m.») y tamaños de macOS, franjas de ruta y estado, comprimir y descomprimir, «Obtener información», escribir para elegir. Fallos cazados: los globos de ayuda se comían el clic de sus botones; desplegar una carpeta podía cerrar la app.
-  - [ ] Terminal: barra de título como la captura (32 de alto, semáforo de 14, título a la izquierda, contenido #10141A). SIGUIENTE: se retoma el 2026-12-22 a las 3:00 por orden del creador (tarea programada), sin código escrito aún.
-  - [ ] Terminal: barra de título de 32 como la de macOS.
-- [ ] Coste por fotograma por software (Launchpad ~7 ms/fotograma): bajarlo.
-- [ ] Ventanas externas: animación al abrir solo con Hyprland (sway no puede).
+  - [x] Terminal (2026-12-22): barra de 32 con semáforo de 14, título «usuario@equipo:carpeta» a la izquierda y tamaño a la derecha, fondo casi negro #10141A, radio 16. Comprobado dibujando la ventana con un terminal simulado (aquí no hay QTermWidget); el real lo compila la CI.
+- [x] Coste por fotograma por software (2026-12-22, 1920×1080, 60 apps, misma máquina): media de 2,70 → 0,94 ms (2,9 veces menos). Aplicaciones 8,10 → 2,12; Mission Control 5,44 → 1,54 (fondo, oscurecido y viñeta en una sola imagen).
+- [-] Ventanas externas: animación al abrir solo con Hyprland; sway no ofrece ninguna forma de animar la apertura de ventanas ajenas. Límite del compositor, no se puede hacer.
 - [ ] 200. Consistencia absoluta de proporciones, sombras y materiales (auditoría final).
-- [ ] Limpiar CLAUDE.md (Ghostty y versiones desfasadas).
+- [x] Limpiar CLAUDE.md (2026-12-22): fuera estados y versiones viejas; quedan las reglas y dónde está cada cosa.
 ### C. Animaciones de macOS sin hacer (de 73)
 - [ ] 20 app Siri / 21 resplandor perimetral de Siri · 45 accesorios de barra de título · 63 AirDrop · 64 ventana tipo Touch ID · 65 Texto en vivo · 66 elevación de sujeto · 67 efectos de mensajes · 43 recuerdos en Fotos.
 - [ ] Requieren IA/servicios: 22 Visual Intelligence · 23 escritura con IA · 24 borrador generativo · 28 reacciones en videollamadas · 29 duplicación del iPhone.

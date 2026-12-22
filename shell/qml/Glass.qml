@@ -42,6 +42,7 @@ Item {
 
     // Sin desenfoque real, el material entero (tinte, reflejo, bordes y sombra) va ya pintado en la imagen del recorte:
     // una sola capa por fotograma en vez de siete (por software, la diferencia entre ir fluido o a golpes)
+    property bool vignette: false       // Mission Control: oscurecido y viñeta dentro de la misma imagen
     property real shade: 0              // campo de búsqueda: oscurecido por arriba (macOS 27 en modo oscuro)
     readonly property real tintAlpha: Settings.reduceTransparency ? 0.97 : Math.max(0, Math.min(0.97,
         Quick.realBlur ? Math.max(Theme.dark ? 0.40 : 0.5, 0.75 * (Theme.glassOpacity + g.tintBoost)) : Theme.glassOpacity + g.tintBoost))
@@ -50,7 +51,7 @@ Item {
     readonly property color rimColor: Settings.increaseContrast ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.6) : Qt.rgba(0, 0, 0, 0.55)) : Theme.glassRim
     function hex(c, k) { const v = (x) => Math.round(Math.max(0, Math.min(1, x)) * 255).toString(16).padStart(2, "0"); return v(c.a * k) + v(c.r) + v(c.g) + v(c.b) }
     readonly property string material: "_" + [hex(g.tintColor, g.tintAlpha), Math.round(Theme.glassSpecular * 1000), Math.round(g.shade * 1000),
-                                              hex(g.rimColor, 1), hex(Theme.glassRimLow, 1), g.rimWidth, hex(Theme.shadow, 1), g.shadowLayers].join("_")
+                                              hex(g.rimColor, 1), hex(Theme.glassRimLow, 1), g.rimWidth, hex(Theme.shadow, 1), g.shadowLayers].join("_") + (g.vignette ? "_V" : "")
     readonly property int mSide: shadowLayers > 0 ? 7 : 0      // GlassProvider::ShadowSide / ShadowBottom
     readonly property int mBottom: shadowLayers > 0 ? 14 : 0
     // En movimiento (arrastrar la ventana): recortes rápidos sin lente (con sus esquinas redondeadas) cada fotograma

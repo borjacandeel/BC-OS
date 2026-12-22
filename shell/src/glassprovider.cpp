@@ -159,6 +159,19 @@ QImage GlassProvider::requestImage(const QString &id, QSize *size, const QSize &
             g.setColorAt(1, QColor::fromRgbF(1, 1, 1, spec * 0.35));
             mp.fillRect(out.rect(), g);
         }
+        if (p.value(18) == "V") {   // fondo de Mission Control: oscurecido y con viñeta, todo en la misma imagen (antes, seis capas de pantalla completa)
+            mp.fillRect(out.rect(), QColor(0, 0, 0, 64));
+            auto fade = [&](const QRect &r, QPointF from, QPointF to, double a) {
+                QLinearGradient g(from, to);
+                g.setColorAt(0, QColor::fromRgbF(0, 0, 0, a * 0.55)); g.setColorAt(1, QColor(0, 0, 0, 0));
+                mp.fillRect(r, g);
+            };
+            const int th = int(h * 0.32), bh = int(h * 0.28), sw2 = int(w * 0.2);
+            fade(QRect(0, 0, w, th), {0, 0}, {0, double(th)}, 0.55);
+            fade(QRect(0, h - bh, w, bh), {0, double(h)}, {0, double(h - bh)}, 0.45);
+            fade(QRect(0, 0, sw2, h), {0, 0}, {double(sw2), 0}, 0.4);
+            fade(QRect(w - sw2, 0, sw2, h), {double(w), 0}, {double(w - sw2), 0}, 0.4);
+        }
     }
     {
         QImage mask(w, h, QImage::Format_ARGB32_Premultiplied);
