@@ -365,7 +365,6 @@ async fn tarea_analisis(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::os::unix::fs::PermissionsExt;
 
     fn dir(n: &str) -> PathBuf {
         let d = std::env::temp_dir().join(format!("bc-av-{}-{n}", std::process::id()));
@@ -376,8 +375,15 @@ mod tests {
 
     fn falso(d: &Path, nombre: &str, cuerpo: &str) -> PathBuf {
         let p = d.join(nombre);
-        std::fs::write(&p, format!("#!/bin/sh\n{cuerpo}\n")).unwrap();
-        std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
+        // Lo escribe otro proceso: si se abriera aquí, una prueba en paralelo que lance un programa heredaría el
+        // descriptor de escritura y ejecutar el guion fallaría a veces con «Text file busy».
+        let ok = std::process::Command::new("sh")
+            .args(["-c", r#"printf '%s' "$2" > "$1" && chmod 755 "$1""#, "sh"])
+            .arg(&p)
+            .arg(format!("#!/bin/sh\n{cuerpo}\n"))
+            .status()
+            .unwrap();
+        assert!(ok.success());
         p
     }
 
