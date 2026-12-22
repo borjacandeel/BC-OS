@@ -149,21 +149,9 @@ jobs:
         with:
           path: out
           merge-multiple: true
-      - name: Preparar notas
-        env:
-          VERSION: ${{ needs.imagen.outputs.version }}
-        run: |
-          sed -i "s/@VERSION@/$VERSION/g" build/RELEASE-NOTES.md
-          ! grep -q '@VERSION@' build/RELEASE-NOTES.md
-          cat out/SHA256SUMS-* > out/SHA256SUMS; ls -lh out
       - name: Publicar prerelease
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ needs.imagen.outputs.version }}
-          name: BC OS ${{ needs.imagen.outputs.version }} (ARM64 y x86_64)
-          prerelease: true
-          body_path: build/RELEASE-NOTES.md
-          files: |
-            out/*.zip
-            out/*.iso
-            out/SHA256SUMS
+        # Sube solo lo que falta y reintenta. Si aun así falla: publicar.yml con el número de esta ejecución.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.imagen.outputs.version }}
+        run: build/publicar.sh "$VERSION" out

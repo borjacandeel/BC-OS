@@ -1,0 +1,26 @@
+name: Publicar imágenes ya compiladas
+# Para cuando image.yml compiló bien pero la subida a GitHub Releases falló: no vuelve a compilar nada.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: {description: 'Ejecución de image.yml que tiene las imágenes', required: true}
+      version: {description: 'Versión, p. ej. 0.9.32-beta', required: true}
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publicar:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: build/publicar.sh "$VERSION" out
