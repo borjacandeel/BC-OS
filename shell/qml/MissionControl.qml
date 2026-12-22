@@ -44,7 +44,7 @@ Item {
     }
 
     // Fondo: escritorio desenfocado y oscurecido
-    Glass { anchors.fill: parent; radius: 0; shadow: false; rim: false; tintBoost: 0.15; opacity: mc.t; vignette: true }
+    Glass { anchors.fill: parent; radius: 0; shadow: false; rim: false; tintBoost: 0.15 - Theme.glassAdapt; opacity: mc.t; vignette: true }
     // Con desenfoque real no hay imagen propia: el oscurecido y la viñeta van aparte
     Rectangle { anchors.fill: parent; color: "black"; opacity: 0.25 * mc.t; visible: Quick.realBlur && mc.t > 0 }
     // Profundidad atmosférica: viñeta suave (bordes más oscuros, centro despejado) con cuatro degradados baratos
