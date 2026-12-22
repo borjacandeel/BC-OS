@@ -23,7 +23,8 @@ El mayor cambio hasta ahora: casi todo el escritorio se ha rehecho con las medid
 - Mismos radios, filas y botones en todo el sistema.
 
 **Más ligero**
-- Mission Control cuesta 0,94 ms por fotograma en vez de 2,70 (2,9 veces menos), medido dibujando por software.
+- Cada fotograma cuesta 2,6 veces menos de media que en la 0.9.28 (2,83 → 1,11 ms): Aplicaciones 3,2 veces menos y Mission Control 2,5. Medido dibujando por software a 1920×1080.
+- A cambio de las funciones nuevas, el escritorio usa 11 MB más de memoria (+7 %) y un 19 % más de CPU al arrancar.
 - El cristal se dibuja en una sola capa.
 
 **Arranque**

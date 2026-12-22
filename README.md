@@ -346,7 +346,7 @@ En el login solo aparecen **BC OS** y **Dotfiles**. La sesión por defecto tambi
 **Hecho en 0.9.30** (pruebas automáticas y capturas de todas las ventanas en claro, oscuro e inglés; **sin probar en hardware**):
 - Asistente, Envío cercano (probado entre dos procesos en el mismo equipo), Vista previa inteligente, huella (probada con un lector simulado) y autorización.
 - Archivos, Calendario, Ajustes, Aplicaciones, Centros de control y de notificaciones, Dock y Terminal rehechos; inglés completo.
-- Mission Control 2,9 veces más barato por fotograma (2,70 → 0,94 ms, dibujo por software).
+- Dibujo 2,6 veces más barato por fotograma de media (ver [Fluidez](#rendimiento-0930)); a cambio, 11 MB más de memoria (+7 %) y un 19 % más de CPU al arrancar.
 
 **Pendiente:** Android, probar Hyprland en el PC real y el arranque animado en hardware.
 
@@ -399,7 +399,7 @@ También se prueba sin VirtualBox con QEMU (`qemu-system-aarch64 -M virt` + UEFI
 | `0.4.0-beta` / `0.4.1-beta` | publicadas (prerrelease) | Asistente de bienvenida, estilos, widgets, Modos, Flathub, fish, servicio de antivirus; resolución adaptable (`bc-display`), iconos Qogir, portapapeles (Súper+V). |
 | `0.5.0-beta` | prerrelease, en pruebas | Entorno **Dotfiles (bspwm)** elegible en el login. Verificado en QEMU; sin probar en VirtualBox. |
 | Actualización (`bc-actualizar`) | sin ISO nueva | Dock a la izquierda, abajo o a la derecha; Organizador visual (Stage Manager); Archivos en columnas como el Finder. Corregida la causa principal de los tirones (el escritorio se redibujaba entero en reposo); sin tirones en gráficas Intel (frecuencia mínima de la GPU, sombras ligeras, panel sin procesos en el hilo de dibujo), rebote del Dock al pedir atención, cursor de texto con parpadeo suave, transición en Ajustes, GRUB de BC OS al actualizar, `bc-diagnostico-fps`. |
-| `0.9.30-beta` | prerelease (ISO y VDI) · **última** | **Asistente**, **Envío cercano** (LocalSend), Vista previa con Texto en vivo, copiar al sujeto, borrador y Recuerdos, huella y autorización propias, **inglés completo**, ventana «Novedades»; Archivos, Calendario, Ajustes, Aplicaciones, Centros de control y de notificaciones, Dock y Terminal rehechos como macOS 27; Mission Control 2,9 veces más barato; el tema de GRUB ya se ve; música con etiquetas y muchos arreglos. |
+| `0.9.30-beta` | prerelease (ISO y VDI) · **última** | **Asistente**, **Envío cercano** (LocalSend), Vista previa con Texto en vivo, copiar al sujeto, borrador y Recuerdos, huella y autorización propias, **inglés completo**, ventana «Novedades»; Archivos, Calendario, Ajustes, Aplicaciones, Centros de control y de notificaciones, Dock y Terminal rehechos como macOS 27; dibujo 2,6 veces más barato por fotograma; el tema de GRUB ya se ve; música con etiquetas y muchos arreglos. |
 | `0.9.28-beta` | prerelease (ISO y VDI) | Esquinas de ventana limpias, redimensionar desde las esquinas, ampliar a pantalla completa sin hueco, minimizar animado sin 3D y «Como en un MacBook» con resolución Retina real y escala de macOS. |
 | `0.9.27-beta` | prerelease (ISO y VDI) | Animaciones con los muelles de Apple y tiempos de macOS (2,1× más suaves), Hyprland con muelles, picom con animaciones en bspwm, fondo «Dunas» claro por defecto, ⌘ como en macOS, IP en polybar, linux-zen + scx_lavd (x86_64). |
 | `0.9.26-beta` | prerelease (ISO y VDI) | Mission Control agrupado por app, Liquid Glass con brillo que sigue al puntero, Spotlight con vista previa, Smart Zoom y HUD en Vista previa, diccionario en Notas, Dock redimensionable, emojis en color, pilas en el escritorio, Ayuda con búsqueda, inicio de sesión más fluido y microanimaciones de macOS. |
@@ -522,6 +522,22 @@ Comparación con los tiempos de macOS (fuentes públicas):
 
 60 Hz; se reproduce con `python3 tools/bench/curvas.py`. Banco de fotogramas reales del shell:
 `BC_PERF=tools/bench/fluidez.guion bc-shell` + `tools/bench/fluidez.py` (latencia, huecos y coste por fotograma).
+
+### Rendimiento 0.9.30
+
+Coste de dibujar cada fotograma, 0.9.28 → 0.9.30 (mediana de 3 pasadas alternas en la misma máquina, por software, 1920×1080, 60 apps):
+
+| Qué | 0.9.28 | 0.9.30 | Cambio |
+|---|---|---|---|
+| **Media de todo** | 2,83 ms | 1,11 ms | **−61 %** |
+| Fotogramas lentos (p95) | 8,76 ms | 2,70 ms | **−69 %** |
+| Aplicaciones | 7,55 ms | 2,35 ms | −69 % |
+| Mission Control | 4,41 ms | 1,74 ms | −60 % |
+| Centro de control | 1,18 ms | 0,68 ms | −43 % |
+| Centro de notificaciones | 1,22 ms | 0,75 ms | −38 % |
+| Spotlight | 0,53 ms | 0,46 ms | −14 % |
+| Memoria del escritorio | 160 MB | 171 MB | +7 % (peor) |
+| CPU al arrancar (5 s) | 495 ms | 590 ms | +19 % (peor) |
 
 Núcleo tipo CachyOS: x86_64 con **linux-zen** y el planificador **scx_lavd** (`bc-planificador.service`, vuelve solo a
 EEVDF si falla), Hyprland con prioridad de tiempo real (CAP_SYS_NICE), zram, sysctl de baja latencia y planificador de
