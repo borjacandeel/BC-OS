@@ -1,0 +1,12 @@
+#!/bin/sh
+# País del Wi-Fi según la zona horaria. Si se ha elegido uno en /etc/conf.d/wireless-regdom, manda ese.
+Z="${BC_ZONEINFO:-/usr/share/zoneinfo}"; C="${BC_REGDOM:-/etc/conf.d/wireless-regdom}"
+grep -q '^WIRELESS_REGDOM=' "$C" 2>/dev/null && exit 0
+command -v iw >/dev/null 2>&1 || exit 0
+zona="${BC_ZONA:-$(readlink /etc/localtime 2>/dev/null)}"; zona="${zona##*zoneinfo/}"
+pais() { awk -F'\t' -v z="$1" '$3 == z { print $1; exit }' "$Z/zone.tab"; }
+p="$(pais "$zona")"
+# Nombres antiguos (Asia/Calcutta…): se busca el actual
+[ -n "$p" ] || { n="$(awk -v z="$zona" '$1 == "L" && $3 == z { print $2; exit }' "$Z/tzdata.zi" 2>/dev/null)"; [ -z "$n" ] || p="$(pais "$n")"; }
+[ -n "$p" ] || exit 0   # UTC y similares no tienen país
+iw reg set "$p"

@@ -1,0 +1,6 @@
+[Unit]
+Description=BC OS: país del Wi-Fi según la zona horaria
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/bc/bc-wifi-pais

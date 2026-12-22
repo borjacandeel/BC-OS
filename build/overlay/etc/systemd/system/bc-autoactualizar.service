@@ -11,3 +11,5 @@ Type=oneshot
 ExecStart=/usr/bin/bc-autoactualizar
 Nice=10
 IOSchedulingClass=idle
+# Si se apaga a la fuerza a mitad, que pacman pueda terminar (el tope general es de 15 s)
+TimeoutStopSec=15min

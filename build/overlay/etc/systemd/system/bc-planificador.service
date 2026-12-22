@@ -10,8 +10,9 @@ StartLimitBurst=3
 StartLimitIntervalSec=60
 
 [Service]
-# --autopower: prioriza latencia con corriente y ahorra en batería (perfil de energía del sistema)
-ExecStart=/usr/bin/scx_lavd --autopower
+# --autopower sigue el perfil de energía (portátiles: latencia con corriente, ahorro con batería). Sin ese servicio
+# (sobremesa) escribiría un aviso por segundo en el registro: ahí decide él solo según la carga (--autopilot)
+ExecStart=/bin/sh -c 'command -v powerprofilesctl >/dev/null && exec /usr/bin/scx_lavd --autopower; exec /usr/bin/scx_lavd --autopilot'
 Restart=on-failure
 RestartSec=3
 

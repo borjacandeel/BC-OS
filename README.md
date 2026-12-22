@@ -583,6 +583,24 @@ Núcleo tipo CachyOS: x86_64 con **linux-zen** y el planificador **scx_lavd** (`
 EEVDF si falla), Hyprland con prioridad de tiempo real (CAP_SYS_NICE), zram, sysctl de baja latencia y planificador de
 E/S por tipo de disco. En ARM (Arch Linux ARM no tiene zen) se mantiene linux-aarch64 con el mismo ajuste de sysctl.
 
+**Ajustes del sistema al estilo CachyOS** (22-12-2026; llegan con `bc-actualizar`, las ISO de la 0.9.30 salieron justo antes):
+se ha revisado [CachyOS-Settings](https://github.com/CachyOS/CachyOS-Settings) y se ha llevado a BC OS lo que le conviene.
+
+| Ajuste | Qué se nota | ARM64 | x86_64 |
+|---|---|---|---|
+| `rtkit`: sonido en tiempo real | sin cortes de audio con el equipo cargado | sí | sí |
+| País del Wi-Fi según la zona horaria (`iw`) | todos los canales y la potencia permitidos en tu país | sí | sí |
+| `zram` de hasta 8 GB y `zswap` apagado | más margen antes de quedarse sin memoria, sin comprimir dos veces | sí (lzo-rle) | sí (zstd) |
+| Escrituras antes y en tandas menores; tope de 16 MB en USB y 128 MB en discos lentos | menos tirones al copiar; expulsar un USB no se queda esperando | sí | sí |
+| Tope de 15 s por servicio al apagar (antes 90) | apagar y reiniciar sin esperas largas | sí | sí |
+| Sonido Intel HDA sin ahorro con corriente | sin chasquidos ni principios cortados | sí | sí |
+| `split_lock_mitigate=0` | juegos y programas de Windows sin frenazos | no aplica | sí |
+| `scx_lavd` también al actualizar | antes solo se activaba en las imágenes nuevas | no: el núcleo de Arch ARM no trae `sched_ext` | sí |
+
+Comprobado arrancando en QEMU un Arch limpio de cada arquitectura con estos ajustes; **sin medir en equipos reales**. No se ha
+copiado lo que quita seguridad (`mitigations=off`), gasta batería (CPU siempre al máximo, sin reposo) o es solo para juegos.
+Los valores están en `/usr/lib`; para cambiar uno, crea el mismo archivo en `/etc` y mandará el tuyo.
+
 ## Primer arranque: máquina virtual o equipo físico
 
 La bienvenida pregunta dónde se ejecuta BC OS (y lo detecta solo). **Máquina virtual** (VirtualBox, UTM, QEMU):

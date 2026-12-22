@@ -29,6 +29,12 @@ El mayor cambio hasta ahora: casi todo el escritorio se ha rehecho con las medid
 - A cambio de las funciones nuevas, el escritorio usa 11 MB más de memoria (+7 %) y un 19 % más de CPU al arrancar.
 - El cristal se dibuja en una sola capa.
 
+**Añadido después de las ISO (llega con `sudo bc-actualizar`)**
+- Ajustes del sistema al estilo CachyOS, en ARM64 y x86_64: sonido con prioridad en tiempo real, país del Wi-Fi según la zona horaria, más memoria comprimida, copias sin tirones, USB que se expulsan sin esperar y apagado con un tope de 15 s por servicio.
+- El planificador de CPU `scx_lavd` (x86_64) también se activa al actualizar; antes solo en imágenes nuevas.
+- Mientras se instalan actualizaciones no se puede apagar ni suspender por accidente.
+- Comprobado en QEMU; sin medir en equipos reales.
+
 **Arranque**
 - El tema propio de GRUB ya se ve (antes caía al menú de texto) y llega también a la VDI, la ISO UEFI y las máquinas virtuales ARM64. systemd-boot queda en el menú como «Arranque alternativo».
 

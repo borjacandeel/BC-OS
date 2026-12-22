@@ -1,0 +1,2 @@
+# Con zram activo, zswap sobra: comprimiría dos veces la misma memoria (el núcleo de Arch lo trae encendido)
+ACTION=="add|change", KERNEL=="zram0", TEST=="/sys/module/zswap/parameters/enabled", RUN+="/bin/sh -c 'echo N > /sys/module/zswap/parameters/enabled'"

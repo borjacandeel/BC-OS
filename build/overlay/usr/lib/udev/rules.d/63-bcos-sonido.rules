@@ -1,0 +1,4 @@
+# Tarjetas de sonido Intel HDA: enchufado a la corriente no se apagan entre sonidos (chasquidos y principios cortados);
+# con batería vuelven a ahorrar
+ACTION=="add", SUBSYSTEM=="sound", KERNEL=="card*", DRIVERS=="snd_hda_intel", RUN+="/usr/lib/bc/bc-sonido-energia"
+ACTION=="add|change", SUBSYSTEM=="power_supply", ENV{POWER_SUPPLY_TYPE}=="Mains", TEST=="/sys/module/snd_hda_intel", RUN+="/usr/lib/bc/bc-sonido-energia"

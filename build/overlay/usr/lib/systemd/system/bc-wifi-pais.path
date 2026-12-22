@@ -1,0 +1,9 @@
+[Unit]
+Description=BC OS: poner al día el país del Wi-Fi al cambiar la zona horaria
+
+[Path]
+PathChanged=/etc/localtime
+Unit=bc-wifi-pais.service
+
+[Install]
+WantedBy=multi-user.target

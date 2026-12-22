@@ -1,0 +1,8 @@
+# Tope de datos pendientes de escribir en discos lentos (idea de CachyOS): sin él, una copia a un USB «termina» al momento y
+# luego expulsarlo, apagar o suspender se queda esperando a que se escriban gigas.
+# (128 MB: un tope mayor que el límite general lo rechaza el núcleo en equipos con 2 GB de RAM)
+ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL=="sd[a-z]*", ENV{ID_BUS}!="usb", ATTR{queue/rotational}=="1", ATTR{bdi/strict_limit}="1", ATTR{bdi/max_bytes}="134217728"
+ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL=="mmcblk[0-9]*", ATTR{bdi/strict_limit}="1", ATTR{bdi/max_bytes}="134217728"
+ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", ATTR{removable}=="1", ENV{ID_BUS}!="usb", ATTR{bdi/strict_limit}="1", ATTR{bdi/max_bytes}="134217728"
+# USB: tope menor para que expulsar sea casi inmediato
+ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", ENV{ID_BUS}=="usb", ATTR{bdi/strict_limit}="1", ATTR{bdi/max_bytes}="16777216"

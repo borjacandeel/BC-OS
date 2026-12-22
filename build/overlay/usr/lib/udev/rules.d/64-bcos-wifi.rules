@@ -1,0 +1,2 @@
+# País del Wi-Fi según la zona horaria: sin él la radio va limitada (menos canales de 5/6 GHz y menos potencia)
+SUBSYSTEM=="ieee80211", ACTION=="add", TAG+="systemd", ENV{SYSTEMD_WANTS}+="bc-wifi-pais.service"

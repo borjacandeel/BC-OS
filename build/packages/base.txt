@@ -11,6 +11,8 @@ polkit
 pipewire
 pipewire-pulse
 wireplumber
+# Prioridad en tiempo real para el sonido (Arch ya no lo instala solo): sin cortes con el equipo cargado
+rtkit
 # Pila gráfica (Fase 2)
 seatd
 mesa
@@ -110,6 +112,7 @@ hyprland
 mesa-utils
 # Región Wi-Fi (sin él el kernel no carga regulatory.db)
 wireless-regdb
+iw
 # Grabación de pantalla (⌘⇧5)
 wf-recorder
 # Texto en vivo en Vista previa (lee el texto de las fotos en el propio equipo)

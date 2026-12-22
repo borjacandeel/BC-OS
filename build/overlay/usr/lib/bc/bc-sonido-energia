@@ -1,0 +1,11 @@
+#!/bin/sh
+# Ahorro de la tarjeta de sonido Intel HDA: apagado con corriente, 10 s con batería (lo llama 63-bcos-sonido.rules)
+S="${BC_SYS:-/sys}"; P="$S/module/snd_hda_intel/parameters/power_save"
+[ -w "$P" ] || exit 0
+v=0
+for t in "$S"/class/power_supply/*/type; do
+  [ "$(cat "$t" 2>/dev/null)" = Mains ] || continue
+  [ "$(cat "${t%type}online" 2>/dev/null)" = 1 ] && { v=0; break; }
+  v=10
+done
+echo "$v" > "$P"

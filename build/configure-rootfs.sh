@@ -135,8 +135,7 @@ install -D -m644 "$HERE/overlay/usr/lib/firefox/distribution/policies.json" "$R/
 install -D -m644 "$HERE/overlay/usr/lib/firefox/defaults/pref/bc-autoconfig.js" "$R/usr/lib/firefox/defaults/pref/bc-autoconfig.js"
 install -m644 "$HERE/overlay/usr/lib/firefox/bc.cfg" "$HERE/overlay/usr/lib/firefox/bc-firefox.css" "$R/usr/lib/firefox/"   # Firefox usa la barra de título del sistema (semáforo a la izquierda)
 install -D -m644 "$HERE/overlay/etc/fonts/local.conf" "$R/etc/fonts/local.conf"
-install -D -m644 "$HERE/overlay/etc/sysctl.d/90-bcos.conf" "$R/etc/sysctl.d/90-bcos.conf"
-install -D -m644 "$HERE/overlay/etc/udev/rules.d/60-bcos-ioscheduler.rules" "$R/etc/udev/rules.d/60-bcos-ioscheduler.rules"
+bash "$HERE/lib/ajustes.sh" "$HERE/overlay" "$R"   # memoria, disco, apagado y registro (los mismos que lleva [bc])
 install -D -m440 "$HERE/overlay/etc/sudoers.d/10-bcos-pwfeedback" "$R/etc/sudoers.d/10-bcos-pwfeedback"
 install -D -m644 "$HERE/overlay/etc/systemd/system/getty@tty1.service.d/autologin.conf" "$R/etc/systemd/system/getty@tty1.service.d/autologin.conf"
 
@@ -251,7 +250,6 @@ sh "systemctl disable systemd-networkd systemd-networkd.socket systemd-networkd-
 rm -f "$R"/etc/systemd/network/*.network
 sh "systemctl enable NetworkManager NetworkManager-dispatcher systemd-timesyncd systemd-resolved nftables sshd bluetooth"
 install -D -m644 "$HERE/overlay/etc/ssh/sshd_config.d/10-bcos.conf" "$R/etc/ssh/sshd_config.d/10-bcos.conf"
-install -D -m644 "$HERE/overlay/etc/systemd/zram-generator.conf" "$R/etc/systemd/zram-generator.conf"
 install -D -m644 "$HERE/overlay/etc/nftables.conf" "$R/etc/nftables.conf"
 
 # Bases de datos de todos los repositorios (también [bc]): sin ellas «pacman -S» y la Tienda fallan en el sistema

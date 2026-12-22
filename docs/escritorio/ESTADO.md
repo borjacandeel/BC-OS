@@ -144,3 +144,13 @@ También se puede fijar en Ajustes ▸ General ▸ «Entorno al iniciar sesión�
 - **Franja superior del fondo** (`QuickTools::wallpaperTopKind`): 0 oscura, 1 clara, 2 mezclada. Con más de un 2 % de zonas oscuras ya no cuenta como clara; si es mezclada, texto blanco, velo suave en `Panel.qml` y sombra más marcada en `DeskLabel`.
 - **`image://redonda/<radio>@<ancho>/…`**: Qt multiplica `sourceSize` por la escala de la pantalla en los proveedores de imágenes, así que el radio se da para un ancho de diseño. Antes salía a la mitad en pantallas 2×.
 - **bspwm**: una sola barra flotante con las esquinas a cargo de polybar. `bc-x11-area` publica `_NET_WORKAREA` (bspwm no lo hace y GTK solo la mira si está en `_NET_SUPPORTED`). picom: configuración comprobada con las versiones 12.5 y 13; si se cierra en menos de 10 s, se repite con `xrender`; registro en `~/.cache/picom.log`. El radio de rofi tiene que ser igual que `corner-radius` de picom.
+
+## Ajustes de sistema tomados de CachyOS (2026-12-22)
+Fuentes: `CachyOS/CachyOS-Settings` (323f895) y la guía `fernbacher/cachyos-optimization`.
+- **Una sola lista:** `build/lib/ajustes.sh` copia los ajustes a la imagen y al paquete `bc-escritorio`, siempre en `/usr/lib` (`/etc` queda para el usuario). Antes sysctl, E/S y zram solo iban en la imagen: los equipos instalados nunca recibían cambios. `bc-actualizar` borra la copia vieja de `/etc` solo si coincide con la de fábrica (md5).
+- **zram:** se queda `zstd`. Medido con páginas reales (navegador / BC Shell): lz4 comprime 4,8× / 3,4× y lee en 1,2 / 1,6 µs; zstd 7,2× / 5,2× y 3,7 / 4,8 µs. El núcleo de Arch ARM solo trae `lzo-rle` y zram-generator cae a él solo.
+- **Topes de escritura por disco:** 128 MB y no los 256 de CachyOS: el núcleo rechaza un tope mayor que el límite general (EINVAL con 2 GB de RAM).
+- **scx_lavd:** `--autopower` sin `power-profiles-daemon` escribe un aviso por segundo; sin él se usa `--autopilot`. En ARM no se puede: `linux-aarch64` no trae `CONFIG_SCHED_CLASS_EXT`.
+- **bc-actualizar** instala bajo `systemd-inhibit`: con el tope de apagado de 15 s, apagar a mitad podía cortar pacman.
+- **Descartado:** `mitigations=off`, gobernador fijo en máximo y sin estados C (seguridad y batería); ADIOS y BORE (solo en el núcleo de CachyOS); systemd-oomd (las apps comparten grupo con el escritorio y lo cerraría entero); cuanto de PipeWire a 128 (cortes en máquinas virtuales); ntsync (ya lo activa el paquete de Wine).
+- **Probado:** QEMU, Arch limpio con linux-zen 7.3.9 y Arch ARM con linux-aarch64 7.4: valores aplicados, sin unidades con fallo. Sin probar en equipo real: Wi-Fi, sonido y tiempos.

@@ -17,14 +17,20 @@ ply0="${BC_PLY0:-$(cat /usr/share/plymouth/themes/bcos/* 2>/dev/null | md5sum)}"
 # Paquetes instalados antes: si al final no cambia nada, no hay que reiniciar (antes lo pedía siempre)
 pk0="${BC_PK0:-$(pacman -Q | md5sum)}"
 self0="$(md5sum < "$0")"
+# Mientras pacman instala no se puede apagar ni suspender (un paquete a medias puede dejar el equipo sin arrancar)
+proteger() {
+  if systemd-inhibit --what=shutdown:sleep --who=bc-actualizar --why=prueba true >/dev/null 2>&1; then
+    systemd-inhibit --what=shutdown:sleep --who="BC OS" --why="Actualizando el sistema" "$@"
+  else "$@"; fi
+}
 if [ -z "${BC_ACT_NUEVO:-}" ]; then
 pacman -Syy --noconfirm
 # Todos los archivos que traen los paquetes de BC (lista del repositorio [bc]) se pueden sobrescribir: así un archivo
 # que la imagen puso a mano y ahora llega en un paquete nunca bloquea la actualización (solo rutas de BC, nunca otras)
 pacman -Fy >/dev/null 2>&1 || true
 for f in $(pacman -Flq bc-os bc-shell bc-core bc-escritorio yay 2>/dev/null | grep -v '/$'); do OV="$OV --overwrite /$f"; done
-if pacman -Qq bc-os >/dev/null 2>&1; then pacman -Su --noconfirm $OV "$@"
-else pacman -S --noconfirm --needed $OV bc-os "$@" && pacman -Su --noconfirm "$@"; fi
+if pacman -Qq bc-os >/dev/null 2>&1; then proteger pacman -Su --noconfirm $OV "$@"
+else proteger pacman -S --noconfirm --needed $OV bc-os "$@" && proteger pacman -Su --noconfirm "$@"; fi
 fi
 # Si esta misma orden se ha actualizado, el resto lo hace la versión nueva (así lo nuevo, como el GRUB de BC OS, se
 # aplica en esta actualización y no en la siguiente)
@@ -73,6 +79,17 @@ systemctl enable bluetooth.service NetworkManager-dispatcher.service >/dev/null 
 # Actualizaciones automáticas diarias (equipos instalados antes de que existieran)
 systemctl enable bc-autoactualizar.timer >/dev/null 2>&1 || true
 systemctl enable --now bc-gpu-freq.service >/dev/null 2>&1 || true   # gráfica Intel: sin tirones (frecuencia mínima)
+# Planificador de CPU interactivo (x86_64): solo se activaba en las imágenes nuevas, no al actualizar. Al reiniciar
+[ -x /usr/bin/scx_lavd ] && systemctl enable bc-planificador.service >/dev/null 2>&1 || true
+# Ajustes de memoria y disco: ahora llegan con el paquete (/usr/lib). Se quita la copia vieja que puso la imagen en /etc,
+# que tendría prioridad, solo si nadie la ha cambiado
+while read -r suma f; do
+  [ -f "$f" ] && [ -f "/usr/lib/${f#/etc/}" ] && [ "$(md5sum < "$f" | cut -d' ' -f1)" = "$suma" ] && rm -f "$f" || true
+done <<'VIEJOS'
+5da3580caf9d083ee2d2a1b1b7ae60c9 /etc/sysctl.d/90-bcos.conf
+c6a24e40660fea194d4d2fbc58b99abf /etc/udev/rules.d/60-bcos-ioscheduler.rules
+a7679fd20171c0cd392c6b6791b0126b /etc/systemd/zram-generator.conf
+VIEJOS
 gtk-update-icon-cache -q -f /usr/share/icons/hicolor 2>/dev/null || true
 gtk-update-icon-cache -q -f /usr/share/icons/BC 2>/dev/null || true
 fc-cache -f >/dev/null 2>&1 || true                     # fuentes nuevas (emoji en color…)
