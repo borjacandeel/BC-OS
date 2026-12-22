@@ -45,6 +45,8 @@ jobs:
           echo "Scripts bash comprobados: $n"
           test "$n" -gt 0 || { echo "::error::no se encontró ningún script bash (¿cambió el repo?)"; exit 1; }
           test "$fallos" -eq 0
+      - name: Instalador en seco (particiones, arranque e initramfs iguales a la imagen)
+        run: bash build/installer/test/dry-run.sh
       - name: sh -n (scripts POSIX sh, p. ej. build/overlay/usr/bin/)
         run: |
           fallos=0; n=0

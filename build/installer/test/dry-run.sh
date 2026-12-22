@@ -63,6 +63,7 @@ for caso in plano cifrado; do
   fichero "$O" "/etc/mkinitcpio.conf.d/bcos.conf" >"$T/mk.conf"
   hooks="$(sed -n 's/^HOOKS=(\(.*\))$/\1/p' "$T/mk.conf")"
   if [[ "$(grep '^MODULES=' "$T/mk.conf")" == "$(grep '^MODULES=' "$OV/etc/mkinitcpio.conf.d/bcos.conf")" ]]; then ok "MODULES iguales a la imagen"; else mal "MODULES distintos de la imagen"; fi
+  if [[ "$(grep '^FILES=' "$T/mk.conf")" == "$(grep '^FILES=' "$OV/etc/mkinitcpio.conf.d/bcos.conf")" ]]; then ok "FILES iguales a la imagen"; else mal "FILES distintos de la imagen"; fi
   if [[ $caso == cifrado ]]; then
     [[ "${hooks/ sd-encrypt/}" == "$HOOKS_IMG" ]] && ok "HOOKS = imagen + sd-encrypt" || mal "HOOKS inesperados: $hooks"
     [[ "$hooks" =~ systemd\ plymouth\ .*\ block\ sd-encrypt\ filesystems ]] && ok "orden: systemd → plymouth → block → sd-encrypt → filesystems" || mal "orden de hooks: $hooks"

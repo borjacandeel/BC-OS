@@ -13,7 +13,8 @@ BOOT_SPLASH="splash plymouth.ignore-serial-consoles"
 BOOT_SAFE="plymouth.enable=0"
 BOOT_CONSOLE="console=ttyAMA0 console=tty0"
 BOOTLOADER=grub SECURE_BOOT=0   # GRUB con el tema de BC OS de serie (systemd-boot sigue disponible)
-INITRD_MODULES="virtio_blk virtio_pci virtio_scsi virtio_gpu nvme ahci xhci_pci vfat nls_cp437 nls_iso8859_1 ext4"
+INITRD_MODULES="virtio_blk virtio_pci virtio_scsi virtio_gpu vmwgfx nvme ahci xhci_pci vfat nls_cp437 nls_iso8859_1 ext4"
+INITRD_FILES="/usr/lib/bc/vmwgfx-arranque"   # lo llama modprobe.d/bc-vmwgfx.conf (VirtualBox)
 PLYMOUTH_THEME=bcos
 
 SOURCE=/
@@ -420,7 +421,8 @@ do_initramfs() {
     fi
   fi
   hooks+=" $tail"
-  printf 'MODULES=(%s)\nHOOKS=(%s)\n' "$INITRD_MODULES" "$hooks" | put "$TARGET/etc/mkinitcpio.conf.d/bcos.conf"
+  # Igual que la imagen (overlay/etc/mkinitcpio.conf.d/bcos.conf); lo comprueba test/dry-run.sh
+  printf 'MODULES=(%s)\nHOOKS=(%s)\nFILES=(%s)\n' "$INITRD_MODULES" "$hooks" "$INITRD_FILES" | put "$TARGET/etc/mkinitcpio.conf.d/bcos.conf"
   # El tema Plymouth debe ser el predeterminado ANTES de generar el initramfs (como configure-rootfs.sh)
   if ((ply)); then
     if ((DRY)) || [[ -f "$TARGET/usr/share/plymouth/themes/$PLYMOUTH_THEME/$PLYMOUTH_THEME.plymouth" ]]; then
