@@ -1,3 +1,5 @@
+#include "../src/imagelab.h"
+#include <QPainter>
 #include <QDir>
 #include <QFile>
 #include <QSignalSpy>
@@ -87,6 +89,35 @@ private slots:
         const QVariantList c = b.crumbs();
         QCOMPARE(c.last().toMap().value("name").toString(), QString("Sub"));
         QCOMPARE(c.first().toMap().value("path").toString(), QString("/"));
+    }
+    void herramientasDeImagen() {
+        // Sujeto: un círculo claro sobre un fondo liso se separa entero; un fondo sin nada no da sujeto
+        QImage foto(400, 300, QImage::Format_RGB32); foto.fill(QColor(40, 90, 60));
+        { QPainter p(&foto); p.setRenderHint(QPainter::Antialiasing); p.setPen(Qt::NoPen); p.setBrush(QColor(235, 120, 60)); p.drawEllipse(QPointF(200, 150), 80, 80); p.setBrush(Qt::white); p.drawEllipse(QPointF(175, 130), 14, 14); p.drawEllipse(QPointF(225, 130), 14, 14); }
+        const QString modelo = QStringLiteral(BC_SRC "/assets/modelos/u2netp.bin");
+        const QImage m = ImageLab::subjectMask(foto, modelo);
+        QVERIFY(!m.isNull()); QCOMPARE(m.size(), foto.size());
+        QVERIFY(qGray(m.pixel(200, 170)) > 200); QVERIFY(qGray(m.pixel(20, 20)) < 40);
+        QVERIFY(ImageLab::subjectMask(foto, "/no/existe").isNull());
+        // Borrador: una mancha sobre un degradado desaparece y lo demás no se toca
+        QImage g(200, 160, QImage::Format_RGB32);
+        for (int y = 0; y < 160; ++y) for (int x = 0; x < 200; ++x) g.setPixel(x, y, qRgb(60 + x / 2, 80 + y / 2, 140));
+        QImage sucia = g, mask(200, 160, QImage::Format_Grayscale8); mask.fill(0);
+        { QPainter p(&sucia); p.fillRect(90, 70, 20, 20, Qt::red); QPainter q(&mask); q.fillRect(86, 66, 28, 28, Qt::white); }
+        const QImage limpia = ImageLab::inpaint(sucia, mask);
+        const QColor c(limpia.pixel(100, 80)), e(g.pixel(100, 80));
+        QVERIFY2(qAbs(c.red() - e.red()) < 22 && qAbs(c.green() - e.green()) < 22 && qAbs(c.blue() - e.blue()) < 22, qPrintable(c.name() + " / " + e.name()));
+        QCOMPARE(limpia.pixel(10, 10), g.pixel(10, 10));
+        const QVariantList w = ImageLab::parseTsv("level\tpage\n5\t1\t2\t1\t3\t1\t10\t20\t30\t12\t96.1\tHola\n5\t1\t2\t1\t3\t2\t50\t20\t30\t12\t12\truido\n");
+        QCOMPARE(w.size(), 1); QCOMPARE(w[0].toMap()["t"].toString(), QString("Hola")); QCOMPARE(w[0].toMap()["line"].toString(), QString("2.1.3"));
+        // Recuerdos: el mismo día de otros años va primero; meses con 3 fotos o más y días con 5 o más
+        QList<QPair<QDateTime, QString>> fotos;
+        auto foto2 = [&](int a, int me, int d, int n) { for (int k = 0; k < n; ++k) fotos << qMakePair(QDateTime(QDate(a, me, d), QTime(10, k)), QString("%1-%2-%3-%4").arg(a).arg(me).arg(d).arg(k)); };
+        foto2(2024, 12, 22, 2); foto2(2025, 8, 3, 6); foto2(2025, 8, 9, 30); foto2(2026, 1, 1, 2);
+        const QVariantList r = ImageLab::groupMemories(fotos, QDate(2026, 12, 22));
+        QCOMPARE(r.size(), 4);
+        QCOMPARE(r[0].toMap()["count"].toInt(), 2); QCOMPARE(r[1].toMap()["title"].toString(), QString("Agosto")); QCOMPARE(r[1].toMap()["paths"].toStringList().size(), 24);
+        QCOMPARE(r[2].toMap()["count"].toInt(), 30); QCOMPARE(r[3].toMap()["count"].toInt(), 6);
     }
     void archivosOrdenYFechas() {
         const QDate hoy(2026, 12, 21);

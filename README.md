@@ -552,6 +552,9 @@ BC OS **no copia recursos de Apple** (iconos, fondos, sonidos, fuentes ni códig
 | **CaskaydiaCove Nerd Font** (terminal y monoespaciada) | Nerd Fonts | OFL-1.1 |
 | Iconos **Qogir** (respaldo) | vinceliuice | GPL-3.0 |
 | **sway / wlroots**, **swayfx** | sus autores | MIT |
+| Red U²-Netp («Elevar al sujeto» en Vista previa; `shell/assets/modelos/u2netp.bin`, convertida con `tools/modelos/onnx2bcnn.py`) | Xuebin Qin y otros (U²-Net); versión ONNX de BritishWerewolf | Apache-2.0 |
+| Tesseract OCR («Texto en vivo»; paquete de Arch, sin modificar) | Proyecto Tesseract | Apache-2.0 |
+| Datos del tiempo | [Open-Meteo.com](https://open-meteo.com/) | CC BY 4.0 |
 
 **Quantum Linux** (GPL-3.0-or-later) sirvió como referencia de ideas para funciones de la serie 0.4; no se reutilizan sus recursos. El resto de paquetes del sistema conserva sus licencias, instaladas con él.
 

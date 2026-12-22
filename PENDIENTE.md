@@ -42,8 +42,9 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
 - [ ] 200. Consistencia absoluta de proporciones, sombras y materiales (auditoría final).
 - [x] Limpiar CLAUDE.md (2026-12-22): fuera estados y versiones viejas; quedan las reglas y dónde está cada cosa.
 ### C. Animaciones de macOS sin hacer (de 73)
-- [ ] 20 app Siri / 21 resplandor perimetral de Siri · 45 accesorios de barra de título · 63 AirDrop · 64 ventana tipo Touch ID · 65 Texto en vivo · 66 elevación de sujeto · 67 efectos de mensajes · 43 recuerdos en Fotos.
-- [ ] Requieren IA/servicios: 22 Visual Intelligence · 23 escritura con IA · 24 borrador generativo · 28 reacciones en videollamadas · 29 duplicación del iPhone.
+- [ ] 20 app Siri / 21 resplandor perimetral de Siri · 45 accesorios de barra de título · 63 AirDrop · 64 ventana tipo Touch ID · 67 efectos de mensajes.
+- [x] 2026-12-22 Vista previa: 65 Texto en vivo, 66 elevación de sujeto, 24 borrador (no generativo) y 43 Recuerdos. ctest 13/13 y probado con puntero.
+- [ ] Requieren IA/servicios: 22 Visual Intelligence · 23 escritura con IA · 28 reacciones en videollamadas · 29 duplicación del iPhone.
 - [-] 40/41/55 navegador: no aplica (Firefox).
 ### D. Iconos (icon-designer)
 - [x] Hecho 2026-12-21 (comparativa enviada; lint 0/0): volumen, brillo, Vista previa, Ajustes, carpetas con relieve, símbolos laterales nítidos y 21 símbolos nuevos. Queda: carpetas especiales del tema MacOS-Like.
@@ -166,7 +167,7 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
 - [ ] 21 Resplandor perimetral de Siri
 - [ ] 22 Visual Intelligence
 - [ ] 23 Herramientas de escritura con IA
-- [ ] 24 Borrador generativo en Fotos
+- [x] 24 Borrador en fotos (Vista previa; rellena con trozos parecidos de la propia foto, NO es IA generativa)
 - [x] 25 Fondos animados Golden Gate (bloqueo/login)
 - [x] 26 Salvapantallas aéreos
 - [x] 27 Notificaciones y widgets deslizándose
@@ -185,7 +186,7 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
 - [ ] 40 Deslizar historial atrás/adelante (navegador)
 - [ ] 41 Vista general de pestañas (navegador)
 - [x] 42 Transición lateral entre paneles de Ajustes
-- [ ] 43 Recuerdos animados en Fotos
+- [x] 43 Recuerdos animados (Vista previa ▸ Recuerdos: por mes, por día y «Tal día como hoy»; pase con acercamiento lento)
 ### Microtransiciones y efectos de interfaz
 - [x] 44 Semáforo (símbolos con fundido al pasar, se oscurece al pulsar; apps BC y ventanas externas)
 - [ ] 45 Accesorios de barra de título
@@ -208,8 +209,8 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
 - [x] 62 Lupa/definición (diccionario) — Notas: Ctrl+Súper+D
 - [ ] 63 AirDrop (ondas y progreso)
 - [ ] 64 Ventana tipo Touch ID (huella y verificación)
-- [ ] 65 Texto en vivo (Live Text)
-- [ ] 66 Elevación de sujeto en fotos
+- [x] 65 Texto en vivo (Vista previa: seleccionar, copiar, abrir enlaces y buscar; Tesseract en el equipo)
+- [x] 66 Elevación de sujeto (Vista previa: red U²-Netp ejecutada con código propio, 0,8 s; copiar o guardar PNG)
 - [ ] 67 Efectos de mensajes
 - [x] 68 Vaciar Papelera (en segundo plano, ventana de progreso fluida + sonido)
 - [x] 69 Microtransiciones de controles (selector segmentado que se desliza, tirador del interruptor que se estira al pulsar, botones que se hunden)

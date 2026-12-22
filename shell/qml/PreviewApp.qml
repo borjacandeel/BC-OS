@@ -2,18 +2,22 @@ import QtQuick
 import BCShell
 
 // Vista previa (como la de macOS): abre imágenes (y texto) de la carpeta, miniaturas en la barra lateral,
-// zoom (ajustar / tamaño real / + / −), girar, flechas para pasar de imagen, y la información del archivo.
+// zoom (ajustar / tamaño real / + / −), girar, flechas para pasar de imagen, información del archivo,
+// Texto en vivo, Elevar al sujeto, Borrador (ImageTools) y Recuerdos (MemoriesView).
 AppWindow {
     id: win
     sidebarWidth: showSidebar ? 180 : 0
     width: 980
     height: 680
     titlebarHeight: 52
+    edgeFade: !memories.up
     title: info ? info.name : qsTr("Vista previa")
     property int index: -1
     property real zoom: 0            // 0 = ajustar a la ventana
     property int rot: 0
     property bool showSidebar: true
+    property string editedPath: ""   // versión retocada con el Borrador (el original no se toca)
+    onIndexChanged: { editedPath = ""; tools.reset() }
     readonly property var info: index >= 0 ? folder.infoAt(index) : null
 
     FileModel {
@@ -36,7 +40,7 @@ AppWindow {
     titlebarContent: [
         Column {
             x: win.showSidebar ? 196 : 92; anchors.verticalCenter: parent.verticalCenter
-            Text { text: win.info ? win.info.name : qsTr("Vista previa"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold; width: 300; elide: Text.ElideMiddle }
+            Text { text: win.info ? win.info.name : qsTr("Vista previa"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold; width: Math.min(300, win.width - parent.x - 470); elide: Text.ElideMiddle }
             Text { text: win.info ? win.info.size + (img.status === Image.Ready ? " · " + img.sourceSize.width + "×" + img.sourceSize.height : "") : ""; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
         },
         // Botones agrupados en cápsulas de vidrio, como la barra de herramientas de macOS 27 (misma medida que Archivos)
@@ -46,6 +50,8 @@ AppWindow {
                 model: [ [ { i: "view-sidebar-symbolic", a: "side", t: qsTr("Miniaturas") } ],
                          [ { i: "zoom-out-symbolic", a: "out", t: qsTr("Reducir") }, { i: "zoom-in-symbolic", a: "in", t: qsTr("Ampliar") },
                            { i: "view-restore-symbolic", a: "fit", t: qsTr("Ajustar / tamaño real") } ],
+                         [ { i: "subject-lift-symbolic", a: "subject", t: qsTr("Elevar al sujeto") }, { i: "document-edit-symbolic", a: "erase", t: qsTr("Borrador") },
+                           { i: "memories-symbolic", a: "memories", t: qsTr("Recuerdos") } ],
                          [ { i: "view-refresh-symbolic", a: "rot", t: qsTr("Girar") }, { i: "dialog-information-symbolic", a: "info", t: qsTr("Información") } ] ]
                 Rectangle {
                     required property var modelData
@@ -57,9 +63,9 @@ AppWindow {
                             model: parent.parent.modelData
                             Rectangle {
                                 required property var modelData
-                                width: 34; height: 26; radius: 13; color: tm.containsMouse ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.06)) : "transparent"
+                                width: 34; height: 26; radius: 13; color: tools.mode === modelData.a ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22) : tm.containsMouse ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.06)) : "transparent"
                                 Behavior on color { ColorAnimation { duration: Theme.dur(Theme.durHover) } }
-                                Icon { anchors.centerIn: parent; name: modelData.i; size: 16; color: Theme.textPrimary }
+                                Icon { anchors.centerIn: parent; name: modelData.i; size: 16; color: tools.mode === modelData.a ? Theme.accent : Theme.textPrimary }
                                 MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; onClicked: win.act(modelData.a) }
                                 Tip { text: modelData.t }
                             }
@@ -84,6 +90,8 @@ AppWindow {
         else if (a === "out") zoom = Math.max(0.05, cur / 1.25)
         else if (a === "fit") zoom = zoom === 0 ? 1 : 0
         else if (a === "rot") rot = (rot + 270) % 360
+        else if (a === "subject" || a === "erase" || a === "text") { if (win.info && win.info.kind === "imagen" && !tools.busy) tools.setMode(a) }
+        else if (a === "memories") { if (memories.up) memories.close(); else { tools.setMode(""); memories.open(folder.placePath("pictures")) } }
         else if (a === "info") infoPop.shown = !infoPop.shown
     }
 
@@ -142,8 +150,14 @@ AppWindow {
                 rotation: win.rot
                 Behavior on rotation { NumberAnimation { duration: Theme.d(220); easing: Theme.springSmooth } }
                 visible: win.info && win.info.kind === "imagen"
-                source: visible ? "file://" + win.info.path : ""
-                asynchronous: true; smooth: true; mipmap: true
+                source: visible ? "file://" + (win.editedPath !== "" ? win.editedPath : win.info.path) : ""
+                asynchronous: win.editedPath === ""; smooth: true; mipmap: true; autoTransform: true
+            }
+            ImageTools {
+                id: tools
+                anchors.centerIn: parent; width: img.width; height: img.height; rotation: win.rot; visible: img.visible
+                original: win.info ? win.info.path : ""; path: win.editedPath !== "" ? win.editedPath : original
+                onEdited: (p) => win.editedPath = p
             }
         }
         Rectangle {
@@ -160,10 +174,68 @@ AppWindow {
                        text: parent.parent.visible && win.info ? Files.textPreview(win.info.path, 100000) : "" } }
         }
         Text { visible: win.index < 0; anchors.centerIn: parent; text: qsTr("No hay imágenes en esta carpeta"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 14 }
+        MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; enabled: img.visible
+                    onClicked: (m) => ctx.at(this, m.x, m.y, [ { label: qsTr("Copiar imagen"), cmd: "copy" }, { label: qsTr("Elevar al sujeto"), cmd: "subject" },
+                        { label: qsTr("Mostrar texto"), cmd: "text", disabled: !tools.canRead }, { label: qsTr("Borrador"), cmd: "erase" }, { sep: true }, { label: qsTr("Girar"), cmd: "rot" }, { label: qsTr("Información"), cmd: "info" } ],
+                        (c) => c === "copy" ? tools.copyImage() : win.act(c)) }
         MouseArea { anchors.fill: parent; z: -1; onWheel: (w) => { if (w.modifiers & Qt.ControlModifier) win.act(w.angleDelta.y > 0 ? "in" : "out"); else w.accepted = false }
                     // Zoom inteligente (doble clic): acerca a tamaño real centrado donde se pulsó; otra vez, vuelve a ajustar
                     onDoubleClicked: (m) => win.smartZoom(m.x - view.contentX, m.y - view.contentY) }
     }
+
+    // Botón de Texto en vivo en la esquina de la foto, como en macOS
+    Rectangle {
+        visible: img.visible && tools.canRead && !memories.up
+        anchors.right: parent.right; anchors.rightMargin: 16; anchors.bottom: parent.bottom; anchors.bottomMargin: 16
+        width: 34; height: 34; radius: 17; color: tools.mode === "text" ? Theme.accent : Qt.rgba(0.11, 0.11, 0.13, lvm.containsMouse ? 0.85 : 0.66)
+        border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.18)
+        Behavior on color { ColorAnimation { duration: Theme.dur(Theme.durHover) } }
+        Icon { anchors.centerIn: parent; name: "live-text-symbolic"; size: 18; color: "white" }
+        MouseArea { id: lvm; anchors.fill: parent; hoverEnabled: true; onClicked: win.act("text") }
+        Tip { text: qsTr("Texto en vivo") }
+    }
+    // Barra flotante con las acciones de la herramienta en uso
+    Rectangle {
+        id: hud
+        readonly property bool up: tools.mode !== "" || tools.message !== "" || tools.steps.length > 0
+        visible: opacity > 0.01 && !memories.up; opacity: up ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.d(180); easing: Theme.springSmooth } }
+        x: view.x + (view.width - width) / 2; anchors.bottom: parent.bottom; anchors.bottomMargin: 14
+        width: hudRow.width + 12; height: 40; radius: 20; color: Qt.rgba(0.11, 0.11, 0.13, 0.88); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.14)
+        Row {
+            id: hudRow
+            anchors.centerIn: parent; spacing: 4
+            component Note: Text { anchors.verticalCenter: parent.verticalCenter; leftPadding: 10; rightPadding: 10; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 12 }
+            Spinner { visible: tools.busy; anchors.verticalCenter: parent.verticalCenter; size: 18; color: "white" }
+            Note { visible: text !== ""
+                   text: tools.message !== "" ? tools.message
+                         : tools.busy ? (tools.mode === "text" ? qsTr("Leyendo el texto…") : tools.mode === "subject" ? qsTr("Buscando al sujeto…") : qsTr("Borrando…"))
+                         : tools.mode === "erase" && tools.steps.length === 0 ? qsTr("Pinta sobre lo que quieras quitar") : "" }
+            Row {
+                visible: tools.message === "" && !tools.busy; spacing: 4
+                HudButton { visible: tools.mode === "text" && tools.words.length > 0; primary: true; icon: "edit-copy-symbolic"; text: tools.selected !== "" ? qsTr("Copiar") : qsTr("Copiar todo"); onClicked: tools.copyText() }
+                HudButton { visible: tools.mode === "text" && tools.link !== ""; text: qsTr("Abrir enlace"); onClicked: Launcher.run("xdg-open", [tools.link]) }
+                HudButton { visible: tools.mode === "text" && tools.selected !== "" && tools.link === ""; icon: "edit-find-symbolic"; text: qsTr("Buscar en internet"); onClicked: Launcher.run("xdg-open", ["https://duckduckgo.com/?q=" + encodeURIComponent(tools.selected)]) }
+                HudButton { visible: tools.mode === "subject" && tools.subject !== null; primary: true; icon: "edit-copy-symbolic"; text: qsTr("Copiar sujeto"); onClicked: tools.copySubject() }
+                HudButton { visible: tools.mode === "subject" && tools.subject !== null; icon: "document-save-symbolic"; text: qsTr("Guardar como PNG"); onClicked: tools.saveSubject() }
+                // Tamaño del pincel
+                Item {
+                    visible: tools.mode === "erase"; width: 130; height: 28
+                    Rectangle { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 5; height: 5; radius: 2.5; color: Qt.rgba(1, 1, 1, 0.7) }
+                    Rectangle { x: 108; anchors.verticalCenter: parent.verticalCenter; width: 12; height: 12; radius: 6; color: Qt.rgba(1, 1, 1, 0.7) }
+                    Rectangle { x: 22; anchors.verticalCenter: parent.verticalCenter; width: 78; height: 3; radius: 1.5; color: Qt.rgba(1, 1, 1, 0.3) }
+                    Rectangle { x: 22 + (tools.brush - 6) / 84 * 78 - 8; anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; radius: 8; color: "white" }
+                    MouseArea { x: 14; width: 94; height: 28; preventStealing: true
+                                function set(m) { tools.brush = Math.max(6, Math.min(90, 6 + (m.x - 8) / 78 * 84)) }
+                                onPressed: (m) => set(m); onPositionChanged: (m) => set(m) }
+                }
+                HudButton { visible: tools.steps.length > 0; icon: "edit-undo-symbolic"; text: qsTr("Deshacer"); onClicked: tools.undo() }
+                HudButton { visible: tools.steps.length > 0 && tools.mode !== "subject"; primary: true; icon: "document-save-symbolic"; text: qsTr("Guardar copia"); onClicked: tools.saveEdited() }
+                HudButton { visible: tools.mode !== ""; text: qsTr("OK"); onClicked: tools.setMode("") }
+            }
+        }
+    }
+    MemoriesView { id: memories; anchors.fill: parent; z: 20 }
 
     // Inspector de información: panel HUD flotante como el de macOS (vidrio oscuro, barra de título ultradelgada con
     // un punto de cierre y el título pequeño); se arrastra por la barra y aparece/desaparece con un fundido
@@ -209,11 +281,18 @@ AppWindow {
 
     Item {
         focus: true
-        Keys.onRightPressed: win.step(1); Keys.onDownPressed: win.step(1)
-        Keys.onLeftPressed: win.step(-1); Keys.onUpPressed: win.step(-1)
+        Keys.onRightPressed: memories.now ? memories.go(1) : win.step(1); Keys.onDownPressed: win.step(1)
+        Keys.onLeftPressed: memories.now ? memories.go(-1) : win.step(-1); Keys.onUpPressed: win.step(-1)
+        Keys.onEscapePressed: { if (memories.up) memories.close(); else if (tools.mode !== "") tools.setMode("") }
+        Keys.onSpacePressed: if (memories.now) memories.playing = !memories.playing
         Keys.onPressed: (e) => { if (e.text === "+") win.act("in"); else if (e.text === "-") win.act("out"); else if (e.text === "0") win.zoom = 0 }
     }
     Shortcut { sequence: "Ctrl+R"; onActivated: win.act("rot") }
+    Shortcut { sequence: "Ctrl+C"; onActivated: { if (!win.info || win.info.kind !== "imagen") return; if (tools.mode === "text") tools.copyText(); else if (tools.mode === "subject") tools.copySubject(); else tools.copyImage() } }
+    Shortcut { sequence: "Ctrl+A"; onActivated: tools.selectAll() }
+    Shortcut { sequence: "Ctrl+Z"; onActivated: tools.undo() }
+    Shortcut { sequence: "Ctrl+S"; onActivated: tools.saveEdited() }
+    PopMenu { id: ctx }
     Shortcut { sequence: "Ctrl+I"; onActivated: win.act("info") }
     Connections { target: AppActions; function onActionInvoked(a) { if (a === "close") win.closeRequested() } }
 }

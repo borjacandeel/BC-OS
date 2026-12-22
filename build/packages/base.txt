@@ -112,3 +112,7 @@ mesa-utils
 wireless-regdb
 # Grabación de pantalla (⌘⇧5)
 wf-recorder
+# Texto en vivo en Vista previa (lee el texto de las fotos en el propio equipo)
+tesseract
+tesseract-data-spa
+tesseract-data-eng

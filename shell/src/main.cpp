@@ -33,6 +33,7 @@
 #include "updatechecker.h"
 #include "sessionlist.h"
 #include "filebrowser.h"
+#include "imagelab.h"
 #include "launcher.h"
 #include "glassprovider.h"
 #include "genieitem.h"
@@ -140,6 +141,7 @@ int main(int argc, char *argv[]) {
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Batteries", &batteries);
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Weather", &weather);
     qmlRegisterType<FileBrowser>("BCShell", 1, 0, "FileModel");
+    qmlRegisterType<ImageLab>("BCShell", 1, 0, "ImageLab");
     qmlRegisterType<GenieItem>("BCShell", 1, 0, "GenieItem");
     qmlRegisterType<GenieMesh>("BCShell", 1, 0, "GenieMesh");   // genio en la GPU
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Reminders", &reminders);
