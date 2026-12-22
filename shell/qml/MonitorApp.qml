@@ -8,6 +8,8 @@ AppWindow {
     id: win
     width: 900
     height: 620
+    minimumWidth: 680 + 2 * sh
+    readonly property bool narrow: width - 2 * sh < 780
     titlebarHeight: 52
     title: Theme.gg ? qsTr("Monitor de Actividad") : qsTr("Monitor del sistema")
     property string tab: "cpu"
@@ -44,13 +46,14 @@ AppWindow {
         },
         // Pestañas (control segmentado centrado, como en macOS)
         Segmented {
-            anchors.horizontalCenter: parent.horizontalCenter; anchors.horizontalCenterOffset: 60; anchors.verticalCenter: parent.verticalCenter
+            id: tabs      // en ventanas estrechas se aparta del botón de la izquierda y el buscador encoge
+            anchors.horizontalCenter: parent.horizontalCenter; anchors.horizontalCenterOffset: Math.max(60, 292 + width / 2 - parent.width / 2); anchors.verticalCenter: parent.verticalCenter
             current: win.tab; onPicked: (k) => { win.tab = k; Processes.sortKey = k === "mem" || k === "disk" ? "mem" : "cpu" }
             options: [ { k: "cpu", t: qsTr("CPU") }, { k: "mem", t: qsTr("Memoria") }, { k: "disk", t: qsTr("Disco") }, { k: "net", t: qsTr("Red") } ]
         },
         Rectangle {
             anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
-            width: 180; height: Theme.toolH; radius: height / 2; color: Theme.toolFill
+            width: Math.max(90, Math.min(180, parent.width - 22 - tabs.x - tabs.width)); height: Theme.toolH; radius: height / 2; color: Theme.toolFill
             Icon { x: 11; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 14; color: Theme.textSecondary }
             FieldInset { radius: parent.radius; focused: q.activeFocus }   // hundido y anillo de foco, como macOS
             TextInput {
@@ -129,7 +132,7 @@ AppWindow {
             property string v
             property color c: Theme.textPrimary
             spacing: 8
-            Text { width: 150; text: parent.k; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12; horizontalAlignment: Text.AlignRight }
+            Text { width: win.narrow ? 110 : 150; text: parent.k; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12; horizontalAlignment: Text.AlignRight }
             Text { text: parent.v; color: parent.c; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.DemiBold; Component.onCompleted: Theme.tabular(this) }
         }
         Column {
@@ -166,7 +169,7 @@ AppWindow {
             Text { anchors.horizontalCenter: parent.horizontalCenter; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11
                    text: win.tab === "mem" ? qsTr("PRESIÓN DE MEMORIA") : (win.tab === "net" ? qsTr("RED") : (win.tab === "disk" ? qsTr("OCUPACIÓN") : qsTr("CARGA DE CPU"))) }
             Rectangle {
-                width: 220; height: 76; radius: 4; color: Theme.dark ? "#141416" : "#FFFFFF"; border.width: 1; border.color: Theme.hairline; clip: true
+                width: win.narrow ? 160 : 220; height: 76; radius: 4; color: Theme.dark ? "#141416" : "#FFFFFF"; border.width: 1; border.color: Theme.hairline; clip: true
                 Row {
                     visible: win.tab === "cpu" || win.tab === "net"
                     anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 2; height: parent.height - 4; spacing: 1

@@ -2,9 +2,47 @@
 
 Llegan también a los equipos instalados con `sudo bc-actualizar` (después, reinicia).
 
-**Arranque con el tema de BC OS (posterior a la 0.9.28, llega con `bc-actualizar`)**
-- El tema propio de GRUB ya se ve: GRUB cargaba las fuentes antes de tiempo y caía al menú de texto. Menú rehecho: caben todas las entradas.
-- También en las máquinas virtuales ARM64 (antes solo x86_64 instalado). systemd-boot queda en el menú como «Arranque alternativo».
+El mayor cambio hasta ahora: casi todo el escritorio se ha rehecho con las medidas de macOS 27.
+
+**Nuevo**
+- **Asistente** (Súper+Alt+Espacio): pide recordatorios, avisos a una hora, temporizadores, cuentas, ajustes, apps y archivos. Todo se resuelve en el propio equipo, sin internet. De momento solo entiende español.
+- **Envío cercano**: manda archivos a otros equipos de tu red desde Archivos ▸ Compartir, cifrados y sin pasar por internet. Usa el protocolo abierto de [LocalSend](https://localsend.org), así que también sirve con iPhone, Android, Windows y macOS (con su app gratuita). Recibir viene desactivado: Ajustes ▸ General ▸ Envío cercano.
+- **Vista previa**: copiar el texto de una imagen (Texto en vivo), copiar o guardar al sujeto sin fondo, borrador de objetos y Recuerdos (pase con música). Todo en el equipo.
+- **Huella y autorización**: ventana propia para instalar programas y cambiar el sistema, con el dedo (si hay lector compatible) o la contraseña. Las huellas se añaden en Ajustes ▸ Huella y contraseña.
+- **Inglés completo**: textos, fechas, números y nombres de apps (Ajustes ▸ General ▸ Idioma y región). El español sigue siendo el idioma por defecto. El Asistente y los mensajes de las órdenes `bc-*` en la Terminal siguen solo en español.
+- **«Novedades»**: tras actualizar se enseña una vez qué hay nuevo. Confeti al completar el último recordatorio.
+
+**Rehecho como macOS 27**
+- **Archivos**: barra de herramientas, vistas, agrupar, compartir, etiquetas, barra de ruta y de estado; barras laterales de borde a borde en todas las apps.
+- **Calendario**: día, semana, mes y año, calendarios por colores, festivos de España, eventos de varios días y minicalendario.
+- **Ajustes del Sistema**: barra lateral, General con subpáginas, Almacenamiento, Accesibilidad, Barra de menús, Aspecto y Pantallas.
+- **Centro de control y Centro de notificaciones**: medidas nuevas y widgets de Tiempo y Baterías.
+- **Aplicaciones**: sugerencias, categorías, lista o cuadrícula y desplazamiento continuo, con el escritorio nítido detrás.
+- **Escritorio y Dock**: rejilla, orden y etiquetas; el Dock encoge si no cabe y enseña miniaturas de las ventanas minimizadas.
+- **Terminal**: ventana, colores y pestañas como la de macOS.
+- Mismos radios, filas y botones en todo el sistema.
+
+**Más ligero**
+- Mission Control cuesta 0,94 ms por fotograma en vez de 2,70 (2,9 veces menos), medido dibujando por software.
+- El cristal se dibuja en una sola capa.
+
+**Arranque**
+- El tema propio de GRUB ya se ve (antes caía al menú de texto) y llega también a la VDI, la ISO UEFI y las máquinas virtuales ARM64. systemd-boot queda en el menú como «Arranque alternativo».
+
+**Arreglos**
+- Reloj: las cifras del temporizador ya no se montan unas sobre otras.
+- Música: lee título, artista y álbum del propio archivo (MP3, FLAC, OGG, Opus y M4A).
+- Al entrar, el Wi-Fi ya no sale apagado unos segundos.
+- Los auriculares, ratones y teclados salen con su icono en el widget de baterías.
+- Calendario y Reloj enseñan el día y la hora de verdad también en avisos, Mission Control, Forzar salida y Organizador visual.
+- Monitor, Notas, Calendario, Reloj y Música ya no montan botones en ventanas pequeñas.
+- La versión de «Acerca de» es la correcta después de actualizar con `bc-actualizar`.
+
+**Sin probar todavía en equipos reales**
+- Lector de huellas, envío a un iPhone y todo lo nuevo sobre Hyprland con GPU real: se ha comprobado con pruebas automáticas y capturas, no en hardware.
+
+<details>
+<summary>Cambios de la 0.9.26 a la 0.9.28</summary>
 
 **Ventanas y pantalla (pedido tras probar la 0.9.27)**
 - Esquinas de las ventanas limpias: ya no asoma un brillo cuadrado por fuera del canto redondeado.
@@ -161,3 +199,5 @@ Llegan también a los equipos instalados con `sudo bc-actualizar` (después, rei
 - `bc-actualizar` aplica sus novedades en la misma actualización, no en la siguiente.
 - bspwm (Dotfiles): la fecha de la barra sale en castellano («mié 2 dic»), no en inglés.
 - Los widgets del escritorio, el Centro de notificaciones y Calendario respetan la hora de las capturas de prueba.
+
+</details>

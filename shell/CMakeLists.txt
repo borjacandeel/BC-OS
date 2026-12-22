@@ -21,7 +21,7 @@ target_link_libraries(bcrender PUBLIC Qt6::Core Qt6::Gui Qt6::Quick Qt6::DBus)
 qt_add_executable(bc-shell src/main.cpp src/burstmouse.h src/launcher.h src/launcher.cpp src/filebrowser.h src/filebrowser.cpp
     src/pamauth.h src/pamauth.cpp src/systemstatus.h src/systemstatus.cpp
     src/notifications.h src/notifications.cpp src/sysmonitor.h src/sysmonitor.cpp src/appindex.h src/appindex.cpp src/packagestore.h src/packagestore.cpp
-    src/swaycontrol.h src/swaycontrol.cpp src/sessionlist.h src/sessionlist.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/updatechecker.h src/updatechecker.cpp src/layerhelper.h src/layerhelper.cpp src/shellcontrol.h src/shellcontrol.cpp src/imagelab.h src/imagelab.cpp src/tinynet.h src/tinynet.cpp src/polkitagent.h src/polkitagent.cpp src/fingerprints.h src/fingerprints.cpp src/nearbyshare.h src/nearbyshare.cpp src/glassprovider.h src/glassprovider.cpp src/genieitem.h src/genieitem.cpp src/geniemesh.h src/geniemesh.cpp src/desktopdata.h src/desktopdata.cpp src/installer.h src/installer.cpp src/portal.h src/portal.cpp src/weather.h src/weather.cpp)
+    src/swaycontrol.h src/swaycontrol.cpp src/sessionlist.h src/sessionlist.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/updatechecker.h src/updatechecker.cpp src/layerhelper.h src/layerhelper.cpp src/shellcontrol.h src/shellcontrol.cpp src/imagelab.h src/imagelab.cpp src/tinynet.h src/tinynet.cpp src/polkitagent.h src/polkitagent.cpp src/fingerprints.h src/fingerprints.cpp src/nearbyshare.h src/nearbyshare.cpp src/audiotags.h src/audiotags.cpp src/glassprovider.h src/glassprovider.cpp src/genieitem.h src/genieitem.cpp src/geniemesh.h src/geniemesh.cpp src/desktopdata.h src/desktopdata.cpp src/installer.h src/installer.cpp src/portal.h src/portal.cpp src/weather.h src/weather.cpp)
 
 set(BC_QML_FILES
     qml/Panel.qml qml/Taskbar.qml qml/StartMenu.qml qml/Widgets.qml qml/Welcome.qml qml/SlideIn.qml qml/WindowChrome.qml qml/Osd.qml qml/ClipboardPopup.qml qml/LayerWindow.qml qml/UiState.qml qml/AppMenus.qml qml/MenuPopup.qml qml/OverlayScroll.qml qml/ForceQuit.qml qml/EmojiPicker.qml qml/Lazy.qml qml/ScreenshotPanel.qml qml/FilesApp.qml
@@ -111,7 +111,7 @@ add_test(NAME movimiento_reducido COMMAND bc-shell --check --lang es_ES --reduce
 add_test(NAME traduccion_completa COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/i18n/actualizar.py --comprobar)
 set_tests_properties(carga_es carga_en movimiento_reducido PROPERTIES ENVIRONMENT "${BC_ENV}")
 
-qt_add_executable(tst_shell tests/tst_shell.cpp src/polkitagent.h src/polkitagent.cpp src/imagelab.h src/imagelab.cpp src/tinynet.h src/tinynet.cpp src/weather.h src/weather.cpp src/installer.h src/installer.cpp src/sessionlist.h src/sessionlist.cpp src/sysmonitor.h src/sysmonitor.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/updatechecker.h src/updatechecker.cpp src/launcher.h src/launcher.cpp src/filebrowser.h src/filebrowser.cpp
+qt_add_executable(tst_shell tests/tst_shell.cpp src/polkitagent.h src/polkitagent.cpp src/audiotags.h src/audiotags.cpp src/imagelab.h src/imagelab.cpp src/tinynet.h src/tinynet.cpp src/weather.h src/weather.cpp src/installer.h src/installer.cpp src/sessionlist.h src/sessionlist.cpp src/sysmonitor.h src/sysmonitor.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/updatechecker.h src/updatechecker.cpp src/launcher.h src/launcher.cpp src/filebrowser.h src/filebrowser.cpp
     src/systemstatus.h src/systemstatus.cpp src/appindex.h src/appindex.cpp src/packagestore.h src/packagestore.cpp src/swaycontrol.h src/swaycontrol.cpp src/userlist.h src/userlist.cpp src/greetd.h src/greetd.cpp src/powercontrol.h src/powercontrol.cpp src/appsettings.h src/appsettings.cpp src/desktopdata.h src/desktopdata.cpp)
 target_link_libraries(tst_shell PRIVATE Qt6::Core Qt6::Gui Qt6::Network Qt6::DBus Qt6::Test)
 target_compile_definitions(tst_shell PRIVATE BC_SRC="${CMAKE_CURRENT_SOURCE_DIR}")
@@ -134,6 +134,9 @@ add_test(NAME asistente COMMAND tst_asistente)
 qt_add_executable(tst_envio tests/tst_envio.cpp src/nearbyshare.h src/nearbyshare.cpp)
 target_link_libraries(tst_envio PRIVATE Qt6::Core Qt6::Network Qt6::Test)
 add_test(NAME envio_cercano COMMAND tst_envio)
+qt_add_executable(tst_musica tests/tst_musica.cpp src/audiotags.h src/audiotags.cpp)
+target_link_libraries(tst_musica PRIVATE Qt6::Core Qt6::Test)
+add_test(NAME etiquetas_de_musica COMMAND tst_musica)
 qt_add_executable(tst_portal tests/tst_portal.cpp src/portal.h src/portal.cpp)
 target_link_libraries(tst_portal PRIVATE Qt6::Core Qt6::DBus Qt6::Test)
 add_test(NAME portal_archivos COMMAND tst_portal)

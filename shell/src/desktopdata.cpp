@@ -6,6 +6,7 @@
 #include <QImageReader>
 #include <QHash>
 #include "desktopdata.h"
+#include "audiotags.h"
 #include <QDBusArgument>
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -40,8 +41,8 @@ void Batteries::setActive(bool on) {
 }
 
 QString Batteries::kindFor(const QString &type, const QString &name) {
-    const QString n = (type + " " + name).toLower();
-    if (n.contains("mouse") || n.contains("ratón") || n.contains(" m2") || n.contains("mx master") || n.contains("logi m")) return "mouse";
+    const QString n = (type + " " + name).trimmed().toLower();
+    if (n.contains("mouse") || n.contains("ratón") || n.contains("raton") || n.contains("trackball") || n.contains(" m2") || n.contains("mx master") || n.contains("logi m")) return "mouse";
     if (n.contains("keyboard") || n.contains("teclado")) return "keyboard";
     if (n.contains("audio") || n.contains("head") || n.contains("pods") || n.contains("buds") || n.contains("auricular")) return "headphones";
     if (n.contains("gamepad") || n.contains("controller") || n.contains("joystick")) return "gamepad";
@@ -63,7 +64,7 @@ void Batteries::refresh() {
         if (!device) name = QObject::tr("Este equipo");
         else if (name.isEmpty()) name = e;
         out.append(QVariantMap{{"name", name}, {"percent", cap.toInt()}, {"charging", readLine(d + "/status") == "Charging"},
-                               {"kind", device ? kindFor(readLine(d + "/type"), name) : QString("laptop")}});
+                               {"kind", device ? kindFor(QString(), name) : QString("laptop")   /* el tipo es siempre «Battery»: no dice qué es */}});
     }
     // Las del equipo se enseñan ya; las de Bluetooth se añaden cuando responda BlueZ
     if (m_devices.isEmpty() && !out.isEmpty()) { m_devices = out; emit changed(); }
@@ -822,27 +823,46 @@ MusicPlayer::MusicPlayer(QObject *parent) : QObject(parent) {
 MusicPlayer::~MusicPlayer() { if (m_mpv) { m_mpv->kill(); m_mpv->waitForFinished(500); } }
 bool MusicPlayer::available() const { return !QStandardPaths::findExecutable("mpv").isEmpty(); }
 QVariantMap MusicPlayer::describe(const QString &path) {
-    // «Artista - Título» en el nombre del archivo; álbum = carpeta
+    // Las etiquetas del archivo mandan; lo que falte sale de su nombre («Artista - Título») y de su carpeta (álbum)
     const QFileInfo fi(path);
     QString base = fi.completeBaseName().replace('_', ' ');
-    base.remove(QRegularExpression("^\\\\d{1,3}[ .-]+"));
+    base.remove(QRegularExpression("^\\d{1,3}[ .-]+"));
     QString artist, title = base;
     const int dash = base.indexOf(" - ");
     if (dash > 0) { artist = base.left(dash).trimmed(); title = base.mid(dash + 3).trimmed(); }
-    return {{"path", path}, {"title", title}, {"artist", artist}, {"album", fi.dir().dirName()}};
+    const AudioTags t = AudioTags::read(path);
+    return {{"path", path}, {"title", t.title.isEmpty() ? title : t.title}, {"artist", t.artist.isEmpty() ? artist : t.artist},
+            {"album", t.album.isEmpty() ? fi.dir().dirName() : t.album}};
 }
 void MusicPlayer::scan() {
-    QVariantList out;
+    if (m_scanning) return;
+    m_scanning = true;
     QStringList roots{QStandardPaths::writableLocation(QStandardPaths::MusicLocation), QDir::homePath() + "/Música"};
     roots.removeDuplicates();
-    QStringList seen;
-    for (const QString &r : roots) {
-        QDirIterator it(r, {"*.mp3", "*.flac", "*.ogg", "*.opus", "*.m4a", "*.wav", "*.aac"}, QDir::Files, QDirIterator::Subdirectories);
-        while (it.hasNext() && out.size() < 5000) { const QString p = it.next(); if (!seen.contains(p)) { seen << p; out.append(describe(p)); } }
-    }
-    std::sort(out.begin(), out.end(), [](const QVariant &a, const QVariant &b) {
-        return a.toMap().value("title").toString().compare(b.toMap().value("title").toString(), Qt::CaseInsensitive) < 0; });
-    m_songs = out; emit libraryChanged();
+    // En un hilo aparte: abrir miles de archivos para leer sus etiquetas congelaría la ventana
+    QPointer<MusicPlayer> self(this);
+    QThreadPool::globalInstance()->start([self, roots] {
+        QVariantList out;
+        QSet<QString> seen;
+        for (const QString &r : roots) {
+            QDirIterator it(r, {"*.mp3", "*.flac", "*.ogg", "*.opus", "*.m4a", "*.wav", "*.aac"}, QDir::Files, QDirIterator::Subdirectories);
+            while (it.hasNext() && out.size() < 5000) { const QString p = it.next(); if (!seen.contains(p)) { seen.insert(p); out.append(describe(p)); } }
+        }
+        std::sort(out.begin(), out.end(), [](const QVariant &a, const QVariant &b) {
+            return a.toMap().value("title").toString().compare(b.toMap().value("title").toString(), Qt::CaseInsensitive) < 0; });
+        QMetaObject::invokeMethod(qApp, [self, out] {
+            if (!self) return;
+            self->m_scanning = false;
+            if (out == self->m_songs) return;
+            const QString path = self->m_songs.value(self->m_current).toMap().value("path").toString();   // la que suena sigue siendo la misma
+            self->m_songs = out;
+            if (!path.isEmpty()) {
+                self->m_current = -1;
+                for (int i = 0; i < out.size(); ++i) if (out[i].toMap().value("path").toString() == path) { self->m_current = i; break; }
+            }
+            emit self->libraryChanged(); emit self->stateChanged();
+        }, Qt::QueuedConnection);
+    });
 }
 void MusicPlayer::play(int index) {
     if (index < 0 || index >= m_songs.size() || !available()) return;

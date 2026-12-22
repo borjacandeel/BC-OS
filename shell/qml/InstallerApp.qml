@@ -9,6 +9,7 @@ AppWindow {
     canClose: !Installer.running   // no se cierra a mitad de instalación
     width: 820 + 2 * sh
     height: 580 + 2 * sh
+    minimumWidth: 720 + 2 * sh; minimumHeight: 520 + 2 * sh
     title: qsTr("Instalar BC OS")
     property int page: 0
     readonly property var steps: [qsTr("Introducción"), qsTr("Licencia"), qsTr("Destino"), qsTr("Tu cuenta"), qsTr("Región"),

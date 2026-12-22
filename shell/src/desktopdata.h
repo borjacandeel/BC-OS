@@ -350,7 +350,7 @@ private:
     void poll();
     QVariantList m_songs;
     int m_current = -1;
-    bool m_playing = false;
+    bool m_playing = false, m_scanning = false;
     double m_pos = 0, m_dur = 0;
     class QProcess *m_mpv = nullptr;
     class QLocalSocket *m_sock = nullptr;

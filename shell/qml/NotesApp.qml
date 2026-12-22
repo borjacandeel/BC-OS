@@ -8,6 +8,7 @@ AppWindow {
     sidebarWidth: 220
     width: 980
     height: 620
+    minimumWidth: 720 + 2 * sh
     titlebarHeight: 52
     title: qsTr("Notas")
     property string folder: "notas"           // notas | eliminadas
@@ -50,7 +51,7 @@ AppWindow {
             }
         },
         Row {
-            x: notesList.x + notesList.width + 16; anchors.verticalCenter: parent.verticalCenter; spacing: 6
+            id: tools; x: notesList.x + notesList.width + 16; anchors.verticalCenter: parent.verticalCenter; spacing: 6
             Rectangle {
                 width: Theme.toolH; height: Theme.toolH; radius: height / 2; border.width: 1; border.color: Theme.toolRim; color: nm.containsMouse ? Theme.fillHover : Theme.toolFill
                 Icon { anchors.centerIn: parent; name: "document-edit-symbolic"; size: 16; color: Theme.textSecondary }
@@ -66,7 +67,7 @@ AppWindow {
         },
         Rectangle {
             anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
-            width: 200; height: Theme.toolH; radius: height / 2; color: Theme.toolFill
+            width: Math.max(100, Math.min(200, parent.width - 22 - tools.x - tools.width)); height: Theme.toolH; radius: height / 2; color: Theme.toolFill
             Icon { x: 11; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 14; color: Theme.textSecondary }
             FieldInset { radius: parent.radius; focused: q.activeFocus }   // hundido y anillo de foco, como macOS
             TextInput {
@@ -143,14 +144,17 @@ AppWindow {
     Flickable {
         id: flick
         OverlayScroll { flick: flick }
+        // Con la barra de búsqueda abierta, la nota baja para no quedar debajo
+        property real inset: find.visible ? 38 : 0
+        Behavior on inset { NumberAnimation { duration: Theme.d(180); easing.type: Easing.OutCubic } }
         x: notesList.x + notesList.width + 1; width: parent.width - x; height: parent.height
-        contentHeight: editor.height + 60; clip: true; boundsBehavior: Flickable.DragAndOvershootBounds
-        Text { visible: win.current !== ""; anchors.horizontalCenter: parent.horizontalCenter; y: 10; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11
+        contentHeight: editor.height + 60 + inset; clip: true; boundsBehavior: Flickable.DragAndOvershootBounds
+        Text { visible: win.current !== ""; anchors.horizontalCenter: parent.horizontalCenter; y: 10 + flick.inset; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11
                text: { const n = win.list.find(x => x.id === win.current); return n ? n.modified.toLocaleString(Qt.locale(AppConfig.language), Theme.dfmt("d 'de' MMMM 'de' yyyy, H:mm")) : "" } }
         TextEdit {
             cursorDelegate: TextCursor {}
             id: editor
-            x: 28; y: 34; width: flick.width - 56
+            x: 28; y: 34 + flick.inset; width: flick.width - 56
             visible: win.current !== ""
             readOnly: win.folder !== "notas"
             wrapMode: TextEdit.Wrap; selectByMouse: true

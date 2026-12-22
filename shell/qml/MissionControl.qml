@@ -96,6 +96,7 @@ Item {
                                 anchors.centerIn: parent; width: Math.min(px(18), parent.height * 0.7); height: width
                                 smooth: true; mipmap: true; sourceSize: Qt.size(64, 64); asynchronous: true
                                 source: "file://" + (info.iconPath || Quick.iconPath("application-x-executable"))
+                                LiveIcon { anchors.fill: parent; appId: parent.parent.modelData.appId }      // día y hora de ahora
                             }
                         }
                     }
@@ -189,6 +190,7 @@ Item {
                 sourceSize: Qt.size(Math.ceil(px(44) * Screen.devicePixelRatio), Math.ceil(px(44) * Screen.devicePixelRatio))
                 smooth: true; mipmap: true; asynchronous: true
                 source: info.iconPath ? "file://" + info.iconPath : (fallback !== "" ? "file://" + fallback : "")
+                LiveIcon { anchors.fill: parent; appId: modelData.appId }
             }
             Rectangle {
                 visible: dma.containsMouse; anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.bottom; anchors.topMargin: px(10)

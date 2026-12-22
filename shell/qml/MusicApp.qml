@@ -38,14 +38,14 @@ AppWindow {
         // «LCD» central con carátula, título y progreso
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter; anchors.horizontalCenterOffset: 60; anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(440, parent.width - side.width - 420); height: 38; radius: 7; color: Theme.tileFill; border.width: 1; border.color: Theme.hairline
+            width: Math.min(440, parent.width - side.width - 420); visible: width > 150; height: 38; radius: 7; color: Theme.tileFill; border.width: 1; border.color: Theme.hairline
             RoundGrad { x: 4; anchors.verticalCenter: parent.verticalCenter; width: 30; height: 30; radius: 4; from: "#FF6B81"; to: win.red
                         Text { anchors.centerIn: parent; text: "♪"; color: "white"; font.pixelSize: 16 } }
             Column {
                 x: 42; width: parent.width - 52; anchors.verticalCenter: parent.verticalCenter; spacing: 1
                 Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.DemiBold
                        text: win.cur ? win.cur.title : (Music.available ? qsTr("Música") : qsTr("Falta mpv para reproducir")) }
-                Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 10
+                Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 10; visible: text !== ""
                        text: win.cur ? [win.cur.artist, win.cur.album].filter(x => x).join(" — ") : "" }
                 Rectangle {
                     width: parent.width; height: 3; radius: 1.5; color: Theme.fill; visible: win.cur !== null

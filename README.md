@@ -8,7 +8,7 @@
 Sistema operativo Linux (ARM64 y x86_64) creado por <b>Borja Candel</b>, en español por defecto.</p>
 
 <p align="center">
-  <img alt="Versión" src="https://img.shields.io/badge/versi%C3%B3n-0.9.28--beta%20(prerelease)-2F7BFF">
+  <img alt="Versión" src="https://img.shields.io/badge/versi%C3%B3n-0.9.30--beta%20(prerelease)-2F7BFF">
   <img alt="Arquitectura" src="https://img.shields.io/badge/arquitectura-ARM64%20%7C%20x86__64-04111F">
   <img alt="Base" src="https://img.shields.io/badge/base-Arch%20Linux%20%2F%20ARM-1793D1">
   <img alt="Idioma" src="https://img.shields.io/badge/idioma-espa%C3%B1ol%20(es__ES)-C60B1E">
@@ -19,10 +19,10 @@ BC OS es un Linux ligero y en español para **ARM64** (sobre **Arch Linux ARM**)
 
 <p align="center">
   <img src="docs/escritorio/capturas/1-escritorio.jpg" alt="Escritorio Golden Gate de BC OS: barra de menús transparente, widgets de vidrio a la izquierda, fondo de ondas con el logo BC y Dock de vidrio" width="880">
-  <br><sub>Escritorio Golden Gate: barra de menús, widgets de vidrio, iconos en el escritorio, aviso y Dock. Captura del shell en el anfitrión de desarrollo.</sub>
+  <br><sub>Escritorio Golden Gate: barra de menús, widgets de vidrio, iconos en el escritorio, aviso y Dock. Captura del shell en el anfitrión de desarrollo, con datos de ejemplo.</sub>
 </p>
 
-> **Estado honesto:** beta experimental. La **0.9.28-beta** sale para ARM64 y x86_64 (disco VDI e ISO live UEFI y BIOS) con **Hyprland** si hay cualquier GPU real y sway si no; la ISO x86_64 ya arranca en un PC real (BIOS, NVIDIA GT 710). Muchas piezas están compiladas y vistas en capturas, pero **pendientes de prueba real**. Ver [estado y pendientes](#estado-honesto-de-golden-gate).
+> **Estado honesto:** beta experimental. La **0.9.30-beta** sale para ARM64 y x86_64 (disco VDI e ISO live UEFI y BIOS) con **Hyprland** si hay cualquier GPU real y sway si no; la ISO x86_64 ya arranca en un PC real (BIOS, NVIDIA GT 710). Muchas piezas están compiladas y vistas en capturas, pero **pendientes de prueba real**. Ver [estado y pendientes](#estado-honesto-de-golden-gate).
 
 ---
 
@@ -30,18 +30,25 @@ BC OS es un Linux ligero y en español para **ARM64** (sobre **Arch Linux ARM**)
 
 Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](docs/escritorio/ESTADO.md)):
 
+- **Asistente** (`Súper+Alt+Espacio`): recordatorios, avisos, temporizadores, cuentas, ajustes, apps y archivos, resuelto en el propio equipo (solo español).
+- **Envío cercano**: archivos entre equipos de la misma red, cifrados y sin internet, compatible con [LocalSend](https://localsend.org) (iPhone, Android, Windows, macOS).
+- **Vista previa inteligente**: Texto en vivo, copiar al sujeto sin fondo, borrador de objetos y Recuerdos, sin salir del equipo.
+- **Huella y autorización** propias para instalar y cambiar ajustes del sistema (lector de huellas o contraseña).
+- **Español e inglés completos**: textos, fechas, números y nombres de apps.
 - **Barra de menús transparente**: logo BC, app activa en negrita, menús globales (Archivo, Edición, Visualización, Ventana, Ayuda), iconos de estado y reloj.
 - **Widgets de vidrio** a la izquierda: baterías, uso del equipo (o widget de otra app) y recordatorios; arrastrables.
 - **Dock de vidrio**: ampliación, punto de app abierta, rebote, apps **recientes**, **pila** de Descargas, **Papelera** (vacía/llena), minimizadas y ocultación automática.
 - **Liquid Glass** con **deslizador** de intensidad (sin shaders; ver limitaciones).
 - Modo **claro / oscuro** en caliente (shell, apps BC, GTK y sway).
 - **Spotlight**: apps, archivos, cálculos y acciones.
-- **Aplicaciones**: rejilla por páginas con búsqueda.
+- **Aplicaciones**: sugerencias, categorías, cuadrícula o lista con desplazamiento continuo y búsqueda.
 - **Mission Control** con escritorios («+», arrastrar ventanas entre escritorios) y **selector de apps**.
 - Minimizar al Dock con **efecto genio**.
-- **Control Center** (Wi-Fi, Bluetooth, red, Concentración, mosaico, aspecto, captura, bloqueo, portapapeles, brillo, sonido, reproducción) y **Centro de notificaciones** (historial y calendario).
-- **Archivos** tipo Finder: barra lateral con Favoritos/Ubicaciones/Etiquetas, vistas de iconos/lista/columnas/galería, Vista rápida, etiquetas, pestañas y búsqueda.
-- **Ajustes del Sistema** nuevos: Aspecto, Escritorio y Dock, Fondo, Notificaciones y los paneles anteriores.
+- **Control Center** (Wi-Fi, Bluetooth, red, Concentración, mosaico, aspecto, captura, bloqueo, portapapeles, brillo, sonido, reproducción) y **Centro de notificaciones** (historial, tiempo, baterías y calendario).
+- **Archivos** como el Finder: barra lateral de borde a borde, vistas de iconos/lista/columnas/galería, agrupar, compartir, Vista rápida, etiquetas, pestañas, barra de ruta y búsqueda.
+- **Calendario** con día, semana, mes y año, calendarios por colores y festivos de España.
+- **Ajustes del Sistema** como macOS 27: General con subpáginas, Almacenamiento, Accesibilidad, Barra de menús, Aspecto, Escritorio y Dock, Pantallas…
+- **«Novedades»** tras cada actualización y confeti al completar el último recordatorio.
 - **Bloqueo e inicio de sesión** estilo Golden Gate.
 - **Sonidos propios** (aviso, papelera, bloqueo, volumen, captura, error).
 - **Esquinas redondeadas en todas las ventanas**, también sin 3D (swayfx con OpenGL ES por software; se desactiva en Ajustes ▸ General).
@@ -64,8 +71,8 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
     <td width="50%"><img src="docs/escritorio/capturas/2-control-center.jpg" alt="Control Center abierto arriba a la derecha"><br><sub><b>Control Center</b>: Wi-Fi, Bluetooth, red, Concentración, mosaico, accesos rápidos, pantalla, sonido y reproducción.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/escritorio/capturas/3-aplicaciones.jpg" alt="Rejilla de Aplicaciones con buscador sobre el fondo desenfocado"><br><sub><b>Aplicaciones</b> (F4): rejilla con búsqueda sobre el fondo desenfocado.</sub></td>
-    <td width="50%"><img src="docs/escritorio/capturas/4-ventanas.jpg" alt="Ventanas de Archivos y Ajustes del Sistema con semáforos"><br><sub><b>Ventanas</b>: Archivos tipo Finder y Ajustes del Sistema (Aspecto).</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/3-aplicaciones.jpg" alt="Panel de Aplicaciones con buscador, categorías y sugerencias"><br><sub><b>Aplicaciones</b> (F4): sugerencias, categorías y búsqueda, con el escritorio nítido detrás.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/4-ventanas.jpg" alt="Ventanas de Archivos y Ajustes del Sistema con semáforos"><br><sub><b>Ventanas</b>: Archivos y Ajustes del Sistema (Aspecto).</sub></td>
   </tr>
   <tr>
     <td colspan="2" align="center"><img src="docs/escritorio/capturas/5-bloqueo.jpg" alt="Pantalla de bloqueo con fecha, hora grande y campo de contraseña" width="50%"><br><sub><b>Bloqueo</b> (Ctrl+Súper+Q): fecha, hora y contraseña sobre el fondo.</sub></td>
@@ -79,16 +86,16 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
     <td width="50%"><img src="docs/escritorio/capturas/9-ajustes-aspecto.jpg" alt="Ajustes ▸ Aspecto"><br><sub><b>Ajustes ▸ Aspecto</b>: Liquid Glass ajustable, color de énfasis y de resaltado del texto, y estilo de los widgets, como macOS.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/escritorio/capturas/10-calendario-recordatorios.jpg" alt="Calendario y Recordatorios"><br><sub><b>Calendario y Recordatorios</b>: vista de mes y listas.</sub></td>
-    <td width="50%"><img src="docs/escritorio/capturas/11-vibrancy.jpg" alt="Vibrancy"><br><sub><b>Vibrancy</b>: barras laterales de vidrio.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/10-calendario-recordatorios.jpg" alt="Calendario y Recordatorios"><br><sub><b>Calendario y Recordatorios</b>: vista de semana y listas.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/11-barras-laterales.jpg" alt="Archivos y Ajustes en modo oscuro"><br><sub><b>Barras laterales</b> de vidrio, de borde a borde, como macOS 27.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/escritorio/capturas/12-widgets.jpg" alt="Widgets"><br><sub><b>Widgets</b>: galería editable, calendario y reloj.</sub></td>
-    <td width="50%"><img src="docs/escritorio/capturas/13-musica.jpg" alt="Música"><br><sub><b>Música</b>: biblioteca local con mpv.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/12-widgets.jpg" alt="Widgets"><br><sub><b>Widgets</b>: galería para añadir y quitar (baterías, uso del equipo, recordatorios, calendario, reloj y tiempo).</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/13-musica.jpg" alt="Música"><br><sub><b>Música</b>: biblioteca local con título, artista y álbum de cada archivo.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/escritorio/capturas/14-spotlight.jpg" alt="Spotlight"><br><sub><b>Spotlight</b>: resultados por secciones.</sub></td>
-    <td width="50%"><img src="docs/escritorio/capturas/18-modo-claro.jpg" alt="Modo claro"><br><sub><b>Modo claro</b>: widgets y avisos de vidrio claro, legibles sobre fondos oscuros.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/14-spotlight.jpg" alt="Spotlight"><br><sub><b>Spotlight</b>: resultados por secciones y vista previa.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/18-modo-oscuro.jpg" alt="Modo oscuro"><br><sub><b>Modo oscuro</b>: se cambia en caliente en todo el sistema.</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/escritorio/capturas/15-control-center-editable.jpg" alt="Control Center editable"><br><sub><b>Control Center editable</b>: «Editar controles…», quitar con «−» y añadir Turno de noche, Calculadora, Nota rápida, Ajustes.</sub></td>
@@ -96,10 +103,10 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
   </tr>
   <tr>
     <td width="50%"><img src="docs/escritorio/capturas/19-boton-verde.jpg" alt="Botón verde"><br><sub><b>Botón verde</b>: «Mover y redimensionar» y «Rellenar y organizar», como macOS 27.</sub></td>
-    <td width="50%"><img src="docs/escritorio/capturas/20-centro-notificaciones.jpg" alt="Centro de notificaciones"><br><sub><b>Centro de notificaciones</b>: avisos y widgets de calendario y recordatorios.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/20-centro-notificaciones.jpg" alt="Centro de notificaciones"><br><sub><b>Centro de notificaciones</b>: avisos y widgets de tiempo, baterías y calendario.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/escritorio/capturas/21-fondos.jpg" alt="Ajustes ▸ Fondo de pantalla"><br><sub><b>Fondos</b>: 46 fondos propios en Ajustes ▸ Fondo de pantalla.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/21-fondos.jpg" alt="Ajustes ▸ Fondo de pantalla"><br><sub><b>Fondos</b>: 47 fondos propios en Ajustes ▸ Fondo de pantalla.</sub></td>
     <td width="50%"><img src="docs/escritorio/capturas/22-menu.jpg" alt="Menú BC"><br><sub><b>Menú BC</b>: Acerca de, Ajustes, Tienda, forzar salida, reposo, bloqueo y sesión.</sub></td>
   </tr>
   <tr>
@@ -111,14 +118,14 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
   </tr>
   <tr>
     <td width="50%"><img src="docs/escritorio/capturas/26-notas-buscar.jpg" alt="Buscar en Notas"><br><sub><b>Notas ▸ Buscar</b> (Ctrl+F): resaltado amarillo con salto.</sub></td>
-    <td width="50%"><img src="docs/escritorio/capturas/27-archivos-emblemas.jpg" alt="Archivos con emblemas"><br><sub><b>Archivos</b>: emblemas de alias y candado, como Finder.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/27-archivos.jpg" alt="Archivos"><br><sub><b>Archivos</b>: barra de herramientas, barra de ruta y de estado como el Finder.</sub></td>
   </tr>
   <tr>
     <td width="60%" align="center"><img src="docs/escritorio/capturas/28-bspwm-polybar.jpg" alt="bspwm con polybar"><br><sub><b>Dotfiles (bspwm)</b>: polybar con menús propios de Wi-Fi, sonido, Bluetooth, batería y calendario; terminal Alacritty.</sub></td>
     <td width="40%" align="center"><img src="docs/escritorio/capturas/29-polybar-volumen.jpg" alt="Menú de volumen de polybar" width="70%"><br><sub><b>Volumen</b>: nivel exacto de 10 en 10, silencio, salida y mezclador.</sub></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><img src="docs/escritorio/capturas/30-ajustes-general.jpg" alt="Ajustes ▸ General" width="70%"><br><sub><b>Ajustes ▸ General</b>: aviso para reiniciar tras actualizar, motor gráfico (Automático, Hyprland o sway) y rendimiento.</sub></td>
+    <td colspan="2" align="center"><img src="docs/escritorio/capturas/30-ajustes-general.jpg" alt="Ajustes ▸ General" width="70%"><br><sub><b>Ajustes ▸ General</b>: información, actualización, almacenamiento, envío cercano, instantáneas, rendimiento, fecha e idioma.</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/escritorio/capturas/31-abrir.jpg" alt="Diálogo Abrir"><br><sub><b>Abrir</b>: diálogo propio para todas las apps (portal), con barra lateral, vistas y búsqueda.</sub></td>
@@ -151,11 +158,31 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
     <td width="50%"><img src="docs/escritorio/capturas/44-archivos-galeria.jpg" alt="Galería de Archivos"><br><sub><b>Galería</b>: la miniatura seleccionada se centra y crece; la vista previa entra con un fundido.</sub></td>
   </tr>
   <tr>
+    <td width="50%"><img src="docs/escritorio/capturas/45-mission-control.jpg" alt="Mission Control"><br><sub><b>Mission Control</b>: ventanas abiertas y escritorios arriba.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/54-calendario-semana.jpg" alt="Calendario, semana"><br><sub><b>Calendario</b>: semana con eventos a la vez, todo el día y la hora actual.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/escritorio/capturas/46-asistente.jpg" alt="Asistente"><br><sub><b>Asistente</b> (Súper+Alt+Espacio): responde y actúa en el propio equipo.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/47-confeti.jpg" alt="Confeti"><br><sub><b>Confeti</b>: al felicitar al Asistente o completar el último recordatorio.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/escritorio/capturas/48-envio-cercano.jpg" alt="Envío cercano"><br><sub><b>Envío cercano</b>: archivos a equipos de la misma red, cifrados (protocolo de LocalSend).</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/49-autorizacion.jpg" alt="Autorización con huella"><br><sub><b>Autorización</b>: huella o contraseña para instalar y cambiar el sistema.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/escritorio/capturas/50-texto-en-vivo.jpg" alt="Texto en vivo"><br><sub><b>Vista previa ▸ Texto en vivo</b>: selecciona y copia el texto de una imagen.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/51-copiar-sujeto.jpg" alt="Copiar al sujeto"><br><sub><b>Vista previa ▸ Sujeto</b>: lo separa del fondo para copiarlo o guardarlo.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/escritorio/capturas/52-novedades.jpg" alt="Novedades"><br><sub><b>Novedades</b>: qué trae la versión, una vez tras actualizar.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/53-ingles.jpg" alt="BC OS en inglés"><br><sub><b>En inglés</b>: todo el escritorio y sus apps.</sub></td>
+  </tr>
+  <tr>
     <td colspan="2" align="center"><img src="docs/escritorio/capturas/17-bienvenida-equipo.jpg" alt="Bienvenida: máquina virtual o equipo físico" width="70%"><br><sub><b>Primer arranque</b>: máquina virtual (ligero) o equipo físico (GPU, desenfoque real); se detecta solo.</sub></td>
   </tr>
 </table>
 
-<sub>Capturas del shell renderizado en el anfitrión de desarrollo (por eso aparece el usuario <code>root</code>), no dentro de la máquina virtual.</sub>
+<sub>Capturas del shell real dibujado en el anfitrión de desarrollo, con usuario, archivos y eventos inventados. Las de varias ventanas se componen pegando cada ventana sobre el escritorio. Las fotos de ejemplo son de dominio público (<a href="https://scikit-image.org/docs/stable/api/skimage.data.html">scikit-image</a>).</sub>
 
 ### Fondos de pantalla
 
@@ -262,6 +289,7 @@ Colección «Formas» (20 fondos 4K de formas minimalistas al estilo macOS, con 
 |---|---|
 | `Súper+C` · `V` · `X` · `Z` · `A` · `S` · `F` · `T` · `N`… | ⌘ como en macOS: copiar, pegar, cortar, deshacer, todo, guardar, buscar, pestaña, ventana… en todas las apps (Súper+letra llega como Ctrl+letra; igual en bspwm) |
 | `Ctrl+Espacio` / `Súper+Espacio` | Spotlight |
+| `Súper+Alt+Espacio` | Asistente |
 | `F4` | Aplicaciones |
 | `Ctrl+↑` / `F3` | Mission Control |
 | `Ctrl+←` / `Ctrl+→` | Escritorio anterior / siguiente |
@@ -315,7 +343,12 @@ En el login solo aparecen **BC OS** y **Dotfiles**. La sesión por defecto tambi
 - Resolución recordada (y elegible en la bienvenida en VM), aviso de actualizaciones que actualiza al pulsar.
 - Arranque Plymouth animado, 10 fondos «Bosques», Ajustes ▸ General/Pantallas rehechos, CaskaydiaCove en la Terminal.
 
-**Pendiente:** Android, idiomas, probar Hyprland en el PC real y el arranque animado en hardware.
+**Hecho en 0.9.30** (pruebas automáticas y capturas de todas las ventanas en claro, oscuro e inglés; **sin probar en hardware**):
+- Asistente, Envío cercano (probado entre dos procesos en el mismo equipo), Vista previa inteligente, huella (probada con un lector simulado) y autorización.
+- Archivos, Calendario, Ajustes, Aplicaciones, Centros de control y de notificaciones, Dock y Terminal rehechos; inglés completo.
+- Mission Control 2,9 veces más barato por fotograma (2,70 → 0,94 ms, dibujo por software).
+
+**Pendiente:** Android, probar Hyprland en el PC real y el arranque animado en hardware.
 
 **Limitaciones conocidas:**
 - Cristal (Liquid Glass): con Hyprland desenfoca de verdad lo que hay detrás; con sway por software refleja el **fondo** desenfocado.
@@ -331,7 +364,7 @@ En el login solo aparecen **BC OS** y **Dotfiles**. La sesión por defecto tambi
 
 ## Descargar y probar
 
-Imágenes publicadas: [**Releases**](https://github.com/borjacandeel/BC-OS/releases) (prerelease). Desde 0.9.17 cada release incluye solo las **ISO live** (`BC-OS-<versión>-x86_64.iso` y `-ARM64.iso`, para grabar en USB o usar en una máquina virtual) y `SHA256SUMS`; hasta 0.9.16 también había discos `.vdi.zip`. Última: **0.9.28-beta** (ISO y VDI).
+Imágenes publicadas: [**Releases**](https://github.com/borjacandeel/BC-OS/releases) (prerelease). Desde 0.9.17 cada release incluye solo las **ISO live** (`BC-OS-<versión>-x86_64.iso` y `-ARM64.iso`, para grabar en USB o usar en una máquina virtual) y `SHA256SUMS`; hasta 0.9.16 también había discos `.vdi.zip`. Última: **0.9.30-beta** (ISO y VDI).
 
 **Instalar en un disco (como macOS):** arranca la **ISO live** → se abre **Instalar BC OS** → elige el disco, tu cuenta y la
 región → **Instalar** → **Reiniciar**. También desde Terminal: `sudo bc-install`.
@@ -366,7 +399,7 @@ También se prueba sin VirtualBox con QEMU (`qemu-system-aarch64 -M virt` + UEFI
 | `0.4.0-beta` / `0.4.1-beta` | publicadas (prerrelease) | Asistente de bienvenida, estilos, widgets, Modos, Flathub, fish, servicio de antivirus; resolución adaptable (`bc-display`), iconos Qogir, portapapeles (Súper+V). |
 | `0.5.0-beta` | prerrelease, en pruebas | Entorno **Dotfiles (bspwm)** elegible en el login. Verificado en QEMU; sin probar en VirtualBox. |
 | Actualización (`bc-actualizar`) | sin ISO nueva | Dock a la izquierda, abajo o a la derecha; Organizador visual (Stage Manager); Archivos en columnas como el Finder. Corregida la causa principal de los tirones (el escritorio se redibujaba entero en reposo); sin tirones en gráficas Intel (frecuencia mínima de la GPU, sombras ligeras, panel sin procesos en el hilo de dibujo), rebote del Dock al pedir atención, cursor de texto con parpadeo suave, transición en Ajustes, GRUB de BC OS al actualizar, `bc-diagnostico-fps`. |
-| En preparación (`bc-actualizar`) | tras la 0.9.28 | El tema propio de GRUB se ve de verdad (antes caía al menú de texto) y llega también a la VDI, la ISO UEFI y las máquinas virtuales ARM64; systemd-boot de respaldo en el menú. |
+| `0.9.30-beta` | prerelease (ISO y VDI) · **última** | **Asistente**, **Envío cercano** (LocalSend), Vista previa con Texto en vivo, copiar al sujeto, borrador y Recuerdos, huella y autorización propias, **inglés completo**, ventana «Novedades»; Archivos, Calendario, Ajustes, Aplicaciones, Centros de control y de notificaciones, Dock y Terminal rehechos como macOS 27; Mission Control 2,9 veces más barato; el tema de GRUB ya se ve; música con etiquetas y muchos arreglos. |
 | `0.9.28-beta` | prerelease (ISO y VDI) | Esquinas de ventana limpias, redimensionar desde las esquinas, ampliar a pantalla completa sin hueco, minimizar animado sin 3D y «Como en un MacBook» con resolución Retina real y escala de macOS. |
 | `0.9.27-beta` | prerelease (ISO y VDI) | Animaciones con los muelles de Apple y tiempos de macOS (2,1× más suaves), Hyprland con muelles, picom con animaciones en bspwm, fondo «Dunas» claro por defecto, ⌘ como en macOS, IP en polybar, linux-zen + scx_lavd (x86_64). |
 | `0.9.26-beta` | prerelease (ISO y VDI) | Mission Control agrupado por app, Liquid Glass con brillo que sigue al puntero, Spotlight con vista previa, Smart Zoom y HUD en Vista previa, diccionario en Notas, Dock redimensionable, emojis en color, pilas en el escritorio, Ayuda con búsqueda, inicio de sesión más fluido y microanimaciones de macOS. |
@@ -560,7 +593,7 @@ BC OS **no copia recursos de Apple** (iconos, fondos, sonidos, fuentes ni códig
 
 ## Principios
 
-Español primero · solo ARM64 · nada de afirmar lo no probado · seguridad intacta · optimizar midiendo · builds reproducibles · sin credenciales en el repo. Normas en [`CONTRIBUTING.md`](CONTRIBUTING.md) y [`SECURITY.md`](SECURITY.md). Reglas para agentes: [`CLAUDE.md`](CLAUDE.md).
+Español primero · ARM64 y x86_64 · nada de afirmar lo no probado · seguridad intacta · optimizar midiendo · builds reproducibles · sin credenciales en el repo. Normas en [`CONTRIBUTING.md`](CONTRIBUTING.md) y [`SECURITY.md`](SECURITY.md). Reglas para agentes: [`CLAUDE.md`](CLAUDE.md).
 
 ---
 

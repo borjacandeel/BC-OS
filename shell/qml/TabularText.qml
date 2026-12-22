@@ -10,7 +10,8 @@ Row {
     property color color: Theme.textPrimary
     property alias font: fm.font
     FontMetrics { id: fm }
-    readonly property real digitW: Math.ceil(fm.advanceWidth("0"))
+    // «fm.font» dentro: advanceWidth() no avisa al cambiar el tamaño y las cifras se quedaban con el ancho viejo (montadas)
+    readonly property real digitW: fm.font.pixelSize > 0 ? Math.ceil(fm.advanceWidth("0")) : 0
     Repeater {
         model: tt.text.length          // por número: al cambiar las cifras se reutilizan las celdas (sin recrearlas)
         Text {

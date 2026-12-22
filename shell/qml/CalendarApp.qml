@@ -8,6 +8,7 @@ AppWindow {
     id: win
     width: 1138
     height: 674
+    minimumHeight: 440 + 2 * sh
     edgeFade: false
     titlebarHeight: 52
     title: qsTr("Calendario")
@@ -333,7 +334,7 @@ AppWindow {
                         readonly property bool weekend: index % 7 >= 5
                         readonly property string k: win.key(d)
                         readonly property var evs: win.dayEvents(k, win.events, win.calendars, win.festivos)
-                        readonly property int fit: Math.max(1, Math.floor((height - 34) / 19))
+                        readonly property int fit: Math.max(0, Math.floor((height - 34) / 19))    // 0: ventana muy baja, solo los números
                         x: Math.floor((index % 7) * grid.width / 7); y: Math.floor(Math.floor(index / 7) * grid.height / 6)
                         width: Math.floor((index % 7 + 1) * grid.width / 7) - x; height: Math.floor((Math.floor(index / 7) + 1) * grid.height / 6) - y
                         WeekendBg { visible: cell.weekend; anchors.fill: parent; corner: cell.index === 41 && !win.zoomed }
@@ -346,10 +347,10 @@ AppWindow {
                         Column {
                             y: 32; width: parent.width; spacing: 2
                             Repeater {
-                                model: cell.evs.length > cell.fit ? cell.evs.slice(0, cell.fit - 1) : cell.evs
+                                model: cell.fit < 1 ? [] : cell.evs.length > cell.fit ? cell.evs.slice(0, cell.fit - 1) : cell.evs
                                 EventLine { required property var modelData; ev: modelData; k: cell.k; width: cell.width; bandStart: cell.index % 7 === 0 }
                             }
-                            T { visible: cell.evs.length > cell.fit; x: 14; text: qsTr("%1 más…").arg(cell.evs.length - cell.fit + 1); color: Theme.textSecondary; font.pixelSize: 12
+                            T { visible: cell.fit > 0 && cell.evs.length > cell.fit; x: 14; text: qsTr("%1 más…").arg(cell.evs.length - cell.fit + 1); color: Theme.textSecondary; font.pixelSize: 12
                                 MouseArea { anchors.fill: parent; onClicked: win.open("dia", cell.d) } }
                         }
                         MouseArea { anchors.fill: parent; z: -1; onDoubleClicked: win.newEvent(cell, cell.k) }

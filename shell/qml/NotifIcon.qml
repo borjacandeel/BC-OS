@@ -13,8 +13,10 @@ Item {
                                   [qsTr("Recordatorios")]: "bc-reminders", [qsTr("Notas")]: "bc-notes", [qsTr("Música")]: "bc-music" })
     readonly property bool system: app === "" || app === "BC OS" || app === "bc-shell"
     readonly property string file: Quick.iconPath(icon) || Quick.iconPath(own[app] || "") || (system ? "" : Quick.iconPath(app) || Quick.iconPath(app.toLowerCase().replace(/ /g, "-")))
-    Image { anchors.fill: parent; visible: ni.file !== ""; source: ni.file !== "" ? "file://" + ni.file : ""
+    Image { anchors.fill: parent; visible: ni.file !== "" && !vivo.visible; source: ni.file !== "" ? "file://" + ni.file : ""
             sourceSize: Qt.size(ni.width * 2, ni.height * 2); smooth: true; mipmap: true }
+    // Calendario y Reloj, con el día y la hora de ahora (como en el Dock)
+    LiveIcon { id: vivo; anchors.fill: parent; appId: ni.own[ni.app] || ni.icon }
     RoundGrad {
         anchors.fill: parent; visible: ni.file === ""; radius: width * 0.23
         from: ni.system ? "#2B2F6E" : Theme.accent; to: ni.system ? "#0B1033" : Qt.darker(Theme.accent, 1.25)

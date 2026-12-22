@@ -211,21 +211,13 @@ void SystemStatus::refreshSlow() {
     run("nmcli", {"-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "device"}, [this](int code, const QString &out) {
         const Net n = code == 0 ? parseNmcliDevices(out) : Net();
         if (n.hasWifi != m_hasWifi || n.online != m_online || n.wired != m_wired || n.connection != m_connection) {
+            const bool found = n.hasWifi && !m_hasWifi;
             m_hasWifi = n.hasWifi; m_online = n.online; m_wired = n.wired; m_connection = n.connection;
             emit changed();
+            if (found) refreshWifi();   // sin esperar a la vuelta siguiente: al entrar, el Wi-Fi salía apagado unos segundos
         }
     });
-    if (m_hasWifi) {
-        run("nmcli", {"radio", "wifi"}, [this](int code, const QString &out) {
-            const bool on = code == 0 && out.trimmed() == "enabled";
-            if (on != m_wifiEnabled) { m_wifiEnabled = on; emit changed(); }
-        });
-        // «--rescan no»: sin esto nmcli escanea la radio cada ~30 s (cortes de latencia en el Wi-Fi)
-        run("nmcli", {"-t", "-f", "ACTIVE,SIGNAL,SSID", "device", "wifi", "list", "--rescan", "no"}, [this](int code, const QString &out) {
-            const int s = code == 0 ? parseNmcliSignal(out) : -1;
-            if (s != m_signal) { m_signal = s; emit changed(); }
-        });
-    }
+    if (m_hasWifi) refreshWifi();
     if (!QDir("/sys/class/bluetooth").entryList(QDir::Dirs | QDir::NoDotAndDotDot).isEmpty()) {
         run("bluetoothctl", {"show"}, [this](int code, const QString &out) {
             const bool avail = code == 0 && out.contains("Controller");
@@ -239,6 +231,18 @@ void SystemStatus::refreshSlow() {
         if (ok != m_hasBacklight || (ok && qAbs(frac - m_brightness) > 0.005)) {
             m_hasBacklight = ok; m_brightness = frac; emit changed();
         }
+    });
+}
+
+void SystemStatus::refreshWifi() {
+    run("nmcli", {"radio", "wifi"}, [this](int code, const QString &out) {
+        const bool on = code == 0 && out.trimmed() == "enabled";
+        if (on != m_wifiEnabled) { m_wifiEnabled = on; emit changed(); }
+    });
+    // «--rescan no»: sin esto nmcli escanea la radio cada ~30 s (cortes de latencia en el Wi-Fi)
+    run("nmcli", {"-t", "-f", "ACTIVE,SIGNAL,SSID", "device", "wifi", "list", "--rescan", "no"}, [this](int code, const QString &out) {
+        const int s = code == 0 ? parseNmcliSignal(out) : -1;
+        if (s != m_signal) { m_signal = s; emit changed(); }
     });
 }
 

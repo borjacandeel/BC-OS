@@ -86,6 +86,7 @@ private:
     bool m_paLive = false;
     void refreshAudio();
     void refreshSlow();
+    void refreshWifi();
     bool m_audio = false, m_muted = false, m_hasWifi = false, m_wifiEnabled = false, m_online = false, m_wired = false;
     QSet<QString> m_running;
     bool m_camBusy = false;

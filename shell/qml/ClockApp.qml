@@ -7,6 +7,7 @@ AppWindow {
     id: win
     width: 860
     height: 600
+    minimumWidth: 580 + 2 * sh
     titlebarHeight: 52
     title: qsTr("Reloj")
     property string tab: AppConfig.openArg === "cronometro" || AppConfig.openArg === "temporizador" ? AppConfig.openArg : "mundial"
