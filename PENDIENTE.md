@@ -16,6 +16,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - ARM64 únicamente. Base Arch Linux ARM.
 
 ## LISTA REAL DE PENDIENTE (consolidada 2026-12-20; creador: «lista completa, sin bugs, todos los detalles pulidos y perfectos»)
+**Descartado por el creador (2026-12-22):** lo marcado `[descartado]` (no se puede hacer o no aplica) no se vuelve a proponer ni a listar como pendiente.
 Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.6) está hecho u obsoleto (verificado: antivirus en build-core.sh, clamav en base.txt, bc-restore con icono, splashing con seguro de 4,5 s).
 ### A. Pruebas que solo puede hacer el creador
 - [-] 0.9.28 en VirtualBox ARM: esquinas, redimensionar desde esquinas, minimizar, «Como en un MacBook», ampliar. — **Depende del creador: hace falta su equipo; con la 0.9.30-beta**
@@ -38,7 +39,7 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
   - [x] Archivos como el Finder (2026-12-21): barra lateral de 194 con filas de 32, menús de vista / orden y grupos / compartir / acciones, pestañas en cápsula, lista de filas de 20 con columnas que ordenan y se redimensionan, selección múltiple, fechas («hoy, 8:30 p. m.») y tamaños de macOS, franjas de ruta y estado, comprimir y descomprimir, «Obtener información», escribir para elegir. Fallos cazados: los globos de ayuda se comían el clic de sus botones; desplegar una carpeta podía cerrar la app.
   - [x] Terminal (2026-12-22): barra de 32 con semáforo de 14, título «usuario@equipo:carpeta» a la izquierda y tamaño a la derecha, fondo casi negro #10141A, radio 16. Comprobado dibujando la ventana con un terminal simulado (aquí no hay QTermWidget); el real lo compila la CI.
 - [x] Coste por fotograma por software (2026-12-22, 1920×1080, 60 apps, misma máquina): media de 2,70 → 0,94 ms en aquel momento; medido de nuevo con la 0.9.30 final frente a la 0.9.28 (3 pasadas): 2,83 → 1,11 ms (2,6 veces menos), memoria +7 % y CPU al arrancar +19 %. Entonces, por paneles: Aplicaciones 8,10 → 2,12; Mission Control 5,44 → 1,54 (fondo, oscurecido y viñeta en una sola imagen).
-- [-] Ventanas externas: animación al abrir solo con Hyprland; sway no ofrece ninguna forma de animar la apertura de ventanas ajenas. Límite del compositor, no se puede hacer.
+- [descartado] Ventanas externas: animación al abrir solo con Hyprland; sway no ofrece ninguna forma de animar la apertura de ventanas ajenas. Límite del compositor, no se puede hacer.
 - [x] 200. Consistencia absoluta de proporciones, sombras y materiales (auditoría final). — **HECHO 2026-12-22: medidas comunes en Theme (diálogos 24, hojas 16, tarjetas 20, menús 16, widgets 23), botones de diálogo en cápsula, filas de barra lateral de 32 con radio 8 en todas las apps, buscadores en cápsula; el resto de radios son cápsulas o anidados**
 - [x] 2026-12-22 (creador): «el dock de arriba no me gusta y wallpaper tampoco» (barra de bspwm) y «reemplaza el wallpaper en todas las capturas por la nueva colección de invierno». Barra nueva de bspwm, colección Winter 2026 dentro de BC OS y todas las capturas de README y web con ella; rehacer también las siete imágenes viejas que quedaban en la web. Imagen en marcha cancelada: se relanza con esto dentro. **Hecho (commit 3b47ca5):** además, texto de la barra y del escritorio legible sobre fondos mezclados, miniaturas de Mission Control y bienvenida con el fondo del usuario, radios correctos en 2× y picom comprobado con 12.5 y 13. Sin probar en equipo real.
 - [x] Documentación de la 0.9.30 (2026-12-22): README, notas y web con 50 capturas nuevas y datos inventados (usuario, archivos, eventos). La web se sube cuando la imagen esté publicada.
@@ -53,8 +54,8 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
 - [x] 63 Envío cercano (2026-12-22): Archivos ▸ Compartir ▸ «Enviar a un equipo cercano…» (ondas, equipos, anillo de progreso) y tarjeta al recibir; Ajustes ▸ General ▸ Envío cercano. Cifrado TLS con huella comprobada, siempre pide permiso, solo red local. Probado entre procesos reales de esta máquina; sin probar con un iPhone o entre dos equipos físicos.
 - [x] 2026-12-22 Ventana de autorización (64): agente polkit propio (PolkitAgent, AuthDialog), PAM «polkit-1» con huella y salida a contraseña, Ajustes ▸ Huella y contraseña (Fingerprints, fprintd). Probado con polkitd real (acierto, fallo, cancelar y ayudante por socket) y con un fprintd simulado; falta un lector de verdad.
 - [x] 2026-12-22 Vista previa: 65 Texto en vivo, 66 elevación de sujeto, 24 borrador (no generativo) y 43 Recuerdos. ctest 13/13 y probado con puntero.
-- [-] NO SE PUEDE: 22 Visual Intelligence y 23 escritura con IA (necesitan un modelo grande o un servicio de pago), 28 reacciones en videollamadas (las hace la app de videollamada, que es de terceros) y 29 duplicación del iPhone (protocolo cerrado de Apple).
-- [-] 40/41/55 navegador: no aplica (Firefox).
+- [descartado] NO SE PUEDE: 22 Visual Intelligence y 23 escritura con IA (necesitan un modelo grande o un servicio de pago), 28 reacciones en videollamadas (las hace la app de videollamada, que es de terceros) y 29 duplicación del iPhone (protocolo cerrado de Apple).
+- [descartado] 40/41/55 navegador: no aplica (Firefox).
 ### D. Iconos (icon-designer)
 - [x] Hecho 2026-12-21 (comparativa enviada; lint 0/0): volumen, brillo, Vista previa, Ajustes, carpetas con relieve, símbolos laterales nítidos y 21 símbolos nuevos. Queda: carpetas especiales del tema MacOS-Like.
 - [x] 2026-12-21 (icon-designer; lint 0/0, SPEC §3.9; falta usarlos en QML): símbolos para Centro de control y Ajustes (aspecto, volumen relleno, salida de audio, Escritorio y Dock, duplicar ventana, Organizador Visual, brillo bajo/alto, calendario) y «MAR» en vez de «Tue» en el icono de Calendario.
@@ -174,14 +175,14 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
 - [x] 19 Selector de apps (Alt+Tab)
 - [x] 20 Spotlight (expansión + resplandor al abrir) / app Siri → Asistente
 - [x] 21 Resplandor perimetral de Siri → Asistente
-- [-] 22 Visual Intelligence: no se puede (modelo de IA)
-- [-] 23 Herramientas de escritura con IA: no se puede (modelo de IA)
+- [descartado] 22 Visual Intelligence: no se puede (modelo de IA)
+- [descartado] 23 Herramientas de escritura con IA: no se puede (modelo de IA)
 - [x] 24 Borrador en fotos (Vista previa; rellena con trozos parecidos de la propia foto, NO es IA generativa)
 - [x] 25 Fondos animados Golden Gate (bloqueo/login)
 - [x] 26 Salvapantallas aéreos
 - [x] 27 Notificaciones y widgets deslizándose
-- [-] 28 Reacciones en videollamadas: no se puede (apps de terceros)
-- [-] 29 Duplicación del iPhone: no se puede (protocolo cerrado)
+- [descartado] 28 Reacciones en videollamadas: no se puede (apps de terceros)
+- [descartado] 29 Duplicación del iPhone: no se puede (protocolo cerrado)
 - [x] 30 Captura de pantalla → miniatura flotante abajo a la derecha
 - [x] 31 Hojas de diálogo (Sheets)
 - [x] 32 Vista rápida (zoom de expansión desde el icono)
@@ -192,8 +193,8 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
 - [x] 37 Pilas del Dock: abanico automático (≤ 9 elementos, Dock abajo) y cuadrícula centrada en su icono
 - [x] 38 Nube de humo «poof» al sacar un icono del Dock
 - [x] 39 Smart Zoom con doble toque (Vista previa: doble clic acerca donde se pulsa y vuelve a ajustar)
-- [-] 40 Deslizar historial (navegador): lo hace Firefox
-- [-] 41 Vista general de pestañas (navegador): lo hace Firefox
+- [descartado] 40 Deslizar historial (navegador): lo hace Firefox
+- [descartado] 41 Vista general de pestañas (navegador): lo hace Firefox
 - [x] 42 Transición lateral entre paneles de Ajustes
 - [x] 43 Recuerdos animados (Vista previa ▸ Recuerdos: por mes, por día y «Tal día como hoy»; pase con acercamiento lento)
 ### Microtransiciones y efectos de interfaz
@@ -208,7 +209,7 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
 - [x] 52 Temblor de iconos en Launchpad (mantener pulsado; ✕ en apps Flatpak con confirmación)
 - [x] 53 Agitar el ratón para agrandar el cursor
 - [x] 54 Cursor de texto con parpadeo suave (TextCursor.qml, color de acento)
-- [-] 55 Barra de pestañas compacta (navegador): lo hace Firefox
+- [descartado] 55 Barra de pestañas compacta (navegador): lo hace Firefox
 - [x] 56 Interruptores con movimiento
 - [x] 57 Barras de progreso y anillos fluidos
 - [x] 58 Indicadores giratorios (Spinner de 12 radios: Tienda, inicio de sesión)
@@ -291,7 +292,7 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
 - [x] 60. Controles de ventana flotantes superpuestos directamente sobre contenido multimedia — en pantalla completa la barra baja sobre la imagen
 - [x] 61. Proporción y equilibrio visual en la distribución de paneles de Ajustes — revisado en capturas
 - [x] 62. Ocultación automática de la barra de herramientas en modo pantalla completa (apps BC: se esconde, el contenido sube y baja deslizándose al llevar el puntero arriba)
-- [-] 63. Transición limpia al separar una pestaña para convertirla en ventana independiente (no aplica: navegador de terceros)
+- [descartado] 63. Transición limpia al separar una pestaña para convertirla en ventana independiente (no aplica: navegador de terceros)
 - [x] 64. Barra de pestañas nativa con botón de añadir (+) alineado a la derecha
 - [x] 65. Efecto de apilamiento ordenado de ventanas en cascada (Hyprland: la ventana nueva que caería encima de otra se desplaza 26 px abajo-derecha)
 - [x] 66. Iconos de apps en cuadrados con esquinas continuas uniformes (Squircle)
@@ -384,7 +385,7 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
 - [x] 153. Anillo de enfoque alrededor de campos activos (buscadores de las apps)
 - [x] 154. Animación del anillo de enfoque (entra encogiéndose hasta su sitio)
 - [x] 155. Cursor de texto fino con parpadeo suave
-- [-] 156. Tiradores de selección de texto precisos (no aplica: solo pantallas táctiles)
+- [descartado] 156. Tiradores de selección de texto precisos (no aplica: solo pantallas táctiles)
 - [x] 157. Botones píldora para acciones secundarias y filtros — hojas y diálogos
 - [x] 158. Steppers con flechas junto a campos numéricos (ya existía; verificado 2026-12-08)
 - [x] 159. Deslizadores con marcas de graduación
@@ -408,7 +409,7 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
 - [x] 177. Avatar circular del usuario con sombra suave en el login
 - [x] 178. Campo de contraseña tipo píldora translúcida con botón de pista (?)
 - [x] 179. Sacudida horizontal del campo de contraseña al fallar
-- [-] 180. Indicador de huella pulsante (si hay lector) (no aplica: sin lector fprintd en el sistema base)
+- [descartado] 180. Indicador de huella pulsante (si hay lector) (no aplica: sin lector fprintd en el sistema base)
 - [x] 181. Vista de galería en Archivos con miniaturas grandes y metadatos
 - [x] 182. Vista de columnas en Archivos con navegación jerárquica
 - [x] 183. Vista de lista con carpetas desplegables (triángulos) (ya existía; verificado 2026-12-08)
@@ -419,7 +420,7 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
 - [x] 188. Panel de vista previa lateral con metadatos EXIF y acciones rápidas (ya existía; verificado 2026-12-08)
 - [x] 189. Diálogos de Abrir y Guardar con columnas y barra lateral (ya existía; verificado 2026-12-08)
 - [x] 190. Varias etiquetas de color como puntos superpuestos junto al nombre
-- [-] 191. Vista general de pestañas en cuadrícula (no aplica: navegador de terceros)
+- [descartado] 191. Vista general de pestañas en cuadrícula (no aplica: navegador de terceros)
 - [x] 192. Abrir y cerrar carpetas con zoom desde su icono (zoom de acercamiento al entrar, alejamiento al volver)
 - [x] 193. Selector de apps centrado y translúcido (Alt+Tab)
 - [x] 194. Diálogo de apagado/reinicio centrado con cuenta atrás
