@@ -44,11 +44,12 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
 ### C. Animaciones de macOS sin hacer (de 73)
 - [x] 20/21 Asistente (2026-12-22): panel propio con icono bc-assistant (Aplicaciones, Spotlight, Súper+Alt+Espacio) y resplandor de colores alrededor de la pantalla. Reglas en español dentro del equipo (sin IA ni voz): recordatorios con aviso, temporizadores, eventos, notas, cuentas, conversiones, tiempo, ajustes, música, archivos, apps y búsqueda web. 78 frases probadas (tst_asistente).
 - [x] Corregido de paso: el panel descartaba captura (Súper+Mayús+5), botón de grabación y salvapantallas de bc-ctl.
-- [ ] 45 accesorios de barra de título · 67 efectos de mensajes.
+- [x] 45 accesorios de barra (2026-12-22): pestañas y franja «Buscar en» de Archivos bajan y se recogen con muelle.
+- [x] 67 efectos (2026-12-22): confeti al completar el último recordatorio y al felicitar al Asistente (no hay app de Mensajes).
 - [x] 63 Envío cercano (2026-12-22): Archivos ▸ Compartir ▸ «Enviar a un equipo cercano…» (ondas, equipos, anillo de progreso) y tarjeta al recibir; Ajustes ▸ General ▸ Envío cercano. Cifrado TLS con huella comprobada, siempre pide permiso, solo red local. Probado entre procesos reales de esta máquina; sin probar con un iPhone o entre dos equipos físicos.
 - [x] 2026-12-22 Ventana de autorización (64): agente polkit propio (PolkitAgent, AuthDialog), PAM «polkit-1» con huella y salida a contraseña, Ajustes ▸ Huella y contraseña (Fingerprints, fprintd). Probado con polkitd real (acierto, fallo, cancelar y ayudante por socket) y con un fprintd simulado; falta un lector de verdad.
 - [x] 2026-12-22 Vista previa: 65 Texto en vivo, 66 elevación de sujeto, 24 borrador (no generativo) y 43 Recuerdos. ctest 13/13 y probado con puntero.
-- [ ] Requieren IA/servicios: 22 Visual Intelligence · 23 escritura con IA · 28 reacciones en videollamadas · 29 duplicación del iPhone.
+- [-] NO SE PUEDE: 22 Visual Intelligence y 23 escritura con IA (necesitan un modelo grande o un servicio de pago), 28 reacciones en videollamadas (las hace la app de videollamada, que es de terceros) y 29 duplicación del iPhone (protocolo cerrado de Apple).
 - [-] 40/41/55 navegador: no aplica (Firefox).
 ### D. Iconos (icon-designer)
 - [x] Hecho 2026-12-21 (comparativa enviada; lint 0/0): volumen, brillo, Vista previa, Ajustes, carpetas con relieve, símbolos laterales nítidos y 21 símbolos nuevos. Queda: carpetas especiales del tema MacOS-Like.
@@ -169,14 +170,14 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
 - [x] 19 Selector de apps (Alt+Tab)
 - [x] 20 Spotlight (expansión + resplandor al abrir) / app Siri → Asistente
 - [x] 21 Resplandor perimetral de Siri → Asistente
-- [ ] 22 Visual Intelligence
-- [ ] 23 Herramientas de escritura con IA
+- [-] 22 Visual Intelligence: no se puede (modelo de IA)
+- [-] 23 Herramientas de escritura con IA: no se puede (modelo de IA)
 - [x] 24 Borrador en fotos (Vista previa; rellena con trozos parecidos de la propia foto, NO es IA generativa)
 - [x] 25 Fondos animados Golden Gate (bloqueo/login)
 - [x] 26 Salvapantallas aéreos
 - [x] 27 Notificaciones y widgets deslizándose
-- [ ] 28 Reacciones en videollamadas
-- [ ] 29 Duplicación del iPhone
+- [-] 28 Reacciones en videollamadas: no se puede (apps de terceros)
+- [-] 29 Duplicación del iPhone: no se puede (protocolo cerrado)
 - [x] 30 Captura de pantalla → miniatura flotante abajo a la derecha
 - [x] 31 Hojas de diálogo (Sheets)
 - [x] 32 Vista rápida (zoom de expansión desde el icono)
@@ -187,13 +188,13 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
 - [x] 37 Pilas del Dock: abanico automático (≤ 9 elementos, Dock abajo) y cuadrícula centrada en su icono
 - [x] 38 Nube de humo «poof» al sacar un icono del Dock
 - [x] 39 Smart Zoom con doble toque (Vista previa: doble clic acerca donde se pulsa y vuelve a ajustar)
-- [ ] 40 Deslizar historial atrás/adelante (navegador)
-- [ ] 41 Vista general de pestañas (navegador)
+- [-] 40 Deslizar historial (navegador): lo hace Firefox
+- [-] 41 Vista general de pestañas (navegador): lo hace Firefox
 - [x] 42 Transición lateral entre paneles de Ajustes
 - [x] 43 Recuerdos animados (Vista previa ▸ Recuerdos: por mes, por día y «Tal día como hoy»; pase con acercamiento lento)
 ### Microtransiciones y efectos de interfaz
 - [x] 44 Semáforo (símbolos con fundido al pasar, se oscurece al pulsar; apps BC y ventanas externas)
-- [ ] 45 Accesorios de barra de título
+- [x] 45 Accesorios de barra de título
 - [x] 46 Iconos ocultos en la barra de menús (flecha)
 - [x] 47 Deslizar para actualizar (listas de la Tienda, con indicador giratorio)
 - [x] 48 Rebote elástico al desplazar (rubberbanding)
@@ -203,7 +204,7 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
 - [x] 52 Temblor de iconos en Launchpad (mantener pulsado; ✕ en apps Flatpak con confirmación)
 - [x] 53 Agitar el ratón para agrandar el cursor
 - [x] 54 Cursor de texto con parpadeo suave (TextCursor.qml, color de acento)
-- [ ] 55 Barra de pestañas compacta (navegador)
+- [-] 55 Barra de pestañas compacta (navegador): lo hace Firefox
 - [x] 56 Interruptores con movimiento
 - [x] 57 Barras de progreso y anillos fluidos
 - [x] 58 Indicadores giratorios (Spinner de 12 radios: Tienda, inicio de sesión)
@@ -215,7 +216,7 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
 - [x] 64 Ventana tipo Touch ID (agente polkit propio: huella o contraseña; registro de huellas en Ajustes)
 - [x] 65 Texto en vivo (Vista previa: seleccionar, copiar, abrir enlaces y buscar; Tesseract en el equipo)
 - [x] 66 Elevación de sujeto (Vista previa: red U²-Netp ejecutada con código propio, 0,8 s; copiar o guardar PNG)
-- [ ] 67 Efectos de mensajes
+- [x] 67 Efectos de mensajes → confeti
 - [x] 68 Vaciar Papelera (en segundo plano, ventana de progreso fluida + sonido)
 - [x] 69 Microtransiciones de controles (selector segmentado que se desliza, tirador del interruptor que se estira al pulsar, botones que se hunden)
 - [x] 70 Texto y selección (brillo amarillo al buscar en Notas con pulso; tiradores solo táctiles)

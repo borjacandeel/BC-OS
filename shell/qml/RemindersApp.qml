@@ -13,7 +13,15 @@ AppWindow {
     title: qsTr("Recordatorios")
     property string view: "all"      // all | done
     readonly property color blue: "#0A84FF"
-    readonly property var items: Reminders.items.filter(r => view === "done" ? r.done : !r.done)
+    readonly property var items: Reminders.items.filter(r => view === "done" ? r.done : !r.done || held.indexOf(r.id) >= 0)
+    // Al marcar uno se queda un momento con su círculo lleno antes de irse (como en macOS); si era el último, confeti
+    property var held: []
+    Timer { id: leave; interval: 1300; onTriggered: win.held = [] }
+    function tick(r) {
+        if (!r.done && view === "all") { held = held.concat([r.id]); leave.restart() } else held = held.filter(i => i !== r.id)
+        const last = !r.done && Reminders.pending === 1
+        Reminders.toggle(r.id); if (last) party.fire()
+    }
 
     titlebarContent: [
         ToolBtn { anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter; icon: "list-add-symbolic"
@@ -62,7 +70,7 @@ AppWindow {
         x: side.width; width: parent.width - side.width; height: parent.height
         Text { x: 28; y: 12; text: win.view === "done" ? qsTr("Completados") : qsTr("Recordatorios"); color: win.view === "done" ? Theme.textSecondary : win.blue
                font.family: Theme.displayFor(26); font.pixelSize: 26; font.letterSpacing: Theme.track(26); font.weight: Font.Bold }
-        Text { anchors.right: parent.right; anchors.rightMargin: 28; y: 12; text: win.items.length; color: win.view === "done" ? Theme.textSecondary : win.blue
+        Text { anchors.right: parent.right; anchors.rightMargin: 28; y: 12; text: win.view === "done" ? win.items.length : Reminders.pending; color: win.view === "done" ? Theme.textSecondary : win.blue
                font.family: Theme.displayFor(26); font.pixelSize: 26; font.letterSpacing: Theme.track(26); font.weight: Font.Bold }
         Rectangle {
             visible: win.view === "done" && win.items.length > 0
@@ -82,7 +90,7 @@ AppWindow {
                     x: 8; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20; radius: 10
                     color: modelData.done ? win.blue : "transparent"; border.width: 1.5; border.color: modelData.done ? win.blue : Theme.textSecondary
                     Rectangle { anchors.centerIn: parent; width: 10; height: 10; radius: 5; color: "white"; visible: modelData.done }
-                    MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: Reminders.toggle(modelData.id) }
+                    MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: win.tick(modelData) }
                 }
                 Text { x: 40; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 80; elide: Text.ElideRight; text: modelData.title
                        color: modelData.done ? Theme.textSecondary : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
@@ -107,6 +115,7 @@ AppWindow {
             Text { visible: win.items.length === 0 && win.view === "done"; anchors.centerIn: parent; text: qsTr("Sin recordatorios completados"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 14 }
         }
     }
+    Confetti { id: party; anchors.fill: parent; z: 50 }
     Shortcut { sequence: "Ctrl+N"; onActivated: { win.view = "all"; lv.footerItem && lv.footerItem.children[1].forceActiveFocus() } }
     Connections { target: AppActions; function onActionInvoked(a) { if (a === "close") win.closeRequested() } }
 }

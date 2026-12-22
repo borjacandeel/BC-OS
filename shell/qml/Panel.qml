@@ -455,12 +455,13 @@ LayerWindow {
         WorkProgress { id: workProg; anchors.fill: parent }
     }
     // Asistente: conversación y avisos (viven con el panel) y resplandor alrededor de la pantalla mientras está abierto
-    AssistantCore { id: assistant; onCloseRequested: UiState.closePopups() }
+    AssistantCore { id: assistant; onCloseRequested: UiState.closePopups(); onParty: confetti.fire() }
     LayerWindow {
         id: halo
         layer: "overlay"; edges: ["top", "bottom", "left", "right"]; scope: "bc-halo"; passthrough: true; absolute: true
         width: UiState.sw; height: UiState.sh
-        shown: (UiState.assistantOpen || glow.opacity > 0.01) && !UiState.locked && !UiState.classic
+        shown: (UiState.assistantOpen || glow.opacity > 0.01 || confetti.running) && !UiState.locked && !UiState.classic
+        Confetti { id: confetti; anchors.fill: parent; pieces: 130 }
         Item {
             id: glow
             anchors.fill: parent; opacity: UiState.assistantOpen ? 1 : 0; visible: opacity > 0.005

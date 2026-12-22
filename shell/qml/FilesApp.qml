@@ -396,8 +396,11 @@ AppWindow {
             // Ámbito de búsqueda
             Row {
                 id: scope
-                visible: Files.filter !== ""
-                y: tabBar.height; x: 12; height: visible ? 32 : 0; spacing: 8
+                // Accesorio de la barra: baja al empezar a buscar y se recoge al vaciar el campo
+                property real t: Files.filter !== "" ? 1 : 0
+                Behavior on t { NumberAnimation { duration: Theme.d(220); easing: Theme.springSmooth } }
+                visible: t > 0.01; opacity: t; clip: t < 1
+                y: tabBar.height; x: 12; height: Math.round(32 * t); spacing: 8
                 Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Buscar en:"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                 Repeater {
                     model: [ { all: true, t: qsTr("Inicio") }, { all: false, t: qsTr("«%1»").arg(Files.path.split("/").pop() || "/") } ]

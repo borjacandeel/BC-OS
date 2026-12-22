@@ -11,6 +11,7 @@ Item {
     property bool busy: false
     property var alerts: []                // [{ id, at (ms), text, timer }]
     signal closeRequested()
+    signal party()                         // confeti por toda la pantalla
     readonly property var loc: Qt.locale(AppConfig.language)
     ListModel { id: logModel }
     function now() { return AppConfig.fixedTime !== "" ? new Date(AppConfig.fixedTime) : new Date() }
@@ -40,7 +41,8 @@ Item {
             const t = Date.now(), due = core.alerts.filter(a => a.at <= t + 40)
             if (due.length) {
                 core.alerts = core.alerts.filter(a => a.at > t + 40)
-                for (const a of due) { Notifications.push(a.timer ? qsTr("Temporizador") : qsTr("Recordatorios"), a.timer ? qsTr("Se acabó el tiempo") : a.text, a.timer ? a.text : t - a.at > 120000 ? qsTr("Era a las %1").arg(core.hm(new Date(a.at))) : qsTr("Ahora"), a.timer ? "bc-clock" : "bc-reminders", 12000); Sounds.play("notify") }
+                // Un recordatorio ya hecho o borrado no avisa
+                for (const a of due.filter(a => a.timer || Reminders.items.some(i => !i.done && i.title === a.text))) { Notifications.push(a.timer ? qsTr("Temporizador") : qsTr("Recordatorios"), a.timer ? qsTr("Se acabó el tiempo") : a.text, a.timer ? a.text : t - a.at > 120000 ? qsTr("Era a las %1").arg(core.hm(new Date(a.at))) : qsTr("Ahora"), a.timer ? "bc-clock" : "bc-reminders", 12000); Sounds.play("notify") }
                 core.saveAlerts()
             } else core.arm()
         }
@@ -88,6 +90,7 @@ Item {
         switch (r.orden) {
         case "nada": return
         case "saludo": return say(h.getHours() < 6 || h.getHours() > 20 ? qsTr("¡Buenas noches! ¿En qué te ayudo?") : h.getHours() < 14 ? qsTr("¡Buenos días! ¿En qué te ayudo?") : qsTr("¡Buenas tardes! ¿En qué te ayudo?"))
+        case "fiesta": party(); return say(r.cumple ? qsTr("¡Feliz cumpleaños! 🎉") : qsTr("¡Que lo celebres! 🎉"))
         case "gracias": return say(qsTr("¡De nada!"))
         case "quien": return say(qsTr("Soy el Asistente de BC OS. Funciono dentro de tu equipo, sin internet ni inteligencia artificial: entiendo órdenes concretas y no envío nada a nadie."))
         case "ayuda": return say(qsTr("Puedo hacer cosas como estas. Pulsa una para probar:"), "ideas", { ideas: [qsTr("¿Qué tengo mañana?"), qsTr("Recuérdame a las 18:00 llamar a casa"), qsTr("Temporizador de 10 minutos"), qsTr("¿Qué tiempo hace?"), qsTr("¿Cuánto es 15 % de 80?"), qsTr("20 millas a km"), qsTr("Activa el modo oscuro"), qsTr("Baja el volumen"), qsTr("Busca el archivo Notas"), qsTr("Abre Calendario")] })

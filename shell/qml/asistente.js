@@ -115,6 +115,7 @@ function entender(texto, ahora) {
     // Texto original del trozo final que casa con el grupo k
     function tal(x) { return limpio(orig.substring(n.length - x.length)) }
     if (/^(hola|buenas|buenos dias|buenas tardes|buenas noches|saludos|que tal|como estas)\b.{0,12}$/.test(n)) return { orden: "saludo" }
+    if (/^(feliz|felices|felicidades|enhorabuena|es mi cumple|hoy es mi cumple|viva)/.test(n)) return { orden: "fiesta", cumple: /cumple/.test(n) && /mi /.test(n), texto: orig }
     if (/^(muchas )?gracias\b|^genial|^perfecto$|^vale$/.test(n)) return { orden: "gracias" }
     if (/que (mas )?(puedes|sabes) hacer|^ayuda$|en que (me )?(puedes )?ayuda/.test(n)) return { orden: "ayuda" }
     if (/quien eres|como te llamas|que eres/.test(n)) return { orden: "quien" }

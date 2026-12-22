@@ -19,7 +19,7 @@ private slots:
         QTest::addColumn<QString>("t"); QTest::addColumn<QString>("out"); QTest::addColumn<QString>("r");
         auto o = [](const char *t, const char *out, const char *r) { QTest::newRow(t) << QString::fromUtf8(t) << QString::fromUtf8(out) << QString::fromUtf8(r); };
         const char *q = "r.orden", *R = "r.titulo+'|'+f(r.fecha)+'|'+!!r.hora", *T = "r.orden+'|'+r.texto", *S = "r.orden+'|'+r.que+'|'+r.valor";
-        o("Hola", q, "saludo"); o("¿Qué puedes hacer?", q, "ayuda"); o("¿Qué hora es?", q, "hora"); o("¿Qué día es hoy?", q, "fecha"); o("gracias", q, "gracias");
+        o("Hola", q, "saludo"); o("¿Qué puedes hacer?", q, "ayuda"); o("¿Qué hora es?", q, "hora"); o("¿Qué día es hoy?", q, "fecha"); o("gracias", q, "gracias"); o("¡Feliz Navidad!", q, "fiesta"); o("hoy es mi cumpleaños", "r.orden+r.cumple", "fiestatrue");
         o("Pon un temporizador de 5 minutos", "r.orden+r.segundos", "temporizador300"); o("temporizador de una hora y media", "r.segundos", "5400"); o("temporizador de media hora", "r.segundos", "1800"); o("temporizador de 1 h 20 min", "r.segundos", "4800");
         o("cuenta atrás de 90 segundos", "r.segundos", "90"); o("cancela el temporizador", q, "temporizador-cancelar"); o("¿Cuánto queda del temporizador?", q, "temporizador-ver");
         o("Recuérdame comprar pan", R, "Comprar pan|-|false"); o("Recuérdame mañana a las 9 llamar a Óscar", R, "Llamar a Óscar|22/12 09:00|true"); o("recuérdame llamar a mamá a las 5", R, "Llamar a mamá|21/12 17:00|true");
