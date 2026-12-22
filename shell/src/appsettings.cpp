@@ -84,7 +84,8 @@ void AppSettings::setAppearance(const QString &a) {
 void AppSettings::dynamicWallpaper() {
     static const QList<QPair<QString, QString>> pares{
         {"bosque-niebla", "bosque-noche"}, {"pinar-alba", "luna"}, {"lago-claro", "lago-noche"},
-        {"nieve", "aurora-boreal"}, {"salvia", "bruma-verde"}, {"dunas", "dunas-noche"}};
+        {"nieve", "aurora-boreal"}, {"salvia", "bruma-verde"}, {"dunas", "dunas-noche"},
+        {"invierno-nevada", "invierno-medianoche"}};
     const QFileInfo fi(m_wallpaper);
     if (fi.suffix() != "jpg") return;
     const bool dark = darkNow();

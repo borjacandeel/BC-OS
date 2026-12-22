@@ -40,6 +40,13 @@ LayerWindow {
         }
     }
 
+    // Velo suave bajo la barra de menús solo si el fondo alterna claros y oscuros: el texto blanco se lee entero
+    Rectangle {
+        visible: !UiState.classic && Quick.wallpaperTopMixed(Settings.wallpaper)
+        width: parent.width; height: Math.round(76 * Theme.s)
+        gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(0, 0, 0, 0.64) } GradientStop { position: 0.4; color: Qt.rgba(0, 0, 0, 0.46) } GradientStop { position: 1; color: "transparent" } }
+    }
+
     // Widgets (reloj, calendario, uso): columna derecha del fondo, bajo la barra superior
     // Golden Gate: widgets de escritorio a la izquierda (captura de referencia)
     // Con el Organizador visual se ocultan los elementos del escritorio (como macOS)

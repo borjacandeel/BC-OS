@@ -73,6 +73,8 @@ Item {
             }
             width: Theme.gg ? 240 : 280; height: Theme.gg ? 36 : 42; radius: height / 2
             anchors.horizontalCenter: parent.horizontalCenter
+            // Base oscura bajo el cristal: el texto se lee aunque el fondo tenga dibujo justo detrás
+            Rectangle { anchors.fill: parent; radius: parent.radius; color: Qt.rgba(0.10, 0.13, 0.20, 0.62) }
             color: Qt.rgba(1, 1, 1, pw.activeFocus ? 0.20 : 0.14)
             border.width: 1
             border.color: root.message !== "" ? "#FF6B63" : (pw.activeFocus ? Qt.rgba(1, 1, 1, 0.45) : Qt.rgba(1, 1, 1, 0.2))

@@ -305,6 +305,13 @@ void GlassProvider::refract(QImage &img, int radius, bool leftOnly) {
     pa.drawPath(inner);
 }
 
+// «radio@ancho»: radio para ese ancho de diseño, llevado al tamaño pedido (Qt ya multiplica sourceSize por la escala de la pantalla)
+static double scaledRadius(const QString &t, int width) {
+    const int at = t.indexOf('@');
+    if (at < 0) return t.toDouble();
+    const double design = t.mid(at + 1).toDouble();
+    return design > 0 ? t.left(at).toDouble() * width / design : t.left(at).toDouble();
+}
 QImage RoundProvider::requestImage(const QString &id, QSize *size, const QSize &requested) {
     if (id.startsWith("degradado/")) {   // degradado/<radio>/<color>/<color>/<v|h>
         const QStringList a = id.split('/');
@@ -318,7 +325,7 @@ QImage RoundProvider::requestImage(const QString &id, QSize *size, const QSize &
         p.setRenderHint(QPainter::Antialiasing);
         p.setPen(Qt::NoPen);
         p.setBrush(g);
-        const double r = qMin(a[1].toDouble(), qMin(want.width(), want.height()) / 2.0);
+        const double r = qMin(scaledRadius(a[1], want.width()), qMin(want.width(), want.height()) / 2.0);
         p.drawRoundedRect(QRectF(QPointF(0, 0), want), r, r);
         p.end();
         if (size) *size = want;
@@ -368,11 +375,12 @@ QImage RoundProvider::requestImage(const QString &id, QSize *size, const QSize &
         if (size) *size = want;
         return out;
     }
-    const int radius = id.section('/', 0, 0).toInt(), align = qBound(0, id.section('/', 1, 1).toInt(), 100);
+    const int align = qBound(0, id.section('/', 1, 1).toInt(), 100);
     QImageReader rd(id.section('/', 2));
     rd.setAutoTransform(true);
     const QSize full = rd.size();
     const QSize want = requested.width() > 0 && requested.height() > 0 ? requested : full;
+    const int radius = qRound(scaledRadius(id.section('/', 0, 0), want.width()));
     if (!want.isValid() || want.isEmpty()) return {};
     if (full.isValid() && !full.isEmpty()) rd.setScaledSize(full.scaled(want, Qt::KeepAspectRatioByExpanding));
     QImage src = rd.read();

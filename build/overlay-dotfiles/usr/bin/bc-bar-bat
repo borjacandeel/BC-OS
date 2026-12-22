@@ -7,4 +7,4 @@ if [ "$s" = Charging ]; then i="󰂄"
 elif [ "$c" -ge 90 ]; then i="󰁹"; elif [ "$c" -ge 70 ]; then i="󰂀"
 elif [ "$c" -ge 50 ]; then i="󰁾"; elif [ "$c" -ge 25 ]; then i="󰁼"
 else i="%{F#E2AAA0}󰁺%{F-}"; fi
-echo "$i $c%"
+echo "$i%{O4pt}$c%"

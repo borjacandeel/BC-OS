@@ -5673,6 +5673,14 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <source>Creado por Borja Candel. LIGERO. POTENTE. FLUIDO.</source>
         <translation>Creado por Borja Candel. LIGERO. POTENTE. FLUIDO.</translation>
     </message>
+    <message>
+        <source>Invierno 2026</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Más fondos</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Spotlight</name>
@@ -6170,10 +6178,6 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Nieve</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Dunas de noche</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6183,14 +6187,6 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Aurora boreal</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Lago de noche</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Bruma verde</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -6292,6 +6288,18 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     <message>
         <source>Continuar</source>
         <translation>Continuar</translation>
+    </message>
+    <message>
+        <source>Carámbanos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nevada</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cordillera</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

@@ -139,3 +139,8 @@ También se puede fijar en Ajustes ▸ General ▸ «Entorno al iniciar sesión�
 - Fuente única: tema MacOS-Like-Dark (Scrimas, GPL-3.0, sobre MacTahoe). Apps BC, Dock, Aplicaciones, Spotlight, notificaciones, Archivos (carpetas especiales y tipos de archivo) y escritorio.
 - `QuickTools::iconPath`: apps → places → mimes → devices (variable `BC_ICON_THEME_DIR` para pruebas). `FileGlyph` elige el icono por extensión.
 - Terminal: 80×24, título «usuario — proceso — columnas×filas» (`fish_title`), saludo «Último inicio de sesión: … en pts/N» (`fish_greeting`).
+
+## Texto sobre el fondo, cristal en 2× y bspwm (2026-12-22)
+- **Franja superior del fondo** (`QuickTools::wallpaperTopKind`): 0 oscura, 1 clara, 2 mezclada. Con más de un 2 % de zonas oscuras ya no cuenta como clara; si es mezclada, texto blanco, velo suave en `Panel.qml` y sombra más marcada en `DeskLabel`.
+- **`image://redonda/<radio>@<ancho>/…`**: Qt multiplica `sourceSize` por la escala de la pantalla en los proveedores de imágenes, así que el radio se da para un ancho de diseño. Antes salía a la mitad en pantallas 2×.
+- **bspwm**: una sola barra flotante (`override-redirect`) con las esquinas a cargo de polybar. `bc-x11-area` publica `_NET_WORKAREA` (bspwm no lo hace y GTK solo la mira si está en `_NET_SUPPORTED`). picom: configuración comprobada con las versiones 12.5 y 13; si se cierra en menos de 10 s, se repite con `xrender`; registro en `~/.cache/picom.log`. El radio de rofi tiene que ser igual que `corner-radius` de picom.

@@ -1,9 +1,10 @@
-; Barra «Dotfiles» de BC OS: casi transparente; escritorios, reproductor al centro y red, Bluetooth, batería, volumen y reloj a la derecha
+; Barra «Dotfiles» de BC OS: una cápsula de cristal oscuro que flota sobre el fondo. Izquierda, lanzador y escritorios;
+; centro, fecha, hora y música; derecha, red, Bluetooth, volumen, batería y apagar.
 [colors]
 foreground = #EAF1F5
-background = #1A0E1B26
+background = #D90D141C
 dim = #7F95A3
-focus = #FFFFFF
+focus = #A9D3FF
 alert = #E2AAA0
 green = #1DB954
 
@@ -11,21 +12,25 @@ green = #1DB954
 ; Fecha en el idioma del sistema (sin esto polybar la mostraba en inglés: «Wed 02 Dec»)
 locale = ${env:LANG:es_ES.UTF-8}
 enable-ipc = true
-height = 28
-width = 100%
+height = 32
+width = 100%:-20
+offset-x = 10
+offset-y = 8
+radius = 15
 padding = 2
 module-margin = 1
-background = ${colors.background}
-foreground = ${colors.foreground}
 line-size = 2
 line-color = ${colors.focus}
-font-0 = "CaskaydiaCove Nerd Font:style=Regular:size=11;3"
-font-1 = "CaskaydiaCove Nerd Font:style=Bold:size=11;3"
-font-2 = "CaskaydiaCove Nerd Font:size=13;4"
+background = ${colors.background}
+foreground = ${colors.foreground}
+; Texto en Inter (como el resto de BC OS), símbolos de la Nerd Font
+font-0 = "Inter:style=Medium:size=10.5;3"
+font-1 = "CaskaydiaCove Nerd Font:style=Regular:size=12;3"
+font-2 = "Inter:style=Bold:size=10.5;3"
 font-3 = "DejaVu Sans Mono:size=10;3"
 modules-left = launcher bspwm
-modules-center = media
-modules-right = net bluetooth battery pulseaudio time
+modules-center = time media
+modules-right = net bluetooth pulseaudio battery power
 scroll-up = bspwm-wsnext
 scroll-down = bspwm-wsprev
 wm-restack = bspwm
@@ -37,6 +42,7 @@ cursor-scroll = ns-resize
 type = custom/text
 format = "󰄾"
 format-padding = 1
+format-foreground = ${colors.focus}
 click-left = rofi -show drun -theme ~/.config/rofi/config.rasi
 click-right = bc-powermenu
 
@@ -46,15 +52,17 @@ format = <label-state>
 index-sort = true
 enable-click = true
 enable-scroll = true
+; El escritorio activo, en claro y subrayado; los que tienen ventanas, en gris; los vacíos no salen
 label-focused = %index%
-label-focused-underline = ${colors.focus}
+label-focused-font = 3
 label-focused-foreground = ${colors.focus}
+label-focused-underline = ${colors.focus}
 label-focused-padding = 2
 label-occupied = %index%
 label-occupied-foreground = ${colors.dim}
 label-occupied-padding = 2
 label-empty =
-label-urgent = !
+label-urgent = %index%
 label-urgent-foreground = ${colors.alert}
 label-urgent-padding = 2
 
@@ -63,7 +71,9 @@ type = custom/script
 exec = bc-media-status
 interval = 1
 format = <label>
-format-underline = ${colors.green}
+format-foreground = ${colors.green}
+format-padding = 1
+label-maxlen = 48
 click-left = playerctl play-pause
 click-right = playerctl next
 click-middle = playerctl previous
@@ -72,6 +82,8 @@ click-middle = playerctl previous
 ; Volumen con PipeWire (wpctl): siempre visible aunque no haya contexto de PulseAudio
 type = custom/script
 exec = bc-bar-vol
+format = <label>
+format-padding = 1
 interval = 1
 click-left = bc-menu-vol &
 click-middle = wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
@@ -84,13 +96,16 @@ type = internal/date
 interval = 10
 time = %H:%M
 date = %a %d %b
-label = 󰃭 %date%  %time%
+label = %date%  %{T3}%time%%{T-}
+format-padding = 1
 ; Clic: calendario del mes
 format = %{A1:bc-menu-cal &:}<label>%{A}
 
 [module/net]
 type = custom/script
 exec = bc-bar-net
+format = <label>
+format-padding = 1
 interval = 5
 click-left = bc-menu-wifi &
 click-right = alacritty --class Nmtui -e nmtui &
@@ -98,6 +113,8 @@ click-right = alacritty --class Nmtui -e nmtui &
 [module/bluetooth]
 type = custom/script
 exec = bc-bar-bt
+format = <label>
+format-padding = 1
 interval = 10
 click-left = bc-menu-bt &
 click-right = bluetoothctl power toggle >/dev/null 2>&1 || true
@@ -105,9 +122,18 @@ click-right = bluetoothctl power toggle >/dev/null 2>&1 || true
 [module/battery]
 type = custom/script
 exec = bc-bar-bat
+format = <label>
+format-padding = 1
 interval = 30
 ; Clic: batería y modo de energía
 click-left = bc-menu-bat &
+
+[module/power]
+type = custom/text
+format = "󰐥"
+format-padding = 1
+format-foreground = ${colors.dim}
+click-left = bc-powermenu
 
 ; --- Módulos extra (actívalos añadiéndolos a modules-right) ---
 [module/temperature]

@@ -175,6 +175,7 @@ public:
     Q_INVOKABLE static bool rebootPending() { return QFileInfo::exists(QStringLiteral("/run/bc-reiniciar-pendiente")); }
     // ¿La franja superior del fondo es clara? (texto oscuro en la barra de menús, como macOS). "" = fondo por defecto
     Q_INVOKABLE static bool wallpaperTopLight(const QString &path);
+    Q_INVOKABLE static bool wallpaperTopMixed(const QString &path);   // claros y oscuros alternos: texto blanco con velo
     Q_INVOKABLE qreal wallpaperLuma(const QString &path);   // luminancia media del fondo (0 negro … 1 blanco)
     // Color medio del fondo (algo saturado): tinte ambiental del cristal, como macOS
     Q_INVOKABLE static QColor wallpaperAverage(const QString &path);

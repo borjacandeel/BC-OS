@@ -12,6 +12,7 @@ Item {
     property real maxH: 2000            // alto disponible (Panel): si no cabe, se desplaza
     height: Math.min(maxH, col.height)
     readonly property bool lightBg: Quick.wallpaperTopLight(Settings.wallpaper)
+    readonly property bool busyBg: Quick.wallpaperTopMixed(Settings.wallpaper)
     property date now: new Date()
     Timer { interval: 30000; running: nc.visible; repeat: true; triggeredOnStart: true; onTriggered: nc.now = (AppConfig.fixedTime !== "" ? new Date(AppConfig.fixedTime) : new Date()) }
 
@@ -114,7 +115,7 @@ Item {
             width: parent.width; height: px(50)
             Text { x: px(1); y: px(32) - height / 2; text: qsTr("Centro de notificaciones"); color: nc.lightBg ? "#1D1D1F" : Theme.barText
                    font.family: Theme.font; font.pixelSize: px(17); font.weight: Font.DemiBold
-                   style: nc.lightBg ? Text.Normal : Text.Raised; styleColor: Qt.rgba(0, 0, 0, 0.18) }
+                   style: nc.lightBg ? Text.Normal : nc.busyBg ? Text.Outline : Text.Raised; styleColor: Qt.rgba(0, 0, 0, nc.busyBg ? 0.55 : 0.18) }
             Cross { visible: Notifications.history.length > 0; anchors.right: parent.right; y: px(32) - height / 2; onClicked: Notifications.clearHistory() }
         }
         Repeater {

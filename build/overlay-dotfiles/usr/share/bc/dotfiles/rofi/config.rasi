@@ -20,10 +20,11 @@ configuration {
     text-color: @fg;
 }
 window {
+    transparency: "real";   /* con picom, esquinas limpias */
     width: 40%;
     border: 2px;
     border-color: @accent;
-    border-radius: 12px;
+    border-radius: 10px;   /* igual que corner-radius de picom: si no, la sombra asoma en las esquinas */
     background-color: @bg;
     padding: 18px;
 }
@@ -34,4 +35,5 @@ entry { placeholder: "Buscar…"; placeholder-color: @fg-alt; }
 listview { columns: 1; lines: 8; spacing: 4px; fixed-height: false; dynamic: true; }
 element { padding: 8px 12px; border-radius: 8px; spacing: 10px; }
 element-icon { size: 26px; }
+element-text { text-color: inherit; }   /* el elegido, en tinta oscura sobre el acento */
 element selected { background-color: @accent; text-color: #0E1B26; }

@@ -2,7 +2,7 @@
 # Menú de volumen (rofi + wpctl): nivel, silencio y salida de audio, con el tema de la barra
 M="$HOME/.config/rofi/menu.rasi"
 v=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null)
-pct=$(printf '%s' "$v" | awk '{printf "%d", $2*100}')
+pct=$(printf '%s' "$v" | LC_ALL=C awk '{printf "%d", $2*100}')
 muted=0; printf '%s' "$v" | grep -q MUTED && muted=1
 bar=$(awk -v p="${pct:-0}" 'BEGIN{n=int(p/10); s=""; for(i=0;i<10;i++) s=s (i<n?"━":"┄"); print s}')
 if [ $muted = 1 ]; then st="󰖁  Silenciado"; tg="󰕾  Activar sonido"; else st="󰕾  ${pct}%  $bar"; tg="󰖁  Silenciar"; fi

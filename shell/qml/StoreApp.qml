@@ -194,7 +194,7 @@ AppWindow {
                     width: parent.width; height: 190; radius: 14; horizontal: true; from: "#2C1F6B"; to: "#0A4FA8"
                     Image { anchors.fill: parent; opacity: 0.55; asynchronous: true
                             // Redondeada en origen (sin «clip», que dejaba las esquinas de la foto fuera de la curva); solo la parte baja
-                            sourceSize: Qt.size(Math.round(banner.width), 190); source: "image://redonda/14/100/:/BCShell/assets/wallpaper-default.png" }
+                            sourceSize: Qt.size(Math.round(banner.width), 190); source: "image://redonda/14@" + Math.round(banner.width) + "/100/:/BCShell/assets/wallpaper-default.png" }
                     Column {
                         x: 24; anchors.verticalCenter: parent.verticalCenter; spacing: 6
                         Text { text: qsTr("APP DESTACADA"); color: Qt.rgba(1, 1, 1, 0.75); font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.Bold }

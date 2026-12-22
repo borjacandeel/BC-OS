@@ -14,10 +14,10 @@ Item {
     signal finished()
     readonly property string wallDir: "/usr/share/bc/wallpapers/"
     readonly property var wallpapers: [
-        { f: "dunas-claro.jpg", n: qsTr("Dunas") }, { f: "bosque-niebla.jpg", n: qsTr("Bosque en la niebla") }, { f: "pinar-alba.jpg", n: qsTr("Pinar al alba") },
-        { f: "lago-claro.jpg", n: qsTr("Lago") }, { f: "nieve.jpg", n: qsTr("Nieve") }, { f: "dunas-noche.jpg", n: qsTr("Dunas de noche") },
-        { f: "bosque-noche.jpg", n: qsTr("Bosque de noche") }, { f: "aurora-boreal.jpg", n: qsTr("Aurora boreal") }, { f: "lago-noche.jpg", n: qsTr("Lago de noche") },
-        { f: "bruma-verde.jpg", n: qsTr("Bruma verde") }, { f: "luna.jpg", n: qsTr("Luna") }, { f: "eclipse.jpg", n: qsTr("Eclipse") }]
+        { f: "dunas-claro.jpg", n: qsTr("Dunas") }, { f: "invierno-carambanos.jpg", n: qsTr("Carámbanos") }, { f: "invierno-nevada.jpg", n: qsTr("Nevada") },
+        { f: "invierno-cordillera.jpg", n: qsTr("Cordillera") }, { f: "bosque-niebla.jpg", n: qsTr("Bosque en la niebla") }, { f: "pinar-alba.jpg", n: qsTr("Pinar al alba") },
+        { f: "lago-claro.jpg", n: qsTr("Lago") }, { f: "dunas-noche.jpg", n: qsTr("Dunas de noche") }, { f: "bosque-noche.jpg", n: qsTr("Bosque de noche") },
+        { f: "aurora-boreal.jpg", n: qsTr("Aurora boreal") }, { f: "luna.jpg", n: qsTr("Luna") }, { f: "eclipse.jpg", n: qsTr("Eclipse") }]
     // Solo los colores base de BC OS (los del semáforo y los de las tarjetas del Monitor)
     readonly property var accents: [Theme.gg ? "#0A84FF" : "#2F7BF5", "#34C759", "#FF9F0A", "#FF5F57", "#8E9BB2"]
 
@@ -87,7 +87,7 @@ Item {
         gradient: Gradient { GradientStop { position: 0; color: "#1B2740" } GradientStop { position: 1; color: "#0A1020" } }
         clip: true
         // Golden Gate: fondo Ondas real, barra transparente y columna de widgets de vidrio
-        Image { visible: Theme.gg && kind === "mac"; anchors.fill: parent; source: "qrc:/BCShell/assets/wallpaper-default.png"; fillMode: Image.PreserveAspectCrop; sourceSize.width: 400 }
+        Image { visible: Theme.gg && kind === "mac"; anchors.fill: parent; source: Settings.wallpaper !== "" ? "file://" + Settings.wallpaper : "qrc:/BCShell/assets/wallpaper-default.png"; fillMode: Image.PreserveAspectCrop; sourceSize.width: 400 }
         Column { visible: Theme.gg && kind === "mac"; x: 5; y: 12; spacing: 3
                  Repeater { model: [36, 18, 36]; Rectangle { required property int modelData; width: 38; height: modelData; radius: 5; color: Qt.rgba(0.04, 0.05, 0.13, 0.6); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.18) } } }
         Rectangle { visible: (kind === "mac" && !Theme.gg) || kind === "minimal" || kind === "float" || kind === "tile"; width: parent.width; height: 8; color: Qt.rgba(1, 1, 1, 0.18) }
@@ -171,7 +171,7 @@ Item {
                        sel: root.machine === "fisico"; onClicked: root.pickMachine("fisico")
                        Rectangle { anchors.fill: parent; radius: 10; color: "#101626"
                            Rectangle { anchors.centerIn: parent; anchors.verticalCenterOffset: -8; width: 130; height: 82; radius: 6; color: "#05070D"; border.width: 3; border.color: "#3A4256"
-                               Image { anchors.fill: parent; anchors.margins: 3; source: "qrc:/BCShell/assets/wallpaper-default.png"; fillMode: Image.PreserveAspectCrop; sourceSize.width: 260 } }
+                               Image { anchors.fill: parent; anchors.margins: 3; source: Settings.wallpaper !== "" ? "file://" + Settings.wallpaper : "qrc:/BCShell/assets/wallpaper-default.png"; fillMode: Image.PreserveAspectCrop; sourceSize.width: 260 } }
                            Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: parent.height / 2 + 34; width: 40; height: 6; radius: 3; color: "#3A4256" } } }
             }
             // En máquina virtual: resolución de la pantalla (se aplica ya y se recuerda en cada inicio)

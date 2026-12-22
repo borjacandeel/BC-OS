@@ -81,7 +81,8 @@ Item {
                     color: "transparent"
                     border.width: modelData.focused ? px(3) : 1
                     border.color: modelData.focused ? "white" : Qt.rgba(1, 1, 1, 0.3)
-                    Wallpaper { anchors.fill: parent; anchors.margins: parent.border.width }
+                    Image { anchors.fill: parent; anchors.margins: parent.border.width; asynchronous: true; fillMode: Image.PreserveAspectCrop; sourceSize.width: 480
+                            source: Settings.wallpaper !== "" ? "file://" + Settings.wallpaper : "qrc:/BCShell/assets/wallpaper-default.png" }
                     // Ventanas del escritorio en miniatura, en su sitio (como macOS), con el icono de su app
                     Repeater {
                         model: Sway.windows.filter(w => w.workspace === modelData.name && !w.minimized && w.rectW > 0)

@@ -9,6 +9,8 @@ El mayor cambio hasta ahora: casi todo el escritorio se ha rehecho con las medid
 - **Envío cercano**: manda archivos a otros equipos de tu red desde Archivos ▸ Compartir, cifrados y sin pasar por internet. Usa el protocolo abierto de [LocalSend](https://localsend.org), así que también sirve con iPhone, Android, Windows y macOS (con su app gratuita). Recibir viene desactivado: Ajustes ▸ General ▸ Envío cercano.
 - **Vista previa**: copiar el texto de una imagen (Texto en vivo), copiar o guardar al sujeto sin fondo, borrador de objetos y Recuerdos (pase con música). Todo en el equipo.
 - **Huella y autorización**: ventana propia para instalar programas y cambiar el sistema, con el dedo (si hay lector compatible) o la contraseña. Las huellas se añaden en Ajustes ▸ Huella y contraseña.
+- **Fondos «Invierno 2026»**: 20 fondos 4K nuevos de hielo, seda y luz, con el logo BC (Ajustes ▸ Fondo de pantalla).
+- **Barra nueva en bspwm**: una sola barra flotante, redondeada y translúcida, con los escritorios a la izquierda, la fecha en el centro y el estado a la derecha.
 - **Inglés completo**: textos, fechas, números y nombres de apps (Ajustes ▸ General ▸ Idioma y región). El español sigue siendo el idioma por defecto. El Asistente y los mensajes de las órdenes `bc-*` en la Terminal siguen solo en español.
 - **«Novedades»**: tras actualizar se enseña una vez qué hay nuevo. Confeti al completar el último recordatorio.
 
@@ -36,6 +38,10 @@ El mayor cambio hasta ahora: casi todo el escritorio se ha rehecho con las medid
 - Al entrar, el Wi-Fi ya no sale apagado unos segundos.
 - Los auriculares, ratones y teclados salen con su icono en el widget de baterías.
 - Calendario y Reloj enseñan el día y la hora de verdad también en avisos, Mission Control, Forzar salida y Organizador visual.
+- La barra de menús y los nombres de los iconos se leen sobre fondos que mezclan claros y oscuros.
+- Mission Control y la bienvenida enseñan tu fondo en las miniaturas, no siempre las dunas.
+- En pantallas de doble densidad, los botones y avatares con degradado ya tienen el radio correcto.
+- bspwm: si el compositor (picom) se cierra al empezar, se repite en el modo compatible; los iconos del escritorio ya no quedan debajo de la barra y el volumen ya no marca 0 % en español.
 - Monitor, Notas, Calendario, Reloj y Música ya no montan botones en ventanas pequeñas.
 - La versión de «Acerca de» es la correcta después de actualizar con `bc-actualizar`.
 

@@ -15,6 +15,7 @@ Item {
     readonly property real iconS: px(60)
     readonly property real labelY: px(71)
     readonly property bool lightWall: Quick.wallpaperTopLight(Settings.wallpaper)
+    readonly property bool busyWall: Quick.wallpaperTopMixed(Settings.wallpaper)
     property var selected: ({})
     function isSel(n) { return selected[n] === true }
     function select(n, add) { const m = add ? Object.assign({}, selected) : {}; if (add && m[n]) delete m[n]; else m[n] = true; selected = m }
@@ -203,7 +204,7 @@ Item {
             Rectangle { visible: sthumb.status === Image.Ready; anchors.centerIn: sthumb; width: sthumb.paintedWidth + px(4); height: sthumb.paintedHeight + px(4); color: "white"; radius: px(2) }
             Image { id: sthumb; visible: status === Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: px(9); width: px(56); height: px(54)
                     fillMode: Image.PreserveAspectFit; asynchronous: true; sourceSize: Qt.size(112, 92); source: st.modelData.kind === "imagen" ? "file://" + st.modelData.first : "" }
-            DeskLabel { anchors.horizontalCenter: parent.horizontalCenter; y: desk.labelY; maxW: desk.cellW - px(6); pixelSize: px(13); text: st.modelData.name; light: desk.lightWall }
+            DeskLabel { anchors.horizontalCenter: parent.horizontalCenter; y: desk.labelY; maxW: desk.cellW - px(6); pixelSize: px(13); text: st.modelData.name; light: desk.lightWall; busy: desk.busyWall }
             MouseArea { anchors.fill: parent; onClicked: desk.openStack = st.isOpen ? "" : st.modelData.key }
         }
     }
@@ -263,7 +264,7 @@ Item {
             Image { id: dthumb; visible: status === Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: px(9); width: px(58); height: px(54)
                     fillMode: Image.PreserveAspectFit; asynchronous: true; sourceSize: Qt.size(120, 104); source: ic.kind === "imagen" ? "file://" + ic.filePath : "" }
             DeskLabel { visible: desk.renaming !== ic.index; anchors.horizontalCenter: parent.horizontalCenter; y: desk.labelY; maxW: desk.cellW - px(6); pixelSize: px(13)
-                        text: ic.name; selected: desk.isSel(ic.name); light: desk.lightWall }
+                        text: ic.name; selected: desk.isSel(ic.name); light: desk.lightWall; busy: desk.busyWall }
             // Renombrar: caja opaca con anillo de enfoque, como en el Finder
             Rectangle {
                 visible: desk.renaming === ic.index

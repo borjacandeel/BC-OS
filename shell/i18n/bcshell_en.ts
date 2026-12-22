@@ -5681,6 +5681,14 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <source>Creado por Borja Candel. LIGERO. POTENTE. FLUIDO.</source>
         <translation>Created by Borja Candel. LIGHTWEIGHT. POWERFUL. FLUID.</translation>
     </message>
+    <message>
+        <source>Invierno 2026</source>
+        <translation>Winter 2026</translation>
+    </message>
+    <message>
+        <source>Más fondos</source>
+        <translation>More Wallpapers</translation>
+    </message>
 </context>
 <context>
     <name>Spotlight</name>
@@ -6178,10 +6186,6 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <translation>Lake</translation>
     </message>
     <message>
-        <source>Nieve</source>
-        <translation>Snow</translation>
-    </message>
-    <message>
         <source>Dunas de noche</source>
         <translation>Dunes at Night</translation>
     </message>
@@ -6192,14 +6196,6 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Aurora boreal</source>
         <translation>Northern Lights</translation>
-    </message>
-    <message>
-        <source>Lago de noche</source>
-        <translation>Lake at Night</translation>
-    </message>
-    <message>
-        <source>Bruma verde</source>
-        <translation>Green Mist</translation>
     </message>
     <message>
         <source>Luna</source>
@@ -6300,6 +6296,18 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Continuar</source>
         <translation>Continue</translation>
+    </message>
+    <message>
+        <source>Carámbanos</source>
+        <translation>Icicles</translation>
+    </message>
+    <message>
+        <source>Nevada</source>
+        <translation>Snowfall</translation>
+    </message>
+    <message>
+        <source>Cordillera</source>
+        <translation>Mountain Range</translation>
     </message>
 </context>
 <context>

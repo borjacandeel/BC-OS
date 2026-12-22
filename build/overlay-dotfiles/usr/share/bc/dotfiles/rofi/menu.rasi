@@ -5,10 +5,10 @@ window {
     location: northeast;
     anchor: northeast;
     x-offset: -10px;
-    y-offset: 36px;
+    y-offset: 48px;
     width: 340px;
     border: 1px;
-    border-radius: 14px;
+    border-radius: 10px;   /* igual que corner-radius de picom */
     padding: 12px;
 }
 mainbox { children: [inputbar, message, listview]; spacing: 10px; }

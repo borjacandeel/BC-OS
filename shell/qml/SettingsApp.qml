@@ -508,8 +508,8 @@ AppWindow {
                     Rectangle {
                         id: lgPrev
                         anchors.right: parent.right; y: 11; width: 284; height: 180; radius: 12; color: "#33415C"
-                        Image { anchors.fill: parent; asynchronous: true; smooth: true; sourceSize: Qt.size(568, 360)
-                                source: win.page !== 6 ? "" : "image://redonda/24/50/" + (Settings.wallpaper !== "" ? Settings.wallpaper : ":/BCShell/assets/wallpaper-default.png") }
+                        Image { anchors.fill: parent; asynchronous: true; smooth: true; sourceSize: Qt.size(284, 180)   // Qt lo multiplica por la escala de la pantalla
+                                source: win.page !== 6 ? "" : "image://redonda/12@284/50/" + (Settings.wallpaper !== "" ? Settings.wallpaper : ":/BCShell/assets/wallpaper-default.png") }
                         component Pill: Rectangle {
                             // Tinta del cristal: oscura si el cristal está tintado o el aspecto es claro (fondo claro detrás)
                             readonly property color ink: Theme.dark ? "white" : "#1D1D1F"
@@ -750,33 +750,43 @@ AppWindow {
         // 8 Fondo de pantalla
         Column {
             y: 11; visible: win.page === 8; width: parent.width; spacing: 10
-            Grid {
-                id: wallGrid
-                columns: Math.max(3, Math.floor((parent.width + 12) / 162)); spacing: 12
-                readonly property real cellW: (parent.width - (columns - 1) * spacing) / columns
-                Repeater {
-                    model: ["dunas-claro.jpg", "bosque-niebla.jpg", "pinar-alba.jpg", "lago-claro.jpg", "nieve.jpg", "salvia.jpg",
-                            "bosque-noche.jpg", "aurora-boreal.jpg", "lago-noche.jpg", "bruma-verde.jpg", "luna.jpg",
-                            "ondas.jpg", "aurora.jpg", "atardecer.jpg", "rubi.jpg", "bosque.jpg", "carbon.jpg", "noche.jpg", "medianoche.jpg",
-                            "amanecer.jpg", "lavanda.jpg", "menta.jpg", "niebla.jpg", "oceano.jpg", "montanas.jpg", "grafito.jpg", "plata.jpg",
-                            "dunas.jpg", "dunas-noche.jpg", "esferas.jpg", "esferas-luz.jpg", "anillos.jpg", "cristal.jpg", "seda.jpg", "pliegues.jpg", "bruma.jpg", "nebulosa.jpg", "horizonte.jpg", "colinas.jpg", "arcos.jpg", "cuarzo.jpg", "orbita.jpg", "topografia.jpg", "petalos.jpg", "burbujas.jpg", "cinta.jpg", "eclipse.jpg"]
-                    Rectangle {
-                        required property string modelData
-                        readonly property string path: "/usr/share/bc/wallpapers/" + modelData
-                        readonly property bool sel: Settings.wallpaper === path || (Settings.wallpaper === "" && modelData === "dunas-claro.jpg")
-                        width: wallGrid.cellW; height: Math.round(width * 9 / 16); clip: true; color: "transparent"
-                        Image { id: wimg; anchors.fill: parent; anchors.margins: parent.sel ? 5 : 0   // Miniatura precalculada (400 px); si falta, el fondo entero
-                                property bool full: false
-                                onStatusChanged: if (status === Image.Error && !full) full = true
-                                source: win.page !== 8 ? "" : full ? "file://" + parent.path : "file:///usr/share/bc/wallpapers/mini/" + modelData
-                                sourceSize: Qt.size(340, 192); fillMode: Image.PreserveAspectCrop; asynchronous: true
-                                Rectangle { anchors.fill: parent; z: -1; color: Theme.tileFill } }
-                        // Esquinas redondeadas sin máscara: un marco del color de la ventana tapa las esquinas de la foto
-                        Rectangle { anchors.fill: wimg; anchors.margins: -10; radius: 10 + (parent.sel ? 6 : 9); color: "transparent"; border.width: 10
-                                    border.color: Theme.gg && !win.active ? Theme.windowBgInactive : Theme.windowFill }
-                        // Elegido: anillo del color de acento separado de la foto, como macOS
-                        Rectangle { anchors.fill: parent; radius: 11; color: "transparent"; border.width: 3; border.color: Theme.accent; visible: parent.sel }
-                        MouseArea { anchors.fill: parent; onClicked: Settings.wallpaper = (modelData === "dunas-claro.jpg" ? "" : parent.path) }
+            Repeater {
+                model: [{ t: qsTr("Invierno 2026"), l: ["invierno-carambanos.jpg", "invierno-monumental.jpg", "invierno-aurora.jpg", "invierno-copo.jpg", "invierno-ventisca.jpg", "invierno-solsticio.jpg", "invierno-cordillera.jpg", "invierno-pinar.jpg", "invierno-hielo-negro.jpg", "invierno-cascada-helada.jpg", "invierno-orbita-polar.jpg", "invierno-portal.jpg", "invierno-tejido.jpg", "invierno-veintiseis.jpg", "invierno-espejo.jpg", "invierno-prisma.jpg", "invierno-cinta.jpg", "invierno-nevada.jpg", "invierno-fuego-y-hielo.jpg", "invierno-medianoche.jpg"] },
+                        { t: qsTr("Más fondos"), l: ["dunas-claro.jpg", "bosque-niebla.jpg", "pinar-alba.jpg", "lago-claro.jpg", "nieve.jpg", "salvia.jpg",
+                              "bosque-noche.jpg", "aurora-boreal.jpg", "lago-noche.jpg", "bruma-verde.jpg", "luna.jpg",
+                              "ondas.jpg", "aurora.jpg", "atardecer.jpg", "rubi.jpg", "bosque.jpg", "carbon.jpg", "noche.jpg", "medianoche.jpg",
+                              "amanecer.jpg", "lavanda.jpg", "menta.jpg", "niebla.jpg", "oceano.jpg", "montanas.jpg", "grafito.jpg", "plata.jpg",
+                              "dunas.jpg", "dunas-noche.jpg", "esferas.jpg", "esferas-luz.jpg", "anillos.jpg", "cristal.jpg", "seda.jpg", "pliegues.jpg", "bruma.jpg", "nebulosa.jpg", "horizonte.jpg", "colinas.jpg", "arcos.jpg", "cuarzo.jpg", "orbita.jpg", "topografia.jpg", "petalos.jpg", "burbujas.jpg", "cinta.jpg", "eclipse.jpg"] }]
+                Column {
+                    id: wallSet
+                    required property var modelData
+                    width: parent.width; spacing: 10
+                    Section { text: wallSet.modelData.t }
+                    Grid {
+                        id: wallGrid
+                        columns: Math.max(3, Math.floor((wallSet.width + 12) / 162)); spacing: 12
+                        readonly property real cellW: (wallSet.width - (columns - 1) * spacing) / columns
+                        Repeater {
+                            model: wallSet.modelData.l
+                            Rectangle {
+                                required property string modelData
+                                readonly property string path: "/usr/share/bc/wallpapers/" + modelData
+                                readonly property bool sel: Settings.wallpaper === path || (Settings.wallpaper === "" && modelData === "dunas-claro.jpg")
+                                width: wallGrid.cellW; height: Math.round(width * 9 / 16); clip: true; color: "transparent"
+                                Image { id: wimg; anchors.fill: parent; anchors.margins: parent.sel ? 5 : 0   // Miniatura precalculada (400 px); si falta, el fondo entero
+                                        property bool full: false
+                                        onStatusChanged: if (status === Image.Error && !full) full = true
+                                        source: win.page !== 8 ? "" : full ? "file://" + parent.path : "file:///usr/share/bc/wallpapers/mini/" + modelData
+                                        sourceSize: Qt.size(340, 192); fillMode: Image.PreserveAspectCrop; asynchronous: true
+                                        Rectangle { anchors.fill: parent; z: -1; color: Theme.tileFill } }
+                                // Esquinas redondeadas sin máscara: un marco del color de la ventana tapa las esquinas de la foto
+                                Rectangle { anchors.fill: wimg; anchors.margins: -10; radius: 10 + (parent.sel ? 6 : 9); color: "transparent"; border.width: 10
+                                            border.color: Theme.gg && !win.active ? Theme.windowBgInactive : Theme.windowFill }
+                                // Elegido: anillo del color de acento separado de la foto, como macOS
+                                Rectangle { anchors.fill: parent; radius: 11; color: "transparent"; border.width: 3; border.color: Theme.accent; visible: parent.sel }
+                                MouseArea { anchors.fill: parent; onClicked: Settings.wallpaper = (modelData === "dunas-claro.jpg" ? "" : parent.path) }
+                            }
+                        }
                     }
                 }
             }

@@ -18,7 +18,7 @@ Sistema operativo Linux (ARM64 y x86_64) creado por <b>Borja Candel</b>, en espa
 BC OS es un Linux ligero y en español para **ARM64** (sobre **Arch Linux ARM**) y **x86_64** (sobre **Arch Linux**), con compositor **Hyprland** (con aceleración 3D) o **sway** (sin ella) y un escritorio propio, **BC Shell** (Qt 6 / QML). Desde la serie 0.6 su escritorio por defecto es **«Golden Gate»**: una réplica del aspecto y del comportamiento de macOS 27 Golden Gate, hecha con código y recursos propios o libres (no usa recursos de Apple). Se prueba en máquinas virtuales (VirtualBox en Mac Apple Silicon o PC, QEMU) y se adapta a equipos físicos con GPU.
 
 <p align="center">
-  <img src="docs/escritorio/capturas/1-escritorio.jpg" alt="Escritorio Golden Gate de BC OS: barra de menús transparente, widgets de vidrio a la izquierda, fondo de ondas con el logo BC y Dock de vidrio" width="880">
+  <img src="docs/escritorio/capturas/1-escritorio.jpg" alt="Escritorio Golden Gate de BC OS: barra de menús transparente, widgets de vidrio a la izquierda, fondo «Carámbanos» con el logo BC y Dock de vidrio" width="880">
   <br><sub>Escritorio Golden Gate: barra de menús, widgets de vidrio, iconos en el escritorio, aviso y Dock. Captura del shell en el anfitrión de desarrollo, con datos de ejemplo.</sub>
 </p>
 
@@ -106,7 +106,7 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
     <td width="50%"><img src="docs/escritorio/capturas/20-centro-notificaciones.jpg" alt="Centro de notificaciones"><br><sub><b>Centro de notificaciones</b>: avisos y widgets de tiempo, baterías y calendario.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/escritorio/capturas/21-fondos.jpg" alt="Ajustes ▸ Fondo de pantalla"><br><sub><b>Fondos</b>: 47 fondos propios en Ajustes ▸ Fondo de pantalla.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/21-fondos.jpg" alt="Ajustes ▸ Fondo de pantalla"><br><sub><b>Fondos</b>: 67 fondos propios en Ajustes ▸ Fondo de pantalla.</sub></td>
     <td width="50%"><img src="docs/escritorio/capturas/22-menu.jpg" alt="Menú BC"><br><sub><b>Menú BC</b>: Acerca de, Ajustes, Tienda, forzar salida, reposo, bloqueo y sesión.</sub></td>
   </tr>
   <tr>
@@ -121,7 +121,7 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
     <td width="50%"><img src="docs/escritorio/capturas/27-archivos.jpg" alt="Archivos"><br><sub><b>Archivos</b>: barra de herramientas, barra de ruta y de estado como el Finder.</sub></td>
   </tr>
   <tr>
-    <td width="60%" align="center"><img src="docs/escritorio/capturas/28-bspwm-polybar.jpg" alt="bspwm con polybar"><br><sub><b>Dotfiles (bspwm)</b>: polybar con menús propios de Wi-Fi, sonido, Bluetooth, batería y calendario; terminal Alacritty.</sub></td>
+    <td width="60%" align="center"><img src="docs/escritorio/capturas/28-bspwm-polybar.jpg" alt="bspwm con polybar"><br><sub><b>Dotfiles (bspwm)</b>: barra flotante redondeada (polybar con picom) y menús propios de Wi-Fi, sonido, Bluetooth, batería y calendario; terminal Alacritty.</sub></td>
     <td width="40%" align="center"><img src="docs/escritorio/capturas/29-polybar-volumen.jpg" alt="Menú de volumen de polybar" width="70%"><br><sub><b>Volumen</b>: nivel exacto de 10 en 10, silencio, salida y mezclador.</sub></td>
   </tr>
   <tr>
@@ -146,7 +146,7 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
     <td colspan="2" align="center"><img src="docs/escritorio/capturas/38-cursor-espera.jpg" alt="Cursor de espera"><br><sub><b>Cursor de espera propio</b>: rueda animada y flecha con rueda al cargar.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/escritorio/capturas/39-vbox-arm-respaldo.jpg" alt="Login con la pantalla de respaldo"><br><sub><b>VirtualBox en Mac (ARM64)</b>: login sobre el framebuffer de la UEFI (bc-efidrm) cuando la gráfica virtual no carga. Captura real de la máquina virtual.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/39-vbox-arm-respaldo.jpg" alt="Login a 800 × 600"><br><sub><b>VirtualBox en Mac (ARM64)</b>: cuando la gráfica virtual no carga, el login sale sobre el framebuffer de la UEFI (bc-efidrm) y se adapta a 800 × 600.</sub></td>
     <td width="50%"><img src="docs/escritorio/capturas/40-ajustes-fondos.jpg" alt="Ajustes, Fondo de pantalla"><br><sub><b>Fondo de pantalla</b>: miniaturas al instante, esquinas redondeadas y anillo de selección.</sub></td>
   </tr>
   <tr>
@@ -190,6 +190,46 @@ Fondo por defecto (nuevo): **Dunas**, desierto claro de día renderizado como te
 `tools/wallpapers/dunas_claro.py`). La barra de menús pasa sola a texto oscuro sobre él.
 
 <img src="docs/escritorio/fondos/dunas-claro.jpg" alt="Fondo por defecto Dunas" width="100%">
+
+Colección «Invierno 2026» (nueva en 0.9.30): 20 fondos de hielo, seda y luz en 4K, con el logo BC hecho del mismo material.
+Se eligen en **Ajustes ▸ Fondo de pantalla ▸ Invierno 2026**; las capturas de este documento usan «Carámbanos».
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/escritorio/fondos/invierno-carambanos.jpg" alt="Fondo Carámbanos"><br><sub><b>Carámbanos</b></sub></td>
+    <td width="33%"><img src="docs/escritorio/fondos/invierno-monumental.jpg" alt="Fondo Monumental"><br><sub><b>Monumental</b></sub></td>
+    <td width="33%"><img src="docs/escritorio/fondos/invierno-aurora.jpg" alt="Fondo Aurora de invierno"><br><sub><b>Aurora de invierno</b></sub></td>
+  </tr>
+  <tr>
+    <td width="33%"><img src="docs/escritorio/fondos/invierno-copo.jpg" alt="Fondo Copo"><br><sub><b>Copo</b></sub></td>
+    <td width="33%"><img src="docs/escritorio/fondos/invierno-ventisca.jpg" alt="Fondo Ventisca"><br><sub><b>Ventisca</b></sub></td>
+    <td width="33%"><img src="docs/escritorio/fondos/invierno-solsticio.jpg" alt="Fondo Solsticio"><br><sub><b>Solsticio</b></sub></td>
+  </tr>
+  <tr>
+    <td width="33%"><img src="docs/escritorio/fondos/invierno-cordillera.jpg" alt="Fondo Cordillera"><br><sub><b>Cordillera</b></sub></td>
+    <td width="33%"><img src="docs/escritorio/fondos/invierno-pinar.jpg" alt="Fondo Pinar nevado"><br><sub><b>Pinar nevado</b></sub></td>
+    <td width="33%"><img src="docs/escritorio/fondos/invierno-hielo-negro.jpg" alt="Fondo Hielo negro"><br><sub><b>Hielo negro</b></sub></td>
+  </tr>
+  <tr>
+    <td width="33%"><img src="docs/escritorio/fondos/invierno-cascada-helada.jpg" alt="Fondo Cascada helada"><br><sub><b>Cascada helada</b></sub></td>
+    <td width="33%"><img src="docs/escritorio/fondos/invierno-orbita-polar.jpg" alt="Fondo Órbita polar"><br><sub><b>Órbita polar</b></sub></td>
+    <td width="33%"><img src="docs/escritorio/fondos/invierno-portal.jpg" alt="Fondo Portal"><br><sub><b>Portal</b></sub></td>
+  </tr>
+  <tr>
+    <td width="33%"><img src="docs/escritorio/fondos/invierno-tejido.jpg" alt="Fondo Tejido"><br><sub><b>Tejido</b></sub></td>
+    <td width="33%"><img src="docs/escritorio/fondos/invierno-veintiseis.jpg" alt="Fondo Veintiséis"><br><sub><b>Veintiséis</b></sub></td>
+    <td width="33%"><img src="docs/escritorio/fondos/invierno-espejo.jpg" alt="Fondo Espejo"><br><sub><b>Espejo</b></sub></td>
+  </tr>
+  <tr>
+    <td width="33%"><img src="docs/escritorio/fondos/invierno-prisma.jpg" alt="Fondo Prisma"><br><sub><b>Prisma</b></sub></td>
+    <td width="33%"><img src="docs/escritorio/fondos/invierno-cinta.jpg" alt="Fondo Cinta de hielo"><br><sub><b>Cinta de hielo</b></sub></td>
+    <td width="33%"><img src="docs/escritorio/fondos/invierno-nevada.jpg" alt="Fondo Nevada"><br><sub><b>Nevada</b></sub></td>
+  </tr>
+  <tr>
+    <td width="33%"><img src="docs/escritorio/fondos/invierno-fuego-y-hielo.jpg" alt="Fondo Fuego y hielo"><br><sub><b>Fuego y hielo</b></sub></td>
+    <td width="33%"><img src="docs/escritorio/fondos/invierno-medianoche.jpg" alt="Fondo Medianoche polar"><br><sub><b>Medianoche polar</b></sub></td>
+  </tr>
+</table>
 
 Colección «Bosques» (nueva en 0.9.9): 10 fondos 4K minimalistas al estilo macOS, 5 claros y 5 oscuros, con pinos en
 capas, niebla, lagos con reflejo, luna y aurora (generados con `assets/wallpapers/generar-bosques.py`).

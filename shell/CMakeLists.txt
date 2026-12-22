@@ -86,6 +86,9 @@ qt_add_translations(bc-greeter
 qt_add_resources(bc-greeter bcicons_g PREFIX /BCShell/icons BASE ${CMAKE_CURRENT_SOURCE_DIR}/assets/icons FILES ${BC_ICON_FILES})
 target_link_libraries(bc-greeter PRIVATE bccommon bcrender Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::Network)
 install(TARGETS bc-shell bc-greeter RUNTIME DESTINATION bin)
+add_executable(bc-x11-area x11/area.cpp)   # sesión bspwm: hueco de la barra para los iconos del escritorio
+target_link_libraries(bc-x11-area PRIVATE ${CMAKE_DL_LIBS})
+install(TARGETS bc-x11-area RUNTIME DESTINATION lib/bc)
 
 # Terminal de BC (como el Terminal de macOS): solo si está QTermWidget (paquete «qtermwidget»)
 find_package(qtermwidget6 QUIET)

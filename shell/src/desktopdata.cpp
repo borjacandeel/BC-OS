@@ -1112,25 +1112,34 @@ qreal QuickTools::wallpaperLuma(const QString &path) {
     return out;
 }
 
-bool QuickTools::wallpaperTopLight(const QString &path) {
-    static QHash<QString, bool> cache;
+// Franja superior del fondo (bajo la barra): 0 oscura, 1 clara, 2 mezclada (claros y oscuros alternos)
+static int wallpaperTopKind(const QString &path) {
+    static QHash<QString, int> cache;
     const QString file = path.isEmpty() ? QStringLiteral(":/BCShell/assets/wallpaper-default.png") : path;
-    if (cache.contains(file)) return cache.value(file);
+    const auto hit = cache.constFind(file);
+    if (hit != cache.constEnd()) return *hit;
     QImageReader r(file);
     const QSize sz = r.size();
-    if (sz.isValid()) r.setScaledSize(QSize(64, qMax(1, 64 * sz.height() / qMax(1, sz.width()))));   // lectura reducida: rápido
+    if (sz.isValid()) r.setScaledSize(QSize(256, qMax(1, 256 * sz.height() / qMax(1, sz.width()))));   // lectura reducida: rápido (y aún se ven las rayas finas)
     const QImage img = r.read();
-    bool light = false;
+    int kind = 0;
     if (!img.isNull()) {
         const int rows = qMax(1, img.height() / 20);   // ~5 % superior (bajo la barra)
-        double sum = 0; int n = 0;
+        double sum = 0; int n = 0, darkN = 0, brightN = 0;
         for (int y = 0; y < rows; ++y)
-            for (int x = 0; x < img.width(); ++x) { const QColor c = img.pixelColor(x, y); sum += 0.2126 * c.redF() + 0.7152 * c.greenF() + 0.0722 * c.blueF(); ++n; }
-        light = n && sum / n > 0.6;
+            for (int x = 0; x < img.width(); ++x) {
+                const QColor c = img.pixelColor(x, y); const double l = 0.2126 * c.redF() + 0.7152 * c.greenF() + 0.0722 * c.blueF();
+                sum += l; ++n; darkN += l < 0.35; brightN += l > 0.6;
+            }
+        // Con una parte oscura el texto negro se pierde a trozos: entonces blanco, con un velo suave detrás
+        if (sum / n > 0.6 && darkN * 50 < n) kind = 1;
+        else if (brightN * 7 > n) kind = 2;
     }
-    cache.insert(file, light);
-    return light;
+    cache.insert(file, kind);
+    return kind;
 }
+bool QuickTools::wallpaperTopLight(const QString &path) { return wallpaperTopKind(path) == 1; }
+bool QuickTools::wallpaperTopMixed(const QString &path) { return wallpaperTopKind(path) == 2; }
 bool QuickTools::hasGpu() { return !QDir("/dev/dri").entryList({"renderD*"}, QDir::System).isEmpty(); }
 
 static QString lockFlagPath() { const QString d = qEnvironmentVariable("XDG_RUNTIME_DIR"); return d.isEmpty() ? QString() : d + "/bc-bloqueado"; }

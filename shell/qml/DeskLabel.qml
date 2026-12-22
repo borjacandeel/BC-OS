@@ -8,6 +8,7 @@ Item {
     property string text: ""
     property bool selected: false
     property bool light: false                 // fondo claro: tinta oscura
+    property bool busy: false                  // fondo con claros y oscuros alternos: sombra más marcada
     property bool plain: false                 // dentro de una ventana (Archivos): tinta del tema, sin sombra
     property color fill: Theme.selection
     property real maxW: 120
@@ -32,7 +33,7 @@ Item {
     Repeater {
         model: root.selected || root.light || root.plain ? 0 : 2
         Text { required property int index; anchors.horizontalCenter: parent.horizontalCenter; y: 1 + index; text: root.shown; font: main.font
-               horizontalAlignment: Text.AlignHCenter; color: Qt.rgba(0, 0, 0, 0.28); style: Text.Outline; styleColor: Qt.rgba(0, 0, 0, index ? 0.10 : 0.20) }
+               horizontalAlignment: Text.AlignHCenter; color: Qt.rgba(0, 0, 0, root.busy ? 0.60 : 0.28); style: Text.Outline; styleColor: Qt.rgba(0, 0, 0, root.busy ? (index ? 0.35 : 0.55) : index ? 0.10 : 0.20) }
     }
     Text { id: main; anchors.horizontalCenter: parent.horizontalCenter; text: root.shown; color: root.ink; horizontalAlignment: Text.AlignHCenter
            font.family: Theme.font; font.pixelSize: root.pixelSize; font.weight: root.plain ? Font.Normal : Font.DemiBold }
