@@ -17,6 +17,17 @@ AppWindow {
     // Elecciones
     property string disk: ""
     property string diskText: ""
+    property bool eraseWindows: false   // confirmado en la hoja «¿Borrar Windows?»
+    readonly property var chosen: Installer.disks.find(d => d.path === disk) || null
+    // Windows en otro disco: no se toca y sale en el menú de arranque (si los dos arrancan en el mismo modo)
+    readonly property var otherWindows: Installer.disks.filter(d => d.windows && d.path !== disk)
+    readonly property string windowsNote: {
+        if (otherWindows.length === 0) return ""
+        const w = otherWindows[0], mode = Installer.uefi ? "UEFI" : "BIOS"
+        if (w.windowsMode !== mode)
+            return qsTr("Windows (%1) arranca en modo %2 y este medio ha arrancado en modo %3: no podrán compartir menú de arranque. Reinicia y elige el USB en modo %2.").arg(w.model).arg(w.windowsMode).arg(mode)
+        return qsTr("Windows está en otro disco (%1): no se tocará y podrás elegirlo al arrancar.").arg(w.model)
+    }
     property bool encrypt: false
     property bool accepted: false
     property string fullName: ""
@@ -51,6 +62,14 @@ AppWindow {
         const n = parseInt(AppConfig.openArg); if (n >= 0 && n <= 6) page = n
     }
 
+    function install() {
+        const why = Installer.start({ disk: disk, user: user, fullName: fullName, password: pass, hostname: host,
+                                      keymap: keymap, timezone: timezone, encrypt: encrypt, eraseWindows: eraseWindows })
+        if (why !== "") { problem = why; page = 5; return }
+        page = 6
+    }
+    Connections { target: Installer; function onStateChanged() { if (Installer.finished) { win.pass = ""; win.pass2 = "" } } }
+
     function canContinue() {
         if (page === 2) return disk !== ""
         if (page === 3) return fullName.trim() !== "" && /^[a-z_][a-z0-9_-]{0,31}$/.test(user) && user !== "root" && pass.length >= 4 && pass === pass2
@@ -61,10 +80,8 @@ AppWindow {
         problem = ""
         if (page === 1 && !accepted) { licenseSheet.open = true; return }
         if (page === 5) {
-            const why = Installer.start({ disk: disk, user: user, fullName: fullName, password: pass, hostname: host,
-                                          keymap: keymap, timezone: timezone, encrypt: encrypt })
-            if (why !== "") { problem = why; return }
-            pass = ""; pass2 = ""
+            if (chosen && chosen.windows && !eraseWindows) { windowsSheet.open = true; return }
+            install(); return
         }
         if (page < 6) page++
     }
@@ -173,17 +190,21 @@ AppWindow {
                         Image { anchors.horizontalCenter: parent.horizontalCenter; y: 14; width: 64; height: 64; sourceSize: Qt.size(128, 128)
                                 source: "file://" + (Quick.iconPath(modelData.removable ? "drive-removable-media-usb" : "drive-harddisk") || Quick.iconPath("drive-harddisk")) }
                         Column { anchors.horizontalCenter: parent.horizontalCenter; y: 86; spacing: 2
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.model; color: Theme.textPrimary; font.family: Theme.fontFamily
+                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.model; color: sel ? "white" : Theme.textPrimary; font.family: Theme.fontFamily
                                    font.pixelSize: 13; font.weight: Font.DemiBold; width: 136; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight }
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11
+                            Text { anchors.horizontalCenter: parent.horizontalCenter; color: sel ? Qt.rgba(1, 1, 1, 0.85) : Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11
                                    text: modelData.inUse ? qsTr("En uso (arranque)") : (modelData.tooSmall ? qsTr("Demasiado pequeño") : modelData.sizeText + " · " + modelData.name) }
+                            Text { anchors.horizontalCenter: parent.horizontalCenter; visible: usable; font.family: Theme.fontFamily; font.pixelSize: 11
+                                   font.weight: modelData.windows ? Font.DemiBold : Font.Normal; color: sel ? "white" : (modelData.windows ? "#FF9F0A" : Theme.textSecondary)
+                                   text: modelData.windows ? qsTr("Contiene Windows") : (modelData.hasData ? qsTr("Con datos") : qsTr("Vacío")) }
                         }
                         MouseArea { id: dm; anchors.fill: parent; hoverEnabled: true; enabled: parent.usable
-                                    onClicked: { win.disk = modelData.path; win.diskText = modelData.model + " (" + modelData.sizeText + ")" } }
+                                    onClicked: { win.eraseWindows = false; win.disk = modelData.path; win.diskText = modelData.model + " (" + modelData.sizeText + ")" } }
                     }
                 }
             }
             Body { visible: Installer.disks.length === 0; text: qsTr("No se ha encontrado ningún disco. Comprueba que la máquina tiene un disco conectado.") }
+            Body { visible: text !== ""; text: win.disk !== "" ? win.windowsNote : "" }
             Rectangle {
                 width: parent.width; height: 44; radius: 10; color: Theme.tileFill
                 Text { x: 12; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 80; elide: Text.ElideRight
@@ -246,7 +267,8 @@ AppWindow {
                 Column {
                     id: sumCol; y: 4; width: parent.width
                     Repeater {
-                        model: [ { k: qsTr("Disco"), v: win.diskText + " · " + win.disk }, { k: qsTr("Cifrado"), v: win.encrypt ? qsTr("Sí") : qsTr("No") },
+                        model: [ { k: qsTr("Disco"), v: win.diskText + " · " + win.disk }, { k: qsTr("Otros discos"), v: win.otherWindows.length ? qsTr("No se tocan (Windows incluido)") : qsTr("No se tocan") },
+                                 { k: qsTr("Cifrado"), v: win.encrypt ? qsTr("Sí") : qsTr("No") },
                                  { k: qsTr("Cuenta"), v: win.fullName + " (" + win.user + ")" }, { k: qsTr("Equipo"), v: win.host },
                                  { k: qsTr("Zona horaria"), v: win.timezone }, { k: qsTr("Teclado"), v: win.keymap } ]
                         Item {
@@ -281,7 +303,7 @@ AppWindow {
                             Behavior on width { NumberAnimation { duration: Theme.dur(400); easing: Theme.springSmooth } } }
             }
             Body { horizontalAlignment: Text.AlignHCenter
-                   text: Installer.finished ? qsTr("Retira el medio de instalación y reinicia el equipo para empezar a usar BC OS.")
+                   text: Installer.finished ? [qsTr("Retira el medio de instalación y reinicia el equipo para empezar a usar BC OS.")].concat(Installer.notes).join("\n\n")
                          : (Installer.error !== "" ? Installer.error : (Installer.step !== "" ? Installer.step + "  ·  " : "") + Installer.progress + " %") }
         }
     }
@@ -304,7 +326,7 @@ AppWindow {
         Btn { visible: win.page > 0 && !win.installing; text: qsTr("Atrás"); onClicked: { win.problem = ""; win.page-- } }
         Btn { visible: !win.installing; primary: true; enabled: win.canContinue(); text: win.page === 5 ? qsTr("Instalar") : qsTr("Continuar"); onClicked: win.next() }
         Btn { visible: win.installing && Installer.finished; primary: true; text: qsTr("Reiniciar"); onClicked: Installer.reboot() }
-        Btn { visible: win.installing && Installer.error !== ""; text: qsTr("Volver"); onClicked: win.page = 5 }
+        Btn { visible: win.installing && Installer.error !== ""; text: qsTr("Volver"); onClicked: win.page = Installer.windowsFound !== "" ? 2 : 5 }
     }
 
     // ---- Hoja de licencia (baja desde la barra de título, como las hojas de macOS) ----
@@ -328,6 +350,33 @@ AppWindow {
                 Rectangle { width: 96; height: 30; radius: 15; color: Theme.accent
                     Text { anchors.centerIn: parent; text: qsTr("Acepto"); color: "white"; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.DemiBold }
                     MouseArea { anchors.fill: parent; onClicked: { win.accepted = true; licenseSheet.open = false; win.page = 2 } } }
+            }
+        }
+    }
+
+    // ---- Hoja «¿Borrar Windows?»: solo si el disco elegido contiene Windows ----
+    Item {
+        id: windowsSheet
+        property bool open: false
+        anchors.fill: parent; z: 61; visible: opacity > 0; opacity: open ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durSheet * 0.6) } }
+        SheetScrim { anchors.fill: parent; anchors.topMargin: -win.titlebarHeight; level: 0.35 }
+        MouseArea { anchors.fill: parent }
+        Rectangle {
+            anchors.horizontalCenter: parent.horizontalCenter; y: windowsSheet.open ? 0 : -20; width: 420; height: wsText.y + wsText.height + 70; radius: 16
+            color: Theme.windowFill; border.width: 1; border.color: Theme.hairline
+            Behavior on y { NumberAnimation { duration: Theme.dur(Theme.durSheet); easing: Theme.springSmooth } }
+            Text { id: wsTitle; x: 20; y: 18; width: parent.width - 40; wrapMode: Text.WordWrap; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold
+                   text: qsTr("¿Borrar Windows?") }
+            Text { id: wsText; x: 20; anchors.top: wsTitle.bottom; anchors.topMargin: 6; width: parent.width - 40; wrapMode: Text.WordWrap; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13
+                   text: qsTr("El disco %1 contiene Windows. Si sigues, Windows y todos sus archivos se borrarán para siempre.").arg(win.diskText) }
+            Row { anchors.right: parent.right; anchors.rightMargin: 20; anchors.bottom: parent.bottom; anchors.bottomMargin: 20; spacing: 8
+                Rectangle { width: 130; height: 30; radius: 15; color: Theme.tileFill
+                    Text { anchors.centerIn: parent; text: qsTr("Borrar Windows"); color: "#FF453A"; font.family: Theme.fontFamily; font.pixelSize: 13 }
+                    MouseArea { anchors.fill: parent; onClicked: { windowsSheet.open = false; win.eraseWindows = true; win.install() } } }
+                Rectangle { width: 140; height: 30; radius: 15; color: Theme.accent
+                    Text { anchors.centerIn: parent; text: qsTr("Elegir otro disco"); color: "white"; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.DemiBold }
+                    MouseArea { anchors.fill: parent; onClicked: { windowsSheet.open = false; win.page = 2 } } }
             }
         }
     }

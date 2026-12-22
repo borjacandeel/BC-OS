@@ -78,6 +78,8 @@ fi
 systemctl enable bluetooth.service NetworkManager-dispatcher.service >/dev/null 2>&1 || true
 # Actualizaciones automáticas diarias (equipos instalados antes de que existieran)
 systemctl enable bc-autoactualizar.timer >/dev/null 2>&1 || true
+# TRIM semanal (SSD)
+systemctl enable fstrim.timer >/dev/null 2>&1 || true
 systemctl enable --now bc-gpu-freq.service >/dev/null 2>&1 || true   # gráfica Intel: sin tirones (frecuencia mínima)
 # Planificador de CPU interactivo (x86_64): solo se activaba en las imágenes nuevas, no al actualizar. Al reiniciar
 [ -x /usr/bin/scx_lavd ] && systemctl enable bc-planificador.service >/dev/null 2>&1 || true

@@ -15,6 +15,9 @@ class Installer : public QObject {
     Q_PROPERTY(bool running READ running NOTIFY stateChanged)
     Q_PROPERTY(bool finished READ finished NOTIFY stateChanged)
     Q_PROPERTY(QString error READ error NOTIFY stateChanged)
+    Q_PROPERTY(QStringList notes READ notes NOTIFY stateChanged)                  // avisos de bc-install para el final
+    Q_PROPERTY(QString windowsFound READ windowsFound NOTIFY stateChanged)        // bc-install paró: ese disco arranca Windows
+    Q_PROPERTY(bool uefi READ uefi CONSTANT)                                      // cómo ha arrancado este equipo
 public:
     explicit Installer(QObject *parent = nullptr, const QString &program = {});
     bool live() const;
@@ -24,9 +27,12 @@ public:
     bool running() const { return m_proc.state() != QProcess::NotRunning; }
     bool finished() const { return m_finished; }
     QString error() const { return m_error; }
+    QStringList notes() const { return m_notes; }
+    QString windowsFound() const { return m_windowsFound; }
+    bool uefi() const;
 
     Q_INVOKABLE void refreshDisks();
-    // opts: disk, user, fullName, password, hostname, keymap, timezone, encrypt (bool). Devuelve "" o el motivo del rechazo.
+    // opts: disk, user, fullName, password, hostname, keymap, timezone, encrypt (bool), eraseWindows (bool). Devuelve "" o el motivo del rechazo.
     Q_INVOKABLE QString start(const QVariantMap &opts);
     Q_INVOKABLE void reboot();
     // Analizadores (públicos para las pruebas)
@@ -45,7 +51,8 @@ private:
     QProcess m_proc;
     QByteArray m_buf;
     int m_progress = 0, m_copyBase = -1;
-    QString m_step, m_error;
+    QString m_step, m_error, m_windowsFound;
+    QStringList m_notes;
     bool m_finished = false;
     QStringList m_secretFiles;
 };

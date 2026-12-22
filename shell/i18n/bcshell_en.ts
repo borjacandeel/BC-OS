@@ -3286,6 +3286,54 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <source>Acepto</source>
         <translation>Agree</translation>
     </message>
+    <message>
+        <source>Windows (%1) arranca en modo %2 y este medio ha arrancado en modo %3: no podrán compartir menú de arranque. Reinicia y elige el USB en modo %2.</source>
+        <translation>Windows (%1) boots in %2 mode and this medium was started in %3 mode: they can't share a boot menu. Restart and choose the USB drive in %2 mode.</translation>
+    </message>
+    <message>
+        <source>Windows está en otro disco (%1): no se tocará y podrás elegirlo al arrancar.</source>
+        <translation>Windows is on another disk (%1): it won't be touched and you can choose it at startup.</translation>
+    </message>
+    <message>
+        <source>Contiene Windows</source>
+        <translation>Contains Windows</translation>
+    </message>
+    <message>
+        <source>Con datos</source>
+        <translation>Has data</translation>
+    </message>
+    <message>
+        <source>Vacío</source>
+        <translation>Empty</translation>
+    </message>
+    <message>
+        <source>Otros discos</source>
+        <translation>Other disks</translation>
+    </message>
+    <message>
+        <source>No se tocan (Windows incluido)</source>
+        <translation>Not touched (Windows included)</translation>
+    </message>
+    <message>
+        <source>No se tocan</source>
+        <translation>Not touched</translation>
+    </message>
+    <message>
+        <source>¿Borrar Windows?</source>
+        <translation>Erase Windows?</translation>
+    </message>
+    <message>
+        <source>El disco %1 contiene Windows. Si sigues, Windows y todos sus archivos se borrarán para siempre.</source>
+        <translation>Disk %1 contains Windows. If you continue, Windows and all its files will be erased forever.</translation>
+    </message>
+    <message>
+        <source>Borrar Windows</source>
+        <translation>Erase Windows</translation>
+    </message>
+    <message>
+        <source>Elegir otro disco</source>
+        <translation>Choose Another Disk</translation>
+    </message>
 </context>
 <context>
     <name>LauncherPanel</name>

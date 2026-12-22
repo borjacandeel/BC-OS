@@ -58,19 +58,38 @@ QVariantList Installer::parseLsblk(const QByteArray &json) {
             for (const QJsonValue &c : o.value("children").toArray()) scan(c.toObject());
         };
         scan(d);
+        // Qué hay dentro (sin permisos de administrador): Windows, otros datos o nada. bc-install lo confirma con bc-windows.
+        bool data = false, ntfs = false, winBoot = false, bitlocker = false;
+        const bool gpt = d.value("pttype").toString() == "gpt";
+        std::function<void(const QJsonObject &)> inside = [&](const QJsonObject &o) {
+            const QString fs = o.value("fstype").toString(), type = o.value("parttype").toString().toLower();
+            if (!fs.isEmpty()) data = true;
+            if (fs == "ntfs" || fs == "BitLocker") {
+                ntfs = true;
+                if (o.value("partflags").toString() == "0x80") winBoot = true;   // MBR: partición activa de Windows
+            }
+            if (fs == "BitLocker") bitlocker = true;
+            // GPT: partición EFI o de recuperación de Windows junto a NTFS
+            if (gpt && (type == "c12a7328-f81f-11d2-ba4b-00a0c93ec93b" || type == "de94bba4-06d1-4d40-a16a-bfd50179d6ac")) winBoot = true;
+            for (const QJsonValue &c : o.value("children").toArray()) inside(c.toObject());
+        };
+        inside(d);
+        const bool windows = ntfs && winBoot;
         const qint64 size = d.value("size").toVariant().toLongLong();
         QString model = d.value("model").toString().trimmed();
         if (model.isEmpty()) model = d.value("tran").toString() == "usb" ? tr("Disco USB") : tr("Disco");
         out.append(QVariantMap{{"path", path}, {"name", d.value("name").toString()}, {"model", model}, {"size", size},
                                {"sizeText", QString::number(size / 1e9, 'f', size >= 1e11 ? 0 : 1) + " GB"},
-                               {"removable", d.value("rm").toBool()}, {"inUse", inUse}, {"tooSmall", size < 12LL * 1024 * 1024 * 1024}});
+                               {"removable", d.value("rm").toBool()}, {"inUse", inUse}, {"tooSmall", size < 12LL * 1024 * 1024 * 1024},
+                               {"windows", windows}, {"windowsMode", windows ? (gpt ? "UEFI" : "BIOS") : ""}, {"bitlocker", bitlocker},
+                               {"hasData", data}});
     }
     return out;
 }
 
 void Installer::refreshDisks() {
     QProcess p;
-    p.start("lsblk", {"-J", "-b", "-o", "NAME,PATH,SIZE,MODEL,TYPE,RM,RO,TRAN,MOUNTPOINTS"});
+    p.start("lsblk", {"-J", "-b", "-o", "NAME,PATH,SIZE,MODEL,TYPE,RM,RO,TRAN,MOUNTPOINTS,FSTYPE,PTTYPE,PARTTYPE,PARTFLAGS"});
     if (!p.waitForFinished(5000)) return;
     m_disks = parseLsblk(p.readAllStandardOutput());
     emit disksChanged();
@@ -113,7 +132,8 @@ QString Installer::start(const QVariantMap &opts) {
                      "--password-file", pw, "--hostname", opts.value("hostname").toString(),
                      "--keymap", opts.value("keymap").toString(), "--timezone", opts.value("timezone").toString()};
     if (opts.value("encrypt").toBool()) args << "--encrypt";
-    m_progress = 0; m_copyBase = -1; m_step = tr("Preparando…"); m_error.clear(); m_finished = false; m_buf.clear();
+    if (opts.value("eraseWindows").toBool()) args << "--borrar-windows";   // solo tras confirmarlo en la app
+    m_progress = 0; m_copyBase = -1; m_step = tr("Preparando…"); m_error.clear(); m_notes.clear(); m_windowsFound.clear(); m_finished = false; m_buf.clear();
     // pkexec: la ISO live trae una regla polkit que lo permite al usuario de la sesión (org.bcos.instalar)
     const QString runner = qEnvironmentVariableIsSet("BC_INSTALL_TEST") ? qEnvironmentVariable("BC_INSTALL_RUNNER", "pkexec") : QStringLiteral("pkexec");
     if (runner == "-") m_proc.start(args.takeFirst(), args); else m_proc.start(runner, args);
@@ -137,6 +157,11 @@ void Installer::feedLine(const QString &line) {
     } else if (const auto e = errRe.match(line); e.hasMatch()) {
         m_error = e.captured(1);
         emit stateChanged();
+    } else if (line.startsWith(QLatin1String("NOTA: "))) {
+        m_notes << line.mid(6);
+        emit stateChanged();
+    } else if (line.startsWith(QLatin1String("@windows "))) {
+        m_windowsFound = line.mid(9);
     }
 }
 
@@ -148,5 +173,7 @@ void Installer::cleanupSecrets() {
     }
     m_secretFiles.clear();
 }
+
+bool Installer::uefi() const { return QFileInfo::exists("/sys/firmware/efi"); }
 
 void Installer::reboot() { QProcess::startDetached("systemctl", {"reboot"}); }

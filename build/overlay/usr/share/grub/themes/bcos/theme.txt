@@ -1,10 +1,17 @@
 # Tema de GRUB de BC OS (Golden Gate): fondo azul noche con el logo, menú centrado y selección de cristal.
-# Fuentes: Inter (SIL OFL 1.1) convertida con grub-mkfont. Instalación: bc-grub.
+# Fuentes: Inter y JetBrains Mono (SIL OFL 1.1) convertidas con grub-mkfont. Instalación: bc-grub.
+# Los nombres tienen que ser los de dentro de cada .pf2 (con el tamaño repetido): si no coinciden, GRUB usa para todo la
+# última cargada y, con la de 22 px en 800x600 o menos, se cuelga al salir del menú (reproducido en QEMU con BIOS).
 title-text: ""
 desktop-image: "background.png"
 desktop-image-scale-method: "stretch"
 desktop-color: "#0A0E20"
-terminal-font: "Inter Regular 16"
+# Consola de GRUB (C y E): ancho fijo y pantalla entera; con letra ancha y ventana pequeña se colgaba en 640x480
+terminal-font: "JetBrains Mono Regular 14"
+terminal-left: "0"
+terminal-top: "0"
+terminal-width: "100%"
+terminal-height: "100%"
 terminal-box: "select_*.png"
 
 + image {
@@ -20,8 +27,8 @@ terminal-box: "select_*.png"
     top = 36%
     width = 560
     height = 52%
-    item_font = "Inter Regular 22"
-    selected_item_font = "Inter Semibold Regular 22"
+    item_font = "Inter Regular 22 Regular 22"
+    selected_item_font = "Inter Semibold Regular 22 Regular 22"
     item_color = "#B9C3DD"
     selected_item_color = "#FFFFFF"
     item_height = 34
@@ -31,6 +38,7 @@ terminal-box: "select_*.png"
     icon_height = 0
     item_icon_space = 0
     selected_item_pixmap_style = "select_*.png"
+    item_pixmap_style = "item_*.png"   # transparente, del mismo tamaño: así las filas no se mueven al elegir
     scrollbar = false
 }
 
@@ -41,7 +49,7 @@ terminal-box: "select_*.png"
     width = 100%
     align = "center"
     color = "#8E9AC0"
-    font = "Inter Regular 16"
+    font = "Inter Regular 16 Regular 16"
     text = "BC OS arrancará en %d s"
 }
 
@@ -51,6 +59,6 @@ terminal-box: "select_*.png"
     width = 100%
     align = "center"
     color = "#6F7BA3"
-    font = "Inter Regular 16"
+    font = "Inter Regular 16 Regular 16"
     text = "↑ ↓ para elegir  ·  Intro para arrancar  ·  E para editar"
 }

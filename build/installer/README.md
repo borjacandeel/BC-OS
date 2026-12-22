@@ -1,17 +1,18 @@
-# bc-install — instalador de BC OS (ARM64)
+# bc-install — instalador de BC OS (ARM64 y x86_64)
 
 Instalador en Bash (whiptail/dialog) para escribir BC OS en un disco. Textos en `lang/es_ES.sh` (por defecto) y `lang/en.sh`; añadir un idioma = añadir `lang/<id>.sh` con las mismas variables `S_*` / `P_*`.
 
 ## Qué hace
 
-1. Elige disco (`lsblk`), **excluyendo el medio live** y los discos con particiones montadas.
-2. Pide confirmación escribiendo `BORRAR`.
-3. Particiona GPT: ESP 512 MiB FAT32 (`BC-ESP`) + raíz ext4 (`bc-root`). Opcional: raíz en **LUKS2** (argon2id, 256 MiB).
+1. Elige disco, **excluyendo el medio live** y los discos con particiones montadas, RAID o LVM. Enseña si cada uno contiene Windows (`bc-windows`), datos o nada.
+2. Pide confirmación escribiendo `BORRAR`. Un disco desde el que arranca Windows necesita además su propia confirmación (`--borrar-windows` con `--auto`).
+   Los **demás discos pasan a solo lectura** (`blockdev --setro`) hasta que termina o falla.
+3. Particiona: ESP 512 MiB FAT32 (`BC-ESP`) + raíz ext4 (`bc-root`). GPT en UEFI; en BIOS, MBR con la ESP activa (GPT con `bios_grub` solo si el disco pasa de 2 TiB). Opcional: raíz en **LUKS2** (argon2id, 256 MiB).
 4. Copia el sistema origen (`--source`, por defecto `/` del live) con `rsync -aHAXx`.
 5. Configura: nombre de equipo, idioma `es_ES.UTF-8`, teclado (por defecto `es`; consola en `vconsole.conf` y sway en `/etc/bc/sway/keyboard.conf`), zona horaria (por defecto `Europe/Madrid`), usuario (grupos `wheel,audio,video,input`), `root` bloqueado, NetworkManager y la sesión gráfica de la imagen: `greetd` (bc-greeter) → `bc-session` (sway), `graphical.target` y el respaldo `bc-login-fallback.path`.
 6. Elimina las cuentas por defecto de la imagen (`bc`, `alarm`) y el autologin de tty1.
 7. Regenera el initramfs con los mismos hooks que la imagen (`base systemd plymouth modconf kms keyboard sd-vconsole block [sd-encrypt] filesystems fsck`; `plymouth` siempre antes de `sd-encrypt`), tras fijar el tema Plymouth `bcos` como predeterminado, y escribe `fstab` por UUID.
-8. Instala systemd-boot en la ESP (`EFI/BOOT/BOOTAA64.EFI`, `EFI/systemd/`), `Image` e `initramfs-linux.img` en la ESP y las dos entradas de la imagen: `loader/entries/bcos.conf` (por defecto, `splash`) y `loader/entries/bcos-seguro.conf` (modo seguro, `plymouth.enable=0`), ambas con `fsck.mode=skip`. `loader.conf`: `default bcos.conf`, `timeout 5`, `editor no` (la imagen de pruebas usa `editor yes`).
+8. Instala GRUB con el tema de BC OS (`bc-grub`), con Windows en el menú si hay uno del mismo modo de arranque; con Windows, el reloj de la placa queda en hora local (`/etc/adjtime`). También systemd-boot en la ESP (`EFI/BOOT/BOOTAA64.EFI`, `EFI/systemd/`), `Image` e `initramfs-linux.img` en la ESP y las dos entradas de la imagen: `loader/entries/bcos.conf` (por defecto, `splash`) y `loader/entries/bcos-seguro.conf` (modo seguro, `plymouth.enable=0`), ambas con `fsck.mode=skip`. `loader.conf`: `default bcos.conf`, `timeout 5`, `editor no` (la imagen de pruebas usa `editor yes`).
 
 La línea de arranque usa `root=UUID=…` (no `LABEL=`) para no confundirse con el medio live, que también se llama `bc-root`. Con cifrado, en las dos entradas: `rd.luks.name=<UUID-LUKS>=bc-root root=/dev/mapper/bc-root`. Con la entrada normal la clave LUKS se pide en la pantalla de Plymouth (no en la consola serie, por `plymouth.ignore-serial-consoles`); por consola serie hay que arrancar el modo seguro.
 

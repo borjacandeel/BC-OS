@@ -20,7 +20,7 @@ PLYMOUTH_THEME=bcos
 SOURCE=/
 UI_LANG="${BC_INSTALL_LANG:-es_ES}"
 LOG=/var/log/bc-install.log
-DRY=0 AUTO=0 ENCRYPT=0
+DRY=0 AUTO=0 ENCRYPT=0 ERASE_WIN=0
 DISK="" USER_NAME="" PW_FILE="" LUKS_FILE=""
 HOST_NAME=bcos KEYMAP=es TZONE=Europe/Madrid LOCALE=es_ES.UTF-8
 PW="" LUKS_PW=""
@@ -50,6 +50,7 @@ while (($#)); do
     --encrypt) ENCRYPT=1 ;;
     --bootloader) BOOTLOADER="${2:?}"; shift; [[ "$BOOTLOADER" == systemd-boot || "$BOOTLOADER" == grub ]] || die "--bootloader: systemd-boot | grub" ;;
     --secure-boot) SECURE_BOOT=1 ;;
+    --borrar-windows) ERASE_WIN=1 ;;   # sin esto se niega a borrar un disco desde el que arranca Windows
     --luks-passphrase-file) LUKS_FILE="${2:?}"; shift ;;
     --hostname) HOST_NAME="${2:?}"; shift ;;
     --keymap) KEYMAP="${2:?}"; shift ;;
@@ -66,7 +67,7 @@ while (($#)); do
   shift
 done
 SOURCE="${SOURCE%/}"; [[ -n "$SOURCE" ]] || SOURCE=/
-BIOS=0   # equipo sin UEFI (PC antiguo): GRUB para BIOS en una partición bios_grub
+BIOS=0   # equipo sin UEFI (PC antiguo): disco MBR con GRUB para BIOS
 # Arquitectura del sistema que se instala (la del origen): kernel, cargador EFI y consola serie
 INITRD=initramfs-linux.img
 # x86_64: kernel Zen (baja latencia de escritorio); las imágenes anteriores a 0.9.27 traían el «linux» normal
@@ -79,6 +80,8 @@ elif [[ -e "$SOURCE/boot/vmlinuz-linux" && ! -e "$SOURCE/boot/Image" ]]; then
 else
   ARCH=aarch64 KIMG=Image EFI_ARCH=aa64 EFI_NAME=BOOTAA64.EFI GRUB_TARGET=arm64-efi
 fi
+# x86_64 arrancado en modo BIOS (sin /sys/firmware/efi): solo GRUB i386-pc
+if [[ "$ARCH" == x86_64 && ! -d /sys/firmware/efi ]] && ((DRY == 0)); then BIOS=1 BOOTLOADER=grub SECURE_BOOT=0; fi
 
 # ---------- Utilidades ----------
 need() { command -v "$1" >/dev/null 2>&1 || die "$(fmt "$S_NEED_TOOL" "$1")"; }
@@ -140,22 +143,60 @@ live_disks() { # discos físicos que contienen el sistema en ejecución o el ori
   done | sort -u
 }
 
+# Discos internos o externos de verdad (sin zram, loop, CD…): «/dev/sda» por línea
+real_disks() { lsblk -dnrpo NAME,TYPE 2>/dev/null | awk '$2=="disk" && $1 ~ "^/dev/(sd|vd|hd|xvd|nvme|mmcblk)"{print $1}'; }
+
+# Windows del equipo (bc-windows, sin montar ni escribir nada): modo, UUID, nombre, partición, disco[, bitlocker]
+WIN_LIST=""
+scan_windows() { WIN_LIST="$(bc-windows 2>/dev/null || true)"; [[ -z "$WIN_LIST" ]] || log "Windows: $WIN_LIST"; }
+windows_on() { awk -F'\t' -v d="$1" '$5==d{print $3; exit}' <<<"$WIN_LIST"; }   # nombre del Windows que arranca de ese disco
+windows_elsewhere() { awk -F'\t' -v d="$DISK" 'NF && $5!=d' <<<"$WIN_LIST"; }
+NOTES=""
+note() { say "NOTA: $1"; log "$1"; NOTES+="\n\n$1"; }   # avisos que se repiten al terminar (también en la app gráfica)
+
+# Los DEMÁS discos quedan en solo lectura en el núcleo mientras dura la instalación: aunque algo fallara, nada puede
+# escribir en ellos (ni en el Windows de al lado). Al acabar vuelven a como estaban.
+LOCKED=()
+lock_other_disks() {
+  local d live; live="$(live_disks)"
+  while read -r d; do
+    [[ "$d" == "$DISK" ]] && continue
+    grep -qx "$d" <<<"$live" && continue
+    [[ "$(blockdev --getro "$d" 2>/dev/null)" == 0 ]] || continue
+    if blockdev --setro "$d" 2>>"$LOG"; then LOCKED+=("$d"); log "solo lectura: $d"; fi
+  done < <(real_disks)
+}
+unlock_other_disks() { local d; for d in "${LOCKED[@]:-}"; do [[ -z "$d" ]] || blockdev --setrw "$d" 2>/dev/null || true; done; LOCKED=(); }
+
+disk_desc() { # disk_desc <disco> → «contiene Windows 10», «con datos» o «vacío»
+  local w; w="$(windows_on "$1")"
+  if [[ -n "$w" ]]; then fmt "$S_HAS_WINDOWS" "$w"
+  elif lsblk -nro FSTYPE "$1" 2>/dev/null | grep -q .; then printf '%s' "$S_HAS_DATA"
+  else printf '%s' "$S_EMPTY"; fi
+}
+
 disk_mounted() { lsblk -nro MOUNTPOINTS "$1" 2>/dev/null | grep -q .; }
 
 validate_disk() {
   [[ -b "$DISK" ]] || die "$(fmt "$S_DISK_BAD" "$DISK")"
   if live_disks | grep -qx "$DISK"; then die "$(fmt "$S_DISK_LIVE" "$DISK")"; fi
   if disk_mounted "$DISK"; then die "$(fmt "$S_DISK_MOUNTED" "$DISK")"; fi
+  # RAID, LVM o cifrado abiertos sobre el disco: sus particiones no se podrían rehacer
+  if lsblk -nro TYPE "$DISK" 2>/dev/null | grep -qvxE 'disk|part|loop'; then die "$(fmt "$S_DISK_MOUNTED" "$DISK")"; fi
+  local w; w="$(windows_on "$DISK")"
+  if [[ -n "$w" ]] && ((ERASE_WIN == 0)); then say "@windows $w"; die "$(fmt "$S_DISK_WINDOWS" "$DISK" "$w")"; fi
+  (( $(blockdev --getsize64 "$DISK" 2>/dev/null || echo 0) >= 12 * 1024 ** 3 )) || die "$(fmt "$S_DISK_SMALL" "$DISK")"
 }
 
 choose_disk() {
   local live items=() name size model
   live="$(live_disks)"
-  while read -r name size model; do
+  while read -r name; do
+    read -r size model < <(lsblk -dnr -o SIZE,MODEL "$name" 2>/dev/null)
     grep -qx "$name" <<<"$live" && continue
     disk_mounted "$name" && continue
-    items+=("$name" "${size} ${model//\\x20/ }")
-  done < <(lsblk -dnpr -o NAME,SIZE,MODEL -e 1,2,7,11,252 2>/dev/null)
+    items+=("$name" "${size} ${model//\\x20/ } · $(disk_desc "$name")")
+  done < <(real_disks)
   ((${#items[@]})) || { ui_msg "$S_NO_DISKS"; return 1; }
   DISK="$(ui_menu "$S_CHOOSE_DISK" "${items[@]}")" || return 1
 }
@@ -178,16 +219,18 @@ validate_params() {
 wizard() {
   tui_pick
   ui_msg "$S_WELCOME"
+  scan_windows
   choose_disk || { say "$S_CANCELLED"; exit 1; }
+  local word w; w="$(windows_on "$DISK")"
+  if [[ -n "$w" ]]; then ui_yesno "$(fmt "$S_ERASE_WINDOWS" "$DISK" "$w")" || { say "$S_CANCELLED"; exit 1; }; ERASE_WIN=1; fi
   validate_disk
-  local word
   word="$(ui_input "$(fmt "$S_ERASE_PROMPT" "$DISK")")" || { say "$S_CANCELLED"; exit 1; }
   [[ "$word" == "$S_ERASE_WORD" ]] || { say "$S_CANCELLED"; exit 1; }
   if ui_yesno "$S_ENCRYPT_ASK"; then
     ENCRYPT=1
     LUKS_PW="$(ask_password "$S_PASS_LUKS" "$S_PASS_LUKS2")" || { say "$S_CANCELLED"; exit 1; }
   fi
-  BOOTLOADER="$(ui_menu "$S_BOOTLOADER_ASK" grub "$S_BL_GRUB" systemd-boot "$S_BL_SDBOOT")" || { say "$S_CANCELLED"; exit 1; }
+  ((BIOS)) || BOOTLOADER="$(ui_menu "$S_BOOTLOADER_ASK" grub "$S_BL_GRUB" systemd-boot "$S_BL_SDBOOT")" || { say "$S_CANCELLED"; exit 1; }
   if [[ -d /sys/firmware/efi/efivars ]] && ui_yesno "$S_SECUREBOOT_ASK"; then SECURE_BOOT=1; fi
   while :; do
     HOST_NAME="$(ui_input "$S_HOSTNAME" "$HOST_NAME")" || { say "$S_CANCELLED"; exit 1; }
@@ -253,6 +296,7 @@ mount_api() {
 cleanup() {
   local rc=$?
   set +e
+  unlock_other_disks
   [[ -n "$KEYTMP" && -f "$KEYTMP" ]] && shred -u "$KEYTMP" 2>/dev/null
   if [[ -n "$TARGET" && -d "$TARGET" && $DRY -eq 0 ]]; then
     sync
@@ -269,15 +313,31 @@ trap cleanup EXIT
 # ---------- Instalación ----------
 do_partition() {
   progress "$P_PART" 8
-  # x86_64 arrancado en modo BIOS (sin /sys/firmware/efi): GRUB i386-pc; la ESP se mantiene por si luego hay UEFI
-  if [[ "$ARCH" == x86_64 && ! -d /sys/firmware/efi ]] && ((DRY == 0)); then BIOS=1 BOOTLOADER=grub SECURE_BOOT=0; log "modo BIOS"; fi
   # Arranque seguro: systemd-boot firmado con sbctl (GRUB necesitaría shim)
   ((SECURE_BOOT)) && ((BIOS == 0)) && BOOTLOADER=systemd-boot
+  # Restos de las particiones viejas (LVM, RAID, otros sistemas de archivos) y de la tabla, solo en el disco elegido
+  local p size
+  if ((DRY == 0)); then
+    while read -r p; do [[ "$p" == "$DISK" ]] || run wipefs -a -f -q "$p"; done < <(lsblk -nrpo NAME "$DISK")
+  fi
   run wipefs -a -q "$DISK"
-  local rootype=0FC63DAF-8483-4772-8E79-3D69D8477DE4
-  ((ENCRYPT)) && rootype=CA7D7CCB-63ED-4C53-861C-1742536059CC
-  if ((DRY)); then echo "+ sfdisk $DISK  (GPT: ESP ${ESP_MIB}M BC-ESP + raíz bc-root)"; else
-    sfdisk -q "$DISK" >>"$LOG" 2>&1 <<E
+  # En BIOS, MBR con la partición de arranque activa: hay placas antiguas que no arrancan (o ni ven) un disco GPT.
+  # El tipo EF permite además arrancarlo en UEFI si algún día cambia de placa. Más de 2 TiB no caben en MBR: GPT.
+  size="$(blockdev --getsize64 "$DISK" 2>/dev/null || echo 0)"
+  local tabla=gpt; ((BIOS)) && ((size <= 2 * 1024 ** 4)) && tabla=dos
+  if ((DRY)); then echo "+ sfdisk $DISK  (GPT: ESP ${ESP_MIB}M BC-ESP + raíz bc-root)"
+  elif [[ $tabla == dos ]]; then
+    log "modo BIOS: tabla MBR"
+    sfdisk -q --wipe always --wipe-partitions always "$DISK" >>"$LOG" 2>&1 <<E
+label: dos
+unit: sectors
+start=2048, size=$((ESP_MIB * 2048)), type=ef, bootable
+start=$((2048 + ESP_MIB * 2048)), type=83
+E
+  else
+    local rootype=0FC63DAF-8483-4772-8E79-3D69D8477DE4
+    ((ENCRYPT)) && rootype=CA7D7CCB-63ED-4C53-861C-1742536059CC
+    sfdisk -q --wipe always --wipe-partitions always "$DISK" >>"$LOG" 2>&1 <<E
 label: gpt
 unit: sectors
 first-lba: 34
@@ -285,6 +345,10 @@ start=2048, size=$((ESP_MIB * 2048)), type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B,
 start=$((2048 + ESP_MIB * 2048)), type=$rootype, name="bc-root"
 $( ((BIOS)) && echo 'start=34, size=2014, type=21686148-6449-6E6F-744E-656564454649, name="BIOS"' )
 E
+    # (la BIOS exige una partición activa también en GPT: se marca en su MBR de protección)
+    ((BIOS)) && run sfdisk -q --activate "$DISK" 1
+  fi
+  if ((DRY == 0)); then
     command -v partprobe >/dev/null 2>&1 && partprobe "$DISK" >>"$LOG" 2>&1 || true
     command -v udevadm >/dev/null 2>&1 && udevadm settle >>"$LOG" 2>&1 || true
   fi
@@ -391,6 +455,13 @@ do_config() {
   crun systemctl enable bc-drivers.service
   crun systemctl enable bc-autoactualizar.timer || true
   crun systemctl enable bc-gpu-freq.service || true   # se actualiza solo cada día (avisa si hay que reiniciar)
+  crun systemctl enable fstrim.timer || true   # SSD: TRIM semanal
+  # Con Windows en el equipo, el reloj de la placa va en hora local (como lo usa Windows): si no, cada sistema le
+  # cambiaría la hora al otro. Solo se corrige ahora si la hora del sistema es buena (sincronizada por Internet).
+  if [[ -n "$(windows_elsewhere)" ]]; then
+    printf '0.0 0 0.0\n0\nLOCAL\n' | put "$TARGET/etc/adjtime"
+    if [[ "$(timedatectl show -P NTPSynchronized 2>/dev/null)" == yes ]]; then crun hwclock --systohc --localtime || true; fi
+  fi
   # Sesión gráfica igual que la imagen: greetd (bc-greeter) → bc-session (sway); respaldo en tty1 si el login gráfico falla
   if ((DRY)) || [[ -e "$TARGET/usr/lib/systemd/system/greetd.service" && -e "$TARGET/etc/greetd/config.toml" ]]; then
     crun systemctl enable greetd.service bc-login-fallback.path
@@ -465,7 +536,8 @@ do_boot() {
   boot_entry "$S_BOOT_TITLE" "$cmdline" "$BOOT_SPLASH" | put "$TARGET/boot/loader/entries/bcos.conf"
   boot_entry "$S_BOOT_TITLE_SAFE" "$cmdline" "$BOOT_SAFE" | put "$TARGET/boot/loader/entries/bcos-seguro.conf"
   # Entrada en la NVRAM del firmware (si se puede; el respaldo EFI/BOOT/ ya arranca solo)
-  if ((DRY == 0)) && command -v efibootmgr >/dev/null 2>&1 && [[ -d /sys/firmware/efi ]]; then
+  # Con GRUB no hace falta: grub-install crea la suya (salían dos «BC OS» en el menú de la placa)
+  if ((DRY == 0)) && [[ "$BOOTLOADER" != grub ]] && command -v efibootmgr >/dev/null 2>&1 && [[ -d /sys/firmware/efi ]]; then
     local disk_base part_n; disk_base="$DISK"; part_n=1
     efibootmgr -q -c -d "$disk_base" -p "$part_n" -L "BC OS" -l "\\EFI\\systemd\\systemd-boot$EFI_ARCH.efi" >>"$LOG" 2>&1 || true
   fi
@@ -480,8 +552,16 @@ do_grub() {
   crun bash -c "command -v grub-install >/dev/null" || { say "Aviso: GRUB no está instalado; se usa systemd-boot"; return 0; }
   # bc-grub: GRUB primero en el arranque (entrada propia + respaldo EFI/BOOT), tema de BC OS y las mismas entradas que
   # systemd-boot (núcleo, microcódigo, initramfs y opciones)
-  if ((BIOS)); then crun env BC_GRUB_TIMEOUT="$BOOT_TIMEOUT" bc-grub instalar "$DISK"
-  else crun env BC_GRUB_TIMEOUT="$BOOT_TIMEOUT" bc-grub instalar; fi
+  if ((BIOS)); then crun bc-grub instalar "$DISK"; else crun bc-grub instalar; fi
+  # Comprobación: si el equipo tiene otro Windows del mismo modo, tiene que estar en el menú
+  local modo=uefi m uuid w _p _d bl; ((BIOS)) && modo=bios
+  ((DRY)) || while IFS=$'\t' read -r m uuid w _p _d bl; do
+    [[ -n "$m" ]] || continue
+    if [[ "$m" != "$modo" ]]; then note "$(fmt "$S_WIN_MODE" "$w" "${m^^}" "${modo^^}")"
+    elif grep -q -- "$uuid" "$TARGET/boot/grub/grub.cfg"; then note "$(fmt "$S_WIN_OK" "$w")"
+    else note "$(fmt "$S_WIN_MISSING" "$w")"; fi
+    [[ -z "$bl" ]] || note "$S_WIN_BITLOCKER"
+  done <<<"$(windows_elsewhere)"
 }
 
 # Arranque seguro (--secure-boot) con sbctl: claves propias, inscritas si el firmware está en modo configuración,
@@ -509,19 +589,20 @@ main() {
   log "bc-install inicio (auto=$AUTO dry=$DRY encrypt=$ENCRYPT disco=${DISK:-?})"
 
   local t
-  for t in sfdisk wipefs mkfs.vfat mkfs.ext4 rsync lsblk blkid findmnt chroot mount; do ((DRY)) || need "$t"; done
+  for t in sfdisk wipefs blockdev mkfs.vfat mkfs.ext4 rsync lsblk blkid findmnt chroot mount; do ((DRY)) || need "$t"; done
   ((ENCRYPT)) && ((DRY == 0)) && need cryptsetup
 
   if ((AUTO)); then
     load_auto_secrets
     validate_params
-    ((DRY)) || validate_disk
+    ((DRY)) || { scan_windows; validate_disk; }
   else
     ((DRY)) && die "--dry-run requiere --auto"
     wizard
     validate_params
   fi
   ((DRY)) || ensure_arm
+  ((DRY)) || lock_other_disks
 
   do_partition
   do_format
@@ -544,8 +625,9 @@ cleanup_ok() {
     umount -R "$TARGET" || die "no se pudo desmontar $TARGET"
     rmdir "$TARGET" 2>/dev/null
     ((CRYPT_OPEN)) && cryptsetup close "$CRYPT_NAME"
+    unlock_other_disks
   fi
-  local msg; msg="$(fmt "$S_DONE" "$DISK")"
+  local msg; msg="$(fmt "$S_DONE" "$DISK")$NOTES"
   if [[ -n "$TUI" && $AUTO -eq 0 ]]; then ui_msg "$msg"; else printf '%b\n' "$msg"; fi
   log "bc-install completado"
 }

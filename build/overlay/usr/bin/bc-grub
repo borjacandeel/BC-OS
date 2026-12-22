@@ -3,28 +3,51 @@
 #   sudo bc-grub configurar        → tema + /boot/grub/grub.cfg con las entradas de BC OS (lo llama bc-actualizar)
 #   sudo bc-grub instalar [disco]  → instala GRUB (UEFI o BIOS), lo pone primero en el arranque y lo configura
 # Las entradas salen de /boot/loader/entries/bcos*.conf (las mismas que systemd-boot: núcleo, initrd y opciones).
+# Si hay Windows en este u otro disco (bc-windows, sin montarlo ni escribir en él) se añade detrás de BC OS.
 set -eu
 [ "$(id -u)" = 0 ] || [ -n "${BC_BOOT:-}" ] || exec sudo "$0" "$@"
 TEMA="${BC_GRUB_TEMA:-/usr/share/grub/themes/bcos}"
 BOOT="${BC_BOOT:-/boot}"   # (otra carpeta: pruebas)
 GRUBDIR="$BOOT/grub"
-TIMEOUT="${BC_GRUB_TIMEOUT:-5}"
+TIMEOUT="${BC_GRUB_TIMEOUT:-}"   # sin indicar: 5 s, o 10 s si hay Windows para elegir
 PATRON="${BC_GRUB_PATRON:-bcos}"   # entradas $BOOT/loader/entries/<patrón>*.conf (la ISO usa «live»)
 UEFI=0; [ -d /sys/firmware/efi ] && UEFI=1; [ -n "${BC_GRUB_UEFI:-}" ] && UEFI="$BC_GRUB_UEFI"   # (imágenes: se fuerza)
 
+# Entradas de Windows para el modo de arranque de este equipo (UEFI o BIOS): no se pueden mezclar
+windows() {
+  modo=bios; [ "$UEFI" = 1 ] && modo=uefi
+  printf '%s\n' "$WIN" | while IFS="$(printf '\t')" read -r m uuid nombre parte disco _; do
+    [ -n "$uuid" ] || continue
+    if [ "$m" != "$modo" ]; then
+      echo "bc-grub: $nombre ($disco) arranca en modo $m y BC OS en modo $modo: GRUB no puede abrirlo; elígelo en el menú de arranque de la placa." >&2
+      continue
+    fi
+    [ "$(printf '%s\n' "$WIN" | cut -f1,3 | grep -cxF "$m$(printf '\t')$nombre")" -gt 1 ] && nombre="$nombre (${parte#/dev/})"
+    printf 'menuentry "%s" {\n  search --no-floppy --fs-uuid --set=root %s\n' "$nombre" "$uuid"
+    if [ "$m" = uefi ]; then printf '  chainloader /EFI/Microsoft/Boot/bootmgfw.efi\n}\n'
+    # BIOS: sector de arranque de su partición, con su disco presentado como el primero (como si arrancase la placa)
+    else printf '  drivemap -s (hd0) $root\n  chainloader +1\n}\n'; fi
+  done
+}
+
 configurar() {
+  WIN="${BC_GRUB_WINDOWS:-}"   # (pruebas: salida de bc-windows ya hecha)
+  [ -n "${BC_BOOT:-}" ] || WIN="$(bc-windows 2>/dev/null || true)"
+  [ -n "$TIMEOUT" ] || { TIMEOUT=5; [ -z "$WIN" ] || TIMEOUT=10; }
   mkdir -p "$GRUBDIR/themes"
   rm -rf "$GRUBDIR/themes/bcos"; cp -r "$TEMA" "$GRUBDIR/themes/bcos"
   tmp="$GRUBDIR/grub.cfg.nuevo"
   {
     echo "# Generado por bc-grub (BC OS). Se rehace al actualizar: personaliza en /etc/bc/grub-extra.cfg"
     echo "insmod part_gpt"; echo "insmod part_msdos"; echo "insmod fat"; echo "insmod ext2"
+    [ -z "$WIN" ] || { echo "insmod ntfs"; echo "insmod chain"; [ "$UEFI" = 1 ] || echo "insmod drivemap"; }
     echo "insmod all_video"; echo "insmod gfxterm"; echo "insmod gfxmenu"; echo "insmod font"; echo "insmod png"
     echo "set gfxmode=auto"; echo "set gfxpayload=keep"
     # Las fuentes DESPUÉS de gfxterm: cargadas antes, la de 22 px hace fallar gfxterm con gfxmode=auto
     # («glyphs too large to fit on screen») y GRUB cae al menú de texto sin tema (reproducido en QEMU/OVMF).
     echo "terminal_output gfxterm"
-    for f in inter-16 inter-22 inter-sb-22; do echo "loadfont \$prefix/themes/bcos/$f.pf2"; done
+    # La de ancho fijo, la última: es la que GRUB usa por defecto en la consola (con la de 22 px se cuelga en 800x600 o menos)
+    for f in inter-16 inter-22 inter-sb-22 mono-14; do echo "loadfont \$prefix/themes/bcos/$f.pf2"; done
     echo "set theme=\$prefix/themes/bcos/theme.txt"
     echo "set timeout_style=menu"; echo "set timeout=$TIMEOUT"; echo "set default=0"
     hechos=""
@@ -37,12 +60,15 @@ configurar() {
       opciones="$(sed -n 's/^options[[:space:]]*//p' "$e" | head -n1)"
       [ -n "$nucleo" ] || continue
       printf 'menuentry "%s" {\n  linux %s %s\n  initrd %s\n}\n' "$titulo" "$nucleo" "$opciones" "$initrd"
+      [ -z "$WIN" ] || { windows; WIN=""; }   # detrás de la primera de BC OS
     done
-    # systemd-boot de respaldo (imágenes VDI/ISO y equipos que pasaron de systemd-boot a GRUB)
-    for sd in "$BOOT"/EFI/systemd/systemd-boot*.efi; do
-      [ -f "$sd" ] && printf 'menuentry "Arranque alternativo (systemd-boot)" {\n  chainloader /EFI/systemd/%s\n}\n' "${sd##*/}"
-    done
-    [ "$UEFI" = 1 ] && printf 'menuentry "Ajustes del firmware (UEFI)" {\n  fwsetup\n}\n'
+    # systemd-boot de respaldo (imágenes VDI/ISO y equipos que pasaron de systemd-boot a GRUB); en BIOS no puede arrancar
+    if [ "$UEFI" = 1 ]; then
+      for sd in "$BOOT"/EFI/systemd/systemd-boot*.efi; do
+        [ ! -f "$sd" ] || printf 'menuentry "Arranque alternativo (systemd-boot)" {\n  chainloader /EFI/systemd/%s\n}\n' "${sd##*/}"
+      done
+      printf 'menuentry "Ajustes del firmware (UEFI)" {\n  fwsetup\n}\n'
+    fi
     [ -z "${BC_BOOT:-}" ] && [ -f /etc/bc/grub-extra.cfg ] && cat /etc/bc/grub-extra.cfg
   } > "$tmp"
   grep -q '^  linux ' "$tmp" || { rm -f "$tmp"; echo "bc-grub: no hay entradas de BC OS en $BOOT/loader/entries" >&2; exit 1; }

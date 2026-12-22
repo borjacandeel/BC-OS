@@ -93,6 +93,37 @@ instalar "$T/en.out" --lang en --locale en_US.UTF-8
 tiene "$T/en.out" "title   BC OS (safe mode, no animation)" "título del modo seguro en inglés con --lang en"
 tiene "$T/en.out" "lang=en_US" "lang= según el idioma elegido"
 
+echo "== Windows en otro disco"
+tiene "$HERE/bc-install" 'lock_other_disks' "los demás discos en solo lectura durante la instalación"
+G="$OV/usr/bin/bc-grub"
+menu() { # menu <uefi 0|1> <salida de bc-windows> → grub.cfg por stdout
+  rm -rf "$T/boot"; mkdir -p "$T/boot/loader/entries" "$T/boot/EFI/systemd"; : >"$T/boot/EFI/systemd/systemd-bootx64.efi"
+  cp "$OV"/boot/loader/entries/bcos*.conf "$T/boot/loader/entries/"
+  BC_BOOT="$T/boot" BC_GRUB_TEMA="$OV/usr/share/grub/themes/bcos" BC_GRUB_UEFI="$1" BC_GRUB_WINDOWS="$2" sh "$G" configurar >/dev/null 2>&1 && cat "$T/boot/grub/grub.cfg"
+}
+WB="$(printf 'bios\t1234ABCD\tWindows 10\t/dev/sda1\t/dev/sda')"; WU="$(printf 'uefi\tAB12-CD34\tWindows 11\t/dev/sda1\t/dev/sda')"
+menu 0 "$WB" >"$T/g"; tiene "$T/g" 'menuentry "Windows 10"' "BIOS: Windows 10 en el menú"; tiene "$T/g" "--set=root 1234ABCD" "BIOS: por UUID"
+tiene "$T/g" "chainloader +1" "BIOS: sector de arranque"; no_tiene "$T/g" "systemd-boot" "BIOS: sin systemd-boot (solo UEFI)"
+[[ "$(grep -c '^menuentry' "$T/g")" == 3 && "$(grep '^menuentry' "$T/g" | sed -n 2p)" == *Windows* ]] && ok "BC OS primero, Windows segundo" || mal "orden del menú"
+menu 1 "$WU" >"$T/g"; tiene "$T/g" 'menuentry "Windows 11"' "UEFI: Windows 11 en el menú"; tiene "$T/g" "chainloader /EFI/Microsoft/Boot/bootmgfw.efi" "UEFI: bootmgfw.efi"
+menu 1 "$WB" >"$T/g"; no_tiene "$T/g" "Windows" "UEFI: no se ofrece un Windows de BIOS (no arrancaría)"
+menu 1 "" >"$T/g"; no_tiene "$T/g" "Windows" "sin Windows, sin entrada"; tiene "$T/g" "set timeout=5" "sin Windows, 5 s"
+# Letras del tema: cada nombre de theme.txt tiene que existir dentro de un .pf2 (si no, GRUB se cuelga en pantallas bajas)
+TEMA="$OV/usr/share/grub/themes/bcos"
+grep -oE 'font *= *"[^"]+"|terminal-font: *"[^"]+"' "$TEMA/theme.txt" | sed 's/.*"\(.*\)"/\1/' | sort -u >"$T/letras"
+while read -r l; do grep -aqF "$l" "$TEMA"/*.pf2 && ok "letra «$l»" || mal "letra «$l» (no está en ningún .pf2)"; done <"$T/letras"
+[[ "$(grep loadfont "$T/g" | tail -n1)" == *mono-14* ]] && ok "la letra de ancho fijo se carga la última" || mal "la letra de ancho fijo se carga la última"
+command -v grub-script-check >/dev/null && { menu 0 "$WB" >"$T/g"; grub-script-check "$T/g" && ok "grub.cfg válido" || mal "grub.cfg válido"; }
+# Detección de verdad sobre una partición EFI de mentira, leída sin montar
+if command -v grub-fstest >/dev/null && command -v mcopy >/dev/null && command -v mkfs.vfat >/dev/null; then
+  truncate -s 40M "$T/esp"; mkfs.vfat "$T/esp" >/dev/null; mmd -i "$T/esp" ::/EFI ::/EFI/Microsoft ::/EFI/Microsoft/Boot
+  echo x >"$T/f"; printf 'Windows 10' | sed 's/./&\x00/g' >"$T/bcd"
+  mcopy -i "$T/esp" "$T/f" ::/EFI/Microsoft/Boot/bootmgfw.efi; mcopy -i "$T/esp" "$T/bcd" ::/EFI/Microsoft/Boot/BCD
+  antes="$(sha256sum "$T/esp")"; BC_WINDOWS_PARTES="$T/esp" sh "$OV/usr/bin/bc-windows" >"$T/w"
+  tiene "$T/w" "Windows 10" "bc-windows reconoce Windows 10"; [[ "$(cut -f1 "$T/w")" == uefi ]] && ok "bc-windows: modo UEFI" || mal "bc-windows: modo UEFI"
+  [[ "$antes" == "$(sha256sum "$T/esp")" ]] && ok "bc-windows no escribe nada" || mal "bc-windows no escribe nada"
+else echo "(sin grub-fstest o mtools: detección no probada)"; fi
+
 echo
 if ((fallos)); then echo "RESULTADO: $fallos fallo(s)"; [[ -n "${BC_TEST_VERBOSE:-}" ]] && cat "$T"/*.out; exit 1; fi
 echo "RESULTADO: todo correcto"

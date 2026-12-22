@@ -375,6 +375,24 @@ private slots:
         QVERIFY(!d[0].toMap().value("tooSmall").toBool());
         QVERIFY(d[1].toMap().value("inUse").toBool());
         QVERIFY(d[1].toMap().value("tooSmall").toBool());
+        // Contenido de los discos: Windows en MBR (partición activa) y en GPT (EFI), disco de datos NTFS y disco vacío
+        const QByteArray js2 = R"({"blockdevices":[
+          {"name":"sda","path":"/dev/sda","size":500107862016,"model":"HDD","type":"disk","rm":false,"ro":false,"pttype":"dos","mountpoints":[null],"children":[
+            {"name":"sda1","type":"part","fstype":"ntfs","parttype":"0x7","partflags":"0x80","mountpoints":[null]},
+            {"name":"sda2","type":"part","fstype":"ntfs","parttype":"0x7","partflags":null,"mountpoints":[null]}]},
+          {"name":"sdb","path":"/dev/sdb","size":240057409536,"model":"SSD","type":"disk","rm":false,"ro":false,"pttype":null,"fstype":null,"mountpoints":[null]},
+          {"name":"nvme0n1","path":"/dev/nvme0n1","size":500107862016,"model":"NVME","type":"disk","rm":false,"ro":false,"pttype":"gpt","mountpoints":[null],"children":[
+            {"name":"nvme0n1p1","type":"part","fstype":"vfat","parttype":"c12a7328-f81f-11d2-ba4b-00a0c93ec93b","mountpoints":[null]},
+            {"name":"nvme0n1p3","type":"part","fstype":"BitLocker","parttype":"ebd0a0a2-b9e5-4433-87c0-68b6b72699c7","mountpoints":[null]}]},
+          {"name":"sdc","path":"/dev/sdc","size":500107862016,"model":"DATOS","type":"disk","rm":false,"ro":false,"pttype":"dos","mountpoints":[null],"children":[
+            {"name":"sdc1","type":"part","fstype":"ntfs","parttype":"0x7","partflags":null,"mountpoints":[null]}]}]})";
+        const QVariantList w = Installer::parseLsblk(js2);
+        QCOMPARE(w.size(), 4);
+        QVERIFY(w[0].toMap().value("windows").toBool()); QCOMPARE(w[0].toMap().value("windowsMode").toString(), QString("BIOS"));
+        QVERIFY(!w[1].toMap().value("windows").toBool()); QVERIFY(!w[1].toMap().value("hasData").toBool());
+        QVERIFY(w[2].toMap().value("windows").toBool()); QCOMPARE(w[2].toMap().value("windowsMode").toString(), QString("UEFI"));
+        QVERIFY(w[2].toMap().value("bitlocker").toBool());
+        QVERIFY(!w[3].toMap().value("windows").toBool()); QVERIFY(w[3].toMap().value("hasData").toBool());
         // Validación: nada que pueda colarse como opción o ruta
         QVariantMap ok{{"disk", "/dev/sda"}, {"user", "ana"}, {"password", "secreto"}, {"hostname", "bcos"}, {"keymap", "es"}, {"timezone", "Europe/Madrid"}};
         QVERIFY(Installer::validate(ok).isEmpty());
@@ -396,6 +414,8 @@ private slots:
         QCOMPARE(in.progress(), 20);
         in.feedLine("@copia 50");
         QCOMPARE(in.progress(), 35);
+        in.feedLine("@windows Windows 10"); QCOMPARE(in.windowsFound(), QString("Windows 10"));
+        in.feedLine("NOTA: Windows 10 encontrado"); QCOMPARE(in.notes(), QStringList{"Windows 10 encontrado"});
         in.feedLine("ERROR: disco ocupado");
         QCOMPARE(in.error(), QString("disco ocupado"));
         // De extremo a extremo con un bc-install simulado: progreso leído y fichero de contraseña borrado al acabar

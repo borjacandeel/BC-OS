@@ -2,6 +2,29 @@
 
 Llegan también a los equipos instalados con `sudo bc-actualizar` (después, reinicia).
 
+Pensada para instalar BC OS en un PC de verdad, junto a Windows. El instalador viene en la ISO; la entrada de Windows en el menú de arranque llega también al actualizar.
+
+**Instalar junto a Windows**
+- **Los demás discos no se tocan**: mientras se instala quedan en solo lectura y nada puede escribir en ellos.
+- **Se ve qué disco es cuál**: «Contiene Windows», «Con datos» o «Vacío». Borrar un disco con Windows pide una confirmación aparte.
+- **Windows 10 y 11 en el menú de arranque**, en equipos BIOS y UEFI. Se detectan sin montar sus discos.
+- Avisa si Windows y BC OS arrancan en modos distintos (BIOS y UEFI): entonces no pueden compartir menú.
+- El reloj ya no se descuadra al pasar de un sistema a otro.
+
+**PCs antiguos y SSD**
+- En equipos con BIOS, el disco usa tabla MBR con partición activa: algunas placas no arrancan discos GPT.
+- TRIM semanal activado para los SSD.
+- Menú de arranque: en equipos BIOS con 800×600 o menos se colgaba al abrir la consola, editar una entrada o arrancar otro sistema. Corregido, con las letras del tema que tocaban y las filas alineadas.
+- El menú de arranque en BIOS ya no enseña «Arranque alternativo», que ahí no funcionaba.
+- Si la instalación falla, se puede volver a intentar sin escribir otra vez la contraseña.
+
+**Sin probar todavía en equipos reales**
+- Comprobado en QEMU, en BIOS y en UEFI, con dos discos: BC OS se instala en uno y arranca sin servicios con fallo, y el disco de Windows queda idéntico byte a byte.
+- Ese Windows era simulado: falta abrir uno de verdad desde el menú y probarlo en un PC real.
+
+<details>
+<summary>Cambios de la 0.9.31</summary>
+
 El sistema por dentro, con lo que le conviene de [CachyOS](https://github.com/CachyOS/CachyOS-Settings), en ARM64 y x86_64.
 
 **Más fluido**
@@ -19,6 +42,8 @@ El sistema por dentro, con lo que le conviene de [CachyOS](https://github.com/Ca
 
 **Sin probar todavía en equipos reales**
 - Comprobado en QEMU con un Arch limpio de cada arquitectura: los ajustes se aplican y no falla ningún servicio. Falta medir la mejora en equipos reales.
+
+</details>
 
 <details>
 <summary>Cambios de la 0.9.30</summary>

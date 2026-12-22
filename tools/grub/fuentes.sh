@@ -9,3 +9,6 @@ grub-mkfont -s 16 $R -n "Inter Regular 16" -o "$T/inter-16.pf2" "$F/Inter-Regula
 grub-mkfont -s 22 $R -n "Inter Regular 22" -o "$T/inter-22.pf2" "$F/Inter-Regular.otf" 2>/dev/null
 grub-mkfont -s 22 $R -n "Inter Semibold Regular 22" -o "$T/inter-sb-22.pf2" "$F/Inter-SemiBold.otf" 2>/dev/null
 echo "Fuentes de GRUB generadas en $T"
+# Consola de GRUB (C y E): ancho fijo. JetBrains Mono (OFL 1.1); otra ruta con MONO=…
+grub-mkfont -s 14 -n "JetBrains Mono" -r 0x20-0x7E,0xA0-0x17F,0x2018-0x201D,0x2026-0x2026,0x2190-0x2193,0x2500-0x257F \
+  -o "$T/mono-14.pf2" "${MONO:-/usr/share/fonts/TTF/JetBrainsMono-Regular.ttf}" 2>/dev/null

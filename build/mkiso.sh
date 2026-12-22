@@ -79,6 +79,7 @@ terminal_output gfxterm
 loadfont \$prefix/themes/bcos/inter-16.pf2
 loadfont \$prefix/themes/bcos/inter-22.pf2
 loadfont \$prefix/themes/bcos/inter-sb-22.pf2
+loadfont \$prefix/themes/bcos/mono-14.pf2
 set theme=\$prefix/themes/bcos/theme.txt
 set timeout_style=menu
 set timeout=5

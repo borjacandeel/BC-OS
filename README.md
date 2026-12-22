@@ -8,7 +8,7 @@
 Sistema operativo Linux (ARM64 y x86_64) creado por <b>Borja Candel</b>, en español por defecto.</p>
 
 <p align="center">
-  <img alt="Versión" src="https://img.shields.io/badge/versi%C3%B3n-0.9.31--beta%20(prerelease)-2F7BFF">
+  <img alt="Versión" src="https://img.shields.io/badge/versi%C3%B3n-0.9.32--beta%20(prerelease)-2F7BFF">
   <img alt="Arquitectura" src="https://img.shields.io/badge/arquitectura-ARM64%20%7C%20x86__64-04111F">
   <img alt="Base" src="https://img.shields.io/badge/base-Arch%20Linux%20%2F%20ARM-1793D1">
   <img alt="Idioma" src="https://img.shields.io/badge/idioma-espa%C3%B1ol%20(es__ES)-C60B1E">
@@ -22,7 +22,7 @@ BC OS es un Linux ligero y en español para **ARM64** (sobre **Arch Linux ARM**)
   <br><sub>Escritorio Golden Gate: barra de menús, widgets de vidrio, iconos en el escritorio, aviso y Dock. Captura del shell en el anfitrión de desarrollo, con datos de ejemplo.</sub>
 </p>
 
-> **Estado honesto:** beta experimental. La **0.9.31-beta** sale para ARM64 y x86_64 (disco VDI e ISO live UEFI y BIOS) con **Hyprland** si hay cualquier GPU real y sway si no; la ISO x86_64 ya arranca en un PC real (BIOS, NVIDIA GT 710). Muchas piezas están compiladas y vistas en capturas, pero **pendientes de prueba real**. Ver [estado y pendientes](#estado-honesto-de-golden-gate).
+> **Estado honesto:** beta experimental. La **0.9.32-beta** sale para ARM64 y x86_64 (disco VDI e ISO live UEFI y BIOS) con **Hyprland** si hay cualquier GPU real y sway si no; la ISO x86_64 ya arranca en un PC real (BIOS, NVIDIA GT 710). Muchas piezas están compiladas y vistas en capturas, pero **pendientes de prueba real**. Ver [estado y pendientes](#estado-honesto-de-golden-gate).
 
 ---
 
@@ -54,7 +54,7 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
 - **Esquinas redondeadas en todas las ventanas**, también sin 3D (swayfx con OpenGL ES por software; se desactiva en Ajustes ▸ General).
 - **Iconos tipo macOS en todo el sistema** (tema MacOS-Like): apps, carpetas especiales azules, tipos de archivo, y también en apps Qt y GTK de terceros.
 - **Botón verde** con «Mover y redimensionar / Rellenar y organizar»; emergentes que brotan con un leve muelle (Liquid Glass).
-- **Instalador gráfico «Instalar BC OS»** al estilo de macOS en la ISO live: introducción, licencia, disco (con cifrado opcional), cuenta, región, resumen y barra de progreso real.
+- **Instalador gráfico «Instalar BC OS»** al estilo de macOS en la ISO live: introducción, licencia, disco (con cifrado opcional y aviso de cuál tiene Windows), cuenta, región, resumen y barra de progreso real.
 - **Animaciones**: ventanas que se abren con muelle, se cierran encogiéndose, se minimizan con efecto genio y crecen al expandir; avisos que entran y salen deslizándose (se descartan deslizando); emergentes Liquid Glass que brotan desde su origen.
 - **Terminal como la de macOS**: 80×24, título «usuario — fish — 80×24» y «Último inicio de sesión».
 - **Diálogos Abrir y Guardar propios** para todas las apps (Firefox, GTK, Chromium, Flatpak) mediante un portal de escritorio.
@@ -404,10 +404,17 @@ En el login solo aparecen **BC OS** y **Dotfiles**. La sesión por defecto tambi
 
 ## Descargar y probar
 
-Imágenes publicadas: [**Releases**](https://github.com/borjacandeel/BC-OS/releases) (prerelease). Desde 0.9.17 cada release incluye solo las **ISO live** (`BC-OS-<versión>-x86_64.iso` y `-ARM64.iso`, para grabar en USB o usar en una máquina virtual) y `SHA256SUMS`; hasta 0.9.16 también había discos `.vdi.zip`. Última: **0.9.30-beta** (ISO y VDI).
+Imágenes publicadas: [**Releases**](https://github.com/borjacandeel/BC-OS/releases) (prerelease). Desde 0.9.17 cada release incluye solo las **ISO live** (`BC-OS-<versión>-x86_64.iso` y `-ARM64.iso`, para grabar en USB o usar en una máquina virtual) y `SHA256SUMS`; hasta 0.9.16 también había discos `.vdi.zip`. Última: **0.9.32-beta** (ISO y VDI).
 
 **Instalar en un disco (como macOS):** arranca la **ISO live** → se abre **Instalar BC OS** → elige el disco, tu cuenta y la
 región → **Instalar** → **Reiniciar**. También desde Terminal: `sudo bc-install`.
+
+**Con Windows en otro disco:**
+- El instalador marca qué disco «Contiene Windows», cuál tiene datos y cuál está vacío. Para borrar el de Windows hay que confirmarlo aparte.
+- Mientras instala, **todos los discos menos el elegido quedan en solo lectura**: no se puede escribir en ellos ni por error.
+- El menú de arranque enseña **Windows 10** o **Windows 11** detrás de BC OS y espera 10 s. Se busca con `bc-windows`, que lee sin montar nada. Si cambias de discos: `sudo bc-grub configurar`.
+- BC OS y Windows tienen que arrancar en el **mismo modo** (los dos BIOS o los dos UEFI); si no coinciden, el instalador lo avisa y se elige cada uno en el menú de la placa.
+- El reloj de la placa queda en hora local, como lo usa Windows, para que no se cambien la hora entre ellos.
 
 1. Descomprime el `.zip` → `.vdi`. Comprueba `shasum -a 256`.
 2. VirtualBox → **Nueva**: Linux / Arch Linux (**ARM 64-bit** en Mac Apple Silicon o **64-bit** en PC), ≥ 4 GB RAM, 2-4 CPU.
@@ -439,7 +446,8 @@ También se prueba sin VirtualBox con QEMU (`qemu-system-aarch64 -M virt` + UEFI
 | `0.4.0-beta` / `0.4.1-beta` | publicadas (prerrelease) | Asistente de bienvenida, estilos, widgets, Modos, Flathub, fish, servicio de antivirus; resolución adaptable (`bc-display`), iconos Qogir, portapapeles (Súper+V). |
 | `0.5.0-beta` | prerrelease, en pruebas | Entorno **Dotfiles (bspwm)** elegible en el login. Verificado en QEMU; sin probar en VirtualBox. |
 | Actualización (`bc-actualizar`) | sin ISO nueva | Dock a la izquierda, abajo o a la derecha; Organizador visual (Stage Manager); Archivos en columnas como el Finder. Corregida la causa principal de los tirones (el escritorio se redibujaba entero en reposo); sin tirones en gráficas Intel (frecuencia mínima de la GPU, sombras ligeras, panel sin procesos en el hilo de dibujo), rebote del Dock al pedir atención, cursor de texto con parpadeo suave, transición en Ajustes, GRUB de BC OS al actualizar, `bc-diagnostico-fps`. |
-| `0.9.31-beta` | prerelease (ISO y VDI) · **última** | Ajustes del sistema al estilo CachyOS en ARM64 y x86_64: sonido en tiempo real, país del Wi-Fi, más memoria comprimida, copias y USB sin esperas, apagado más rápido; llegan también a equipos ya instalados. Instalador: arranque igual que la imagen en VirtualBox. |
+| `0.9.32-beta` | prerelease (ISO y VDI) · **última** | **Instalar junto a Windows**: los demás discos quedan bloqueados en solo lectura, el instalador avisa de cuál tiene Windows y GRUB arranca Windows 10 y 11 (BIOS y UEFI). En PCs antiguos con BIOS, tabla MBR con partición activa. TRIM semanal en SSD y reloj compatible con Windows. |
+| `0.9.31-beta` | prerelease (ISO y VDI) | Ajustes del sistema al estilo CachyOS en ARM64 y x86_64: sonido en tiempo real, país del Wi-Fi, más memoria comprimida, copias y USB sin esperas, apagado más rápido; llegan también a equipos ya instalados. Instalador: arranque igual que la imagen en VirtualBox. |
 | `0.9.30-beta` | prerelease (ISO y VDI) | **Asistente**, **Envío cercano** (LocalSend), Vista previa con Texto en vivo, copiar al sujeto, borrador y Recuerdos, huella y autorización propias, **inglés completo**, ventana «Novedades»; Archivos, Calendario, Ajustes, Aplicaciones, Centros de control y de notificaciones, Dock y Terminal rehechos como macOS 27; dibujo 2,6 veces más barato por fotograma; el tema de GRUB ya se ve; música con etiquetas y muchos arreglos. |
 | `0.9.28-beta` | prerelease (ISO y VDI) | Esquinas de ventana limpias, redimensionar desde las esquinas, ampliar a pantalla completa sin hueco, minimizar animado sin 3D y «Como en un MacBook» con resolución Retina real y escala de macOS. |
 | `0.9.27-beta` | prerelease (ISO y VDI) | Animaciones con los muelles de Apple y tiempos de macOS (2,1× más suaves), Hyprland con muelles, picom con animaciones en bspwm, fondo «Dunas» claro por defecto, ⌘ como en macOS, IP en polybar, linux-zen + scx_lavd (x86_64). |
@@ -657,6 +665,7 @@ BC OS **no copia recursos de Apple** (iconos, fondos, sonidos, fuentes ni códig
 | Cursores **McMojave** | vinceliuice | GPL-3.0 |
 | Tema GTK **MacTahoe** (claro/oscuro) | vinceliuice | MIT |
 | Fuente **Inter** (interfaz) | Proyecto Inter | OFL-1.1 |
+| Fuente **JetBrains Mono** (consola de GRUB) | JetBrains | OFL-1.1 |
 | **CaskaydiaCove Nerd Font** (terminal y monoespaciada) | Nerd Fonts | OFL-1.1 |
 | Iconos **Qogir** (respaldo) | vinceliuice | GPL-3.0 |
 | **sway / wlroots**, **swayfx** | sus autores | MIT |

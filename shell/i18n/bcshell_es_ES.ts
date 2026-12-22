@@ -3278,6 +3278,54 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <source>Acepto</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Windows (%1) arranca en modo %2 y este medio ha arrancado en modo %3: no podrán compartir menú de arranque. Reinicia y elige el USB en modo %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Windows está en otro disco (%1): no se tocará y podrás elegirlo al arrancar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contiene Windows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Con datos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vacío</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Otros discos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se tocan (Windows incluido)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se tocan</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>¿Borrar Windows?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>El disco %1 contiene Windows. Si sigues, Windows y todos sus archivos se borrarán para siempre.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Borrar Windows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Elegir otro disco</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>LauncherPanel</name>
