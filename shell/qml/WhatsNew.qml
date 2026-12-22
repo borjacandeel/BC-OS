@@ -7,12 +7,12 @@ Item {
     property bool open: true
     signal closeRequested()
     readonly property var items: [
+        { i: "power-profile-performance-symbolic", c: "#FF9F0A", t: qsTr("Más ligero y fluido"), d: qsTr("Dibuja casi tres veces más rápido sin gráfica. Sonido con prioridad y memoria y discos mejor ajustados.") },
         { i: "assistant-symbolic", c: "#0A84FF", t: qsTr("Asistente"), d: qsTr("Pide recordatorios, temporizadores, cuentas, ajustes o archivos. Súper+Alt+Espacio.") },
         { i: "nearby-share-symbolic", c: "#30B0C7", t: qsTr("Envío cercano"), d: qsTr("Manda archivos a otros equipos de tu red y al móvil con LocalSend. Cifrado y sin internet.") },
         { i: "subject-lift-symbolic", c: "#BF5AF2", t: qsTr("Fotos más listas"), d: qsTr("Copia el texto de una imagen, recorta a quien sale en ella, borra lo que sobra y revive recuerdos.") },
         { i: "fingerprint-symbolic", c: "#FF375F", t: qsTr("Huella"), d: qsTr("Autoriza con el dedo si tu equipo tiene lector, con una ventana propia de BC OS.") },
-        { i: "folder-fill-symbolic", c: "#0A84FF", t: qsTr("Archivos, Calendario y Ajustes rehechos"), d: qsTr("Pestañas, varias vistas, calendarios propios y muchos ajustes nuevos.") },
-        { i: "power-profile-performance-symbolic", c: "#FF9F0A", t: qsTr("Más ligero"), d: qsTr("Dibuja cada fotograma casi tres veces más rápido en equipos sin gráfica.") }]
+        { i: "folder-fill-symbolic", c: "#0A84FF", t: qsTr("Archivos, Calendario y Ajustes rehechos"), d: qsTr("Pestañas, varias vistas, calendarios propios y muchos ajustes nuevos.") }]
     Component.onCompleted: { card.t = 1; forceActiveFocus() }
     onOpenChanged: if (!open) card.t = 0
     Keys.onEscapePressed: closeRequested()

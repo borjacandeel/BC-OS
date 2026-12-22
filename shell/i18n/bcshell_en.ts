@@ -6353,14 +6353,6 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <translation>Tabs, several views, your own calendars and many new settings.</translation>
     </message>
     <message>
-        <source>Más ligero</source>
-        <translation>Lighter</translation>
-    </message>
-    <message>
-        <source>Dibuja cada fotograma casi tres veces más rápido en equipos sin gráfica.</source>
-        <translation>Draws each frame almost three times faster on computers without graphics acceleration.</translation>
-    </message>
-    <message>
         <source>Novedades de BC OS</source>
         <translation>What’s New in BC OS</translation>
     </message>
@@ -6371,6 +6363,14 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Continuar</source>
         <translation>Continue</translation>
+    </message>
+    <message>
+        <source>Más ligero y fluido</source>
+        <translation>Lighter and smoother</translation>
+    </message>
+    <message>
+        <source>Dibuja casi tres veces más rápido sin gráfica. Sonido con prioridad y memoria y discos mejor ajustados.</source>
+        <translation>Draws almost three times faster without a graphics card. Prioritised audio and better-tuned memory and disks.</translation>
     </message>
 </context>
 <context>

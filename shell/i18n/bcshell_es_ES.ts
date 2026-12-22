@@ -6345,14 +6345,6 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Más ligero</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Dibuja cada fotograma casi tres veces más rápido en equipos sin gráfica.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Novedades de BC OS</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6363,6 +6355,14 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     <message>
         <source>Continuar</source>
         <translation type="unfinished">Continuar</translation>
+    </message>
+    <message>
+        <source>Más ligero y fluido</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dibuja casi tres veces más rápido sin gráfica. Sonido con prioridad y memoria y discos mejor ajustados.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

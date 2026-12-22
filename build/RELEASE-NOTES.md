@@ -2,6 +2,27 @@
 
 Llegan también a los equipos instalados con `sudo bc-actualizar` (después, reinicia).
 
+El sistema por dentro, con lo que le conviene de [CachyOS](https://github.com/CachyOS/CachyOS-Settings), en ARM64 y x86_64.
+
+**Más fluido**
+- **Sonido con prioridad en tiempo real**: PipeWire no la tenía porque Arch ya no instala `rtkit` por su cuenta. Con corriente, la tarjeta de sonido Intel HDA no se apaga entre sonidos.
+- **Memoria**: hasta 8 GB comprimidos (antes 4) y sin comprimir dos veces lo mismo.
+- **Discos**: las copias grandes se escriben en tandas menores, y un USB guarda como mucho 16 MB pendientes, así que se expulsa enseguida.
+- **Apagar y reiniciar**: un servicio que no responde se cierra a los 15 s, no a los 90.
+- **Wi-Fi**: usa los canales y la potencia permitidos en tu país, según la zona horaria.
+- **x86_64**: el planificador de CPU `scx_lavd` también se activa al actualizar (antes solo en imágenes nuevas), y los programas de Windows ya no sufren el freno de «split lock». En ARM64 no se puede: el núcleo de Arch ARM no trae `sched_ext`.
+
+**Arreglos**
+- Los ajustes de memoria y disco llegan con las actualizaciones; antes solo iban en la ISO. Si los has cambiado en `/etc`, se respetan.
+- Instalador: el sistema instalado arranca con el mismo controlador gráfico de VirtualBox que la imagen.
+- Mientras se instalan actualizaciones no se puede apagar ni suspender por accidente.
+
+**Sin probar todavía en equipos reales**
+- Comprobado en QEMU con un Arch limpio de cada arquitectura: los ajustes se aplican y no falla ningún servicio. Falta medir la mejora en equipos reales.
+
+<details>
+<summary>Cambios de la 0.9.30</summary>
+
 El mayor cambio hasta ahora: casi todo el escritorio se ha rehecho con las medidas de macOS 27.
 
 **Nuevo**
@@ -29,13 +50,6 @@ El mayor cambio hasta ahora: casi todo el escritorio se ha rehecho con las medid
 - A cambio de las funciones nuevas, el escritorio usa 11 MB más de memoria (+7 %) y un 19 % más de CPU al arrancar.
 - El cristal se dibuja en una sola capa.
 
-**Añadido después de las ISO (llega con `sudo bc-actualizar`)**
-- Ajustes del sistema al estilo CachyOS, en ARM64 y x86_64: sonido con prioridad en tiempo real, país del Wi-Fi según la zona horaria, más memoria comprimida, copias sin tirones, USB que se expulsan sin esperar y apagado con un tope de 15 s por servicio.
-- El planificador de CPU `scx_lavd` (x86_64) también se activa al actualizar; antes solo en imágenes nuevas.
-- Mientras se instalan actualizaciones no se puede apagar ni suspender por accidente.
-- Instalador: el sistema instalado arranca con el mismo controlador de VirtualBox que la imagen (en la próxima ISO).
-- Comprobado en QEMU; sin medir en equipos reales.
-
 **Arranque**
 - El tema propio de GRUB ya se ve (antes caía al menú de texto) y llega también a la VDI, la ISO UEFI y las máquinas virtuales ARM64. systemd-boot queda en el menú como «Arranque alternativo».
 
@@ -54,6 +68,8 @@ El mayor cambio hasta ahora: casi todo el escritorio se ha rehecho con las medid
 
 **Sin probar todavía en equipos reales**
 - Lector de huellas, envío a un iPhone y todo lo nuevo sobre Hyprland con GPU real: se ha comprobado con pruebas automáticas y capturas, no en hardware.
+
+</details>
 
 <details>
 <summary>Cambios de la 0.9.26 a la 0.9.28</summary>
