@@ -34,6 +34,8 @@
 #include "sessionlist.h"
 #include "filebrowser.h"
 #include "imagelab.h"
+#include "fingerprints.h"
+#include "polkitagent.h"
 #include "launcher.h"
 #include "glassprovider.h"
 #include "genieitem.h"
@@ -154,6 +156,9 @@ int main(int argc, char *argv[]) {
 
     // Solo del panel
     PamAuth pam;
+    PolkitAgent polkit;
+    Fingerprints fingerprints;
+    qmlRegisterSingletonInstance("BCShell", 1, 0, "Fingerprints", &fingerprints);
     AppIndex apps({}, lang);
     std::unique_ptr<SwayControl> swayPtr;
     ShellControl shell;
@@ -174,6 +179,7 @@ int main(int argc, char *argv[]) {
         notifications.setDnd(status.dnd());
         QObject::connect(&status, &SystemStatus::changed, &notifications, [&] { notifications.setDnd(status.dnd()); });
         qmlRegisterSingletonInstance("BCShell", 1, 0, "PamAuth", &pam);
+        qmlRegisterSingletonInstance("BCShell", 1, 0, "PolkitAgent", &polkit);
         qmlRegisterSingletonInstance("BCShell", 1, 0, "Apps", &apps);
         qmlRegisterSingletonInstance("BCShell", 1, 0, "Sway", swayPtr.get());
         qmlRegisterSingletonInstance("BCShell", 1, 0, "Shell", &shell);
@@ -188,7 +194,7 @@ int main(int argc, char *argv[]) {
             notifications.setAction({"bc-terminal", "--actualizar"});
         });
         qmlRegisterSingletonInstance("BCShell", 1, 0, "AppActions", &actions);
-        if (!(p.isSet(oShot) || p.isSet(oCheck))) { notifServer.start(); shell.start(); }
+        if (!(p.isSet(oShot) || p.isSet(oCheck))) { notifServer.start(); shell.start(); polkit.start(); }
     } else {
         qmlRegisterSingletonInstance("BCShell", 1, 0, "Notifications", &notifClient);
         qmlRegisterSingletonInstance("BCShell", 1, 0, "AppActions", &actions);

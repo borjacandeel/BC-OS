@@ -116,3 +116,5 @@ wf-recorder
 tesseract
 tesseract-data-spa
 tesseract-data-eng
+# Lector de huellas (Ajustes ▸ Huella y contraseña; ventana de autorización)
+fprintd

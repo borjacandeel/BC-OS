@@ -22,6 +22,7 @@ AppWindow {
         if (!nav) { back = back.concat([prevPage]).slice(-20); fwd = [] } prevPage = page
         pageFlick.contentY = 0
         if (page === 1) Quick.scanAudio()
+        else if (page === 23) Fingerprints.refresh()
         else if (page === 18) Quick.scanStorage()
     }
     property int prevPage: page
@@ -60,7 +61,7 @@ AppWindow {
     ]
     readonly property var keys: ({ about: 5, acerca: 5, red: 2, sonido: 1, energia: 3, usuarios: 4, aspecto: 6, dock: 7, fondo: 8, notificaciones: 9, general: 0,
                   wifi: 10, bluetooth: 11, pantallas: 12, teclado: 13, fecha: 14, accesibilidad: 15, barra: 16, actualizacion: 17,
-                  almacenamiento: 18, idioma: 19, inicio: 20, instantaneas: 21, rendimiento: 22 })
+                  almacenamiento: 18, idioma: 19, inicio: 20, instantaneas: 21, rendimiento: 22, huella: 23 })
     Component.onCompleted: {
         Monitor.active = Qt.binding(() => win.visible && (win.page === 5 || win.page === 18))
         const o = keys[AppConfig.openArg]
@@ -96,6 +97,7 @@ AppWindow {
         { idx: 1, name: qsTr("Sonido"), icon: "audio-volume-high-fill-symbolic", c: "#FF375F" },
         { sep: true },
         { idx: 13, name: qsTr("Teclado"), icon: "input-keyboard-symbolic", c: grey },
+        { idx: 23, name: qsTr("Huella y contraseña"), icon: "fingerprint-symbolic", c: "#FF375F" },
         { idx: 4, name: qsTr("Usuarios"), icon: "system-users-symbolic", c: "#0A84FF" }
     ]
     // Subpáginas de «General» (g0, g1…: a qué tarjeta de enlaces pertenecen)
@@ -118,7 +120,7 @@ AppWindow {
         [7, qsTr("Widgets")], [7, qsTr("Esquinas activas")], [7, qsTr("Mission Control")], [8, qsTr("Salvapantallas")], [12, qsTr("Resolución")],
         [12, qsTr("Tamaño de la interfaz")], [12, qsTr("Frecuencia de actualización")], [12, qsTr("Calidad gráfica")], [9, qsTr("No molestar")],
         [1, qsTr("Volumen")], [1, qsTr("Salida de sonido")], [1, qsTr("Efectos de sonido")], [3, qsTr("Apagar la pantalla")], [3, qsTr("Reposo")],
-        [4, qsTr("Pista de la contraseña")], [5, qsTr("Versión")], [5, qsTr("Procesador y memoria")], [18, qsTr("Espacio en disco")], [21, qsTr("Restaurar una versión anterior")],
+        [4, qsTr("Pista de la contraseña")], [23, qsTr("Cambiar la contraseña")], [23, qsTr("Lector de huellas")], [5, qsTr("Versión")], [5, qsTr("Procesador y memoria")], [18, qsTr("Espacio en disco")], [21, qsTr("Restaurar una versión anterior")],
         [22, qsTr("Motor gráfico")], [22, qsTr("Terminal")], [22, qsTr("Esquinas redondeadas")], [20, qsTr("Escritorio al iniciar sesión")], [20, qsTr("Asistente de bienvenida")]
     ]
     property string query: ""
@@ -1278,6 +1280,47 @@ AppWindow {
                                                            : (Quick.hasGpu() ? qsTr("Detectado: equipo físico con GPU (desenfoque, sombras y esquinas por GPU). ")
                                                                              : qsTr("Detectado: equipo físico sin GPU utilizable. ")))
                          + qsTr("Los cambios se aplican al volver a iniciar sesión.") }
+        }
+
+        // 23 Huella y contraseña
+        Column {
+            id: fpPage
+            y: 11; visible: win.page === 23; width: parent.width; spacing: 10
+            readonly property var free: ["right-index-finger", "left-index-finger", "right-thumb", "left-thumb", "right-middle-finger", "left-middle-finger", "right-ring-finger", "left-ring-finger"].filter((f) => Fingerprints.fingers.indexOf(f) < 0)
+            HeaderCard { m: win.pages.find((x) => x.idx === 23); text: qsTr("Autoriza instalaciones y cambios del sistema con el dedo o con tu contraseña.") }
+            Section { text: qsTr("Huellas") }
+            Group {
+                Repeater {
+                    model: Fingerprints.fingers
+                    Row2 { id: fr; required property string modelData; label: Fingerprints.nameOf(modelData); value: ""
+                           SmallBtn { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Eliminar"); onClicked: Fingerprints.remove(fr.modelData) } }
+                }
+                Row2 {
+                    visible: Fingerprints.enrolling === "" && fpPage.free.length > 0; label: Fingerprints.available ? qsTr("Añadir huella") : qsTr("Este equipo no tiene lector de huellas compatible"); value: ""
+                    opacity: Fingerprints.available ? 1 : 0.6
+                    SmallBtn { visible: Fingerprints.available; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Añadir…"); onClicked: Fingerprints.enroll(fpPage.free[0]) }
+                }
+                // Registro: la huella se va llenando con cada toque
+                Item {
+                    visible: Fingerprints.enrolling !== ""; width: parent.width; height: visible ? 176 : 0
+                    Item {
+                        width: 76; height: 76; anchors.horizontalCenter: parent.horizontalCenter; y: 16
+                        Icon { anchors.fill: parent; name: "fingerprint-symbolic"; size: 76; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.15) }
+                        Item { anchors.bottom: parent.bottom; width: 76; clip: true; height: 76 * Fingerprints.done / Math.max(1, Fingerprints.stages); Behavior on height { NumberAnimation { duration: Theme.d(420); easing: Theme.springSmooth } }
+                               Icon { anchors.bottom: parent.bottom; width: 76; height: 76; name: "fingerprint-symbolic"; size: 76; color: "#FF375F" } }
+                    }
+                    Text { anchors.horizontalCenter: parent.horizontalCenter; y: 102; text: Fingerprints.nameOf(Fingerprints.enrolling); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold }
+                    Text { anchors.horizontalCenter: parent.horizontalCenter; y: 121; text: Fingerprints.hint !== "" ? Fingerprints.hint : qsTr("Apoya el dedo en el lector"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                    SmallBtn { anchors.horizontalCenter: parent.horizontalCenter; y: 143; text: qsTr("Cancelar"); onClicked: Fingerprints.cancel() }
+                }
+            }
+            Hint { visible: Fingerprints.enrolling === "" && Fingerprints.hint !== ""; width: parent.width; text: Fingerprints.hint }
+            Section { text: qsTr("Contraseña") }
+            Group {
+                Row2 { label: qsTr("Contraseña de inicio de sesión"); value: ""
+                       SmallBtn { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Cambiar…"); onClicked: Launcher.run("bc-terminal", ["-e", "sh", "-c", "passwd; printf '\\n%s ' \"$1\"; read -r _", "sh", qsTr("Pulsa Intro para cerrar.")]) } }
+            }
+            Hint { width: parent.width; text: qsTr("La pantalla de bloqueo y el inicio de sesión siguen pidiendo la contraseña.") }
         }
 
         // 5 Información (como «Acerca de este Mac»)

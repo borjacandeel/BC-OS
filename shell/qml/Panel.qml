@@ -453,6 +453,15 @@ LayerWindow {
         shown: !UiState.classic && (Files.working || workProg.visible || AppConfig.demo === "progreso")
         WorkProgress { id: workProg; anchors.fill: parent }
     }
+    // Autorización de administrador (huella o contraseña): por encima de todo y con el teclado para ella
+    LayerWindow {
+        id: authWin
+        layer: "overlay"; edges: ["top", "bottom", "left", "right"]; scope: "bc-autorizar"; keyboard: "exclusive"
+        width: UiState.sw; height: UiState.sh
+        shown: PolkitAgent.active && !UiState.locked
+        Loader { anchors.fill: parent; active: authWin.shown; focus: true; source: "AuthDialog.qml" }
+        Component.onCompleted: if (AppConfig.demo.indexOf("autorizar") === 0) PolkitAgent.demo(AppConfig.demo.split("-")[1] || "huella")
+    }
     Timer { id: osdDelay; property string kind: "volume"; interval: 180; onTriggered: if (!UiState.locked) { osdWin.shown = true; osd.show(kind) } }
     // OSD de volumen y brillo
     LayerWindow {

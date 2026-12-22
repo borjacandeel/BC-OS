@@ -69,6 +69,8 @@ install -D -m644 "$HERE/overlay/usr/share/xdg-desktop-portal/portals/bc.portal" 
 install -D -m644 "$HERE/overlay/usr/share/xdg-desktop-portal/bc-portals.conf" "$R/usr/share/xdg-desktop-portal/bc-portals.conf"
 # Tienda sin contraseña para administradores con sesión activa (polkit + ayudante restringido)
 install -D -m755 "$HERE/overlay/usr/lib/bc/bc-paquetes" "$R/usr/lib/bc/bc-paquetes"
+install -D -m755 "$HERE/overlay/usr/lib/bc/sin-huella" "$R/usr/lib/bc/sin-huella"
+install -D -m644 "$HERE/overlay/usr/lib/tmpfiles.d/bc-huella.conf" "$R/usr/lib/tmpfiles.d/bc-huella.conf"
 install -D -m644 "$HERE/overlay/usr/share/polkit-1/actions/org.bcos.paquetes.policy" "$R/usr/share/polkit-1/actions/org.bcos.paquetes.policy"
 install -D -m644 "$HERE/overlay/etc/polkit-1/rules.d/50-bcos-paquetes.rules" "$R/etc/polkit-1/rules.d/50-bcos-paquetes.rules"
 # Firma del repositorio [bc]: si está la clave pública del creador (build/repo/bcos-repo.asc), pacman la confía y
@@ -225,7 +227,7 @@ chmod 755 "$R/usr/lib/bc-install/bc-install"; ln -sf ../lib/bc-install/bc-instal
 install -D -m644 "$HERE/overlay/etc/greetd/config.toml" "$R/etc/greetd/config.toml"
 install -m755 "$HERE/overlay/usr/bin/bc-greeter-session" "$R/usr/bin/bc-greeter-session"
 install -D -m644 "$HERE/overlay/usr/lib/tmpfiles.d/bc-greeter.conf" "$R/usr/lib/tmpfiles.d/bc-greeter.conf"
-install -m644 "$HERE/overlay/etc/pam.d/bc-lock" "$R/etc/pam.d/bc-lock"
+install -m644 "$HERE/overlay/etc/pam.d/bc-lock" "$HERE/overlay/etc/pam.d/polkit-1" "$R/etc/pam.d/"
 install -m644 "$HERE/overlay/etc/systemd/system/bc-login-fallback.path" "$HERE/overlay/etc/systemd/system/bc-login-fallback.service" "$R/etc/systemd/system/"
 install -m755 "$HERE/overlay/usr/bin/bc-drivers" "$R/usr/bin/bc-drivers"
 install -m644 "$HERE/overlay/etc/systemd/system/bc-drivers.service" "$R/etc/systemd/system/bc-drivers.service"

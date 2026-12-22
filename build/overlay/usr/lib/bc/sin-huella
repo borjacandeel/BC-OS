@@ -1,0 +1,5 @@
+#!/bin/sh
+# PAM (polkit-1) pregunta: ¿se salta la huella? 0 = sí (no hay huellas registradas o se eligió «Usar contraseña…»).
+[ -d "/var/lib/fprint/${PAM_USER:?}" ] || exit 0
+[ -e "/run/bc-huella/$(id -u "$PAM_USER")" ] && exit 0
+exit 1

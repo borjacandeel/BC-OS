@@ -1,0 +1,8 @@
+#%PAM-1.0
+# Autorización de administrador en BC OS: primero la huella (si hay alguna registrada) y, si no, la contraseña.
+auth     [success=1 default=ignore] pam_exec.so quiet /usr/lib/bc/sin-huella
+-auth    sufficient   pam_fprintd.so max-tries=3 timeout=20
+auth     include      system-auth
+account  include      system-auth
+password include      system-auth
+session  include      system-auth

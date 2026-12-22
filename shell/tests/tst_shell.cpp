@@ -1,5 +1,7 @@
 #include "../src/imagelab.h"
+#include "../src/polkitagent.h"
 #include <QPainter>
+#include <QDBusMetaType>
 #include <QDir>
 #include <QFile>
 #include <QSignalSpy>
@@ -89,6 +91,14 @@ private slots:
         const QVariantList c = b.crumbs();
         QCOMPARE(c.last().toMap().value("name").toString(), QString("Sub"));
         QCOMPARE(c.first().toMap().value("path").toString(), QString("/"));
+    }
+    void autorizacion() {
+        QVERIFY(PolkitAgent::isFingerPrompt("Place your finger on the fingerprint reader")); QVERIFY(PolkitAgent::isFingerPrompt("Pase el dedo por el lector"));
+        QVERIFY(!PolkitAgent::isFingerPrompt("Password: "));
+        QCOMPARE(PolkitAgent::unescape("Contrase\\303\\261a:\\n"), QString::fromUtf8("Contraseña:")); QCOMPARE(PolkitAgent::unescape("a\\\\b\\\"c"), QString("a\\b\"c"));
+        // El panel entiende la petición tal como la manda polkit: a(sa{sv})
+        PolkitAgent a; QCOMPARE(QString(QDBusMetaType::typeToSignature(QMetaType::fromType<QList<PolkitSubject>>())), QString("a(sa{sv})"));
+        QVERIFY(!a.active());
     }
     void herramientasDeImagen() {
         // Sujeto: un círculo claro sobre un fondo liso se separa entero; un fondo sin nada no da sujeto
