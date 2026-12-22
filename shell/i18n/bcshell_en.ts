@@ -4,636 +4,2838 @@
 <context>
     <name>AppMenus</name>
     <message>
-        <location filename="../qml/AppMenus.qml" line="7"/>
         <source>Archivos</source>
         <translation>Files</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="7"/>
-        <source>Monitor del sistema</source>
-        <translation>System Monitor</translation>
-    </message>
-    <message>
-        <location filename="../qml/AppMenus.qml" line="7"/>
-        <source>Configuración</source>
-        <translation>Settings</translation>
-    </message>
-    <message>
-        <location filename="../qml/AppMenus.qml" line="8"/>
         <source>Tienda</source>
         <translation>Store</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="8"/>
         <source>Terminal</source>
         <translation>Terminal</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="8"/>
         <source>Firefox</source>
         <translation>Firefox</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="8"/>
-        <location filename="../qml/AppMenus.qml" line="46"/>
         <source>Escritorio</source>
         <translation>Desktop</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="18"/>
         <source>Ventana</source>
         <translation>Window</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="19"/>
         <source>Minimizar</source>
         <translation>Minimize</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="20"/>
         <source>Pantalla completa</source>
         <translation>Full screen</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="21"/>
-        <source>Flotante / mosaico (esta ventana)</source>
-        <translation>Floating / tiled (this window)</translation>
-    </message>
-    <message>
-        <location filename="../qml/AppMenus.qml" line="23"/>
-        <source>Mostrar escritorio siguiente</source>
-        <translation>Next workspace</translation>
-    </message>
-    <message>
-        <location filename="../qml/AppMenus.qml" line="27"/>
-        <source>Alternar mosaico / flotante</source>
-        <translation>Toggle tiling / floating</translation>
-    </message>
-    <message>
-        <location filename="../qml/AppMenus.qml" line="28"/>
-        <source>Ver</source>
-        <translation>View</translation>
-    </message>
-    <message>
-        <location filename="../qml/AppMenus.qml" line="31"/>
         <source>Ayuda</source>
         <translation>Help</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="31"/>
-        <location filename="../qml/AppMenus.qml" line="79"/>
-        <source>Acerca de BC OS</source>
-        <translation>About BC OS</translation>
-    </message>
-    <message>
-        <location filename="../qml/AppMenus.qml" line="32"/>
         <source>Atajos de teclado</source>
         <translation>Keyboard shortcuts</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="37"/>
-        <location filename="../qml/AppMenus.qml" line="52"/>
-        <location filename="../qml/AppMenus.qml" line="59"/>
-        <location filename="../qml/AppMenus.qml" line="66"/>
-        <location filename="../qml/AppMenus.qml" line="71"/>
         <source>Archivo</source>
         <translation>File</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="38"/>
-        <source>Nueva carpeta…</source>
-        <translation>New Folder…</translation>
-    </message>
-    <message>
-        <location filename="../qml/AppMenus.qml" line="39"/>
         <source>Abrir</source>
         <translation>Open</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="40"/>
-        <location filename="../qml/AppMenus.qml" line="54"/>
-        <location filename="../qml/AppMenus.qml" line="59"/>
-        <location filename="../qml/AppMenus.qml" line="73"/>
         <source>Cerrar ventana</source>
         <translation>Close Window</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="41"/>
-        <location filename="../qml/AppMenus.qml" line="55"/>
-        <location filename="../qml/AppMenus.qml" line="60"/>
-        <location filename="../qml/AppMenus.qml" line="74"/>
-        <source>Editar</source>
-        <translation>Edit</translation>
-    </message>
-    <message>
-        <location filename="../qml/AppMenus.qml" line="42"/>
-        <source>Renombrar…</source>
-        <translation>Rename…</translation>
-    </message>
-    <message>
-        <location filename="../qml/AppMenus.qml" line="43"/>
         <source>Mover a la papelera</source>
         <translation>Move to Trash</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="44"/>
-        <source>Vaciar papelera</source>
-        <translation>Empty Trash</translation>
-    </message>
-    <message>
-        <location filename="../qml/AppMenus.qml" line="46"/>
         <source>Inicio</source>
         <translation>Home</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="47"/>
         <source>Documentos</source>
         <translation>Documents</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="47"/>
         <source>Descargas</source>
         <translation>Downloads</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="48"/>
         <source>Imágenes</source>
         <translation>Pictures</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="48"/>
         <source>Música</source>
         <translation>Music</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="49"/>
+        <source>Monitor de Actividad</source>
+        <translation>Activity Monitor</translation>
+    </message>
+    <message>
+        <source>Ajustes del Sistema</source>
+        <translation>System Settings</translation>
+    </message>
+    <message>
+        <source>Calculadora</source>
+        <translation>Calculator</translation>
+    </message>
+    <message>
+        <source>Notas</source>
+        <translation>Notes</translation>
+    </message>
+    <message>
+        <source>Vista previa</source>
+        <translation>Preview</translation>
+    </message>
+    <message>
+        <source>Recordatorios</source>
+        <translation>Reminders</translation>
+    </message>
+    <message>
+        <source>Calendario</source>
+        <translation>Calendar</translation>
+    </message>
+    <message>
+        <source>Reloj</source>
+        <translation>Clock</translation>
+    </message>
+    <message>
+        <source>Salir de %1</source>
+        <translation>Quit %1</translation>
+    </message>
+    <message>
+        <source>Acerca de %1</source>
+        <translation>About %1</translation>
+    </message>
+    <message>
+        <source>Ajustes…</source>
+        <translation>Settings…</translation>
+    </message>
+    <message>
+        <source>Ocultar %1</source>
+        <translation>Hide %1</translation>
+    </message>
+    <message>
+        <source>Ocultar otros</source>
+        <translation>Hide Others</translation>
+    </message>
+    <message>
+        <source>Mostrar todo</source>
+        <translation>Show All</translation>
+    </message>
+    <message>
+        <source>Edición</source>
+        <translation>Edit</translation>
+    </message>
+    <message>
+        <source>Deshacer</source>
+        <translation>Undo</translation>
+    </message>
+    <message>
+        <source>Rehacer</source>
+        <translation>Redo</translation>
+    </message>
+    <message>
+        <source>Cortar</source>
+        <translation>Cut</translation>
+    </message>
+    <message>
+        <source>Copiar</source>
+        <translation>Copy</translation>
+    </message>
+    <message>
+        <source>Pegar</source>
+        <translation>Paste</translation>
+    </message>
+    <message>
+        <source>Seleccionar todo</source>
+        <translation>Select All</translation>
+    </message>
+    <message>
+        <source>Consultar en el diccionario</source>
+        <translation>Look Up in Dictionary</translation>
+    </message>
+    <message>
+        <source>Historial del portapapeles</source>
+        <translation>Clipboard History</translation>
+    </message>
+    <message>
+        <source>Emoji y símbolos</source>
+        <translation>Emoji &amp; Symbols</translation>
+    </message>
+    <message>
+        <source>Buscar</source>
+        <translation>Search</translation>
+    </message>
+    <message>
+        <source>Buscar…</source>
+        <translation>Find…</translation>
+    </message>
+    <message>
+        <source>Buscar siguiente</source>
+        <translation>Find Next</translation>
+    </message>
+    <message>
+        <source>Zoom</source>
+        <translation>Zoom</translation>
+    </message>
+    <message>
+        <source>Mover y redimensionar</source>
+        <translation>Move &amp; Resize</translation>
+    </message>
+    <message>
+        <source>Mitad izquierda</source>
+        <translation>Left Half</translation>
+    </message>
+    <message>
+        <source>Mitad derecha</source>
+        <translation>Right Half</translation>
+    </message>
+    <message>
+        <source>Rellenar</source>
+        <translation>Fill</translation>
+    </message>
+    <message>
+        <source>Centrar</source>
+        <translation>Center</translation>
+    </message>
+    <message>
+        <source>Flotante</source>
+        <translation>Floating</translation>
+    </message>
+    <message>
+        <source>Mission Control</source>
+        <translation>Mission Control</translation>
+    </message>
+    <message>
+        <source>Escritorio siguiente</source>
+        <translation>Next Desktop</translation>
+    </message>
+    <message>
+        <source>Traer todo al frente</source>
+        <translation>Bring All to Front</translation>
+    </message>
+    <message>
+        <source>Mosaico automático</source>
+        <translation>Automatic Tiling</translation>
+    </message>
+    <message>
+        <source>Visualización</source>
+        <translation>View</translation>
+    </message>
+    <message>
+        <source>Ayuda de BC OS</source>
+        <translation>BC OS Help</translation>
+    </message>
+    <message>
+        <source>Nueva carpeta</source>
+        <translation>New folder</translation>
+    </message>
+    <message>
+        <source>Nueva pestaña</source>
+        <translation>New Tab</translation>
+    </message>
+    <message>
+        <source>Vista rápida</source>
+        <translation>Quick Look</translation>
+    </message>
+    <message>
+        <source>Etiquetas</source>
+        <translation>Tags</translation>
+    </message>
+    <message>
+        <source>Rojo</source>
+        <translation>Red</translation>
+    </message>
+    <message>
+        <source>Naranja</source>
+        <translation>Orange</translation>
+    </message>
+    <message>
+        <source>Amarillo</source>
+        <translation>Yellow</translation>
+    </message>
+    <message>
+        <source>Verde</source>
+        <translation>Green</translation>
+    </message>
+    <message>
+        <source>Azul</source>
+        <translation>Blue</translation>
+    </message>
+    <message>
+        <source>Morado</source>
+        <translation>Purple</translation>
+    </message>
+    <message>
+        <source>Quitar etiquetas</source>
+        <translation>Remove Tags</translation>
+    </message>
+    <message>
+        <source>Renombrar</source>
+        <translation>Rename</translation>
+    </message>
+    <message>
+        <source>Vaciar papelera…</source>
+        <translation>Empty Trash…</translation>
+    </message>
+    <message>
+        <source>Como iconos</source>
+        <translation>as Icons</translation>
+    </message>
+    <message>
+        <source>Como lista</source>
+        <translation>as List</translation>
+    </message>
+    <message>
+        <source>Como columnas</source>
+        <translation>as Columns</translation>
+    </message>
+    <message>
+        <source>Como galería</source>
+        <translation>as Gallery</translation>
+    </message>
+    <message>
+        <source>Ordenar por</source>
+        <translation>Sort By</translation>
+    </message>
+    <message>
+        <source>Nombre</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <source>Clase</source>
+        <translation>Kind</translation>
+    </message>
+    <message>
+        <source>Fecha de modificación</source>
+        <translation>Date Modified</translation>
+    </message>
+    <message>
+        <source>Tamaño</source>
+        <translation>Size</translation>
+    </message>
+    <message>
+        <source>Usar grupos</source>
+        <translation>Use Groups</translation>
+    </message>
+    <message>
+        <source>Barra de pestañas</source>
+        <translation>Tab Bar</translation>
+    </message>
+    <message>
+        <source>Barra de ruta</source>
+        <translation>Path Bar</translation>
+    </message>
+    <message>
+        <source>Barra de estado</source>
+        <translation>Status Bar</translation>
+    </message>
+    <message>
+        <source>Ocultar barra lateral</source>
+        <translation>Hide Sidebar</translation>
+    </message>
+    <message>
+        <source>Mostrar vista previa</source>
+        <translation>Show Preview</translation>
+    </message>
+    <message>
+        <source>Ir</source>
+        <translation>Go</translation>
+    </message>
+    <message>
+        <source>Atrás</source>
+        <translation>Back</translation>
+    </message>
+    <message>
+        <source>Adelante</source>
+        <translation>Forward</translation>
+    </message>
+    <message>
+        <source>Carpeta superior</source>
+        <translation>Enclosing Folder</translation>
+    </message>
+    <message>
         <source>Papelera</source>
         <translation>Trash</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="53"/>
         <source>Buscar software</source>
         <translation>Search software</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="55"/>
         <source>Actualizar sistema</source>
         <translation>Update system</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="56"/>
         <source>Resultados</source>
         <translation>Results</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="56"/>
         <source>Instaladas</source>
         <translation>Installed</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="60"/>
-        <location filename="../qml/AppMenus.qml" line="74"/>
-        <source>Sin acciones</source>
-        <translation>No actions</translation>
-    </message>
-    <message>
-        <location filename="../qml/AppMenus.qml" line="61"/>
-        <source>Apariencia</source>
-        <translation>Appearance</translation>
-    </message>
-    <message>
-        <location filename="../qml/AppMenus.qml" line="61"/>
         <source>Sonido</source>
         <translation>Sound</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="62"/>
         <source>Red</source>
         <translation>Network</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="62"/>
-        <source>Energía</source>
-        <translation>Power</translation>
-    </message>
-    <message>
-        <location filename="../qml/AppMenus.qml" line="63"/>
         <source>Usuarios</source>
         <translation>Users</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="63"/>
-        <source>Acerca de</source>
-        <translation>About</translation>
-    </message>
-    <message>
-        <location filename="../qml/AppMenus.qml" line="66"/>
         <source>Nueva ventana de Archivos</source>
         <translation>New Files Window</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="67"/>
         <source>Nueva terminal</source>
         <translation>New Terminal</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="72"/>
         <source>Nueva ventana</source>
         <translation>New Window</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="80"/>
-        <source>Configuración…</source>
-        <translation>Settings…</translation>
-    </message>
-    <message>
-        <location filename="../qml/AppMenus.qml" line="81"/>
         <source>Bloquear pantalla</source>
         <translation>Lock Screen</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="82"/>
         <source>Cerrar sesión…</source>
         <translation>Log Out…</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="83"/>
         <source>Reiniciar…</source>
         <translation>Restart…</translation>
     </message>
     <message>
-        <location filename="../qml/AppMenus.qml" line="84"/>
+        <source>Wi-Fi</source>
+        <translation>Wi-Fi</translation>
+    </message>
+    <message>
+        <source>Bluetooth</source>
+        <translation>Bluetooth</translation>
+    </message>
+    <message>
+        <source>Batería</source>
+        <translation>Battery</translation>
+    </message>
+    <message>
+        <source>General</source>
+        <translation>General</translation>
+    </message>
+    <message>
+        <source>Accesibilidad</source>
+        <translation>Accessibility</translation>
+    </message>
+    <message>
+        <source>Aspecto</source>
+        <translation>Appearance</translation>
+    </message>
+    <message>
+        <source>Barra de menús</source>
+        <translation>Menu Bar</translation>
+    </message>
+    <message>
+        <source>Escritorio y Dock</source>
+        <translation>Desktop &amp; Dock</translation>
+    </message>
+    <message>
+        <source>Fondo de pantalla</source>
+        <translation>Wallpaper</translation>
+    </message>
+    <message>
+        <source>Pantallas</source>
+        <translation>Displays</translation>
+    </message>
+    <message>
+        <source>Notificaciones</source>
+        <translation>Notifications</translation>
+    </message>
+    <message>
+        <source>Teclado</source>
+        <translation>Keyboard</translation>
+    </message>
+    <message>
+        <source>Nueva carpeta en el escritorio</source>
+        <translation>New Folder on Desktop</translation>
+    </message>
+    <message>
+        <source>Ordenar escritorio por nombre</source>
+        <translation>Sort Desktop by Name</translation>
+    </message>
+    <message>
+        <source>Aplicaciones</source>
+        <translation>Apps</translation>
+    </message>
+    <message>
+        <source>Acerca de este equipo</source>
+        <translation>About This Computer</translation>
+    </message>
+    <message>
+        <source>Ajustes del Sistema…</source>
+        <translation>System Settings…</translation>
+    </message>
+    <message>
+        <source>Tienda…</source>
+        <translation>Store…</translation>
+    </message>
+    <message>
+        <source>Forzar salida…</source>
+        <translation>Force Quit…</translation>
+    </message>
+    <message>
+        <source>Reposo</source>
+        <translation>Sleep</translation>
+    </message>
+    <message>
         <source>Apagar…</source>
         <translation>Shut Down…</translation>
     </message>
 </context>
 <context>
+    <name>AssistantCore</name>
+    <message>
+        <source>hoy</source>
+        <translation>today</translation>
+    </message>
+    <message>
+        <source>mañana</source>
+        <translation>tomorrow</translation>
+    </message>
+    <message>
+        <source>pasado mañana</source>
+        <translation>the day after tomorrow</translation>
+    </message>
+    <message>
+        <source>el %1</source>
+        <translation>on %1</translation>
+    </message>
+    <message>
+        <source>1 hora</source>
+        <translation>1 hour</translation>
+    </message>
+    <message>
+        <source>%1 horas</source>
+        <translation>%1 hours</translation>
+    </message>
+    <message>
+        <source>1 minuto</source>
+        <translation>1 minute</translation>
+    </message>
+    <message>
+        <source>%1 minutos</source>
+        <translation>%1 minutes</translation>
+    </message>
+    <message>
+        <source>1 segundo</source>
+        <translation>1 second</translation>
+    </message>
+    <message>
+        <source>%1 segundos</source>
+        <translation>%1 seconds</translation>
+    </message>
+    <message>
+        <source>y</source>
+        <translation>and</translation>
+    </message>
+    <message>
+        <source>0 segundos</source>
+        <translation>0 seconds</translation>
+    </message>
+    <message>
+        <source>Temporizador</source>
+        <translation>Timer</translation>
+    </message>
+    <message>
+        <source>Recordatorios</source>
+        <translation>Reminders</translation>
+    </message>
+    <message>
+        <source>Se acabó el tiempo</source>
+        <translation>Time’s up</translation>
+    </message>
+    <message>
+        <source>Era a las %1</source>
+        <translation>It was for %1</translation>
+    </message>
+    <message>
+        <source>Ahora</source>
+        <translation>Now</translation>
+    </message>
+    <message>
+        <source>No encuentro nada que se llame «%1».</source>
+        <translation>I can’t find anything called “%1”.</translation>
+    </message>
+    <message>
+        <source>He encontrado esto:</source>
+        <translation>Here’s what I found:</translation>
+    </message>
+    <message>
+        <source>He encontrado %1 resultados:</source>
+        <translation>I found %1 results:</translation>
+    </message>
+    <message>
+        <source>el Wi‑Fi</source>
+        <translation>Wi‑Fi</translation>
+    </message>
+    <message>
+        <source>el Bluetooth</source>
+        <translation>Bluetooth</translation>
+    </message>
+    <message>
+        <source>el modo oscuro</source>
+        <translation>Dark Mode</translation>
+    </message>
+    <message>
+        <source>No molestar</source>
+        <translation>Do Not Disturb</translation>
+    </message>
+    <message>
+        <source>¡Buenas noches! ¿En qué te ayudo?</source>
+        <translation>Good evening! How can I help?</translation>
+    </message>
+    <message>
+        <source>¡Buenos días! ¿En qué te ayudo?</source>
+        <translation>Good morning! How can I help?</translation>
+    </message>
+    <message>
+        <source>¡Buenas tardes! ¿En qué te ayudo?</source>
+        <translation>Good afternoon! How can I help?</translation>
+    </message>
+    <message>
+        <source>¡Feliz cumpleaños! 🎉</source>
+        <translation>Happy birthday! 🎉</translation>
+    </message>
+    <message>
+        <source>¡Que lo celebres! 🎉</source>
+        <translation>Enjoy the celebration! 🎉</translation>
+    </message>
+    <message>
+        <source>¡De nada!</source>
+        <translation>You’re welcome!</translation>
+    </message>
+    <message>
+        <source>Soy el Asistente de BC OS. Funciono dentro de tu equipo, sin internet ni inteligencia artificial: entiendo órdenes concretas y no envío nada a nadie.</source>
+        <translation>I’m the BC OS Assistant. I run inside your computer, with no internet and no artificial intelligence: I understand specific commands (in Spanish for now) and never send anything to anyone.</translation>
+    </message>
+    <message>
+        <source>Puedo hacer cosas como estas. Pulsa una para probar:</source>
+        <translation>I can do things like these. Click one to try it:</translation>
+    </message>
+    <message>
+        <source>¿Qué tengo mañana?</source>
+        <translation>¿Qué tengo mañana?</translation>
+    </message>
+    <message>
+        <source>Recuérdame a las 18:00 llamar a casa</source>
+        <translation>Recuérdame a las 18:00 llamar a casa</translation>
+    </message>
+    <message>
+        <source>Temporizador de 10 minutos</source>
+        <translation>Temporizador de 10 minutos</translation>
+    </message>
+    <message>
+        <source>¿Qué tiempo hace?</source>
+        <translation>¿Qué tiempo hace?</translation>
+    </message>
+    <message>
+        <source>¿Cuánto es 15 % de 80?</source>
+        <translation>¿Cuánto es 15 % de 80?</translation>
+    </message>
+    <message>
+        <source>20 millas a km</source>
+        <translation>20 millas a km</translation>
+    </message>
+    <message>
+        <source>Activa el modo oscuro</source>
+        <translation>Activa el modo oscuro</translation>
+    </message>
+    <message>
+        <source>Baja el volumen</source>
+        <translation>Baja el volumen</translation>
+    </message>
+    <message>
+        <source>Busca el archivo Notas</source>
+        <translation>Busca el archivo Notas</translation>
+    </message>
+    <message>
+        <source>Abre Calendario</source>
+        <translation>Abre Calendario</translation>
+    </message>
+    <message>
+        <source>Son las %1.</source>
+        <translation>It’s %1.</translation>
+    </message>
+    <message>
+        <source>¡Es hoy!</source>
+        <translation>It’s today!</translation>
+    </message>
+    <message>
+        <source>Falta 1 día.</source>
+        <translation>1 day to go.</translation>
+    </message>
+    <message>
+        <source>Faltan %1 días.</source>
+        <translation>%1 days to go.</translation>
+    </message>
+    <message>
+        <source>No puedo calcular eso.</source>
+        <translation>I can’t work that out.</translation>
+    </message>
+    <message>
+        <source>¿De cuánto tiempo? Por ejemplo: «temporizador de 10 minutos».</source>
+        <translation>For how long? For example: “temporizador de 10 minutos”.</translation>
+    </message>
+    <message>
+        <source>Temporizador de %1</source>
+        <translation>%1 timer</translation>
+    </message>
+    <message>
+        <source>Hecho: %1 y contando.</source>
+        <translation>Done: %1 and counting.</translation>
+    </message>
+    <message>
+        <source>Temporizador cancelado.</source>
+        <translation>Timer canceled.</translation>
+    </message>
+    <message>
+        <source>No hay ningún temporizador en marcha.</source>
+        <translation>There’s no timer running.</translation>
+    </message>
+    <message>
+        <source>Quedan %1.</source>
+        <translation>%1 left.</translation>
+    </message>
+    <message>
+        <source>¿Qué quieres que te recuerde? Por ejemplo: «recuérdame a las 18:00 llamar a casa».</source>
+        <translation>What should I remind you about? For example: “recuérdame a las 18:00 llamar a casa”.</translation>
+    </message>
+    <message>
+        <source>Vale, te lo recuerdo %1 a las %2.</source>
+        <translation>OK, I’ll remind you %1 at %2.</translation>
+    </message>
+    <message>
+        <source>Añadido a Recordatorios.</source>
+        <translation>Added to Reminders.</translation>
+    </message>
+    <message>
+        <source>No tienes nada pendiente.</source>
+        <translation>You have nothing pending.</translation>
+    </message>
+    <message>
+        <source>Tienes 1 recordatorio pendiente:</source>
+        <translation>You have 1 pending reminder:</translation>
+    </message>
+    <message>
+        <source>Tienes %1 recordatorios pendientes:</source>
+        <translation>You have %1 pending reminders:</translation>
+    </message>
+    <message>
+        <source>¿Cómo se llama el evento? Por ejemplo: «crea un evento mañana a las 17:00 Dentista».</source>
+        <translation>What’s the event called? For example: “crea un evento mañana a las 17:00 Dentista”.</translation>
+    </message>
+    <message>
+        <source>No he podido guardarlo en el Calendario.</source>
+        <translation>I couldn’t save it to Calendar.</translation>
+    </message>
+    <message>
+        <source>Lo he puesto en el Calendario.</source>
+        <translation>I’ve added it to Calendar.</translation>
+    </message>
+    <message>
+        <source>todo el día</source>
+        <translation>all day</translation>
+    </message>
+    <message>
+        <source>esta semana</source>
+        <translation>this week</translation>
+    </message>
+    <message>
+        <source>No tienes próximos eventos.</source>
+        <translation>You have no upcoming events.</translation>
+    </message>
+    <message>
+        <source>No tienes nada %1.</source>
+        <translation>You have nothing %1.</translation>
+    </message>
+    <message>
+        <source>Lo próximo es:</source>
+        <translation>Up next:</translation>
+    </message>
+    <message>
+        <source>Tienes 1 evento %1:</source>
+        <translation>You have 1 event %1:</translation>
+    </message>
+    <message>
+        <source>Tienes %1 eventos %2:</source>
+        <translation>You have %1 events %2:</translation>
+    </message>
+    <message>
+        <source>¿Qué apunto? Por ejemplo: «apunta que el código es 42».</source>
+        <translation>What should I write down? For example: “apunta que el código es 42”.</translation>
+    </message>
+    <message>
+        <source>Apuntado en Notas.</source>
+        <translation>Saved to Notes.</translation>
+    </message>
+    <message>
+        <source>Notas</source>
+        <translation>Notes</translation>
+    </message>
+    <message>
+        <source>Aún no sé de qué ciudad. Elígela en el widget de Tiempo del escritorio.</source>
+        <translation>I don’t know your city yet. Choose it in the Weather widget on the desktop.</translation>
+    </message>
+    <message>
+        <source>No tengo datos del tiempo todavía. Prueba en unos segundos.</source>
+        <translation>I don’t have weather data yet. Try again in a few seconds.</translation>
+    </message>
+    <message>
+        <source>Sí, se espera lluvia hacia las %1.</source>
+        <translation>Yes, rain is expected around %1.</translation>
+    </message>
+    <message>
+        <source>No se espera lluvia en las próximas horas.</source>
+        <translation>No rain expected in the next few hours.</translation>
+    </message>
+    <message>
+        <source>%1 ° y %2 en %3.</source>
+        <translation>%1 ° and %2 in %3.</translation>
+    </message>
+    <message>
+        <source>Volumen</source>
+        <translation>Volume</translation>
+    </message>
+    <message>
+        <source>Brillo</source>
+        <translation>Brightness</translation>
+    </message>
+    <message>
+        <source>Este equipo no tiene salida de sonido.</source>
+        <translation>This computer has no sound output.</translation>
+    </message>
+    <message>
+        <source>El brillo de esta pantalla no se puede cambiar desde aquí.</source>
+        <translation>This display’s brightness can’t be changed from here.</translation>
+    </message>
+    <message>
+        <source>Silenciado.</source>
+        <translation>Muted.</translation>
+    </message>
+    <message>
+        <source>Sonido activado.</source>
+        <translation>Sound is on.</translation>
+    </message>
+    <message>
+        <source>%1: %2.</source>
+        <translation>%1: %2.</translation>
+    </message>
+    <message>
+        <source>%1 al %2.</source>
+        <translation>%1 to %2.</translation>
+    </message>
+    <message>
+        <source>Tienes %1 activado.</source>
+        <translation>%1 is on.</translation>
+    </message>
+    <message>
+        <source>Tienes %1 desactivado.</source>
+        <translation>%1 is off.</translation>
+    </message>
+    <message>
+        <source>Este equipo no tiene Wi‑Fi.</source>
+        <translation>This computer has no Wi‑Fi.</translation>
+    </message>
+    <message>
+        <source>Este equipo no tiene Bluetooth.</source>
+        <translation>This computer has no Bluetooth.</translation>
+    </message>
+    <message>
+        <source>He activado %1.</source>
+        <translation>I’ve turned on %1.</translation>
+    </message>
+    <message>
+        <source>He desactivado %1.</source>
+        <translation>I’ve turned off %1.</translation>
+    </message>
+    <message>
+        <source>Este equipo no tiene batería.</source>
+        <translation>This computer has no battery.</translation>
+    </message>
+    <message>
+        <source>%1 % y cargando.</source>
+        <translation>%1 % and charging.</translation>
+    </message>
+    <message>
+        <source>Queda un %1 % de batería.</source>
+        <translation>%1 % battery left.</translation>
+    </message>
+    <message>
+        <source>Papelera vaciada.</source>
+        <translation>Trash emptied.</translation>
+    </message>
+    <message>
+        <source>Suena «%1»%2.</source>
+        <translation>Playing “%1”%2.</translation>
+    </message>
+    <message>
+        <source> de %1</source>
+        <translation> by %1</translation>
+    </message>
+    <message>
+        <source>No está sonando nada.</source>
+        <translation>Nothing is playing.</translation>
+    </message>
+    <message>
+        <source>No hay nada reproduciéndose.</source>
+        <translation>Nothing is playing.</translation>
+    </message>
+    <message>
+        <source>Hecho.</source>
+        <translation>Done.</translation>
+    </message>
+    <message>
+        <source>Ha salido cara.</source>
+        <translation>It’s heads.</translation>
+    </message>
+    <message>
+        <source>Ha salido cruz.</source>
+        <translation>It’s tails.</translation>
+    </message>
+    <message>
+        <source>Dado</source>
+        <translation>Dice</translation>
+    </message>
+    <message>
+        <source>—¿Cuál es el colmo de un informático? —Tener el corazón en modo suspendido.</source>
+        <translation>Why did the computer go to the doctor? It had a virus.</translation>
+    </message>
+    <message>
+        <source>Hay 10 tipos de personas: las que entienden binario y las que no.</source>
+        <translation>There are 10 kinds of people: those who understand binary and those who don’t.</translation>
+    </message>
+    <message>
+        <source>—¿Qué le dice un bit a otro? —Nos vemos en el bus.</source>
+        <translation>What did one bit say to the other? See you on the bus.</translation>
+    </message>
+    <message>
+        <source>No encuentro ninguna app que se llame «%1».</source>
+        <translation>I can’t find an app called “%1”.</translation>
+    </message>
+    <message>
+        <source>No se pudo abrir %1.</source>
+        <translation>Couldn’t open %1.</translation>
+    </message>
+    <message>
+        <source>Abriendo %1.</source>
+        <translation>Opening %1.</translation>
+    </message>
+    <message>
+        <source>%1 no está abierta.</source>
+        <translation>%1 isn’t open.</translation>
+    </message>
+    <message>
+        <source>He cerrado %1.</source>
+        <translation>I’ve closed %1.</translation>
+    </message>
+    <message>
+        <source>Eso no lo sé: no uso internet para responder. Puedo buscarlo en el navegador.</source>
+        <translation>I don’t know that: I don’t use the internet to answer. I can search for it in the browser.</translation>
+    </message>
+    <message>
+        <source>Eso todavía no sé hacerlo.</source>
+        <translation>I can’t do that yet.</translation>
+    </message>
+</context>
+<context>
+    <name>AssistantPanel</name>
+    <message>
+        <source>Asistente</source>
+        <translation>Assistant</translation>
+    </message>
+    <message>
+        <source>¿Qué necesitas?</source>
+        <translation>What do you need?</translation>
+    </message>
+    <message>
+        <source>Temporizador de 10 minutos</source>
+        <translation>Temporizador de 10 minutos</translation>
+    </message>
+    <message>
+        <source>¿Qué tengo mañana?</source>
+        <translation>¿Qué tengo mañana?</translation>
+    </message>
+    <message>
+        <source>¿Qué tiempo hace?</source>
+        <translation>¿Qué tiempo hace?</translation>
+    </message>
+    <message>
+        <source>Activa el modo oscuro</source>
+        <translation>Activa el modo oscuro</translation>
+    </message>
+    <message>
+        <source>¿Qué puedes hacer?</source>
+        <translation>¿Qué puedes hacer?</translation>
+    </message>
+    <message>
+        <source>Terminado</source>
+        <translation>Finished</translation>
+    </message>
+    <message>
+        <source>Cancelado</source>
+        <translation>Canceled</translation>
+    </message>
+    <message>
+        <source>Buscar en internet</source>
+        <translation>Search the Web</translation>
+    </message>
+    <message>
+        <source>Pregunta o pide algo</source>
+        <translation>Ask or request something (in Spanish)</translation>
+    </message>
+</context>
+<context>
+    <name>AuthDialog</name>
+    <message>
+        <source>Tienda</source>
+        <translation>Store</translation>
+    </message>
+    <message>
+        <source>Autorizado</source>
+        <translation>Authorized</translation>
+    </message>
+    <message>
+        <source>«%1» quiere hacer cambios</source>
+        <translation>“%1” wants to make changes</translation>
+    </message>
+    <message>
+        <source>Pon el dedo en el lector de huellas</source>
+        <translation>Place your finger on the fingerprint reader</translation>
+    </message>
+    <message>
+        <source>Introduce la contraseña de «%1» para permitirlo</source>
+        <translation>Enter the password for “%1” to allow this</translation>
+    </message>
+    <message>
+        <source>Contraseña</source>
+        <translation>Password</translation>
+    </message>
+    <message>
+        <source>Usar contraseña…</source>
+        <translation>Use Password…</translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Permitir</source>
+        <translation>Allow</translation>
+    </message>
+</context>
+<context>
+    <name>BatteryRings</name>
+    <message>
+        <source>Ningún dispositivo con batería</source>
+        <translation>No devices with a battery</translation>
+    </message>
+</context>
+<context>
+    <name>CalculatorApp</name>
+    <message>
+        <source>Error</source>
+        <translation>Error</translation>
+    </message>
+</context>
+<context>
+    <name>CalendarApp</name>
+    <message>
+        <source>Calendario</source>
+        <translation>Calendar</translation>
+    </message>
+    <message>
+        <source>lun</source>
+        <translation>Mon</translation>
+    </message>
+    <message>
+        <source>mar</source>
+        <translation>Tue</translation>
+    </message>
+    <message>
+        <source>mié</source>
+        <translation>Wed</translation>
+    </message>
+    <message>
+        <source>jue</source>
+        <translation>Thu</translation>
+    </message>
+    <message>
+        <source>vie</source>
+        <translation>Fri</translation>
+    </message>
+    <message>
+        <source>sáb</source>
+        <translation>Sat</translation>
+    </message>
+    <message>
+        <source>dom</source>
+        <translation>Sun</translation>
+    </message>
+    <message>
+        <source>Casa</source>
+        <translation>Home</translation>
+    </message>
+    <message>
+        <source>Trabajo</source>
+        <translation>Work</translation>
+    </message>
+    <message>
+        <source>Estudio</source>
+        <translation>Study</translation>
+    </message>
+    <message>
+        <source>Familia</source>
+        <translation>Family</translation>
+    </message>
+    <message>
+        <source>Sin título</source>
+        <translation>Untitled</translation>
+    </message>
+    <message>
+        <source>Año Nuevo</source>
+        <translation>New Year’s Day</translation>
+    </message>
+    <message>
+        <source>Reyes</source>
+        <translation>Epiphany</translation>
+    </message>
+    <message>
+        <source>Día del Trabajador</source>
+        <translation>Labor Day</translation>
+    </message>
+    <message>
+        <source>Asunción</source>
+        <translation>Assumption</translation>
+    </message>
+    <message>
+        <source>Fiesta Nacional</source>
+        <translation>National Day</translation>
+    </message>
+    <message>
+        <source>Todos los Santos</source>
+        <translation>All Saints’ Day</translation>
+    </message>
+    <message>
+        <source>Constitución</source>
+        <translation>Constitution Day</translation>
+    </message>
+    <message>
+        <source>Inmaculada</source>
+        <translation>Immaculate Conception</translation>
+    </message>
+    <message>
+        <source>Navidad</source>
+        <translation>Christmas Day</translation>
+    </message>
+    <message>
+        <source>Viernes Santo</source>
+        <translation>Good Friday</translation>
+    </message>
+    <message>
+        <source>Revisión de diseño</source>
+        <translation>Design Review</translation>
+    </message>
+    <message>
+        <source>Día</source>
+        <translation>Day</translation>
+    </message>
+    <message>
+        <source>Semana</source>
+        <translation>Week</translation>
+    </message>
+    <message>
+        <source>Mes</source>
+        <translation>Month</translation>
+    </message>
+    <message>
+        <source>Año</source>
+        <translation>Year</translation>
+    </message>
+    <message>
+        <source>En este equipo</source>
+        <translation>On This Computer</translation>
+    </message>
+    <message>
+        <source>Otros</source>
+        <translation>Other</translation>
+    </message>
+    <message>
+        <source>Festivos de España</source>
+        <translation>Holidays in Spain</translation>
+    </message>
+    <message>
+        <source>Hoy</source>
+        <translation>Today</translation>
+    </message>
+    <message>
+        <source>%1 más…</source>
+        <translation>%1 more…</translation>
+    </message>
+    <message>
+        <source>todo el día</source>
+        <translation>all day</translation>
+    </message>
+    <message>
+        <source>Buscar</source>
+        <translation>Search</translation>
+    </message>
+    <message>
+        <source>Sin resultados</source>
+        <translation>No results</translation>
+    </message>
+    <message>
+        <source>Eliminar calendario</source>
+        <translation>Delete Calendar</translation>
+    </message>
+    <message>
+        <source>Evento nuevo</source>
+        <translation>New Event</translation>
+    </message>
+    <message>
+        <source>Título</source>
+        <translation>Title</translation>
+    </message>
+    <message>
+        <source>Hora</source>
+        <translation>Time</translation>
+    </message>
+    <message>
+        <source>Todo el día</source>
+        <translation>All day</translation>
+    </message>
+    <message>
+        <source>Duración</source>
+        <translation>Duration</translation>
+    </message>
+    <message>
+        <source>día</source>
+        <translation>day</translation>
+    </message>
+    <message>
+        <source>días</source>
+        <translation>days</translation>
+    </message>
+    <message>
+        <source>minutos</source>
+        <translation>minutes</translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Añadir</source>
+        <translation>Add</translation>
+    </message>
+    <message>
+        <source>Color</source>
+        <translation>Color</translation>
+    </message>
+    <message>
+        <source>Eliminar evento</source>
+        <translation>Delete Event</translation>
+    </message>
+</context>
+<context>
+    <name>ChooserApp</name>
+    <message>
+        <source>Guardar</source>
+        <translation>Save</translation>
+    </message>
+    <message>
+        <source>Abrir</source>
+        <translation>Open</translation>
+    </message>
+    <message>
+        <source>Elegir</source>
+        <translation>Choose</translation>
+    </message>
+    <message>
+        <source>carpeta sin título</source>
+        <translation>untitled folder</translation>
+    </message>
+    <message>
+        <source>carpeta sin título %1</source>
+        <translation>untitled folder %1</translation>
+    </message>
+    <message>
+        <source>Sin título</source>
+        <translation>Untitled</translation>
+    </message>
+    <message>
+        <source>Inicio</source>
+        <translation>Home</translation>
+    </message>
+    <message>
+        <source>Buscar</source>
+        <translation>Search</translation>
+    </message>
+    <message>
+        <source>Favoritos</source>
+        <translation>Favorites</translation>
+    </message>
+    <message>
+        <source>Escritorio</source>
+        <translation>Desktop</translation>
+    </message>
+    <message>
+        <source>Documentos</source>
+        <translation>Documents</translation>
+    </message>
+    <message>
+        <source>Descargas</source>
+        <translation>Downloads</translation>
+    </message>
+    <message>
+        <source>Imágenes</source>
+        <translation>Pictures</translation>
+    </message>
+    <message>
+        <source>Música</source>
+        <translation>Music</translation>
+    </message>
+    <message>
+        <source>Ubicaciones</source>
+        <translation>Locations</translation>
+    </message>
+    <message>
+        <source>Este equipo</source>
+        <translation>This Computer</translation>
+    </message>
+    <message>
+        <source>Guardar como:</source>
+        <translation>Save As:</translation>
+    </message>
+    <message>
+        <source>Sin resultados</source>
+        <translation>No results</translation>
+    </message>
+    <message>
+        <source>Carpeta vacía</source>
+        <translation>Empty folder</translation>
+    </message>
+    <message>
+        <source>Nombre</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <source>Fecha de modificación</source>
+        <translation>Date Modified</translation>
+    </message>
+    <message>
+        <source>Tamaño</source>
+        <translation>Size</translation>
+    </message>
+    <message>
+        <source>Nueva carpeta</source>
+        <translation>New folder</translation>
+    </message>
+    <message>
+        <source>Formato:</source>
+        <translation>Format:</translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>«%1» ya existe. ¿Quieres reemplazarlo?</source>
+        <translation>“%1” already exists. Do you want to replace it?</translation>
+    </message>
+    <message>
+        <source>Ya existe un archivo con el mismo nombre en «%1». Si lo reemplazas, se sobrescribirá su contenido.</source>
+        <translation>A file with the same name already exists in “%1”. Replacing it will overwrite its current contents.</translation>
+    </message>
+    <message>
+        <source>Reemplazar</source>
+        <translation>Replace</translation>
+    </message>
+</context>
+<context>
     <name>ClipboardPopup</name>
     <message>
-        <location filename="../qml/ClipboardPopup.qml" line="16"/>
         <source>Portapapeles</source>
         <translation>Clipboard</translation>
     </message>
     <message>
-        <location filename="../qml/ClipboardPopup.qml" line="20"/>
         <source>Borrar todo</source>
         <translation>Clear all</translation>
     </message>
     <message>
-        <location filename="../qml/ClipboardPopup.qml" line="44"/>
         <source>Todavía no has copiado nada</source>
-        <translation>You haven&apos;t copied anything yet</translation>
+        <translation>You haven't copied anything yet</translation>
     </message>
     <message>
-        <location filename="../qml/ClipboardPopup.qml" line="44"/>
         <source>El historial no está disponible (falta cliphist)</source>
         <translation>History is not available (cliphist is missing)</translation>
     </message>
 </context>
 <context>
+    <name>ClockApp</name>
+    <message>
+        <source>Reloj</source>
+        <translation>Clock</translation>
+    </message>
+    <message>
+        <source>Madrid</source>
+        <translation>Madrid</translation>
+    </message>
+    <message>
+        <source>Canarias</source>
+        <translation>Canary Islands</translation>
+    </message>
+    <message>
+        <source>Lisboa</source>
+        <translation>Lisbon</translation>
+    </message>
+    <message>
+        <source>Londres</source>
+        <translation>London</translation>
+    </message>
+    <message>
+        <source>París</source>
+        <translation>Paris</translation>
+    </message>
+    <message>
+        <source>Berlín</source>
+        <translation>Berlin</translation>
+    </message>
+    <message>
+        <source>Moscú</source>
+        <translation>Moscow</translation>
+    </message>
+    <message>
+        <source>Dubái</source>
+        <translation>Dubai</translation>
+    </message>
+    <message>
+        <source>Bombay</source>
+        <translation>Mumbai</translation>
+    </message>
+    <message>
+        <source>Singapur</source>
+        <translation>Singapore</translation>
+    </message>
+    <message>
+        <source>Pekín</source>
+        <translation>Beijing</translation>
+    </message>
+    <message>
+        <source>Tokio</source>
+        <translation>Tokyo</translation>
+    </message>
+    <message>
+        <source>Sídney</source>
+        <translation>Sydney</translation>
+    </message>
+    <message>
+        <source>Honolulu</source>
+        <translation>Honolulu</translation>
+    </message>
+    <message>
+        <source>Los Ángeles</source>
+        <translation>Los Angeles</translation>
+    </message>
+    <message>
+        <source>Ciudad de México</source>
+        <translation>Mexico City</translation>
+    </message>
+    <message>
+        <source>Bogotá</source>
+        <translation>Bogotá</translation>
+    </message>
+    <message>
+        <source>Nueva York</source>
+        <translation>New York</translation>
+    </message>
+    <message>
+        <source>Buenos Aires</source>
+        <translation>Buenos Aires</translation>
+    </message>
+    <message>
+        <source>São Paulo</source>
+        <translation>São Paulo</translation>
+    </message>
+    <message>
+        <source>Ayer</source>
+        <translation>Yesterday</translation>
+    </message>
+    <message>
+        <source>Mañana</source>
+        <translation>Tomorrow</translation>
+    </message>
+    <message>
+        <source>Hoy</source>
+        <translation>Today</translation>
+    </message>
+    <message>
+        <source>%1 h</source>
+        <translation>%1 h</translation>
+    </message>
+    <message>
+        <source>Temporizador</source>
+        <translation>Timer</translation>
+    </message>
+    <message>
+        <source>El tiempo ha terminado.</source>
+        <translation>The timer has ended.</translation>
+    </message>
+    <message>
+        <source>Hora mundial</source>
+        <translation>World Clock</translation>
+    </message>
+    <message>
+        <source>Cronómetro</source>
+        <translation>Stopwatch</translation>
+    </message>
+    <message>
+        <source>Añadir ciudad</source>
+        <translation>Add City</translation>
+    </message>
+    <message>
+        <source>Vuelta</source>
+        <translation>Lap</translation>
+    </message>
+    <message>
+        <source>Restablecer</source>
+        <translation>Reset</translation>
+    </message>
+    <message>
+        <source>Detener</source>
+        <translation>Stop</translation>
+    </message>
+    <message>
+        <source>Iniciar</source>
+        <translation>Start</translation>
+    </message>
+    <message>
+        <source>Vuelta %1</source>
+        <translation>Lap %1</translation>
+    </message>
+    <message>
+        <source>horas</source>
+        <translation>hours</translation>
+    </message>
+    <message>
+        <source>min</source>
+        <translation>min</translation>
+    </message>
+    <message>
+        <source>s</source>
+        <translation>s</translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Pausa</source>
+        <translation>Pause</translation>
+    </message>
+    <message>
+        <source>Reanudar</source>
+        <translation>Resume</translation>
+    </message>
+</context>
+<context>
+    <name>ColorPicker</name>
+    <message>
+        <source>Hex</source>
+        <translation>Hex</translation>
+    </message>
+    <message>
+        <source>Cuentagotas</source>
+        <translation>Eyedropper</translation>
+    </message>
+</context>
+<context>
     <name>ControlCenter</name>
     <message>
-        <location filename="../qml/ControlCenter.qml" line="46"/>
-        <location filename="../qml/ControlCenter.qml" line="80"/>
         <source>No disponible</source>
         <translation>Not available</translation>
     </message>
     <message>
-        <location filename="../qml/ControlCenter.qml" line="71"/>
         <source>Wi-Fi</source>
         <translation>Wi-Fi</translation>
     </message>
     <message>
-        <location filename="../qml/ControlCenter.qml" line="71"/>
         <source>Red</source>
         <translation>Network</translation>
     </message>
     <message>
-        <location filename="../qml/ControlCenter.qml" line="72"/>
         <source>Conectado</source>
         <translation>Connected</translation>
     </message>
     <message>
-        <location filename="../qml/ControlCenter.qml" line="73"/>
-        <location filename="../qml/ControlCenter.qml" line="80"/>
-        <location filename="../qml/ControlCenter.qml" line="85"/>
         <source>Desactivado</source>
         <translation>Off</translation>
     </message>
     <message>
-        <location filename="../qml/ControlCenter.qml" line="73"/>
         <source>Sin conexión</source>
         <translation>Not connected</translation>
     </message>
     <message>
-        <location filename="../qml/ControlCenter.qml" line="79"/>
         <source>Bluetooth</source>
         <translation>Bluetooth</translation>
     </message>
     <message>
-        <location filename="../qml/ControlCenter.qml" line="80"/>
-        <location filename="../qml/ControlCenter.qml" line="85"/>
         <source>Activado</source>
         <translation>On</translation>
     </message>
     <message>
-        <location filename="../qml/ControlCenter.qml" line="85"/>
         <source>No molestar</source>
         <translation>Do Not Disturb</translation>
     </message>
     <message>
-        <location filename="../qml/ControlCenter.qml" line="91"/>
         <source>Sonido</source>
         <translation>Sound</translation>
     </message>
     <message>
-        <location filename="../qml/ControlCenter.qml" line="97"/>
         <source>Brillo</source>
         <translation>Brightness</translation>
     </message>
     <message>
-        <location filename="../qml/ControlCenter.qml" line="105"/>
         <source>Relajación</source>
         <translation>Relax</translation>
     </message>
     <message>
-        <location filename="../qml/ControlCenter.qml" line="105"/>
         <source>Concentración</source>
         <translation>Focus</translation>
     </message>
     <message>
-        <location filename="../qml/ControlCenter.qml" line="105"/>
         <source>Noche</source>
         <translation>Night</translation>
     </message>
     <message>
-        <location filename="../qml/ControlCenter.qml" line="125"/>
         <source>Batería %1 % · cargando</source>
         <translation>Battery %1 % · charging</translation>
     </message>
     <message>
-        <location filename="../qml/ControlCenter.qml" line="126"/>
         <source>Batería %1 %</source>
         <translation>Battery %1 %</translation>
     </message>
     <message>
-        <location filename="../qml/ControlCenter.qml" line="127"/>
         <source>Conectado a la corriente</source>
         <translation>Plugged in</translation>
     </message>
 </context>
 <context>
+    <name>ControlCenterGG</name>
+    <message>
+        <source>Red, Modos y Mosaico</source>
+        <translation>Network, Modes and Tiling</translation>
+    </message>
+    <message>
+        <source>Aspecto, Captura, Bloquear, Portapapeles</source>
+        <translation>Appearance, Screenshot, Lock, Clipboard</translation>
+    </message>
+    <message>
+        <source>Pantalla</source>
+        <translation>Display</translation>
+    </message>
+    <message>
+        <source>Sonido</source>
+        <translation>Sound</translation>
+    </message>
+    <message>
+        <source>En reproducción</source>
+        <translation>Now Playing</translation>
+    </message>
+    <message>
+        <source>Turno de noche</source>
+        <translation>Night Shift</translation>
+    </message>
+    <message>
+        <source>Calculadora</source>
+        <translation>Calculator</translation>
+    </message>
+    <message>
+        <source>Nota rápida</source>
+        <translation>Quick Note</translation>
+    </message>
+    <message>
+        <source>Ajustes del Sistema</source>
+        <translation>System Settings</translation>
+    </message>
+    <message>
+        <source>Organizador visual</source>
+        <translation>Stage Manager</translation>
+    </message>
+    <message>
+        <source>Wi-Fi</source>
+        <translation>Wi-Fi</translation>
+    </message>
+    <message>
+        <source>Activado</source>
+        <translation>On</translation>
+    </message>
+    <message>
+        <source>Desactivado</source>
+        <translation>Off</translation>
+    </message>
+    <message>
+        <source>Bluetooth</source>
+        <translation>Bluetooth</translation>
+    </message>
+    <message>
+        <source>Sin contenido</source>
+        <translation>Not Playing</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>Network</translation>
+    </message>
+    <message>
+        <source>Ethernet</source>
+        <translation>Ethernet</translation>
+    </message>
+    <message>
+        <source>Sin conexión</source>
+        <translation>Not connected</translation>
+    </message>
+    <message>
+        <source>Modos</source>
+        <translation>Modes</translation>
+    </message>
+    <message>
+        <source>Añadir controles</source>
+        <translation>Add Controls</translation>
+    </message>
+    <message>
+        <source>Ya están todos</source>
+        <translation>All controls added</translation>
+    </message>
+    <message>
+        <source>Listo</source>
+        <translation>Done</translation>
+    </message>
+    <message>
+        <source>Editar controles</source>
+        <translation>Edit Controls</translation>
+    </message>
+    <message>
+        <source>Contraseña de «%1»</source>
+        <translation>Password for “%1”</translation>
+    </message>
+    <message>
+        <source>Buscando redes…</source>
+        <translation>Looking for networks…</translation>
+    </message>
+    <message>
+        <source>No se encontraron redes</source>
+        <translation>No networks found</translation>
+    </message>
+    <message>
+        <source>No hay adaptador Bluetooth</source>
+        <translation>No Bluetooth adapter</translation>
+    </message>
+    <message>
+        <source>Buscando dispositivos…</source>
+        <translation>Looking for devices…</translation>
+    </message>
+    <message>
+        <source>Sin dispositivos</source>
+        <translation>No devices</translation>
+    </message>
+    <message>
+        <source>Salida</source>
+        <translation>Output</translation>
+    </message>
+    <message>
+        <source>No hay salidas de audio</source>
+        <translation>No audio outputs</translation>
+    </message>
+    <message>
+        <source>No molestar</source>
+        <translation>Do Not Disturb</translation>
+    </message>
+    <message>
+        <source>Relajación</source>
+        <translation>Relax</translation>
+    </message>
+    <message>
+        <source>Noche</source>
+        <translation>Night</translation>
+    </message>
+</context>
+<context>
+    <name>DesktopIcons</name>
+    <message>
+        <source>Ordenar por</source>
+        <translation>Sort By</translation>
+    </message>
+    <message>
+        <source>Ninguno</source>
+        <translation>None</translation>
+    </message>
+    <message>
+        <source>Ajustar a la cuadrícula</source>
+        <translation>Snap to Grid</translation>
+    </message>
+    <message>
+        <source>Nombre</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <source>Clase</source>
+        <translation>Kind</translation>
+    </message>
+    <message>
+        <source>Fecha de modificación</source>
+        <translation>Date Modified</translation>
+    </message>
+    <message>
+        <source>Tamaño</source>
+        <translation>Size</translation>
+    </message>
+    <message>
+        <source>Imágenes</source>
+        <translation>Pictures</translation>
+    </message>
+    <message>
+        <source>PDF</source>
+        <translation>PDF</translation>
+    </message>
+    <message>
+        <source>Documentos</source>
+        <translation>Documents</translation>
+    </message>
+    <message>
+        <source>Otros</source>
+        <translation>Other</translation>
+    </message>
+    <message>
+        <source>Nueva carpeta</source>
+        <translation>New folder</translation>
+    </message>
+    <message>
+        <source>Pegar</source>
+        <translation>Paste</translation>
+    </message>
+    <message>
+        <source>Cambiar fondo de pantalla…</source>
+        <translation>Change Wallpaper…</translation>
+    </message>
+    <message>
+        <source>Editar widgets…</source>
+        <translation>Edit Widgets…</translation>
+    </message>
+    <message>
+        <source>Usar pilas</source>
+        <translation>Use Stacks</translation>
+    </message>
+    <message>
+        <source>Arreglar</source>
+        <translation>Clean Up</translation>
+    </message>
+    <message>
+        <source>Volver a colocar los widgets</source>
+        <translation>Reset Widget Positions</translation>
+    </message>
+    <message>
+        <source>Ocultar widgets</source>
+        <translation>Hide Widgets</translation>
+    </message>
+    <message>
+        <source>Mostrar widgets</source>
+        <translation>Show Widgets</translation>
+    </message>
+    <message>
+        <source>Ubicación</source>
+        <translation>Where</translation>
+    </message>
+    <message>
+        <source>Creado</source>
+        <translation>Created</translation>
+    </message>
+    <message>
+        <source>Modificado</source>
+        <translation>Modified</translation>
+    </message>
+    <message>
+        <source>Abrir</source>
+        <translation>Open</translation>
+    </message>
+    <message>
+        <source>Mover a la papelera</source>
+        <translation>Move to Trash</translation>
+    </message>
+    <message>
+        <source>Obtener información</source>
+        <translation>Get Info</translation>
+    </message>
+    <message>
+        <source>Renombrar</source>
+        <translation>Rename</translation>
+    </message>
+    <message>
+        <source>Copiar «%1»</source>
+        <translation>Copy “%1”</translation>
+    </message>
+    <message>
+        <source>Mostrar en Archivos</source>
+        <translation>Show in Files</translation>
+    </message>
+    <message>
+        <source>carpeta sin título</source>
+        <translation>untitled folder</translation>
+    </message>
+    <message>
+        <source>carpeta sin título %1</source>
+        <translation>untitled folder %1</translation>
+    </message>
+</context>
+<context>
+    <name>DesktopWidgets</name>
+    <message>
+        <source>Editar widgets…</source>
+        <translation>Edit Widgets…</translation>
+    </message>
+    <message>
+        <source>Eliminar widget</source>
+        <translation>Remove Widget</translation>
+    </message>
+    <message>
+        <source>Volver a colocar los widgets</source>
+        <translation>Reset Widget Positions</translation>
+    </message>
+    <message>
+        <source>Ocultar widgets</source>
+        <translation>Hide Widgets</translation>
+    </message>
+    <message>
+        <source>Este equipo</source>
+        <translation>This Computer</translation>
+    </message>
+    <message>
+        <source>Corriente</source>
+        <translation>Power</translation>
+    </message>
+    <message>
+        <source>Uso del equipo</source>
+        <translation>System usage</translation>
+    </message>
+    <message>
+        <source>CPU</source>
+        <translation>CPU</translation>
+    </message>
+    <message>
+        <source>% libre</source>
+        <translation>% free</translation>
+    </message>
+    <message>
+        <source>Memoria</source>
+        <translation>Memory</translation>
+    </message>
+    <message>
+        <source>Disco</source>
+        <translation>Disk</translation>
+    </message>
+    <message>
+        <source>Recordatorios</source>
+        <translation>Reminders</translation>
+    </message>
+    <message>
+        <source>y %1 más</source>
+        <translation>and %1 more</translation>
+    </message>
+    <message>
+        <source>Nuevo recordatorio</source>
+        <translation>New Reminder</translation>
+    </message>
+    <message>
+        <source>Sin recordatorios</source>
+        <translation>No Reminders</translation>
+    </message>
+</context>
+<context>
     <name>Dock</name>
     <message>
-        <location filename="../qml/Dock.qml" line="13"/>
         <source>Lanzador</source>
         <translation>Launcher</translation>
     </message>
     <message>
-        <location filename="../qml/Dock.qml" line="14"/>
         <source>Archivos</source>
         <translation>Files</translation>
     </message>
     <message>
-        <location filename="../qml/Dock.qml" line="15"/>
-        <source>Configuración</source>
-        <translation>Settings</translation>
+        <source>Ajustes del Sistema</source>
+        <translation>System Settings</translation>
     </message>
     <message>
-        <location filename="../qml/Dock.qml" line="16"/>
         <source>Monitor</source>
         <translation>Monitor</translation>
     </message>
     <message>
-        <location filename="../qml/Dock.qml" line="17"/>
         <source>Terminal</source>
         <translation>Terminal</translation>
     </message>
     <message>
-        <location filename="../qml/Dock.qml" line="18"/>
         <source>Tienda</source>
         <translation>Store</translation>
     </message>
     <message>
-        <location filename="../qml/Dock.qml" line="19"/>
         <source>Navegador</source>
         <translation>Browser</translation>
     </message>
     <message>
-        <location filename="../qml/Dock.qml" line="20"/>
         <source>Música</source>
         <translation>Music</translation>
     </message>
     <message>
-        <location filename="../qml/Dock.qml" line="21"/>
         <source>Papelera</source>
         <translation>Trash</translation>
+    </message>
+</context>
+<context>
+    <name>DockGG</name>
+    <message>
+        <source>Archivos</source>
+        <translation>Files</translation>
+    </message>
+    <message>
+        <source>Aplicaciones</source>
+        <translation>Apps</translation>
+    </message>
+    <message>
+        <source>Firefox</source>
+        <translation>Firefox</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation>Terminal</translation>
+    </message>
+    <message>
+        <source>Tienda</source>
+        <translation>Store</translation>
+    </message>
+    <message>
+        <source>Ajustes del Sistema</source>
+        <translation>System Settings</translation>
+    </message>
+    <message>
+        <source>Monitor de Actividad</source>
+        <translation>Activity Monitor</translation>
+    </message>
+    <message>
+        <source>Música</source>
+        <translation>Music</translation>
+    </message>
+    <message>
+        <source>Notas</source>
+        <translation>Notes</translation>
+    </message>
+    <message>
+        <source>Calculadora</source>
+        <translation>Calculator</translation>
+    </message>
+    <message>
+        <source>Vista previa</source>
+        <translation>Preview</translation>
+    </message>
+    <message>
+        <source>Descargas</source>
+        <translation>Downloads</translation>
+    </message>
+    <message>
+        <source>Abrir Descargas</source>
+        <translation>Open Downloads</translation>
+    </message>
+    <message>
+        <source>Papelera</source>
+        <translation>Trash</translation>
+    </message>
+    <message>
+        <source>Abrir</source>
+        <translation>Open</translation>
+    </message>
+    <message>
+        <source>Vaciar papelera…</source>
+        <translation>Empty Trash…</translation>
+    </message>
+    <message>
+        <source>Mostrar todas las ventanas</source>
+        <translation>Show All Windows</translation>
+    </message>
+    <message>
+        <source>Quitar del Dock</source>
+        <translation>Remove from Dock</translation>
+    </message>
+    <message>
+        <source>Opciones</source>
+        <translation>Options</translation>
+    </message>
+    <message>
+        <source>Mantener en el Dock</source>
+        <translation>Keep in Dock</translation>
+    </message>
+    <message>
+        <source>Mostrar en Archivos</source>
+        <translation>Show in Files</translation>
+    </message>
+    <message>
+        <source>Ocultar</source>
+        <translation>Hide</translation>
+    </message>
+    <message>
+        <source>Salir</source>
+        <translation>Quit</translation>
+    </message>
+</context>
+<context>
+    <name>EmojiPicker</name>
+    <message>
+        <source>Caras</source>
+        <translation>Faces</translation>
+    </message>
+    <message>
+        <source>Gestos</source>
+        <translation>Gestures</translation>
+    </message>
+    <message>
+        <source>Corazones</source>
+        <translation>Hearts</translation>
+    </message>
+    <message>
+        <source>Animales</source>
+        <translation>Animals</translation>
+    </message>
+    <message>
+        <source>Comida</source>
+        <translation>Food</translation>
+    </message>
+    <message>
+        <source>Actividad</source>
+        <translation>Activity</translation>
+    </message>
+    <message>
+        <source>Viajes</source>
+        <translation>Travel</translation>
+    </message>
+    <message>
+        <source>Objetos</source>
+        <translation>Objects</translation>
+    </message>
+    <message>
+        <source>Símbolos</source>
+        <translation>Symbols</translation>
+    </message>
+    <message>
+        <source>Buscar emoji</source>
+        <translation>Search Emoji</translation>
+    </message>
+    <message>
+        <source>Resultados</source>
+        <translation>Results</translation>
+    </message>
+    <message>
+        <source>Sin resultados</source>
+        <translation>No results</translation>
+    </message>
+</context>
+<context>
+    <name>EyeDropper</name>
+    <message>
+        <source>Cuentagotas</source>
+        <translation>Eyedropper</translation>
     </message>
 </context>
 <context>
     <name>FileBrowser</name>
     <message>
-        <location filename="../src/filebrowser.cpp" line="94"/>
+        <source>Carpeta</source>
+        <translation>Folder</translation>
+    </message>
+    <message>
+        <source>Documento</source>
+        <translation>Document</translation>
+    </message>
+    <message>
+        <source>1 byte</source>
+        <translation>1 byte</translation>
+    </message>
+    <message>
+        <source>%1 bytes</source>
+        <translation>%1 bytes</translation>
+    </message>
+    <message>
+        <source>hoy</source>
+        <translation>today</translation>
+    </message>
+    <message>
+        <source>ayer</source>
+        <translation>yesterday</translation>
+    </message>
+    <message>
+        <source>anteayer</source>
+        <translation>2 days ago</translation>
+    </message>
+    <message>
+        <source>Sin etiquetas</source>
+        <translation>No Tags</translation>
+    </message>
+    <message>
+        <source>Carpetas</source>
+        <translation>Folders</translation>
+    </message>
+    <message>
+        <source>Más de 1 GB</source>
+        <translation>Over 1 GB</translation>
+    </message>
+    <message>
+        <source>De 100 MB a 1 GB</source>
+        <translation>100 MB to 1 GB</translation>
+    </message>
+    <message>
+        <source>De 1 MB a 100 MB</source>
+        <translation>1 MB to 100 MB</translation>
+    </message>
+    <message>
+        <source>Menos de 1 MB</source>
+        <translation>Under 1 MB</translation>
+    </message>
+    <message>
+        <source>Hoy</source>
+        <translation>Today</translation>
+    </message>
+    <message>
+        <source>Ayer</source>
+        <translation>Yesterday</translation>
+    </message>
+    <message>
+        <source>7 días anteriores</source>
+        <translation>Previous 7 Days</translation>
+    </message>
+    <message>
+        <source>30 días anteriores</source>
+        <translation>Previous 30 Days</translation>
+    </message>
+    <message>
         <source>No hay ninguna aplicación para abrir «%1»</source>
         <translation>No application can open “%1”</translation>
     </message>
     <message>
-        <location filename="../src/filebrowser.cpp" line="125"/>
-        <location filename="../src/filebrowser.cpp" line="134"/>
         <source>Nombre no válido</source>
         <translation>Invalid name</translation>
     </message>
     <message>
-        <location filename="../src/filebrowser.cpp" line="126"/>
         <source>No se pudo crear la carpeta</source>
         <translation>Could not create the folder</translation>
     </message>
     <message>
-        <location filename="../src/filebrowser.cpp" line="137"/>
         <source>Ya existe un elemento con ese nombre</source>
         <translation>An item with that name already exists</translation>
     </message>
     <message>
-        <location filename="../src/filebrowser.cpp" line="138"/>
         <source>No se pudo cambiar el nombre</source>
         <translation>Could not rename</translation>
     </message>
     <message>
-        <location filename="../src/filebrowser.cpp" line="151"/>
+        <source>No se puede mover una carpeta dentro de sí misma</source>
+        <translation>A folder can’t be moved inside itself</translation>
+    </message>
+    <message>
+        <source> copia</source>
+        <translation> copy</translation>
+    </message>
+    <message>
+        <source>No se pudo copiar</source>
+        <translation>Couldn’t copy</translation>
+    </message>
+    <message>
+        <source>No se pudo mover</source>
+        <translation>Couldn’t move</translation>
+    </message>
+    <message>
         <source>No se pudo usar la papelera</source>
         <translation>Could not use the Trash</translation>
     </message>
     <message>
-        <location filename="../src/filebrowser.cpp" line="157"/>
         <source>No se pudo mover a la papelera</source>
         <translation>Could not move to the Trash</translation>
     </message>
     <message>
-        <location filename="../src/filebrowser.cpp" line="178"/>
+        <source>No se pudo comprimir</source>
+        <translation>Couldn’t compress</translation>
+    </message>
+    <message>
+        <source>Archivo</source>
+        <translation>File</translation>
+    </message>
+    <message>
+        <source>No se puede escribir en esta carpeta</source>
+        <translation>You can’t write to this folder</translation>
+    </message>
+    <message>
+        <source>No se pudo descomprimir «%1»</source>
+        <translation>Couldn’t expand “%1”</translation>
+    </message>
+    <message>
         <source>No se pudo restaurar</source>
         <translation>Could not restore</translation>
     </message>
     <message>
-        <location filename="../src/filebrowser.cpp" line="188"/>
         <source>No se pudo eliminar</source>
         <translation>Could not delete</translation>
     </message>
     <message>
-        <location filename="../src/filebrowser.cpp" line="200"/>
+        <source>Vaciando la Papelera…</source>
+        <translation>Emptying Trash…</translation>
+    </message>
+    <message>
         <source>No se pudo vaciar la papelera</source>
         <translation>Could not empty the Trash</translation>
+    </message>
+    <message>
+        <source>Este sistema de archivos no admite etiquetas</source>
+        <translation>This file system doesn’t support tags</translation>
     </message>
 </context>
 <context>
     <name>FilesApp</name>
     <message>
-        <location filename="../qml/FilesApp.qml" line="10"/>
-        <location filename="../qml/FilesApp.qml" line="221"/>
         <source>Archivos</source>
         <translation>Files</translation>
     </message>
     <message>
-        <location filename="../qml/FilesApp.qml" line="13"/>
+        <source>Nombre</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <source>Clase</source>
+        <translation>Kind</translation>
+    </message>
+    <message>
+        <source>Fecha de modificación</source>
+        <translation>Date Modified</translation>
+    </message>
+    <message>
+        <source>Tamaño</source>
+        <translation>Size</translation>
+    </message>
+    <message>
+        <source>Etiquetas</source>
+        <translation>Tags</translation>
+    </message>
+    <message>
+        <source>Usar grupos</source>
+        <translation>Use Groups</translation>
+    </message>
+    <message>
         <source>Inicio</source>
         <translation>Home</translation>
     </message>
     <message>
-        <location filename="../qml/FilesApp.qml" line="14"/>
         <source>Escritorio</source>
         <translation>Desktop</translation>
     </message>
     <message>
-        <location filename="../qml/FilesApp.qml" line="15"/>
         <source>Documentos</source>
         <translation>Documents</translation>
     </message>
     <message>
-        <location filename="../qml/FilesApp.qml" line="16"/>
         <source>Descargas</source>
         <translation>Downloads</translation>
     </message>
     <message>
-        <location filename="../qml/FilesApp.qml" line="17"/>
         <source>Imágenes</source>
         <translation>Pictures</translation>
     </message>
     <message>
-        <location filename="../qml/FilesApp.qml" line="18"/>
         <source>Música</source>
         <translation>Music</translation>
     </message>
     <message>
-        <location filename="../qml/FilesApp.qml" line="91"/>
+        <source>Dimensiones</source>
+        <translation>Dimensions</translation>
+    </message>
+    <message>
+        <source>Cámara</source>
+        <translation>Camera</translation>
+    </message>
+    <message>
+        <source>Objetivo</source>
+        <translation>Lens</translation>
+    </message>
+    <message>
+        <source>Exposición</source>
+        <translation>Exposure</translation>
+    </message>
+    <message>
+        <source>Fecha de la foto</source>
+        <translation>Photo Date</translation>
+    </message>
+    <message>
+        <source>Modificado</source>
+        <translation>Modified</translation>
+    </message>
+    <message>
+        <source>Selecciona un elemento</source>
+        <translation>Select an item</translation>
+    </message>
+    <message>
+        <source>Información</source>
+        <translation>Information</translation>
+    </message>
+    <message>
+        <source>Atrás</source>
+        <translation>Back</translation>
+    </message>
+    <message>
+        <source>Adelante</source>
+        <translation>Forward</translation>
+    </message>
+    <message>
+        <source>Recientes</source>
+        <translation>Recents</translation>
+    </message>
+    <message>
+        <source>Cambiar la visualización</source>
+        <translation>Change View</translation>
+    </message>
+    <message>
+        <source>Como iconos</source>
+        <translation>as Icons</translation>
+    </message>
+    <message>
+        <source>Como lista</source>
+        <translation>as List</translation>
+    </message>
+    <message>
+        <source>Como columnas</source>
+        <translation>as Columns</translation>
+    </message>
+    <message>
+        <source>Como galería</source>
+        <translation>as Gallery</translation>
+    </message>
+    <message>
+        <source>Agrupar y ordenar</source>
+        <translation>Group and Sort</translation>
+    </message>
+    <message>
+        <source>Compartir</source>
+        <translation>Share</translation>
+    </message>
+    <message>
+        <source>Editar etiquetas</source>
+        <translation>Edit Tags</translation>
+    </message>
+    <message>
+        <source>Acciones</source>
+        <translation>Actions</translation>
+    </message>
+    <message>
         <source>Buscar</source>
         <translation>Search</translation>
     </message>
     <message>
-        <location filename="../qml/FilesApp.qml" line="133"/>
+        <source>Usuarios</source>
+        <translation>Users</translation>
+    </message>
+    <message>
+        <source>1 de %1 seleccionado</source>
+        <translation>1 of %1 selected</translation>
+    </message>
+    <message>
+        <source>%2 de %1 seleccionados</source>
+        <translation>%2 of %1 selected</translation>
+    </message>
+    <message>
+        <source>1 ítem</source>
+        <translation>1 item</translation>
+    </message>
+    <message>
+        <source>%1 ítems</source>
+        <translation>%1 items</translation>
+    </message>
+    <message>
+        <source>, %1 disponibles</source>
+        <translation>, %1 available</translation>
+    </message>
+    <message>
+        <source>Abrir con…</source>
+        <translation>Open With…</translation>
+    </message>
+    <message>
+        <source>Etiquetar</source>
+        <translation>Tag</translation>
+    </message>
+    <message>
+        <source>Quitar etiquetas</source>
+        <translation>Remove Tags</translation>
+    </message>
+    <message>
+        <source>Añadir la etiqueta «%1»</source>
+        <translation>Add the tag “%1”</translation>
+    </message>
+    <message>
+        <source>Enviar a un equipo cercano…</source>
+        <translation>Send to a Nearby Device…</translation>
+    </message>
+    <message>
+        <source>Copiar</source>
+        <translation>Copy</translation>
+    </message>
+    <message>
+        <source>Copiar la ruta</source>
+        <translation>Copy Path</translation>
+    </message>
+    <message>
+        <source>Comprimir</source>
+        <translation>Compress</translation>
+    </message>
+    <message>
+        <source>Abrir en una pestaña nueva</source>
+        <translation>Open in New Tab</translation>
+    </message>
+    <message>
+        <source>Obtener información</source>
+        <translation>Get Info</translation>
+    </message>
+    <message>
+        <source>Renombrar</source>
+        <translation>Rename</translation>
+    </message>
+    <message>
+        <source>Comprimir «%1»</source>
+        <translation>Compress “%1”</translation>
+    </message>
+    <message>
+        <source>Comprimir %1 ítems</source>
+        <translation>Compress %1 Items</translation>
+    </message>
+    <message>
+        <source>Descomprimir</source>
+        <translation>Expand</translation>
+    </message>
+    <message>
+        <source>Duplicar</source>
+        <translation>Duplicate</translation>
+    </message>
+    <message>
+        <source>Vista rápida</source>
+        <translation>Quick Look</translation>
+    </message>
+    <message>
+        <source>Etiquetas…</source>
+        <translation>Tags…</translation>
+    </message>
+    <message>
         <source>Papelera</source>
         <translation>Trash</translation>
     </message>
     <message>
-        <location filename="../qml/FilesApp.qml" line="191"/>
+        <source>Favoritos</source>
+        <translation>Favorites</translation>
+    </message>
+    <message>
+        <source>Ubicaciones</source>
+        <translation>Locations</translation>
+    </message>
+    <message>
+        <source>BC OS</source>
+        <translation>BC OS</translation>
+    </message>
+    <message>
+        <source>Buscar en:</source>
+        <translation>Search:</translation>
+    </message>
+    <message>
+        <source>«%1»</source>
+        <translation>“%1”</translation>
+    </message>
+    <message>
+        <source>No hay archivos recientes</source>
+        <translation>No recent files</translation>
+    </message>
+    <message>
         <source>La carpeta no existe o no se puede leer</source>
         <translation>The folder does not exist or cannot be read</translation>
     </message>
     <message>
-        <location filename="../qml/FilesApp.qml" line="192"/>
         <source>Sin resultados</source>
         <translation>No results</translation>
     </message>
     <message>
-        <location filename="../qml/FilesApp.qml" line="192"/>
         <source>Carpeta vacía</source>
         <translation>Empty folder</translation>
     </message>
     <message>
-        <location filename="../qml/FilesApp.qml" line="198"/>
-        <source>Ningún nombre contiene «%1»</source>
-        <translation>No name contains “%1”</translation>
-    </message>
-    <message>
-        <location filename="../qml/FilesApp.qml" line="221"/>
         <source>No se pudo completar la operación</source>
         <translation>The operation could not be completed</translation>
     </message>
     <message>
-        <location filename="../qml/FilesApp.qml" line="231"/>
-        <source>Carpeta sin título</source>
-        <translation>Untitled folder</translation>
-    </message>
-    <message>
-        <location filename="../qml/FilesApp.qml" line="269"/>
         <source>Restaurar</source>
         <translation>Restore</translation>
     </message>
     <message>
-        <location filename="../qml/FilesApp.qml" line="269"/>
-        <source>Eliminar definitivamente</source>
-        <translation>Delete permanently</translation>
-    </message>
-    <message>
-        <location filename="../qml/FilesApp.qml" line="269"/>
-        <location filename="../qml/FilesApp.qml" line="270"/>
         <source>Vaciar papelera</source>
         <translation>Empty Trash</translation>
     </message>
     <message>
-        <location filename="../qml/FilesApp.qml" line="272"/>
+        <source>Eliminar inmediatamente…</source>
+        <translation>Delete Immediately…</translation>
+    </message>
+    <message>
+        <source>Pegar</source>
+        <translation>Paste</translation>
+    </message>
+    <message>
+        <source>Ordenar por</source>
+        <translation>Sort By</translation>
+    </message>
+    <message>
         <source>Abrir</source>
         <translation>Open</translation>
     </message>
     <message>
-        <location filename="../qml/FilesApp.qml" line="272"/>
-        <source>Renombrar…</source>
-        <translation>Rename…</translation>
-    </message>
-    <message>
-        <location filename="../qml/FilesApp.qml" line="272"/>
         <source>Mover a la papelera</source>
         <translation>Move to Trash</translation>
     </message>
     <message>
-        <location filename="../qml/FilesApp.qml" line="272"/>
-        <location filename="../qml/FilesApp.qml" line="273"/>
-        <source>Nueva carpeta…</source>
-        <translation>New Folder…</translation>
-    </message>
-    <message>
-        <location filename="../qml/FilesApp.qml" line="314"/>
         <source>Nueva carpeta</source>
         <translation>New folder</translation>
     </message>
     <message>
-        <location filename="../qml/FilesApp.qml" line="314"/>
+        <source>Visualización</source>
+        <translation>View</translation>
+    </message>
+    <message>
+        <source>Ocultar vista previa</source>
+        <translation>Hide Preview</translation>
+    </message>
+    <message>
+        <source>Mostrar vista previa</source>
+        <translation>Show Preview</translation>
+    </message>
+    <message>
+        <source>Ocultar barra de ruta</source>
+        <translation>Hide Path Bar</translation>
+    </message>
+    <message>
+        <source>Mostrar barra de ruta</source>
+        <translation>Show Path Bar</translation>
+    </message>
+    <message>
+        <source>Ocultar barra de estado</source>
+        <translation>Hide Status Bar</translation>
+    </message>
+    <message>
+        <source>Mostrar barra de estado</source>
+        <translation>Show Status Bar</translation>
+    </message>
+    <message>
+        <source>Ubicación</source>
+        <translation>Where</translation>
+    </message>
+    <message>
+        <source>Creado</source>
+        <translation>Created</translation>
+    </message>
+    <message>
+        <source>carpeta sin título</source>
+        <translation>untitled folder</translation>
+    </message>
+    <message>
         <source>Cambiar nombre</source>
         <translation>Rename</translation>
     </message>
     <message>
-        <location filename="../qml/FilesApp.qml" line="331"/>
         <source>Cancelar</source>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location filename="../qml/FilesApp.qml" line="334"/>
         <source>Aceptar</source>
         <translation>OK</translation>
+    </message>
+    <message>
+        <source>Rojo</source>
+        <translation>Red</translation>
+    </message>
+    <message>
+        <source>Naranja</source>
+        <translation>Orange</translation>
+    </message>
+    <message>
+        <source>Amarillo</source>
+        <translation>Yellow</translation>
+    </message>
+    <message>
+        <source>Verde</source>
+        <translation>Green</translation>
+    </message>
+    <message>
+        <source>Azul</source>
+        <translation>Blue</translation>
+    </message>
+    <message>
+        <source>Morado</source>
+        <translation>Purple</translation>
+    </message>
+    <message>
+        <source>Gris</source>
+        <translation>Gray</translation>
+    </message>
+</context>
+<context>
+    <name>Fingerprints</name>
+    <message>
+        <source>Pulgar izquierdo</source>
+        <translation>Left thumb</translation>
+    </message>
+    <message>
+        <source>Índice izquierdo</source>
+        <translation>Left index finger</translation>
+    </message>
+    <message>
+        <source>Corazón izquierdo</source>
+        <translation>Left middle finger</translation>
+    </message>
+    <message>
+        <source>Anular izquierdo</source>
+        <translation>Left ring finger</translation>
+    </message>
+    <message>
+        <source>Meñique izquierdo</source>
+        <translation>Left little finger</translation>
+    </message>
+    <message>
+        <source>Pulgar derecho</source>
+        <translation>Right thumb</translation>
+    </message>
+    <message>
+        <source>Índice derecho</source>
+        <translation>Right index finger</translation>
+    </message>
+    <message>
+        <source>Corazón derecho</source>
+        <translation>Right middle finger</translation>
+    </message>
+    <message>
+        <source>Anular derecho</source>
+        <translation>Right ring finger</translation>
+    </message>
+    <message>
+        <source>Meñique derecho</source>
+        <translation>Right little finger</translation>
+    </message>
+    <message>
+        <source>El lector está ocupado o no se dio permiso</source>
+        <translation>The reader is busy or permission was not granted</translation>
+    </message>
+    <message>
+        <source>No se pudo empezar a registrar la huella</source>
+        <translation>Couldn’t start enrolling the fingerprint</translation>
+    </message>
+    <message>
+        <source>Levanta el dedo y vuelve a apoyarlo</source>
+        <translation>Lift your finger and place it again</translation>
+    </message>
+    <message>
+        <source>Esta huella ya está registrada</source>
+        <translation>This fingerprint is already enrolled</translation>
+    </message>
+    <message>
+        <source>Demasiado corto. Pasa el dedo entero</source>
+        <translation>Too short. Swipe your whole finger</translation>
+    </message>
+    <message>
+        <source>Centra el dedo en el lector</source>
+        <translation>Center your finger on the reader</translation>
+    </message>
+    <message>
+        <source>Levanta el dedo y prueba otra vez</source>
+        <translation>Lift your finger and try again</translation>
+    </message>
+    <message>
+        <source>No se pudo registrar la huella</source>
+        <translation>Couldn’t enroll the fingerprint</translation>
+    </message>
+</context>
+<context>
+    <name>FontPicker</name>
+    <message>
+        <source>Buscar tipo de letra</source>
+        <translation>Search Fonts</translation>
+    </message>
+    <message>
+        <source>Sin resultados</source>
+        <translation>No results</translation>
+    </message>
+    <message>
+        <source>Tamaño</source>
+        <translation>Size</translation>
+    </message>
+    <message>
+        <source>pt</source>
+        <translation>pt</translation>
+    </message>
+    <message>
+        <source>El veloz murciélago hindú</source>
+        <translation>The quick brown fox</translation>
+    </message>
+</context>
+<context>
+    <name>ForceQuit</name>
+    <message>
+        <source>Forzar salida de las aplicaciones</source>
+        <translation>Force Quit Applications</translation>
+    </message>
+    <message>
+        <source>Si una aplicación no responde, selecciónala y haz clic en «Forzar salida». Se perderán los cambios sin guardar.</source>
+        <translation>If an app isn’t responding, select it and click “Force Quit”. Unsaved changes will be lost.</translation>
+    </message>
+    <message>
+        <source>No hay aplicaciones abiertas</source>
+        <translation>No open applications</translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Forzar salida</source>
+        <translation>Force Quit</translation>
     </message>
 </context>
 <context>
     <name>GreetdClient</name>
     <message>
-        <location filename="../src/greetd.cpp" line="35"/>
         <source>No se encuentra el servicio de inicio de sesión</source>
         <translation>The sign-in service was not found</translation>
     </message>
     <message>
-        <location filename="../src/greetd.cpp" line="40"/>
         <source>No se puede conectar con el inicio de sesión</source>
         <translation>Cannot connect to the sign-in service</translation>
     </message>
     <message>
-        <location filename="../src/greetd.cpp" line="74"/>
         <source>Contraseña incorrecta</source>
         <translation>Incorrect password</translation>
     </message>
@@ -641,53 +2843,559 @@
 <context>
     <name>Greeter</name>
     <message>
-        <location filename="../qml/Greeter.qml" line="12"/>
         <source>Inicio de sesión de BC OS</source>
         <translation>BC OS sign-in</translation>
     </message>
     <message>
-        <location filename="../qml/Greeter.qml" line="106"/>
+        <source>Reposo</source>
+        <translation>Sleep</translation>
+    </message>
+    <message>
         <source>Suspender</source>
         <translation>Sleep</translation>
     </message>
     <message>
-        <location filename="../qml/Greeter.qml" line="107"/>
+        <source>Reiniciar…</source>
+        <translation>Restart…</translation>
+    </message>
+    <message>
+        <source>Apagar…</source>
+        <translation>Shut Down…</translation>
+    </message>
+    <message>
         <source>Reiniciar</source>
         <translation>Restart</translation>
     </message>
     <message>
-        <location filename="../qml/Greeter.qml" line="108"/>
         <source>Apagar</source>
         <translation>Shut down</translation>
     </message>
 </context>
 <context>
+    <name>ImageLab</name>
+    <message>
+        <source>Falta el paquete «tesseract» para leer texto en las fotos</source>
+        <translation>The “tesseract” package is needed to read text in photos</translation>
+    </message>
+    <message>
+        <source>No se puede abrir la imagen</source>
+        <translation>The image can’t be opened</translation>
+    </message>
+    <message>
+        <source>No se pudo leer el texto</source>
+        <translation>Couldn’t read the text</translation>
+    </message>
+    <message>
+        <source>No se distingue un sujeto claro en esta foto</source>
+        <translation>No clear subject can be made out in this photo</translation>
+    </message>
+    <message>
+        <source>No se pudo editar la imagen</source>
+        <translation>Couldn’t edit the image</translation>
+    </message>
+    <message>
+        <source>Tal día como hoy</source>
+        <translation>On This Day</translation>
+    </message>
+    <message>
+        <source>%1 años de recuerdos</source>
+        <translation>%1 Years of Memories</translation>
+    </message>
+</context>
+<context>
+    <name>ImageTools</name>
+    <message>
+        <source>No se ha encontrado texto en esta imagen</source>
+        <translation>No text was found in this image</translation>
+    </message>
+    <message>
+        <source>Guardado junto al original</source>
+        <translation>Saved next to the original</translation>
+    </message>
+    <message>
+        <source>No se pudo guardar</source>
+        <translation>Couldn’t save</translation>
+    </message>
+    <message>
+        <source>retocada</source>
+        <translation>edited</translation>
+    </message>
+    <message>
+        <source>sujeto</source>
+        <translation>subject</translation>
+    </message>
+    <message>
+        <source>Sujeto copiado</source>
+        <translation>Subject copied</translation>
+    </message>
+    <message>
+        <source>Imagen copiada</source>
+        <translation>Image copied</translation>
+    </message>
+    <message>
+        <source>Texto copiado</source>
+        <translation>Text copied</translation>
+    </message>
+    <message>
+        <source>Todo el texto copiado</source>
+        <translation>All text copied</translation>
+    </message>
+</context>
+<context>
+    <name>Installer</name>
+    <message>
+        <source>Instalación completada</source>
+        <translation>Installation complete</translation>
+    </message>
+    <message>
+        <source>No se concedió el permiso de administrador.</source>
+        <translation>Administrator permission was not granted.</translation>
+    </message>
+    <message>
+        <source>La instalación no se pudo completar (código %1). Revisa /var/log/bc-install.log.</source>
+        <translation>The installation couldn’t be completed (code %1). Check /var/log/bc-install.log.</translation>
+    </message>
+    <message>
+        <source>Disco USB</source>
+        <translation>USB disk</translation>
+    </message>
+    <message>
+        <source>Disco</source>
+        <translation>Disk</translation>
+    </message>
+    <message>
+        <source>Elige un disco.</source>
+        <translation>Choose a disk.</translation>
+    </message>
+    <message>
+        <source>El nombre de cuenta solo admite minúsculas, números, «-» y «_».</source>
+        <translation>The account name can only contain lowercase letters, numbers, “-” and “_”.</translation>
+    </message>
+    <message>
+        <source>La contraseña debe tener al menos 4 caracteres.</source>
+        <translation>The password must be at least 4 characters long.</translation>
+    </message>
+    <message>
+        <source>La contraseña no puede tener saltos de línea.</source>
+        <translation>The password can’t contain line breaks.</translation>
+    </message>
+    <message>
+        <source>El nombre del equipo solo admite letras, números y «-».</source>
+        <translation>The computer name can only contain letters, numbers and “-”.</translation>
+    </message>
+    <message>
+        <source>Distribución de teclado no válida.</source>
+        <translation>Invalid keyboard layout.</translation>
+    </message>
+    <message>
+        <source>Zona horaria no válida.</source>
+        <translation>Invalid time zone.</translation>
+    </message>
+    <message>
+        <source>Ya hay una instalación en curso.</source>
+        <translation>An installation is already in progress.</translation>
+    </message>
+    <message>
+        <source>Falta XDG_RUNTIME_DIR.</source>
+        <translation>XDG_RUNTIME_DIR is missing.</translation>
+    </message>
+    <message>
+        <source>No se pudo preparar la instalación.</source>
+        <translation>Couldn’t prepare the installation.</translation>
+    </message>
+    <message>
+        <source>Preparando…</source>
+        <translation>Preparing…</translation>
+    </message>
+</context>
+<context>
+    <name>InstallerApp</name>
+    <message>
+        <source>Instalar BC OS</source>
+        <translation>Install BC OS</translation>
+    </message>
+    <message>
+        <source>Introducción</source>
+        <translation>Introduction</translation>
+    </message>
+    <message>
+        <source>Licencia</source>
+        <translation>License</translation>
+    </message>
+    <message>
+        <source>Destino</source>
+        <translation>Destination</translation>
+    </message>
+    <message>
+        <source>Tu cuenta</source>
+        <translation>Your Account</translation>
+    </message>
+    <message>
+        <source>Región</source>
+        <translation>Region</translation>
+    </message>
+    <message>
+        <source>Resumen</source>
+        <translation>Summary</translation>
+    </message>
+    <message>
+        <source>Instalación</source>
+        <translation>Installation</translation>
+    </message>
+    <message>
+        <source>Madrid (España peninsular)</source>
+        <translation>Madrid (mainland Spain)</translation>
+    </message>
+    <message>
+        <source>Canarias</source>
+        <translation>Canary Islands</translation>
+    </message>
+    <message>
+        <source>Lisboa</source>
+        <translation>Lisbon</translation>
+    </message>
+    <message>
+        <source>Londres</source>
+        <translation>London</translation>
+    </message>
+    <message>
+        <source>París</source>
+        <translation>Paris</translation>
+    </message>
+    <message>
+        <source>Berlín</source>
+        <translation>Berlin</translation>
+    </message>
+    <message>
+        <source>Ciudad de México</source>
+        <translation>Mexico City</translation>
+    </message>
+    <message>
+        <source>Bogotá</source>
+        <translation>Bogotá</translation>
+    </message>
+    <message>
+        <source>Lima</source>
+        <translation>Lima</translation>
+    </message>
+    <message>
+        <source>Santiago de Chile</source>
+        <translation>Santiago, Chile</translation>
+    </message>
+    <message>
+        <source>Buenos Aires</source>
+        <translation>Buenos Aires</translation>
+    </message>
+    <message>
+        <source>Nueva York</source>
+        <translation>New York</translation>
+    </message>
+    <message>
+        <source>Los Ángeles</source>
+        <translation>Los Angeles</translation>
+    </message>
+    <message>
+        <source>Español (España)</source>
+        <translation>Spanish (Spain)</translation>
+    </message>
+    <message>
+        <source>Español (Latinoamérica)</source>
+        <translation>Spanish (Latin America)</translation>
+    </message>
+    <message>
+        <source>Te damos la bienvenida al instalador de BC OS</source>
+        <translation>Welcome to the BC OS Installer</translation>
+    </message>
+    <message>
+        <source>Este asistente instala BC OS en el disco de este equipo en unos minutos. Te pedirá el disco, tu cuenta y la región.
+
+Antes de seguir, guarda una copia de lo que tengas en el disco: la instalación lo borra por completo.</source>
+        <translation>This assistant installs BC OS on this computer’s disk in a few minutes. It will ask for the disk, your account and your region.
+
+Before you continue, back up anything you have on the disk: the installation erases it completely.</translation>
+    </message>
+    <message>
+        <source>Requisitos: un disco de 12 GB o más; arranca en equipos UEFI y en PCs antiguos con BIOS.</source>
+        <translation>Requirements: a disk of 12 GB or more; it boots on UEFI computers and on older PCs with BIOS.</translation>
+    </message>
+    <message>
+        <source>BC OS es software libre. El código propio de BC OS se distribuye bajo la licencia GNU GPL versión 3 o posterior: puedes usarlo, estudiarlo, compartirlo y modificarlo, siempre que mantengas esas mismas libertades para los demás.
+
+Incluye programas de Arch Linux y de otros proyectos, cada uno con su licencia (GPL, LGPL, MIT, BSD, Apache y otras); las encontrarás en /usr/share/licenses. Los iconos MacOS-Like, el tema MacTahoe y el cursor McMojave son GPL-3.0.
+
+BC OS se ofrece TAL CUAL, SIN NINGUNA GARANTÍA, en la medida permitida por la ley. Esta es una versión beta: úsala bajo tu responsabilidad y guarda copia de tus datos.
+
+BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escritorio de BC OS.</source>
+        <translation>BC OS is free software. BC OS’s own code is distributed under the GNU GPL license, version 3 or later: you may use, study, share and modify it, as long as you keep those same freedoms for others.
+
+It includes programs from Arch Linux and other projects, each with its own license (GPL, LGPL, MIT, BSD, Apache and others); you will find them in /usr/share/licenses. The MacOS-Like icons, the MacTahoe theme and the McMojave cursor are GPL-3.0.
+
+BC OS is provided AS IS, WITHOUT ANY WARRANTY, to the extent permitted by law. This is a beta version: use it at your own risk and keep a backup of your data.
+
+BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS desktop style.</translation>
+    </message>
+    <message>
+        <source>Selecciona el disco donde quieres instalar BC OS</source>
+        <translation>Select the disk where you want to install BC OS</translation>
+    </message>
+    <message>
+        <source>El disco elegido se borrará por completo.</source>
+        <translation>The chosen disk will be completely erased.</translation>
+    </message>
+    <message>
+        <source>En uso (arranque)</source>
+        <translation>In use (startup)</translation>
+    </message>
+    <message>
+        <source>Demasiado pequeño</source>
+        <translation>Too small</translation>
+    </message>
+    <message>
+        <source>No se ha encontrado ningún disco. Comprueba que la máquina tiene un disco conectado.</source>
+        <translation>No disk was found. Check that the machine has a disk connected.</translation>
+    </message>
+    <message>
+        <source>Cifrar el disco (como FileVault; pide la contraseña al arrancar)</source>
+        <translation>Encrypt the disk (like FileVault; asks for the password at startup)</translation>
+    </message>
+    <message>
+        <source>Crea una cuenta de ordenador</source>
+        <translation>Create a Computer Account</translation>
+    </message>
+    <message>
+        <source>Será la cuenta de administrador de este equipo.</source>
+        <translation>This will be the administrator account for this computer.</translation>
+    </message>
+    <message>
+        <source>Nombre completo</source>
+        <translation>Full Name</translation>
+    </message>
+    <message>
+        <source>Nombre y apellidos</source>
+        <translation>First and last name</translation>
+    </message>
+    <message>
+        <source>Nombre de la cuenta</source>
+        <translation>Account Name</translation>
+    </message>
+    <message>
+        <source>Contraseña</source>
+        <translation>Password</translation>
+    </message>
+    <message>
+        <source>Verificar</source>
+        <translation>Verify</translation>
+    </message>
+    <message>
+        <source>Nombre del equipo</source>
+        <translation>Computer Name</translation>
+    </message>
+    <message>
+        <source>Las contraseñas no coinciden.</source>
+        <translation>The passwords don’t match.</translation>
+    </message>
+    <message>
+        <source>El nombre de la cuenta solo admite minúsculas, números, «-» y «_».</source>
+        <translation>The account name can only contain lowercase letters, numbers, “-” and “_”.</translation>
+    </message>
+    <message>
+        <source>Zona horaria</source>
+        <translation>Time Zone</translation>
+    </message>
+    <message>
+        <source>Teclado</source>
+        <translation>Keyboard</translation>
+    </message>
+    <message>
+        <source>Listo para instalar</source>
+        <translation>Ready to Install</translation>
+    </message>
+    <message>
+        <source>Revisa los datos. Al pulsar «Instalar» se borrará el disco elegido.</source>
+        <translation>Review the details. Clicking “Install” will erase the chosen disk.</translation>
+    </message>
+    <message>
+        <source>Disco</source>
+        <translation>Disk</translation>
+    </message>
+    <message>
+        <source>Cifrado</source>
+        <translation>Encryption</translation>
+    </message>
+    <message>
+        <source>Sí</source>
+        <translation>Yes</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>No</translation>
+    </message>
+    <message>
+        <source>Cuenta</source>
+        <translation>Account</translation>
+    </message>
+    <message>
+        <source>Equipo</source>
+        <translation>Computer</translation>
+    </message>
+    <message>
+        <source>BC OS se ha instalado</source>
+        <translation>BC OS Was Installed</translation>
+    </message>
+    <message>
+        <source>No se pudo instalar BC OS</source>
+        <translation>BC OS Couldn’t Be Installed</translation>
+    </message>
+    <message>
+        <source>Instalando BC OS…</source>
+        <translation>Installing BC OS…</translation>
+    </message>
+    <message>
+        <source>Retira el medio de instalación y reinicia el equipo para empezar a usar BC OS.</source>
+        <translation>Remove the installation media and restart the computer to start using BC OS.</translation>
+    </message>
+    <message>
+        <source>Atrás</source>
+        <translation>Back</translation>
+    </message>
+    <message>
+        <source>Instalar</source>
+        <translation>Install</translation>
+    </message>
+    <message>
+        <source>Continuar</source>
+        <translation>Continue</translation>
+    </message>
+    <message>
+        <source>Reiniciar</source>
+        <translation>Restart</translation>
+    </message>
+    <message>
+        <source>Volver</source>
+        <translation>Go Back</translation>
+    </message>
+    <message>
+        <source>Para continuar con la instalación, debes aceptar los términos de la licencia.</source>
+        <translation>To continue with the installation, you must agree to the terms of the license.</translation>
+    </message>
+    <message>
+        <source>No acepto</source>
+        <translation>Disagree</translation>
+    </message>
+    <message>
+        <source>Acepto</source>
+        <translation>Agree</translation>
+    </message>
+</context>
+<context>
     <name>LauncherPanel</name>
     <message>
-        <location filename="../qml/LauncherPanel.qml" line="45"/>
         <source>Buscar aplicaciones</source>
         <translation>Search applications</translation>
     </message>
     <message>
-        <location filename="../qml/LauncherPanel.qml" line="86"/>
         <source>No se encontró ninguna aplicación</source>
         <translation>No application found</translation>
     </message>
 </context>
 <context>
+    <name>Launchpad</name>
+    <message>
+        <source>Utilidades</source>
+        <translation>Utilities</translation>
+    </message>
+    <message>
+        <source>Productividad y finanzas</source>
+        <translation>Productivity &amp; Finance</translation>
+    </message>
+    <message>
+        <source>Herramientas para desarrolladores</source>
+        <translation>Developer Tools</translation>
+    </message>
+    <message>
+        <source>Social</source>
+        <translation>Social</translation>
+    </message>
+    <message>
+        <source>Entretenimiento</source>
+        <translation>Entertainment</translation>
+    </message>
+    <message>
+        <source>Información y lectura</source>
+        <translation>Information &amp; Reading</translation>
+    </message>
+    <message>
+        <source>Creatividad</source>
+        <translation>Creativity</translation>
+    </message>
+    <message>
+        <source>Juegos</source>
+        <translation>Games</translation>
+    </message>
+    <message>
+        <source>Carpeta</source>
+        <translation>Folder</translation>
+    </message>
+    <message>
+        <source>Carpeta · %1 apps</source>
+        <translation>Folder · %1 apps</translation>
+    </message>
+    <message>
+        <source>Aplicaciones</source>
+        <translation>Apps</translation>
+    </message>
+    <message>
+        <source>Opciones de visualización</source>
+        <translation>View Options</translation>
+    </message>
+    <message>
+        <source>Ningún resultado para «%1»</source>
+        <translation>No results for “%1”</translation>
+    </message>
+    <message>
+        <source>Sin resultados</source>
+        <translation>No results</translation>
+    </message>
+    <message>
+        <source>Cuadrícula</source>
+        <translation>Grid</translation>
+    </message>
+    <message>
+        <source>Lista</source>
+        <translation>List</translation>
+    </message>
+    <message>
+        <source>Mostrar sugerencias</source>
+        <translation>Show Suggestions</translation>
+    </message>
+    <message>
+        <source>¿Eliminar «%1»?</source>
+        <translation>Delete “%1”?</translation>
+    </message>
+    <message>
+        <source>Se borrará la app y sus datos.</source>
+        <translation>The app and its data will be deleted.</translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Eliminar</source>
+        <translation>Delete</translation>
+    </message>
+</context>
+<context>
     <name>LockScreen</name>
     <message>
-        <location filename="../qml/LockScreen.qml" line="43"/>
         <source>Introduce la contraseña</source>
         <translation>Enter your password</translation>
     </message>
     <message>
-        <location filename="../qml/LockScreen.qml" line="54"/>
         <source>Contraseña incorrecta</source>
         <translation>Incorrect password</translation>
     </message>
     <message>
-        <location filename="../qml/LockScreen.qml" line="62"/>
         <source>Pantalla bloqueada</source>
         <translation>Screen locked</translation>
     </message>
@@ -695,504 +3403,2391 @@
 <context>
     <name>LoginPanel</name>
     <message>
-        <location filename="../qml/LoginPanel.qml" line="11"/>
         <source>Introduce la contraseña</source>
         <translation>Enter your password</translation>
+    </message>
+    <message>
+        <source>Pista: %1</source>
+        <translation>Hint: %1</translation>
+    </message>
+</context>
+<context>
+    <name>MemoriesView</name>
+    <message>
+        <source>Recuerdos</source>
+        <translation>Memories</translation>
+    </message>
+    <message>
+        <source>Buscando fotos…</source>
+        <translation>Looking for photos…</translation>
+    </message>
+    <message>
+        <source>Aún no hay fotos suficientes en Imágenes para crear recuerdos</source>
+        <translation>There aren’t enough photos in Pictures to create memories yet</translation>
+    </message>
+    <message>
+        <source>%1 fotos</source>
+        <translation>%1 photos</translation>
+    </message>
+    <message>
+        <source>Todos</source>
+        <translation>All</translation>
+    </message>
+</context>
+<context>
+    <name>MenuPopup</name>
+    <message>
+        <source>Ayuda</source>
+        <translation>Help</translation>
+    </message>
+    <message>
+        <source>Sin resultados</source>
+        <translation>No results</translation>
+    </message>
+    <message>
+        <source>Buscar</source>
+        <translation>Search</translation>
+    </message>
+</context>
+<context>
+    <name>MissionControl</name>
+    <message>
+        <source>Escritorio %1</source>
+        <translation>Desktop %1</translation>
+    </message>
+    <message>
+        <source>No hay ventanas en este escritorio</source>
+        <translation>No windows on this desktop</translation>
     </message>
 </context>
 <context>
     <name>MonitorApp</name>
     <message>
-        <location filename="../qml/MonitorApp.qml" line="9"/>
         <source>Monitor del sistema</source>
         <translation>System Monitor</translation>
     </message>
     <message>
-        <location filename="../qml/MonitorApp.qml" line="39"/>
-        <location filename="../qml/MonitorApp.qml" line="80"/>
+        <source>Monitor de Actividad</source>
+        <translation>Activity Monitor</translation>
+    </message>
+    <message>
+        <source>Nombre del proceso</source>
+        <translation>Process Name</translation>
+    </message>
+    <message>
+        <source>% CPU</source>
+        <translation>% CPU</translation>
+    </message>
+    <message>
+        <source>Tiempo de CPU</source>
+        <translation>CPU Time</translation>
+    </message>
+    <message>
+        <source>Hilos</source>
+        <translation>Threads</translation>
+    </message>
+    <message>
+        <source>Usuario</source>
+        <translation>User</translation>
+    </message>
+    <message>
+        <source>Todos los procesos</source>
+        <translation>All Processes</translation>
+    </message>
+    <message>
         <source>CPU</source>
         <translation>CPU</translation>
     </message>
     <message>
-        <location filename="../qml/MonitorApp.qml" line="40"/>
-        <source>%1 núcleos</source>
-        <translation>%1 cores</translation>
+        <source>Buscar</source>
+        <translation>Search</translation>
     </message>
     <message>
-        <location filename="../qml/MonitorApp.qml" line="41"/>
-        <location filename="../qml/MonitorApp.qml" line="81"/>
+        <source>Sistema:</source>
+        <translation>System:</translation>
+    </message>
+    <message>
+        <source>Usuario:</source>
+        <translation>User:</translation>
+    </message>
+    <message>
+        <source>Inactivo:</source>
+        <translation>Idle:</translation>
+    </message>
+    <message>
+        <source>Memoria física:</source>
+        <translation>Physical Memory:</translation>
+    </message>
+    <message>
+        <source>Memoria usada:</source>
+        <translation>Memory Used:</translation>
+    </message>
+    <message>
+        <source>Intercambio usado:</source>
+        <translation>Swap Used:</translation>
+    </message>
+    <message>
+        <source>Capacidad:</source>
+        <translation>Capacity:</translation>
+    </message>
+    <message>
+        <source>Usado:</source>
+        <translation>Used:</translation>
+    </message>
+    <message>
+        <source>Disponible:</source>
+        <translation>Available:</translation>
+    </message>
+    <message>
+        <source>Datos recibidos/s:</source>
+        <translation>Data received/sec:</translation>
+    </message>
+    <message>
+        <source>Datos enviados/s:</source>
+        <translation>Data sent/sec:</translation>
+    </message>
+    <message>
+        <source>Activo desde hace:</source>
+        <translation>Uptime:</translation>
+    </message>
+    <message>
+        <source>PRESIÓN DE MEMORIA</source>
+        <translation>MEMORY PRESSURE</translation>
+    </message>
+    <message>
+        <source>RED</source>
+        <translation>NETWORK</translation>
+    </message>
+    <message>
+        <source>OCUPACIÓN</source>
+        <translation>USAGE</translation>
+    </message>
+    <message>
+        <source>CARGA DE CPU</source>
+        <translation>CPU LOAD</translation>
+    </message>
+    <message>
+        <source>Procesos:</source>
+        <translation>Processes:</translation>
+    </message>
+    <message>
+        <source>Hilos:</source>
+        <translation>Threads:</translation>
+    </message>
+    <message>
+        <source>Núcleos:</source>
+        <translation>Cores:</translation>
+    </message>
+    <message>
+        <source>¿Seguro que quieres salir de «%1»?</source>
+        <translation>Are you sure you want to quit “%1”?</translation>
+    </message>
+    <message>
+        <source>Este proceso es de otro usuario: no se puede cerrar desde aquí.</source>
+        <translation>This process belongs to another user: it can’t be closed from here.</translation>
+    </message>
+    <message>
+        <source>«Forzar salida» cierra el proceso sin guardar cambios.</source>
+        <translation>“Force Quit” closes the process without saving changes.</translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Forzar salida</source>
+        <translation>Force Quit</translation>
+    </message>
+    <message>
+        <source>Salir</source>
+        <translation>Quit</translation>
+    </message>
+    <message>
         <source>Memoria</source>
         <translation>Memory</translation>
     </message>
     <message>
-        <location filename="../qml/MonitorApp.qml" line="42"/>
-        <location filename="../qml/MonitorApp.qml" line="45"/>
-        <source>de %1</source>
-        <translation>of %1</translation>
-    </message>
-    <message>
-        <location filename="../qml/MonitorApp.qml" line="44"/>
         <source>Disco</source>
         <translation>Disk</translation>
     </message>
     <message>
-        <location filename="../qml/MonitorApp.qml" line="47"/>
         <source>Red</source>
         <translation>Network</translation>
     </message>
+</context>
+<context>
+    <name>MusicApp</name>
     <message>
-        <location filename="../qml/MonitorApp.qml" line="67"/>
-        <source>activo %1</source>
-        <translation>up %1</translation>
+        <source>Música</source>
+        <translation>Music</translation>
     </message>
     <message>
-        <location filename="../qml/MonitorApp.qml" line="68"/>
-        <source>%1 procesos</source>
-        <translation>%1 processes</translation>
+        <source>Desconocido</source>
+        <translation>Unknown</translation>
     </message>
     <message>
-        <location filename="../qml/MonitorApp.qml" line="78"/>
-        <source>Proceso</source>
-        <translation>Process</translation>
+        <source>Falta mpv para reproducir</source>
+        <translation>mpv is needed for playback</translation>
+    </message>
+    <message>
+        <source>Buscar</source>
+        <translation>Search</translation>
+    </message>
+    <message>
+        <source>Biblioteca</source>
+        <translation>Library</translation>
+    </message>
+    <message>
+        <source>Canciones</source>
+        <translation>Songs</translation>
+    </message>
+    <message>
+        <source>Álbumes</source>
+        <translation>Albums</translation>
+    </message>
+    <message>
+        <source>Artistas</source>
+        <translation>Artists</translation>
+    </message>
+    <message>
+        <source>Título</source>
+        <translation>Title</translation>
+    </message>
+    <message>
+        <source>Artista</source>
+        <translation>Artist</translation>
+    </message>
+    <message>
+        <source>Álbum</source>
+        <translation>Album</translation>
+    </message>
+    <message>
+        <source>Tu biblioteca está vacía</source>
+        <translation>Your Library Is Empty</translation>
+    </message>
+    <message>
+        <source>Copia canciones en la carpeta Música y aparecerán aquí.</source>
+        <translation>Copy songs to the Music folder and they’ll appear here.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n canciones</source>
+        <translation>
+            <numerusform>%n song</numerusform>
+            <numerusform>%n songs</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>NearbyCard</name>
+    <message>
+        <source>Recibido de %1</source>
+        <translation>Received from %1</translation>
+    </message>
+    <message>
+        <source>Envío cancelado</source>
+        <translation>Transfer canceled</translation>
+    </message>
+    <message>
+        <source>Recibiendo de %1</source>
+        <translation>Receiving from %1</translation>
+    </message>
+    <message>
+        <source>Quiere enviarte «%1» (%2)</source>
+        <translation>Wants to send you “%1” (%2)</translation>
+    </message>
+    <message>
+        <source>Quiere enviarte %1 fotos (%2)</source>
+        <translation>Wants to send you %1 photos (%2)</translation>
+    </message>
+    <message>
+        <source>Quiere enviarte %1 archivos (%2)</source>
+        <translation>Wants to send you %1 files (%2)</translation>
+    </message>
+    <message>
+        <source>Guardado en Descargas</source>
+        <translation>Saved to Downloads</translation>
+    </message>
+    <message>
+        <source>%1 archivos en Descargas</source>
+        <translation>%1 files in Downloads</translation>
+    </message>
+    <message>
+        <source>No ha llegado todo</source>
+        <translation>Not everything arrived</translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation>%1 %</translation>
+    </message>
+    <message>
+        <source>Rechazar</source>
+        <translation>Decline</translation>
+    </message>
+    <message>
+        <source>Cerrar</source>
+        <translation>Close</translation>
+    </message>
+    <message>
+        <source>Aceptar</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Mostrar</source>
+        <translation>Show</translation>
+    </message>
+</context>
+<context>
+    <name>NearbyPanel</name>
+    <message>
+        <source>Envío cercano</source>
+        <translation>Nearby Sharing</translation>
+    </message>
+    <message>
+        <source>1 archivo</source>
+        <translation>1 file</translation>
+    </message>
+    <message>
+        <source>%1 archivos</source>
+        <translation>%1 files</translation>
+    </message>
+    <message>
+        <source>Esperando…</source>
+        <translation>Waiting…</translation>
+    </message>
+    <message>
+        <source>Enviando… %1 %</source>
+        <translation>Sending… %1 %</translation>
+    </message>
+    <message>
+        <source>Enviado</source>
+        <translation>Sent</translation>
+    </message>
+    <message>
+        <source>Buscando equipos… Activa la recepción en el otro equipo BC OS o abre LocalSend en el móvil.</source>
+        <translation>Looking for devices… Turn on receiving on the other BC OS computer or open LocalSend on your phone.</translation>
+    </message>
+    <message>
+        <source>Pulsa el equipo al que quieres enviarlo.</source>
+        <translation>Click the device you want to send it to.</translation>
+    </message>
+</context>
+<context>
+    <name>NearbyShare</name>
+    <message>
+        <source>No hay nada que enviar</source>
+        <translation>There’s nothing to send</translation>
+    </message>
+    <message>
+        <source>Rechazado</source>
+        <translation>Declined</translation>
+    </message>
+    <message>
+        <source>Ese equipo pide un PIN: quítalo en sus ajustes</source>
+        <translation>That device asks for a PIN: turn it off in its settings</translation>
+    </message>
+    <message>
+        <source>Está ocupado con otro envío</source>
+        <translation>It’s busy with another transfer</translation>
+    </message>
+    <message>
+        <source>No se pudo conectar</source>
+        <translation>Couldn’t connect</translation>
+    </message>
+    <message>
+        <source>No se puede leer «%1»</source>
+        <translation>“%1” can’t be read</translation>
+    </message>
+    <message>
+        <source>El envío se ha cortado</source>
+        <translation>The transfer was interrupted</translation>
+    </message>
+</context>
+<context>
+    <name>NotesApp</name>
+    <message>
+        <source>Notas</source>
+        <translation>Notes</translation>
+    </message>
+    <message>
+        <source>Buscar</source>
+        <translation>Search</translation>
+    </message>
+    <message>
+        <source>En este equipo</source>
+        <translation>On This Computer</translation>
+    </message>
+    <message>
+        <source>Eliminadas recientemente</source>
+        <translation>Recently Deleted</translation>
+    </message>
+    <message>
+        <source>Nota nueva</source>
+        <translation>New Note</translation>
+    </message>
+    <message>
+        <source>Sin texto adicional</source>
+        <translation>No additional text</translation>
+    </message>
+    <message>
+        <source>No hay notas</source>
+        <translation>No Notes</translation>
+    </message>
+    <message>
+        <source>No hay notas eliminadas</source>
+        <translation>No Deleted Notes</translation>
+    </message>
+    <message>
+        <source>Ninguna nota seleccionada</source>
+        <translation>No Note Selected</translation>
+    </message>
+    <message>
+        <source>Buscar en la nota</source>
+        <translation>Search in Note</translation>
+    </message>
+    <message>
+        <source>0 resultados</source>
+        <translation>0 results</translation>
+    </message>
+    <message>
+        <source>Buscando…</source>
+        <translation>Searching…</translation>
+    </message>
+    <message>
+        <source>No se pudo consultar el diccionario (sin conexión).</source>
+        <translation>Couldn’t look it up in the dictionary (no connection).</translation>
+    </message>
+    <message>
+        <source>No hay ninguna definición para «%1».</source>
+        <translation>There’s no definition for “%1”.</translation>
+    </message>
+    <message>
+        <source>Diccionario · Wikcionario</source>
+        <translation>Dictionary · Spanish Wiktionary</translation>
+    </message>
+</context>
+<context>
+    <name>NotifIcon</name>
+    <message>
+        <source>Archivos</source>
+        <translation>Files</translation>
+    </message>
+    <message>
+        <source>Tienda</source>
+        <translation>Store</translation>
+    </message>
+    <message>
+        <source>Reloj</source>
+        <translation>Clock</translation>
+    </message>
+    <message>
+        <source>Calendario</source>
+        <translation>Calendar</translation>
+    </message>
+    <message>
+        <source>Recordatorios</source>
+        <translation>Reminders</translation>
+    </message>
+    <message>
+        <source>Notas</source>
+        <translation>Notes</translation>
+    </message>
+    <message>
+        <source>Música</source>
+        <translation>Music</translation>
     </message>
 </context>
 <context>
     <name>NotificationCard</name>
     <message>
-        <location filename="../qml/NotificationCard.qml" line="13"/>
         <source>Actualizaciones</source>
         <translation>Updates</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationCard.qml" line="14"/>
         <source>BC OS está al día</source>
         <translation>BC OS is up to date</translation>
+    </message>
+    <message>
+        <source>ahora</source>
+        <translation>now</translation>
+    </message>
+</context>
+<context>
+    <name>NotificationCenter</name>
+    <message>
+        <source>ahora</source>
+        <translation>now</translation>
+    </message>
+    <message>
+        <source>Hace %1 min</source>
+        <translation>%1 min ago</translation>
+    </message>
+    <message>
+        <source>ayer</source>
+        <translation>yesterday</translation>
+    </message>
+    <message>
+        <source>Tiempo</source>
+        <translation>Weather</translation>
+    </message>
+    <message>
+        <source>Baterías</source>
+        <translation>Batteries</translation>
+    </message>
+    <message>
+        <source>Calendario</source>
+        <translation>Calendar</translation>
+    </message>
+    <message>
+        <source>Recordatorios</source>
+        <translation>Reminders</translation>
+    </message>
+    <message>
+        <source>Centro de notificaciones</source>
+        <translation>Notification Center</translation>
+    </message>
+    <message>
+        <source>Mostrar menos</source>
+        <translation>Show Less</translation>
+    </message>
+    <message>
+        <source>1 notificación más</source>
+        <translation>1 more notification</translation>
+    </message>
+    <message>
+        <source>%1 notificaciones más</source>
+        <translation>%1 more notifications</translation>
+    </message>
+    <message>
+        <source>No hay notificaciones</source>
+        <translation>No Notifications</translation>
+    </message>
+    <message>
+        <source>Buscar una ciudad</source>
+        <translation>Search for a city</translation>
+    </message>
+    <message>
+        <source>Datos del tiempo: Open-Meteo.com (CC BY 4.0)</source>
+        <translation>Weather data: Open-Meteo.com (CC BY 4.0)</translation>
+    </message>
+    <message>
+        <source>Añadir widgets</source>
+        <translation>Add Widgets</translation>
+    </message>
+    <message>
+        <source>Widgets del escritorio…</source>
+        <translation>Desktop Widgets…</translation>
+    </message>
+    <message>
+        <source>Listo</source>
+        <translation>Done</translation>
+    </message>
+    <message>
+        <source>Editar widgets</source>
+        <translation>Edit Widgets</translation>
+    </message>
+    <message>
+        <source>Sin eventos hoy</source>
+        <translation>No events today</translation>
+    </message>
+    <message>
+        <source>Todo el día</source>
+        <translation>All day</translation>
+    </message>
+    <message>
+        <source>Todo hecho</source>
+        <translation>All done</translation>
     </message>
 </context>
 <context>
     <name>PackageStore</name>
     <message>
-        <location filename="../src/packagestore.cpp" line="130"/>
         <source>Flatpak no está instalado</source>
         <translation>Flatpak is not installed</translation>
     </message>
     <message>
-        <location filename="../src/packagestore.cpp" line="215"/>
         <source>sudo no está instalado</source>
         <translation>sudo is not installed</translation>
     </message>
     <message>
-        <location filename="../src/packagestore.cpp" line="227"/>
         <source>Contraseña incorrecta</source>
         <translation>Incorrect password</translation>
+    </message>
+    <message>
+        <source>Permiso denegado</source>
+        <translation>Permission denied</translation>
     </message>
 </context>
 <context>
     <name>Panel</name>
     <message>
-        <location filename="../qml/Panel.qml" line="14"/>
         <source>BC Shell</source>
         <translation>BC Shell</translation>
     </message>
     <message>
-        <location filename="../qml/Panel.qml" line="20"/>
-        <location filename="../qml/Panel.qml" line="310"/>
         <source>Actualizaciones</source>
         <translation>Updates</translation>
     </message>
     <message>
-        <location filename="../qml/Panel.qml" line="34"/>
         <source>LIGERO. POTENTE. FLUIDO.</source>
         <translation>LIGHT. POWERFUL. FLUID.</translation>
     </message>
     <message>
-        <location filename="../qml/Panel.qml" line="50"/>
-        <source>En desarrollo</source>
-        <translation>In development</translation>
+        <source>Wi-Fi</source>
+        <translation>Wi-Fi</translation>
     </message>
     <message>
-        <location filename="../qml/Panel.qml" line="59"/>
-        <location filename="../qml/Panel.qml" line="258"/>
-        <location filename="../qml/Panel.qml" line="283"/>
+        <source>Conectado a «%1»</source>
+        <translation>Connected to “%1”</translation>
+    </message>
+    <message>
+        <source>No se pudo conectar a «%1». Revisa la contraseña.</source>
+        <translation>Couldn’t connect to “%1”. Check the password.</translation>
+    </message>
+    <message>
+        <source>Abrir en Archivos</source>
+        <translation>Open in Files</translation>
+    </message>
+    <message>
+        <source>Descargas</source>
+        <translation>Downloads</translation>
+    </message>
+    <message>
+        <source>La carpeta está vacía</source>
+        <translation>The folder is empty</translation>
+    </message>
+    <message>
+        <source>Widgets</source>
+        <translation>Widgets</translation>
+    </message>
+    <message>
+        <source>Listo</source>
+        <translation>Done</translation>
+    </message>
+    <message>
+        <source>Baterías</source>
+        <translation>Batteries</translation>
+    </message>
+    <message>
+        <source>Uso del equipo</source>
+        <translation>System usage</translation>
+    </message>
+    <message>
+        <source>Recordatorios</source>
+        <translation>Reminders</translation>
+    </message>
+    <message>
+        <source>Calendario</source>
+        <translation>Calendar</translation>
+    </message>
+    <message>
+        <source>Reloj</source>
+        <translation>Clock</translation>
+    </message>
+    <message>
+        <source>Tiempo</source>
+        <translation>Weather</translation>
+    </message>
+    <message>
+        <source>Mover y redimensionar</source>
+        <translation>Move &amp; Resize</translation>
+    </message>
+    <message>
+        <source>Rellenar y organizar</source>
+        <translation>Fill &amp; Arrange</translation>
+    </message>
+    <message>
+        <source>Pantalla completa</source>
+        <translation>Full screen</translation>
+    </message>
+    <message>
+        <source>Abrir</source>
+        <translation>Open</translation>
+    </message>
+    <message>
+        <source>Vaciar papelera…</source>
+        <translation>Empty Trash…</translation>
+    </message>
+    <message>
+        <source>Obtener información</source>
+        <translation>Get Info</translation>
+    </message>
+    <message>
+        <source>Renombrar</source>
+        <translation>Rename</translation>
+    </message>
+    <message>
         <source>No se pudo abrir la aplicación</source>
         <translation>The application could not be opened</translation>
     </message>
     <message>
-        <location filename="../qml/Panel.qml" line="80"/>
+        <source>Papelera</source>
+        <translation>Trash</translation>
+    </message>
+    <message>
         <source>BC OS</source>
         <translation>BC OS</translation>
     </message>
+</context>
+<context>
+    <name>PolkitAgent</name>
     <message>
-        <location filename="../qml/Panel.qml" line="80"/>
-        <source>Versión alpha · ARM64</source>
-        <translation>Alpha version · ARM64</translation>
+        <source>No se ha reconocido. Prueba otra vez</source>
+        <translation>Not recognized. Try again</translation>
     </message>
     <message>
-        <location filename="../qml/Panel.qml" line="310"/>
-        <source>BC OS está al día</source>
-        <translation>BC OS is up to date</translation>
+        <source>La contraseña no es correcta</source>
+        <translation>The password is incorrect</translation>
+    </message>
+    <message>
+        <source>Se necesita autorización para instalar programas</source>
+        <translation>Authorization is needed to install programs</translation>
     </message>
 </context>
 <context>
     <name>PowerDialog</name>
     <message>
-        <location filename="../qml/PowerDialog.qml" line="17"/>
         <source>¿Quieres apagar el equipo ahora?</source>
         <translation>Do you want to shut down now?</translation>
     </message>
     <message>
-        <location filename="../qml/PowerDialog.qml" line="17"/>
         <source>Apagar</source>
         <translation>Shut down</translation>
     </message>
     <message>
-        <location filename="../qml/PowerDialog.qml" line="18"/>
         <source>¿Quieres reiniciar el equipo ahora?</source>
         <translation>Do you want to restart now?</translation>
     </message>
     <message>
-        <location filename="../qml/PowerDialog.qml" line="18"/>
         <source>Reiniciar</source>
         <translation>Restart</translation>
     </message>
     <message>
-        <location filename="../qml/PowerDialog.qml" line="19"/>
         <source>¿Quieres suspender el equipo?</source>
         <translation>Do you want to put the computer to sleep?</translation>
     </message>
     <message>
-        <location filename="../qml/PowerDialog.qml" line="19"/>
         <source>Suspender</source>
         <translation>Sleep</translation>
     </message>
     <message>
-        <location filename="../qml/PowerDialog.qml" line="20"/>
         <source>¿Quieres cerrar la sesión?</source>
         <translation>Do you want to log out?</translation>
     </message>
     <message>
-        <location filename="../qml/PowerDialog.qml" line="20"/>
         <source>Cerrar sesión</source>
         <translation>Log out</translation>
     </message>
     <message>
-        <location filename="../qml/PowerDialog.qml" line="90"/>
         <source>Se hará automáticamente en %1 s.</source>
         <translation>This will happen automatically in %1 s.</translation>
     </message>
     <message>
-        <location filename="../qml/PowerDialog.qml" line="103"/>
         <source>Cancelar</source>
         <translation>Cancel</translation>
     </message>
 </context>
 <context>
+    <name>PreviewApp</name>
+    <message>
+        <source>Vista previa</source>
+        <translation>Preview</translation>
+    </message>
+    <message>
+        <source>Miniaturas</source>
+        <translation>Thumbnails</translation>
+    </message>
+    <message>
+        <source>Reducir</source>
+        <translation>Zoom Out</translation>
+    </message>
+    <message>
+        <source>Ampliar</source>
+        <translation>Zoom In</translation>
+    </message>
+    <message>
+        <source>Ajustar / tamaño real</source>
+        <translation>Fit / Actual Size</translation>
+    </message>
+    <message>
+        <source>Elevar al sujeto</source>
+        <translation>Lift Subject</translation>
+    </message>
+    <message>
+        <source>Borrador</source>
+        <translation>Clean Up</translation>
+    </message>
+    <message>
+        <source>Recuerdos</source>
+        <translation>Memories</translation>
+    </message>
+    <message>
+        <source>Girar</source>
+        <translation>Rotate</translation>
+    </message>
+    <message>
+        <source>Información</source>
+        <translation>Information</translation>
+    </message>
+    <message>
+        <source>No hay imágenes en esta carpeta</source>
+        <translation>There are no images in this folder</translation>
+    </message>
+    <message>
+        <source>Copiar imagen</source>
+        <translation>Copy Image</translation>
+    </message>
+    <message>
+        <source>Mostrar texto</source>
+        <translation>Show Text</translation>
+    </message>
+    <message>
+        <source>Texto en vivo</source>
+        <translation>Live Text</translation>
+    </message>
+    <message>
+        <source>Leyendo el texto…</source>
+        <translation>Reading the text…</translation>
+    </message>
+    <message>
+        <source>Buscando al sujeto…</source>
+        <translation>Looking for the subject…</translation>
+    </message>
+    <message>
+        <source>Borrando…</source>
+        <translation>Erasing…</translation>
+    </message>
+    <message>
+        <source>Pinta sobre lo que quieras quitar</source>
+        <translation>Paint over what you want to remove</translation>
+    </message>
+    <message>
+        <source>Copiar</source>
+        <translation>Copy</translation>
+    </message>
+    <message>
+        <source>Copiar todo</source>
+        <translation>Copy All</translation>
+    </message>
+    <message>
+        <source>Abrir enlace</source>
+        <translation>Open Link</translation>
+    </message>
+    <message>
+        <source>Buscar en internet</source>
+        <translation>Search the Web</translation>
+    </message>
+    <message>
+        <source>Copiar sujeto</source>
+        <translation>Copy Subject</translation>
+    </message>
+    <message>
+        <source>Guardar como PNG</source>
+        <translation>Save as PNG</translation>
+    </message>
+    <message>
+        <source>Deshacer</source>
+        <translation>Undo</translation>
+    </message>
+    <message>
+        <source>Guardar copia</source>
+        <translation>Save a Copy</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Nombre</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <source>Tipo</source>
+        <translation>Type</translation>
+    </message>
+    <message>
+        <source>Tamaño</source>
+        <translation>Size</translation>
+    </message>
+    <message>
+        <source>Dimensiones</source>
+        <translation>Dimensions</translation>
+    </message>
+    <message>
+        <source>Modificado</source>
+        <translation>Modified</translation>
+    </message>
+</context>
+<context>
     <name>QObject</name>
     <message>
-        <location filename="../src/main.cpp" line="133"/>
         <source>Actualizaciones disponibles</source>
         <translation>Updates available</translation>
     </message>
+    <message numerus="yes">
+        <source>%n paquete(s) por actualizar. Pulsa para actualizar ahora.</source>
+        <translation>
+            <numerusform>%n package to update. Click to update now.</numerusform>
+            <numerusform>%n packages to update. Click to update now.</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../src/main.cpp" line="133"/>
-        <source>%1 paquetes pueden actualizarse desde la Tienda</source>
-        <translation>%1 packages can be updated from the Store</translation>
+        <source>Este equipo</source>
+        <translation>This Computer</translation>
+    </message>
+    <message>
+        <source>Nota nueva</source>
+        <translation>New Note</translation>
+    </message>
+    <message>
+        <source>Ayer</source>
+        <translation>Yesterday</translation>
+    </message>
+    <message>
+        <source> copia</source>
+        <translation> copy</translation>
+    </message>
+    <message>
+        <source> copia %1</source>
+        <translation> copy %1</translation>
+    </message>
+    <message>
+        <source>Carpeta</source>
+        <translation>Folder</translation>
+    </message>
+</context>
+<context>
+    <name>QuickTools</name>
+    <message>
+        <source>Hoy</source>
+        <translation>Today</translation>
+    </message>
+    <message>
+        <source>Ayer</source>
+        <translation>Yesterday</translation>
+    </message>
+    <message>
+        <source>Últimos 7 días</source>
+        <translation>Last 7 Days</translation>
+    </message>
+    <message>
+        <source>Últimos 30 días</source>
+        <translation>Last 30 Days</translation>
+    </message>
+    <message>
+        <source>Anteriores</source>
+        <translation>Earlier</translation>
+    </message>
+</context>
+<context>
+    <name>RemindersApp</name>
+    <message>
+        <source>Recordatorios</source>
+        <translation>Reminders</translation>
+    </message>
+    <message>
+        <source>Todos</source>
+        <translation>All</translation>
+    </message>
+    <message>
+        <source>Completados</source>
+        <translation>Completed</translation>
+    </message>
+    <message>
+        <source>Mis listas</source>
+        <translation>My Lists</translation>
+    </message>
+    <message>
+        <source>Borrar completados</source>
+        <translation>Clear Completed</translation>
+    </message>
+    <message>
+        <source>Nuevo recordatorio</source>
+        <translation>New Reminder</translation>
+    </message>
+    <message>
+        <source>Sin recordatorios completados</source>
+        <translation>No Completed Reminders</translation>
+    </message>
+</context>
+<context>
+    <name>RenderEngine</name>
+    <message>
+        <source>Mínimo</source>
+        <translation>Minimum</translation>
+    </message>
+    <message>
+        <source>Eficiente</source>
+        <translation>Efficient</translation>
+    </message>
+    <message>
+        <source>Equilibrado</source>
+        <translation>Balanced</translation>
+    </message>
+    <message>
+        <source>Alto</source>
+        <translation>High</translation>
+    </message>
+    <message>
+        <source>Ultra</source>
+        <translation>Ultra</translation>
+    </message>
+    <message>
+        <source>Renderizado por software</source>
+        <translation>Software rendering</translation>
+    </message>
+</context>
+<context>
+    <name>ScreenshotPanel</name>
+    <message>
+        <source>Capturar toda la pantalla</source>
+        <translation>Capture Entire Screen</translation>
+    </message>
+    <message>
+        <source>Capturar la ventana seleccionada</source>
+        <translation>Capture Selected Window</translation>
+    </message>
+    <message>
+        <source>Capturar una parte de la pantalla</source>
+        <translation>Capture Selected Portion</translation>
+    </message>
+    <message>
+        <source>Grabar toda la pantalla</source>
+        <translation>Record Entire Screen</translation>
+    </message>
+    <message>
+        <source>Grabar una parte de la pantalla</source>
+        <translation>Record Selected Portion</translation>
+    </message>
+    <message>
+        <source>Opciones</source>
+        <translation>Options</translation>
+    </message>
+    <message>
+        <source>Detener</source>
+        <translation>Stop</translation>
+    </message>
+    <message>
+        <source>Grabar</source>
+        <translation>Record</translation>
+    </message>
+    <message>
+        <source>Capturar</source>
+        <translation>Capture</translation>
+    </message>
+    <message>
+        <source>Guardar en</source>
+        <translation>Save to</translation>
+    </message>
+    <message>
+        <source>Escritorio</source>
+        <translation>Desktop</translation>
+    </message>
+    <message>
+        <source>Documentos</source>
+        <translation>Documents</translation>
+    </message>
+    <message>
+        <source>Imágenes</source>
+        <translation>Pictures</translation>
+    </message>
+    <message>
+        <source>Portapapeles</source>
+        <translation>Clipboard</translation>
+    </message>
+    <message>
+        <source>Temporizador</source>
+        <translation>Timer</translation>
+    </message>
+    <message>
+        <source>Ninguno</source>
+        <translation>None</translation>
+    </message>
+    <message>
+        <source>5 segundos</source>
+        <translation>5 seconds</translation>
+    </message>
+    <message>
+        <source>10 segundos</source>
+        <translation>10 seconds</translation>
     </message>
 </context>
 <context>
     <name>SettingsApp</name>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="9"/>
-        <source>Configuración</source>
-        <translation>Settings</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsApp.qml" line="14"/>
-        <location filename="../qml/SettingsApp.qml" line="90"/>
-        <source>Apariencia</source>
-        <translation>Appearance</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsApp.qml" line="15"/>
-        <location filename="../qml/SettingsApp.qml" line="175"/>
         <source>Sonido</source>
         <translation>Sound</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="16"/>
-        <location filename="../qml/SettingsApp.qml" line="197"/>
         <source>Red</source>
         <translation>Network</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="17"/>
-        <location filename="../qml/SettingsApp.qml" line="214"/>
-        <source>Energía</source>
-        <translation>Power</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsApp.qml" line="18"/>
-        <location filename="../qml/SettingsApp.qml" line="224"/>
         <source>Usuarios</source>
         <translation>Users</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="19"/>
-        <source>Acerca de</source>
-        <translation>About</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsApp.qml" line="91"/>
-        <source>Widgets en el escritorio</source>
-        <translation>Desktop widgets</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsApp.qml" line="95"/>
-        <source>Abrir el asistente de bienvenida</source>
-        <translation>Open the welcome assistant</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsApp.qml" line="97"/>
-        <source>Entorno al iniciar sesión</source>
-        <translation>Desktop environment at login</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsApp.qml" line="111"/>
         <source>Se usará «%1» la próxima vez que inicies sesión.</source>
         <translation>“%1” will be used the next time you log in.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="115"/>
-        <source>Elige el entorno y cierra sesión para cambiar: en el login también puedes escogerlo.</source>
-        <translation>Choose the environment and log out to switch: you can also pick it on the login screen.</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsApp.qml" line="116"/>
-        <source>Estilo de escritorio</source>
-        <translation>Desktop style</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsApp.qml" line="120"/>
-        <source>Barra superior y Dock</source>
-        <translation>Top bar and Dock</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsApp.qml" line="120"/>
-        <source>BC</source>
-        <translation>BC</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsApp.qml" line="121"/>
-        <source>Windows</source>
-        <translation>Windows</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsApp.qml" line="121"/>
-        <source>Barra de tareas y menú Inicio</source>
-        <translation>Taskbar and Start menu</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsApp.qml" line="122"/>
-        <source>Minimal</source>
-        <translation>Minimal</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsApp.qml" line="122"/>
-        <source>Solo la barra superior</source>
-        <translation>Top bar only</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsApp.qml" line="138"/>
         <source>Reducir movimiento</source>
         <translation>Reduce motion</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="139"/>
-        <source>Desactiva las animaciones del escritorio</source>
-        <translation>Turns off desktop animations</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsApp.qml" line="145"/>
         <source>Idioma</source>
         <translation>Language</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="146"/>
-        <source>Se aplica al volver a iniciar sesión</source>
-        <translation>Applies the next time you sign in</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsApp.qml" line="156"/>
         <source>Tema</source>
         <translation>Theme</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="157"/>
-        <source>El tema claro llegará en una versión futura</source>
-        <translation>The light theme will arrive in a future version</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsApp.qml" line="160"/>
         <source>Oscuro</source>
         <translation>Dark</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="160"/>
         <source>Claro</source>
         <translation>Light</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="165"/>
         <source>Fondo de pantalla</source>
         <translation>Wallpaper</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="168"/>
-        <source>BC OS (predeterminado)</source>
-        <translation>BC OS (default)</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsApp.qml" line="177"/>
         <source>No se detecta ningún dispositivo de audio (PipeWire).</source>
         <translation>No audio device detected (PipeWire).</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="181"/>
         <source>Volumen de salida</source>
         <translation>Output volume</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="189"/>
         <source>Silenciar</source>
         <translation>Mute</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="198"/>
-        <location filename="../qml/SettingsApp.qml" line="217"/>
         <source>Estado</source>
         <translation>Status</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="198"/>
         <source>Conectado</source>
         <translation>Connected</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="198"/>
         <source>Sin conexión</source>
         <translation>Not connected</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="199"/>
         <source>Conexión</source>
         <translation>Connection</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="200"/>
         <source>Tipo</source>
         <translation>Type</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="200"/>
         <source>Ethernet</source>
         <translation>Ethernet</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="200"/>
-        <location filename="../qml/SettingsApp.qml" line="205"/>
         <source>Wi-Fi</source>
         <translation>Wi-Fi</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="201"/>
         <source>Intensidad de señal</source>
         <translation>Signal strength</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="215"/>
         <source>Fuente de alimentación</source>
         <translation>Power source</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="215"/>
         <source>Batería</source>
         <translation>Battery</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="215"/>
+        <source>Ajustes del Sistema</source>
+        <translation>System Settings</translation>
+    </message>
+    <message>
+        <source>Bluetooth</source>
+        <translation>Bluetooth</translation>
+    </message>
+    <message>
+        <source>General</source>
+        <translation>General</translation>
+    </message>
+    <message>
+        <source>Accesibilidad</source>
+        <translation>Accessibility</translation>
+    </message>
+    <message>
+        <source>Aspecto</source>
+        <translation>Appearance</translation>
+    </message>
+    <message>
+        <source>Barra de menús</source>
+        <translation>Menu Bar</translation>
+    </message>
+    <message>
+        <source>Escritorio y Dock</source>
+        <translation>Desktop &amp; Dock</translation>
+    </message>
+    <message>
+        <source>Pantallas</source>
+        <translation>Displays</translation>
+    </message>
+    <message>
+        <source>Notificaciones</source>
+        <translation>Notifications</translation>
+    </message>
+    <message>
+        <source>Teclado</source>
+        <translation>Keyboard</translation>
+    </message>
+    <message>
+        <source>Huella y contraseña</source>
+        <translation>Fingerprint &amp; Password</translation>
+    </message>
+    <message>
+        <source>Información</source>
+        <translation>Information</translation>
+    </message>
+    <message>
+        <source>Actualización de software</source>
+        <translation>Software Update</translation>
+    </message>
+    <message>
+        <source>Almacenamiento</source>
+        <translation>Storage</translation>
+    </message>
+    <message>
+        <source>Envío cercano</source>
+        <translation>Nearby Sharing</translation>
+    </message>
+    <message>
+        <source>Instantáneas del sistema</source>
+        <translation>System Snapshots</translation>
+    </message>
+    <message>
+        <source>Rendimiento</source>
+        <translation>Performance</translation>
+    </message>
+    <message>
+        <source>Fecha y hora</source>
+        <translation>Date &amp; Time</translation>
+    </message>
+    <message>
+        <source>Idioma y región</source>
+        <translation>Language &amp; Region</translation>
+    </message>
+    <message>
+        <source>Inicio de sesión</source>
+        <translation>Login</translation>
+    </message>
+    <message>
+        <source>Color de énfasis</source>
+        <translation>Accent Color</translation>
+    </message>
+    <message>
+        <source>Color de resaltado del texto</source>
+        <translation>Text Highlight Color</translation>
+    </message>
+    <message>
+        <source>Liquid Glass</source>
+        <translation>Liquid Glass</translation>
+    </message>
+    <message>
+        <source>Modo oscuro</source>
+        <translation>Dark Mode</translation>
+    </message>
+    <message>
+        <source>Estilo de los widgets</source>
+        <translation>Widget Style</translation>
+    </message>
+    <message>
+        <source>Barras de desplazamiento</source>
+        <translation>Scroll Bars</translation>
+    </message>
+    <message>
+        <source>Reducir transparencia</source>
+        <translation>Reduce Transparency</translation>
+    </message>
+    <message>
+        <source>Aumentar contraste</source>
+        <translation>Increase Contrast</translation>
+    </message>
+    <message>
+        <source>Formato de 24 horas</source>
+        <translation>24-hour Time</translation>
+    </message>
+    <message>
+        <source>Porcentaje de batería</source>
+        <translation>Battery Percentage</translation>
+    </message>
+    <message>
+        <source>Spotlight en la barra de menús</source>
+        <translation>Spotlight in the Menu Bar</translation>
+    </message>
+    <message>
+        <source>Fuente de entrada</source>
+        <translation>Input Source</translation>
+    </message>
+    <message>
+        <source>Tamaño del Dock</source>
+        <translation>Dock Size</translation>
+    </message>
+    <message>
+        <source>Posición del Dock</source>
+        <translation>Dock Position</translation>
+    </message>
+    <message>
+        <source>Ampliación del Dock</source>
+        <translation>Dock Magnification</translation>
+    </message>
+    <message>
+        <source>Ocultar el Dock</source>
+        <translation>Hide the Dock</translation>
+    </message>
+    <message>
+        <source>Efecto genio</source>
+        <translation>Genie Effect</translation>
+    </message>
+    <message>
+        <source>Widgets</source>
+        <translation>Widgets</translation>
+    </message>
+    <message>
+        <source>Esquinas activas</source>
+        <translation>Hot Corners</translation>
+    </message>
+    <message>
+        <source>Mission Control</source>
+        <translation>Mission Control</translation>
+    </message>
+    <message>
+        <source>Salvapantallas</source>
+        <translation>Screen Saver</translation>
+    </message>
+    <message>
+        <source>Resolución</source>
+        <translation>Resolution</translation>
+    </message>
+    <message>
+        <source>Tamaño de la interfaz</source>
+        <translation>Interface Size</translation>
+    </message>
+    <message>
+        <source>Frecuencia de actualización</source>
+        <translation>Refresh Rate</translation>
+    </message>
+    <message>
+        <source>Calidad gráfica</source>
+        <translation>Graphics Quality</translation>
+    </message>
+    <message>
+        <source>No molestar</source>
+        <translation>Do Not Disturb</translation>
+    </message>
+    <message>
+        <source>Volumen</source>
+        <translation>Volume</translation>
+    </message>
+    <message>
+        <source>Salida de sonido</source>
+        <translation>Sound Output</translation>
+    </message>
+    <message>
+        <source>Efectos de sonido</source>
+        <translation>Sound Effects</translation>
+    </message>
+    <message>
+        <source>Apagar la pantalla</source>
+        <translation>Turn Display Off</translation>
+    </message>
+    <message>
+        <source>Reposo</source>
+        <translation>Sleep</translation>
+    </message>
+    <message>
+        <source>Pista de la contraseña</source>
+        <translation>Password Hint</translation>
+    </message>
+    <message>
+        <source>Cambiar la contraseña</source>
+        <translation>Change Password</translation>
+    </message>
+    <message>
+        <source>Lector de huellas</source>
+        <translation>Fingerprint Reader</translation>
+    </message>
+    <message>
+        <source>Recibir archivos de otros equipos</source>
+        <translation>Receive files from other computers</translation>
+    </message>
+    <message>
+        <source>Nombre de este equipo</source>
+        <translation>Name of This Computer</translation>
+    </message>
+    <message>
+        <source>Versión</source>
+        <translation>Version</translation>
+    </message>
+    <message>
+        <source>Procesador y memoria</source>
+        <translation>Processor and Memory</translation>
+    </message>
+    <message>
+        <source>Espacio en disco</source>
+        <translation>Disk Space</translation>
+    </message>
+    <message>
+        <source>Restaurar una versión anterior</source>
+        <translation>Restore a Previous Version</translation>
+    </message>
+    <message>
+        <source>Motor gráfico</source>
+        <translation>Graphics Engine</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation>Terminal</translation>
+    </message>
+    <message>
+        <source>Esquinas redondeadas</source>
+        <translation>Rounded Corners</translation>
+    </message>
+    <message>
+        <source>Escritorio al iniciar sesión</source>
+        <translation>Desktop at Login</translation>
+    </message>
+    <message>
+        <source>Asistente de bienvenida</source>
+        <translation>Welcome Assistant</translation>
+    </message>
+    <message>
+        <source>Buscar</source>
+        <translation>Search</translation>
+    </message>
+    <message>
+        <source>Cuenta de BC OS</source>
+        <translation>BC OS Account</translation>
+    </message>
+    <message>
+        <source>Sin resultados</source>
+        <translation>No results</translation>
+    </message>
+    <message>
+        <source>Gestiona la configuración y las preferencias generales de BC OS, como las actualizaciones de software, el idioma, la fecha y hora, etc.</source>
+        <translation>Manage your overall setup and preferences for BC OS, such as software updates, language, date and time, and more.</translation>
+    </message>
+    <message>
+        <source>Reinicio pendiente</source>
+        <translation>Restart Pending</translation>
+    </message>
+    <message>
+        <source>Automático</source>
+        <translation>Automatic</translation>
+    </message>
+    <message>
+        <source>Bienvenido a BC OS</source>
+        <translation>Welcome to BC OS</translation>
+    </message>
+    <message>
+        <source>Azul</source>
+        <translation>Blue</translation>
+    </message>
+    <message>
+        <source>Morado</source>
+        <translation>Purple</translation>
+    </message>
+    <message>
+        <source>Rosa</source>
+        <translation>Pink</translation>
+    </message>
+    <message>
+        <source>Rojo</source>
+        <translation>Red</translation>
+    </message>
+    <message>
+        <source>Naranja</source>
+        <translation>Orange</translation>
+    </message>
+    <message>
+        <source>Amarillo</source>
+        <translation>Yellow</translation>
+    </message>
+    <message>
+        <source>Verde</source>
+        <translation>Green</translation>
+    </message>
+    <message>
+        <source>Grafito</source>
+        <translation>Graphite</translation>
+    </message>
+    <message>
+        <source>Color</source>
+        <translation>Color</translation>
+    </message>
+    <message>
+        <source>Multicolor</source>
+        <translation>Multicolor</translation>
+    </message>
+    <message>
+        <source>Personalizado</source>
+        <translation>Custom</translation>
+    </message>
+    <message>
+        <source>Por omisión</source>
+        <translation>Default</translation>
+    </message>
+    <message>
+        <source>Traslúcido</source>
+        <translation>Clear</translation>
+    </message>
+    <message>
+        <source>Tintado</source>
+        <translation>Tinted</translation>
+    </message>
+    <message>
+        <source>Mostrar barras de desplazamiento</source>
+        <translation>Show Scroll Bars</translation>
+    </message>
+    <message>
+        <source>Automáticamente, según el ratón o el trackpad</source>
+        <translation>Automatically based on mouse or trackpad</translation>
+    </message>
+    <message>
+        <source>Al desplazarse</source>
+        <translation>When scrolling</translation>
+    </message>
+    <message>
+        <source>Siempre</source>
+        <translation>Always</translation>
+    </message>
+    <message>
+        <source>Ajusta lo que se ve y cómo se mueve para que BC OS te resulte más cómodo.</source>
+        <translation>Adjust what you see and how it moves to make BC OS more comfortable for you.</translation>
+    </message>
+    <message>
+        <source>Visión</source>
+        <translation>Vision</translation>
+    </message>
+    <message>
+        <source>Puntero</source>
+        <translation>Pointer</translation>
+    </message>
+    <message>
+        <source>Agitar el puntero del ratón para localizarlo</source>
+        <translation>Shake mouse pointer to locate</translation>
+    </message>
+    <message>
+        <source>Mostrar Spotlight</source>
+        <translation>Show Spotlight</translation>
+    </message>
+    <message>
+        <source>Mostrar la fuente de entrada</source>
+        <translation>Show Input Source</translation>
+    </message>
+    <message>
+        <source>Mostrar el porcentaje de la batería</source>
+        <translation>Show Battery Percentage</translation>
+    </message>
+    <message>
+        <source>Reloj</source>
+        <translation>Clock</translation>
+    </message>
+    <message>
+        <source>Los módulos del Centro de control se eligen dentro de él, con «Editar controles».</source>
+        <translation>Control Center modules are chosen inside it, with “Edit Controls”.</translation>
+    </message>
+    <message>
+        <source>Dock</source>
+        <translation>Dock</translation>
+    </message>
+    <message>
+        <source>Tamaño</source>
+        <translation>Size</translation>
+    </message>
+    <message>
+        <source>Pequeño</source>
+        <translation>Small</translation>
+    </message>
+    <message>
+        <source>Grande</source>
+        <translation>Large</translation>
+    </message>
+    <message>
+        <source>Posición en la pantalla</source>
+        <translation>Position on Screen</translation>
+    </message>
+    <message>
+        <source>Izquierda</source>
+        <translation>Left</translation>
+    </message>
+    <message>
+        <source>Abajo</source>
+        <translation>Bottom</translation>
+    </message>
+    <message>
+        <source>Derecha</source>
+        <translation>Right</translation>
+    </message>
+    <message>
+        <source>Al minimizar, usar</source>
+        <translation>Minimize Windows Using</translation>
+    </message>
+    <message>
+        <source>Efecto escala</source>
+        <translation>Scale Effect</translation>
+    </message>
+    <message>
+        <source>Arrastrar ventanas a los bordes de la pantalla para organizarlas en mosaico</source>
+        <translation>Drag windows to screen edges to tile</translation>
+    </message>
+    <message>
+        <source>Ampliación</source>
+        <translation>Magnification</translation>
+    </message>
+    <message>
+        <source>Ocultar y mostrar el Dock automáticamente</source>
+        <translation>Automatically Hide and Show the Dock</translation>
+    </message>
+    <message>
+        <source>Mostrar apps recientes en el Dock</source>
+        <translation>Show Recent Apps in Dock</translation>
+    </message>
+    <message>
+        <source>Restablecer las apps del Dock</source>
+        <translation>Reset the Dock Apps</translation>
+    </message>
+    <message>
+        <source>Restablecer</source>
+        <translation>Reset</translation>
+    </message>
+    <message>
+        <source>Mostrar widgets en el escritorio</source>
+        <translation>Show Widgets on Desktop</translation>
+    </message>
+    <message>
+        <source>Volver a colocar los widgets en su columna</source>
+        <translation>Put the widgets back in their column</translation>
+    </message>
+    <message>
+        <source>Colocar</source>
+        <translation>Arrange</translation>
+    </message>
+    <message>
+        <source>Otras apps pueden añadir su widget dejando un archivo JSON en ~/.local/share/bc/widgets/.</source>
+        <translation>Other apps can add their own widget by placing a JSON file in ~/.local/share/bc/widgets/.</translation>
+    </message>
+    <message>
+        <source>Arriba a la izquierda</source>
+        <translation>Top Left</translation>
+    </message>
+    <message>
+        <source>Arriba a la derecha</source>
+        <translation>Top Right</translation>
+    </message>
+    <message>
+        <source>Abajo a la izquierda</source>
+        <translation>Bottom Left</translation>
+    </message>
+    <message>
+        <source>Abajo a la derecha</source>
+        <translation>Bottom Right</translation>
+    </message>
+    <message>
+        <source>Escritorio</source>
+        <translation>Desktop</translation>
+    </message>
+    <message>
+        <source>Aplicaciones</source>
+        <translation>Apps</translation>
+    </message>
+    <message>
+        <source>Nota rápida</source>
+        <translation>Quick Note</translation>
+    </message>
+    <message>
+        <source>Bloquear pantalla</source>
+        <translation>Lock Screen</translation>
+    </message>
+    <message>
+        <source>Agrupar ventanas por aplicación</source>
+        <translation>Group Windows by Application</translation>
+    </message>
+    <message>
+        <source>Ctrl+↑ o F3, o desliza tres dedos hacia arriba. Ctrl+←/→ cambia de escritorio.</source>
+        <translation>Ctrl+↑ or F3, or swipe up with three fingers. Ctrl+←/→ switches desktops.</translation>
+    </message>
+    <message>
+        <source>Iniciar el salvapantallas tras</source>
+        <translation>Start Screen Saver After</translation>
+    </message>
+    <message>
+        <source>Fondo en movimiento en el salvapantallas y la pantalla de bloqueo</source>
+        <translation>Moving wallpaper in the screen saver and lock screen</translation>
+    </message>
+    <message>
+        <source>El salvapantallas muestra tu fondo de pantalla acercándose despacio, con la hora. Se quita al mover el ratón o pulsar una tecla. El movimiento necesita aceleración gráfica.</source>
+        <translation>The screen saver slowly zooms into your wallpaper, with the time. Move the mouse or press a key to dismiss it. The motion needs graphics acceleration.</translation>
+    </message>
+    <message>
+        <source>Este equipo no tiene adaptador Wi-Fi.</source>
+        <translation>This computer has no Wi-Fi adapter.</translation>
+    </message>
+    <message>
+        <source>Redes conocidas y cercanas</source>
+        <translation>Known and Nearby Networks</translation>
+    </message>
+    <message>
+        <source>Buscando redes…</source>
+        <translation>Looking for networks…</translation>
+    </message>
+    <message>
+        <source>No se encontraron redes</source>
+        <translation>No networks found</translation>
+    </message>
+    <message>
+        <source>Contraseña de «%1»</source>
+        <translation>Password for “%1”</translation>
+    </message>
+    <message>
+        <source>Este equipo no tiene adaptador Bluetooth.</source>
+        <translation>This computer has no Bluetooth adapter.</translation>
+    </message>
+    <message>
+        <source>Dispositivos</source>
+        <translation>Devices</translation>
+    </message>
+    <message>
+        <source>Desconectar</source>
+        <translation>Disconnect</translation>
+    </message>
+    <message>
+        <source>Conectar</source>
+        <translation>Connect</translation>
+    </message>
+    <message>
+        <source>Buscando dispositivos…</source>
+        <translation>Looking for devices…</translation>
+    </message>
+    <message>
+        <source>No hay dispositivos</source>
+        <translation>No Devices</translation>
+    </message>
+    <message>
+        <source>Pantalla integrada · resolución automática</source>
+        <translation>Built-in Display · automatic resolution</translation>
+    </message>
+    <message>
+        <source>Pantalla integrada · %1</source>
+        <translation>Built-in Display · %1</translation>
+    </message>
+    <message>
+        <source>Esta pantalla usa el framebuffer de la UEFI y su resolución la fija la máquina virtual. En VirtualBox, con la máquina apagada: VBoxManage setextradata "BC OS" VBoxInternal2/EfiGraphicsResolution 1920x1080</source>
+        <translation>This display uses the UEFI framebuffer and its resolution is set by the virtual machine. In VirtualBox, with the machine turned off: VBoxManage setextradata "BC OS" VBoxInternal2/EfiGraphicsResolution 1920x1080</translation>
+    </message>
+    <message>
+        <source>Automática (recomendada)</source>
+        <translation>Automatic (recommended)</translation>
+    </message>
+    <message>
+        <source>Como en un MacBook</source>
+        <translation>Like on a MacBook</translation>
+    </message>
+    <message>
+        <source>MacBook Air 13″</source>
+        <translation>MacBook Air 13″</translation>
+    </message>
+    <message>
+        <source>MacBook Pro 14″</source>
+        <translation>MacBook Pro 14″</translation>
+    </message>
+    <message>
+        <source>MacBook Air 15″</source>
+        <translation>MacBook Air 15″</translation>
+    </message>
+    <message>
+        <source>MacBook Pro 16″</source>
+        <translation>MacBook Pro 16″</translation>
+    </message>
+    <message>
+        <source>parece %1 · %2</source>
+        <translation>looks like %1 · %2</translation>
+    </message>
+    <message>
+        <source>Resolución Retina real con la escala de macOS: textos e iconos del mismo tamaño que en el MacBook y nítidos. Sin aceleración 3D pinta muchos más píxeles; si va lento, elige una resolución de la lista de arriba.</source>
+        <translation>True Retina resolution with macOS scaling: text and icons the same size as on the MacBook, and sharp. Without 3D acceleration it draws many more pixels; if it’s slow, choose a resolution from the list above.</translation>
+    </message>
+    <message>
+        <source>Texto e iconos</source>
+        <translation>Text and Icons</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>Auto</translation>
+    </message>
+    <message>
+        <source>«Auto» elige el tamaño según la densidad real de la pantalla (como macOS en una Retina); más grande, más legible; más pequeño, más espacio.</source>
+        <translation>“Auto” picks the size from the display’s real density (like macOS on a Retina display); larger is easier to read; smaller gives more space.</translation>
+    </message>
+    <message>
+        <source>Frecuencia</source>
+        <translation>Refresh Rate</translation>
+    </message>
+    <message>
+        <source>Máxima</source>
+        <translation>Maximum</translation>
+    </message>
+    <message>
+        <source>La resolución y la frecuencia elegidas se recuerdan y se aplican en cada inicio. «Automática» usa la nativa del monitor (o el tamaño de la ventana de la máquina virtual); «Máxima», la frecuencia más alta que admita.</source>
+        <translation>The chosen resolution and refresh rate are remembered and applied at every startup. “Automatic” uses the monitor’s native resolution (or the size of the virtual machine’s window); “Maximum”, the highest refresh rate it supports.</translation>
+    </message>
+    <message>
+        <source>Calidad</source>
+        <translation>Quality</translation>
+    </message>
+    <message>
+        <source>Automática</source>
+        <translation>Automatic</translation>
+    </message>
+    <message>
+        <source>Ultra</source>
+        <translation>Ultra</translation>
+    </message>
+    <message>
+        <source>Alta</source>
+        <translation>High</translation>
+    </message>
+    <message>
+        <source>Equilibrada</source>
+        <translation>Balanced</translation>
+    </message>
+    <message>
+        <source>Eficiente</source>
+        <translation>Efficient</translation>
+    </message>
+    <message>
+        <source>Mínima</source>
+        <translation>Minimum</translation>
+    </message>
+    <message>
+        <source>Nivel en uso</source>
+        <translation>Level in Use</translation>
+    </message>
+    <message>
+        <source>Gráficos</source>
+        <translation>Graphics</translation>
+    </message>
+    <message>
+        <source>«Automática» ajusta los efectos (cristal, desenfoque, sombras, animaciones) al equipo, a la batería y a la temperatura, y baja un nivel si se pierden fotogramas. Sin aceleración 3D no se puede subir por encima de «Eficiente».</source>
+        <translation>“Automatic” adapts the effects (glass, blur, shadows, animations) to the computer, the battery and the temperature, and drops one level if frames are lost. Without 3D acceleration it can’t go above “Efficient”.</translation>
+    </message>
+    <message>
+        <source>Fuentes de entrada</source>
+        <translation>Input Sources</translation>
+    </message>
+    <message>
+        <source>Español</source>
+        <translation>Spanish</translation>
+    </message>
+    <message>
+        <source>Español (Latinoamérica)</source>
+        <translation>Spanish (Latin America)</translation>
+    </message>
+    <message>
+        <source>Inglés (EE. UU.)</source>
+        <translation>English (US)</translation>
+    </message>
+    <message>
+        <source>Inglés (Reino Unido)</source>
+        <translation>English (UK)</translation>
+    </message>
+    <message>
+        <source>Francés</source>
+        <translation>French</translation>
+    </message>
+    <message>
+        <source>Alemán</source>
+        <translation>German</translation>
+    </message>
+    <message>
+        <source>Italiano</source>
+        <translation>Italian</translation>
+    </message>
+    <message>
+        <source>Portugués</source>
+        <translation>Portuguese</translation>
+    </message>
+    <message>
+        <source>La distribución se aplica al momento y se recuerda al iniciar sesión. Atajos: Súper+F1.</source>
+        <translation>The layout is applied right away and remembered at login. Shortcuts: Super+F1.</translation>
+    </message>
+    <message>
+        <source>Hora y fecha automáticas</source>
+        <translation>Set time and date automatically</translation>
+    </message>
+    <message>
+        <source>Activado (systemd-timesyncd)</source>
+        <translation>On (systemd-timesyncd)</translation>
+    </message>
+    <message>
+        <source>La barra de menús muestra la fecha y la hora como en macOS («Dom 15 nov 12:19 a.m.»); con 24 horas, «Dom 15 nov 0:19».</source>
+        <translation>The menu bar shows the date and time as in macOS (“Sun Nov 15 12:19 a.m.”); with 24-hour time, “Sun Nov 15 0:19”.</translation>
+    </message>
+    <message>
+        <source>Con «No molestar» las notificaciones se guardan en el Centro de notificaciones sin mostrarse. Ábrelo pulsando la fecha y la hora.</source>
+        <translation>With “Do Not Disturb”, notifications are kept in Notification Center without being shown. Open it by clicking the date and time.</translation>
+    </message>
+    <message>
+        <source>Reproducir efectos de sonido de la interfaz</source>
+        <translation>Play user interface sound effects</translation>
+    </message>
+    <message>
+        <source>Salida</source>
+        <translation>Output</translation>
+    </message>
+    <message>
+        <source>No hay salidas de audio</source>
+        <translation>No audio outputs</translation>
+    </message>
+    <message>
         <source>Corriente eléctrica</source>
         <translation>Mains power</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="216"/>
         <source>Carga</source>
         <translation>Charge</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="217"/>
         <source>Cargando</source>
         <translation>Charging</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="217"/>
         <source>Descargando</source>
         <translation>Discharging</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="218"/>
         <source>Brillo de pantalla</source>
         <translation>Screen brightness</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="240"/>
-        <source>Acerca de BC OS</source>
-        <translation>About BC OS</translation>
+        <source>Documentos</source>
+        <translation>Documents</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="241"/>
-        <source>Sistema</source>
-        <translation>System</translation>
+        <source>Descargas</source>
+        <translation>Downloads</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="242"/>
-        <source>Equipo</source>
-        <translation>Computer</translation>
+        <source>Imágenes</source>
+        <translation>Pictures</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="243"/>
+        <source>Música</source>
+        <translation>Music</translation>
+    </message>
+    <message>
+        <source>Vídeos</source>
+        <translation>Videos</translation>
+    </message>
+    <message>
+        <source>Papelera</source>
+        <translation>Trash</translation>
+    </message>
+    <message>
+        <source>Paquetes descargados</source>
+        <translation>Downloaded Packages</translation>
+    </message>
+    <message>
+        <source>BC OS, apps y otros datos</source>
+        <translation>BC OS, Apps and Other Data</translation>
+    </message>
+    <message>
+        <source>%1 usados de %2</source>
+        <translation>%1 of %2 used</translation>
+    </message>
+    <message>
+        <source>Calculando…</source>
+        <translation>Calculating…</translation>
+    </message>
+    <message>
+        <source>%1 disponibles</source>
+        <translation>%1 available</translation>
+    </message>
+    <message>
+        <source>Primer día de la semana</source>
+        <translation>First Day of Week</translation>
+    </message>
+    <message>
+        <source>Formato de fecha</source>
+        <translation>Date Format</translation>
+    </message>
+    <message>
+        <source>Formato de número</source>
+        <translation>Number Format</translation>
+    </message>
+    <message>
+        <source>El idioma se aplica al volver a iniciar sesión.</source>
+        <translation>The language is applied the next time you log in.</translation>
+    </message>
+    <message>
         <source>Kernel</source>
         <translation>Kernel</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="244"/>
         <source>Procesador</source>
         <translation>Processor</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="245"/>
+        <source>Nunca</source>
+        <translation>Never</translation>
+    </message>
+    <message>
+        <source>Con batería</source>
+        <translation>On Battery</translation>
+    </message>
+    <message>
+        <source>Con el cargador conectado</source>
+        <translation>On Power Adapter</translation>
+    </message>
+    <message>
+        <source>Inactividad</source>
+        <translation>Inactivity</translation>
+    </message>
+    <message>
+        <source>Al apagarse la pantalla, el equipo se bloquea. Los vídeos a pantalla completa y las llamadas evitan que se apague. Al cerrar la tapa del portátil entra en reposo.</source>
+        <translation>When the display turns off, the computer locks. Full-screen videos and calls keep it on. Closing the laptop’s lid puts it to sleep.</translation>
+    </message>
+    <message>
+        <source>Sin pista</source>
+        <translation>No hint</translation>
+    </message>
+    <message>
+        <source>BC OS</source>
+        <translation>BC OS</translation>
+    </message>
+    <message>
+        <source>Versión %1</source>
+        <translation>Version %1</translation>
+    </message>
+    <message>
+        <source>Reinicia para terminar de aplicar la actualización</source>
+        <translation>Restart to finish applying the update</translation>
+    </message>
+    <message>
+        <source>Reiniciar</source>
+        <translation>Restart</translation>
+    </message>
+    <message>
+        <source>Buscando actualizaciones…</source>
+        <translation>Checking for updates…</translation>
+    </message>
+    <message>
+        <source>BC OS está al día</source>
+        <translation>BC OS is up to date</translation>
+    </message>
+    <message>
+        <source>%1 actualizaciones disponibles</source>
+        <translation>%1 updates available</translation>
+    </message>
+    <message>
+        <source>No se pudo comprobar (¿sin conexión?)</source>
+        <translation>Couldn’t check (no connection?)</translation>
+    </message>
+    <message>
+        <source>Actualizaciones de software</source>
+        <translation>Software Updates</translation>
+    </message>
+    <message>
+        <source>Actualizar ahora</source>
+        <translation>Update Now</translation>
+    </message>
+    <message>
+        <source>Buscar actualizaciones</source>
+        <translation>Check for Updates</translation>
+    </message>
+    <message>
+        <source>y %1 más</source>
+        <translation>and %1 more</translation>
+    </message>
+    <message>
+        <source>Novedades de esta versión</source>
+        <translation>What’s new in this version</translation>
+    </message>
+    <message>
+        <source>Ver…</source>
+        <translation>View…</translation>
+    </message>
+    <message>
+        <source>Las actualizaciones llegan firmadas desde el repositorio de BC OS: escritorio, apps, ajustes y sistema. Al terminar, reinicia el ordenador para que se aplique todo.</source>
+        <translation>Updates come signed from the BC OS repository: desktop, apps, settings and system. When they finish, restart the computer so that everything is applied.</translation>
+    </message>
+    <message>
+        <source>BC OS o tus Dotfiles (bspwm). También se elige en la pantalla de inicio de sesión.</source>
+        <translation>BC OS or your Dotfiles (bspwm). You can also choose it on the login screen.</translation>
+    </message>
+    <message>
+        <source>Abrir…</source>
+        <translation>Open…</translation>
+    </message>
+    <message>
+        <source>Todavía no hay instantáneas</source>
+        <translation>There are no snapshots yet</translation>
+    </message>
+    <message>
+        <source>%1 paquetes</source>
+        <translation>%1 packages</translation>
+    </message>
+    <message>
+        <source>Restaurar</source>
+        <translation>Restore</translation>
+    </message>
+    <message>
+        <source>Se guarda una antes de cada actualización o instalación. Restaurar vuelve a las versiones de entonces.</source>
+        <translation>One is saved before every update or installation. Restoring goes back to the versions from that moment.</translation>
+    </message>
+    <message>
+        <source>Este equipo es</source>
+        <translation>This computer is</translation>
+    </message>
+    <message>
+        <source>Máquina virtual</source>
+        <translation>Virtual Machine</translation>
+    </message>
+    <message>
+        <source>Equipo físico</source>
+        <translation>Physical Computer</translation>
+    </message>
+    <message>
+        <source>Hyprland</source>
+        <translation>Hyprland</translation>
+    </message>
+    <message>
+        <source>sway</source>
+        <translation>sway</translation>
+    </message>
+    <message>
+        <source>Terminal de BC</source>
+        <translation>BC Terminal</translation>
+    </message>
+    <message>
+        <source>Esquinas redondeadas en todas las ventanas</source>
+        <translation>Rounded corners on all windows</translation>
+    </message>
+    <message>
+        <source>Detectado: máquina virtual (dibujo por software, ligero). </source>
+        <translation>Detected: virtual machine (light software rendering). </translation>
+    </message>
+    <message>
+        <source>Detectado: equipo físico con GPU (desenfoque, sombras y esquinas por GPU). </source>
+        <translation>Detected: physical computer with GPU (blur, shadows and corners on the GPU). </translation>
+    </message>
+    <message>
+        <source>Detectado: equipo físico sin GPU utilizable. </source>
+        <translation>Detected: physical computer without a usable GPU. </translation>
+    </message>
+    <message>
+        <source>Los cambios se aplican al volver a iniciar sesión.</source>
+        <translation>Changes are applied the next time you log in.</translation>
+    </message>
+    <message>
+        <source>Manda archivos a equipos de tu misma red, cifrados y sin pasar por internet.</source>
+        <translation>Send files to computers on your own network, encrypted and without going through the internet.</translation>
+    </message>
+    <message>
+        <source>Recibir de equipos de la red local</source>
+        <translation>Receive from computers on the local network</translation>
+    </message>
+    <message>
+        <source>El del sistema</source>
+        <translation>The system’s name</translation>
+    </message>
+    <message>
+        <source>Siempre se pregunta antes de recibir y los archivos van a Descargas. Para enviar: en Archivos, Compartir ▸ Enviar a un equipo cercano. Con iPhone, Android, Windows y macOS funciona mediante la app gratuita LocalSend, abierta en los dos lados.</source>
+        <translation>You’re always asked before receiving, and files go to Downloads. To send: in Files, Share ▸ Send to a Nearby Device. It works with iPhone, Android, Windows and macOS through the free LocalSend app, open on both sides.</translation>
+    </message>
+    <message>
+        <source>Autoriza instalaciones y cambios del sistema con el dedo o con tu contraseña.</source>
+        <translation>Authorize installations and system changes with your finger or your password.</translation>
+    </message>
+    <message>
+        <source>Huellas</source>
+        <translation>Fingerprints</translation>
+    </message>
+    <message>
+        <source>Eliminar</source>
+        <translation>Delete</translation>
+    </message>
+    <message>
+        <source>Añadir huella</source>
+        <translation>Add Fingerprint</translation>
+    </message>
+    <message>
+        <source>Este equipo no tiene lector de huellas compatible</source>
+        <translation>This computer has no compatible fingerprint reader</translation>
+    </message>
+    <message>
+        <source>Añadir…</source>
+        <translation>Add…</translation>
+    </message>
+    <message>
+        <source>Apoya el dedo en el lector</source>
+        <translation>Place your finger on the reader</translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Contraseña</source>
+        <translation>Password</translation>
+    </message>
+    <message>
+        <source>Contraseña de inicio de sesión</source>
+        <translation>Login Password</translation>
+    </message>
+    <message>
+        <source>Cambiar…</source>
+        <translation>Change…</translation>
+    </message>
+    <message>
+        <source>Pulsa Intro para cerrar.</source>
+        <translation>Press Enter to close.</translation>
+    </message>
+    <message>
+        <source>La pantalla de bloqueo y el inicio de sesión siguen pidiendo la contraseña.</source>
+        <translation>The lock screen and login still ask for the password.</translation>
+    </message>
+    <message>
+        <source>Nombre</source>
+        <translation>Name</translation>
+    </message>
+    <message>
         <source>Memoria</source>
         <translation>Memory</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsApp.qml" line="246"/>
+        <source>Disco de arranque</source>
+        <translation>Startup Disk</translation>
+    </message>
+    <message>
+        <source>%1 disponibles de %2</source>
+        <translation>%1 of %2 available</translation>
+    </message>
+    <message>
         <source>Creado por Borja Candel. LIGERO. POTENTE. FLUIDO.</source>
         <translation>Created by Borja Candel. LIGHTWEIGHT. POWERFUL. FLUID.</translation>
     </message>
 </context>
 <context>
+    <name>Spotlight</name>
+    <message>
+        <source>Bloquear pantalla</source>
+        <translation>Lock Screen</translation>
+    </message>
+    <message>
+        <source>Cerrar sesión</source>
+        <translation>Log out</translation>
+    </message>
+    <message>
+        <source>Reiniciar</source>
+        <translation>Restart</translation>
+    </message>
+    <message>
+        <source>Apagar</source>
+        <translation>Shut down</translation>
+    </message>
+    <message>
+        <source>Reposo</source>
+        <translation>Sleep</translation>
+    </message>
+    <message>
+        <source>Modo oscuro / claro</source>
+        <translation>Dark / Light Mode</translation>
+    </message>
+    <message>
+        <source>Asistente</source>
+        <translation>Assistant</translation>
+    </message>
+    <message>
+        <source>Mission Control</source>
+        <translation>Mission Control</translation>
+    </message>
+    <message>
+        <source>Ajustes del Sistema</source>
+        <translation>System Settings</translation>
+    </message>
+    <message>
+        <source>Vaciar papelera</source>
+        <translation>Empty Trash</translation>
+    </message>
+    <message>
+        <source>Aplicación</source>
+        <translation>Application</translation>
+    </message>
+    <message>
+        <source>Acción del sistema</source>
+        <translation>System Action</translation>
+    </message>
+    <message>
+        <source>Calculadora</source>
+        <translation>Calculator</translation>
+    </message>
+    <message>
+        <source>Aplicaciones</source>
+        <translation>Apps</translation>
+    </message>
+    <message>
+        <source>Acciones</source>
+        <translation>Actions</translation>
+    </message>
+    <message>
+        <source>Documentos</source>
+        <translation>Documents</translation>
+    </message>
+    <message>
+        <source>Mejor resultado</source>
+        <translation>Top Hit</translation>
+    </message>
+    <message>
+        <source>No se pudo abrir la aplicación</source>
+        <translation>The application could not be opened</translation>
+    </message>
+    <message>
+        <source>Carpeta</source>
+        <translation>Folder</translation>
+    </message>
+    <message>
+        <source>Modificado: %1</source>
+        <translation>Modified: %1</translation>
+    </message>
+    <message>
+        <source>Búsqueda Spotlight</source>
+        <translation>Spotlight Search</translation>
+    </message>
+    <message>
+        <source>Archivos</source>
+        <translation>Files</translation>
+    </message>
+    <message>
+        <source>Portapapeles</source>
+        <translation>Clipboard</translation>
+    </message>
+</context>
+<context>
     <name>StartMenu</name>
     <message>
-        <location filename="../qml/StartMenu.qml" line="38"/>
         <source>Escribe aquí para buscar</source>
         <translation>Type here to search</translation>
     </message>
     <message>
-        <location filename="../qml/StartMenu.qml" line="46"/>
         <source>Fijadas</source>
         <translation>Pinned</translation>
     </message>
     <message>
-        <location filename="../qml/StartMenu.qml" line="86"/>
         <source>No se encontró ninguna aplicación</source>
         <translation>No application found</translation>
     </message>
@@ -1200,121 +5795,173 @@
 <context>
     <name>StoreApp</name>
     <message>
-        <location filename="../qml/StoreApp.qml" line="9"/>
-        <location filename="../qml/StoreApp.qml" line="37"/>
         <source>Tienda</source>
         <translation>Store</translation>
     </message>
     <message>
-        <location filename="../qml/StoreApp.qml" line="37"/>
         <source>Operación completada</source>
         <translation>Operation completed</translation>
     </message>
     <message>
-        <location filename="../qml/StoreApp.qml" line="37"/>
         <source>La operación ha fallado</source>
         <translation>The operation failed</translation>
     </message>
     <message>
-        <location filename="../qml/StoreApp.qml" line="53"/>
-        <source>Buscar software (nombre o descripción)</source>
-        <translation>Search software (name or description)</translation>
-    </message>
-    <message>
-        <location filename="../qml/StoreApp.qml" line="61"/>
         <source>Arch</source>
         <translation>Arch</translation>
     </message>
     <message>
-        <location filename="../qml/StoreApp.qml" line="61"/>
         <source>Flathub</source>
         <translation>Flathub</translation>
     </message>
     <message>
-        <location filename="../qml/StoreApp.qml" line="76"/>
-        <source>Resultados</source>
-        <translation>Results</translation>
-    </message>
-    <message>
-        <location filename="../qml/StoreApp.qml" line="76"/>
         <source>Instaladas</source>
         <translation>Installed</translation>
     </message>
     <message>
-        <location filename="../qml/StoreApp.qml" line="88"/>
-        <source>Actualizar sistema</source>
-        <translation>Update system</translation>
-    </message>
-    <message>
-        <location filename="../qml/StoreApp.qml" line="117"/>
         <source>Quitar</source>
         <translation>Remove</translation>
     </message>
     <message>
-        <location filename="../qml/StoreApp.qml" line="117"/>
-        <source>Instalar</source>
-        <translation>Install</translation>
-    </message>
-    <message>
-        <location filename="../qml/StoreApp.qml" line="126"/>
-        <source>Escribe para buscar software</source>
-        <translation>Type to search for software</translation>
-    </message>
-    <message>
-        <location filename="../qml/StoreApp.qml" line="126"/>
         <source>Sin resultados</source>
         <translation>No results</translation>
     </message>
     <message>
-        <location filename="../qml/StoreApp.qml" line="126"/>
         <source>No hay software instalado</source>
         <translation>No software installed</translation>
     </message>
     <message>
-        <location filename="../qml/StoreApp.qml" line="132"/>
         <source>Buscando…</source>
         <translation>Searching…</translation>
     </message>
     <message>
-        <location filename="../qml/StoreApp.qml" line="155"/>
-        <source>Trabajando…</source>
-        <translation>Working…</translation>
+        <source>Navegador web rápido y privado</source>
+        <translation>Fast and private web browser</translation>
     </message>
     <message>
-        <location filename="../qml/StoreApp.qml" line="155"/>
-        <source>Software de los repositorios de Arch Linux ARM</source>
-        <translation>Software from the Arch Linux ARM repositories</translation>
+        <source>Documentos, hojas de cálculo y presentaciones</source>
+        <translation>Documents, spreadsheets and presentations</translation>
     </message>
     <message>
-        <location filename="../qml/StoreApp.qml" line="155"/>
-        <source>Aplicaciones de Flathub (se instalan en tu usuario)</source>
-        <translation>Flathub apps (installed for your user)</translation>
+        <source>Edición de imágenes profesional</source>
+        <translation>Professional image editing</translation>
     </message>
     <message>
-        <location filename="../qml/StoreApp.qml" line="173"/>
+        <source>Dibujo vectorial</source>
+        <translation>Vector drawing</translation>
+    </message>
+    <message>
+        <source>Reproduce cualquier vídeo y música</source>
+        <translation>Plays any video and music</translation>
+    </message>
+    <message>
+        <source>Correo, calendario y contactos</source>
+        <translation>Mail, calendar and contacts</translation>
+    </message>
+    <message>
+        <source>Pintura digital</source>
+        <translation>Digital painting</translation>
+    </message>
+    <message>
+        <source>Edición de vídeo</source>
+        <translation>Video editing</translation>
+    </message>
+    <message>
+        <source>Graba y edita audio</source>
+        <translation>Record and edit audio</translation>
+    </message>
+    <message>
+        <source>Productividad</source>
+        <translation>Productivity</translation>
+    </message>
+    <message>
+        <source>Creatividad</source>
+        <translation>Creativity</translation>
+    </message>
+    <message>
+        <source>Desarrollo</source>
+        <translation>Development</translation>
+    </message>
+    <message>
+        <source>Juegos</source>
+        <translation>Games</translation>
+    </message>
+    <message>
+        <source>Música y audio</source>
+        <translation>Music &amp; Audio</translation>
+    </message>
+    <message>
+        <source>Utilidades</source>
+        <translation>Utilities</translation>
+    </message>
+    <message>
+        <source>Buscar</source>
+        <translation>Search</translation>
+    </message>
+    <message>
+        <source>Descubrir</source>
+        <translation>Discover</translation>
+    </message>
+    <message>
+        <source>Categorías</source>
+        <translation>Categories</translation>
+    </message>
+    <message>
+        <source>Actualizaciones</source>
+        <translation>Updates</translation>
+    </message>
+    <message>
+        <source>Obtener</source>
+        <translation>Get</translation>
+    </message>
+    <message>
+        <source>APP DESTACADA</source>
+        <translation>FEATURED APP</translation>
+    </message>
+    <message>
+        <source>La suite ofimática libre, lista para tus documentos.</source>
+        <translation>The free office suite, ready for your documents.</translation>
+    </message>
+    <message>
+        <source>Imprescindibles</source>
+        <translation>Essentials</translation>
+    </message>
+    <message>
+        <source>Resultados de «%1»</source>
+        <translation>Results for “%1”</translation>
+    </message>
+    <message>
+        <source>Actualiza BC OS y todas las apps instaladas desde los repositorios de BC OS y de Arch Linux.</source>
+        <translation>Update BC OS and all installed apps from the BC OS and Arch Linux repositories.</translation>
+    </message>
+    <message>
+        <source>Actualizar todo</source>
+        <translation>Update All</translation>
+    </message>
+    <message>
         <source>Se necesita tu contraseña</source>
         <translation>Your password is required</translation>
     </message>
     <message>
-        <location filename="../qml/StoreApp.qml" line="175"/>
         <source>Para instalar o quitar software hace falta permiso de administrador.</source>
         <translation>Installing or removing software requires administrator permission.</translation>
     </message>
     <message>
-        <location filename="../qml/StoreApp.qml" line="192"/>
         <source>Cancelar</source>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location filename="../qml/StoreApp.qml" line="195"/>
         <source>Aceptar</source>
         <translation>OK</translation>
+    </message>
+    <message>
+        <source>Instalando o quitando software…</source>
+        <translation>Installing or removing software…</translation>
     </message>
 </context>
 <context>
     <name>Taskbar</name>
     <message>
-        <location filename="../qml/Taskbar.qml" line="27"/>
         <source>Inicio</source>
         <translation>Start</translation>
     </message>
@@ -1322,231 +5969,398 @@
 <context>
     <name>UiState</name>
     <message>
-        <location filename="../qml/UiState.qml" line="26"/>
         <source>Archivos</source>
         <translation>Files</translation>
     </message>
     <message>
-        <location filename="../qml/UiState.qml" line="26"/>
-        <source>Configuración</source>
-        <translation>Settings</translation>
+        <source>Ajustes del Sistema</source>
+        <translation>System Settings</translation>
     </message>
     <message>
-        <location filename="../qml/UiState.qml" line="27"/>
         <source>Monitor</source>
         <translation>Monitor</translation>
     </message>
     <message>
-        <location filename="../qml/UiState.qml" line="27"/>
         <source>Terminal</source>
         <translation>Terminal</translation>
     </message>
     <message>
-        <location filename="../qml/UiState.qml" line="28"/>
         <source>Tienda</source>
         <translation>Store</translation>
     </message>
     <message>
-        <location filename="../qml/UiState.qml" line="28"/>
         <source>Navegador</source>
         <translation>Browser</translation>
     </message>
     <message>
-        <location filename="../qml/UiState.qml" line="29"/>
         <source>Música</source>
         <translation>Music</translation>
     </message>
     <message>
-        <location filename="../qml/UiState.qml" line="29"/>
         <source>Papelera</source>
         <translation>Trash</translation>
     </message>
 </context>
 <context>
+    <name>Weather</name>
+    <message>
+        <source>Tormenta</source>
+        <translation>Thunderstorm</translation>
+    </message>
+    <message>
+        <source>Nieve</source>
+        <translation>Snow</translation>
+    </message>
+    <message>
+        <source>Chubascos</source>
+        <translation>Showers</translation>
+    </message>
+    <message>
+        <source>Lluvia</source>
+        <translation>Rain</translation>
+    </message>
+    <message>
+        <source>Llovizna</source>
+        <translation>Drizzle</translation>
+    </message>
+    <message>
+        <source>Niebla</source>
+        <translation>Fog</translation>
+    </message>
+    <message>
+        <source>Viento</source>
+        <translation>Windy</translation>
+    </message>
+    <message>
+        <source>Nublado</source>
+        <translation>Cloudy</translation>
+    </message>
+    <message>
+        <source>Parcialmente nublado</source>
+        <translation>Partly Cloudy</translation>
+    </message>
+    <message>
+        <source>Mayormente despejado</source>
+        <translation>Mostly Clear</translation>
+    </message>
+    <message>
+        <source>Despejado</source>
+        <translation>Clear</translation>
+    </message>
+</context>
+<context>
+    <name>WeatherCard</name>
+    <message>
+        <source>Máx.: %1° Mín.: %2°</source>
+        <translation>H:%1° L:%2°</translation>
+    </message>
+    <message>
+        <source>Datos: Open-Meteo.com</source>
+        <translation>Data: Open-Meteo.com</translation>
+    </message>
+    <message>
+        <source>Elige tu ciudad</source>
+        <translation>Choose Your City</translation>
+    </message>
+    <message>
+        <source>Sin datos del tiempo</source>
+        <translation>No weather data</translation>
+    </message>
+    <message>
+        <source>Cargando el tiempo de %1…</source>
+        <translation>Loading the weather for %1…</translation>
+    </message>
+    <message>
+        <source>Haz clic para buscarla</source>
+        <translation>Click to search for it</translation>
+    </message>
+    <message>
+        <source>Haz clic para reintentar</source>
+        <translation>Click to retry</translation>
+    </message>
+</context>
+<context>
     <name>Welcome</name>
     <message>
-        <location filename="../qml/Welcome.qml" line="14"/>
-        <source>Medianoche</source>
-        <translation>Midnight</translation>
-    </message>
-    <message>
-        <location filename="../qml/Welcome.qml" line="14"/>
-        <source>Océano</source>
-        <translation>Ocean</translation>
-    </message>
-    <message>
-        <location filename="../qml/Welcome.qml" line="15"/>
-        <source>Grafito</source>
-        <translation>Graphite</translation>
-    </message>
-    <message>
-        <location filename="../qml/Welcome.qml" line="15"/>
-        <source>Plata</source>
-        <translation>Silver</translation>
-    </message>
-    <message>
-        <location filename="../qml/Welcome.qml" line="117"/>
         <source>¡Bienvenido a BC OS!</source>
         <translation>Welcome to BC OS!</translation>
     </message>
     <message>
-        <location filename="../qml/Welcome.qml" line="119"/>
         <source>Elige cómo se ve tu escritorio</source>
         <translation>Choose how your desktop looks</translation>
     </message>
     <message>
-        <location filename="../qml/Welcome.qml" line="119"/>
         <source>Elige tus colores y tu fondo</source>
         <translation>Choose your colors and wallpaper</translation>
     </message>
     <message>
-        <location filename="../qml/Welcome.qml" line="119"/>
         <source>Elige cómo se organizan tus ventanas</source>
         <translation>Choose how your windows are arranged</translation>
     </message>
     <message>
-        <location filename="../qml/Welcome.qml" line="120"/>
-        <source>Puedes cambiarlo cuando quieras desde Configuración.</source>
-        <translation>You can change this any time in Settings.</translation>
-    </message>
-    <message>
-        <location filename="../qml/Welcome.qml" line="137"/>
         <source>Windows</source>
         <translation>Windows</translation>
     </message>
     <message>
-        <location filename="../qml/Welcome.qml" line="137"/>
         <source>Lo de siempre</source>
         <translation>The classic</translation>
     </message>
     <message>
-        <location filename="../qml/Welcome.qml" line="137"/>
         <source>Barra de tareas abajo con menú Inicio y los atajos de siempre.</source>
         <translation>Taskbar at the bottom with a Start menu and the usual shortcuts.</translation>
     </message>
     <message>
-        <location filename="../qml/Welcome.qml" line="139"/>
         <source>BC</source>
         <translation>BC</translation>
     </message>
     <message>
-        <location filename="../qml/Welcome.qml" line="139"/>
         <source>Recomendado</source>
         <translation>Recommended</translation>
     </message>
     <message>
-        <location filename="../qml/Welcome.qml" line="139"/>
         <source>Barra arriba con menús, Dock flotante y animaciones: el estilo de BC OS.</source>
         <translation>Top bar with menus, a floating Dock and animations: the BC OS style.</translation>
     </message>
     <message>
-        <location filename="../qml/Welcome.qml" line="141"/>
-        <source>Minimal</source>
-        <translation>Minimal</translation>
-    </message>
-    <message>
-        <location filename="../qml/Welcome.qml" line="141"/>
-        <source>Solo la barra superior: limpio, sin Dock ni widgets.</source>
-        <translation>Just the top bar: clean, no Dock or widgets.</translation>
-    </message>
-    <message>
-        <location filename="../qml/Welcome.qml" line="143"/>
         <source>Dotfiles</source>
         <translation>Dotfiles</translation>
     </message>
     <message>
-        <location filename="../qml/Welcome.qml" line="143"/>
         <source>bspwm con polybar, rofi y picom (X11). Se activa al volver a iniciar sesión.</source>
         <translation>bspwm with polybar, rofi and picom (X11). Takes effect the next time you log in.</translation>
     </message>
     <message>
-        <location filename="../qml/Welcome.qml" line="151"/>
         <source>Cierra la sesión y vuelve a entrar para usar Dotfiles.</source>
         <translation>Log out and back in to use Dotfiles.</translation>
     </message>
     <message>
-        <location filename="../qml/Welcome.qml" line="154"/>
         <source>Cerrar sesión ahora</source>
         <translation>Log out now</translation>
     </message>
     <message>
-        <location filename="../qml/Welcome.qml" line="166"/>
         <source>Oscuro</source>
         <translation>Dark</translation>
     </message>
     <message>
-        <location filename="../qml/Welcome.qml" line="167"/>
-        <source>Claro (próximamente)</source>
-        <translation>Light (coming soon)</translation>
-    </message>
-    <message>
-        <location filename="../qml/Welcome.qml" line="185"/>
         <source>Color de acento</source>
         <translation>Accent color</translation>
     </message>
     <message>
-        <location filename="../qml/Welcome.qml" line="205"/>
         <source>Flotantes</source>
         <translation>Floating</translation>
     </message>
     <message>
-        <location filename="../qml/Welcome.qml" line="205"/>
         <source>Como siempre</source>
         <translation>As usual</translation>
     </message>
     <message>
-        <location filename="../qml/Welcome.qml" line="205"/>
         <source>Las ventanas se colocan y se mueven libremente.</source>
         <translation>Windows are placed and moved freely.</translation>
     </message>
     <message>
-        <location filename="../qml/Welcome.qml" line="143"/>
-        <location filename="../qml/Welcome.qml" line="207"/>
         <source>Mosaico</source>
         <translation>Tiling</translation>
     </message>
     <message>
-        <location filename="../qml/Welcome.qml" line="207"/>
+        <source>Dunas</source>
+        <translation>Dunes</translation>
+    </message>
+    <message>
+        <source>Bosque en la niebla</source>
+        <translation>Forest in the Fog</translation>
+    </message>
+    <message>
+        <source>Pinar al alba</source>
+        <translation>Pine Forest at Dawn</translation>
+    </message>
+    <message>
+        <source>Lago</source>
+        <translation>Lake</translation>
+    </message>
+    <message>
+        <source>Nieve</source>
+        <translation>Snow</translation>
+    </message>
+    <message>
+        <source>Dunas de noche</source>
+        <translation>Dunes at Night</translation>
+    </message>
+    <message>
+        <source>Bosque de noche</source>
+        <translation>Forest at Night</translation>
+    </message>
+    <message>
+        <source>Aurora boreal</source>
+        <translation>Northern Lights</translation>
+    </message>
+    <message>
+        <source>Lago de noche</source>
+        <translation>Lake at Night</translation>
+    </message>
+    <message>
+        <source>Bruma verde</source>
+        <translation>Green Mist</translation>
+    </message>
+    <message>
+        <source>Luna</source>
+        <translation>Moon</translation>
+    </message>
+    <message>
+        <source>Eclipse</source>
+        <translation>Eclipse</translation>
+    </message>
+    <message>
+        <source>¿Dónde está instalado BC OS?</source>
+        <translation>Where is BC OS installed?</translation>
+    </message>
+    <message>
+        <source>Puedes cambiarlo cuando quieras en Ajustes del Sistema.</source>
+        <translation>You can change this at any time in System Settings.</translation>
+    </message>
+    <message>
+        <source>Máquina virtual</source>
+        <translation>Virtual Machine</translation>
+    </message>
+    <message>
+        <source>Detectado</source>
+        <translation>Detected</translation>
+    </message>
+    <message>
+        <source>VirtualBox, UTM, QEMU… Dibujo por software, ligero y estable, sin efectos de GPU.</source>
+        <translation>VirtualBox, UTM, QEMU… Light and stable software rendering, without GPU effects.</translation>
+    </message>
+    <message>
+        <source>Equipo físico</source>
+        <translation>Physical Computer</translation>
+    </message>
+    <message>
+        <source>Usa la GPU: desenfoque real detrás de ventanas, sombras y esquinas redondeadas.</source>
+        <translation>Uses the GPU: real blur behind windows, shadows and rounded corners.</translation>
+    </message>
+    <message>
+        <source>Usa la GPU cuando la haya: desenfoque real, sombras y esquinas (aquí no se detecta GPU).</source>
+        <translation>Uses the GPU when there is one: real blur, shadows and corners (no GPU detected here).</translation>
+    </message>
+    <message>
+        <source>Resolución de la pantalla</source>
+        <translation>Display Resolution</translation>
+    </message>
+    <message>
+        <source>Automática</source>
+        <translation>Automatic</translation>
+    </message>
+    <message>
+        <source>La resolución la fija la máquina virtual (framebuffer de la UEFI). Más información en Ajustes del Sistema ▸ Pantallas.</source>
+        <translation>The resolution is set by the virtual machine (UEFI framebuffer). More information in System Settings ▸ Displays.</translation>
+    </message>
+    <message>
+        <source>Se aplica al volver a iniciar sesión. Se puede cambiar en Ajustes del Sistema ▸ General.</source>
+        <translation>Applied the next time you log in. You can change it in System Settings ▸ General.</translation>
+    </message>
+    <message>
+        <source>Claro</source>
+        <translation>Light</translation>
+    </message>
+    <message>
+        <source>Automático</source>
+        <translation>Automatic</translation>
+    </message>
+    <message>
         <source>Las ventanas se reparten la pantalla solas, como en bspwm.</source>
         <translation>Windows share the screen automatically, like in bspwm.</translation>
     </message>
     <message>
-        <location filename="../qml/Welcome.qml" line="210"/>
         <source>Widgets en el escritorio</source>
         <translation>Desktop widgets</translation>
     </message>
     <message>
-        <location filename="../qml/Welcome.qml" line="211"/>
         <source>Relajación</source>
         <translation>Relax</translation>
     </message>
     <message>
-        <location filename="../qml/Welcome.qml" line="212"/>
         <source>Concentración</source>
         <translation>Focus</translation>
     </message>
     <message>
-        <location filename="../qml/Welcome.qml" line="213"/>
         <source>Noche</source>
         <translation>Night</translation>
     </message>
     <message>
-        <location filename="../qml/Welcome.qml" line="221"/>
         <source>Saltar</source>
         <translation>Skip</translation>
     </message>
     <message>
-        <location filename="../qml/Welcome.qml" line="224"/>
         <source>Atrás</source>
         <translation>Back</translation>
     </message>
     <message>
-        <location filename="../qml/Welcome.qml" line="232"/>
         <source>Empezar a usar BC OS</source>
         <translation>Start using BC OS</translation>
     </message>
     <message>
-        <location filename="../qml/Welcome.qml" line="232"/>
+        <source>Continuar</source>
+        <translation>Continue</translation>
+    </message>
+</context>
+<context>
+    <name>WhatsNew</name>
+    <message>
+        <source>Asistente</source>
+        <translation>Assistant</translation>
+    </message>
+    <message>
+        <source>Pide recordatorios, temporizadores, cuentas, ajustes o archivos. Súper+Alt+Espacio.</source>
+        <translation>Ask for reminders, timers, sums, settings or files (in Spanish for now). Super+Alt+Space.</translation>
+    </message>
+    <message>
+        <source>Envío cercano</source>
+        <translation>Nearby Sharing</translation>
+    </message>
+    <message>
+        <source>Manda archivos a otros equipos de tu red y al móvil con LocalSend. Cifrado y sin internet.</source>
+        <translation>Send files to other computers on your network and to your phone with LocalSend. Encrypted, no internet.</translation>
+    </message>
+    <message>
+        <source>Fotos más listas</source>
+        <translation>Smarter Photos</translation>
+    </message>
+    <message>
+        <source>Copia el texto de una imagen, recorta a quien sale en ella, borra lo que sobra y revive recuerdos.</source>
+        <translation>Copy the text in an image, cut out its subject, erase what doesn’t belong and relive memories.</translation>
+    </message>
+    <message>
+        <source>Huella</source>
+        <translation>Fingerprint</translation>
+    </message>
+    <message>
+        <source>Autoriza con el dedo si tu equipo tiene lector, con una ventana propia de BC OS.</source>
+        <translation>Authorize with your finger if your computer has a reader, in BC OS’s own window.</translation>
+    </message>
+    <message>
+        <source>Archivos, Calendario y Ajustes rehechos</source>
+        <translation>Redesigned Files, Calendar and Settings</translation>
+    </message>
+    <message>
+        <source>Pestañas, varias vistas, calendarios propios y muchos ajustes nuevos.</source>
+        <translation>Tabs, several views, your own calendars and many new settings.</translation>
+    </message>
+    <message>
+        <source>Más ligero</source>
+        <translation>Lighter</translation>
+    </message>
+    <message>
+        <source>Dibuja cada fotograma casi tres veces más rápido en equipos sin gráfica.</source>
+        <translation>Draws each frame almost three times faster on computers without graphics acceleration.</translation>
+    </message>
+    <message>
+        <source>Novedades de BC OS</source>
+        <translation>What’s New in BC OS</translation>
+    </message>
+    <message>
+        <source>Versión %1</source>
+        <translation>Version %1</translation>
+    </message>
+    <message>
         <source>Continuar</source>
         <translation>Continue</translation>
     </message>
@@ -1554,24 +6368,27 @@
 <context>
     <name>Widgets</name>
     <message>
-        <location filename="../qml/Widgets.qml" line="58"/>
         <source>Uso del equipo</source>
         <translation>System usage</translation>
     </message>
     <message>
-        <location filename="../qml/Widgets.qml" line="60"/>
         <source>CPU</source>
         <translation>CPU</translation>
     </message>
     <message>
-        <location filename="../qml/Widgets.qml" line="61"/>
         <source>Memoria</source>
         <translation>Memory</translation>
     </message>
     <message>
-        <location filename="../qml/Widgets.qml" line="62"/>
         <source>Disco</source>
         <translation>Disk</translation>
+    </message>
+</context>
+<context>
+    <name>WorkProgress</name>
+    <message>
+        <source>Vaciando la Papelera…</source>
+        <translation>Emptying Trash…</translation>
     </message>
 </context>
 </TS>

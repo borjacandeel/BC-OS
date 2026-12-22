@@ -21,7 +21,7 @@ Column {
         height: 110
         Text { anchors.horizontalCenter: parent.horizontalCenter; y: 12; text: w.now.toLocaleTimeString(w.loc, "HH:mm")
                color: Theme.white; font.family: Theme.displayFor(52); font.pixelSize: 52; font.letterSpacing: Theme.track(52); font.weight: Font.Light }
-        Text { anchors.horizontalCenter: parent.horizontalCenter; y: 74; text: w.now.toLocaleDateString(w.loc, "dddd, d 'de' MMMM")
+        Text { anchors.horizontalCenter: parent.horizontalCenter; y: 74; text: w.now.toLocaleDateString(w.loc, Theme.dfmt("dddd, d 'de' MMMM"))
                color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 14 }
     }
 
@@ -35,7 +35,7 @@ Column {
         Grid {
             x: 12; y: 36; columns: 7
             Repeater {
-                model: ["L", "M", "X", "J", "V", "S", "D"]
+                model: Theme.weekInitials
                 delegate: Text { width: 32; height: 20; horizontalAlignment: Text.AlignHCenter; text: modelData
                                  color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
             }

@@ -14,6 +14,7 @@
 #include <functional>
 #include <QMimeDatabase>
 #include <QStandardPaths>
+#include "bclocale.h"
 #include <QLocale>
 #include <QCollator>
 #include <QRegularExpression>
@@ -60,7 +61,7 @@ QString FileBrowser::classText(const QFileInfo &fi) {
 QString FileBrowser::sizeText(qint64 b, bool dir) {
     if (dir) return QStringLiteral("--");
     if (b < 1000) return b == 1 ? tr("1 byte") : tr("%1 bytes").arg(b);
-    const QLocale es(QLocale::Spanish);
+    const QLocale es = bcLocale();
     if (b < 999500) return es.toString(qRound64(b / 1e3)) + " KB";
     auto dec = [&es](double v, int n) {      // sin ceros de relleno: «12 MB», «928,8 MB», «1,25 GB»
         QString s = es.toString(v, 'f', n);
@@ -76,9 +77,9 @@ QString FileBrowser::whenText(const QDateTime &t, const QDate &today, bool h24) 
     if (!t.isValid()) return QStringLiteral("--");
     const int h = t.time().hour();
     const QString mm = QString("%1").arg(t.time().minute(), 2, 10, QChar('0'));
-    const QString clock = h24 ? QString("%1:%2").arg(h).arg(mm) : QString("%1:%2 %3").arg(h % 12 ? h % 12 : 12).arg(mm, h < 12 ? "a.\u00a0m." : "p.\u00a0m.");
+    const QString clock = h24 ? QString("%1:%2").arg(h).arg(mm) : QString("%1:%2 %3").arg(h % 12 ? h % 12 : 12).arg(mm, bcEnglish() ? (h < 12 ? "AM" : "PM") : h < 12 ? "a.\u00a0m." : "p.\u00a0m.");
     const qint64 d = t.date().daysTo(today);
-    const QString day = d == 0 ? tr("hoy") : d == 1 ? tr("ayer") : d == 2 ? tr("anteayer") : QLocale(QLocale::Spanish).toString(t.date(), "d MMM yyyy").remove('.');
+    const QString day = d == 0 ? tr("hoy") : d == 1 ? tr("ayer") : d == 2 ? tr("anteayer") : bcLocale().toString(t.date(), bcEnglish() ? "MMM d, yyyy" : "d MMM yyyy").remove('.');
     return day + ", " + clock;
 }
 
@@ -97,7 +98,7 @@ QString FileBrowser::sectionOf(const QFileInfo &fi) const {
         if (n == 1) return tr("Ayer");
         if (n <= 7) return tr("7 días anteriores");
         if (n <= 30) return tr("30 días anteriores");
-        if (d.year() == hoy.year()) { const QString m = QLocale(QLocale::Spanish).standaloneMonthName(d.month()); return m.left(1).toUpper() + m.mid(1); }
+        if (d.year() == hoy.year()) { const QString m = bcLocale().standaloneMonthName(d.month()); return m.left(1).toUpper() + m.mid(1); }
         return QString::number(d.year());
     }
     const QChar c = fi.fileName().normalized(QString::NormalizationForm_D).at(0).toUpper();
@@ -119,7 +120,7 @@ void FileBrowser::rebuild() {
         else if (m_sort == "tamano") r.n = fi.isDir() ? -1 : double(fi.size());
         rows << r;
     }
-    QCollator col(QLocale(QLocale::Spanish));
+    QCollator col(bcLocale());
     col.setNumericMode(true);
     col.setCaseSensitivity(Qt::CaseInsensitive);
     const bool byName = m_sort == "nombre", byNumber = m_sort == "fecha" || m_sort == "tamano", tags = m_sort == "etiquetas";
@@ -567,7 +568,7 @@ QVariantMap FileBrowser::parseExif(const QByteArray &d) {
     QString make = tags.value(0x010F).toString(), model = tags.value(0x0110).toString();
     if (!model.isEmpty()) out["camera"] = model.startsWith(make, Qt::CaseInsensitive) || make.isEmpty() ? model : make + " " + model;
     if (tags.contains(0xA434)) out["lens"] = tags.value(0xA434).toString();
-    const QLocale es(QLocale::Spanish);
+    const QLocale es = bcLocale();
     QStringList exp;
     if (const double f = tags.value(0x829D).toDouble(); f > 0) exp << QString("ƒ/%1").arg(es.toString(f, 'g', 2));
     if (const double s = tags.value(0x829A).toDouble(); s > 0) exp << (s < 1 ? QString("1/%1 s").arg(qRound(1 / s)) : QString("%1 s").arg(es.toString(s, 'g', 3)));
@@ -575,7 +576,7 @@ QVariantMap FileBrowser::parseExif(const QByteArray &d) {
     if (const double fl = tags.value(0x920A).toDouble(); fl > 0) exp << QString("%1 mm").arg(es.toString(fl, 'g', 3));
     if (!exp.isEmpty()) out["exposure"] = exp.join(" · ");
     const QDateTime dt = QDateTime::fromString(tags.value(0x9003, tags.value(0x0132)).toString(), "yyyy:MM:dd HH:mm:ss");
-    if (dt.isValid()) out["taken"] = es.toString(dt, "d 'de' MMMM 'de' yyyy, H:mm");
+    if (dt.isValid()) out["taken"] = es.toString(dt, bcEnglish() ? "MMMM d, yyyy, h:mm AP" : "d 'de' MMMM 'de' yyyy, H:mm");
     return out;
 }
 

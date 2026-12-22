@@ -1,7 +1,9 @@
 [Desktop Entry]
 Type=Application
 Name=Calendario
+Name[en]=Calendar
 Comment=Tus eventos del mes
+Comment[en]=Your events this month
 Exec=bc-shell --app calendar
 Icon=bc-calendar
 Categories=Office;Calendar;

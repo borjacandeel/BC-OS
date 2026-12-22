@@ -31,6 +31,8 @@ AppWindow {
         parts[0] = ent + grouped
         return (neg ? "-" : "") + parts.join(",")
     }
+    // Por dentro siempre «1.234,5»; en inglés se enseña y se copia «1,234.5»
+    function shown(s) { return Theme.english ? s.replace(/[.,]/g, c => c === "." ? "," : ".") : s }
     function value() { return parseFloat(display.replace(/\./g, "").replace(",", ".")) || 0 }
     function digit(d) {
         if (fresh) { display = d === "," ? "0," : d; fresh = false; return }
@@ -62,7 +64,7 @@ AppWindow {
         id: screen
         anchors.right: parent.right; anchors.rightMargin: 18; y: 18
         width: parent.width - 36; horizontalAlignment: Text.AlignRight
-        text: win.display; color: Theme.textPrimary; font.family: Theme.fontFamily; font.weight: Font.Light
+        text: win.shown(win.display); color: Theme.textPrimary; font.family: Theme.fontFamily; font.weight: Font.Light
         font.pixelSize: 52; font.letterSpacing: Theme.track(52); fontSizeMode: Text.HorizontalFit; minimumPixelSize: 20; height: 66; verticalAlignment: Text.AlignBottom
         Component.onCompleted: Theme.tabular(this)
     }
@@ -83,7 +85,7 @@ AppWindow {
     Row {
         x: keys.x; y: keys.y + 4 * (keys.k + 8); spacing: 8
         Key { m: ({ t: "0", k: "0" }); width: keys.k * 2 + 8; wide: true }
-        Key { m: ({ t: ",", k: "," }) }
+        Key { m: ({ t: win.shown(","), k: "," }) }
         Key { m: ({ t: "=", k: "=", s: 2 }) }
     }
     component Key: Rectangle {
@@ -114,5 +116,5 @@ AppWindow {
             e.accepted = true
         }
     }
-    Connections { target: AppActions; function onActionInvoked(a) { if (a === "close") win.closeRequested(); else if (a === "copy") Launcher.run("wl-copy", [win.display]) } }
+    Connections { target: AppActions; function onActionInvoked(a) { if (a === "close") win.closeRequested(); else if (a === "copy") Launcher.run("wl-copy", [win.shown(win.display)]) } }
 }

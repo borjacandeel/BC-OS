@@ -1,7 +1,9 @@
 [Desktop Entry]
 Type=Application
 Name=Ajustes del Sistema
+Name[en]=System Settings
 Comment=Configura BC OS
+Comment[en]=Set up BC OS
 Exec=bc-shell --app settings
 Icon=bc-settings
 Categories=Settings;

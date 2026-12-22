@@ -80,6 +80,7 @@ AppWindow {
         { key: "pictures", name: qsTr("Imágenes"), icon: Icons.image },
         { key: "music", name: qsTr("Música"), icon: Icons.music }
     ]
+    function tagLabel(t) { const n = ({ rojo: qsTr("Rojo"), naranja: qsTr("Naranja"), amarillo: qsTr("Amarillo"), verde: qsTr("Verde"), azul: qsTr("Azul"), morado: qsTr("Morado"), gris: qsTr("Gris") })[t]; return n || t.charAt(0).toUpperCase() + t.slice(1) }
     readonly property var tagColors: ({ rojo: "#FF453A", naranja: "#FF9F0A", amarillo: "#FFD60A", verde: "#30D158", azul: "#0A84FF", morado: "#BF5AF2", gris: "#8E8E93" })
     property string tagFilter: ""
     Connections { target: Files; function onPathChanged() { win.current = -1; win.picks = ({}); win.subSel = ""; win.expanded = ({}); const t = win.tabs.slice(); t[win.tab] = Files.path; win.tabs = t } }
@@ -343,7 +344,7 @@ AppWindow {
                 Repeater {
                     model: ["rojo", "naranja", "amarillo", "verde", "azul", "morado", "gris"]
                     Place { required property string modelData
-                            dot: win.tagColors[modelData]; label: modelData.charAt(0).toUpperCase() + modelData.slice(1); on: win.tagFilter === modelData
+                            dot: win.tagColors[modelData]; label: win.tagLabel(modelData); on: win.tagFilter === modelData
                             onHit: { win.recents = false; win.tagFilter = win.tagFilter === modelData ? "" : modelData; Files.setTagFilter(win.tagFilter) } }
                 }
             }
@@ -999,7 +1000,7 @@ AppWindow {
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: tagMenu.hover === "" ? qsTr("Etiquetar") : tagMenu.hover === "-" ? qsTr("Quitar etiquetas") : qsTr("Añadir la etiqueta «%1»").arg(tagMenu.hover.charAt(0).toUpperCase() + tagMenu.hover.slice(1))
+                    text: tagMenu.hover === "" ? qsTr("Etiquetar") : tagMenu.hover === "-" ? qsTr("Quitar etiquetas") : qsTr("Añadir la etiqueta «%1»").arg(win.tagLabel(tagMenu.hover))
                     color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12
                 }
             }

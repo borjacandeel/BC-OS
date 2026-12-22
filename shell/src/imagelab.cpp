@@ -7,6 +7,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QImageReader>
+#include "bclocale.h"
 #include <QLocale>
 #include <QMap>
 #include <QPainter>
@@ -395,8 +396,7 @@ QDateTime ImageLab::takenAt(const QString &path) {
 }
 QVariantList ImageLab::groupMemories(QList<QPair<QDateTime, QString>> photos, const QDate &today) {
     std::sort(photos.begin(), photos.end());
-    const QLocale es(QLocale::Spanish, QLocale::Spain);
-    const QLocale loc = QLocale().language() == QLocale::C ? es : QLocale();
+    const QLocale loc = bcLocale();
     QMap<QDate, QStringList> days, months; QStringList onThisDay; int years = 0, lastYear = 0;
     for (const auto &p : photos) {
         const QDate d = p.first.date();
@@ -409,14 +409,14 @@ QVariantList ImageLab::groupMemories(QList<QPair<QDateTime, QString>> photos, co
     auto cap = [](QString s) { if (!s.isEmpty()) s[0] = s[0].toUpper(); return s; };
     QVariantList out;
     auto add = [&](const QString &title, const QString &sub, const QStringList &l) { out << QVariantMap{{"title", title}, {"subtitle", sub}, {"paths", pick(l)}, {"count", l.size()}}; };
-    if (!onThisDay.isEmpty()) add(tr("Tal día como hoy"), years > 1 ? tr("%1 años de recuerdos").arg(years) : loc.toString(QDate(lastYear, today.month(), today.day()), "d 'de' MMMM 'de' yyyy"), onThisDay);
+    if (!onThisDay.isEmpty()) add(tr("Tal día como hoy"), years > 1 ? tr("%1 años de recuerdos").arg(years) : loc.toString(QDate(lastYear, today.month(), today.day()), bcEnglish() ? "MMMM d, yyyy" : "d 'de' MMMM 'de' yyyy"), onThisDay);
     for (auto it = months.constEnd(); it != months.constBegin() && out.size() < 24;) {
         --it;
         if (it.value().size() >= 3) add(cap(loc.standaloneMonthName(it.key().month())), QString::number(it.key().year()), it.value());
         for (auto d = days.constEnd(); d != days.constBegin();) {
             --d;
             if (d.key().year() == it.key().year() && d.key().month() == it.key().month() && d.value().size() >= 5 && d.value().size() < it.value().size())
-                add(cap(loc.toString(d.key(), "dddd, d 'de' MMMM")), QString::number(d.key().year()), d.value());
+                add(cap(loc.toString(d.key(), bcEnglish() ? "dddd, MMMM d" : "dddd, d 'de' MMMM")), QString::number(d.key().year()), d.value());
         }
     }
     return out;

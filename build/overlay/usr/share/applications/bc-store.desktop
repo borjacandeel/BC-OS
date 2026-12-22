@@ -1,7 +1,9 @@
 [Desktop Entry]
 Type=Application
 Name=Tienda
+Name[en]=Store
 Comment=Instala y actualiza aplicaciones
+Comment[en]=Install and update applications
 Exec=bc-shell --app store
 Icon=bc-store
 Categories=System;PackageManager;

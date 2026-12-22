@@ -26,7 +26,7 @@ Item {
         if (m < 60) return qsTr("Hace %1 min").arg(m)
         if (d.toDateString() === now.toDateString()) return clock(d)
         const y = new Date(now); y.setDate(y.getDate() - 1)
-        return d.toDateString() === y.toDateString() ? qsTr("ayer") : d.toLocaleDateString(Qt.locale(AppConfig.language), "d MMM")
+        return d.toDateString() === y.toDateString() ? qsTr("ayer") : d.toLocaleDateString(Qt.locale(AppConfig.language), Theme.dfmt("d MMM"))
     }
 
     // ---- Notificaciones apiladas por app -----------------------------------------------------------------
@@ -277,7 +277,7 @@ Item {
             }
             Grid {
                 x: px(150); y: px(12); columns: 7
-                Repeater { model: ["L", "M", "X", "J", "V", "S", "D"]
+                Repeater { model: Theme.weekInitials
                            Text { required property string modelData; required property int index; width: px(25); height: px(18); horizontalAlignment: Text.AlignHCenter
                                   text: modelData; color: index >= 5 ? Theme.labelSecondary : Theme.label; font.family: Theme.font; font.pixelSize: px(10); font.weight: Font.DemiBold } }
                 Repeater {

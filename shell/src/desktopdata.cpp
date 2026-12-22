@@ -203,6 +203,7 @@ void WidgetHost::refresh() {
 #include <QLocalSocket>
 #include <cstring>
 #include <QCoreApplication>
+#include "bclocale.h"
 #include <QLocale>
 #include <cmath>
 QuickTools::QuickTools(QObject *parent) : QObject(parent) {
@@ -405,7 +406,7 @@ QString QuickTools::calculate(const QString &e) {
     Calc c{e};
     const double v = c.expr();
     if (!c.ok || c.peek() != QChar() || std::isnan(v) || std::isinf(v)) return {};
-    return QLocale(QLocale::Spanish, QLocale::Spain).toString(v, 'g', 12);
+    return bcLocale().toString(v, 'g', 12);
 }
 void QuickTools::open(const QString &path) { QProcess::startDetached("xdg-open", {path}); }
 
@@ -513,7 +514,7 @@ void Processes::refresh() {
         const qulonglong secs = t / hz;
         all.append(QVariantMap{{"pid", pid}, {"name", name}, {"cpu", qRound(cpu * 10) / 10.0},
                                {"cpuTime", QString("%1:%2.%3").arg(secs / 60).arg(secs % 60, 2, 10, QChar('0')).arg((t % hz) * 100 / hz, 2, 10, QChar('0'))},
-                               {"mem", rss}, {"memText", QLocale(QLocale::Spanish).formattedDataSize(rss, 1)}, {"threads", nth},
+                               {"mem", rss}, {"memText", bcLocale().formattedDataSize(rss, 1)}, {"threads", nth},
                                {"user", userName(uid)}, {"mine", uid == me}});
     }
     m_prevTicks = ticks; m_prevTotal = total; m_prevUser = user; m_prevSys = sys;
@@ -574,7 +575,7 @@ QString NotesStore::path(const QString &id) const {
 }
 QVariantList NotesStore::scan(const QString &dir) const {
     QVariantList out;
-    const QLocale es(QLocale::Spanish, QLocale::Spain);
+    const QLocale es = bcLocale();
     for (const QFileInfo &fi : QDir(dir).entryInfoList({"*.txt"}, QDir::Files, QDir::Time)) {
         QFile f(fi.filePath());
         if (!f.open(QIODevice::ReadOnly)) continue;

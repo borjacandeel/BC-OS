@@ -65,6 +65,14 @@ QtObject {
     function px(v) { return Math.round(v * s) }
 
     // ---- Aspecto -------------------------------------------------------------------------
+    // Fechas: los formatos se escriben en español; en inglés cambia el orden («21 de diciembre de 2026» → «December 21, 2026»)
+    readonly property bool english: AppConfig.language.indexOf("en") === 0
+    function dfmt(f) {
+        return !english ? f : f.replace("d 'de' MMMM 'de' yyyy", "MMMM d, yyyy").replace("d 'de' MMMM", "MMMM d").replace("MMMM 'de' yyyy", "MMMM yyyy")
+            .replace("dddd MMMM", "dddd, MMMM").replace("d MMM yyyy", "MMM d, yyyy").replace(/\bd MMM\b/, "MMM d").replace(", H:mm", ", h:mm AP")
+    }
+    // Iniciales de lunes a domingo para los minicalendarios
+    readonly property var weekInitials: english ? ["M", "T", "W", "T", "F", "S", "S"] : ["L", "M", "X", "J", "V", "S", "D"]
     readonly property bool gg: !AppConfig.classic                  // escritorio Golden Gate (no «BC clásico»)
     readonly property bool lightUi: gg && !dark
     readonly property bool dark: Settings.darkNow   // «Automático» según la hora (antes quedaba siempre oscuro)

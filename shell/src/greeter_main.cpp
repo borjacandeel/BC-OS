@@ -54,6 +54,7 @@ int main(int argc, char *argv[]) {
     QString fixed = p.isSet(oFixed) ? p.value(oFixed) : qEnvironmentVariable("BC_FIXED_TIME");
     if (p.isSet(oShot) && fixed.isEmpty()) fixed = "2026-11-14T07:03:00";
 
+    QLocale::setDefault(lang.startsWith("en") ? QLocale(QLocale::English, QLocale::UnitedStates) : QLocale(QLocale::Spanish, QLocale::Spain));
     QTranslator tr;
     if (tr.load(QLocale(lang), "bcshell", "_", ":/i18n")) app.installTranslator(&tr);
 

@@ -21,7 +21,7 @@ Item {
     function hm(d) { return Settings.clock24 ? d.getHours() + ":" + two(d.getMinutes()) : d.toLocaleTimeString(loc, "h:mm ap") }
     function dayName(d) {
         const h = now(), k = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(h.getFullYear(), h.getMonth(), h.getDate())) / 864e5)
-        return k === 0 ? qsTr("hoy") : k === 1 ? qsTr("mañana") : k === 2 ? qsTr("pasado mañana") : qsTr("el %1").arg(d.toLocaleDateString(loc, d.getFullYear() === h.getFullYear() ? "dddd d 'de' MMMM" : "d 'de' MMMM 'de' yyyy"))
+        return k === 0 ? qsTr("hoy") : k === 1 ? qsTr("mañana") : k === 2 ? qsTr("pasado mañana") : qsTr("el %1").arg(d.toLocaleDateString(loc, d.getFullYear() === h.getFullYear() ? Theme.dfmt("dddd d 'de' MMMM") : Theme.dfmt("d 'de' MMMM 'de' yyyy")))
     }
     function span(s) {
         const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60, o = []
@@ -94,9 +94,9 @@ Item {
         case "gracias": return say(qsTr("¡De nada!"))
         case "quien": return say(qsTr("Soy el Asistente de BC OS. Funciono dentro de tu equipo, sin internet ni inteligencia artificial: entiendo órdenes concretas y no envío nada a nadie."))
         case "ayuda": return say(qsTr("Puedo hacer cosas como estas. Pulsa una para probar:"), "ideas", { ideas: [qsTr("¿Qué tengo mañana?"), qsTr("Recuérdame a las 18:00 llamar a casa"), qsTr("Temporizador de 10 minutos"), qsTr("¿Qué tiempo hace?"), qsTr("¿Cuánto es 15 % de 80?"), qsTr("20 millas a km"), qsTr("Activa el modo oscuro"), qsTr("Baja el volumen"), qsTr("Busca el archivo Notas"), qsTr("Abre Calendario")] })
-        case "hora": return say(qsTr("Son las %1.").arg(hm(h)).replace(/las 1:/, "la 1:").replace(/^Son la/, "Es la"), "grande", { v: hm(h), sub: cap(h.toLocaleDateString(loc, "dddd d 'de' MMMM")) })
-        case "fecha": return say(cap(r.fecha.toLocaleDateString(loc, "dddd d 'de' MMMM 'de' yyyy")) + ".")
-        case "faltan": return say(r.dias === 0 ? qsTr("¡Es hoy!") : r.dias === 1 ? qsTr("Falta 1 día.") : qsTr("Faltan %1 días.").arg(r.dias), "grande", { v: r.dias, sub: cap(r.fecha.toLocaleDateString(loc, "dddd d 'de' MMMM 'de' yyyy")) })
+        case "hora": return say(qsTr("Son las %1.").arg(hm(h)).replace(/las 1:/, "la 1:").replace(/^Son la/, "Es la"), "grande", { v: hm(h), sub: cap(h.toLocaleDateString(loc, Theme.dfmt("dddd d 'de' MMMM"))) })
+        case "fecha": return say(cap(r.fecha.toLocaleDateString(loc, Theme.dfmt("dddd d 'de' MMMM 'de' yyyy"))) + ".")
+        case "faltan": return say(r.dias === 0 ? qsTr("¡Es hoy!") : r.dias === 1 ? qsTr("Falta 1 día.") : qsTr("Faltan %1 días.").arg(r.dias), "grande", { v: r.dias, sub: cap(r.fecha.toLocaleDateString(loc, Theme.dfmt("dddd d 'de' MMMM 'de' yyyy"))) })
         case "calcular": { const v = Quick.calculate(r.expr); return v === "" ? say(qsTr("No puedo calcular eso.")) : say("", "grande", { v: v, sub: r.dicho.replace(/\*/g, "×").replace(/\//g, "÷") + " =", copy: v }) }
         case "resultado": return say("", "grande", { v: r.valor, sub: r.detalle + " =", copy: r.valor })
         case "temporizador": {

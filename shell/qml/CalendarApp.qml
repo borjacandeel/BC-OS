@@ -34,7 +34,7 @@ AppWindow {
     function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n) }
     function monday(d) { return addDays(d, -((d.getDay() + 6) % 7)) }
     function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1) }
-    function monthTitle(d) { return cap(d.toLocaleDateString(loc, "MMMM")) + " " + qsTr("de") + " " + d.getFullYear() }
+    function monthTitle(d) { return cap(d.toLocaleDateString(loc, "MMMM")) + (Theme.english ? " " : " de ") + d.getFullYear() }
 
     // ---- Datos -------------------------------------------------------------------------------------------
     function load() {
@@ -225,7 +225,7 @@ AppWindow {
             property date month: new Date(win.shown.getFullYear(), win.shown.getMonth(), 1)
             Connections { target: win; function onShownChanged() { mini.month = new Date(win.shown.getFullYear(), win.shown.getMonth(), 1) } }
             x: 13; width: 203; height: 36 + mg.height; anchors.bottom: parent.bottom; anchors.bottomMargin: 6
-            T { anchors.horizontalCenter: parent.horizontalCenter; y: 10; text: mini.month.toLocaleDateString(win.loc, "MMMM 'de' yyyy"); color: Theme.textSecondary; font.weight: Font.DemiBold }
+            T { anchors.horizontalCenter: parent.horizontalCenter; y: 10; text: mini.month.toLocaleDateString(win.loc, Theme.dfmt("MMMM 'de' yyyy")); color: Theme.textSecondary; font.weight: Font.DemiBold }
             Repeater {
                 model: [ { i: "pan-start-symbolic", n: -1 }, { i: "pan-end-symbolic", n: 1 } ]
                 Icon { required property var modelData; x: modelData.n < 0 ? 7 : mini.width - 7 - size; y: 11; size: 14; name: modelData.i; color: Theme.textSecondary
@@ -252,7 +252,7 @@ AppWindow {
         x: win.sidebarWidth; width: parent.width - x; height: parent.height; clip: true
         T {
             x: 15; y: 6
-            text: win.view === "ano" ? win.shown.getFullYear() : win.view === "dia" ? win.shown.toLocaleDateString(win.loc, "d 'de' MMMM 'de' yyyy") : win.monthTitle(win.view === "semana" ? win.monday(win.shown) : win.shown)
+            text: win.view === "ano" ? win.shown.getFullYear() : win.view === "dia" ? win.shown.toLocaleDateString(win.loc, Theme.dfmt("d 'de' MMMM 'de' yyyy")) : win.monthTitle(win.view === "semana" ? win.monday(win.shown) : win.shown)
             font.family: Theme.displayFor(32); font.pixelSize: 32; font.letterSpacing: Theme.track(32); font.weight: Font.Bold
         }
         Row {
@@ -341,7 +341,7 @@ AppWindow {
                         Rectangle { width: parent.width; height: 1; color: win.lineColor }
                         Rectangle { visible: cell.isToday; anchors.horizontalCenter: dn.horizontalCenter; anchors.verticalCenter: dn.verticalCenter; width: 27; height: 27; radius: 13.5; color: win.todayRed }
                         T { id: dn; anchors.right: parent.right; anchors.rightMargin: 11; y: 6
-                            text: cell.d.getDate() === 1 ? "1 " + cell.d.toLocaleDateString(win.loc, "MMM").replace(".", "") : cell.d.getDate()
+                            text: cell.d.getDate() === 1 ? cell.d.toLocaleDateString(win.loc, Theme.dfmt("d MMM")).replace(".", "") : cell.d.getDate()
                             font.pixelSize: 16; font.weight: Font.DemiBold; color: cell.isToday ? "white" : cell.inMonth && !cell.weekend ? Theme.textPrimary : Theme.textSecondary; opacity: cell.inMonth ? 1 : 0.5 }
                         Column {
                             y: 32; width: parent.width; spacing: 2
@@ -430,7 +430,7 @@ AppWindow {
                     Item { required property int index; y: 6 + index * tv.hh; width: tv.width; height: 1
                            Rectangle { x: tv.lw; width: parent.width - x; height: 1; color: win.lineColor }
                            T { x: 0; width: tv.lw - 8; anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignRight; visible: parent.index > 0 && Math.abs(parent.y - nowLine.y) > 9
-                               text: Settings.clock24 ? win.two(parent.index) + ":00" : (parent.index % 12 || 12) + (parent.index < 12 ? " a. m." : " p. m."); font.pixelSize: 11; color: Theme.textSecondary } }
+                               text: Settings.clock24 ? win.two(parent.index) + ":00" : (parent.index % 12 || 12) + (Theme.english ? (parent.index < 12 ? " AM" : " PM") : parent.index < 12 ? " a. m." : " p. m."); font.pixelSize: 11; color: Theme.textSecondary } }
                 }
                 Repeater {
                     model: tv.n
@@ -519,7 +519,7 @@ AppWindow {
                 Rectangle { id: fr; required property var modelData; width: 280; height: 38; radius: 8; color: frM.containsMouse ? Theme.fillHover : "transparent"
                             Rectangle { x: 6; y: 6; width: 4; height: 26; radius: 2; color: fr.modelData.color }
                             T { x: 18; y: 4; width: 254; elide: Text.ElideRight; text: fr.modelData.title; font.weight: Font.Medium }
-                            T { x: 18; y: 20; text: win.parse(fr.modelData.date).toLocaleDateString(win.loc, "dddd, d MMM yyyy") + (fr.modelData.time ? " · " + fr.modelData.time : ""); font.pixelSize: 11; color: Theme.textSecondary }
+                            T { x: 18; y: 20; text: win.parse(fr.modelData.date).toLocaleDateString(win.loc, Theme.dfmt("dddd, d MMM yyyy")) + (fr.modelData.time ? " · " + fr.modelData.time : ""); font.pixelSize: 11; color: Theme.textSecondary }
                             MouseArea { id: frM; anchors.fill: parent; hoverEnabled: true; onClicked: findList.pick(fr.modelData) } }
             }
             T { visible: findIn.text.trim() !== "" && findList.hits.length === 0; text: qsTr("Sin resultados"); color: Theme.textSecondary; width: 280; horizontalAlignment: Text.AlignHCenter; topPadding: 6; bottomPadding: 6 }
@@ -584,7 +584,7 @@ AppWindow {
                     onAccepted: newPop.commit()
                     Text { x: 2; visible: !parent.text; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Título"); color: Theme.textSecondary; font: parent.font }
                 } }
-            Text { text: { const d = new Date(win.editDate + "T12:00:00"); return isNaN(d) ? "" : d.toLocaleDateString(win.loc, "dddd, d 'de' MMMM 'de' yyyy") }
+            Text { text: { const d = new Date(win.editDate + "T12:00:00"); return isNaN(d) ? "" : d.toLocaleDateString(win.loc, Theme.dfmt("dddd, d 'de' MMMM 'de' yyyy")) }
                    color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
             Row {
                 spacing: 8; height: 24
@@ -647,7 +647,7 @@ AppWindow {
             }
             Text {
                 text: { if (!win.detail) return ""; const d = new Date(win.detail.date + "T12:00:00")
-                        return d.toLocaleDateString(win.loc, "dddd, d 'de' MMMM") + (win.detail.time ? " · " + win.detail.time : " · " + qsTr("todo el día")) }
+                        return d.toLocaleDateString(win.loc, Theme.dfmt("dddd, d 'de' MMMM")) + (win.detail.time ? " · " + win.detail.time : " · " + qsTr("todo el día")) }
                 color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12
             }
             Row {

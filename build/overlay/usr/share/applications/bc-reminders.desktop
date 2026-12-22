@@ -1,7 +1,9 @@
 [Desktop Entry]
 Type=Application
 Name=Recordatorios
+Name[en]=Reminders
 Comment=Tareas y listas
+Comment[en]=Tasks and lists
 Exec=bc-shell --app reminders
 Icon=bc-reminders
 Categories=Office;

@@ -1,7 +1,9 @@
 [Desktop Entry]
 Type=Application
 Name=Archivos
+Name[en]=Files
 Comment=Explora y organiza tus archivos
+Comment[en]=Browse and organize your files
 Exec=bc-shell --app files
 Icon=bc-files
 Categories=System;FileManager;

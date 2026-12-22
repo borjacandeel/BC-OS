@@ -1,7 +1,9 @@
 [Desktop Entry]
 Type=Application
 Name=Música
+Name[en]=Music
 Comment=Escucha tu biblioteca de música
+Comment[en]=Listen to your music library
 Exec=bc-shell --app music
 Icon=bc-music
 Categories=AudioVideo;Audio;Player;

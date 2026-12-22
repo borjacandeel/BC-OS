@@ -31,7 +31,7 @@ AppIndex::AppIndex(const QStringList &dirs, const QString &lang, QObject *parent
 
 bool AppIndex::parseDesktop(const QString &text, const QString &lang, Entry &out) {
     bool inEntry = false, noDisplay = false, hidden = false, isApp = false;
-    QString name, localized, exec, icon, comment;
+    QString name, localized, exec, icon, comment, commentL;
     const QString l2 = lang.section('_', 0, 0);
     for (const QString &raw : text.split('\n')) {
         const QString line = raw.trimmed();
@@ -46,6 +46,7 @@ bool AppIndex::parseDesktop(const QString &text, const QString &lang, Entry &out
         else if (k == "Exec") exec = v;
         else if (k == "Icon") icon = v;
         else if (k == "Comment") comment = v;
+        else if (k == "Comment[" + l2 + "]") commentL = v;
         else if (k == "NoDisplay") noDisplay = v == "true";
         else if (k == "Hidden") hidden = v == "true";
         else if (k == "Terminal") out.terminal = v == "true";
@@ -55,7 +56,7 @@ bool AppIndex::parseDesktop(const QString &text, const QString &lang, Entry &out
     if (!isApp || noDisplay || hidden || exec.isEmpty()) return false;
     out.name = localized.isEmpty() ? name : localized;
     if (out.name.isEmpty()) return false;
-    out.exec = exec; out.icon = icon; out.comment = comment;
+    out.exec = exec; out.icon = icon; out.comment = commentL.isEmpty() ? comment : commentL;
     return true;
 }
 

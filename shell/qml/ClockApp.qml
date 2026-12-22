@@ -44,7 +44,7 @@ AppWindow {
     function diffText(t) {
         const day = t.dayDiff < 0 ? qsTr("Ayer") : t.dayDiff > 0 ? qsTr("Mañana") : qsTr("Hoy")
         if (!t.diffMin) return day
-        const h = Math.abs(t.diffMin) / 60, hs = Number.isInteger(h) ? h : h.toFixed(1).replace(".", ",")
+        const h = Math.abs(t.diffMin) / 60, hs = Number.isInteger(h) ? h : (Theme.english ? h.toFixed(1) : h.toFixed(1).replace(".", ","))
         return day + ", " + (t.diffMin > 0 ? "+" : "−") + qsTr("%1 h").arg(hs)
     }
     Component.onCompleted: load()
@@ -62,7 +62,7 @@ AppWindow {
     }
     function fmt(ms, cs) {
         const t = Math.max(0, Math.floor(ms)), m = Math.floor(t / 60000), s = Math.floor(t / 1000) % 60, c = Math.floor(t / 10) % 100
-        return two(m) + ":" + two(s) + (cs ? "," + two(c) : "")
+        return two(m) + ":" + two(s) + (cs ? (Theme.english ? "." : ",") + two(c) : "")
     }
 
     // ---- Temporizador -------------------------------------------------------------------------

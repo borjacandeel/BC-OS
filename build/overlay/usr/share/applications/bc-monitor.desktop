@@ -1,7 +1,9 @@
 [Desktop Entry]
 Type=Application
 Name=Monitor de Actividad
+Name[en]=Activity Monitor
 Comment=Procesos, CPU y memoria
+Comment[en]=Processes, CPU and memory
 Exec=bc-shell --app monitor
 Icon=bc-monitor
 Categories=System;Monitor;

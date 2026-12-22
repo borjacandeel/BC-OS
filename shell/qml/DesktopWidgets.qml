@@ -265,7 +265,7 @@ Item {
                 color: Theme.systemRed; font.pixelSize: root.px(11); font.weight: Font.Bold; font.letterSpacing: 0.2 }
         Grid {
             x: root.px(14); y: root.px(28); columns: 7; rowSpacing: root.px(0)
-            Repeater { model: ["L", "M", "X", "J", "V", "S", "D"]
+            Repeater { model: Theme.weekInitials
                 Label { required property string modelData; required property int index; width: calW.colW; height: root.px(17.5); horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter; text: modelData; font.pixelSize: root.px(10.5); font.weight: Font.DemiBold
                         color: index >= 5 ? Theme.labelSecondary : Theme.label } }

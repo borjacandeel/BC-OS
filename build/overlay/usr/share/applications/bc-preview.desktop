@@ -1,7 +1,9 @@
 [Desktop Entry]
 Type=Application
 Name=Vista previa
+Name[en]=Preview
 Comment=Ver imágenes y documentos
+Comment[en]=View images and documents
 Exec=bc-shell --app preview --open %f
 Icon=bc-preview
 MimeType=image/png;image/jpeg;image/gif;image/webp;image/bmp;image/svg+xml;

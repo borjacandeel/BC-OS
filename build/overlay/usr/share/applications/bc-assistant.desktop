@@ -1,7 +1,9 @@
 [Desktop Entry]
 Type=Application
 Name=Asistente
+Name[en]=Assistant
 Comment=Pide cosas a BC OS: recordatorios, temporizadores, cuentas, ajustes, archivos
+Comment[en]=Ask BC OS for things: reminders, timers, sums, settings, files
 Exec=bc-ctl assistant
 Icon=bc-assistant
 Categories=Utility;

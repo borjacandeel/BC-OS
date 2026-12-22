@@ -1,7 +1,9 @@
 [Desktop Entry]
 Type=Application
 Name=Calculadora
+Name[en]=Calculator
 Comment=Cálculos rápidos
+Comment[en]=Quick calculations
 Exec=bc-shell --app calculator
 Icon=bc-calculator
 Categories=Utility;Calculator;

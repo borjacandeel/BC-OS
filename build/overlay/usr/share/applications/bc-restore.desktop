@@ -1,7 +1,9 @@
 [Desktop Entry]
 Type=Application
 Name=Instantáneas
+Name[en]=Snapshots
 Comment=Vuelve el sistema a como estaba antes de una actualización
+Comment[en]=Take the system back to how it was before an update
 Exec=alacritty -e sh -c 'bc-restaurar; echo; echo "Para restaurar: sudo bc-restaurar <fecha>"; exec fish'
 Terminal=false
 Icon=bc-restore
