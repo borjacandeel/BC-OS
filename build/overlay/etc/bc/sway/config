@@ -45,6 +45,7 @@ bindsym $mod+e exec bc-shell --app files
 # Golden Gate: Spotlight (Ctrl/Súper+Espacio), Aplicaciones (F4), Mission Control (Ctrl+↑, F3), Centro de notificaciones
 bindsym Ctrl+space exec bc-ctl spotlight
 bindsym $mod+space exec bc-ctl spotlight
+bindsym $mod+Mod1+space exec bc-ctl assistant
 bindsym F4 exec bc-ctl launchpad
 bindsym F3 exec bc-ctl mission
 bindsym Ctrl+Up exec bc-ctl mission

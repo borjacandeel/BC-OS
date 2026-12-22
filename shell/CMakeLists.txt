@@ -31,7 +31,7 @@ set(BC_QML_FILES
     qml/LoginPanel.qml qml/Spinner.qml qml/WorkProgress.qml qml/SheetScrim.qml qml/RoundGrad.qml qml/Tip.qml qml/Glint.qml qml/EyeDropper.qml qml/PowerButton.qml qml/PowerDialog.qml qml/BigClock.qml qml/LockScreen.qml
     qml/Splash.qml qml/AppWindow.qml qml/MonitorApp.qml qml/SettingsApp.qml qml/LauncherPanel.qml qml/StoreApp.qml
     qml/Glass.qml qml/MenuBar.qml qml/DesktopWidgets.qml qml/DockGG.qml qml/ControlCenterGG.qml
-    qml/NotificationCenter.qml qml/WeatherCard.qml qml/BatteryRings.qml qml/Spotlight.qml qml/Launchpad.qml qml/Genie.qml qml/SnapFrame.qml qml/FilesTreeRows.qml qml/FileRow.qml qml/PopMenu.qml qml/ImageTools.qml qml/MemoriesView.qml qml/HudButton.qml qml/AuthDialog.qml qml/NearbyPanel.qml qml/NearbyCard.qml qml/AnimatedWallpaper.qml qml/Screensaver.qml qml/MissionControl.qml qml/AppSwitcher.qml qml/DesktopIcons.qml qml/DeskLabel.qml qml/CalculatorApp.qml qml/NotesApp.qml qml/PreviewApp.qml qml/RemindersApp.qml qml/CalendarApp.qml qml/SidebarGlass.qml qml/MusicApp.qml qml/InstallerApp.qml qml/TextCursor.qml qml/FieldInset.qml qml/StageStrip.qml qml/ChooserApp.qml qml/Popover.qml qml/Stepper.qml qml/ToolBtn.qml qml/Segmented.qml qml/ColorPicker.qml qml/ColorWell.qml qml/FontPicker.qml qml/ClockApp.qml qml/LiveIcon.qml qml/TabularText.qml)
+    qml/NotificationCenter.qml qml/WeatherCard.qml qml/BatteryRings.qml qml/Spotlight.qml qml/Launchpad.qml qml/Genie.qml qml/SnapFrame.qml qml/FilesTreeRows.qml qml/FileRow.qml qml/PopMenu.qml qml/ImageTools.qml qml/MemoriesView.qml qml/HudButton.qml qml/AuthDialog.qml qml/NearbyPanel.qml qml/NearbyCard.qml qml/AssistantCore.qml qml/AssistantPanel.qml qml/asistente.js qml/AnimatedWallpaper.qml qml/Screensaver.qml qml/MissionControl.qml qml/AppSwitcher.qml qml/DesktopIcons.qml qml/DeskLabel.qml qml/CalculatorApp.qml qml/NotesApp.qml qml/PreviewApp.qml qml/RemindersApp.qml qml/CalendarApp.qml qml/SidebarGlass.qml qml/MusicApp.qml qml/InstallerApp.qml qml/TextCursor.qml qml/FieldInset.qml qml/StageStrip.qml qml/ChooserApp.qml qml/Popover.qml qml/Stepper.qml qml/ToolBtn.qml qml/Segmented.qml qml/ColorPicker.qml qml/ColorWell.qml qml/FontPicker.qml qml/ClockApp.qml qml/LiveIcon.qml qml/TabularText.qml)
 set(BC_GREETER_QML qml/Greeter.qml qml/LoginPanel.qml qml/Spinner.qml qml/WorkProgress.qml qml/SheetScrim.qml qml/RoundGrad.qml qml/Tip.qml qml/Glint.qml qml/EyeDropper.qml qml/PowerButton.qml qml/PowerDialog.qml qml/BigClock.qml
     qml/Theme.qml qml/Icons.qml qml/IconCache.qml qml/Icon.qml qml/Wallpaper.qml qml/Brand.qml qml/UiState.qml qml/AppMenus.qml qml/TextCursor.qml)
 foreach(f ${BC_QML_FILES} qml/Greeter.qml)
@@ -125,6 +125,10 @@ set_tests_properties(greeter_captura PROPERTIES ENVIRONMENT "${BC_ENV}")
 qt_add_executable(tst_render tests/tst_render.cpp)
 target_link_libraries(tst_render PRIVATE bcrender Qt6::Test)
 add_test(NAME motor_render COMMAND tst_render)
+qt_add_executable(tst_asistente tests/tst_asistente.cpp)
+target_link_libraries(tst_asistente PRIVATE Qt6::Core Qt6::Qml Qt6::Test)
+target_compile_definitions(tst_asistente PRIVATE BC_SRC="${CMAKE_CURRENT_SOURCE_DIR}")
+add_test(NAME asistente COMMAND tst_asistente)
 qt_add_executable(tst_envio tests/tst_envio.cpp src/nearbyshare.h src/nearbyshare.cpp)
 target_link_libraries(tst_envio PRIVATE Qt6::Core Qt6::Network Qt6::Test)
 add_test(NAME envio_cercano COMMAND tst_envio)

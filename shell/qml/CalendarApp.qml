@@ -63,12 +63,15 @@ AppWindow {
         calendars = calendars.filter(c => c.id !== id); events = events.filter(e => e.cal !== id); curCal = calendars[0].id; saveCals(); save()
     }
     function sorted(e) { return e.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)) }
+    function fresh() { try { const s = Quick.readData("calendario"); if (s) events = JSON.parse(s) } catch (e) {} }   // el Asistente puede haber añadido algo
+    onActiveChanged: if (active) fresh()
     function add(date, title, time, dur, days, cal) {
         if (title.trim() === "") return
+        fresh()
         events = sorted(events.concat([{ id: Date.now(), date: date, title: title.trim(), time: time, dur: dur, days: days, color: calOf(cal).color, cal: calOf(cal).id }])); save()
     }
-    function update(id, changes) { events = sorted(events.map(x => x.id === id ? Object.assign({}, x, changes) : x)); save() }
-    function remove(id) { events = events.filter(e => e.id !== id); save() }
+    function update(id, changes) { fresh(); events = sorted(events.map(x => x.id === id ? Object.assign({}, x, changes) : x)); save() }
+    function remove(id) { fresh(); events = events.filter(e => e.id !== id); save() }
 
     // Festivos nacionales de España (calculados: el Viernes Santo depende de la Pascua)
     property var festCache: ({})

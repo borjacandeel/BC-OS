@@ -42,7 +42,9 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
 - [ ] 200. Consistencia absoluta de proporciones, sombras y materiales (auditoría final).
 - [x] Limpiar CLAUDE.md (2026-12-22): fuera estados y versiones viejas; quedan las reglas y dónde está cada cosa.
 ### C. Animaciones de macOS sin hacer (de 73)
-- [ ] 20 app Siri / 21 resplandor perimetral de Siri · 45 accesorios de barra de título · 67 efectos de mensajes.
+- [x] 20/21 Asistente (2026-12-22): panel propio con icono bc-assistant (Aplicaciones, Spotlight, Súper+Alt+Espacio) y resplandor de colores alrededor de la pantalla. Reglas en español dentro del equipo (sin IA ni voz): recordatorios con aviso, temporizadores, eventos, notas, cuentas, conversiones, tiempo, ajustes, música, archivos, apps y búsqueda web. 78 frases probadas (tst_asistente).
+- [x] Corregido de paso: el panel descartaba captura (Súper+Mayús+5), botón de grabación y salvapantallas de bc-ctl.
+- [ ] 45 accesorios de barra de título · 67 efectos de mensajes.
 - [x] 63 Envío cercano (2026-12-22): Archivos ▸ Compartir ▸ «Enviar a un equipo cercano…» (ondas, equipos, anillo de progreso) y tarjeta al recibir; Ajustes ▸ General ▸ Envío cercano. Cifrado TLS con huella comprobada, siempre pide permiso, solo red local. Probado entre procesos reales de esta máquina; sin probar con un iPhone o entre dos equipos físicos.
 - [x] 2026-12-22 Ventana de autorización (64): agente polkit propio (PolkitAgent, AuthDialog), PAM «polkit-1» con huella y salida a contraseña, Ajustes ▸ Huella y contraseña (Fingerprints, fprintd). Probado con polkitd real (acierto, fallo, cancelar y ayudante por socket) y con un fprintd simulado; falta un lector de verdad.
 - [x] 2026-12-22 Vista previa: 65 Texto en vivo, 66 elevación de sujeto, 24 borrador (no generativo) y 43 Recuerdos. ctest 13/13 y probado con puntero.
@@ -165,8 +167,8 @@ Lo de las secciones «En curso» y «Pendiente (orden)» de más abajo (0.2–0.
 - [x] 17 Exposé de aplicación (Dock ▸ Mostrar todas las ventanas)
 - [x] 18 Cambio de escritorios (deslizamiento; fluido solo con Hyprland) — con Hyprland (por defecto con GPU)
 - [x] 19 Selector de apps (Alt+Tab)
-- [~] 20 Spotlight (expansión + resplandor al abrir hecho) / app Siri
-- [ ] 21 Resplandor perimetral de Siri
+- [x] 20 Spotlight (expansión + resplandor al abrir) / app Siri → Asistente
+- [x] 21 Resplandor perimetral de Siri → Asistente
 - [ ] 22 Visual Intelligence
 - [ ] 23 Herramientas de escritura con IA
 - [x] 24 Borrador en fotos (Vista previa; rellena con trozos parecidos de la propia foto, NO es IA generativa)

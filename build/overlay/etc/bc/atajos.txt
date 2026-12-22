@@ -14,6 +14,7 @@ Aplicaciones
   Súper+1…9             Ir al escritorio N  ·  Súper+Alt+1…9: llevar la ventana
   Súper+Mayús+3 / 4 / 5 Captura de pantalla / de zona o ventana / panel de capturas y grabación (con Ctrl: al portapapeles)
   Ctrl+Espacio          Spotlight: apps, archivos, cálculos y acciones (también Súper+Espacio)
+  Súper+Alt+Espacio     Asistente: pide recordatorios, temporizadores, cuentas, ajustes, archivos…
   F4                    Aplicaciones (rejilla a pantalla completa)
   F3 / Ctrl+↑           Mission Control  ·  F11: ver el escritorio
   Súper+Mayús+N         Centro de notificaciones

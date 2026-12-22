@@ -270,6 +270,7 @@ LayerWindow {
         function onActionRequested(name) {
             if (UiState.locked) return
             if (name === "spotlight") UiState.toggleSpotlight()
+            else if (name === "assistant") UiState.toggleAssistant()
             else if (name === "mission") UiState.toggleMission()
             else if (name === "switcher") switcher.step(1)
             else if (name === "switcher-back") switcher.step(-1)
@@ -452,6 +453,41 @@ LayerWindow {
         width: Theme.px(300); height: Theme.px(64)
         shown: !UiState.classic && (Files.working || workProg.visible || AppConfig.demo === "progreso")
         WorkProgress { id: workProg; anchors.fill: parent }
+    }
+    // Asistente: conversación y avisos (viven con el panel) y resplandor alrededor de la pantalla mientras está abierto
+    AssistantCore { id: assistant; onCloseRequested: UiState.closePopups() }
+    LayerWindow {
+        id: halo
+        layer: "overlay"; edges: ["top", "bottom", "left", "right"]; scope: "bc-halo"; passthrough: true; absolute: true
+        width: UiState.sw; height: UiState.sh
+        shown: (UiState.assistantOpen || glow.opacity > 0.01) && !UiState.locked && !UiState.classic
+        Item {
+            id: glow
+            anchors.fill: parent; opacity: UiState.assistantOpen ? 1 : 0; visible: opacity > 0.005
+            Behavior on opacity { NumberAnimation { duration: Theme.d(UiState.assistantOpen ? 420 : 260); easing: Theme.springSmooth } }
+            property real t: 0
+            // Los colores recorren el borde: tres versiones giradas un tercio que se funden una en otra. Sin gráfica 3D,
+            // solo se mueve al abrir y mientras piensa (después queda quieto y no gasta nada).
+            NumberAnimation on t { from: 0; to: 1; duration: 7000; loops: Animation.Infinite; running: halo.shown && !Theme.reduced; paused: running && Quick.softwareRender && !assistant.busy && !moving.running }
+            Timer { id: moving; interval: 2600; running: false }
+            Connections { target: UiState; function onAssistantOpenChanged() { if (UiState.assistantOpen) moving.restart() } }
+            readonly property int thick: Theme.px(40)
+            Repeater {
+                model: halo.shown ? 12 : 0
+                Image {
+                    required property int index
+                    readonly property int f: Math.floor(index / 4)
+                    readonly property string e: "tblr"[index % 4]
+                    readonly property bool v: e === "l" || e === "r"
+                    x: e === "r" ? parent.width - width : 0; y: e === "b" ? parent.height - height : v ? glow.thick : 0
+                    width: v ? glow.thick : parent.width; height: v ? parent.height - 2 * glow.thick : glow.thick
+                    opacity: (f === 0 ? 1 : Math.max(0, 0.5 + 0.5 * Math.cos(2 * Math.PI * (glow.t - f / 3)))) * (assistant.busy ? 1 : 0.86)
+                    cache: true; asynchronous: false; smooth: false
+                    source: width > 0 && height > 0 ? "image://redonda/halo/" + e + "/" + f + "/" + parent.width + "x" + parent.height : ""
+                    sourceSize: Qt.size(width, height)
+                }
+            }
+        }
     }
     // Envío cercano: buscador de equipos (al enviar) y tarjeta de lo que llega
     property var nearbyFiles: []
@@ -682,7 +718,7 @@ LayerWindow {
     // Notificación emergente
     LayerWindow {
         // Con el Dock a la derecha, los avisos se apartan para no taparlo
-        layer: "top"; edges: ["top", "right"]; margins: [UiState.topInset + Math.round(14 * root.u) - 16, Math.round(14 * root.u) - 20 + (dockWin.pos === "right" && !Settings.dockAutohide ? dockWin.thick - Theme.px(40) : 0), 0, 0]; scope: "bc-notify"
+        layer: "top"; edges: ["top", "right"]; margins: [UiState.topInset + Math.round(14 * root.u) - 16, Math.round(14 * root.u) - 20 + (dockWin.pos === "right" && !Settings.dockAutohide ? dockWin.thick - Theme.px(40) : 0) + (UiState.assistantOpen ? Theme.px(398) : 0), 0, 0]; scope: "bc-notify"
         width: Math.round(321 * root.u) + 40; height: Math.round(80 * root.u) + 36
         shown: (Notifications.visible || root.notifLeaving) && !UiState.locked && !UiState.splashing && !UiState.centerOpen && !UiState.notifCenterOpen   // sin encimarse al Centro de control ni al de notificaciones
         // Margen alrededor de la tarjeta: la sombra y el brillo del cristal no se cortan en el borde de la superficie
@@ -743,7 +779,7 @@ LayerWindow {
     LayerWindow {
         layer: "overlay"; edges: ["top", "bottom", "left", "right"]; scope: "bc-popups"
         margins: [UiState.topInset, 0, UiState.win ? UiState.taskH : 0, 0]
-        keyboard: (UiState.centerOpen && UiState.centerPanel === "wifi") || (UiState.notifCenterOpen && UiState.cityEdit) || UiState.launcherOpen || UiState.clipboardOpen || UiState.startOpen || UiState.spotlightOpen || UiState.emojiOpen || UiState.screenshotOpen || UiState.forceQuitOpen || UiState.powerAction !== "" || UiState.menuSearch ? "exclusive" : "ondemand"
+        keyboard: (UiState.centerOpen && UiState.centerPanel === "wifi") || (UiState.notifCenterOpen && UiState.cityEdit) || UiState.launcherOpen || UiState.clipboardOpen || UiState.startOpen || UiState.spotlightOpen || UiState.assistantOpen || UiState.emojiOpen || UiState.screenshotOpen || UiState.forceQuitOpen || UiState.powerAction !== "" || UiState.menuSearch ? "exclusive" : "ondemand"
         width: UiState.sw; height: UiState.sh - margins[0] - margins[2]      // lo que le da el compositor (anclada a los cuatro bordes)
         // Al cerrar, la capa sigue visible un momento para que menús, Spotlight y paneles se desvanezcan
         shown: UiState.popupOpen || popHold.running
@@ -813,6 +849,21 @@ LayerWindow {
                     Connections { target: UiState; function onSpotlightOpenChanged() { if (UiState.spotlightOpen) spotlight.reset() } }
                 }
                 SlideIn { target: spotlight; dy: -10; duration: Theme.durSpotlight; fade: false }
+                Lazy {
+                    id: lzAs; open: UiState.assistantOpen
+                    sourceComponent: Item {
+                        width: pop.width; height: pop.height
+                        AssistantPanel {
+                            id: asPanel
+                            core: assistant; on: lzAs.on
+                            x: pop.width - Theme.px(14) - width; y: Theme.px(10); visible: opacity > 0
+                            opacity: lzAs.on ? 1 : 0; scale: lzAs.on || !Render.scaleAnimations ? 1 : 0.95; transformOrigin: Item.TopRight
+                            Behavior on opacity { NumberAnimation { duration: Theme.d(lzAs.on ? 260 : 160); easing: Theme.springSmooth } }
+                            Behavior on scale { NumberAnimation { duration: Theme.d(320); easing: Theme.springSnappy } }
+                            onDone: UiState.closePopups()
+                        }
+                    }
+                }
                 Lazy {
                     id: lzStack; open: UiState.stackOpen
                     sourceComponent: Item {
@@ -1198,6 +1249,7 @@ LayerWindow {
         else if (d === "center-edit") { UiState.centerOpen = true; if (ccRef) ccRef.editing = true }
         else if (d === "notif") UiState.notifCenterOpen = true
         else if (d === "spotlight") UiState.spotlightOpen = true
+        else if (d === "asistente") UiState.assistantOpen = true
         else if (d === "spotlight-q") { UiState.spotlightOpen = true; demoQ.start() }
         else if (d === "spotlight-f") { UiState.spotlightOpen = true; demoQ.q = "lago"; demoQ.start() }
         else if (d.indexOf("launchpad") === 0) UiState.launcherOpen = true

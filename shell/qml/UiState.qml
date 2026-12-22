@@ -59,6 +59,7 @@ QtObject {
     property bool notifCenterOpen: false
     property bool cityEdit: false            // Centro de notificaciones: eligiendo la ciudad del Tiempo
     property bool spotlightOpen: false
+    property bool assistantOpen: false
     property bool missionOpen: false
     property bool switcherOpen: false
     property bool stackOpen: false
@@ -86,14 +87,15 @@ QtObject {
     onLockedChanged: if (locked) screensaver = false
     property bool recording: false       // grabación de pantalla en curso (botón ⏹ en la barra)
     readonly property bool popupOpen: !locked && (centerOpen || launcherOpen || startOpen || clipboardOpen || menu !== "" || powerAction !== ""
-                                                  || notifCenterOpen || spotlightOpen || stackOpen || widgetGalleryOpen || contextItems.length > 0 || tilePop !== null || forceQuitOpen || emojiOpen || screenshotOpen)
+                                                  || notifCenterOpen || spotlightOpen || assistantOpen || stackOpen || widgetGalleryOpen || contextItems.length > 0 || tilePop !== null || forceQuitOpen || emojiOpen || screenshotOpen)
     readonly property bool dim: launcherOpen || powerAction !== ""
 
     function closePopups() { centerOpen = false; centerPanel = ""; launcherOpen = false; startOpen = false; clipboardOpen = false; menu = ""; powerAction = ""
-                             notifCenterOpen = false; spotlightOpen = false; stackOpen = false; widgetGalleryOpen = false; contextItems = []; tilePop = null; forceQuitOpen = false; emojiOpen = false; screenshotOpen = false }
+                             notifCenterOpen = false; spotlightOpen = false; assistantOpen = false; stackOpen = false; widgetGalleryOpen = false; contextItems = []; tilePop = null; forceQuitOpen = false; emojiOpen = false; screenshotOpen = false }
     function toggleNotifCenter() { if (locked) return; const o = notifCenterOpen; closePopups(); notifCenterOpen = !o }
     function openCenterPanel(name) { if (locked) return; closePopups(); centerOpen = true; centerPanel = name }
     function toggleSpotlight() { if (locked) return; const o = spotlightOpen; closePopups(); spotlightOpen = !o }
+    function toggleAssistant() { if (locked) return; const o = assistantOpen; closePopups(); assistantOpen = !o }
     function toggleLaunchpad() { toggleLauncher() }
     function toggleStack() { if (locked) return; const o = stackOpen; closePopups(); stackOpen = !o }
     function toggleMission() { if (locked) return; closePopups(); missionOpen = !missionOpen }
@@ -121,6 +123,7 @@ QtObject {
             else if (arg === "mission") toggleMission()
             else if (arg.indexOf("expose:") === 0) { closePopups(); missionApp = arg.substring(7); missionOpen = true }
             else if (arg === "spotlight") toggleSpotlight()
+            else if (arg === "assistant") toggleAssistant()
             else if (arg === "clipboard") toggleClipboard()
             else if (arg === "widgetGallery") { closePopups(); widgetGalleryOpen = true }
             else if (arg === "forcequit") { closePopups(); forceQuitOpen = true }

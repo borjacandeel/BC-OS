@@ -24,6 +24,7 @@ Item {
         { t: qsTr("Apagar"), c: "bc:power:poweroff", k: ["apagar", "shutdown"] },
         { t: qsTr("Reposo"), c: "bc:power:suspend", k: ["reposo", "suspender", "dormir"] },
         { t: qsTr("Modo oscuro / claro"), c: "bc:appearance", k: ["oscuro", "claro", "aspecto", "modo"] },
+        { t: qsTr("Asistente"), c: "bc:assistant", k: ["asistente", "preguntar", "siri"] },
         { t: qsTr("Mission Control"), c: "bc:mission", k: ["mission", "escritorios", "ventanas"] },
         { t: qsTr("Ajustes del Sistema"), c: "sway:exec bc-shell --app settings", k: ["ajustes", "configuracion", "preferencias"] },
         { t: qsTr("Vaciar papelera"), c: "bc:trash:empty", k: ["papelera", "vaciar"] }

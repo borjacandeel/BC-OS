@@ -143,11 +143,11 @@ hl.window_rule({ name = "centrar",      match = { class = ".*", float = true }, 
 hl.window_rule({ name = "panel-archivos", match = { class = "^bc-chooser$" }, float = true })   -- Abrir/Guardar, también en mosaico
 hl.window_rule({ name = "no-maximizar", match = { class = ".*" }, suppress_event = "maximize" })
 -- Superficies del panel (barra, Dock, menús, avisos): vidrio con el desenfoque del compositor
-hl.layer_rule({ name = "bc-vidrio", match = { namespace = "^bc-(popups|dock|notify|topbar|center|desktop)$" }, blur = true, ignore_alpha = 0.02 })
+hl.layer_rule({ name = "bc-vidrio", match = { namespace = "^bc-(popups|dock|notify|topbar|center|desktop|envio-aviso)$" }, blur = true, ignore_alpha = 0.02 })
 -- Sin animación de Hyprland en las capas que BC Shell ya anima por su cuenta (menús, Spotlight, Mission Control,
 -- selector de apps, genio, avisos, volumen…): antes se veían DOS fundidos a la vez (más lentos que macOS) y Hyprland
 -- mezclaba una capa de pantalla completa en cada fotograma de la apertura.
-hl.layer_rule({ name = "bc-capa-sin-anim", match = { namespace = "^bc-(wallpaper|desktop|chrome|full|hot|hotcorner|popups|mission|switcher|genie|osd|notify|captura|tint|center|stage)$" }, no_anim = true })
+hl.layer_rule({ name = "bc-capa-sin-anim", match = { namespace = "^bc-(wallpaper|desktop|chrome|full|hot|hotcorner|popups|mission|switcher|genie|osd|notify|captura|tint|center|stage|autorizar|envio|envio-aviso|halo)$" }, no_anim = true })
 
 ---------------- Gestos (siguen al dedo) ----------------
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
@@ -161,6 +161,7 @@ b(mod .. " + Return", sh("bc-terminal"))
 b(mod .. " + E", sh("bc-shell --app files"))
 b("CTRL + space", sh("bc-ctl spotlight"))
 b(mod .. " + space", sh("bc-ctl spotlight"))
+b(mod .. " + ALT + space", sh("bc-ctl assistant"))
 b("F4", sh("bc-ctl launchpad"))
 b("F3", sh("bc-ctl mission"))
 b("CTRL + up", sh("bc-ctl mission"))

@@ -25,9 +25,15 @@ public slots:
     void SetOption(const QString &key, const QString &value);   // valida clave y valor antes de emitir
     void SendNearby(const QStringList &paths) { emit nearbyRequested(paths); }   // Archivos ▸ Compartir ▸ Enviar a un equipo cercano
     // Golden Gate: spotlight, mission, switcher, switcher-back, launchpad, notifications, minimize, appearance
+public:
+    static const QStringList &actions() {      // las mismas que acepta bc-ctl (lo comprueba tst_shell)
+        static const QStringList ok{"spotlight", "assistant", "mission", "switcher", "switcher-back", "launchpad", "notifications", "minimize", "close", "appearance", "desktop", "forcequit", "emoji",
+                                    "screenshot", "recording-on", "recording-off", "screensaver", "screensaver-off"};
+        return ok;
+    }
+public slots:
     void Action(const QString &name) {
-        static const QStringList ok{"spotlight", "mission", "switcher", "switcher-back", "launchpad", "notifications", "minimize", "close", "appearance", "desktop", "forcequit", "emoji"};
-        if (ok.contains(name)) emit actionRequested(name);
+        if (actions().contains(name)) emit actionRequested(name);
         // «thumb:<ruta>»: miniatura de una captura recién hecha (solo PNG en la carpeta de imágenes del usuario)
         else if (name.startsWith("thumb:") && name.endsWith(".png") && !name.contains("..") && name.mid(6).startsWith(QDir::homePath() + "/"))
             emit actionRequested(name);

@@ -580,6 +580,13 @@ private slots:
         QCOMPARE(PowerControl::commandFor("reboot"), QStringList({"systemctl", "reboot"}));
         QVERIFY(PowerControl::commandFor("nada").isEmpty());
     }
+    void accionesDelPanel() {      // todo lo que acepta bc-ctl llega al panel y el panel lo atiende (la captura se perdía por el camino)
+        auto leer = [](const QString &p) { QFile f(p); return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString(); };
+        const QString src = QStringLiteral(BC_SRC), ctl = leer(src + "/../build/overlay/usr/bin/bc-ctl"), h = leer(src + "/src/shellcontrol.h"), panel = leer(src + "/qml/Panel.qml");
+        const auto m = QRegularExpression("\\n  (spotlight\\|[a-z|-]+)\\) m=Action").match(ctl); QVERIFY(m.hasMatch());
+        const QString ok = h.mid(h.indexOf("QStringList ok{"), h.indexOf("};", h.indexOf("QStringList ok{")) - h.indexOf("QStringList ok{"));
+        for (const QString &a : m.captured(1).split('|')) { QVERIFY2(ok.contains('"' + a + '"'), qPrintable(a)); QVERIFY2(panel.contains("name === \"" + a + '"'), qPrintable(a)); }
+    }
 };
 
 QTEST_GUILESS_MAIN(TstShell)

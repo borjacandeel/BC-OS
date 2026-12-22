@@ -324,6 +324,29 @@ QImage RoundProvider::requestImage(const QString &id, QSize *size, const QSize &
         if (size) *size = want;
         return out;
     }
+    if (id.startsWith("halo/")) {          // resplandor del Asistente: colores que recorren el borde y se apagan hacia dentro
+        const QStringList a = id.split('/'), wh = a.value(3).split('x');
+        const int W = wh.value(0).toInt(), H = wh.value(1).toInt(), T = requested.height() > 0 && (a.value(1) == "t" || a.value(1) == "b") ? requested.height() : requested.width();
+        if (a.size() < 4 || W < 64 || H < 64 || W > 16384 || H > 16384 || T < 4 || T > 256) return {};
+        const bool vert = a[1] == "l" || a[1] == "r"; const QSize want(vert ? T : W, vert ? H - 2 * T : T);
+        const int ox = a[1] == "r" ? W - T : 0, oy = a[1] == "b" ? H - T : vert ? T : 0; const double phase = a[2].toInt() / 3.0;
+        static const QColor pal[] = {"#0A84FF", "#64D2FF", "#7A5CFF", "#FF4FA3", "#FF9F45", "#BF5AF2"}; constexpr int NP = 6;
+        QImage out(want, QImage::Format_ARGB32_Premultiplied);
+        for (int y = 0; y < want.height(); ++y) {
+            auto *l = reinterpret_cast<QRgb *>(out.scanLine(y)); const double py = y + oy + 0.5;
+            for (int x = 0; x < want.width(); ++x) {
+                const double px = x + ox + 0.5, dx = qMin(px, W - px), dy = qMin(py, H - py), r = T * 0.62;
+                // Distancia al borde con las esquinas redondeadas
+                double d = qMin(dx, dy); if (dx < r && dy < r) d = r - std::hypot(r - dx, r - dy);
+                const double k = qBound(0.0, 1.0 - d / T, 1.0), al = d < 0 ? 0.95 : 0.95 * k * k * k;
+                const double u = std::fmod((std::atan2((py - H / 2.0) / H, (px - W / 2.0) / W) / 6.283185307 + 1.0 + phase) * NP, NP); const int i = int(u); const double f = u - i, g = f * f * (3 - 2 * f);
+                const QColor &c = pal[i % NP], &e = pal[(i + 1) % NP];
+                l[x] = qPremultiply(qRgba(int(c.red() + (e.red() - c.red()) * g), int(c.green() + (e.green() - c.green()) * g), int(c.blue() + (e.blue() - c.blue()) * g), int(al * 255)));
+            }
+        }
+        if (size) *size = want;
+        return out;
+    }
     if (id == QLatin1String("brillo")) {   // halo del cursor de Spotlight y Aplicaciones: azul arriba, ámbar abajo
         const QSize want = requested.width() > 0 && requested.height() > 0 ? requested : QSize(24, 48);
         if (want.width() > 512 || want.height() > 512) return {};

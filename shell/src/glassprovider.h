@@ -31,6 +31,7 @@ private:
 
 // Imágenes con las esquinas redondeadas de verdad (alfa, sin capas ni shaders): el recorte rectangular de «clip» dejaba
 // ver las esquinas de la foto. Rellena el tamaño pedido (sourceSize) recortando lo que sobra.
+//   image://redonda/halo/<t|b|l|r>/<fase 0…2>/<ancho>x<alto>: franja del resplandor del borde de la pantalla (Asistente)
 //   image://redonda/<radio>/<alineación vertical 0…100>/<ruta o :/recurso>   (radio en px del sourceSize)
 class RoundProvider : public QQuickImageProvider {
 public:

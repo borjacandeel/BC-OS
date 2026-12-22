@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Asistente
+Comment=Pide cosas a BC OS: recordatorios, temporizadores, cuentas, ajustes, archivos
+Exec=bc-ctl assistant
+Icon=bc-assistant
+Categories=Utility;
+Keywords=siri;preguntar;voz;ayuda;
+StartupNotify=false
