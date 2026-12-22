@@ -46,7 +46,7 @@ Item {
         Keys.onDownPressed: fq.sel = Math.min(fq.apps.length - 1, fq.sel + 1)
         Keys.onReturnPressed: fq.doQuit()
         MouseArea { anchors.fill: parent }
-        Glass { anchors.fill: parent; radius: px(18); tintBoost: 0.6 }
+        Glass { anchors.fill: parent; radius: px(Theme.dialogRadius); tintBoost: 0.6 }
         Column {
             id: col
             x: px(18); y: px(16); width: parent.width - px(36); spacing: px(10)

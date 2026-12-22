@@ -282,6 +282,7 @@ LayerWindow {
             else if (name === "emoji") UiState.run("bc:emoji")
             else if (name === "screenshot") { const o = UiState.screenshotOpen; UiState.closePopups(); UiState.screenshotOpen = !o }
             else if (name === "screensaver") { if (!UiState.locked && !UiState.welcomeOpen) { UiState.closePopups(); UiState.screensaver = true } }
+            else if (name === "whatsnew") { UiState.closePopups(); root.newsOpen = true }
             else if (name === "screensaver-off") UiState.screensaver = false
             else if (name === "recording-on") UiState.recording = true
             else if (name === "recording-off") UiState.recording = false
@@ -453,6 +454,16 @@ LayerWindow {
         width: Theme.px(300); height: Theme.px(64)
         shown: !UiState.classic && (Files.working || workProg.visible || AppConfig.demo === "progreso")
         WorkProgress { id: workProg; anchors.fill: parent }
+    }
+    // Novedades: una vez, tras actualizar a una versión nueva
+    property bool newsOpen: false
+    LayerWindow {
+        id: newsWin
+        layer: "overlay"; edges: ["top", "bottom", "left", "right"]; scope: "bc-novedades"; keyboard: "exclusive"
+        width: UiState.sw; height: UiState.sh
+        shown: (root.newsOpen || newsOut.running) && !UiState.locked && !UiState.splashing && !UiState.welcomeOpen
+        Loader { anchors.fill: parent; active: newsWin.shown; focus: true; sourceComponent: WhatsNew { focus: true; open: root.newsOpen; onCloseRequested: { Settings.seenVersion = Quick.systemVersion(); newsOut.restart(); root.newsOpen = false } } }
+        Timer { id: newsOut; interval: Math.max(1, Theme.d(220)) }
     }
     // Asistente: conversación y avisos (viven con el panel) y resplandor alrededor de la pantalla mientras está abierto
     AssistantCore { id: assistant; onCloseRequested: UiState.closePopups(); onParty: confetti.fire() }
@@ -1238,6 +1249,7 @@ LayerWindow {
         UiState.mode = Settings.mode
         // En la ISO live no hay bienvenida (taparía el instalador): se abre «Instalar BC OS»
         if (AppConfig.splash && !Settings.welcomed && !Installer.live) welcomeTimer.start()
+        else if (AppConfig.splash && !Installer.live && !UiState.classic && Quick.systemVersion() !== "?" && Settings.seenVersion !== Quick.systemVersion()) newsOpen = true
         if (AppConfig.demo === "win") UiState.style = "win"
         const d = AppConfig.demo
         if (d === "lock" || d === "fondo-animado-bloqueo") UiState.locked = true

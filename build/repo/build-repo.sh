@@ -39,6 +39,7 @@ E2="$ST/bc-escritorio"; O="$HERE/overlay"
 install -d "$E2/usr/bin" "$E2/etc/bc/sway" "$E2/usr/share/applications" "$E2/usr/share/bc/wallpapers" "$E2/usr/share/sounds/bc" \
            "$E2/usr/share/icons/hicolor/scalable/apps"
 install -m755 "$O"/usr/bin/bc-* "$E2/usr/bin/"
+install -D -m644 "$HERE/VERSION" "$E2/usr/share/bc/version"      # versión de BC OS que se ve en Ajustes y en «Novedades»
 install -m755 "$HERE/repo/bc-actualizar" "$E2/usr/bin/bc-actualizar"
 install -D -m755 "$O/usr/lib/bc/bc-paquetes" "$E2/usr/lib/bc/bc-paquetes"
 install -D -m755 "$O/usr/lib/bc/bc-instantanea" "$E2/usr/lib/bc/bc-instantanea"

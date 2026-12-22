@@ -34,7 +34,7 @@ Item {
     property string resolution: "auto"
     readonly property bool fixedRes: Quick.fixedDisplay()
     function next() { if (step < steps - 1) step++; else finish() }
-    function finish() { Settings.welcomed = true; root.finished() }
+    function finish() { Settings.welcomed = true; Settings.seenVersion = Quick.systemVersion(); root.finished() }
     focus: true
     Keys.onEscapePressed: finish()
     Keys.onRightPressed: next()

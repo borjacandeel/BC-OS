@@ -134,7 +134,7 @@ Item {
                 Item {
                     id: card
                     width: col.width; height: px(26) + tx.height
-                    NGlass { radius: px(20) }
+                    NGlass { radius: px(Theme.cardRadius) }
                     NotifIcon { x: px(14); anchors.verticalCenter: parent.verticalCenter; width: px(32); app: slot.n.app || ""; icon: slot.n.icon || "" }
                     Text { id: when; anchors.right: parent.right; anchors.rightMargin: px(15); y: px(20) - height / 2; text: nc.ago(slot.n.time); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(11); font.weight: Font.Medium }
                     Column {
@@ -166,7 +166,7 @@ Item {
             visible: UiState.cityEdit; width: parent.width; height: visible ? cityCol.height + px(20) + px(17) : 0
             Item {
                 width: parent.width; height: parent.height - px(17)
-                NGlass { radius: px(23); tintBoost: 0.3 }
+                NGlass { radius: px(Theme.widgetRadius); tintBoost: 0.3 }
                 MouseArea { anchors.fill: parent }
                 Column {
                     id: cityCol; x: px(10); y: px(10); width: parent.width - px(20); spacing: px(4)
@@ -201,7 +201,7 @@ Item {
                 width: col.width; height: px(164 + 17)
                 Item {
                     width: parent.width; height: px(164); rotation: nc.editing ? wob.r : 0
-                    NGlass { visible: ws.modelData !== "tiempo"; radius: px(23) }
+                    NGlass { visible: ws.modelData !== "tiempo"; radius: px(Theme.widgetRadius) }
                     Loader { anchors.fill: parent; enabled: !nc.editing; sourceComponent: ({ tiempo: wTiempo, baterias: wBaterias, calendario: wCalendario, recordatorios: wRecordatorios })[ws.modelData] || null }
                     Minus { key: ws.modelData }
                 }
@@ -212,7 +212,7 @@ Item {
             visible: nc.editing; width: parent.width; height: visible ? addCol.height + px(12) + px(17) : 0
             Item {
                 width: parent.width; height: parent.height - px(17)
-                NGlass { radius: px(23) }
+                NGlass { radius: px(Theme.widgetRadius) }
                 Column {
                     id: addCol; x: px(6); y: px(6); width: parent.width - px(12)
                     Text { padding: px(6); text: qsTr("Añadir widgets"); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(11); font.weight: Font.Bold }

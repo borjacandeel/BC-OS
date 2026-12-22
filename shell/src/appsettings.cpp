@@ -145,6 +145,7 @@ void AppSettings::reload() {
     m_dockMagnify = s.value("dockAmpliar", true).toBool();
     m_edgeTiling = s.value("mosaicoBordes", true).toBool();
     m_animatedWallpaper = s.value("fondoAnimado", true).toBool();
+    m_seenVersion = s.value("novedadesVistas").toString();
     m_nearbyShare = s.value("envioCercano", false).toBool(); m_nearbyName = s.value("envioNombre").toString();
     m_shakeCursor = s.value("agitarPuntero", true).toBool();
     m_dockSize = qBound(32, s.value("dockTamano", 49).toInt(), 96);

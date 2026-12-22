@@ -10,6 +10,7 @@ sh() { bc_chroot "$R" bash -c "$*"; }
 
 # Identidad
 install -m644 "$HERE/overlay/etc/os-release" "$R/etc/os-release"
+install -D -m644 /dev/stdin "$R/usr/share/bc/version" <<<"$(. "$HERE/overlay/etc/os-release"; echo "$VERSION_ID")"
 install -m644 "$HERE/overlay/etc/issue" "$R/etc/issue"
 echo "bcos" > "$R/etc/hostname"
 printf '127.0.0.1 localhost\n::1 localhost\n127.0.1.1 bcos\n' > "$R/etc/hosts"

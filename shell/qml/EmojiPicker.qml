@@ -103,7 +103,7 @@ Item {
         scale: UiState.emojiOpen ? 1 : 0.96
         Behavior on scale { NumberAnimation { duration: Theme.d(170); easing: Theme.springSmooth } }
         MouseArea { anchors.fill: parent }
-        Glass { anchors.fill: parent; radius: px(16); tintBoost: 0.6 }
+        Glass { anchors.fill: parent; radius: px(Theme.menuRadius); tintBoost: 0.6 }
         Rectangle {
             id: field
             x: px(12); y: px(12); width: parent.width - px(24); height: px(30); radius: px(8)

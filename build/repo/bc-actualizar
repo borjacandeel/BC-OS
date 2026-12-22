@@ -35,6 +35,11 @@ systemd-tmpfiles --create /usr/lib/tmpfiles.d/bc-greeter.conf 2>/dev/null || tru
 if [ "$(cat /usr/share/plymouth/themes/bcos/* 2>/dev/null | md5sum)" != "$ply0" ] && command -v mkinitcpio >/dev/null 2>&1; then
   echo "Actualizando el arranque animado…"; plymouth-set-default-theme bcos 2>/dev/null; mkinitcpio -P >/dev/null 2>&1 || true
 fi
+# Nombre y versión del sistema al día (fastfetch, GRUB, Ajustes…): antes se quedaba la de la imagen instalada
+v="$(cat /usr/share/bc/version 2>/dev/null)"
+if [ -n "$v" ] && grep -q '^PRETTY_NAME="BC OS' /etc/os-release 2>/dev/null; then
+  sed -i "s/^PRETTY_NAME=.*/PRETTY_NAME=\"BC OS $v\"/; s/^VERSION=.*/VERSION=\"$v\"/; s/^VERSION_ID=.*/VERSION_ID=\"$v\"/" /etc/os-release
+fi
 # GRUB de BC OS: si el equipo arranca con GRUB, tema y entradas al día (microcódigo, opciones nuevas…)
 # Equipos instalados antes de 0.9.23 arrancan con systemd-boot: se pasa UNA vez al GRUB de BC OS (con su tema) si
 # es UEFI sin Secure Boot y hay entradas de BC OS. systemd-boot queda de respaldo en el menú de GRUB y, en ARM64

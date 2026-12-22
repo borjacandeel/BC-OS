@@ -17,9 +17,9 @@ Item {
     scale: show ? 1 : 0.96
     Behavior on opacity { NumberAnimation { duration: Theme.d(180) } }
     Behavior on scale { NumberAnimation { duration: Theme.d(220); easing: Theme.springSmooth } }
-    Glass { anchors.fill: parent; radius: Theme.px(16); tintBoost: 0.45 }
+    Glass { anchors.fill: parent; radius: Theme.px(Theme.cardRadius); tintBoost: 0.45 }
     Column {
-        x: Theme.px(16); width: parent.width - 2 * x; anchors.verticalCenter: parent.verticalCenter; spacing: Theme.px(8)
+        x: Theme.px(Theme.cardRadius); width: parent.width - 2 * x; anchors.verticalCenter: parent.verticalCenter; spacing: Theme.px(8)
         Item {
             width: parent.width; height: lbl.implicitHeight
             Text { id: lbl; text: wp.demo ? qsTr("Vaciando la Papelera…") : wp.model ? wp.model.workLabel : ""; color: Theme.label; font.family: Theme.font; font.pixelSize: Theme.px(13); font.weight: Font.DemiBold

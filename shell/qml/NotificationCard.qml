@@ -17,7 +17,7 @@ Item {
     property string icon: ""
     signal dismissed()
 
-    Glass { id: glass; visible: !UiState.classic; anchors.fill: parent; radius: card.px(20); tintBoost: 0.3 }
+    Glass { id: glass; visible: !UiState.classic; anchors.fill: parent; radius: card.px(Theme.cardRadius); tintBoost: 0.3 }
     Rectangle { visible: UiState.classic; anchors.fill: parent; radius: card.px(22); color: Theme.panelFill; border.width: card.px(1); border.color: Theme.hairline }
 
     NotifIcon { visible: !UiState.classic; x: card.px(14); anchors.verticalCenter: parent.verticalCenter; width: card.px(38); app: card.app; icon: card.icon }

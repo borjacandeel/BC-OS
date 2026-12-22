@@ -203,7 +203,7 @@ AppWindow {
         SheetScrim { anchors.fill: parent; anchors.topMargin: -win.titlebarHeight; level: 0.35 }
         MouseArea { anchors.fill: parent; onClicked: quitSheet.open = false }
         Rectangle {
-            width: 420; height: 160; radius: 16; anchors.horizontalCenter: parent.horizontalCenter
+            width: 420; height: 160; radius: Theme.sheetRadius; anchors.horizontalCenter: parent.horizontalCenter
             y: quitSheet.open ? 16 : -40
             Behavior on y { NumberAnimation { duration: Theme.d(Theme.durSheet); easing: Theme.springSmooth } }
             color: Theme.popupFill; border.width: 1; border.color: Theme.hairline

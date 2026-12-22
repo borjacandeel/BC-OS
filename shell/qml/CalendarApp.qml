@@ -383,7 +383,7 @@ AppWindow {
                 }
                 close(); return L
             }
-            T { x: 0; width: tv.lw - 8; y: 48; horizontalAlignment: Text.AlignRight; text: qsTr("todo el día"); font.pixelSize: 10; color: Theme.textSecondary }
+            T { x: 0; width: tv.lw - 6; y: 48; horizontalAlignment: Text.AlignRight; text: qsTr("todo el día"); font.pixelSize: 9; color: Theme.textSecondary }
             Repeater {
                 model: tv.n
                 Item {
@@ -534,7 +534,7 @@ AppWindow {
         onClosed: if (calName.text.trim() !== "" && win.calOf(cid).id === cid && calName.text.trim() !== win.calOf(cid).name) win.setCal(cid, { name: calName.text.trim() })
         Column {
             width: 220; spacing: 10
-            Rectangle { width: parent.width; height: 28; radius: 7; color: Theme.tileFill
+            Rectangle { width: parent.width; height: 28; radius: 8; color: Theme.tileFill
                 FieldInset { radius: parent.radius; focused: calName.activeFocus }
                 TextInput { id: calName; cursorDelegate: TextCursor {} anchors.fill: parent; anchors.leftMargin: 9; anchors.rightMargin: 9; verticalAlignment: TextInput.AlignVCenter; clip: true
                             color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; selectionColor: Theme.textSelection; onAccepted: calPop.hide() } }
@@ -574,7 +574,7 @@ AppWindow {
         Column {
             width: 280; spacing: 10
             Text { text: qsTr("Evento nuevo"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.DemiBold }
-            Rectangle { width: parent.width; height: 30; radius: 7; color: Theme.tileFill
+            Rectangle { width: parent.width; height: 30; radius: 8; color: Theme.tileFill
                 FieldInset { radius: parent.radius; focused: titleIn.activeFocus }
                 TextInput {
                     id: titleIn

@@ -13,9 +13,9 @@ Item {
     function sizeText(b) { return b < 1e6 ? Math.max(1, Math.round(b / 1e3)) + " KB" : b < 1e9 ? (b / 1e6).toFixed(1).replace(".", ",") + " MB" : (b / 1e9).toFixed(2).replace(".", ",") + " GB" }
     function px(v) { return Theme.px(v) }
     Timer { running: nc.st === "hecho" || nc.st === "error"; interval: 9000; onTriggered: Nearby.dismiss() }
-    Glass { anchors.fill: parent; radius: nc.px(22); tintBoost: 0.3 }
+    Glass { anchors.fill: parent; radius: nc.px(Theme.cardRadius); tintBoost: 0.3 }
     Rectangle { x: nc.px(14); y: nc.px(15); width: nc.px(38); height: width; radius: width / 2; color: nc.st === "hecho" && !nc.asking ? "#30D158" : "#0A84FF"
-                Icon { anchors.centerIn: parent; name: nc.st === "hecho" && !nc.asking ? "object-select-symbolic" : "nearby-share-symbolic"; size: nc.px(22); color: "white" } }
+                Icon { anchors.centerIn: parent; name: nc.st === "hecho" && !nc.asking ? "object-select-symbolic" : "nearby-share-symbolic"; size: nc.px(Theme.cardRadius); color: "white" } }
     Column {
         x: nc.px(64); y: nc.px(15); width: parent.width - x - nc.px(16); spacing: 2
         Text { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; color: Theme.label; font.family: Theme.font; font.pixelSize: nc.px(13); font.weight: Font.Bold

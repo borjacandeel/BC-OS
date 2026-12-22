@@ -108,7 +108,7 @@ AppWindow {
         property string icon
         property string label
         property string target
-        x: 10; width: win.sideW - 20; height: 28; radius: 7
+        x: 10; width: win.sideW - 20; height: 32; radius: 8
         readonly property bool on: Files.path === target
         color: on ? Theme.tileFill : (ph.containsMouse ? Qt.rgba(0.5, 0.5, 0.5, 0.08) : "transparent")
         Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: pl.icon; size: 16; color: win.active ? Theme.accentText : Theme.textSecondary; filled: pl.on }

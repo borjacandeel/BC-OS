@@ -7,7 +7,7 @@ Rectangle {
     signal closeRequested()
     width: Math.min(460, UiState.sw - 40)
     height: Math.min(440, UiState.sh - 120)
-    radius: 20
+    radius: Theme.cardRadius
     // Golden Gate: cristal como el resto de paneles (antes, caja gris plana)
     color: Theme.gg ? "transparent" : Theme.popupFill
     border.width: Theme.gg ? 0 : 1; border.color: Theme.hairline

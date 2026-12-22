@@ -105,7 +105,7 @@ disponible en el login como **«BC clásico»**.
 
 ## Quinta ronda: Hyprland
 - Con aceleración 3D, `bc-session` arranca **Hyprland 0.57** (configuración Lua en `/etc/bc/hypr/hyprland.lua`): ventanas
-  flotantes centradas, radio 20 con esquina continua (`rounding_power 4`), sombra difusa, desenfoque real de capas `bc-*`,
+  flotantes centradas, radio 16 medido en las capturas del creador (`rounding_power 2`, el mismo arco que dibujan las apps), sombra difusa, desenfoque real de capas `bc-*`,
   curvas `mac` (0.25,1 · 0.5,1) y muelle al abrir, `popin` al cerrar, Spaces que se deslizan, gestos de 3 dedos.
   Sin 3D (renderizador llvmpipe) o si Hyprland cae en <15 s: sway por software.
 - BC Shell detecta Hyprland (`HYPRLAND_INSTANCE_SIGNATURE`): lee `hyprctl -j clients/workspaces/monitors/devices`, escucha

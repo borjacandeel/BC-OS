@@ -1128,7 +1128,7 @@ AppWindow {
         // «Obtener información» (⌘I)
         Rectangle {
             visible: fx.info !== null && fx.info.name !== undefined
-            z: 65; width: 300; height: infoC.height + 32; anchors.centerIn: parent; radius: 14
+            z: 65; width: 300; height: infoC.height + 32; anchors.centerIn: parent; radius: Theme.sheetRadius
             color: Theme.popupFill; border.width: 1; border.color: Theme.hairline
             MouseArea { anchors.fill: parent }
             Column {
@@ -1175,7 +1175,7 @@ AppWindow {
             SheetScrim { anchors.fill: parent; anchors.topMargin: -win.titlebarHeight; level: 0.4 }
             MouseArea { anchors.fill: parent; onClicked: { nameDialog.open = false; fx.forceActiveFocus() } }
             Rectangle {
-                width: 380; height: 152; radius: 16; anchors.horizontalCenter: parent.horizontalCenter
+                width: 380; height: 152; radius: Theme.sheetRadius; anchors.horizontalCenter: parent.horizontalCenter
                 y: nameDialog.open ? 20 : -40
                 Behavior on y { NumberAnimation { duration: Theme.d(Theme.durSheet); easing: Theme.springSmooth } }
                 color: Theme.popupFill; border.width: 1; border.color: Theme.hairline
@@ -1183,7 +1183,7 @@ AppWindow {
                 Text { x: 20; y: 20; text: fx.nameMode === "new" ? qsTr("Nueva carpeta") : qsTr("Cambiar nombre")
                        color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 14; font.weight: Font.Bold }
                 Rectangle {
-                    x: 20; y: 50; width: parent.width - 40; height: 30; radius: 7; color: Theme.tileFill
+                    x: 20; y: 50; width: parent.width - 40; height: 30; radius: 8; color: Theme.tileFill
                     border.width: 2; border.color: Theme.accent
                     TextInput {
                         cursorDelegate: TextCursor {}

@@ -48,6 +48,8 @@ class AppSettings : public QObject {
     Q_PROPERTY(bool barPercent READ barPercent WRITE setBarPercent NOTIFY changed)
     Q_PROPERTY(bool barSpotlight READ barSpotlight WRITE setBarSpotlight NOTIFY changed)
     Q_PROPERTY(bool barLayout READ barLayout WRITE setBarLayout NOTIFY changed)
+    // Última versión cuyas novedades ya se han visto
+    Q_PROPERTY(QString seenVersion READ seenVersion WRITE setSeenVersion NOTIFY changed)
     // Envío cercano: visible en la red local y nombre con el que se ve este equipo («» = el del sistema)
     Q_PROPERTY(bool nearbyShare READ nearbyShare WRITE setNearbyShare NOTIFY changed)
     Q_PROPERTY(QString nearbyName READ nearbyName WRITE setNearbyName NOTIFY changed)
@@ -68,6 +70,8 @@ public:
     QString dockPosition() const { return m_dockPosition; }
     void setDockPosition(const QString &p);
     QString minimizeEffect() const { return m_minimizeEffect; }
+    QString seenVersion() const { return m_seenVersion; }
+    void setSeenVersion(const QString &v) { if (v == m_seenVersion) return; m_seenVersion = v; store("novedadesVistas", v); }
     bool nearbyShare() const { return m_nearbyShare; }
     void setNearbyShare(bool on) { if (on == m_nearbyShare) return; m_nearbyShare = on; store("envioCercano", on); }
     QString nearbyName() const { return m_nearbyName; }
@@ -161,7 +165,7 @@ private:
     QString m_mode;
     QString m_appearance = "dark", m_widgetLayout, m_ccModules;
     double m_glass = 0.35;
-    bool m_nearbyShare = false; QString m_nearbyName;
+    bool m_nearbyShare = false; QString m_nearbyName, m_seenVersion;
     bool m_dockAutohide = false, m_dockMagnify = true, m_sounds = true, m_edgeTiling = true, m_animatedWallpaper = true, m_shakeCursor = true;
     int m_dockSize = 49;
     bool m_barPercent = true, m_barSpotlight = true, m_barLayout = true;

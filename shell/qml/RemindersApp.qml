@@ -56,7 +56,7 @@ AppWindow {
             x: 12; y: win.titlebarHeight + 86; width: parent.width - 24; spacing: 2
             Text { leftPadding: 4; bottomPadding: 4; text: qsTr("Mis listas"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.Bold }
             Rectangle {
-                width: parent.width; height: 32; radius: 7; color: win.view === "all" ? Theme.tileFill : "transparent"
+                width: parent.width; height: 32; radius: 8; color: win.view === "all" ? Theme.tileFill : "transparent"
                 Rectangle { x: 8; anchors.verticalCenter: parent.verticalCenter; width: 22; height: 22; radius: 11; color: win.blue
                             Icon { anchors.centerIn: parent; name: "view-list-symbolic"; size: 12; color: "white" } }
                 Text { x: 38; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Recordatorios"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }

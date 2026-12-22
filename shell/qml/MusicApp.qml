@@ -79,7 +79,7 @@ AppWindow {
                 model: [ { k: "songs", t: qsTr("Canciones"), i: "audio-note-symbolic" }, { k: "albums", t: qsTr("Álbumes"), i: "folder-music-symbolic" }, { k: "artists", t: qsTr("Artistas"), i: "system-users-symbolic" } ]
                 Rectangle {
                     required property var modelData
-                    width: parent.width; height: 30; radius: 7; color: win.section === modelData.k ? Theme.tileFill : "transparent"
+                    width: parent.width; height: 32; radius: 8; color: win.section === modelData.k ? Theme.tileFill : "transparent"
                     Icon { x: 9; anchors.verticalCenter: parent.verticalCenter; name: modelData.i; size: 16; color: win.active ? win.red : Theme.textSecondary }
                     Text { x: 34; anchors.verticalCenter: parent.verticalCenter; text: modelData.t; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
                     MouseArea { anchors.fill: parent; onClicked: win.section = modelData.k }

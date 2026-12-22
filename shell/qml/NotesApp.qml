@@ -92,7 +92,7 @@ AppWindow {
                          { k: "eliminadas", t: qsTr("Eliminadas recientemente"), i: "user-trash-symbolic", n: Notes.deleted.length } ]
                 Rectangle {
                     required property var modelData
-                    width: parent.width; height: 30; radius: 7
+                    width: parent.width; height: 32; radius: 8
                     color: win.folder === modelData.k ? Theme.tileFill : (fm.containsMouse ? Qt.rgba(0.5, 0.5, 0.5, 0.08) : "transparent")
                     Icon { x: 9; anchors.verticalCenter: parent.verticalCenter; name: modelData.i; size: 16; color: win.active ? win.amber : Theme.textSecondary }
                     Text { x: 34; anchors.verticalCenter: parent.verticalCenter; text: modelData.t; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; width: parent.width - 58; elide: Text.ElideRight }

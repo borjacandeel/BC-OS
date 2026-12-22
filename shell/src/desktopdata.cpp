@@ -1182,6 +1182,9 @@ QVariantMap QuickTools::fileInfo(const QString &path) const {
 }
 
 QString QuickTools::systemVersion() const {
+    // La pone el paquete bc-escritorio: sigue bien después de actualizar (os-release es de la imagen)
+    QFile v(QStringLiteral("/usr/share/bc/version"));
+    if (v.open(QIODevice::ReadOnly)) { const QString s = QString::fromUtf8(v.read(64)).trimmed(); if (!s.isEmpty()) return s; }
     QFile f(QStringLiteral("/etc/os-release"));
     if (f.open(QIODevice::ReadOnly))
         for (const QString &l : QString::fromUtf8(f.readAll()).split('\n'))

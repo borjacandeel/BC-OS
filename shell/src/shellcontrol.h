@@ -28,7 +28,7 @@ public slots:
 public:
     static const QStringList &actions() {      // las mismas que acepta bc-ctl (lo comprueba tst_shell)
         static const QStringList ok{"spotlight", "assistant", "mission", "switcher", "switcher-back", "launchpad", "notifications", "minimize", "close", "appearance", "desktop", "forcequit", "emoji",
-                                    "screenshot", "recording-on", "recording-off", "screensaver", "screensaver-off"};
+                                    "screenshot", "recording-on", "recording-off", "screensaver", "screensaver-off", "whatsnew"};
         return ok;
     }
 public slots:

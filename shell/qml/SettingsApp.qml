@@ -1003,7 +1003,7 @@ AppWindow {
                                  { k: "it", t: qsTr("Italiano") }, { k: "pt", t: qsTr("Portugués") } ]
                         Rectangle {
                             required property var modelData
-                            width: kl.width; height: 32; radius: 7; color: km2.containsMouse ? Theme.fillHover : "transparent"
+                            width: kl.width; height: 32; radius: 8; color: km2.containsMouse ? Theme.fillHover : "transparent"
                             Label { x: 12; anchors.verticalCenter: parent.verticalCenter; text: modelData.t }
                             Text { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; visible: kl.parent.parent.current === modelData.k
                                    text: "✓"; color: Theme.accent; font.pixelSize: 14; font.weight: Font.Bold }
@@ -1146,7 +1146,7 @@ AppWindow {
                 Label { x: 14; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Pista de la contraseña") }
                 Rectangle {
                     anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
-                    width: Math.min(260, parent.width * 0.5); height: 28; radius: 7; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : "white"
+                    width: Math.min(260, parent.width * 0.5); height: 28; radius: 8; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : "white"
                     border.width: 1; border.color: hintIn.activeFocus ? Theme.accent : Theme.separator
                     TextInput {
                         cursorDelegate: TextCursor {}
@@ -1193,7 +1193,7 @@ AppWindow {
                 Row2 { visible: upd.state === "hay" && upd.list.length > 8; label: qsTr("y %1 más").arg(upd.list.length - 8); value: "" }
                 Row2 { label: qsTr("Novedades de esta versión"); value: ""
                        SmallBtn { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
-                                  text: qsTr("Ver…"); onClicked: Quick.open("https://github.com/borjacandeel/BC-OS/releases/latest") } }
+                                  text: qsTr("Ver…"); onClicked: Launcher.run("bc-ctl", ["whatsnew"]) } }
             }
             Hint { width: parent.width; text: qsTr("Las actualizaciones llegan firmadas desde el repositorio de BC OS: escritorio, apps, ajustes y sistema. Al terminar, reinicia el ordenador para que se aplique todo.") }
         }

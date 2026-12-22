@@ -87,7 +87,7 @@ AppWindow {
         Column {
             y: win.titlebarHeight + 6; x: 10; width: parent.width - 20; spacing: 2
             Rectangle {
-                width: parent.width; height: 28; radius: 8; color: Theme.tileFill
+                width: parent.width; height: 28; radius: 14; color: Theme.tileFill
                 Icon { x: 8; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 14; color: Theme.textSecondary }
                 FieldInset { radius: parent.radius; focused: false }   // hundido y anillo de foco, como macOS
                 TextInput {
@@ -105,7 +105,7 @@ AppWindow {
                 property string icon
                 property string label
                 property color tint: Theme.accent
-                width: parent ? parent.width : 200; height: 30; radius: 7
+                width: parent ? parent.width : 200; height: 32; radius: 8
                 readonly property bool on: win.section === sec
                 color: on ? Theme.tileFill : (sm.containsMouse ? Qt.rgba(0.5, 0.5, 0.5, 0.08) : "transparent")
                 Icon { x: 9; anchors.verticalCenter: parent.verticalCenter; name: si.icon; size: 16; color: win.active ? si.tint : Theme.textSecondary }
@@ -314,7 +314,7 @@ AppWindow {
         SheetScrim { anchors.fill: parent; anchors.topMargin: -win.titlebarHeight; level: 1 }
         MouseArea { anchors.fill: parent; onClicked: { pwDialog.open = false; win.pending = null } }
         Rectangle {
-            width: 380; height: 170; radius: 18; anchors.centerIn: parent
+            width: 380; height: 170; radius: Theme.sheetRadius; anchors.centerIn: parent
             color: Theme.popupFill; border.width: 1; border.color: Theme.hairline
             MouseArea { anchors.fill: parent }
             Text { x: 22; y: 18; text: qsTr("Se necesita tu contraseña"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 17; font.weight: Font.DemiBold }
@@ -322,11 +322,11 @@ AppWindow {
                    text: qsTr("Para instalar o quitar software hace falta permiso de administrador."); color: Theme.textSecondary
                    font.family: Theme.fontFamily; font.pixelSize: 13 }
             Rectangle {
-                x: 22; y: 84; width: parent.width - 44; height: 36; radius: 10; color: Theme.tileFill
+                x: 22; y: 84; width: parent.width - 44; height: 32; radius: 8; color: Theme.tileFill
                 TextInput {
                     cursorDelegate: TextCursor {}
                     id: pwInput
-                    anchors.fill: parent; anchors.margins: 9
+                    anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 10; verticalAlignment: TextInput.AlignVCenter
                     echoMode: TextInput.Password; passwordCharacter: "•"
                     color: Theme.textPrimary; selectionColor: Theme.textSelection
                     font.family: Theme.fontFamily; font.pixelSize: 16
@@ -336,10 +336,10 @@ AppWindow {
             }
             Row {
                 anchors.right: parent.right; anchors.rightMargin: 22; anchors.bottom: parent.bottom; anchors.bottomMargin: 14; spacing: 10
-                Rectangle { width: 96; height: 32; radius: 10; color: Theme.tileFill
+                Rectangle { width: 92; height: 28; radius: 14; color: Theme.tileFill
                     Text { anchors.centerIn: parent; text: qsTr("Cancelar"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 14 }
                     MouseArea { anchors.fill: parent; onClicked: { pwDialog.open = false; win.pending = null } } }
-                Rectangle { width: 96; height: 32; radius: 10; color: Theme.accent
+                Rectangle { width: 92; height: 28; radius: 14; color: Theme.accent
                     Text { anchors.centerIn: parent; text: qsTr("Aceptar"); color: Theme.white; font.family: Theme.fontFamily; font.pixelSize: 14; font.weight: Font.DemiBold }
                     MouseArea { anchors.fill: parent; onClicked: pwInput.accepted() } }
             }

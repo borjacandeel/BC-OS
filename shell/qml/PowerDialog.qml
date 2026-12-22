@@ -48,7 +48,7 @@ Item {
     Rectangle {
         id: card
         width: 400; height: 250
-        radius: 24
+        radius: Theme.dialogRadius
         anchors.centerIn: parent
         color: Theme.gg ? Theme.popupFill : Qt.rgba(0.10, 0.15, 0.30, 0.96)
         border.width: 1
@@ -98,18 +98,18 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 14
             Rectangle {
-                width: 150; height: 40; radius: 12
+                width: 150; height: 34; radius: 17
                 color: cancelArea.containsMouse ? Theme.fillHover : Theme.fill
                 Text { anchors.centerIn: parent; text: qsTr("Cancelar"); color: Theme.textPrimary
-                       font.family: Theme.fontFamily; font.pixelSize: 16 }
+                       font.family: Theme.fontFamily; font.pixelSize: 14 }
                 MouseArea { id: cancelArea; anchors.fill: parent; hoverEnabled: true
                             onClicked: { root.close(); root.cancelled() } }
             }
             Rectangle {
-                width: 150; height: 40; radius: 12
+                width: 150; height: 34; radius: 17
                 color: okArea.containsMouse ? Theme.accentSelected : Theme.accent
                 Text { anchors.centerIn: parent; text: root.current.button; color: Theme.white
-                       font.family: Theme.fontFamily; font.pixelSize: 16; font.weight: Font.DemiBold }
+                       font.family: Theme.fontFamily; font.pixelSize: 14; font.weight: Font.Medium }
                 MouseArea { id: okArea; anchors.fill: parent; hoverEnabled: true
                             onClicked: { root.close(); root.confirmed(root.action) } }
             }
