@@ -507,6 +507,10 @@
         <source>Apagar…</source>
         <translation>Shut Down…</translation>
     </message>
+    <message>
+        <source>Instalar BC OS</source>
+        <translation>Install BC OS</translation>
+    </message>
 </context>
 <context>
     <name>AssistantCore</name>
