@@ -24,6 +24,7 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 - **Menú de arranque nuevo**: negro, sobrio y a pantalla completa, en lugar del recuadro azul de 800×600.
 - **Borde de las ventanas**: ya no deja ver el escritorio a través.
 - **Redimensionar**: el puntero ya no desaparece justo en el borde, y la Terminal se puede coger desde todos sus bordes.
+- **Liquid Glass más fiel y legible**: el cristal oscurece (o aclara) solo donde el fondo estorba al texto y conserva su color; el filo tiene luz direccional. Los widgets ya no se vuelven transparentes al abrir una ventana.
 - **Apps Qt de otros** (VLC, KeePassXC…): marco de BC con semáforo y las cuatro esquinas redondeadas, sin necesitar 3D.
 - **Minimizar y ampliar** ya funcionan en las apps que no son de BC (Mousepad, apps Qt) sin aceleración 3D.
 - **Mousepad en oscuro**: el texto salía claro sobre blanco; ya se lee.

@@ -193,7 +193,7 @@ Item {
         x: (dock.width - width) / 2
         y: dock.height - height - px(Theme.dockBottom) + dock.hideShift
 
-        Glass { anchors.fill: parent; radius: Math.round(dock.plateH * 0.3); tintBoost: 0.05; glint: true }
+        Glass { anchors.fill: parent; radius: Math.round(dock.plateH * 0.3); tintBoost: 0.05; glint: true; bare: true }
         MouseArea {
             id: plateMa
             anchors.fill: parent; anchors.topMargin: -(dock.maxIcon - dock.bs)

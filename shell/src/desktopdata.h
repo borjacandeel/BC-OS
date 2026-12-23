@@ -178,6 +178,7 @@ public:
     // ¿La franja superior del fondo es clara? (texto oscuro en la barra de menús, como macOS). "" = fondo por defecto
     Q_INVOKABLE static bool wallpaperTopLight(const QString &path);
     Q_INVOKABLE static bool wallpaperTopMixed(const QString &path);   // claros y oscuros alternos: texto blanco con velo
+    Q_INVOKABLE qreal glassFloor(const QString &path, qreal x, qreal y, qreal w, qreal h, qreal sw, qreal sh, bool dark);   // tinte mínimo para leer encima
     Q_INVOKABLE qreal wallpaperLuma(const QString &path);   // luminancia media del fondo (0 negro … 1 blanco)
     // Color medio del fondo (algo saturado): tinte ambiental del cristal, como macOS
     Q_INVOKABLE static QColor wallpaperAverage(const QString &path);

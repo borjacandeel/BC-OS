@@ -15,6 +15,10 @@ public:
     GlassProvider();
     QImage requestImage(const QString &id, QSize *size, const QSize &requested) override;
     static QString wallpaperPath();
+    // Legibilidad (vibrancia): donde lo de detrás es demasiado claro para el texto blanco —u oscuro para el negro— se
+    // comprime su brillo conservando el color; el resto del cristal queda igual de transparente
+    static void legible(QImage &img, bool dark, bool saturate);
+    static void rimLight(QImage &img, int radius, const QColor &rim, const QColor &low, int width, bool leftOnly);
     static void refract(QImage &img, int radius, bool leftOnly);
     static QImage blurred(const QImage &src, int radiusPx);   // desenfoque por reducción y ampliación sucesivas
     static QImage blurSmall(const QImage &src, int radiusPx);

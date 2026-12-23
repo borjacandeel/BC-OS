@@ -9,6 +9,7 @@ Item {
     id: root
     anchors.fill: parent
     readonly property real s: Theme.s
+    property bool apagado: false      // hay una ventana activa
     function px(v) { return Math.round(v * s) }
 
     Binding { target: Batteries; property: "active"; value: root.visible || UiState.notifCenterOpen }
@@ -71,7 +72,8 @@ Item {
         x: root.layout[wid] ? root.layout[wid][0] * root.s : root.defPos(wid).x
         y: root.layout[wid] ? root.layout[wid][1] * root.s : root.defPos(wid).y
         Glass { anchors.fill: parent; radius: root.px(Theme.widgetRadius); tintBoost: 0.18 }
-        Item { id: inner; anchors.fill: parent }
+        Item { id: inner; anchors.fill: parent; opacity: root.apagado ? 0.78 : 1
+               Behavior on opacity { NumberAnimation { duration: Theme.d(320); easing: Theme.springSmooth } } }
         // Arrastrar desde cualquier zona sin controles (como en macOS: se coge el widget entero)
         MouseArea {
             anchors.fill: parent; z: -1

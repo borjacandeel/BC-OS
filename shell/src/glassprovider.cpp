@@ -88,6 +88,13 @@ QImage GlassProvider::blurredBackground(const QString &path, int sw, int sh, int
 
 QImage GlassProvider::requestImage(const QString &id, QSize *size, const QSize &) {
     const QStringList p = id.section('?', 0, 0).split('_');
+    if (p.value(0) == "filo" && p.size() >= 7) {      // solo el filo, para el desenfoque del compositor: filo_ancho_alto_radio_borde_interior_grosor
+        QImage im(qBound(1, p[1].toInt(), 8192), qBound(1, p[2].toInt(), 8192), QImage::Format_ARGB32_Premultiplied);
+        im.fill(Qt::transparent);
+        rimLight(im, p[3].toInt(), QColor::fromRgba(p[4].toUInt(nullptr, 16)), QColor::fromRgba(p[5].toUInt(nullptr, 16)), qBound(1, p[6].toInt(), 4), p.value(7) == "L");
+        if (size) *size = im.size();
+        return im;
+    }
     if (p.size() < 7) return {};
     const int w = qMax(1, p[2].toInt()), h = qMax(1, p[3].toInt());
     const int r = p[4].toInt(), sw = qMax(1, p[5].toInt()), sh = qMax(1, p[6].toInt());
@@ -145,6 +152,8 @@ QImage GlassProvider::requestImage(const QString &id, QSize *size, const QSize &
     const bool left = p.value(8) == "L";
     auto col = [&](int i) { return QColor::fromRgba(QRgb(p.value(i).toUInt(nullptr, 16))); };
     if (mat) {
+        // (el fondo de Mission Control lleva su propio oscurecido)
+        if (p.value(18).isEmpty()) legible(out, col(10).lightnessF() < 0.5, p.value(9) == "M" || !RenderEngine::lensAtomic());
         QPainter mp(&out);
         mp.fillRect(out.rect(), col(10));
         const double spec = qBound(0, p[11].toInt(), 1000) / 1000.0, shade = qBound(0, p[12].toInt(), 1000) / 1000.0;
@@ -191,19 +200,7 @@ QImage GlassProvider::requestImage(const QString &id, QSize *size, const QSize &
     }
     if (mat) {
         const int bw = qBound(0, p[15].toInt(), 4), sl = qBound(0, p[17].toInt(), 2);
-        if (bw > 0) {
-            QPainter mp(&out);
-            mp.setRenderHint(QPainter::Antialiasing);
-            mp.setBrush(Qt::NoBrush);
-            auto ring = [&](const QColor &c, double in, double wd) {
-                if (c.alpha() == 0) return;
-                const double k = in + wd / 2, rr = qMax(0.0, qMin<double>(r, qMin(w, h) / 2.0) - k);
-                mp.setPen(QPen(c, wd));
-                mp.drawRoundedRect(QRectF(k, k, w - 2 * k, h - 2 * k), rr, rr);
-            };
-            ring(col(13), 0, bw);
-            ring(col(14), 1, 1);
-        }
+        if (bw > 0) rimLight(out, r, col(13), col(14), bw, left);
         if (sl > 0 && !left) {   // sombra solo por fuera (debajo del cristal no se ve): margen de 7 a los lados y 14 abajo
             QImage big(w + 2 * ShadowSide, h + ShadowBottom, QImage::Format_ARGB32_Premultiplied);
             big.fill(Qt::transparent);
@@ -227,6 +224,62 @@ QImage GlassProvider::requestImage(const QString &id, QSize *size, const QSize &
     }
     if (size) *size = out.size();
     return out;
+}
+
+void GlassProvider::legible(QImage &img, bool dark, bool saturate) {
+    // Curva de brillo: igual hasta «k»; desde ahí se acerca a «top» sin llegar nunca. En claro, la misma del revés.
+    const double k = dark ? 0.16 : 0.12, top = dark ? 0.34 : 0.26;
+    int curve[256];
+    for (int i = 0; i < 256; ++i) {
+        const double y = i / 255.0;
+        curve[i] = int(255 * (y <= k ? y : k + (top - k) * (1 - std::exp(-(y - k) / (top - k)))) + 0.5);
+    }
+    for (int y = 0; y < img.height(); ++y) {
+        QRgb *row = reinterpret_cast<QRgb *>(img.scanLine(y));
+        for (int x = 0; x < img.width(); ++x) {
+            const QRgb o = row[x];
+            if (qAlpha(o) != 255) continue;           // el fondo desenfocado es opaco
+            int r = qRed(o), g = qGreen(o), b = qBlue(o), l = (54 * r + 183 * g + 19 * b) >> 8;
+            if (saturate) {      // 140 %, como la lente (en los niveles que no la llevan)
+                r = qBound(0, l + (r - l) * 7 / 5, 255); g = qBound(0, l + (g - l) * 7 / 5, 255); b = qBound(0, l + (b - l) * 7 / 5, 255);
+            }
+            if (dark) {
+                const int t = curve[l];
+                if (t < l) { r = r * t / l; g = g * t / l; b = b * t / l; }
+            } else {
+                const int d = 255 - l, t = curve[d];
+                if (t < d) { r = 255 - (255 - r) * t / d; g = 255 - (255 - g) * t / d; b = 255 - (255 - b) * t / d; }
+            }
+            row[x] = qRgb(r, g, b);
+        }
+    }
+}
+
+void GlassProvider::rimLight(QImage &img, int radius, const QColor &rim, const QColor &low, int width, bool leftOnly) {
+    // La luz llega de arriba a la izquierda: el filo brilla ahí y, por reflexión, en la esquina opuesta; a los lados, casi nada
+    const int h = img.height(), w = img.width() + (leftOnly ? radius : 0);
+    QPainter p(&img);
+    p.setRenderHint(QPainter::Antialiasing);
+    p.setBrush(Qt::NoBrush);
+    auto ring = [&](const QColor &c, double in, double wd, double hi, double mid, double back) {
+        if (c.alpha() == 0) return;
+        auto a = [&](double f) { QColor q = c; q.setAlphaF(qMin(1.0, c.alphaF() * f)); return q; };
+        // A 45° de verdad también en formas alargadas (Dock): el degradado recorre el lado corto y se estira por las puntas
+        const double e = qMin(w, h) * 0.9;
+        QBrush b = a(mid);
+        if (hi != mid) {
+            QLinearGradient g(QPointF(0, 0), QPointF(w, h));
+            const double f = qBound(0.04, e / std::hypot(w, h) * 0.75, 0.48);
+            g.setColorAt(0, a(hi)); g.setColorAt(f, a(mid)); g.setColorAt(1 - f, a(mid)); g.setColorAt(1, a(back));
+            b = g;
+        }
+        const double k = in + wd / 2, rr = qMax(0.0, qMin<double>(radius, qMin(w, h) / 2.0) - k);
+        p.setPen(QPen(b, wd));
+        p.drawRoundedRect(QRectF(k, k, w - 2 * k, h - 2 * k), rr, rr);
+    };
+    const bool plain = width > 1;                       // «Aumentar contraste»: borde uniforme
+    ring(rim, 0, width, plain ? 1 : 3.4, 1, plain ? 1 : 2.4);
+    ring(low, 1, 1, plain ? 1 : 2.4, 1, plain ? 1 : 1.6);
 }
 
 // Liquid Glass: cerca del borde el cristal actúa como una lente (curva el fondo hacia dentro, con una leve

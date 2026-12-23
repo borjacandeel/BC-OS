@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <QTimeZone>
 #include <QPointer>
 #include <QThreadPool>
@@ -1168,6 +1169,41 @@ QColor QuickTools::wallpaperAverage(const QString &path) {
     }
     cache.insert(file, out);
     return out;
+}
+
+// Brillo alto (percentil 90; para texto negro, el 10) del fondo de pantalla en esa zona, y tinte que hace falta encima
+qreal QuickTools::glassFloor(const QString &path, qreal x, qreal y, qreal w, qreal h, qreal sw, qreal sh, bool dark) {
+    static QHash<QString, QImage> cache;
+    if (sw < 1 || sh < 1 || w < 1 || h < 1) return 0;
+    const int W = 96, H = 60;
+    const QString file = path.isEmpty() ? QStringLiteral(":/BCShell/assets/wallpaper-default.png") : path;
+    const QString key = file + QStringLiteral("@%1").arg(qRound(100 * sw / sh));
+    if (!cache.contains(key)) {
+        if (cache.size() > 6) cache.clear();
+        QImageReader r(file);
+        const QSizeF o = r.size();
+        QImage im;
+        if (!o.isEmpty()) {      // recortado como se ve en pantalla (cubrir)
+            const qreal k = qMax(sw / o.width(), sh / o.height());
+            const QSize full(qMax(W, qRound(o.width() * k * W / sw)), qMax(H, qRound(o.height() * k * H / sh)));
+            r.setScaledSize(full);
+            im = r.read().copy((full.width() - W) / 2, (full.height() - H) / 2, W, H).convertToFormat(QImage::Format_RGB32);
+        }
+        cache.insert(key, im);
+    }
+    const QImage im = cache.value(key);
+    if (im.isNull()) return 0;
+    const QRect q = QRect(int(x * W / sw), int(y * H / sh), qMax(1, qRound(w * W / sw)), qMax(1, qRound(h * H / sh))) & im.rect();
+    QList<int> v;
+    for (int j = q.top(); j <= q.bottom(); ++j) for (int i = q.left(); i <= q.right(); ++i) {
+        const QRgb c = im.pixel(i, j); v << ((54 * qRed(c) + 183 * qGreen(c) + 19 * qBlue(c)) >> 8);
+    }
+    if (v.isEmpty()) return 0;
+    std::sort(v.begin(), v.end());
+    const double l = v[qBound(0, int(v.size() * (dark ? 0.9 : 0.1)), int(v.size()) - 1)] / 255.0;
+    // brillo·(1 − a) + tinte·a ≤ 0,36 con texto blanco (≥ 0,72 con texto negro)
+    const double a = dark ? (l <= 0.36 ? 0 : (l - 0.36) / (l - 0.115)) : (l >= 0.72 ? 0 : (0.72 - l) / (0.97 - l));
+    return qBound(0.0, a, 0.9);
 }
 
 qreal QuickTools::wallpaperLuma(const QString &path) {

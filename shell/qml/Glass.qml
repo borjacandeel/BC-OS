@@ -43,15 +43,19 @@ Item {
     // Sin desenfoque real, el material entero (tinte, reflejo, bordes y sombra) va ya pintado en la imagen del recorte:
     // una sola capa por fotograma en vez de siete (por software, la diferencia entre ir fluido o a golpes)
     property bool vignette: false       // Mission Control: oscurecido y viñeta dentro de la misma imagen
+    property bool bare: false           // sin texto encima (Dock): cristal más limpio, sin la compresión de brillo para leer
     property real shade: 0              // campo de búsqueda: oscurecido por arriba (macOS 27 en modo oscuro)
     readonly property real tintAlpha: Settings.reduceTransparency ? 0.97 : Math.max(0, Math.min(0.97,
-        Quick.realBlur ? Math.max(Theme.dark ? 0.40 : 0.5, 0.75 * (Theme.glassOpacity + g.tintBoost)) : Theme.glassOpacity + g.tintBoost))
+        // Con el desenfoque del compositor, el tinte que haga falta para leer encima de lo que hay ahí
+        Quick.realBlur ? Math.max(Theme.dark ? 0.40 : 0.5, g.floor, 0.75 * (Theme.glassOpacity + g.tintBoost)) : Theme.glassOpacity + g.tintBoost))
+    readonly property real floor: Quick.realBlur && !g.bare && typeof Quick.glassFloor === "function" && g.width > 2 && g.height > 2
+        ? Quick.glassFloor(g.wallpaperNow, g.gp.x, g.gp.y, g.width, g.height, g.scrW, g.scrH, Theme.dark) : 0
     readonly property int shadowLayers: g.shadow && !g.leftOnly ? Math.min(2, Render.shadows) : 0
     readonly property int rimWidth: !g.rim ? 0 : Settings.increaseContrast ? 2 : 1
     readonly property color rimColor: Settings.increaseContrast ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.6) : Qt.rgba(0, 0, 0, 0.55)) : Theme.glassRim
     function hex(c, k) { const v = (x) => Math.round(Math.max(0, Math.min(1, x)) * 255).toString(16).padStart(2, "0"); return v(c.a * k) + v(c.r) + v(c.g) + v(c.b) }
     readonly property string material: "_" + [hex(g.tintColor, g.tintAlpha), Math.round(Theme.glassSpecular * 1000), Math.round(g.shade * 1000),
-                                              hex(g.rimColor, 1), hex(Theme.glassRimLow, 1), g.rimWidth, hex(Theme.shadow, 1), g.shadowLayers].join("_") + (g.vignette ? "_V" : "")
+                                              hex(g.rimColor, 1), hex(Theme.glassRimLow, 1), g.rimWidth, hex(Theme.shadow, 1), g.shadowLayers].join("_") + (g.vignette ? "_V" : g.bare ? "_D" : "")
     readonly property int mSide: shadowLayers > 0 ? 7 : 0      // GlassProvider::ShadowSide / ShadowBottom
     readonly property int mBottom: shadowLayers > 0 ? 14 : 0
     // En movimiento (arrastrar la ventana): recortes rápidos sin lente (con sus esquinas redondeadas) cada fotograma
@@ -125,10 +129,9 @@ Item {
                     }
                 }
             }
-            // Borde fino luminoso: más claro arriba (luz) que abajo
-            Rectangle { visible: g.rimWidth > 0; anchors.fill: parent; radius: g.radius; color: "transparent"; border.width: g.rimWidth; border.color: g.rimColor }
-            Rectangle { visible: g.rimWidth > 0; anchors.fill: parent; anchors.margins: 1; radius: Math.max(0, g.radius - 1); color: "transparent"
-                        border.width: 1; border.color: Theme.glassRimLow }
+            // Filo con la luz desde arriba a la izquierda (GlassProvider::rimLight, el mismo que por software)
+            Image { visible: g.rimWidth > 0; anchors.fill: parent; asynchronous: true
+                    source: g.width > 2 && g.height > 2 ? "image://glass/filo_" + [Math.round(g.width), Math.round(g.height), Math.round(g.radius), g.hex(g.rimColor, 1), g.hex(Theme.glassRimLow, 1), Math.max(1, g.rimWidth), g.leftOnly ? "L" : "R"].join("_") : "" }
         }
     }
     Loader { anchors.fill: parent; active: g.glint; sourceComponent: Glint { radius: g.radius } }
