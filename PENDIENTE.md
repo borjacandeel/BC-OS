@@ -11,6 +11,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [~] V23. (foto) Minimizar: miniatura con marco azul (captura con el margen de la sombra) y sin efecto genio en la GT 710 (nivel «Eficiente»). Corregido; **falta** ver la fluidez del genio en el PC real
 - [x] V24. (foto) Vista rápida: esquinas cuadradas asomando; el contenido y la barra tapaban las redondas
 - [x] V25. (foto) Novedades: icono de cámara en «Liquid Glass» y huecos desiguales
+- [x] V27. `bc-diagnostico` dejaba ver el número de serie del disco y del monitor (visto en el PC real, 2026-12-23): ocultos
 - [ ] V26. Web y README: capturas nuevas de la Vista rápida, las novedades y el inicio de sesión con dos pantallas, junto con la ISO 0.9.33
 - [~] V18. (foto del creador, 2026-12-23, instalando la 0.9.32 en la GT 710) Icono del instalador con un cuadro blanco detrás en el Dock. No se reproduce por software ni por OpenGL (Qt 6.4 y 6.12, todos los tamaños); parece de la gráfica. En la 0.9.33 ese icono es otro y se carga ya convertido a imagen. Falta ver si pasa con algún icono en el PC ya instalado
 - [x] V19. (misma foto) Filo muy blanco en las ventanas oscuras sobre fondo claro: corregido en la 0.9.33, comprobado con antes/después. También el punto de «Requisitos» del instalador, a la altura de la primera línea

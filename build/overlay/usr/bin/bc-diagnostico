@@ -4,6 +4,8 @@
 S="${1:-$HOME/bc-diagnostico.txt}"
 hay() { command -v "$1" >/dev/null 2>&1; }
 t() { printf '\n== %s\n' "$1"; }
+# Los nombres de unidad de los discos (dev-disk-by\x2did-…) y de las pantallas llevan el número de serie
+sin_serie() { sed -E 's/(by\\x2did|by-id|by\\x2dpath|by\\x2duuid|by\\x2dpartuuid)[^ ]*/\1-(oculto)/g'; }
 raiz() { if [ "$(id -u)" = 0 ]; then "$@"; else sudo "$@"; fi; }
 {
   echo "BC OS $(cat /usr/share/bc/version 2>/dev/null) · $(uname -srm) · $(date '+%Y-%m-%d %H:%M')"
@@ -12,7 +14,7 @@ raiz() { if [ "$(id -u)" = 0 ]; then "$@"; else sudo "$@"; fi; }
   hay lspci && lspci -k 2>/dev/null | grep -A3 -E 'VGA|3D|Display' | grep -E 'VGA|3D|Display|in use'
   lsblk -dno NAME,ROTA,SIZE,TRAN 2>/dev/null | sed 's/^/disco: /'
   t "Arranque"
-  systemd-analyze 2>/dev/null; systemd-analyze blame --no-pager 2>/dev/null | head -n 15; systemd-analyze critical-chain --no-pager graphical.target 2>/dev/null | head -n 20
+  systemd-analyze 2>/dev/null; systemd-analyze blame --no-pager 2>/dev/null | grep -v "\.device$" | head -n 15; systemd-analyze critical-chain --no-pager graphical.target 2>/dev/null | head -n 20 | sin_serie
   ls -l /boot/initramfs* /boot/vmlinuz* /boot/Image 2>/dev/null | awk '{printf "%s  %.0f MB\n", $NF, $5 / 1048576}'
   t "Último apagado (segundos entre la orden y el final)"
   journalctl -b -1 -o short-unix --no-pager 2>/dev/null | awk '/systemd-logind.*(powering down|rebooting)|Shutting down\.|Stopped target Graphical/ && !a {a = $1} {b = $1} END {if (a) printf "%.1f s\n", b - a; else print "sin datos"}'
@@ -26,7 +28,7 @@ raiz() { if [ "$(id -u)" = 0 ]; then "$@"; else sudo "$@"; fi; }
   raiz sh -c 'for p in /sys/kernel/debug/dri/*/pstate; do [ -r "$p" ] && { echo "$p"; cat "$p"; }; done' 2>/dev/null
   t "Pantallas"
   if hay hyprctl && [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]; then hyprctl monitors 2>/dev/null | grep -E 'Monitor|@|scale|vrr|directScanout'
-  elif [ -n "$SWAYSOCK" ]; then swaymsg -t get_outputs 2>/dev/null | grep -E '^Output|Current mode|Scale|Adaptive'; fi
+  elif [ -n "$SWAYSOCK" ]; then swaymsg -t get_outputs 2>/dev/null | grep -E '^Output|Current mode|Scale|Adaptive' | sed "s/^\(Output [^ ]*\) '.*'/\1/"; fi
   t "Vídeo por hardware"
   if hay vainfo; then vainfo 2>/dev/null | grep -E 'Driver version|VLD' | head -n 20; else echo "falta vainfo (libva-utils)"; fi
   t "Memoria (PSS, MB)"
