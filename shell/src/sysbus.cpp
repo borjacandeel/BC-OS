@@ -25,7 +25,7 @@ static const QString kProps = QStringLiteral("org.freedesktop.DBus.Properties");
 static const QString kOm = QStringLiteral("org.freedesktop.DBus.ObjectManager");
 
 // ------------------------------------------------------------------------------------------ ObjectMirror
-ObjectMirror::ObjectMirror(const QString &service, const QString &root, QObject *parent) : QObject(parent), m_service(service), m_root(root) {
+ObjectMirror::ObjectMirror(const QString &service, const QString &root, QObject *parent, bool start) : QObject(parent), m_service(service), m_root(root), m_start(start) {
     qDBusRegisterMetaType<DbusIfaces>();
     qDBusRegisterMetaType<DbusObjects>();
     m_settle.setSingleShot(true); m_settle.setInterval(120);
@@ -46,7 +46,7 @@ void ObjectMirror::fetch() {
     if (m_busy) { m_again = true; return; }
     m_busy = true;
     QDBusMessage m = QDBusMessage::createMethodCall(m_service, m_root, kOm, "GetManagedObjects");
-    m.setAutoStartService(false);   // preguntar no debe arrancar el servicio
+    m.setAutoStartService(m_start);   // preguntar no debe arrancar el servicio
     auto *w = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(m, 8000), this);
     connect(w, &QDBusPendingCallWatcher::finished, this, [this, w] {
         w->deleteLater();

@@ -47,7 +47,12 @@ bluez
 bluez-utils
 pipewire-alsa
 alsa-utils
+udisks2
+exfatprogs
+ntfs-3g
 mousepad
+gspell
+libxfce4ui
 xorg-xwayland
 sway
 layer-shell-qt

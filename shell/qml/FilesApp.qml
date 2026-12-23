@@ -95,6 +95,22 @@ AppWindow {
     }
     Timer { id: qlDemo; interval: 700; onTriggered: { win.current = Math.min(AppConfig.demo === "seleccion" ? 1 : 4, Files.count - 1); ql.open = AppConfig.demo === "vista-rapida" } }
 
+    // Unidades externas: al expulsar (o quitar) la que se está viendo, la ventana vuelve a la carpeta de inicio
+    property string onVolume: ""
+    function leaveVolume(path) {
+        if (path === "") return
+        const home = Files.placePath("home"), inside = (p) => p === path || p.startsWith(path + "/")
+        tabs = tabs.map(p => inside(p) ? home : p)
+        if (inside(Files.path)) Files.open(home)
+    }
+    function ejectVolume(v) { leaveVolume(v.path); Volumes.eject(v.id) }
+    Connections {
+        target: Volumes
+        function onOpened(id, path) { Files.open(path) }
+        function onChanged() { if (win.onVolume !== "" && !Volumes.list.some(v => v.path === win.onVolume)) { const p = win.onVolume; win.onVolume = ""; win.leaveVolume(p) } }
+    }
+    Connections { target: Files; function onPathChanged() { const v = Volumes.list.find(v => v.path !== "" && (Files.path === v.path || Files.path.startsWith(v.path + "/"))); win.onVolume = v ? v.path : "" } }
+
     function newTab() { const t = tabs.slice(); t.push(Files.path); tabs = t; tab = t.length - 1 }
     function closeTab(i) { if (tabs.length < 2) { win.closeRequested(); return } const t = tabs.slice(); t.splice(i, 1); tabs = t; tab = Math.min(tab, t.length - 1); Files.open(tabs[tab]) }
     function goTab(i) { tab = i; Files.open(tabs[i]) }
@@ -140,6 +156,8 @@ AppWindow {
                 property color tint: Theme.accentText
                 property string dropPath: ""
                 property bool isTrash: false
+                property bool ejectable: false    // unidad externa: botón de expulsar a la derecha
+                signal ejected()
                 property string dot: ""           // etiqueta de color en lugar de símbolo
                 signal hit()
                 x: 10; width: side.width - 20; height: 32; radius: 8
@@ -148,8 +166,15 @@ AppWindow {
                 border.width: win.dropItem === pl ? 1.5 : 0; border.color: Theme.accent
                 Icon { visible: pl.dot === ""; x: 10; anchors.verticalCenter: parent.verticalCenter; name: pl.icon; size: 18; color: win.active ? pl.tint : Theme.textSecondary }
                 Rectangle { visible: pl.dot !== ""; x: 13; anchors.verticalCenter: parent.verticalCenter; width: 12; height: 12; radius: 6; color: pl.dot || "transparent" }
-                Text { x: 36; width: parent.width - 42; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: pl.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Medium }
-                MouseArea { id: phov; anchors.fill: parent; onClicked: pl.hit() }
+                Text { x: 36; width: parent.width - 42 - (pl.ejectable ? 26 : 0); elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: pl.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Medium }
+                MouseArea { id: phov; anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            onClicked: (m) => { if (m.button === Qt.LeftButton) pl.hit(); else if (pl.ejectable) pl.ejected() } }
+                Rectangle {
+                    visible: pl.ejectable; anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter
+                    width: 22; height: 22; radius: 6; color: ejM.pressed ? Theme.fill : ejM.containsMouse ? Qt.rgba(0.5, 0.5, 0.5, 0.16) : "transparent"
+                    EjectGlyph { anchors.centerIn: parent; width: 11; height: 11; color: Theme.textSecondary }
+                    MouseArea { id: ejM; anchors.fill: parent; hoverEnabled: true; onClicked: pl.ejected() }
+                }
             }
         // ---- Vista previa (columnas, galería y Vista rápida) ----------------------------------
         component Preview: Item {
@@ -339,6 +364,15 @@ AppWindow {
                 }
                 Head { text: qsTr("Ubicaciones") }
                 Place { icon: "computer-symbolic"; label: qsTr("BC OS"); on: Files.path === "/" && !win.recents; onHit: { win.recents = false; Files.open("/") } }
+                Repeater {
+                    model: Volumes.list
+                    Place { required property var modelData
+                            icon: modelData.kind === "red" ? "folder-remote-symbolic" : modelData.kind === "cd" ? "drive-removable-media-symbolic" : "drive-removable-media-usb-symbolic"
+                            label: modelData.name; ejectable: modelData.canEject; dropPath: modelData.path
+                            on: modelData.path !== "" && !win.recents && !Files.inTrash && (Files.path === modelData.path || Files.path.startsWith(modelData.path + "/"))
+                            onHit: { win.recents = false; win.tagFilter = ""; Files.setTagFilter(""); Volumes.open(modelData.id) }
+                            onEjected: win.ejectVolume(modelData) }
+                }
                 Place { icon: Icons.trash; label: qsTr("Papelera"); on: Files.inTrash && !win.recents; onHit: { win.recents = false; Files.openTrash() } isTrash: true }
                 Head { text: qsTr("Etiquetas") }
                 Repeater {

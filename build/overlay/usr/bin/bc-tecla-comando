@@ -1,0 +1,17 @@
+#!/bin/sh
+# VirtualBox en Mac usa ⌘ izquierdo como «tecla anfitrión» y se la queda: los atajos con ⌘ (Súper) no llegan a BC OS.
+# Se avisa UNA vez, al entrar, de cómo cambiarla. Solo en VirtualBox sobre ARM64 (siempre es un Mac).
+M="${XDG_CONFIG_HOME:-$HOME/.config}/bc/aviso-tecla-comando"
+[ -e "$M" ] && exit 0
+[ "$(uname -m)" = aarch64 ] || exit 0
+grep -qixE '0x80ee' /sys/bus/pci/devices/*/vendor 2>/dev/null \
+  || cat /sys/class/dmi/id/sys_vendor /sys/class/dmi/id/product_name 2>/dev/null | grep -qiE 'innotek|virtualbox|oracle' || exit 0
+command -v notify-send >/dev/null 2>&1 || exit 0
+sleep 12
+for _ in 1 2 3 4 5; do
+  if timeout 5 notify-send -t 30000 -a "BC OS" "¿No van los atajos con ⌘?" \
+    "VirtualBox se queda el ⌘ izquierdo. Usa el derecho, o cámbiala en VirtualBox ▸ Ajustes ▸ Entrada ▸ Máquina virtual ▸ Combinación de tecla anfitrión."; then
+    mkdir -p "$(dirname "$M")"; : > "$M"; exit 0
+  fi
+  sleep 5
+done

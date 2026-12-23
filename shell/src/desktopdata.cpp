@@ -1111,6 +1111,7 @@ QString QuickTools::compositorPref() {
     return v == "hyprland" || v == "sway" ? v : QString();
 }
 bool QuickTools::setCompositorPref(const QString &c) {
+    QFile::remove(QFileInfo(compPath()).absolutePath() + "/hyprland-fallo");   // elegirlo de nuevo = volver a probar (bc-session)
     if (c.isEmpty()) return QFile::remove(compPath()) || !QFileInfo::exists(compPath());
     if (c != "hyprland" && c != "sway") return false;
     QDir().mkpath(QFileInfo(compPath()).absolutePath());

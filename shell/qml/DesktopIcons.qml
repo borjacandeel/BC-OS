@@ -101,6 +101,23 @@ Item {
         for (const nm of loose) r.slot[nm] = n++
         return r
     }
+    // Unidades externas (USB, tarjetas, CD, carpetas compartidas): las primeras arriba a la derecha, como en macOS. Si
+    // en esa casilla hay un icono colocado a mano, la siguiente libre
+    readonly property var vols: Volumes.list
+    readonly property int nv: vols.length
+    readonly property var volSpots: {
+        const taken = {}, o = cellPos(0, 0), out = []
+        if (!auto) for (const k in layout) if (k.indexOf("icono:") === 0 && k.indexOf("icono:vol:") !== 0)
+            taken[Math.round((o.x - layout[k][0] * s) / cellW) + "," + Math.round((layout[k][1] * s - o.y) / cellH)] = true
+        let i = 0
+        for (const v of vols) {
+            const p = layout["icono:vol:" + (v.uuid || v.id)]
+            if (p) { out.push(Qt.point(p[0] * s, p[1] * s)); continue }
+            while (taken[Math.floor(i / gridRows) + "," + i % gridRows] && i < gridRows * gridCols) ++i
+            out.push(defaultPos(i++))
+        }
+        return out
+    }
     function setStacks(on) { const l = Object.assign({}, layout); if (on) l["pilas"] = true; else delete l["pilas"]; openStack = ""; Settings.widgetLayout = JSON.stringify(l) }
     function savePos(name, x, y) {
         const l = Object.assign({}, layout); l["icono:" + name] = [Math.round(x / s), Math.round(y / s)]
@@ -156,6 +173,10 @@ Item {
             const it = icons.itemAt(i)
             if (it && it !== src && it.dropPath !== "" && cx > it.x && cx < it.x + it.width && cy > it.y && cy < it.y + desk.labelY) return it
         }
+        for (let i = 0; i < volIcons.count; ++i) {
+            const it = volIcons.itemAt(i)
+            if (it && it !== src && it.dropPath !== "" && cx > it.x && cx < it.x + it.width && cy > it.y && cy < it.y + desk.labelY) return it
+        }
         return null
     }
     onRenamingChanged: if (renaming < 0) UiState.desktopKeyboard = false
@@ -192,7 +213,7 @@ Item {
             id: st
             required property var modelData
             readonly property bool isOpen: desk.openStack === modelData.key
-            x: desk.defaultPos(modelData.slot).x; y: desk.defaultPos(modelData.slot).y
+            x: desk.defaultPos(modelData.slot + desk.nv).x; y: desk.defaultPos(modelData.slot + desk.nv).y
             Behavior on x { NumberAnimation { duration: Theme.d(320); easing: Theme.springSmooth } }
             Behavior on y { NumberAnimation { duration: Theme.d(320); easing: Theme.springSmooth } }
             width: desk.cellW; height: desk.cellH
@@ -209,6 +230,60 @@ Item {
         }
     }
     Repeater {
+        id: volIcons
+        model: desk.vols
+        delegate: Item {
+            id: vo
+            required property int index
+            required property var modelData
+            readonly property string name: "vol:" + (modelData.uuid || modelData.id)
+            readonly property string dropPath: modelData.path
+            readonly property bool dropHere: desk.dropOn !== "" && desk.dropOn === name
+            readonly property point spot: desk.volSpots[index] || desk.defaultPos(index)
+            function place() { x = Qt.binding(() => spot.x); y = Qt.binding(() => spot.y) }
+            function flyTo(p, done) { done() }
+            function bump(done) { done() }
+            x: spot.x; y: spot.y; z: vma.drag.active ? 10 : 0
+            width: desk.cellW; height: desk.cellH
+            opacity: modelData.mounted ? 1 : 0.55
+            // Aparece creciendo, como al conectar un disco en macOS
+            Component.onCompleted: volIn.start()
+            NumberAnimation { id: volIn; target: vo; property: "scale"; from: 0.5; to: 1; duration: Theme.d(320); easing: Theme.springSnappy }
+            Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: px(1); width: px(70); height: px(68); radius: px(8)
+                        color: vo.dropHere ? Qt.rgba(1, 1, 1, 0.28) : desk.isSel(vo.name) ? Qt.rgba(1, 1, 1, 0.16) : "transparent"
+                        border.width: vo.dropHere || desk.isSel(vo.name) ? 1 : 0; border.color: Qt.rgba(1, 1, 1, vo.dropHere ? 0.7 : 0.3) }
+            Image { anchors.horizontalCenter: parent.horizontalCenter; y: desk.iconY; width: desk.iconS; height: desk.iconS; sourceSize: Qt.size(width * 2, height * 2); asynchronous: true
+                    source: { const k = vo.modelData.kind, n = k === "red" ? ["folder-remote", "network-server"] : k === "cd" ? ["media-optical", "drive-optical"] : k === "tarjeta" ? ["media-flash", "drive-removable-media"] : ["drive-removable-media-usb", "drive-removable-media"]
+                              return Quick.mini(Quick.iconPath(n[0]) || Quick.iconPath(n[1]) || Quick.iconPath("drive-harddisk")) } }
+            DeskLabel { anchors.horizontalCenter: parent.horizontalCenter; y: desk.labelY; maxW: desk.cellW - px(6); pixelSize: px(13)
+                        text: vo.modelData.name; selected: desk.isSel(vo.name); light: desk.lightWall; busy: desk.busyWall }
+            MouseArea {
+                id: vma
+                anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton
+                drag.target: vo; drag.threshold: px(6)
+                function overTrash() { const p = vo.mapToItem(null, vo.width / 2, vo.height / 2), r = UiState.trashRect
+                                       return vo.modelData.canEject && r.width > 0 && p.x > r.x - 10 && p.x < r.x + r.width + 10 && p.y > r.y - 20 }
+                onPressed: (m) => { if (!desk.isSel(vo.name)) desk.select(vo.name, m.modifiers & Qt.ControlModifier) }
+                onPositionChanged: if (drag.active) UiState.trashHover = overTrash()
+                onReleased: {
+                    if (!drag.active) return
+                    UiState.trashHover = false
+                    // Soltarla en la Papelera la expulsa, como en macOS
+                    if (overTrash()) Volumes.eject(vo.modelData.id); else desk.savePos(vo.name, vo.x, vo.y)
+                    vo.place()
+                }
+                onDoubleClicked: Volumes.open(vo.modelData.id)
+                onClicked: (m) => {
+                    if (m.button !== Qt.RightButton) return
+                    const l = [{ label: qsTr("Abrir"), cmd: "bc:volOpen:" + vo.modelData.id }]
+                    if (vo.modelData.canEject) l.push({ sep: true }, { label: qsTr("Expulsar «%1»").arg(vo.modelData.name), cmd: "bc:volEject:" + vo.modelData.id })
+                    UiState.openContextMenu(l, vo.mapToItem(null, m.x, m.y))
+                }
+            }
+        }
+    }
+    Connections { target: Volumes; function onOpened(id, path) { Launcher.launch("archivos", path) } }
+    Repeater {
         id: icons
         model: fm
         delegate: Item {
@@ -220,7 +295,7 @@ Item {
             readonly property var saved: desk.layout["icono:" + name]
             readonly property bool stacked: desk.auto && desk.plan.slot[name] !== undefined
             readonly property bool tucked: stacked && desk.plan.hidden[name] === true     // dentro de una pila cerrada
-            readonly property point spot: stacked ? desk.defaultPos(desk.plan.slot[name]) : saved ? Qt.point(saved[0] * desk.s, saved[1] * desk.s) : desk.defaultPos(index)
+            readonly property point spot: stacked ? desk.defaultPos(desk.plan.slot[name] + desk.nv) : saved ? Qt.point(saved[0] * desk.s, saved[1] * desk.s) : desk.defaultPos(index + desk.nv)
             // Arrastrar rompe el enlace de x e y: se rehace al soltar (si no, «Arreglar» u «Ordenar por» no lo movían)
             function place() { x = Qt.binding(() => spot.x); y = Qt.binding(() => spot.y) }
             x: spot.x; y: spot.y
@@ -334,6 +409,8 @@ Item {
         function onCommand(kind, arg) {
             if (kind !== "bc") return
             if (arg === "desktopNewFolder") { let n = qsTr("carpeta sin título"), i = 2; while (!fm.newFolder(n) && i < 50) n = qsTr("carpeta sin título %1").arg(i++); fm.reload() }
+            else if (arg.indexOf("volOpen:") === 0) Volumes.open(arg.substring(8))
+            else if (arg.indexOf("volEject:") === 0) Volumes.eject(arg.substring(9))
             else if (arg === "desktopStacks") desk.setStacks(!desk.stacks)
             else if (arg.indexOf("desktopOrder:") === 0) { desk.setKey("orden", arg.substring(13)); if (arg.length === 13) desk.setKey("cuadricula", false) }
             else if (arg === "desktopSnap") { const on = !desk.snap; desk.setKey("orden", ""); desk.setKey("cuadricula", on); if (on) desk.cleanUp() }

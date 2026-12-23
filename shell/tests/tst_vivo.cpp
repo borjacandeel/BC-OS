@@ -1,3 +1,4 @@
+#include "../src/volumes.h"
 // Estado por avisos (sysbus.h) contra servicios simulados: NetworkManager, BlueZ y un reproductor MPRIS en un bus privado.
 // Se ejecuta con dbus-run-session; el bus «del sistema» es el mismo (DBUS_SYSTEM_BUS_ADDRESS se fija en main).
 #include <QDBusConnection>
@@ -178,6 +179,29 @@ private slots:
         QVERIFY(AppPool::enoughMemory("MemTotal:       16282000 kB\nMemFree: 1 kB\n"));
         QVERIFY(!AppPool::enoughMemory("MemTotal:        2014000 kB\n"));
         QCOMPARE(AppPool::instance()->open("files", ""), qint64(0));
+    }
+    // Unidades externas: sale el USB, no los discos internos (Windows) ni el USB desde el que corre el sistema
+    void unidades() {
+        const auto disk = [](const char *id, const char *label, const char *drive, const QByteArrayList &mp, const char *type = "") {
+            QVariantMap b{{"Drive", QVariant::fromValue(QDBusObjectPath(drive))}, {"IdUsage", "filesystem"}, {"IdLabel", label}, {"IdUUID", id}, {"Size", quint64(32000000000)}};
+            return DbusIfaces{{"org.freedesktop.UDisks2.Block", b}, {"org.freedesktop.UDisks2.Filesystem", {{"MountPoints", QVariant::fromValue(mp)}}},
+                              {"org.freedesktop.UDisks2.Partition", {{"Type", type}}}}; };
+        const auto drive = [](bool rem, const char *bus) { return DbusIfaces{{"org.freedesktop.UDisks2.Drive", {{"Removable", rem}, {"ConnectionBus", bus}, {"CanPowerOff", rem}}}}; };
+        DbusObjects o;
+        o[QDBusObjectPath("/d/usb")] = drive(true, "usb");
+        o[QDBusObjectPath("/d/win")] = drive(false, "");
+        o[QDBusObjectPath("/d/sis")] = drive(true, "usb");
+        o[QDBusObjectPath("/b/sdb1")] = disk("AAAA", "FOTOS", "/d/usb", {QByteArray("/run/media/ana/FOTOS\0", 21)});
+        o[QDBusObjectPath("/b/sdb2")] = disk("BBBB", "", "/d/usb", {}, "c12a7328-f81f-11d2-ba4b-00a0c93ec93b");
+        o[QDBusObjectPath("/b/sda3")] = disk("CCCC", "Windows", "/d/win", {});
+        o[QDBusObjectPath("/b/sdc2")] = disk("DDDD", "", "/d/sis", {QByteArray("/\0", 2)});
+        o[QDBusObjectPath("/b/sdc3")] = disk("EEEE", "Datos", "/d/sis", {});
+        const QVariantList l = Volumes::read(o, "36 25 0:33 / /media/sf_Mac\\040Compartida rw - vboxsf Compartida rw\n25 1 8:2 / / rw - ext4 /dev/sda2 rw\n");
+        QCOMPARE(l.size(), 2);
+        QCOMPARE(l[0].toMap().value("name").toString(), QString("FOTOS"));
+        QCOMPARE(l[0].toMap().value("path").toString(), QString("/run/media/ana/FOTOS"));
+        QCOMPARE(l[1].toMap().value("name").toString(), QString("Mac Compartida"));
+        QCOMPARE(l[1].toMap().value("canEject").toBool(), false);
     }
 };
 int main(int argc, char **argv) {

@@ -7,9 +7,16 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] V2. Redimensionar ventanas: el puntero desaparecía justo en el borde (al tema le faltaban ew-resize/ns-resize) y la Terminal tapaba medio borde.
 - [x] V3. Aviso de actualizaciones: al pulsarlo, abrir la Terminal con la orden de actualizar y que pida la contraseña.
 - [x] V4. Máquina virtual: tras reiniciar, la pantalla de bloqueo/inicio no usa la resolución elegida por el usuario (sale otra); tiene que ser la misma
+- [x] V12. En la VM, al elegir motor Hyprland y «equipo físico», devuelve al inicio de sesión: nunca debe pasar (volver solo a sway y avisar)
+- [x] V13. bspwm (Dotfiles): no van los atajos con Comando (⌘/Súper). Ojo: VirtualBox en Mac usa ⌘ izquierdo como «tecla anfitrión» y se la queda
+- [~] V10. (hecho en GTK 3; faltan apps Qt de terceros y X11 en sway sin 3D) GRAVÍSIMO (creador): Mousepad sin bordes redondeados; TODAS las ventanas deben llevarlos, también las que no son de BC y sin 3D
+- [ ] V11. Menú de arranque (GRUB): estilo más profesional; sale en un recuadro de 800×600 con ondas azules en medio de una pantalla de 1920×1080 → a pantalla completa y sobrio
+- [x] V14. Los USB no salen en Archivos al conectarlos ni en el escritorio: como en macOS (Ubicaciones con expulsar, unidad en el escritorio, desaparece al quitarlo)
 - [~] V5. Textos cortados en Ajustes, Spotlight y en todo el sistema: que no salga nada cortado (repaso con detector automático, castellano e inglés, varios anchos)
 - [ ] V6. Mínimo 60 fps estables; si el monitor da más Hz, a los suyos. Medir antes y después (escritorio, abrir/mover ventanas, Dock, Spotlight), por software y con GPU
 - [ ] V7. Guest Additions de VirtualBox funcionando en ARM64 y x86_64 (portapapeles, tamaño de la ventana, carpetas compartidas)
+- [ ] V8. Vista rápida como en macOS: un clic selecciona, espacio abre la previsualización (crece desde el icono y vuelve a él, flechas para cambiar de archivo, espacio/Esc cierra). En Archivos y en el escritorio. Mirar en internet cómo es
+- [ ] V9. Captura del creador en VirtualBox (sway, llvmpipe, «No 3D enabled»): Mousepad con esquinas rectas y sin 2 bibliotecas (gspell, libxfce4kbd); «40,1 MB disponibles» en Recientes (¿disco casi lleno o medida mala?)
 
 ## 100 mejoras de rendimiento y estética (creador, 2026-12-23: «todo»)
 Orden: primero ★ (1, 2, 5, 11, 19, 41, 51, 52, 54, 72), luego el resto. Antes/después al creador en cada parte. Medir antes y después.

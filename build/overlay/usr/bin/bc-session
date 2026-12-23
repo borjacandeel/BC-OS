@@ -14,6 +14,9 @@ export XCURSOR_THEME=McMojave-cursors XCURSOR_SIZE=24
 export MOZ_GTK_TITLEBAR_DECORATION=client
 # Apps Qt de terceros: barra propia redondeada con los botones según GNOME (semáforo a la izquierda)
 export QT_WAYLAND_DECORATION=adwaita
+# Apps GTK 3 (Mousepad…): que dibujen también ellas su barra de título, y las cuatro esquinas redondeadas (bc-esquinas)
+export GTK_CSD=1
+for m in /usr/lib/gtk-3.0/modules/libbc-esquinas.so; do [ -e "$m" ] && export GTK_MODULES="${GTK_MODULES:+$GTK_MODULES:}bc-esquinas"; done
 # Apps Electron (Claude, VS Code, Discord…) nativas en Wayland y con su propio marco: así tienen semáforo y se
 # pueden mover; sin esto salían sin barra de título (ni botones) con Hyprland
 export ELECTRON_OZONE_PLATFORM_HINT=auto
@@ -66,12 +69,33 @@ gpu_real() {
   r="$(timeout 5 eglinfo -B 2>/dev/null | grep -m1 -i 'renderer')"
   [ -n "$r" ] && ! echo "$r" | grep -qiE 'llvmpipe|softpipe|swrast|software'
 }
+# Hay GPU con OpenGL de verdad, sin mirar cuál (Hyprland no arranca con OpenGL por software: VirtualBox sin «Aceleración 3D»)
+con_3d() {
+  ls /dev/dri/renderD* >/dev/null 2>&1 || return 1
+  command -v eglinfo >/dev/null 2>&1 || return 0
+  r="$(timeout 5 eglinfo -B 2>/dev/null | grep -m1 -i 'renderer')"
+  [ -n "$r" ] && ! echo "$r" | grep -qiE 'llvmpipe|softpipe|swrast|software'
+}
 PREF="$(cat "$CFG/compositor" 2>/dev/null)"
-COMP=sway
+COMP=sway; AVISO=
+# Si Hyprland ya falló en este equipo con esta misma versión no se vuelve a intentar en cada inicio (al elegirlo otra vez
+# en Ajustes o al actualizarse Hyprland, sí)
+HVER="$(stat -Lc %Y-%s "$(command -v Hyprland)" 2>/dev/null)"
+hypr_fallo() { [ -n "$HVER" ] && [ "$(cat "$CFG/hyprland-fallo" 2>/dev/null)" = "$HVER" ]; }
 if grep -qw "bc.gpu=0" /proc/cmdline || [ "$PREF" = sway ]; then COMP=sway
 # En máquinas virtuales (VirtualBox VMSVGA, VMware…) la «3D» virtual es lenta: sway ligero salvo que se pida Hyprland
-elif command -v Hyprland >/dev/null 2>&1 && { grep -qw "bc.gpu=1" /proc/cmdline || [ "$PREF" = hyprland ] || { [ "$EQUIPO" = fisico ] && acelerado; }; }; then COMP=hyprland
+elif command -v Hyprland >/dev/null 2>&1 && { grep -qw "bc.gpu=1" /proc/cmdline || [ "$PREF" = hyprland ] || { [ "$EQUIPO" = fisico ] && acelerado; }; }; then
+  if hypr_fallo; then :
+  elif con_3d; then COMP=hyprland
+  else AVISO="Hyprland necesita aceleración 3D y este equipo no la tiene activa, así que se ha entrado con sway. En VirtualBox: Configuración ▸ Pantalla ▸ Aceleración 3D."
+  fi
 fi
+# Aviso cuando el escritorio ya esté en pantalla (a los pocos segundos de entrar)
+avisar() {
+  command -v notify-send >/dev/null 2>&1 || return 0
+  ( export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-unix:path=$XDG_RUNTIME_DIR/bus}"
+    sleep 8; for _ in 1 2 3 4 5 6; do timeout 5 notify-send -t 20000 -a "BC OS" "Motor gráfico: sway" "$1" && break; sleep 5; done ) >/dev/null 2>&1 &
+}
 { date; echo "equipo: $EQUIPO  compositor: $COMP  renderD: $(ls /dev/dri 2>&1 | tr '\n' ' ')"
   command -v eglinfo >/dev/null && timeout 5 eglinfo -B 2>/dev/null | grep -i -m3 'renderer'; } > "$LOG" 2>&1
 
@@ -112,14 +136,23 @@ sway_software() {
   export WLR_RENDERER=pixman
   # VirtualBox/VMware (vmwgfx): con KMS atómico la pantalla virtual a veces enseña el fotograma a medio componer
   # (solo fondo y widgets, sin ventanas, barra ni Dock: «microcortes»). Con la API clásica no pasa.
-  [ "$EQUIPO" = vm ] && lsmod 2>/dev/null | grep -q '^vmwgfx' && export WLR_DRM_NO_ATOMIC=1
+  # Depende de la gráfica, no de lo que se haya elegido en «Tipo de equipo»
+  lsmod 2>/dev/null | grep -q '^vmwgfx' && export WLR_DRM_NO_ATOMIC=1
   unset BC_FX WLR_RENDERER_ALLOW_SOFTWARE LIBGL_ALWAYS_SOFTWARE GALLIUM_DRIVER
   bc-wm-mode init >> "$LOG" 2>&1
+  t2=$(date +%s)
   sway -c "${XDG_RUNTIME_DIR:-/tmp}/bc-sway.conf" >> "$LOG" 2>&1
+  r=$?
+  # Último recurso: configuración de fábrica, sin lo que haya cambiado la persona. Nunca de vuelta al login sin intentarlo
+  if [ $r -ne 0 ] && [ $(( $(date +%s) - t2 )) -lt 10 ]; then
+    echo "sway falló al arrancar ($r): configuración de fábrica" >> "$LOG"
+    WLR_DRM_NO_ATOMIC=1 WLR_NO_HARDWARE_CURSORS=1 sway -c /etc/bc/sway/config >> "$LOG" 2>&1; r=$?
+  fi
+  return $r
 }
 if [ "$COMP" = hyprland ]; then
   export BC_COMPOSITOR=hyprland
-  t0=$(date +%s)
+  t0=$(date +%s); LISTO="${XDG_RUNTIME_DIR:-/tmp}/bc-escritorio-listo"; rm -f "$LISTO"
   # Hyprland ≥ 0.53 avisa en pantalla si no se arranca con su lanzador «start-hyprland» y si XDG_CURRENT_DESKTOP
   # viene puesta de fuera: se usa el lanzador y la variable la pone la propia configuración (hl.env, «BC»)
   if command -v start-hyprland >/dev/null 2>&1; then
@@ -128,13 +161,18 @@ if [ "$COMP" = hyprland ]; then
     env -u XDG_CURRENT_DESKTOP Hyprland -c /etc/bc/hypr/hyprland.lua >> "$LOG" 2>&1
   fi
   rc=$?
-  # Si muere enseguida (sin GPU utilizable), se vuelve a intentar con sway por software: nunca de vuelta al login
-  if [ $rc -ne 0 ] && [ $(( $(date +%s) - t0 )) -lt 15 ]; then
+  # Si no llega a mostrar el escritorio (lo marca hyprland.lua a los 5 s) o muere enseguida, se entra con sway: nunca de
+  # vuelta al login. No basta con el código de salida: el lanzador «start-hyprland» acaba con 0 aunque Hyprland falle.
+  if [ ! -e "$LISTO" ] || { [ $rc -ne 0 ] && [ $(( $(date +%s) - t0 )) -lt 15 ]; }; then
     echo "Hyprland falló al arrancar ($rc): se usa sway por software" >> "$LOG"
+    mkdir -p "$CFG"; echo "$HVER" > "$CFG/hyprland-fallo"
+    unset HYPRLAND_INSTANCE_SIGNATURE HYPRLAND_CMD
+    avisar "Hyprland no ha podido arrancar en este equipo, así que se ha entrado con sway. Detalles en bc-session.log, en tu carpeta de inicio."
     export BC_COMPOSITOR=sway; sway_software; rc=$?
   fi
 else
   export BC_COMPOSITOR=sway
+  [ -n "$AVISO" ] && avisar "$AVISO"
   sway_software; rc=$?
 fi
 echo "sesión terminada con código $rc" >> "$LOG"

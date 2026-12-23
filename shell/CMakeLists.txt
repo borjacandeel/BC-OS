@@ -19,7 +19,7 @@ add_library(bcrender STATIC src/renderengine.h src/renderengine.cpp)
 target_link_libraries(bcrender PUBLIC Qt6::Core Qt6::Gui Qt6::Quick Qt6::DBus)
 
 qt_add_executable(bc-shell src/main.cpp src/burstmouse.h src/miniprovider.h src/miniprovider.cpp src/launcher.h src/launcher.cpp src/espera.h src/espera.cpp src/filebrowser.h src/filebrowser.cpp
-    src/pamauth.h src/pamauth.cpp src/systemstatus.h src/systemstatus.cpp src/sysbus.h src/sysbus.cpp src/pulse.h src/pulse.cpp
+    src/pamauth.h src/pamauth.cpp src/systemstatus.h src/systemstatus.cpp src/sysbus.h src/sysbus.cpp src/volumes.h src/volumes.cpp src/pulse.h src/pulse.cpp
     src/notifications.h src/notifications.cpp src/sysmonitor.h src/sysmonitor.cpp src/appindex.h src/appindex.cpp src/packagestore.h src/packagestore.cpp
     src/swaycontrol.h src/swaycontrol.cpp src/sessionlist.h src/sessionlist.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/updatechecker.h src/updatechecker.cpp src/layerhelper.h src/layerhelper.cpp src/shellcontrol.h src/shellcontrol.cpp src/imagelab.h src/imagelab.cpp src/tinynet.h src/tinynet.cpp src/polkitagent.h src/polkitagent.cpp src/fingerprints.h src/fingerprints.cpp src/nearbyshare.h src/nearbyshare.cpp src/audiotags.h src/audiotags.cpp src/glassprovider.h src/glassprovider.cpp src/genieitem.h src/genieitem.cpp src/geniemesh.h src/geniemesh.cpp src/desktopdata.h src/desktopdata.cpp src/installer.h src/installer.cpp src/portal.h src/portal.cpp src/weather.h src/weather.cpp)
 
@@ -27,7 +27,7 @@ set(BC_QML_FILES
     qml/Panel.qml qml/Taskbar.qml qml/StartMenu.qml qml/Widgets.qml qml/Welcome.qml qml/SlideIn.qml qml/WindowChrome.qml qml/Osd.qml qml/ClipboardPopup.qml qml/LayerWindow.qml qml/UiState.qml qml/AppMenus.qml qml/MenuPopup.qml qml/OverlayScroll.qml qml/ForceQuit.qml qml/EmojiPicker.qml qml/Lazy.qml qml/ScreenshotPanel.qml qml/FilesApp.qml
     qml/Theme.qml qml/Icons.qml qml/IconCache.qml qml/Icon.qml qml/Wallpaper.qml
     qml/TopBar.qml qml/Dock.qml qml/AppIcon.qml
-    qml/FileGlyph.qml qml/ControlCenter.qml qml/NotificationCard.qml qml/NotifIcon.qml qml/Brand.qml
+    qml/FileGlyph.qml qml/EjectGlyph.qml qml/ControlCenter.qml qml/NotificationCard.qml qml/NotifIcon.qml qml/Brand.qml
     qml/LoginPanel.qml qml/Spinner.qml qml/WorkProgress.qml qml/SheetScrim.qml qml/RoundGrad.qml qml/Tip.qml qml/Glint.qml qml/EyeDropper.qml qml/PowerButton.qml qml/PowerDialog.qml qml/BigClock.qml qml/LockScreen.qml
     qml/Splash.qml qml/AppWindow.qml qml/Preparado.qml qml/MonitorApp.qml qml/SettingsApp.qml qml/LauncherPanel.qml qml/StoreApp.qml
     qml/Glass.qml qml/MenuBar.qml qml/DesktopWidgets.qml qml/DockGG.qml qml/ControlCenterGG.qml
@@ -102,6 +102,19 @@ add_executable(bc-x11-area x11/area.cpp)   # sesión bspwm: hueco de la barra pa
 target_link_libraries(bc-x11-area PRIVATE ${CMAKE_DL_LIBS})
 install(TARGETS bc-x11-area RUNTIME DESTINATION lib/bc)
 
+# Apps GTK 3 de terceros (Mousepad…): las cuatro esquinas redondeadas sin necesitar 3D (GTK_MODULES=bc-esquinas)
+enable_language(C)
+if(PkgConfig_FOUND)
+    pkg_check_modules(GTK3 QUIET IMPORTED_TARGET gtk+-3.0 gmodule-2.0)
+endif()
+if(TARGET PkgConfig::GTK3)
+    add_library(bc-esquinas MODULE esquinas/bc-esquinas.c)
+    target_link_libraries(bc-esquinas PRIVATE PkgConfig::GTK3)
+    install(TARGETS bc-esquinas LIBRARY DESTINATION lib/gtk-3.0/modules)
+else()
+    message(WARNING "gtk3 no encontrado: las apps GTK 3 de terceros no llevarán las esquinas de abajo redondeadas")
+endif()
+
 # Terminal de BC (como el Terminal de macOS): solo si está QTermWidget (paquete «qtermwidget»)
 find_package(qtermwidget6 QUIET)
 if(qtermwidget6_FOUND)
@@ -156,7 +169,7 @@ qt_add_executable(tst_portal tests/tst_portal.cpp src/portal.h src/portal.cpp)
 target_link_libraries(tst_portal PRIVATE Qt6::Core Qt6::DBus Qt6::Test)
 add_test(NAME portal_archivos COMMAND tst_portal)
 # Estado por avisos (red, Bluetooth, reproductores) contra servicios simulados en un bus privado
-qt_add_executable(tst_vivo tests/tst_vivo.cpp src/sysbus.h src/sysbus.cpp src/espera.h src/espera.cpp src/miniprovider.h src/miniprovider.cpp)
+qt_add_executable(tst_vivo tests/tst_vivo.cpp src/sysbus.h src/sysbus.cpp src/volumes.h src/volumes.cpp src/espera.h src/espera.cpp src/miniprovider.h src/miniprovider.cpp)
 target_link_libraries(tst_vivo PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::Network Qt6::DBus Qt6::Test)
 find_program(BC_DBUS_RUN dbus-run-session)
 if(BC_DBUS_RUN)

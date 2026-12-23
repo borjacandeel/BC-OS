@@ -16,7 +16,14 @@ set_wallpaper() {
 }
 
 export SHELL="${SHELL:-/bin/sh}" SXHKD_SHELL=/bin/sh   # sin SHELL sxhkd se cerraba (y sin atajos solo se veía el fondo)
-run_once sxhkd sxhkd                                   # atajos
+# Escritorios I..X (los nombres de más no crean monitores). Lo primero: los atajos ⌘1…⌘0 valen desde el inicio
+bspc monitor -d I II III IV V VI VII VIII IX X 2>/dev/null
+# Atajos: si sxhkd se cierra, se vuelve a lanzar mientras dure la sesión (lo que diga, en ~/.cache/sxhkd.log)
+if ! pgrep -u "$(id -u)" -x sxhkd >/dev/null 2>&1; then
+  mkdir -p "$HOME/.cache"
+  ( while pgrep -u "$(id -u)" -x bspwm >/dev/null 2>&1; do sxhkd 2>"$HOME/.cache/sxhkd.log"; sleep 1; done ) >/dev/null 2>&1 &
+fi
+have bc-tecla-comando && { bc-tecla-comando >/dev/null 2>&1 & }   # VirtualBox en Mac se queda el ⌘ izquierdo
 have dunst && run_once dunst dunst                     # notificaciones
 have wmname && wmname LG3D                              # apps Java
 [ -x "$HOME/.config/bin/bc-xdisplay" ] || true
@@ -52,8 +59,6 @@ have nm-applet && run_once nm-applet nm-applet
 
 xsetroot -cursor_name left_ptr 2>/dev/null
 
-# Escritorios I..X (los nombres de más no crean monitores)
-bspc monitor -d I II III IV V VI VII VIII IX X 2>/dev/null
 
 bspc config border_width         2
 bspc config window_gap           10

@@ -1910,6 +1910,10 @@
         <source>carpeta sin título %1</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Expulsar «%1»</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>DesktopWidgets</name>
@@ -5729,6 +5733,10 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <source>Más fondos</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Hyprland necesita aceleración 3D: si no está activa, se entrará con sway. </source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Spotlight</name>
@@ -6047,6 +6055,41 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     <message>
         <source>Papelera</source>
         <translation>Papelera</translation>
+    </message>
+</context>
+<context>
+    <name>Volumes</name>
+    <message>
+        <source>Disco</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unidad de %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disco no expulsado correctamente</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Expulsa «%1» antes de desconectarlo para no perder datos.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se ha podido abrir «%1»</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Puede estar dañada o tener un formato que no se reconoce.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>«%1» no se ha expulsado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Algún programa la está usando. Cierra sus archivos y vuelve a intentarlo.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

@@ -1306,6 +1306,7 @@ AppWindow {
                    text: (Quick.detectedMachine() === "vm" ? qsTr("Detectado: máquina virtual (dibujo por software, ligero). ")
                                                            : (Quick.hasGpu() ? qsTr("Detectado: equipo físico con GPU (desenfoque, sombras y esquinas por GPU). ")
                                                                              : qsTr("Detectado: equipo físico sin GPU utilizable. ")))
+                         + (compRow.cur === "hyprland" ? qsTr("Hyprland necesita aceleración 3D: si no está activa, se entrará con sway. ") : "")
                          + qsTr("Los cambios se aplican al volver a iniciar sesión.") }
         } }
 

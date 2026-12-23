@@ -1910,6 +1910,10 @@
         <source>carpeta sin título %1</source>
         <translation>untitled folder %1</translation>
     </message>
+    <message>
+        <source>Expulsar «%1»</source>
+        <translation>Eject “%1”</translation>
+    </message>
 </context>
 <context>
     <name>DesktopWidgets</name>
@@ -5737,6 +5741,10 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <source>Más fondos</source>
         <translation>More Wallpapers</translation>
     </message>
+    <message>
+        <source>Hyprland necesita aceleración 3D: si no está activa, se entrará con sway. </source>
+        <translation>Hyprland needs 3D acceleration: if it is off, sway will be used instead. </translation>
+    </message>
 </context>
 <context>
     <name>Spotlight</name>
@@ -6055,6 +6063,41 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Papelera</source>
         <translation>Trash</translation>
+    </message>
+</context>
+<context>
+    <name>Volumes</name>
+    <message>
+        <source>Disco</source>
+        <translation>Disk</translation>
+    </message>
+    <message>
+        <source>Unidad de %1</source>
+        <translation>%1 drive</translation>
+    </message>
+    <message>
+        <source>Disco no expulsado correctamente</source>
+        <translation>Disk Not Ejected Properly</translation>
+    </message>
+    <message>
+        <source>Expulsa «%1» antes de desconectarlo para no perder datos.</source>
+        <translation>Eject “%1” before disconnecting it to avoid losing data.</translation>
+    </message>
+    <message>
+        <source>No se ha podido abrir «%1»</source>
+        <translation>Couldn’t open “%1”</translation>
+    </message>
+    <message>
+        <source>Puede estar dañada o tener un formato que no se reconoce.</source>
+        <translation>It may be damaged or use an unrecognized format.</translation>
+    </message>
+    <message>
+        <source>«%1» no se ha expulsado</source>
+        <translation>“%1” wasn’t ejected</translation>
+    </message>
+    <message>
+        <source>Algún programa la está usando. Cierra sus archivos y vuelve a intentarlo.</source>
+        <translation>An app is using it. Close its files and try again.</translation>
     </message>
 </context>
 <context>

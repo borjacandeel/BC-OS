@@ -293,7 +293,14 @@ bool FileBrowser::renameAt(int row, const QString &newName) {
     return true;
 }
 
+// Unidad externa a la que pertenece una ruta (UDisks monta en /run/media/<usuario>/<nombre>)
+static QString external(const QString &p) {
+    if (!p.startsWith("/run/media/") && !p.startsWith("/media/") && !p.startsWith("/mnt/")) return {};
+    return QStorageInfo(p).rootPath();
+}
 bool FileBrowser::transfer(const QString &srcPath, const QString &dir, bool copy) {
+    // Entre unidades distintas arrastrar copia, como en macOS: el original se queda donde estaba
+    if (!copy && external(srcPath) != external(dir)) copy = true;
     const QFileInfo fi(srcPath);
     if (!fi.exists() && !fi.isSymLink()) return false;
     const QDir d(dir);
@@ -490,6 +497,10 @@ QVariantList FileBrowser::crumbs() const {
         out.push_back(QVariantMap{{"name", QString()}, {"path", home}, {"home", true}});
         parts = m_path.mid(home.size()).split('/', Qt::SkipEmptyParts);
         acc = home;
+    } else if (const QString vol = external(m_path); vol.size() > 1) {      // unidad externa: la ruta empieza en ella
+        out.push_back(QVariantMap{{"name", QFileInfo(vol).fileName()}, {"path", vol}, {"home", false}});
+        parts = m_path.mid(vol.size()).split('/', Qt::SkipEmptyParts);
+        acc = vol;
     } else {
         out.push_back(QVariantMap{{"name", QStringLiteral("/")}, {"path", "/"}, {"home", false}});
         parts = m_path.split('/', Qt::SkipEmptyParts);

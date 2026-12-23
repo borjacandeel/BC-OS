@@ -2,6 +2,34 @@
 
 Llegan también a los equipos instalados con `sudo bc-actualizar` (después, reinicia).
 
+Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en máquinas virtuales.
+
+**Nuevo**
+- **Discos USB, tarjetas y CD**: se montan solos y salen en el escritorio y en Archivos ▸ Ubicaciones, con botón de expulsar. También las carpetas compartidas de la máquina virtual. Con la pantalla bloqueada no se monta nada, y los discos internos (el de Windows, por ejemplo) no se tocan.
+- Avisa si se quita una unidad sin expulsarla, o si no se puede expulsar porque algo la está usando.
+- Arrastrar archivos entre unidades distintas los copia, como en macOS.
+
+**Más rápido**
+- **Las apps se abren entre 2 y 6 veces antes** (Archivos 111 → 38 ms, Ajustes 158 → 31, Calculadora 69 → 11).
+- Las miniaturas se guardan en disco: de 51 a 0,24 ms cada una.
+- Con una app abierta sin usar ya no se lanzan programas de fondo (33 → 0 en 45 s).
+- Los botones de las ventanas de otros programas siguen a su ventana 25 veces antes.
+
+**Arreglos**
+- **Esquinas redondeadas también en los programas de otros** (Mousepad y demás apps GTK 3), también sin aceleración 3D.
+- **Redimensionar**: el puntero ya no desaparece justo en el borde, y la Terminal se puede coger desde todos sus bordes.
+- **Aviso de actualizaciones**: al pulsarlo se abre la Terminal, pide la contraseña y actualiza.
+- **Máquinas virtuales**: tras reiniciar, la pantalla de inicio usa la resolución que elegiste.
+- **Hyprland sin aceleración 3D** ya no devuelve al inicio de sesión: entra con sway y lo avisa.
+- **bspwm**: los atajos vuelven solos si su programa se cierra. En VirtualBox para Mac, un aviso explica que el ⌘ izquierdo se lo queda VirtualBox.
+- Mousepad ya no se queja de bibliotecas que faltan.
+
+**Sin probar todavía en equipos reales**
+- Los USB se han probado con un servicio de discos simulado; Hyprland, con fallos simulados.
+
+<details>
+<summary>Cambios de la 0.9.32</summary>
+
 Pensada para instalar BC OS en un PC de verdad, junto a Windows. El instalador viene en la ISO; la entrada de Windows en el menú de arranque llega también al actualizar.
 
 **Instalar junto a Windows**
@@ -21,6 +49,8 @@ Pensada para instalar BC OS en un PC de verdad, junto a Windows. El instalador v
 **Sin probar todavía en equipos reales**
 - Comprobado en QEMU, en BIOS y en UEFI, con dos discos: BC OS se instala en uno y arranca sin servicios con fallo, y el disco de Windows queda idéntico byte a byte.
 - Ese Windows era simulado: falta abrir uno de verdad desde el menú y probarlo en un PC real.
+
+</details>
 
 <details>
 <summary>Cambios de la 0.9.31</summary>

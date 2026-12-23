@@ -10,6 +10,8 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QMutex>
+#include "revision.h"
+#include "volumes.h"
 #include "installer.h"
 #include "portal.h"
 #include <QQmlExpression>
@@ -189,6 +191,8 @@ int main(int argc, char *argv[]) {
     std::unique_ptr<UpdateChecker> updates;
     WidgetHost widgetHost;
     QuickTools quickTools;
+    Volumes volumes;
+    qmlRegisterSingletonInstance("BCShell", 1, 0, "Volumes", &volumes);
     if (!appMode) { swayPtr = std::make_unique<SwayControl>(); if (!(p.isSet(oShot) || p.isSet(oCheck))) updates = std::make_unique<UpdateChecker>(); }
     // Solo de las apps
     NotificationClient notifClient;
@@ -215,9 +219,11 @@ int main(int argc, char *argv[]) {
                                {"bc-terminal", "--actualizar"});
         });
         qmlRegisterSingletonInstance("BCShell", 1, 0, "AppActions", &actions);
-        if (!(p.isSet(oShot) || p.isSet(oCheck))) { notifServer.start(); shell.start(); polkit.start(); AppPool::instance()->start(); MediaLive::instance(); }
+        QObject::connect(&volumes, &Volumes::notice, &notifications, [&notifications](const QString &t, const QString &b) { notifications.push("BC OS", t, b, "drive-removable-media-usb", 8000); });
+        if (!(p.isSet(oShot) || p.isSet(oCheck))) { volumes.setAutomount(true); notifServer.start(); shell.start(); polkit.start(); AppPool::instance()->start(); MediaLive::instance(); }
     } else {
         qmlRegisterSingletonInstance("BCShell", 1, 0, "Notifications", &notifClient);
+        QObject::connect(&volumes, &Volumes::notice, &notifClient, [&notifClient](const QString &t, const QString &b) { notifClient.push("BC OS", t, b, "drive-removable-media-usb", 8000); });
         qmlRegisterSingletonInstance("BCShell", 1, 0, "AppActions", &actions);
         if (!espera && !actions.start()) qWarning() << "[app] no se pudo registrar el servicio D-Bus de la app";
     }
@@ -332,6 +338,7 @@ int main(int argc, char *argv[]) {
     // Ráfaga para revisar animaciones a ritmo real: BC_BURST=<propiedad de UiState>:<fotogramas>. Pone la propiedad
     // a true y guarda fotogramas compuestos seguidos con el tiempo transcurrido en el nombre (captura-<ms>.png).
     const QString burst = qEnvironmentVariable("BC_BURST");
+    if (const QString t = qEnvironmentVariable("BC_TEXTOS"); !t.isEmpty()) QObject::connect(&app, &QCoreApplication::aboutToQuit, &app, [t] { Revision::textos(t); });
     if (p.isSet(oShot) && !burst.isEmpty()) {
         QTimer::singleShot(qEnvironmentVariableIntValue("BC_SHOT_DELAY") > 0 ? qEnvironmentVariableIntValue("BC_SHOT_DELAY") : 1500, &app, [&, burst] {
             const QString prop = burst.section(':', 0, 0);

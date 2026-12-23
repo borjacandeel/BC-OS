@@ -22,7 +22,7 @@ Q_DECLARE_METATYPE(DbusObjects)
 class ObjectMirror : public QObject {
     Q_OBJECT
 public:
-    ObjectMirror(const QString &service, const QString &root, QObject *parent = nullptr);
+    ObjectMirror(const QString &service, const QString &root, QObject *parent = nullptr, bool start = false);   // start: arrancar el servicio si está parado
     bool live() const { return m_live; }
     const DbusObjects &objects() const { return m_objs; }
     void fetch();
@@ -36,7 +36,7 @@ private slots:
 private:
     QString m_service, m_root;
     DbusObjects m_objs;
-    bool m_live = false, m_busy = false, m_again = false;
+    bool m_live = false, m_busy = false, m_again = false, m_start = false;
     QTimer m_settle, m_note;
 };
 

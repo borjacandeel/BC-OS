@@ -286,6 +286,7 @@ b("ALT + Print", sh("bc-screenshot ventana"))
 
 ---------------- Arranque de la sesión ----------------
 hl.on("hyprland.start", function()
+    hl.exec_cmd("sh -c 'sleep 5; : > \"$XDG_RUNTIME_DIR/bc-escritorio-listo\"'")   -- bc-session: Hyprland ha arrancado bien
     local fondo = leer(home .. "/.config/bc/wallpaper") or "/usr/share/bc/wallpapers/dunas-claro.jpg"
     hl.exec_cmd("swaybg -m fill -i '" .. fondo:gsub("'", "") .. "'")
     hl.exec_cmd("bc-display watch")

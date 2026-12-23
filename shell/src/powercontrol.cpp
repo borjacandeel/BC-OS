@@ -7,6 +7,9 @@ QStringList PowerControl::commandFor(const QString &action) {
     if (action == "poweroff") return {"systemctl", "poweroff"};
     if (action == "reboot") return {"systemctl", "reboot"};
     if (action == "suspend") return {"systemctl", "suspend"};
+    // Con Hyprland «swaymsg exit» no hacía nada (configuración en Lua: las órdenes van por «eval»)
+    if (action == "logout" && !qEnvironmentVariableIsEmpty("HYPRLAND_INSTANCE_SIGNATURE")) 
+        return {"sh", "-c", "hyprctl eval 'hl.dispatch(hl.dsp.exit())'; sleep 2; pkill -u \"$(id -u)\" -x Hyprland"};   // si no atiende, señal de cierre
     if (action == "logout") return {"swaymsg", "exit"};
     return {};
 }
