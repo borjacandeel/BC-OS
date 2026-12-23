@@ -13,6 +13,7 @@ Item {
     Binding { target: Quick; property: "active"; value: cc.visible }
 
     // Controles editables (como «Editar controles» de macOS): qué módulos se muestran, guardado en Ajustes
+    readonly property real tileTint: Theme.dark ? 0.16 : 0.34      // claro: más blanco, para que cada control se distinga sobre fondos vivos
     readonly property var defaults: ["red", "accesos", "pantalla", "sonido", "musica"]
     readonly property var catalog: [
         { k: "red", t: qsTr("Red, Modos y Mosaico"), i: "network-wireless-signal-excellent-symbolic" },
@@ -51,7 +52,7 @@ Item {
         signal toggled(); signal expand()
         width: px(140); height: px(64)
         rotation: cc.editing && key !== "" ? wob.r : 0
-        Glass { anchors.fill: parent; radius: height / 2; tintBoost: 0.10; shadow: false; glint: true }
+        Glass { anchors.fill: parent; radius: height / 2; tintBoost: cc.tileTint; shadow: false; glint: true }
         // No disponible: velo del color del cristal sobre el contenido (el cristal sigue opaco y legible en modo claro)
         Rectangle { z: 5; anchors.fill: parent; radius: height / 2; visible: !pl.available; color: Theme.glassTintColor; opacity: 0.55 }
         Rectangle { x: px(14); anchors.verticalCenter: parent.verticalCenter; width: px(36); height: width; radius: width / 2
@@ -73,7 +74,7 @@ Item {
         signal clicked()
         width: px(64); height: px(64)
         rotation: cc.editing && key !== "" ? wob.r : 0
-        Glass { anchors.fill: parent; radius: width / 2; tintBoost: 0.10; shadow: false; glint: true }
+        Glass { anchors.fill: parent; radius: width / 2; tintBoost: cc.tileTint; shadow: false; glint: true }
         Rectangle { anchors.fill: parent; radius: width / 2; color: rd.on ? "white" : Theme.label; opacity: rd.on ? 1 : rma.pressed ? 0.20 : rma.containsMouse ? 0.10 : 0
                     Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durHover) } } }
         Icon { anchors.centerIn: parent; name: rd.icon; size: px(24); color: rd.on ? "#000000" : Theme.label }
@@ -89,7 +90,7 @@ Item {
         signal buttonClicked()
         width: px(292); height: px(64)
         rotation: cc.editing && key !== "" ? wob.r : 0
-        Glass { anchors.fill: parent; radius: px(24); tintBoost: 0.10; shadow: false; glint: true }
+        Glass { anchors.fill: parent; radius: px(24); tintBoost: cc.tileTint; shadow: false; glint: true }
         Text { x: px(16); y: px(19) - height / 2; text: sp.title; color: Theme.label; font.family: Theme.font; font.pixelSize: px(13); font.weight: Font.DemiBold }
         Item {
             anchors.fill: parent; opacity: sp.available ? 1 : 0.4
@@ -217,7 +218,7 @@ Item {
             Item {
                 visible: cc.has("musica"); width: px(140); height: px(140)
                 rotation: cc.editing ? wob.r : 0
-                Glass { anchors.fill: parent; radius: px(30); tintBoost: 0.10; shadow: false; glint: true }
+                Glass { anchors.fill: parent; radius: px(30); tintBoost: cc.tileTint; shadow: false; glint: true }
                 Rectangle { x: px(14); y: px(14); width: px(40); height: width; radius: px(8); color: Theme.label; opacity: 0.13 }
                 Icon { visible: Quick.media.available; x: px(34) - width / 2; y: px(34) - height / 2; name: "audio-note-symbolic"; size: px(18); color: Theme.labelSecondary }
                 Text { x: px(14); y: px(79) - height / 2; width: parent.width - px(28); elide: Text.ElideRight
@@ -308,11 +309,13 @@ Item {
         Item {
             visible: cc.main
             width: parent.width; height: px(28)
-            Rectangle {
-                anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; height: px(24); width: editTxt.implicitWidth + px(20); radius: height / 2
-                color: cc.editing ? Theme.accent : Theme.chip(ema.containsMouse); border.width: cc.editing ? 0 : 1; border.color: Theme.toolRim
+            Item {
+                anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; height: px(26); width: editTxt.implicitWidth + px(24)
+                Glass { anchors.fill: parent; radius: height / 2; tintBoost: cc.tileTint; shadow: false; glint: true }   // del mismo cristal que los controles
+                Rectangle { anchors.fill: parent; radius: height / 2; color: cc.editing ? Theme.accent : Theme.label; opacity: cc.editing ? 1 : ema.pressed ? 0.16 : ema.containsMouse ? 0.08 : 0
+                            Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durHover) } } }
                 Text { id: editTxt; anchors.centerIn: parent; text: cc.editing ? qsTr("Listo") : qsTr("Editar controles")
-                       color: cc.editing ? "white" : Theme.dark ? "#B8B8BC" : "#5A5A5E"; font.family: Theme.font; font.pixelSize: px(12); font.weight: cc.editing ? Font.DemiBold : Font.Medium }
+                       color: cc.editing ? "white" : Theme.label; font.family: Theme.font; font.pixelSize: px(12); font.weight: cc.editing ? Font.DemiBold : Font.Medium }
                 MouseArea { id: ema; anchors.fill: parent; hoverEnabled: true; onClicked: cc.editing = !cc.editing }
             }
         }

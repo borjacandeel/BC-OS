@@ -637,6 +637,8 @@ AppWindow {
                             Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.hairline }
                             FileModel { id: cm; Component.onCompleted: open(colItem.modelData.path) }
                             ListView {
+                                id: colList
+                                EdgeFade { flick: colList }
                                 anchors.fill: parent; anchors.margins: 4; clip: true; model: cm
                                 delegate: Rectangle {
                                     required property string name
@@ -657,6 +659,8 @@ AppWindow {
                         width: 230; height: parent.height; color: "transparent"
                         Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.hairline }
                         ListView {
+                            id: colNow
+                            EdgeFade { flick: colNow }
                             anchors.fill: parent; anchors.margins: 4; clip: true; model: Files
                             delegate: Rectangle {
                                 required property int index
@@ -782,6 +786,8 @@ AppWindow {
                     }
                 }
                 ListView {
+                    id: found
+                    EdgeFade { flick: found; visible: found.visible }
                     visible: win.searchAll
                     anchors.fill: parent; anchors.margins: 10; clip: true
                     model: Quick.fileResults

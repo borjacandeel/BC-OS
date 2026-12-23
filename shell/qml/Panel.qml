@@ -916,9 +916,7 @@ LayerWindow {
                 Spotlight {
                     id: spotlight
                     Component.onCompleted: root.spotlightRef = spotlight
-                    // Centrado; si la vista previa no cabe a la derecha (pantallas pequeñas), todo se corre lo justo a la izquierda
-                    x: { const c = Math.round((pop.width - width) / 2); return Math.max(8, Math.min(c, pop.width - width - previewW - 8)) }
-                    Behavior on x { enabled: spotlight.visible; NumberAnimation { duration: Theme.d(220); easing: Theme.springSmooth } }
+                    x: Math.max(8, Math.round((pop.width - width) / 2))
                     y: Math.round(pop.height * 0.22)
                     visible: opacity > 0
                     opacity: UiState.spotlightOpen ? 1 : 0

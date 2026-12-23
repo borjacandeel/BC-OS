@@ -418,7 +418,7 @@ En el login solo aparecen **BC OS** y **Dotfiles**. La sesión por defecto tambi
 - Iconos: tema MacOS-Like (elegido por el creador), que imita el estilo de macOS; los de Apple no se copian (copyright).
 - Sin GPU, las ventanas de terceros dibujan sus propias esquinas (CSD); las esquinas del compositor por software son opcionales en Ajustes ▸ General.
 - Duraciones, curvas y algunas medidas son estimaciones (Apple no las publica); ver «Sin confirmar» en [`ESTADO.md`](docs/escritorio/ESTADO.md).
-- Generales: el bloqueo de BC es una capa del panel (si el panel cae, entra swaylock con `ext-session-lock`); contraseña por defecto pública y SSH activo (solo para máquinas virtuales).
+- Generales: el bloqueo de BC es una capa del panel (si el panel cae, entra swaylock con `ext-session-lock`); contraseña por defecto pública (cámbiala; SSH viene apagado).
 
 ---
 

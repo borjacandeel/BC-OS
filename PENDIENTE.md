@@ -92,22 +92,22 @@ Orden: primero ★ (1, 2, 5, 11, 19, 41, 51, 52, 54, 72), luego el resto. Antes/
 - [x] M53. Iconos de batería del widget más grandes
 - [x] M54. Nombres de iconos legibles sobre fondos con rayas ★
 - [x] M55. Más contraste en la barra de menús
-- [~] M56. Dock claro menos gris y más cristal
-- [~] M57. Mismo tono en todos los widgets en oscuro
-- [ ] M58. Elegir el tamaño de cada widget
-- [ ] M59. Widget de Música
-- [ ] M60. Widget de Fotos
-- [ ] M61. Guías al colocar widgets
+- [x] M56. Dock claro menos gris y más cristal
+- [x] M57. Mismo tono en todos los widgets en oscuro
+- [~] M58. Elegir el tamaño de cada widget
+- [~] M59. Widget de Música
+- [~] M60. Widget de Fotos
+- [~] M61. Guías al colocar widgets
 
 **Estética · Ventanas**
-- [~] M62. Barras laterales claras menos grises
-- [~] M63. Que no se adivine el logo del fondo detrás
-- [~] M64. Fundido inferior en las listas (hoy se corta la última fila)
+- [x] M62. Barras laterales claras menos grises
+- [x] M63. Que no se adivine el logo del fondo detrás
+- [x] M64. Fundido inferior en las listas (hoy se corta la última fila)
 - [ ] M65. Menos tamaños de letra (unos 20)
 - [ ] M66. Menos radios de esquina (unos 20)
 - [ ] M67. Pasar las 96 duraciones sueltas al tema común
 - [ ] M68. Pasar los 66 colores sueltos al tema común
-- [~] M69. Agrandar los textos de menos de 10 px
+- [x] M69. Agrandar los textos de menos de 10 px
 - [ ] M70. Dibujos propios en carpetas y listas vacías
 - [ ] M71. Redimensionar con más suavidad
 
@@ -123,17 +123,17 @@ Orden: primero ★ (1, 2, 5, 11, 19, 41, 51, 52, 54, 72), luego el resto. Antes/
 - [ ] M80. Tienda: icono propio (el actual recuerda al de Apple; icon-designer)
 - [ ] M81. Instalador: icono propio (icon-designer)
 - [x] M82. Emoji: última fila cortada
-- [~] M83. Calendario: rejilla más ligera
-- [~] M84. Reloj: versión clara
+- [x] M83. Calendario: rejilla más ligera
+- [x] M84. Reloj: versión clara
 
 **Estética · Paneles**
-- [~] M85. Centro de notificaciones: título ilegible sobre rayas
-- [~] M86. Centro de control: más contraste en claro
-- [~] M87. Spotlight: unir resultados y vista previa
-- [~] M88. Botón «Editar controles» más integrado
+- [x] M85. Centro de notificaciones: título ilegible sobre rayas
+- [x] M86. Centro de control: más contraste en claro
+- [x] M87. Spotlight: unir resultados y vista previa
+- [x] M88. Botón «Editar controles» más integrado
 
 **Estética · Arranque y sesión**
-- [~] M89. Bienvenida: quitar el escritorio fantasma de detrás
+- [x] M89. Bienvenida: quitar el escritorio fantasma de detrás
 - [ ] M90. Menú de arranque a la resolución de la pantalla
 - [ ] M91. Logo en el mismo sitio de GRUB al inicio de sesión
 - [ ] M92. Inicio de sesión con el fondo de escritorio del usuario

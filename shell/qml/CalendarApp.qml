@@ -26,7 +26,7 @@ AppWindow {
     readonly property var loc: Qt.locale(AppConfig.language)
     readonly property var colors: ["#0A84FF", "#FF453A", "#30D158", "#FF9F0A", "#BF5AF2"]
     readonly property var dowNames: [qsTr("lun"), qsTr("mar"), qsTr("mié"), qsTr("jue"), qsTr("vie"), qsTr("sáb"), qsTr("dom")]
-    readonly property color lineColor: Theme.dark ? "#313131" : "#E2E2E2"
+    readonly property color lineColor: Theme.dark ? "#292929" : "#ECECEE"
     readonly property color todayRed: Theme.dark ? "#FF453A" : "#FF3B30"
 
     function two(n) { return ("0" + n).slice(-2) }
@@ -384,7 +384,7 @@ AppWindow {
                 }
                 close(); return L
             }
-            T { x: 0; width: tv.lw - 6; y: 48; horizontalAlignment: Text.AlignRight; text: qsTr("todo el día"); font.pixelSize: 9; color: Theme.textSecondary }
+            T { x: 0; width: tv.lw - 6; y: 48; horizontalAlignment: Text.AlignRight; text: qsTr("todo el día"); font.pixelSize: 10; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 9; color: Theme.textSecondary }
             Repeater {
                 model: tv.n
                 Item {

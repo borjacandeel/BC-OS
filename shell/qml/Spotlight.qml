@@ -8,9 +8,13 @@ Item {
     function px(v) { return Math.round(v * s) }
     // macOS 27: barra de 520 pt muy redondeada y, debajo, los resultados en una tarjeta de vidrio aparte
     readonly property int barH: px(64)
-    width: px(560)
+    // Con resultados que se pueden previsualizar crece a la derecha: lista y vista previa en la misma tarjeta
+    readonly property bool wide: results.some(r => r.kind === "file" || r.kind === "app")
+    readonly property int listW: px(560)
+    width: listW + (wide ? px(300) : 0)
+    Behavior on width { enabled: sp.visible; NumberAnimation { duration: Theme.d(220); easing: Theme.springSmooth } }
     // Como en macOS 27: la lista de resultados tiene un alto máximo y se desplaza por dentro
-    readonly property real listH: Math.min(list.contentHeight, px(420))
+    readonly property real listH: Math.max(wide ? px(250) : 0, Math.min(list.contentHeight, px(420)))
     height: barH + (results.length ? px(12) + listH + px(16) : 0)
     property var results: []
     property int selected: 0
@@ -97,25 +101,23 @@ Item {
     // Vista previa a la derecha del resultado elegido (como el panel de Spotlight en macOS): imagen, primeras líneas
     // de un texto o el icono grande de la app o carpeta, con nombre, tipo, tamaño y fecha. Aparece deslizándose.
     readonly property var cur: results[selected] || null
-    readonly property bool canPreview: cur !== null && (cur.kind === "file" || cur.kind === "app")
+    readonly property bool canPreview: wide && cur !== null && cur.kind !== "header"
     readonly property string ext: cur && cur.kind === "file" ? cur.title.split(".").pop().toLowerCase() : ""
     readonly property bool isImage: ["jpg", "jpeg", "png", "webp", "gif", "bmp", "svg"].indexOf(ext) >= 0
     readonly property bool isText: ["txt", "md", "qml", "js", "py", "sh", "c", "cpp", "h", "json", "conf", "ini", "lua", "rs", "css", "html", "xml", "csv", "log"].indexOf(ext) >= 0
     readonly property var info: cur && cur.kind === "file" && !cur.dir ? Quick.fileInfo(cur.path) : ({})
-    readonly property real previewW: canPreview && results.length > 0 ? px(312) : 0
     Item {
         id: pv
         visible: opacity > 0.01
         opacity: sp.canPreview && sp.results.length > 0 ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Theme.d(160); easing: Theme.springSmooth } }
-        x: sp.width + px(12) + (sp.canPreview ? 0 : -px(16)); y: sp.barH + px(12)
-        Behavior on x { NumberAnimation { duration: Theme.d(220); easing: Theme.springSmooth } }
-        width: px(300); height: Math.max(px(260), sp.listH + px(16))
-        Glass { anchors.fill: parent; radius: px(28); tintBoost: 0.4 }
+        x: sp.listW - px(8); y: sp.barH + px(12)
+        width: sp.width - x; height: sp.listH + px(16); clip: true
+        Rectangle { x: 0; y: px(18); width: 1; height: parent.height - px(36); color: Theme.separator }
         MouseArea { anchors.fill: parent; enabled: pv.opacity > 0.5; onClicked: sp.run(sp.cur) }
         Item {
             id: pvTop
-            x: px(20); y: px(20); width: parent.width - px(40); height: parent.height - px(20) - meta.height - px(36)
+            x: px(20); y: px(20); width: px(268); height: parent.height - px(20) - meta.height - px(36)
             Image {
                 visible: sp.isImage; anchors.fill: parent; fillMode: Image.PreserveAspectFit; asynchronous: true
                 source: sp.isImage && sp.cur ? Quick.mini(sp.cur.path) : ""; sourceSize: Qt.size(px(520), px(520)); smooth: true
@@ -136,19 +138,19 @@ Item {
                 sourceSize: Qt.size(256, 256)
             }
             Icon {
-                visible: !sp.isImage && !sp.isText && sp.cur !== null && sp.cur.kind === "file"
+                visible: !sp.isImage && !sp.isText && sp.cur !== null && sp.cur.kind !== "app"
                 anchors.centerIn: parent; size: px(96); color: sp.cur && sp.cur.dir ? Theme.accent : Theme.labelSecondary
-                name: sp.cur && sp.cur.dir ? "folder-symbolic" : "folder-documents-symbolic"
+                name: !sp.cur ? "" : sp.cur.kind === "action" ? "preferences-system-symbolic" : sp.cur.kind === "calc" ? "view-grid-symbolic" : sp.cur.dir ? "folder-symbolic" : "folder-documents-symbolic"
             }
         }
         Column {
             id: meta
-            x: px(20); anchors.bottom: parent.bottom; anchors.bottomMargin: px(20); width: parent.width - px(40); spacing: px(2)
+            x: px(20); anchors.bottom: parent.bottom; anchors.bottomMargin: px(20); width: px(268); spacing: px(2)
             Text { width: parent.width; elide: Text.ElideMiddle; horizontalAlignment: Text.AlignHCenter; text: sp.cur ? sp.cur.title : ""
                    color: Theme.label; font.family: Theme.font; font.pixelSize: px(15); font.weight: Font.DemiBold }
             Text { width: parent.width; elide: Text.ElideMiddle; horizontalAlignment: Text.AlignHCenter; color: Theme.labelSecondary
                    font.family: Theme.font; font.pixelSize: px(12)
-                   text: !sp.cur ? "" : sp.cur.kind === "app" ? qsTr("Aplicación") : sp.cur.dir ? qsTr("Carpeta") + " · " + sp.cur.sub
+                   text: !sp.cur ? "" : sp.cur.kind === "app" ? qsTr("Aplicación") : sp.cur.kind !== "file" ? (sp.cur.sub || "") : sp.cur.dir ? qsTr("Carpeta") + " · " + sp.cur.sub
                          : [sp.info.kind ? sp.info.kind.charAt(0).toUpperCase() + sp.info.kind.slice(1) : "", sp.info.size].filter(x => x).join(" · ") }
             Rectangle { visible: sp.cur !== null && sp.cur.kind === "file" && !sp.cur.dir; width: parent.width; height: 1; color: Theme.separator }
             Text { visible: sp.cur !== null && sp.cur.kind === "file" && !sp.cur.dir; width: parent.width; elide: Text.ElideRight; horizontalAlignment: Text.AlignHCenter
@@ -194,7 +196,7 @@ Item {
     }
     ListView {
         id: list
-        y: sp.barH + px(20); x: px(8); width: parent.width - px(16); height: sp.listH
+        y: sp.barH + px(20); x: px(8); width: sp.listW - px(20); height: sp.listH
         clip: true; boundsBehavior: Flickable.StopAtBounds; highlightMoveDuration: Theme.dur(120)
         interactive: contentHeight > height
         model: sp.results.slice(0, 14)
@@ -210,7 +212,10 @@ Item {
             Image { visible: modelData.kind === "app"; x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width
                     source: Quick.mini(modelData.iconPath || Quick.iconPath("application-x-executable")); sourceSize: Qt.size(96, 96); smooth: true; mipmap: true }
             LiveIcon { visible: live && modelData.kind === "app"; x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width; appId: modelData.id || "" }
-            Rectangle { visible: modelData.kind !== "app" && !parent.header; x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width; radius: px(10)
+            readonly property bool pic: modelData.kind === "file" && /\.(jpe?g|png|webp|gif|bmp|svg)$/i.test(modelData.title)
+            Image { id: th; visible: parent.pic && status === Image.Ready; x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width; fillMode: Image.PreserveAspectFit
+                    asynchronous: true; smooth: true; source: parent.pic ? Quick.mini(modelData.path) : ""; sourceSize: Qt.size(96, 96) }
+            Rectangle { visible: modelData.kind !== "app" && !parent.header && !th.visible; x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width; radius: px(10)
                         color: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06)
                         Icon { anchors.centerIn: parent; size: px(22); color: Theme.label
                                name: modelData.kind === "file" ? (modelData.dir ? "folder-symbolic"

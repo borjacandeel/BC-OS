@@ -22,6 +22,9 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 - **Imagen más ligera**: el antivirus y las herramientas de compilar (127 MB comprimidos) ya no vienen de serie; `yay` instala estas últimas la primera vez que hacen falta.
 - **Dotfiles (bspwm)** es ahora un paquete aparte, `bc-dotfiles`, que se puede quitar.
 - Actualizaciones con 6 descargas a la vez y limpieza automática de cachés viejas.
+- **Spotlight en una sola tarjeta**: resultados y vista previa juntos, con la miniatura de cada foto en la lista.
+- **Cristal más limpio**: las barras laterales y los paneles con texto difuminan mucho más lo de detrás (ya no se adivina el logo del fondo) y son menos grises en claro; el Dock claro deja ver más color y los widgets oscuros comparten el mismo tono.
+- Centro de control con más contraste en claro y «Editar controles» del mismo cristal; Calendario con la rejilla más ligera; Bienvenida con fondo propio, sin el escritorio detrás.
 - Las miniaturas se guardan en disco: de 51 a 0,24 ms cada una.
 - Con una app abierta sin usar ya no se lanzan programas de fondo (33 → 0 en 45 s).
 - Los botones de las ventanas de otros programas siguen a su ventana 25 veces antes.

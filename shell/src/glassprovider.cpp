@@ -103,7 +103,10 @@ QImage GlassProvider::requestImage(const QString &id, QSize *size, const QSize &
     const int x = qBound(1 - w, p[0].toInt(), sw - 1), y = qBound(1 - h, p[1].toInt(), sh - 1);
     const QString path = wallpaperPath();
     // Radio del desenfoque según el nivel de BC Adaptive Renderer (px a 1080p: ultra 32 … mínimo 18)
-    const int radius = qMax(10, RenderEngine::blurPxAtomic() * sh / 1080);
+    // Barras laterales («L») y paneles con texto («P»): desenfoque ×6, solo queda una mancha de color; con el normal se
+    // adivinaba el logo del fondo entre las filas
+    const bool soft = p.value(8) == "L" || p.value(8) == "P";
+    const int radius = qMax(10, RenderEngine::blurPxAtomic() * sh / 1080) * (soft ? 6 : 1);
     const QString key = path + QString::number(QFileInfo(path).lastModified().toSecsSinceEpoch()) + QString("@%1x%2r%3").arg(sw).arg(sh).arg(radius);
     QImage blur;
     {

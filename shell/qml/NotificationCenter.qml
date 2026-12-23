@@ -63,7 +63,7 @@ Item {
     // Cristal que se mantiene alineado con el fondo al desplazar la columna o recolocarse
     component NGlass: Glass {
         id: ng
-        anchors.fill: parent; tintBoost: 0.18
+        anchors.fill: parent; tintBoost: Theme.dark ? 0.42 : 0.18
         Connections { target: flick; function onContentYChanged() { ng.sync() } }
         Connections { target: ng.parent; function onYChanged() { ng.sync() } ignoreUnknownSignals: true }
         Connections { target: ng.parent ? ng.parent.parent : null; function onYChanged() { ng.sync() } ignoreUnknownSignals: true }
@@ -113,9 +113,11 @@ Item {
         // Cabecera: título centrado a 32 bajo la barra y × a la derecha; las tarjetas empiezan a 50
         Item {
             width: parent.width; height: px(50)
-            Text { x: px(1); y: px(32) - height / 2; text: qsTr("Centro de notificaciones"); color: nc.lightBg ? "#1D1D1F" : Theme.barText
+            // Fondos con rayas o detalle: placa tenue detrás del título
+            Rectangle { visible: nc.busyBg; x: -px(9); y: px(32) - height / 2; width: ncT.implicitWidth + px(20); height: px(28); radius: height / 2; color: nc.lightBg ? Qt.rgba(1, 1, 1, 0.55) : Qt.rgba(0, 0, 0, 0.34) }
+            Text { id: ncT; x: px(1); y: px(32) - height / 2; text: qsTr("Centro de notificaciones"); color: nc.lightBg ? "#1D1D1F" : Theme.barText
                    font.family: Theme.font; font.pixelSize: px(17); font.weight: Font.DemiBold
-                   style: nc.lightBg ? Text.Normal : nc.busyBg ? Text.Outline : Text.Raised; styleColor: Qt.rgba(0, 0, 0, nc.busyBg ? 0.55 : 0.18) }
+                   style: nc.lightBg ? Text.Normal : nc.busyBg ? Text.Normal : Text.Raised; styleColor: Qt.rgba(0, 0, 0, 0.18) }
             Cross { visible: Notifications.history.length > 0; anchors.right: parent.right; y: px(32) - height / 2; onClicked: Notifications.clearHistory() }
         }
         Repeater {

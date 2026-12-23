@@ -112,6 +112,7 @@ AppWindow {
                 required property string filePath
                 required property string name
                 width: ListView.view.width; height: kind === "imagen" ? 120 : 0; visible: kind === "imagen"
+                opacity: Theme.edge(ListView.view, y, height)
                 Rectangle { anchors.centerIn: th; width: th.paintedWidth + 8; height: th.paintedHeight + 8; radius: 5; color: "transparent"
                             border.width: 3; border.color: win.index === index ? Theme.accent : "transparent" }
                 Image { id: th; anchors.horizontalCenter: parent.horizontalCenter; y: 6; width: parent.width - 40; height: 92; fillMode: Image.PreserveAspectFit

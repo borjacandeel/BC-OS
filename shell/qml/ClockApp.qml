@@ -216,6 +216,7 @@ AppWindow {
             id: lapList
             x: parent.width * 0.15; y: 290; width: parent.width * 0.7; height: parent.height - y - 16; clip: true
             OverlayScroll { flick: lapList }
+            EdgeFade { flick: lapList }
             model: win.swMs > 0 ? [win.swMs - win.laps.reduce((a, b) => a + b, 0)].concat(win.laps) : []
             readonly property real best: win.laps.length > 1 ? Math.min.apply(null, win.laps) : -1
             readonly property real worst: win.laps.length > 1 ? Math.max.apply(null, win.laps) : -1

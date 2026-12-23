@@ -85,7 +85,7 @@ Item {
         visible: root.isOn(wid)
         x: root.layout[wid] ? root.layout[wid][0] * root.s : root.defPos(wid).x
         y: root.layout[wid] ? root.layout[wid][1] * root.s : root.defPos(wid).y
-        Glass { anchors.fill: parent; radius: root.px(Theme.widgetRadius); tintBoost: 0.18 }
+        Glass { anchors.fill: parent; radius: root.px(Theme.widgetRadius); tintBoost: Theme.dark ? 0.42 : 0.18; soft: false }   // oscuro: tinte firme, el mismo tono en todos caiga lo que caiga detrás
         Item { id: inner; anchors.fill: parent; opacity: root.apagado ? 0.78 : 1
                Behavior on opacity { NumberAnimation { duration: Theme.d(320); easing: Theme.springSmooth } } }
         // Arrastrar desde cualquier zona sin controles (como en macOS: se coge el widget entero)

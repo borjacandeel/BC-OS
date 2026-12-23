@@ -42,7 +42,12 @@ Item {
     Keys.onLeftPressed: if (step > 0) step--
     Keys.onReturnPressed: next()
 
-    Rectangle { anchors.fill: parent; color: Theme.lightUi ? Qt.rgba(0.95, 0.95, 0.97, 0.97) : Qt.rgba(0.02, 0.03, 0.07, 0.97) }
+    // Fondo opaco: el de pantalla muy desenfocado bajo un velo. (Antes, un velo al 97 % dejaba ver el escritorio como un fantasma.)
+    // Se lee a 24 px de ancho y se amplía suavizado: un desenfoque enorme que no cuesta nada
+    Rectangle { anchors.fill: parent; color: Theme.lightUi ? "#F2F2F7" : "#0B0C12" }
+    Image { anchors.fill: parent; asynchronous: true; smooth: true; fillMode: Image.PreserveAspectCrop; sourceSize.width: 24
+            source: Settings.wallpaper ? "file://" + Settings.wallpaper : ""; opacity: status === Image.Ready ? (Theme.lightUi ? 0.22 : 0.30) : 0
+            Behavior on opacity { NumberAnimation { duration: Theme.dur(300) } } }
     MouseArea { anchors.fill: parent }   // no deja pasar clics
 
     component Chip: Rectangle {

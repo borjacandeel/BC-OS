@@ -307,6 +307,7 @@ AppWindow {
                 GridView {
                     id: grid
                     OverlayScroll { flick: grid }
+                    EdgeFade { flick: grid; visible: grid.visible }
                     visible: win.view === "icons"
                     anchors.fill: parent; anchors.margins: 10
                     cellWidth: Math.max(100, Math.floor(width / Math.max(1, Math.floor(width / 108)))); cellHeight: 104
@@ -356,6 +357,7 @@ AppWindow {
                     ListView {
                         id: list
                         OverlayScroll { flick: list }
+                        EdgeFade { flick: list }
                         y: 28; x: 10; width: parent.width - 20; height: parent.height - 28; clip: true
                         model: Files; boundsBehavior: Flickable.DragAndOvershootBounds
                         delegate: Rectangle {
@@ -412,8 +414,8 @@ AppWindow {
                         Text { id: fmtT; x: 10; anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 190); elide: Text.ElideRight
                                text: win.filters.length ? win.filters[win.filterIdx].name : ""; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
                         Rectangle { anchors.right: parent.right; anchors.rightMargin: 3; anchors.verticalCenter: parent.verticalCenter; width: 18; height: 18; radius: 5; color: Theme.accent
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; y: 0; text: "⌃"; color: "white"; font.pixelSize: 8; font.bold: true }
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; y: 6; text: "⌄"; color: "white"; font.pixelSize: 8; font.bold: true } }
+                            Text { anchors.horizontalCenter: parent.horizontalCenter; y: -1; text: "⌃"; color: "white"; font.pixelSize: 10; font.bold: true }
+                            Text { anchors.horizontalCenter: parent.horizontalCenter; y: 5; text: "⌄"; color: "white"; font.pixelSize: 10; font.bold: true } }
                         MouseArea { anchors.fill: parent; enabled: win.filters.length > 1; onClicked: { win.pathMenu = false; win.filterMenu = !win.filterMenu } }
                     }
                 }

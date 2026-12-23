@@ -44,6 +44,7 @@ Item {
     // una sola capa por fotograma en vez de siete (por software, la diferencia entre ir fluido o a golpes)
     property bool vignette: false       // Mission Control: oscurecido y viñeta dentro de la misma imagen
     property bool bare: false           // sin texto encima (Dock): cristal más limpio, sin la compresión de brillo para leer
+    property bool soft: tintBoost >= 0.4 // paneles con texto: desenfoque mayor, sin formas reconocibles detrás
     property real shade: 0              // campo de búsqueda: oscurecido por arriba (macOS 27 en modo oscuro)
     readonly property real tintAlpha: Settings.reduceTransparency ? 0.97 : Math.max(0, Math.min(0.97,
         // Con el desenfoque del compositor, el tinte que haga falta para leer encima de lo que hay ahí
@@ -71,7 +72,7 @@ Item {
     // calcula en otro hilo y solo se muestra cuando está listo, así las animaciones (paneles que aparecen, Dock que se
     // amplía, ventanas que se mueven) no se frenan esperando al recorte. Como mucho uno cada 70 ms (16 ms moviendo).
     readonly property string want: !Quick.realBlur && g.width > 2 && g.height > 2
-        ? "image://glass/" + [g.gp.x, g.gp.y, Math.round(g.width), Math.round(g.height), Math.round(g.radius), Math.round(g.scrW), Math.round(g.scrH), g.version].join("_") + (g.leftOnly ? "_L" : "_R") + (g.moving || g.resizing || !Render.lens ? "_M" : "_N") + g.material
+        ? "image://glass/" + [g.gp.x, g.gp.y, Math.round(g.width), Math.round(g.height), Math.round(g.radius), Math.round(g.scrW), Math.round(g.scrH), g.version].join("_") + (g.leftOnly ? "_L" : g.soft ? "_P" : "_R") + (g.moving || g.resizing || !Render.lens ? "_M" : "_N") + g.material
         : ""
     property int front: 0
     property string asked: ""
