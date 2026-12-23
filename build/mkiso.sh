@@ -27,7 +27,7 @@ bc_chroot "$R" bash -c "mkinitcpio -c /etc/mkinitcpio-live.conf -k /boot/$KIMG -
 if [ "$ARCH" = x86_64 ] && [ -d "$R/usr/lib/grub/i386-pc" ]; then
   bc_chroot "$R" grub-mkimage -d /usr/lib/grub/i386-pc -O i386-pc-eltorito -p /boot/grub -o /tmp/bc-eltorito.img \
     biosdisk iso9660 part_gpt part_msdos fat search search_label configfile normal linux echo ls test all_video gfxterm \
-    gfxmenu png font bitmap_scale vbe   # (tema de BC OS en el menú de arranque)
+    gfxmenu png smbios font bitmap_scale vbe   # (tema de BC OS en el menú de arranque)
   mv "$R/tmp/bc-eltorito.img" "$T/eltorito.img"; cp "$R/usr/lib/grub/i386-pc/boot_hybrid.img" "$T/boot_hybrid.img"
 fi
 cp "$R/boot/initramfs-live.img" "$T/initramfs-live.img"; rm -f "$R/boot/initramfs-live.img" "$R/etc/mkinitcpio-live.conf"
@@ -74,11 +74,13 @@ if [ -f "$T/eltorito.img" ]; then
   cat > "$T/iso/boot/grub/grub.cfg" <<G
 search --no-floppy --label $LABEL --set=root
 set gfxmode=auto
+if smbios --type 1 --get-string 5 --set bc_equipo; then
+  if [ "\$bc_equipo" = "VirtualBox" ]; then set gfxmode=1920x1080,1440x900,1280x800,1024x768,auto; fi
+fi
 set gfxpayload=keep
 terminal_output gfxterm
 loadfont \$prefix/themes/bcos/inter-16.pf2
 loadfont \$prefix/themes/bcos/inter-22.pf2
-loadfont \$prefix/themes/bcos/inter-sb-22.pf2
 loadfont \$prefix/themes/bcos/mono-14.pf2
 set theme=\$prefix/themes/bcos/theme.txt
 set timeout_style=menu

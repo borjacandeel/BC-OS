@@ -1,5 +1,5 @@
 #!/bin/sh
-# GRUB de BC OS con su tema (fondo azul noche, logo, Inter, selección de cristal).
+# GRUB de BC OS con su tema (fondo negro, logo y lista, como el arranque de un Mac).
 #   sudo bc-grub configurar        → tema + /boot/grub/grub.cfg con las entradas de BC OS (lo llama bc-actualizar)
 #   sudo bc-grub instalar [disco]  → instala GRUB (UEFI o BIOS), lo pone primero en el arranque y lo configura
 # Las entradas salen de /boot/loader/entries/bcos*.conf (las mismas que systemd-boot: núcleo, initrd y opciones).
@@ -30,6 +30,26 @@ windows() {
   done
 }
 
+# Resolución del menú. En un equipo real, la nativa de la pantalla. En una máquina virtual «auto» suele ser 800x600: se
+# pide la mayor de las habituales que quepa en la ventana (la que usa ahora el sistema). Si ninguna vale, «auto».
+modo() {
+  [ -z "${BC_GRUB_MODO:-}" ] || { echo "$BC_GRUB_MODO"; return; }
+  [ -z "${BC_BOOT:-}" ] || { echo auto; return; }
+  nativo=""
+  for c in "${BC_GRUB_DRM:-/sys/class/drm}"/card*-*; do
+    [ "$(cat "$c/status" 2>/dev/null)" = connected ] || continue
+    nativo="$(head -n1 "$c/modes" 2>/dev/null)"; [ -z "$nativo" ] || break
+  done
+  case "$nativo" in [0-9]*x[0-9]*) ;; *) echo auto; return ;; esac
+  if systemd-detect-virt -q --vm 2>/dev/null; then
+    l=""
+    for m in 1920x1200 1920x1080 1680x1050 1600x900 1440x900 1280x1024 1280x800 1280x720 1024x768; do
+      [ "${m%x*}" -gt "${nativo%x*}" ] || [ "${m#*x}" -gt "${nativo#*x}" ] || l="$l$m,"
+    done
+    echo "${l}auto"
+  else echo "$nativo,auto"; fi
+}
+
 configurar() {
   WIN="${BC_GRUB_WINDOWS:-}"   # (pruebas: salida de bc-windows ya hecha)
   [ -n "${BC_BOOT:-}" ] || WIN="$(bc-windows 2>/dev/null || true)"
@@ -42,12 +62,15 @@ configurar() {
     echo "insmod part_gpt"; echo "insmod part_msdos"; echo "insmod fat"; echo "insmod ext2"
     [ -z "$WIN" ] || { echo "insmod ntfs"; echo "insmod chain"; [ "$UEFI" = 1 ] || echo "insmod drivemap"; }
     echo "insmod all_video"; echo "insmod gfxterm"; echo "insmod gfxmenu"; echo "insmod font"; echo "insmod png"
-    echo "set gfxmode=auto"; echo "set gfxpayload=keep"
+    echo "set gfxmode=$(modo)"
+    # Imágenes: el equipo se conoce al arrancar. En VirtualBox el firmware deja 800x600 en mitad de la ventana
+    [ -z "${BC_BOOT:-}" ] || printf 'if smbios --type 1 --get-string 5 --set bc_equipo; then\n  if [ "$bc_equipo" = "VirtualBox" ]; then set gfxmode=1920x1080,1440x900,1280x800,1024x768,auto; fi\nfi\n'
+    echo "set gfxpayload=keep"
     # Las fuentes DESPUÉS de gfxterm: cargadas antes, la de 22 px hace fallar gfxterm con gfxmode=auto
     # («glyphs too large to fit on screen») y GRUB cae al menú de texto sin tema (reproducido en QEMU/OVMF).
     echo "terminal_output gfxterm"
     # La de ancho fijo, la última: es la que GRUB usa por defecto en la consola (con la de 22 px se cuelga en 800x600 o menos)
-    for f in inter-16 inter-22 inter-sb-22 mono-14; do echo "loadfont \$prefix/themes/bcos/$f.pf2"; done
+    for f in inter-16 inter-22 mono-14; do echo "loadfont \$prefix/themes/bcos/$f.pf2"; done
     echo "set theme=\$prefix/themes/bcos/theme.txt"
     echo "set timeout_style=menu"; echo "set timeout=$TIMEOUT"; echo "set default=0"
     hechos=""

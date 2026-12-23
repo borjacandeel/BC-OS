@@ -39,7 +39,7 @@ C
   bc_chroot "$r" grub-mkimage -d "/usr/lib/grub/$t" -O "$t" -p /grub -c /tmp/bc-grub-md/early.cfg \
     -m /tmp/bc-grub-md/md.tar -o /tmp/bc-grub.efi \
     memdisk tar part_gpt part_msdos fat iso9660 loopback normal configfile test regexp search search_label search_fs_file \
-    search_fs_uuid echo ls all_video efi_gop gfxterm gfxmenu png font linux chain || return 1
+    search_fs_uuid echo ls all_video efi_gop gfxterm gfxmenu png font linux chain smbios || return 1
   mv "$r/tmp/bc-grub.efi" "$d/EFI/BOOT/$efin.nuevo" || return 1; rm -rf "$r/tmp/bc-grub-md"
   cp "$r/usr/lib/grub/$t/"*.mod "$r/usr/lib/grub/$t/"*.lst "$d/grub/$t/" || return 1
   # En la ISO no hay respaldo: systemd-boot no arranca desde loopback (como CD, falla con «Assertion 'dp' failed»)
