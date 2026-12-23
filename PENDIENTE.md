@@ -68,23 +68,23 @@ Orden: primero ★ (1, 2, 5, 11, 19, 41, 51, 52, 54, 72), luego el resto. Antes/
 **Rendimiento · Arranque y apagado**
 - [ ] M34. Medir el arranque real y quitar lo más lento ★
 - [ ] M35. Arranque inicial solo con los módulos del equipo
-- [~] M36. SSH apagado de serie
-- [~] M37. Bluetooth solo si hay adaptador
+- [x] M36. SSH apagado de serie (se enciende en Ajustes ▸ General ▸ Envío cercano ▸ Acceso remoto)
+- [x] M37. Bluetooth solo si hay adaptador (ya era así: comprobado en la unidad de Arch)
 - [ ] M38. Precargar el escritorio mientras se escribe la contraseña
 - [ ] M39. Medir y recortar el apagado
 - [ ] M40. Medir la vuelta del reposo (necesita el PC)
 
 **Rendimiento · Disco y memoria**
-- [~] M41. Adelgazar la ISO (2,04 GB; límite de GitHub 2,15 GB) ★
-- [~] M42. Quitar ClamAV de serie
-- [~] M43. bspwm como paquete opcional
-- [~] M44. Herramientas de compilación opcionales
-- [ ] M45. Fondos en AVIF o JPEG XL (42 MB)
+- [~] M41. Adelgazar la ISO (2,04 GB; límite de GitHub 2,15 GB) ★ — quitados 127 MB de paquetes; falta medir al compilar la próxima ISO
+- [x] M42. Quitar ClamAV de serie (31 MB menos; se instala desde la Tienda)
+- [x] M43. bspwm como paquete opcional (metapaquete bc-dotfiles, que se puede quitar)
+- [x] M44. Herramientas de compilación opcionales (96 MB menos; yay las instala la primera vez)
+- [-] M45. Fondos en AVIF o JPEG XL (42 MB) — medido: ahorraría unos 25 MB (1 % de la ISO) a cambio de otra dependencia, una segunda compresión y de romper las rutas de fondos ya elegidos
 - [ ] M46. Instalador: copiar con todos los núcleos
 - [ ] M47. Medir la memoria tras 8 horas de uso
-- [~] M48. Descargas de actualizaciones en paralelo
+- [x] M48. Descargas de actualizaciones en paralelo (6 a la vez)
 - [ ] M49. Actualizaciones que bajen solo lo cambiado
-- [~] M50. Limpiar cachés viejas automáticamente
+- [x] M50. Limpiar cachés viejas automáticamente (paquetes, semanal; miniaturas y cristal, a diario)
 
 **Estética · Escritorio**
 - [x] M51. Widget Baterías: sobra un tercio vacío ★
@@ -92,7 +92,7 @@ Orden: primero ★ (1, 2, 5, 11, 19, 41, 51, 52, 54, 72), luego el resto. Antes/
 - [x] M53. Iconos de batería del widget más grandes
 - [x] M54. Nombres de iconos legibles sobre fondos con rayas ★
 - [x] M55. Más contraste en la barra de menús
-- [ ] M56. Dock claro menos gris y más cristal
+- [~] M56. Dock claro menos gris y más cristal
 - [~] M57. Mismo tono en todos los widgets en oscuro
 - [ ] M58. Elegir el tamaño de cada widget
 - [ ] M59. Widget de Música
@@ -100,14 +100,14 @@ Orden: primero ★ (1, 2, 5, 11, 19, 41, 51, 52, 54, 72), luego el resto. Antes/
 - [ ] M61. Guías al colocar widgets
 
 **Estética · Ventanas**
-- [ ] M62. Barras laterales claras menos grises
-- [ ] M63. Que no se adivine el logo del fondo detrás
-- [ ] M64. Fundido inferior en las listas (hoy se corta la última fila)
+- [~] M62. Barras laterales claras menos grises
+- [~] M63. Que no se adivine el logo del fondo detrás
+- [~] M64. Fundido inferior en las listas (hoy se corta la última fila)
 - [ ] M65. Menos tamaños de letra (unos 20)
 - [ ] M66. Menos radios de esquina (unos 20)
 - [ ] M67. Pasar las 96 duraciones sueltas al tema común
 - [ ] M68. Pasar los 66 colores sueltos al tema común
-- [ ] M69. Agrandar los textos de menos de 10 px
+- [~] M69. Agrandar los textos de menos de 10 px
 - [ ] M70. Dibujos propios en carpetas y listas vacías
 - [ ] M71. Redimensionar con más suavidad
 
@@ -123,17 +123,17 @@ Orden: primero ★ (1, 2, 5, 11, 19, 41, 51, 52, 54, 72), luego el resto. Antes/
 - [ ] M80. Tienda: icono propio (el actual recuerda al de Apple; icon-designer)
 - [ ] M81. Instalador: icono propio (icon-designer)
 - [x] M82. Emoji: última fila cortada
-- [ ] M83. Calendario: rejilla más ligera
-- [ ] M84. Reloj: versión clara
+- [~] M83. Calendario: rejilla más ligera
+- [~] M84. Reloj: versión clara
 
 **Estética · Paneles**
-- [ ] M85. Centro de notificaciones: título ilegible sobre rayas
-- [ ] M86. Centro de control: más contraste en claro
-- [ ] M87. Spotlight: unir resultados y vista previa
-- [ ] M88. Botón «Editar controles» más integrado
+- [~] M85. Centro de notificaciones: título ilegible sobre rayas
+- [~] M86. Centro de control: más contraste en claro
+- [~] M87. Spotlight: unir resultados y vista previa
+- [~] M88. Botón «Editar controles» más integrado
 
 **Estética · Arranque y sesión**
-- [ ] M89. Bienvenida: quitar el escritorio fantasma de detrás
+- [~] M89. Bienvenida: quitar el escritorio fantasma de detrás
 - [ ] M90. Menú de arranque a la resolución de la pantalla
 - [ ] M91. Logo en el mismo sitio de GRUB al inicio de sesión
 - [ ] M92. Inicio de sesión con el fondo de escritorio del usuario

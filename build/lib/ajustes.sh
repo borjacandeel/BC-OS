@@ -12,3 +12,7 @@ install -D -m755 -t "$2/usr/lib/bc" "$1/usr/lib/bc/bc-sonido-energia" "$1/usr/li
 install -d "$2/usr/lib/systemd/system/multi-user.target.wants"
 ln -sf ../bc-wifi-pais.path "$2/usr/lib/systemd/system/multi-user.target.wants/bc-wifi-pais.path"
 ln -sf ../bc-vbox.service "$2/usr/lib/systemd/system/multi-user.target.wants/bc-vbox.service"
+# Limpieza de cachés de cada usuario (una vez al día)
+install -D -m644 "$1/usr/share/user-tmpfiles.d/bc-cache.conf" "$2/usr/share/user-tmpfiles.d/bc-cache.conf"
+install -d "$2/usr/lib/systemd/user/timers.target.wants"
+ln -sf ../systemd-tmpfiles-clean.timer "$2/usr/lib/systemd/user/timers.target.wants/systemd-tmpfiles-clean.timer"

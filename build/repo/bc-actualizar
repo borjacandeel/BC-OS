@@ -88,6 +88,10 @@ systemctl enable bluetooth.service NetworkManager-dispatcher.service >/dev/null 
 # Actualizaciones automáticas diarias (equipos instalados antes de que existieran)
 command -v bc-modulos >/dev/null 2>&1 && { bc-modulos || true; }
 systemctl enable bc-autoactualizar.timer >/dev/null 2>&1 || true
+# Descargas en paralelo y limpieza semanal de paquetes viejos (equipos ya instalados)
+if grep -q '^#ParallelDownloads' /etc/pacman.conf; then sed -i 's/^#ParallelDownloads.*/ParallelDownloads = 6/' /etc/pacman.conf
+elif ! grep -q '^ParallelDownloads' /etc/pacman.conf; then sed -i 's/^\[options\]/[options]\nParallelDownloads = 6/' /etc/pacman.conf; fi
+systemctl enable paccache.timer >/dev/null 2>&1 || true
 # TRIM semanal (SSD)
 systemctl enable fstrim.timer >/dev/null 2>&1 || true
 systemctl enable --now bc-gpu-freq.service >/dev/null 2>&1 || true   # gráfica Intel: sin tirones (frecuencia mínima)

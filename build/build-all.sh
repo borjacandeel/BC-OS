@@ -16,7 +16,7 @@ bc_binfmt; bc_mount "$R"; trap 'bc_umount "$R"' EXIT
 sed -i 's/^CheckSpace/#CheckSpace/' "$R/etc/pacman.conf"
 bc_rootfs_keys "$R" "$ARCH"
 bc_chroot "$R" pacman -Syu --noconfirm --disable-sandbox
-PK="$(bc_packages "$ARCH")"
+PK="$(bc_packages "$ARCH") $(bc_packages_dotfiles)"
 # Si falta algún paquete en esta arquitectura, se instala el resto uno a uno (y se avisa)
 bc_chroot "$R" bash -c "pacman -S --needed --noconfirm --disable-sandbox $PK" || \
   for p in $PK; do bc_chroot "$R" pacman -S --needed --noconfirm --disable-sandbox "$p" || echo "AVISO: no se pudo instalar $p ($ARCH)"; done

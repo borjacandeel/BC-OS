@@ -31,7 +31,10 @@ bc_rootfs_keys() {
   if [ "$a" = aarch64 ]; then bc_chroot "$r" bash -c "pacman-key --init && pacman-key --populate archlinuxarm"
   else bc_chroot "$r" bash -c "pacman-key --init && pacman-key --populate archlinux"; fi
 }
+# Entorno Dotfiles (bspwm): paquetes de bc-dotfiles, que se puede quitar
+bc_packages_dotfiles() { grep -v '^#' "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/packages/dotfiles.txt" | grep -v '^$' | tr '\n' ' '; }
 # Lista de paquetes de la imagen adaptada a la arquitectura
+# (sin herramientas de compilar ni antivirus: 127 MB menos. yay instala las primeras la primera vez que hacen falta)
 bc_packages() {
   local a="${1:-${BC_ARCH:-aarch64}}" here; here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
   local pk; pk="$(grep -v '^#' "$here/packages/base.txt" | grep -v '^$' | tr '\n' ' ')"

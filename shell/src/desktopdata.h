@@ -203,6 +203,12 @@ public:
     Q_INVOKABLE static QString terminalPref();                 // "" (automática), ghostty, bc, alacritty, foot
     Q_INVOKABLE static bool setTerminalPref(const QString &t);
     Q_INVOKABLE static bool hasProgram(const QString &name);
+    // Acceso remoto (SSH): apagado de serie. Encenderlo o apagarlo pide autorización
+    Q_PROPERTY(bool remoteLogin READ remoteLogin NOTIFY remoteLoginChanged)
+    bool remoteLogin() const { return m_remote; }
+    Q_INVOKABLE void refreshRemoteLogin();
+    Q_INVOKABLE void setRemoteLogin(bool on);
+    Q_SIGNAL void remoteLoginChanged();
     // Bloqueo a prueba de fallos: marca en $XDG_RUNTIME_DIR/bc-bloqueado mientras la pantalla está bloqueada.
     // Si el panel se cae bloqueado, la sesión lanza swaylock y el panel, al volver, se vuelve a bloquear.
     Q_INVOKABLE static void setLockFlag(bool on);
@@ -254,6 +260,7 @@ private:
     void handleTree(const QByteArray &json);
     void pollWindow();
     int m_searchSeq = 0;
+    bool m_remote = false;
     struct FileSearch; std::unique_ptr<FileSearch> m_search;
     QVariantMap m_media;
     int m_busy = 0;

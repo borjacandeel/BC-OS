@@ -66,6 +66,8 @@ install -D -m755 "$HERE/overlay/usr/lib/bc/bc-instantanea" "$R/usr/lib/bc/bc-ins
 install -D -m644 -t "$R/usr/share/libalpm/hooks" "$HERE"/overlay/usr/share/libalpm/hooks/*.hook
 install -m755 "$HERE/overlay/usr/bin/bc-restaurar" "$HERE/overlay/usr/bin/bc-rendimiento" "$R/usr/bin/"
 sh "systemctl enable paccache.timer 2>/dev/null || true"
+# Descargas en paralelo
+sh "sed -i 's/^#*ParallelDownloads.*/ParallelDownloads = 6/' /etc/pacman.conf; grep -q ^ParallelDownloads /etc/pacman.conf || sed -i 's/^\[options\]/[options]\nParallelDownloads = 6/' /etc/pacman.conf"
 # Diálogos Abrir/Guardar de BC para todas las apps (backend de xdg-desktop-portal: bc-shell --portal)
 install -D -m644 "$HERE/overlay/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.bc.service" "$R/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.bc.service"
 install -D -m644 "$HERE/overlay/usr/share/xdg-desktop-portal/portals/bc.portal" "$R/usr/share/xdg-desktop-portal/portals/bc.portal"
@@ -205,11 +207,10 @@ if [[ "${BC_KEEP_FIRMWARE:-0}" != "1" && "${BC_ARCH:-aarch64}" != x86_64 ]]; the
 fi
 sh "pacman -Q labwc >/dev/null 2>&1 && pacman -Rns --noconfirm --disable-sandbox labwc || true"
 source "$HERE/lib/rootfs.sh"
-PKS="$(bc_packages "${BC_ARCH:-aarch64}")"
-# yay: instalar del AUR como en Arch (necesita git y base-devel, ya en la lista base)
+PKS="$(bc_packages "${BC_ARCH:-aarch64}") $(bc_packages_dotfiles)"
+# yay: instalar del AUR como en Arch (pide las herramientas de compilar la primera vez)
 source "$HERE/lib/yay.sh"; bc_yay "$R" "${BC_ARCH:-aarch64}" || echo "Aviso: no se pudo instalar yay"
 sh "pacman -S --needed --noconfirm --disable-sandbox $PKS" || for p in $PKS; do sh "pacman -S --needed --noconfirm --disable-sandbox $p" || echo "AVISO: falta $p"; done
-# gcc se queda: base-devel lo necesita para compilar paquetes del AUR con yay
 # x86_64: firmware GSP de NVIDIA Turing y posteriores (cientos de MB, solo para nouveau en esas tarjetas, que suelen
 # usar el controlador propietario): fuera para que la ISO no pase de 2 GiB. Kepler, Maxwell y Pascal (p. ej. GT 710)
 # se quedan con el suyo. Una actualización del paquete los vuelve a poner en el sistema instalado.
@@ -250,7 +251,9 @@ sh "systemctl --global enable pipewire.socket pipewire-pulse.socket wireplumber.
 # Servicios mínimos
 sh "systemctl disable systemd-networkd systemd-networkd.socket systemd-networkd-wait-online 2>/dev/null || true"
 rm -f "$R"/etc/systemd/network/*.network
-sh "systemctl enable NetworkManager NetworkManager-dispatcher systemd-timesyncd systemd-resolved nftables sshd bluetooth"
+sh "systemctl enable NetworkManager NetworkManager-dispatcher systemd-timesyncd systemd-resolved nftables bluetooth"
+# SSH apagado de serie: se enciende en Ajustes ▸ Acceso remoto. bluetoothd solo arranca si hay adaptador (udev y su propia condición)
+sh "systemctl disable sshd 2>/dev/null || true"
 install -D -m644 "$HERE/overlay/etc/ssh/sshd_config.d/10-bcos.conf" "$R/etc/ssh/sshd_config.d/10-bcos.conf"
 install -D -m644 "$HERE/overlay/etc/nftables.conf" "$R/etc/nftables.conf"
 

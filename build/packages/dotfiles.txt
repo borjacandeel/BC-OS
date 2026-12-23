@@ -1,0 +1,25 @@
+# Entorno Dotfiles (bspwm, X11): va en la imagen, pero en un metapaquete aparte (bc-dotfiles) que se puede quitar
+xorg-server
+xorg-xinit
+xorg-xrandr
+xorg-xsetroot
+xorg-xrdb
+xorg-setxkbmap
+xorg-xset
+xorg-xinput
+xf86-input-libinput
+xclip
+maim
+slop
+feh
+bspwm
+sxhkd
+polybar
+picom
+rofi
+dunst
+pcmanfm
+wmname
+xsecurelock
+xss-lock
+gnome-themes-extra

@@ -5894,6 +5894,22 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <source>Copiado</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Acceso remoto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inicio de sesión remoto (SSH)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Para entrar desde otro equipo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Permite entrar en este equipo con un terminal desde otro. Usa una contraseña segura antes de activarlo.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Spotlight</name>

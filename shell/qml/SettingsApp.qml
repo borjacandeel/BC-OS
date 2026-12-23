@@ -1339,6 +1339,7 @@ AppWindow {
         // 24 Envío cercano
         Page { idx: 24; sourceComponent: Column {
             spacing: 10
+            Component.onCompleted: Quick.refreshRemoteLogin()
             HeaderCard { m: win.subs.find((x) => x.idx === 24); text: qsTr("Manda archivos a equipos de tu misma red, cifrados y sin pasar por internet.") }
             Group {
                 SwRow { label: qsTr("Recibir de equipos de la red local"); on: Settings.nearbyShare; onToggled: (v) => Settings.nearbyShare = v }
@@ -1349,6 +1350,12 @@ AppWindow {
                                    Text { anchors.right: parent.right; visible: parent.text === "" && !parent.activeFocus; text: qsTr("El del sistema"); color: Theme.textSecondary; font: parent.font } } }
             }
             Hint { width: parent.width; text: qsTr("Siempre se pregunta antes de recibir y los archivos van a Descargas. Para enviar: en Archivos, Compartir ▸ Enviar a un equipo cercano. Con iPhone, Android, Windows y macOS funciona mediante la app gratuita LocalSend, abierta en los dos lados.") }
+            Section { text: qsTr("Acceso remoto") }
+            Group {
+                SwRow { label: qsTr("Inicio de sesión remoto (SSH)"); on: Quick.remoteLogin; onToggled: (v) => Quick.setRemoteLogin(v) }
+                Row2 { readonly property string ip: Quick.remoteLogin ? ((Quick.netInfo()[0] || {}).ip || "") : ""; visible: ip !== ""; label: qsTr("Para entrar desde otro equipo"); value: "ssh " + Sessions.currentUserName() + "@" + ip }
+            }
+            Hint { width: parent.width; text: qsTr("Permite entrar en este equipo con un terminal desde otro. Usa una contraseña segura antes de activarlo.") }
         } }
 
         // 23 Huella y contraseña

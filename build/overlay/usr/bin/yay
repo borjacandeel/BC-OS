@@ -1,0 +1,12 @@
+#!/bin/sh
+# yay con las herramientas de compilar bajo demanda: BC OS no las trae de serie (ocupan más de 300 MB instaladas) y se
+# instalan la primera vez que se compila algo del AUR. Consultar, buscar o quitar no las necesita.
+real=/usr/lib/bc/yay
+case "${1:-}" in
+  -[QRDFTVhPG]*|--query|--remove|--database|--files|--deptest|--version|--help|--show|--getpkgbuild|-S[sipgl]*|-Sc*) exec "$real" "$@" ;;
+esac
+if [ "$(id -u)" != 0 ] && ! pacman -Qq base-devel >/dev/null 2>&1; then
+  echo "Para instalar del AUR hacen falta las herramientas de compilar (unos 100 MB de descarga). Solo se pregunta esta vez."
+  sudo pacman -S --needed base-devel || { echo "Sin ellas no se puede compilar." >&2; exit 1; }
+fi
+exec "$real" "$@"

@@ -5902,6 +5902,22 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <source>Copiado</source>
         <translation>Copied</translation>
     </message>
+    <message>
+        <source>Acceso remoto</source>
+        <translation>Remote Access</translation>
+    </message>
+    <message>
+        <source>Inicio de sesión remoto (SSH)</source>
+        <translation>Remote Login (SSH)</translation>
+    </message>
+    <message>
+        <source>Para entrar desde otro equipo</source>
+        <translation>To log in from another computer</translation>
+    </message>
+    <message>
+        <source>Permite entrar en este equipo con un terminal desde otro. Usa una contraseña segura antes de activarlo.</source>
+        <translation>Lets you access this computer with a terminal from another one. Use a strong password before turning it on.</translation>
+    </message>
 </context>
 <context>
     <name>Spotlight</name>

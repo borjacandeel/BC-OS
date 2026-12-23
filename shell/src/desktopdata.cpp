@@ -1200,6 +1200,12 @@ bool QuickTools::setTerminalPref(const QString &t) {
     f.write(t.toUtf8() + "\n");
     return f.commit();
 }
+void QuickTools::refreshRemoteLogin() {
+    run("systemctl", {"is-active", "sshd.service"}, [this](int, const QString &o) { m_remote = o.trimmed() == "active"; emit remoteLoginChanged(); });
+}
+void QuickTools::setRemoteLogin(bool on) {
+    run("pkexec", {"/usr/bin/systemctl", on ? "enable" : "disable", "--now", "sshd.service"}, [this](int, const QString &) { refreshRemoteLogin(); }, 120000);
+}
 bool QuickTools::hasProgram(const QString &name) { return !QStandardPaths::findExecutable(name).isEmpty(); }
 bool QuickTools::storeBusy() {
     return QFileInfo::exists(QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation) + "/bc-tienda-ocupada");

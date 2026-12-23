@@ -3,6 +3,7 @@
 #include <QFile>
 #include <QRegularExpression>
 #include <QSaveFile>
+#include <QStandardPaths>
 #include <algorithm>
 
 bool SessionList::validId(const QString &id) {
@@ -13,7 +14,7 @@ bool SessionList::validId(const QString &id) {
 QVariantMap SessionList::parseDesktop(const QString &text, const QString &id) {
     QVariantMap m;
     bool inEntry = false;
-    QString name, exec, comment, type = "wayland";
+    QString name, exec, comment, tryExec, type = "wayland";
     int order = 100;
     for (const QString &raw : text.split('\n')) {
         const QString l = raw.trimmed();
@@ -24,11 +25,13 @@ QVariantMap SessionList::parseDesktop(const QString &text, const QString &id) {
         const QString k = l.left(eq).trimmed(), v = l.mid(eq + 1).trimmed();
         if (k == "Name") name = v;
         else if (k == "Exec") exec = v;
+        else if (k == "TryExec") tryExec = v;
         else if (k == "Comment") comment = v;
         else if (k == "X-BC-Type") type = v == "x11" ? "x11" : "wayland";
         else if (k == "X-BC-Order") order = v.toInt();
     }
     if (name.isEmpty() || exec.isEmpty() || !validId(id)) return m;
+    if (!tryExec.isEmpty() && QStandardPaths::findExecutable(tryExec).isEmpty()) return m;   // entorno sin instalar (bc-dotfiles)
     m = QVariantMap{{"id", id}, {"name", name}, {"comment", comment}, {"exec", exec}, {"type", type}, {"order", order}};
     return m;
 }
