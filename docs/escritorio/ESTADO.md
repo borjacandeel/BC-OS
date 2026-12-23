@@ -194,3 +194,14 @@ Fuentes: `CachyOS/CachyOS-Settings` (323f895) y la guía `fernbacher/cachyos-opt
 - **Widgets (`DesktopWidgets.qml`)**: `Settings.widgetLayout` guarda posición, `_activos` y `_tam` (`p`, `m`, `g`). `snap()` busca el hueco alineado (bordes y separación de los demás) y, si se suelta encima de otro, el libre más cercano. El clic y el arrastre los atiende el propio widget (`tapped`): un `MouseArea` encima impediría moverlo.
 - **MPRIS (`src/mpris.*`)**: Música aparece en el bus al sonar la primera canción, no antes. La carátula incrustada se copia a `$XDG_RUNTIME_DIR` (una sola a la vez). Prueba: `musica_en_el_bus`.
 - **Cristal «suave»**: `Glass.soft` (con `tintBoost` ≥ 0,4) difumina seis veces más, para que no se adivine el fondo tras los textos; los widgets del escritorio no lo usan.
+
+## Arranque, gráfica e inicio de sesión (2026-12-23)
+- **LTO** (`-DBC_LTO=ON`, solo en lo que se publica): 24,6 → 20,3 MB, misma velocidad. `-march=x86-64-v3`: sin diferencia en `tools/bench/render-bench.sh`, así que no hay versión aparte; PGO, descartado por lo mismo.
+- **`bc-prueba-gpu`** (`shell/gpu/prueba.c`): EGL sin pantalla, cuatro capas de 1920×1080 y dos desenfoques. `bc-session` guarda el resultado en `gpu-medida` (clave: kernel y renderizador). Hyprland hasta 14 ms por fotograma; con nouveau, hasta 4 ms, porque la GPU no sube de frecuencia. Sin medida, decide el modelo, como antes.
+- **swayfx «ligero»**: `bc-render-apply` ya no vuelve a encender desenfoque y sombras.
+- **initramfs**: en un equipo real el instalador pone `keyboard autodetect` y un preset con `-fallback` (sin autodetect), que usa «modo seguro». En máquinas virtuales y en la imagen no cambia. `bc-drivers` añade el gancho `microcode`.
+- **Copia del instalador**: primero `/usr` en trozos con `xargs -P` (hasta 6; 2 en disco giratorio) y luego la pasada completa de `rsync`, que es la que decide si vale.
+- **Inicio de sesión**: `image://fondo/…` lee la copia de `/var/lib/bc-greeter` a la medida de la pantalla. `bc-greeter-session` precarga el escritorio con prioridad mínima si hay más de 1,5 GB libres.
+- **Foto de usuario**: `/var/lib/bc-greeter/foto-<momento>-<usuario>.png`, ya recortada en círculo (`Settings.setUserPhoto`, `Avatar.qml`).
+- **Logo al 38 % de la altura** en GRUB, Plymouth, entrada (`Splash.qml`) y salida del login. Las filas de GRUB miden 30 px: con 24 se cortaban las letras con rabo.
+- **bspwm y la escala**: GTK 3 y Firefox no leen `Xft.dpi` de `xrdb`, solo XSETTINGS: `bc-xdisplay` lanza `xsettingsd` con `Xft/DPI`. El tamaño de los iconos de pcmanfm se lee de `libfm.conf`, no de `pcmanfm.conf`; los nombres tienen siempre 100 px de ancho.

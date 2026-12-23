@@ -4,6 +4,7 @@ xorg-xinit
 xorg-xrandr
 xorg-xsetroot
 xorg-xrdb
+xsettingsd
 xorg-setxkbmap
 xorg-xset
 xorg-xinput

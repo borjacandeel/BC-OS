@@ -1572,6 +1572,20 @@
     ],
     "category": "status"
   },
+  "bc-installer": {
+    "es": "Instalar BC OS",
+    "tags": [
+      "instalar",
+      "instalador",
+      "disco",
+      "flecha",
+      "install",
+      "installer",
+      "drive",
+      "BC"
+    ],
+    "category": "apps"
+  },
   "gnome-software": {
     "es": "Tienda",
     "tags": [
@@ -1581,7 +1595,8 @@
       "apps",
       "software",
       "store",
-      "BC"
+      "descargar",
+      "flecha"
     ],
     "category": "apps"
   },

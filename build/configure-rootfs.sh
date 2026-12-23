@@ -92,7 +92,7 @@ if ! grep -q '^\[bc\]' "$R/etc/pacman.conf"; then
 fi
 # Iconos propios de las apps de BC (estilo Golden Gate, icons/src/app) como bc-<app> en hicolor
 HI="$R/usr/share/icons/hicolor/scalable/apps"; mkdir -p "$HI"
-for pair in bc-files:system-file-manager bc-settings:preferences-system bc-monitor:utilities-system-monitor bc-store:gnome-software \
+for pair in bc-files:system-file-manager bc-settings:preferences-system bc-monitor:utilities-system-monitor bc-store:gnome-software bc-installer:bc-installer \
             bc-terminal:utilities-terminal bc-calculator:accessories-calculator bc-notes:accessories-notes bc-preview:multimedia-photo-viewer \
             bc-calendar:bc-calendar bc-reminders:bc-reminders bc-music:multimedia-audio-player \
             bc-clock:bc-clock bc-assistant:bc-assistant bc-restore:bc-restore; do

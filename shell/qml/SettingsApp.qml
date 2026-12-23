@@ -402,9 +402,7 @@ AppWindow {
                     width: parent.width; height: 48; radius: 8
                     color: win.page === 4 && um.pressed ? Theme.tileFill : "transparent"
                     readonly property var me: Users.users.find(u => u.name === Sessions.currentUserName()) || Users.users[0]
-                    RoundGrad { x: 6; y: 1; width: 38; height: 38; radius: 19; from: "#8E9BB2"; to: "#5A6478"
-                                Text { anchors.centerIn: parent; text: acc.me ? acc.me.display.charAt(0).toUpperCase() : "?"; color: "white"
-                                       font.family: Theme.fontFamily; font.pixelSize: 17; font.weight: Font.DemiBold } }
+                    Avatar { x: 6; y: 1; user: acc.me ? acc.me.name : ""; display: acc.me ? acc.me.display : "" }
                     Label { x: 52; y: 4; width: parent.width - 58; elide: Text.ElideRight; text: acc.me ? acc.me.display : ""; font.weight: Font.Bold }
                     Text { x: 52; y: 22; text: qsTr("Cuenta de BC OS"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
                     MouseArea { id: um; anchors.fill: parent; onClicked: win.page = 4 }
@@ -1187,8 +1185,15 @@ AppWindow {
                 model: Users.users
                 Rectangle {
                     width: parent.width; height: 56; radius: 12; color: Theme.cardBg
-                    Rectangle { x: 12; anchors.verticalCenter: parent.verticalCenter; width: 36; height: 36; radius: 18; color: "#4A5F91"
-                        Text { anchors.centerIn: parent; text: modelData.display.charAt(0).toUpperCase(); color: "white"; font.family: Theme.fontFamily; font.pixelSize: 17; font.weight: Font.DemiBold } }
+                    id: uRow
+                    readonly property bool mine: modelData.name === Sessions.currentUserName()
+                    Avatar { id: uAv; x: 12; anchors.verticalCenter: parent.verticalCenter; width: 36; user: modelData.name; display: modelData.display }
+                    Row {
+                        visible: uRow.mine; spacing: 8
+                        anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
+                        SmallBtn { visible: uAv.photo !== ""; text: qsTr("Quitar foto"); onClicked: Settings.setUserPhoto("") }
+                        SmallBtn { text: qsTr("Cambiar foto…"); onClicked: Settings.chooseUserPhoto(qsTr("Elige tu foto")) }
+                    }
                     Label { x: 60; y: 9; text: modelData.display }
                     Hint { x: 60; y: 31; text: modelData.name }
                 }

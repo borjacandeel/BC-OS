@@ -5960,6 +5960,18 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <source>Permite entrar en este equipo con un terminal desde otro. Usa una contraseña segura antes de activarlo.</source>
         <translation>Lets you access this computer with a terminal from another one. Use a strong password before turning it on.</translation>
     </message>
+    <message>
+        <source>Quitar foto</source>
+        <translation>Remove photo</translation>
+    </message>
+    <message>
+        <source>Cambiar foto…</source>
+        <translation>Change photo…</translation>
+    </message>
+    <message>
+        <source>Elige tu foto</source>
+        <translation>Choose your photo</translation>
+    </message>
 </context>
 <context>
     <name>Spotlight</name>

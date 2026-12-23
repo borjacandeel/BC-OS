@@ -18,7 +18,7 @@ Rectangle {
         gradient: Gradient { GradientStop { position: 0; color: "#0B2347" } GradientStop { position: 1; color: "transparent" } }
         opacity: 0.55
     }
-    Brand { id: logo; anchors.centerIn: parent; logoHeight: 64; scale: 0.94 }
+    Brand { id: logo; anchors.horizontalCenter: parent.horizontalCenter; y: parent.height * 0.38 - height / 2; logoHeight: 64; scale: 0.94 }
 
     // Se arranca con un temporizador (no ligado a la visibilidad de la capa) y un seguro garantiza
     // que la pantalla de carga nunca se quede encima del escritorio aunque la animación no corra.

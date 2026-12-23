@@ -119,17 +119,19 @@ AppWindow {
                 id: songs; x: 16; y: 26; width: parent.width - 32; height: parent.height - 26; clip: true
                 OverlayScroll { flick: songs }
                 EdgeFade { flick: songs }
-                model: win.list
+                model: win.list; reuseItems: true
                 delegate: Rectangle {
+                    id: sg
                     required property var modelData
                     required property int index
+                    readonly property var cells: [modelData.title, modelData.artist, modelData.album]
                     width: songs.width; height: 28; radius: 5
                     color: modelData.i === Music.current ? Qt.rgba(0.98, 0.18, 0.28, 0.18) : (index % 2 ? Theme.tileFill : "transparent")
                     Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: modelData.i === Music.current ? (Music.playing ? "♪" : "‖") : ""; color: win.red; font.pixelSize: 12 }
                     Row {
                         anchors.verticalCenter: parent.verticalCenter
-                        Repeater { model: [ { v: modelData.title, w: 0.45 }, { v: modelData.artist, w: 0.27 }, { v: modelData.album, w: 0.28 } ]
-                            Text { required property var modelData; width: hdr.width * modelData.w; leftPadding: 30; rightPadding: 8; elide: Text.ElideRight; text: modelData.v
+                        Repeater { model: [0.45, 0.27, 0.28]        // fijo: al reutilizar la fila solo cambia el texto
+                            Text { required property real modelData; required property int index; width: hdr.width * modelData; leftPadding: 30; rightPadding: 8; elide: Text.ElideRight; text: sg.cells[index]
                                    color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 } }
                     }
                     MouseArea { anchors.fill: parent; onDoubleClicked: Music.play(modelData.i) }
@@ -149,7 +151,7 @@ AppWindow {
             readonly property int cols: Math.max(2, Math.floor((width + 20) / 206))
             x: 24; y: 54; width: parent.width - 28; height: parent.height - 54; clip: true
             cellWidth: Math.floor((parent.width - 48 + 20) / cols); cellHeight: cellWidth + 34
-            model: win.groups
+            model: win.groups; reuseItems: true
             EdgeFade { flick: shelf }
             OverlayScroll { flick: shelf }
             delegate: Item {
@@ -177,7 +179,7 @@ AppWindow {
             id: tracks
             visible: win.section !== "songs" && win.album !== null
             x: 24; width: parent.width - 28; height: parent.height; clip: true
-            model: win.album ? win.album.songs : []
+            model: win.album ? win.album.songs : []; reuseItems: true
             EdgeFade { flick: tracks }
             OverlayScroll { flick: tracks }
             header: Item {

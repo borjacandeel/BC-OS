@@ -10,6 +10,13 @@ find_package(LayerShellQt QUIET)
 find_library(PAM_LIBRARY pam REQUIRED)
 qt_standard_project_setup()
 
+# Optimización entre archivos (LTO): el programa ocupa un 17 % menos (24,6 → 20,3 MB) y tarda lo mismo. En las compilaciones
+# que se publican (build-shell.sh, build-repo.sh); en desarrollo no, para enlazar rápido
+option(BC_LTO "Optimización entre archivos al enlazar" OFF)
+if(BC_LTO AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    add_compile_options(-flto=auto)
+    add_link_options(-flto=auto)
+endif()
 add_library(bccommon STATIC src/appconfig.h src/appconfig.cpp src/appsettings.h src/appsettings.cpp src/powercontrol.h src/powercontrol.cpp
     src/userlist.h src/userlist.cpp)
 target_link_libraries(bccommon PUBLIC Qt6::Core Qt6::Gui)
@@ -28,11 +35,11 @@ set(BC_QML_FILES
     qml/Theme.qml qml/Icons.qml qml/IconCache.qml qml/Icon.qml qml/Wallpaper.qml
     qml/TopBar.qml qml/Dock.qml qml/AppIcon.qml
     qml/FileGlyph.qml qml/EjectGlyph.qml qml/EdgeFade.qml qml/QuickLookCard.qml qml/ControlCenter.qml qml/NotificationCard.qml qml/NotifIcon.qml qml/Brand.qml
-    qml/LoginPanel.qml qml/Spinner.qml qml/WorkProgress.qml qml/SheetScrim.qml qml/RoundGrad.qml qml/Tip.qml qml/Glint.qml qml/EyeDropper.qml qml/PowerButton.qml qml/PowerDialog.qml qml/BigClock.qml qml/LockScreen.qml
+    qml/LoginPanel.qml qml/Avatar.qml qml/Spinner.qml qml/WorkProgress.qml qml/SheetScrim.qml qml/RoundGrad.qml qml/Tip.qml qml/Glint.qml qml/EyeDropper.qml qml/PowerButton.qml qml/PowerDialog.qml qml/BigClock.qml qml/LockScreen.qml
     qml/Splash.qml qml/AppWindow.qml qml/Preparado.qml qml/MonitorApp.qml qml/SettingsApp.qml qml/LauncherPanel.qml qml/StoreApp.qml
     qml/Glass.qml qml/MenuBar.qml qml/DesktopWidgets.qml qml/DockGG.qml qml/ControlCenterGG.qml
     qml/NotificationCenter.qml qml/WeatherCard.qml qml/CoverArt.qml qml/NetInfo.qml qml/NowPlaying.qml qml/BatteryRings.qml qml/CalendarCard.qml qml/SkipGlyph.qml qml/Spotlight.qml qml/Launchpad.qml qml/Genie.qml qml/SnapFrame.qml qml/FilesTreeRows.qml qml/FileRow.qml qml/PopMenu.qml qml/ImageTools.qml qml/MemoriesView.qml qml/HudButton.qml qml/AuthDialog.qml qml/NearbyPanel.qml qml/NearbyCard.qml qml/AssistantCore.qml qml/Confetti.qml qml/WhatsNew.qml qml/AssistantPanel.qml qml/asistente.js qml/AnimatedWallpaper.qml qml/Screensaver.qml qml/MissionControl.qml qml/AppSwitcher.qml qml/DesktopIcons.qml qml/DeskLabel.qml qml/CalculatorApp.qml qml/NotesApp.qml qml/PreviewApp.qml qml/RemindersApp.qml qml/CalendarApp.qml qml/SidebarGlass.qml qml/MusicApp.qml qml/InstallerApp.qml qml/TextCursor.qml qml/FieldInset.qml qml/StageStrip.qml qml/ChooserApp.qml qml/Popover.qml qml/Stepper.qml qml/ToolBtn.qml qml/Segmented.qml qml/ColorPicker.qml qml/ColorWell.qml qml/FontPicker.qml qml/ClockApp.qml qml/LiveIcon.qml qml/TabularText.qml)
-set(BC_GREETER_QML qml/Greeter.qml qml/LoginPanel.qml qml/Spinner.qml qml/WorkProgress.qml qml/SheetScrim.qml qml/RoundGrad.qml qml/Tip.qml qml/Glint.qml qml/EyeDropper.qml qml/PowerButton.qml qml/PowerDialog.qml qml/BigClock.qml
+set(BC_GREETER_QML qml/Greeter.qml qml/LoginPanel.qml qml/Avatar.qml qml/Spinner.qml qml/WorkProgress.qml qml/SheetScrim.qml qml/RoundGrad.qml qml/Tip.qml qml/Glint.qml qml/EyeDropper.qml qml/PowerButton.qml qml/PowerDialog.qml qml/BigClock.qml
     qml/Theme.qml qml/Icons.qml qml/IconCache.qml qml/Icon.qml qml/Wallpaper.qml qml/Brand.qml qml/UiState.qml qml/AppMenus.qml qml/TextCursor.qml)
 foreach(f ${BC_QML_FILES} qml/Greeter.qml)
     get_filename_component(n ${f} NAME)
@@ -45,7 +52,7 @@ qt_add_qml_module(bc-shell
     URI BCShell
     VERSION 1.0
     QML_FILES ${BC_QML_FILES}
-    RESOURCES assets/BC-logo-blanco.svg assets/BC-logo-oscuro.svg assets/wallpaper-default.png assets/wallpaper-login.png assets/window-shadow.png assets/modelos/u2netp.bin
+    RESOURCES assets/BC-logo-blanco.svg assets/BC-logo-oscuro.svg assets/wallpaper-default.png assets/wallpaper-login.png assets/window-shadow.png
 )
 
 # Bucles de cálculo de las herramientas de imagen: vectorizados aunque el resto vaya con -O2
@@ -98,6 +105,17 @@ qt_add_translations(bc-greeter
 qt_add_resources(bc-greeter bcicons_g PREFIX /BCShell/icons BASE ${CMAKE_CURRENT_SOURCE_DIR}/assets/icons FILES ${BC_ICON_FILES})
 target_link_libraries(bc-greeter PRIVATE bccommon bcrender Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::Network)
 install(TARGETS bc-shell bc-greeter RUNTIME DESTINATION bin)
+install(FILES assets/modelos/u2netp.bin DESTINATION share/bc/modelos)     # red que separa el sujeto de una foto (2 MB: fuera del programa)
+# Prueba rápida de la gráfica: bc-session elige con ella el compositor
+find_library(BC_EGL EGL)
+find_library(BC_GLES GLESv2)
+find_path(BC_EGL_H EGL/eglext.h)
+if(BC_EGL AND BC_GLES AND BC_EGL_H)
+    enable_language(C)
+    add_executable(bc-prueba-gpu gpu/prueba.c)
+    target_link_libraries(bc-prueba-gpu PRIVATE ${BC_EGL} ${BC_GLES})
+    install(TARGETS bc-prueba-gpu RUNTIME DESTINATION lib/bc)
+endif()
 add_executable(bc-x11-area x11/area.cpp)   # sesión bspwm: hueco de la barra para los iconos del escritorio
 target_link_libraries(bc-x11-area PRIVATE ${CMAKE_DL_LIBS})
 install(TARGETS bc-x11-area RUNTIME DESTINATION lib/bc)

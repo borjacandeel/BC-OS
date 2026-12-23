@@ -130,7 +130,8 @@ V fromGray(const QImage &g) {
 
 QImage ImageLab::subjectMask(const QImage &src, const QString &model) {
     if (src.width() < 24 || src.height() < 24) return {};
-    QFile f(model);
+    static const QString own = qEnvironmentVariable("BC_MODELOS", "/usr/share/bc/modelos") + "/u2netp.bin";
+    QFile f(model.isEmpty() ? own : model);
     if (!f.open(QIODevice::ReadOnly)) return {};
     constexpr int S = TinyNet::Side; constexpr size_t N = size_t(S) * S;
     const Rgb I = planes(src.scaled(S, S, Qt::IgnoreAspectRatio, Qt::SmoothTransformation));

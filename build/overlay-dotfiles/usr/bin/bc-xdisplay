@@ -34,8 +34,13 @@ apply() {
   done
   # Escala de la interfaz de BC OS → ppp de X (1 = 96, 1,25 = 120, 1,5 = 144, 2 = 192)
   esc="$(cat "$CFG/escala" 2>/dev/null)"; case "$esc" in 1|1.25|1.5|1.75|2) ;; *) esc=1 ;; esac
-  dpi=$(awk -v e="$esc" 'BEGIN{printf "%d", 96*e}')
+  dpi=$(LC_ALL=C awk -v e="$esc" 'BEGIN{printf "%d", 96*e}')
   echo "Xft.dpi: $dpi" | xrdb -merge 2>/dev/null
+  # Las apps GTK y Firefox no leen eso, solo XSETTINGS: sin xsettingsd salían con la letra a la mitad en pantallas 2×
+  if command -v xsettingsd >/dev/null 2>&1; then
+    printf 'Xft/DPI %d\n' $((dpi * 1024)) > "$CFG/xsettingsd.conf"
+    pkill -HUP -x xsettingsd 2>/dev/null || { xsettingsd -c "$CFG/xsettingsd.conf" >/dev/null 2>&1 & }
+  fi
 }
 sig() { xrandr 2>/dev/null | awk '/ connected/ {o=$1; getline; print o, $1}' | tr '\n' ' '; cat "$CFG/resolucion" "$CFG/frecuencia" "$CFG/escala" 2>/dev/null | tr '\n' ' '; }
 case "${1:-auto}" in

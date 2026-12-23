@@ -402,21 +402,45 @@ do_copy() {
   if ((DRY)); then echo "+ rsync -aHAXx --numeric-ids ${ex[*]} $SOURCE/ $TARGET/"; return 0; fi
   log "+ rsync $SOURCE/ → $TARGET/"
   if [[ -n "$TUI" ]] && ((AUTO == 0)); then
-    rsync -aHAXx --numeric-ids --info=progress2 "${ex[@]}" "$SOURCE"/ "$TARGET"/ 2>>"$LOG" \
-      | stdbuf -oL tr '\r' '\n' | awk '/%/ {gsub("%","",$2); print $2; fflush()}' \
-      | "$TUI" --title "$S_TITLE" --gauge "$P_COPY" 8 70 0
+    { copia_usr "${ex[@]}"; copia_resto "${ex[@]}"; } | "$TUI" --title "$S_TITLE" --gauge "$P_COPY" 8 70 0
   elif [[ -n "${BC_INSTALL_GUI:-}" ]]; then
     # Instalador gráfico: porcentaje real de la copia como «@copia NN» (lo lee la app Instalar BC OS)
-    rsync -aHAXx --numeric-ids --info=progress2 "${ex[@]}" "$SOURCE"/ "$TARGET"/ 2>>"$LOG" \
-      | stdbuf -oL tr '\r' '\n' | awk '/%/ {gsub("%","",$2); if ($2 != last) { print "@copia " $2; last = $2; fflush() }}' >&2
+    { copia_usr "${ex[@]}"; copia_resto "${ex[@]}"; } | sed -u 's/^/@copia /' >&2
   else
-    rsync -aHAXx --numeric-ids "${ex[@]}" "$SOURCE"/ "$TARGET"/ >>"$LOG" 2>&1
+    { copia_usr "${ex[@]}"; copia_resto "${ex[@]}"; } >/dev/null
   fi
   # El sistema instalado no entra solo: se quita el inicio automático de la ISO live (bloque «# bc-live» de greetd)
   [[ -f "$TARGET/etc/greetd/config.toml" ]] && sed -i '/^# bc-live$/,$d' "$TARGET/etc/greetd/config.toml"
   mkdir -p "$TARGET"/{proc,sys,dev,run,tmp,boot,mnt,media}; chmod 1777 "$TARGET/tmp"
   : >"$TARGET/etc/machine-id"
   cp "$SOURCE/boot/$KIMG" "$TARGET/boot/$KIMG"
+}
+
+# Primera pasada: /usr en trozos y a la vez. El sistema va comprimido y rsync solo usa un núcleo para leerlo; así se
+# descomprime con todos. Escribe el porcentaje (0-95) en la salida.
+copia_usr() {
+  local n total used0 pid pct last=0
+  n="$(nproc 2>/dev/null || echo 1)"; ((n > 6)) && n=6
+  # Disco giratorio: más de dos copias a la vez solo lo harían saltar de un lado a otro
+  [[ "$(lsblk -ndo ROTA "$DISK" 2>/dev/null | tr -d ' ')" == 1 ]] && ((n > 2)) && n=2
+  ((n > 1)) && [[ -d "$SOURCE/usr/lib" && -d "$SOURCE/usr/share" ]] || return 0
+  total="$(du -sxk "$SOURCE/usr" 2>/dev/null | cut -f1)"; ((${total:-0} > 0)) || return 0
+  used0="$(df -k --output=used "$TARGET" 2>/dev/null | tail -n1)"
+  ( cd "$SOURCE" && find usr usr/lib usr/share -mindepth 1 -maxdepth 1 ! -path usr/lib ! -path usr/share -print0 ) \
+    | ( cd "$SOURCE" && DEST="$TARGET/" xargs -0 -P "$n" -n 24 bash -c '
+        ex=(); while [[ "$1" == --exclude=* ]]; do ex+=("$1"); shift; done; exec nice rsync -aHAXxR --numeric-ids "${ex[@]}" "$@" "$DEST"' copia "$@" ) >>"$LOG" 2>&1 &
+  pid=$!
+  while kill -0 "$pid" 2>/dev/null; do
+    pct=$((($(df -k --output=used "$TARGET" 2>/dev/null | tail -n1) - used0) * 95 / total)); ((pct > 95)) && pct=95
+    ((pct > last)) && { echo "$pct"; last=$pct; }
+    sleep 0.5
+  done
+  wait "$pid" || true      # lo que falte lo pone la pasada completa
+}
+# Pasada completa: el resto del sistema y la comprobación de todo lo anterior (es la que decide si la copia vale)
+copia_resto() {
+  rsync -aHAXx --numeric-ids --info=progress2 "$@" "$SOURCE"/ "$TARGET"/ 2>>"$LOG" \
+    | stdbuf -oL tr '\r' '\n' | awk 'BEGIN {last=95} /%/ {gsub("%","",$2); if ($2+0 > last) { print $2+0; last = $2+0; fflush() }} END {print 100}'
 }
 
 xkb_layout() {
@@ -477,7 +501,7 @@ do_initramfs() {
   progress "$P_INITRD" 10
   # Mismo orden que build/overlay/etc/mkinitcpio.conf.d/bcos.conf: plymouth justo tras systemd
   # y SIEMPRE antes de sd-encrypt (así la clave LUKS se pide en la pantalla de arranque).
-  local pre="base systemd" post="modconf kms keyboard sd-vconsole block" tail="filesystems fsck" hooks ply=1
+  local pre="base systemd" post="modconf kms keyboard sd-vconsole block" tail="filesystems fsck" hooks ply=1 respaldo=0
   if ((DRY == 0)) && [[ ! -e "$TARGET/usr/lib/initcpio/install/plymouth" ]]; then
     ply=0; say "$S_NO_PLYMOUTH"; log "$S_NO_PLYMOUTH"
   fi
@@ -492,7 +516,13 @@ do_initramfs() {
     fi
   fi
   hooks+=" $tail"
-  # Igual que la imagen (overlay/etc/mkinitcpio.conf.d/bcos.conf); lo comprueba test/dry-run.sh
+  # Equipo real: solo los controladores que hay delante (autodetect), así GRUB carga decenas de MB en vez de más de
+  # cien. El teclado va antes para que entren todos (la clave del disco hay que poder escribirla con cualquiera). La
+  # entrada «modo seguro» usa la imagen completa, por si el disco se cambia de equipo.
+  if ((DRY)) || [[ "$(systemd-detect-virt --vm 2>/dev/null || true)" == none ]]; then
+    hooks="${hooks/modconf kms keyboard/modconf keyboard autodetect kms}"; respaldo=1
+  fi
+  # Igual que la imagen (overlay/etc/mkinitcpio.conf.d/bcos.conf) salvo autodetect; lo comprueba test/dry-run.sh
   printf 'MODULES=(%s)\nHOOKS=(%s)\nFILES=(%s)\n' "$INITRD_MODULES" "$hooks" "$INITRD_FILES" | put "$TARGET/etc/mkinitcpio.conf.d/bcos.conf"
   # El tema Plymouth debe ser el predeterminado ANTES de generar el initramfs (como configure-rootfs.sh)
   if ((ply)); then
@@ -502,13 +532,22 @@ do_initramfs() {
       say "$(fmt "$S_NO_PLY_THEME" "$PLYMOUTH_THEME")"; log "tema plymouth $PLYMOUTH_THEME ausente"
     fi
   fi
+  # Dos imágenes: la del equipo y «-fallback», con todos los controladores (sin autodetect)
+  if ((respaldo)); then
+    local nucleo=/boot/$KIMG preset="${INITRD#initramfs-}"; preset="${preset%.img}"
+    for p in "$TARGET"/etc/mkinitcpio.d/*.preset; do [[ -e "$p" ]] && preset="$(basename "$p" .preset)"; done
+    printf "ALL_kver='%s'\nPRESETS=('default' 'fallback')\ndefault_image='/boot/%s'\nfallback_image='/boot/%s'\nfallback_options='-S autodetect'\n" \
+      "$nucleo" "$INITRD" "${INITRD%.img}-fallback.img" | put "$TARGET/etc/mkinitcpio.d/$preset.preset"
+    INITRD_SEGURO="${INITRD%.img}-fallback.img"
+  fi
   crun mkinitcpio -P
   ((DRY)) || [[ -s "$TARGET/boot/$INITRD" ]] || die "$S_NO_INITRD"
+  ((DRY)) || [[ -s "$TARGET/boot/$INITRD_SEGURO" ]] || INITRD_SEGURO="$INITRD"
 }
 
-boot_entry() { # boot_entry <título> <raíz/cifrado> <parámetros propios>
+boot_entry() { # boot_entry <título> <raíz/cifrado> <parámetros propios> [initramfs]
   printf 'title   %s\nlinux   /%s\ninitrd  /%s\noptions %s %s %s %s lang=%s\n' \
-    "$1" "$KIMG" "$INITRD" "$2" "$BOOT_COMMON" "$3" "$BOOT_CONSOLE" "${LOCALE%%.*}"
+    "$1" "$KIMG" "${4:-$INITRD}" "$2" "$BOOT_COMMON" "$3" "$BOOT_CONSOLE" "${LOCALE%%.*}"
 }
 
 do_boot() {
@@ -534,7 +573,7 @@ do_boot() {
   # «editor no»: a diferencia de la imagen de pruebas, el sistema instalado no deja editar la línea del kernel.
   printf 'default bcos.conf\ntimeout %s\nconsole-mode max\neditor no\n' "$BOOT_TIMEOUT" | put "$TARGET/boot/loader/loader.conf"
   boot_entry "$S_BOOT_TITLE" "$cmdline" "$BOOT_SPLASH" | put "$TARGET/boot/loader/entries/bcos.conf"
-  boot_entry "$S_BOOT_TITLE_SAFE" "$cmdline" "$BOOT_SAFE" | put "$TARGET/boot/loader/entries/bcos-seguro.conf"
+  boot_entry "$S_BOOT_TITLE_SAFE" "$cmdline" "$BOOT_SAFE" "$INITRD_SEGURO" | put "$TARGET/boot/loader/entries/bcos-seguro.conf"
   # Entrada en la NVRAM del firmware (si se puede; el respaldo EFI/BOOT/ ya arranca solo)
   # Con GRUB no hace falta: grub-install crea la suya (salían dos «BC OS» en el menú de la placa)
   if ((DRY == 0)) && [[ "$BOOTLOADER" != grub ]] && command -v efibootmgr >/dev/null 2>&1 && [[ -d /sys/firmware/efi ]]; then

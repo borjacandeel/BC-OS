@@ -100,16 +100,30 @@ for (const name of ['user-trash', 'user-trash-full']) {
   const lip = 'M1.944 2.381a1.15 1.15 0 0 0-1.15 1.152v.13a1.15 1.15 0 0 1 1.15-1.15h2.967c.75 0 .904.083 1.27.63.297.44.84.428 1.756.428h7.05a1.146 1.146 0 0 1 1.152 1.14v-.12a1.146 1.146 0 0 0-1.152-1.151h-7.05c-.916 0-1.459.012-1.755-.429-.367-.546-.52-.63-1.27-.63z';
   const front = (e = 0, y = 0) => `<rect x="${+(0.794 - e).toFixed(3)}" y="${+(4.498 - e + y).toFixed(3)}" width="${+(15.346 + 2 * e).toFixed(3)}" height="${+(10.054 + 2 * e).toFixed(3)}" rx="${+(1.058 + e).toFixed(3)}"`;
   const l = (id, y1, y2, ...x) => `<linearGradient id="${id}" x1="8.466" x2="8.466" y1="${y1}" y2="${y2}" gradientUnits="userSpaceOnUse">${x.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a !== undefined ? ` stop-opacity="${a}"` : ''}/>`).join('')}</linearGradient>`;
-  const s = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 16.933 16.933"><defs>` +
+  // Hoja girada «g» grados alrededor de (cx, cy); coordenadas finales, sin transform. «e» la agranda (sombras).
+  const sheet = (cx, cy, w, h, g, r, e = 0, dy = 0) => {
+    const c = Math.cos((g * Math.PI) / 180), n = Math.sin((g * Math.PI) / 180), X = w / 2 + e, Y = h / 2 + e, R = r + e;
+    const P = (x, y) => `${+(cx + x * c - y * n).toFixed(3)} ${+(cy + dy + x * n + y * c).toFixed(3)}`, A = `A${+R.toFixed(3)} ${+R.toFixed(3)} 0 0 1 `;
+    return `M${P(-X + R, -Y)}L${P(X - R, -Y)}${A}${P(X, -Y + R)}L${P(X, Y - R)}${A}${P(X - R, Y)}L${P(-X + R, Y)}${A}${P(-X, Y - R)}L${P(-X, -Y + R)}${A}${P(-X + R, -Y)}z`;
+  };
+  // La hoja y su sombra sobre lo que tiene detrás; el filo azul noche la separa de un fondo blanco.
+  const paper = (fill, ...q) =>
+    `<path d="${sheet(...q, 0.3, 0.1)}" fill="#0b3a5c" fill-opacity=".05"/><path d="${sheet(...q, 0.16, 0.06)}" fill="#0b3a5c" fill-opacity=".1"/>` +
+    `<path d="${sheet(...q, 0.08)}" fill="#0b3a5c" fill-opacity=".34"/><path d="${sheet(...q)}" fill="url(#${fill})"/>`;
+  const papers = paper('q', 9.75, 6.75, 9.7, 10, 5, 0.45) + paper('s', 8.1, 6.95, 9.9, 10, -4, 0.45);
+  // folder-full: la misma carpeta, con dos hojas entre el respaldo y el frontal (SPEC §7.12).
+  const folder = (full) => `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 16.933 16.933"><defs>` +
     l('a', 2.381, 5.684, [0, '#7cc1ea'], [1, '#56a1d3']) + l('c', 4.498, 14.552, [0, '#8dcff4'], [1, '#64afdd']) +
     l('p', 3.969, 4.6, [0, '#ffffff'], [1, '#d5e0ea']) +
+    (full ? l('q', 1.4, 4.6, [0, '#edf3f8'], [1, '#c9d6e2']) + l('s', 1.6, 4.6, [0, '#ffffff'], [0.55, '#fafcfe'], [1, '#d5e0ea']) : '') +
     l('h', 4.498, 7.6, [0, '#fff', '.2'], [1, '#fff', 0]) + l('d', 11.4, 14.552, [0, '#0b3a5c', 0], [1, '#0b3a5c', '.16']) +
     l('e', 4.498, 14.552, [0, '#fff', '.85'], [0.1, '#fff', '.28'], [0.5, '#fff', '.06'], [0.88, '#0b3a5c', '.04'], [1, '#0b3a5c', '.34']) + `</defs>` +
     front(0.36, 0.3) + ` fill="#000" fill-opacity=".04"/>` + front(0.2, 0.26) + ` fill="#000" fill-opacity=".06"/>` + front(0.05, 0.17) + ` fill="#000" fill-opacity=".14"/>` +
     `<path fill="url(#a)" d="${back}"/><path fill="#fff" fill-opacity=".45" d="${lip}"/>` +
-    `<rect width="14.287" height="6" x="1.323" y="3.969" fill="url(#p)" rx=".529"/>` +
+    `<rect width="14.287" height="6" x="1.323" y="3.969" fill="url(#p)" rx=".529"/>` + (full ? papers : '') +
     front(0, -0.13) + ` fill="#0b3a5c" fill-opacity=".14"/>` + front() + ` fill="url(#c)"/>` + front() + ` fill="url(#h)"/>` + front() + ` fill="url(#d)"/>` +
     front(-0.06) + ` fill="none" stroke="url(#e)" stroke-width=".12"/></svg>\n`;
-  fs.writeFileSync(path.join(OUT, 'folder.svg'), s);
-  console.log('relieve folder');
+  fs.writeFileSync(path.join(OUT, 'folder.svg'), folder(false));
+  fs.writeFileSync(path.join(OUT, 'folder-full.svg'), folder(true));
+  console.log('relieve folder y folder-full');
 }

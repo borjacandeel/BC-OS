@@ -17,7 +17,7 @@ if (lw > 400) lw = 400;
 lh = base_logo.GetHeight() * lw / base_logo.GetWidth();
 logo_img = base_logo.Scale(lw, lh);
 cx = sw / 2;
-cy = sh * 0.45;
+cy = sh * 0.38;   # a la misma altura que en GRUB y en la entrada al escritorio
 logo_x = cx - lw / 2;
 logo_y = cy - lh / 2;
 

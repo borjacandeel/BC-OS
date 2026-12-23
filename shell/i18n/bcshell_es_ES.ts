@@ -5952,6 +5952,18 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <source>Permite entrar en este equipo con un terminal desde otro. Usa una contraseña segura antes de activarlo.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Quitar foto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cambiar foto…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Elige tu foto</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Spotlight</name>

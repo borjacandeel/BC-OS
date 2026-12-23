@@ -1,0 +1,44 @@
+#!/bin/sh
+# Informe de rendimiento de este equipo: arranque, apagado, reposo, gráfica, pantallas, vídeo y memoria.
+# No lleva nombres, redes ni archivos personales. Uso: bc-diagnostico [salida]   (por defecto ~/bc-diagnostico.txt)
+S="${1:-$HOME/bc-diagnostico.txt}"
+hay() { command -v "$1" >/dev/null 2>&1; }
+t() { printf '\n== %s\n' "$1"; }
+raiz() { if [ "$(id -u)" = 0 ]; then "$@"; else sudo "$@"; fi; }
+{
+  echo "BC OS $(cat /usr/share/bc/version 2>/dev/null) · $(uname -srm) · $(date '+%Y-%m-%d %H:%M')"
+  t "Equipo"
+  grep -m1 -E '^(model name|Model)' /proc/cpuinfo | cut -d: -f2 | sed 's/^ *//'; echo "$(nproc) hilos · $(awk '/^MemTotal/ {printf "%.1f GB", $2 / 1048576}' /proc/meminfo) · $(systemd-detect-virt 2>/dev/null)"
+  hay lspci && lspci -k 2>/dev/null | grep -A3 -E 'VGA|3D|Display' | grep -E 'VGA|3D|Display|in use'
+  lsblk -dno NAME,ROTA,SIZE,TRAN 2>/dev/null | sed 's/^/disco: /'
+  t "Arranque"
+  systemd-analyze 2>/dev/null; systemd-analyze blame --no-pager 2>/dev/null | head -n 15; systemd-analyze critical-chain --no-pager graphical.target 2>/dev/null | head -n 20
+  ls -l /boot/initramfs* /boot/vmlinuz* /boot/Image 2>/dev/null | awk '{printf "%s  %.0f MB\n", $NF, $5 / 1048576}'
+  t "Último apagado (segundos entre la orden y el final)"
+  journalctl -b -1 -o short-unix --no-pager 2>/dev/null | awk '/systemd-logind.*(powering down|rebooting)|Shutting down\.|Stopped target Graphical/ && !a {a = $1} {b = $1} END {if (a) printf "%.1f s\n", b - a; else print "sin datos"}'
+  journalctl -b -1 --no-pager -o cat 2>/dev/null | grep -E 'stop-sigterm|timed out. Killing' | head -n 5
+  t "Vueltas del reposo"
+  journalctl -b --no-pager -o short-monotonic -k 2>/dev/null | grep -E 'PM: (suspend entry|suspend exit|resume)|ACPI: PM: Waking' | tail -n 8
+  t "Gráfica"
+  echo "compositor: ${BC_COMPOSITOR:-?} ${BC_FX:-} · prueba: $(timeout 5 /usr/lib/bc/bc-prueba-gpu 2>/dev/null || echo 'sin datos') (ms por fotograma)"
+  bc-hardware-service --perfil 2>/dev/null | head -c 1500; echo
+  for p in /sys/class/drm/card*/device/pp_dpm_sclk /sys/class/drm/card*/gt_*_freq_mhz; do [ -r "$p" ] && echo "$p: $(tr '\n' ' ' < "$p")"; done
+  raiz sh -c 'for p in /sys/kernel/debug/dri/*/pstate; do [ -r "$p" ] && { echo "$p"; cat "$p"; }; done' 2>/dev/null
+  t "Pantallas"
+  if hay hyprctl && [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]; then hyprctl monitors 2>/dev/null | grep -E 'Monitor|@|scale|vrr|directScanout'
+  elif [ -n "$SWAYSOCK" ]; then swaymsg -t get_outputs 2>/dev/null | grep -E '^Output|Current mode|Scale|Adaptive'; fi
+  t "Vídeo por hardware"
+  if hay vainfo; then vainfo 2>/dev/null | grep -E 'Driver version|VLD' | head -n 20; else echo "falta vainfo (libva-utils)"; fi
+  t "Memoria (PSS, MB)"
+  for d in /proc/[0-9]*; do
+    n="$(cat "$d/comm" 2>/dev/null)"; v="$(awk '/^Pss:/ {print $2}' "$d/smaps_rollup" 2>/dev/null)"; [ -n "$v" ] && echo "$v $n"
+  done | awk '{s[$2] += $1} END {for (k in s) printf "%8.1f %s\n", s[k] / 1024, k}' | sort -rn | head -n 15
+  awk '/^(MemAvailable|SwapTotal|SwapFree)/ {printf "%s %.0f MB\n", $1, $2 / 1024}' /proc/meminfo; echo "encendido desde hace $(uptime -p 2>/dev/null)"
+  t "Consumo en reposo (10 s sin tocar nada)"
+  a="$(awk '/^cpu / {print $2 + $3 + $4 + $7 + $8, $5 + $6}' /proc/stat)"; sleep 10; b="$(awk '/^cpu / {print $2 + $3 + $4 + $7 + $8, $5 + $6}' /proc/stat)"
+  echo "$a $b" | awk '{u = $3 - $1; i = $4 - $2; printf "CPU %.1f %%\n", 100 * u / (u + i)}'
+  for z in /sys/class/hwmon/hwmon*/temp1_input; do [ -r "$z" ] && printf '%s %s °C\n' "$(cat "${z%/*}/name")" "$(($(cat "$z") / 1000))"; done 2>/dev/null
+  t "Servicios con fallos"
+  systemctl --failed --no-legend --plain 2>/dev/null | cut -d' ' -f1; systemctl --user --failed --no-legend --plain 2>/dev/null | cut -d' ' -f1
+} > "$S" 2>&1
+echo "Informe guardado en $S"

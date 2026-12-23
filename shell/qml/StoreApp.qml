@@ -240,7 +240,7 @@ AppWindow {
             EdgeFade { flick: list; visible: list.visible }
             visible: win.section !== "discover" && win.section !== "updates"
             x: 18; y: 64; width: parent.width - 36; height: parent.height - 64 - 12
-            clip: true; model: Store; boundsBehavior: Flickable.DragAndOvershootBounds
+            clip: true; model: Store; reuseItems: true; boundsBehavior: Flickable.DragAndOvershootBounds
             // Deslizar para actualizar: tirar de la lista hacia abajo más de 70 pt y soltar vuelve a cargarla
             property bool armed: false
             onContentYChanged: if (contentY - originY < -70 && !Store.busy) armed = true

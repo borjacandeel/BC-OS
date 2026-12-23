@@ -8,6 +8,10 @@ P="$CFG/pcmanfm/bc"; mkdir -p "$P"
 wp="$2"; [ "$1" = "--wallpaper" ] || wp=""
 [ -n "$wp" ] || wp="$(head -n1 "$CFG/bc/wallpaper" 2>/dev/null)"
 [ -f "$wp" ] || wp="/usr/share/bc/wallpapers/liquid-abismo.jpg"
+dpi="$(xrdb -query 2>/dev/null | sed -n 's/^Xft.dpi:[[:space:]]*\([0-9]*\).*/\1/p')"
+# pcmanfm da siempre 100 px de ancho a los nombres: en pantallas con escala la letra crece menos que el resto (si no, las
+# palabras se partían: «Factur-as»)
+letra="$(LC_ALL=C awk -v d="${dpi:-96}" 'BEGIN { printf "%.1f", (14.7 + (d - 96) / 96 * 4) * 72 / d }')"
 # Iconos como en BC OS: texto blanco con sombra, sin fondo tras la etiqueta, papelera y unidades fuera (están en el Dock)
 cat > "$P/desktop-items-0.conf" <<CONF
 [*]
@@ -17,13 +21,22 @@ wallpaper=$wp
 desktop_bg=#14222e
 desktop_fg=#ffffff
 desktop_shadow=#000000
-desktop_font=Inter 10
+desktop_font=Inter $letra
 show_wm_menu=0
 sort=mtime;ascending;
 show_documents=0
 show_trash=0
 show_mounts=0
 CONF
+# Iconos de 64 px (como los de BC OS), a la escala de la pantalla. El tamaño lo lee de libfm.conf (el de pcmanfm.conf lo
+# ignora y salían a 48). Se pone una vez: si luego se cambia a mano, se respeta
+tam=$((64 * ${dpi:-96} / 96)); [ "$tam" -le 256 ] || tam=256
+L="$CFG/libfm/libfm.conf"; mkdir -p "$CFG/libfm"
+if [ "$(cat "$P/iconos" 2>/dev/null)" != "$tam" ]; then
+  [ -s "$L" ] || { cp /etc/xdg/libfm/libfm.conf "$L" 2>/dev/null || printf '[ui]\nbig_icon_size=48\n' > "$L"; }
+  grep -q '^big_icon_size=' "$L" || { grep -q '^\[ui\]' "$L" || printf '\n[ui]\n' >> "$L"; sed -i 's/^\[ui\]/[ui]\nbig_icon_size=48/' "$L"; }
+  sed -i "s/^big_icon_size=.*/big_icon_size=$tam/" "$L"; echo "$tam" > "$P/iconos"
+fi
 [ -f "$P/pcmanfm.conf" ] || cat > "$P/pcmanfm.conf" <<'CONF'
 [config]
 bm_open_method=0
@@ -33,11 +46,7 @@ mount_on_startup=0
 mount_removable=0
 autorun=0
 
-[desktop]
-desktop_icon_size=64
-
 [ui]
-big_icon_size=64
 show_hidden=0
 CONF
 if pgrep -f "pcmanfm --desktop --profile bc" >/dev/null 2>&1; then

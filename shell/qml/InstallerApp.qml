@@ -92,7 +92,7 @@ AppWindow {
         y: -win.titlebarHeight; width: win.sidebarWidth; height: parent.height + win.titlebarHeight
         SidebarGlass { anchors.fill: parent; active: win.active; z: -1 }
         Image { x: 24; y: win.titlebarHeight + 18; width: 64; height: 64; sourceSize: Qt.size(128, 128); smooth: true
-                source: Quick.mini(Quick.iconPath("system-software-install") || Quick.iconPath("bc-store")) }
+                source: "qrc:/BCShell/apps/bc-installer.svg" }
         Column {
             x: 24; y: win.titlebarHeight + 104; spacing: 12
             Repeater {
@@ -291,7 +291,7 @@ AppWindow {
         Column {
             visible: win.page === 6; width: parent.width; spacing: 14; y: 60
             Image { anchors.horizontalCenter: parent.horizontalCenter; width: 96; height: 96; sourceSize: Qt.size(192, 192)
-                    source: Quick.mini(Quick.iconPath("system-software-install") || Quick.iconPath("bc-store")) }
+                    source: "qrc:/BCShell/apps/bc-installer.svg" }
             Title { horizontalAlignment: Text.AlignHCenter
                     text: Installer.finished ? qsTr("BC OS se ha instalado") : (Installer.error !== "" ? qsTr("No se pudo instalar BC OS") : qsTr("Instalando BC OS…")) }
             // Barra de progreso fina como la del instalador de macOS

@@ -16,7 +16,8 @@ icons/
   scripts/authoring/golden-gate.mjs  apps del Dock con capas de vidrio (SPEC §7.7) y pila de Descargas
   scripts/authoring/dock-dynamic.mjs iconos propios del Dock MacOS-Like (SPEC §7.8): Calendario y Reloj dinámicos, Instantáneas, Asistente
   scripts/authoring/dock-relief.mjs  Ajustes y Vista previa en relieve (SPEC §7.8)
-  scripts/authoring/dock-volume.mjs  volumen común sobre los iconos del tema MacOS-Like (SPEC §7.10)
+  scripts/authoring/dock-install.mjs Tienda e Instalador, para el Dock y para src/ (SPEC §7.12)
+  scripts/authoring/dock-volume.mjs  volumen común sobre los iconos del tema MacOS-Like (SPEC §7.10); carpeta vacía y con contenido (§7.12)
   scripts/authoring/folder-relief.mjs carpetas de color con símbolo grabado (SPEC §4)
   scripts/lib/orb.mjs            orbe del Asistente (SPEC §7.11), común a golden-gate y dock-dynamic
   scripts/lib/dock.mjs           loseta, sombras y volumen del Dock

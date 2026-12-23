@@ -1,7 +1,7 @@
 /* rofi — lanzador del entorno «Dotfiles» de BC OS (compatible con rofi 1.7 y 2.x) */
 configuration {
     modi: "drun,run,window";
-    font: "CaskaydiaCove Nerd Font 12";
+    font: "Inter 12";   /* la letra del sistema; los símbolos salen de la Nerd Font (sustitución automática) */
     show-icons: true;
     icon-theme: "MacOS-Like-Dark";
     terminal: "alacritty";
@@ -34,6 +34,6 @@ prompt { text-color: @accent; }
 entry { placeholder: "Buscar…"; placeholder-color: @fg-alt; }
 listview { columns: 1; lines: 8; spacing: 4px; fixed-height: false; dynamic: true; }
 element { padding: 8px 12px; border-radius: 8px; spacing: 10px; }
-element-icon { size: 26px; }
-element-text { text-color: inherit; }   /* el elegido, en tinta oscura sobre el acento */
+element-icon { size: 26px; vertical-align: 0.5; }
+element-text { text-color: inherit; vertical-align: 0.5; }   /* el elegido, en tinta oscura sobre el acento */
 element selected { background-color: @accent; text-color: #0E1B26; }

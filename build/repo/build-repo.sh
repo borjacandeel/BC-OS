@@ -22,7 +22,7 @@ ST="$W/stage"
 DEPS="$(grep -v '^#' "$HERE/packages/build-deps.txt" | tr '\n' ' ')"
 sh "pacman -S --needed --noconfirm --disable-sandbox $DEPS fakeroot qt6-base qt6-declarative qt6-wayland qt6-svg layer-shell-qt qtermwidget libpulse gtk3"
 cp -a "$TOP/shell" "$W/src-shell"
-sh "cd /tmp/bcrepo/src-shell && rm -rf build && cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+sh "cd /tmp/bcrepo/src-shell && rm -rf build && cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBC_LTO=ON -DCMAKE_INSTALL_PREFIX=/usr \
     && cmake --build build && DESTDIR=/tmp/bcrepo/stage/bc-shell cmake --install build"
 
 # --- bc-core ----------------------------------------------------------------------------------
@@ -90,8 +90,8 @@ install -d "$E2/etc/fish/functions" "$E2/etc/fish/conf.d" "$E2/usr/share/fish/to
 install -m644 "$O"/etc/fish/functions/*.fish "$E2/etc/fish/functions/"
 install -m644 "$O/etc/fish/conf.d/bcos.fish" "$E2/etc/fish/conf.d/bcos.fish"
 install -m644 "$O"/usr/share/fish/tools/web_config/themes/BC-*.theme "$E2/usr/share/fish/tools/web_config/themes/"
-for pair in bc-files:system-file-manager bc-settings:preferences-system bc-monitor:utilities-system-monitor bc-store:gnome-software \
-            bc-terminal:com.mitchellh.ghostty bc-calculator:accessories-calculator bc-notes:accessories-notes bc-preview:multimedia-photo-viewer \
+for pair in bc-files:system-file-manager bc-settings:preferences-system bc-monitor:utilities-system-monitor bc-store:gnome-software bc-installer:bc-installer \
+            bc-terminal:utilities-terminal bc-calculator:accessories-calculator bc-notes:accessories-notes bc-preview:multimedia-photo-viewer \
             bc-calendar:bc-calendar bc-reminders:bc-reminders bc-music:multimedia-audio-player bc-clock:bc-clock bc-assistant:bc-assistant bc-restore:bc-restore; do
   src="$TOP/shell/assets/apps/${pair#*:}.svg"; [ -f "$src" ] || src="$TOP/shell/assets/icons/${pair#*:}.svg"
   [ -f "$src" ] && install -m644 "$src" "$E2/usr/share/icons/hicolor/scalable/apps/${pair%%:*}.svg"

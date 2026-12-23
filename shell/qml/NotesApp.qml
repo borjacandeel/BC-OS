@@ -120,7 +120,7 @@ AppWindow {
             id: noteList
             EdgeFade { flick: noteList }
             anchors.fill: parent; anchors.margins: 8; clip: true; spacing: 2
-            model: win.list
+            model: win.list; reuseItems: true
             delegate: Rectangle {
                 required property var modelData
                 width: ListView.view.width; height: 62; radius: 8

@@ -27,14 +27,14 @@ Orden: primero ★ (1, 2, 5, 11, 19, 41, 51, 52, 54, 72), luego el resto. Antes/
 **Rendimiento · Abrir apps**
 - [x] M1. Abrirlas desde un proceso ya cargado (hoy cada una arranca el suyo) ★
 - [x] M2. Ajustes: crear cada panel al entrar, no todos al abrir ★
-- [ ] M3. Archivos: cargar solo la vista en uso
+- [x] M3. Archivos: cargar solo la vista en uso
 - [x] M4. Precargar Archivos y Ajustes en reposo
 - [x] M5. Guardar las miniaturas en disco ★
-- [ ] M6. Reutilizar filas en las listas (hoy solo Aplicaciones)
-- [ ] M7. Cargar los iconos sin frenar la ventana
+- [x] M6. Reutilizar filas en las listas (hoy solo Aplicaciones)
+- [x] M7. Cargar los iconos sin frenar la ventana — primer fotograma de una carpeta con 1 560 elementos: 39 → 27 ms
 - [x] M8. Guardar los iconos SVG ya dibujados
 - [ ] M9. Reducir los recortes al dibujar
-- [ ] M10. Sacar el modelo de IA del programa principal
+- [x] M10. Sacar el modelo de IA del programa principal — pasa a `/usr/share/bc/modelos`
 
 **Rendimiento · Trabajo de fondo**
 - [x] M11. Botones de ventanas externas en sway por eventos, no cada 0,6 s ★
@@ -49,30 +49,30 @@ Orden: primero ★ (1, 2, 5, 11, 19, 41, 51, 52, 54, 72), luego el resto. Antes/
 - [x] M20. Pausar los widgets tapados por ventanas
 
 **Rendimiento · Compilación**
-- [ ] M21. Activar LTO en el escritorio
-- [ ] M22. Optimizarlo con perfiles de uso real (PGO)
-- [ ] M23. Versión para procesadores modernos, conservando la compatible
+- [x] M21. Activar LTO en el escritorio — programa de 24,6 a 20,3 MB; misma velocidad
+- [-] M22. Optimizarlo con perfiles de uso real (PGO) — descartado con medidas: el dibujo ya no depende del código compilado
+- [-] M23. Versión para procesadores modernos, conservando la compatible — medido: ninguna mejora; se queda una sola versión
 - [ ] M24. Medir bc-daemon priorizando velocidad en vez de tamaño
 - [ ] M25. Aviso automático en la CI si algo se vuelve más lento
 
 **Rendimiento · Gráfica**
-- [ ] M26. GT 710: medir y probar a subir su frecuencia (necesita el PC) ★
-- [ ] M27. GT 710: perfil propio con menos desenfoque
-- [ ] M28. Elegir compositor con una prueba rápida, no por modelo
-- [ ] M29. Ajustar los niveles de calidad con datos reales (necesita el PC)
-- [ ] M30. Frecuencia variable (VRR) donde se pueda
-- [ ] M31. Vídeo y juegos a pantalla completa sin composición
-- [ ] M32. Comprobar el vídeo por hardware en Firefox (necesita el PC)
-- [ ] M33. Medir a 120 y 144 Hz en el portátil (necesita el portátil)
+- [-] M26. GT 710: medir y probar a subir su frecuencia (necesita el PC) ★ — preparado: `bc-diagnostico` recoge los datos
+- [x] M27. GT 710: perfil propio con menos desenfoque
+- [x] M28. Elegir compositor con una prueba rápida, no por modelo — `bc-prueba-gpu`; falta verla en la GT 710
+- [-] M29. Ajustar los niveles de calidad con datos reales (necesita el PC) — preparado: `bc-diagnostico` recoge los datos
+- [x] M30. Frecuencia variable (VRR) donde se pueda — solo a pantalla completa
+- [x] M31. Vídeo y juegos a pantalla completa sin composición
+- [-] M32. Comprobar el vídeo por hardware en Firefox (necesita el PC) — preparado: `bc-diagnostico` recoge los datos
+- [-] M33. Medir a 120 y 144 Hz en el portátil (necesita el portátil) — preparado: `bc-diagnostico` recoge los datos
 
 **Rendimiento · Arranque y apagado**
-- [ ] M34. Medir el arranque real y quitar lo más lento ★
-- [ ] M35. Arranque inicial solo con los módulos del equipo
+- [~] M34. Medir el arranque real y quitar lo más lento ★ — `bc-diagnostico` lo mide; falta el informe del PC
+- [x] M35. Arranque inicial solo con los módulos del equipo — con imagen completa de respaldo en «modo seguro»; falta verlo en un equipo real
 - [x] M36. SSH apagado de serie (se enciende en Ajustes ▸ General ▸ Envío cercano ▸ Acceso remoto)
 - [x] M37. Bluetooth solo si hay adaptador (ya era así: comprobado en la unidad de Arch)
-- [ ] M38. Precargar el escritorio mientras se escribe la contraseña
-- [ ] M39. Medir y recortar el apagado
-- [ ] M40. Medir la vuelta del reposo (necesita el PC)
+- [x] M38. Precargar el escritorio mientras se escribe la contraseña
+- [x] M39. Medir y recortar el apagado — tope de 15 a 10 s; `bc-diagnostico` lo mide
+- [-] M40. Medir la vuelta del reposo (necesita el PC) — preparado: `bc-diagnostico` recoge los datos
 
 **Rendimiento · Disco y memoria**
 - [~] M41. Adelgazar la ISO (2,04 GB; límite de GitHub 2,15 GB) ★ — quitados 127 MB de paquetes; falta medir al compilar la próxima ISO
@@ -80,8 +80,8 @@ Orden: primero ★ (1, 2, 5, 11, 19, 41, 51, 52, 54, 72), luego el resto. Antes/
 - [x] M43. bspwm como paquete opcional (metapaquete bc-dotfiles, que se puede quitar)
 - [x] M44. Herramientas de compilación opcionales (96 MB menos; yay las instala la primera vez)
 - [-] M45. Fondos en AVIF o JPEG XL (42 MB) — medido: ahorraría unos 25 MB (1 % de la ISO) a cambio de otra dependencia, una segunda compresión y de romper las rutas de fondos ya elegidos
-- [ ] M46. Instalador: copiar con todos los núcleos
-- [ ] M47. Medir la memoria tras 8 horas de uso
+- [x] M46. Instalador: copiar con todos los núcleos — copia idéntica comprobada; falta medir en un equipo real
+- [~] M47. Medir la memoria tras 8 horas de uso — `bc-diagnostico` da la memoria por programa; falta el informe tras 8 h
 - [x] M48. Descargas de actualizaciones en paralelo (6 a la vez)
 - [ ] M49. Actualizaciones que bajen solo lo cambiado
 - [x] M50. Limpiar cachés viejas automáticamente (paquetes, semanal; miniaturas y cristal, a diario)
@@ -115,13 +115,13 @@ Orden: primero ★ (1, 2, 5, 11, 19, 41, 51, 52, 54, 72), luego el resto. Antes/
 - [x] M72. Música: álbumes con carátulas grandes ★
 - [x] M73. Música: pantalla «Reproduciendo»
 - [x] M74. Música: letras de canciones
-- [~] M75. Archivos: carpetas que asoman su contenido
+- [x] M75. Archivos: carpetas que asoman su contenido — también en la vista previa
 - [x] M76. Notas: título «Eliminadas recientemente» cortado
 - [x] M77. Notas: selección amarilla más suave
 - [x] M78. Aplicaciones: no repetir iconos en sugerencias
 - [x] M79. Aplicaciones: panel ajustado a su contenido
-- [ ] M80. Tienda: icono propio (el actual recuerda al de Apple; icon-designer)
-- [ ] M81. Instalador: icono propio (icon-designer)
+- [x] M80. Tienda: icono propio (el actual recuerda al de Apple; icon-designer)
+- [x] M81. Instalador: icono propio (icon-designer)
 - [x] M82. Emoji: última fila cortada
 - [x] M83. Calendario: rejilla más ligera
 - [x] M84. Reloj: versión clara
@@ -134,17 +134,17 @@ Orden: primero ★ (1, 2, 5, 11, 19, 41, 51, 52, 54, 72), luego el resto. Antes/
 
 **Estética · Arranque y sesión**
 - [x] M89. Bienvenida: quitar el escritorio fantasma de detrás
-- [ ] M90. Menú de arranque a la resolución de la pantalla
-- [ ] M91. Logo en el mismo sitio de GRUB al inicio de sesión
-- [ ] M92. Inicio de sesión con el fondo de escritorio del usuario
-- [ ] M93. Foto de usuario además de la inicial
+- [x] M90. Menú de arranque a la resolución de la pantalla — comprobado en QEMU a 1920×1080 y 800×600
+- [x] M91. Logo en el mismo sitio de GRUB al inicio de sesión
+- [x] M92. Inicio de sesión con el fondo de escritorio del usuario — nítido, como el bloqueo
+- [x] M93. Foto de usuario además de la inicial — Ajustes ▸ Usuarios ▸ Cambiar foto
 
 **Estética · Coherencia y accesibilidad**
 - [ ] M94. Apps Qt ajenas con el tema de BC
 - [ ] M95. Iconos de Flatpak con la misma forma
 - [ ] M96. Iconos tintados
-- [ ] M97. bspwm: iconos del escritorio más grandes
-- [ ] M98. bspwm: menús con la letra del sistema
+- [x] M97. bspwm: iconos del escritorio más grandes — 64 px a la escala de la pantalla (salían a 48)
+- [x] M98. bspwm: menús con la letra del sistema — Inter
 - [ ] M99. Marco de selección visible al usar el teclado
 - [ ] M100. Nombres en los botones para lectores de pantalla
 

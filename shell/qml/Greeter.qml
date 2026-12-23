@@ -19,24 +19,19 @@ Window {
     readonly property var current: userList.length > 0 ? userList[Math.min(userIndex, userList.length - 1)] : ({ name: "bc", display: "BC" })
 
     Wallpaper { anchors.fill: parent; visible: !Theme.gg; source: "qrc:/BCShell/assets/wallpaper-login.png" }
-    // Golden Gate: el fondo del usuario (copia en /var/lib/bc-greeter), desenfocado como el login de macOS.
-    // Desenfoque barato: la imagen se carga diminuta y se amplía con filtrado suave (dos pasadas)
-    Item {
-        anchors.fill: parent; visible: Theme.gg
-        Image {
-            // Llega con un leve acercamiento que se asienta (como el fondo del login de macOS)
-            anchors.fill: parent; fillMode: Image.PreserveAspectCrop; smooth: true; asynchronous: true
-            scale: Render.software ? 1 : 1.045 - 0.045 * win.enter + 0.02 * win.out   // sin GPU, sin escalar la imagen entera
-            sourceSize: Qt.size(Math.max(640, win.width), Math.max(400, win.height))
-            source: "image://blur/" + encodeURIComponent("/var/lib/bc-greeter/fondo-" + win.current.name)
-        }
-        Rectangle { anchors.fill: parent; color: Qt.rgba(0, 0, 0, 0.18) }
+    // Golden Gate: el fondo del usuario (copia en /var/lib/bc-greeter), igual que en la pantalla de bloqueo
+    Image {
+        // Llega con un leve acercamiento que se asienta (como el fondo del login de macOS)
+        visible: Theme.gg; anchors.fill: parent; smooth: true; asynchronous: true
+        scale: Render.software ? 1 : 1.045 - 0.045 * win.enter + 0.02 * win.out   // sin GPU, sin escalar la imagen entera
+        sourceSize: Qt.size(Math.max(640, win.width), Math.max(400, win.height))
+        source: "image://fondo/" + encodeURIComponent("/var/lib/bc-greeter/fondo-" + win.current.name)
     }
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.rgba(0.01, 0.04, 0.10, Theme.gg ? 0.05 : 0.10) }
-            GradientStop { position: 1.0; color: Qt.rgba(0.01, 0.04, 0.10, Theme.gg ? 0.40 : 0.55) }
+            GradientStop { position: 0.0; color: Qt.rgba(0.01, 0.04, 0.10, 0.20) }
+            GradientStop { position: 1.0; color: Qt.rgba(0.01, 0.04, 0.10, 0.65) }
         }
     }
 
@@ -61,7 +56,7 @@ Window {
     LoginPanel {
         id: panel
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.round(win.height * (Theme.gg ? 0.60 : 0.42)) + (1 - win.ePanel) * 28 + win.out * 24
+        y: Math.round(win.height * (Theme.gg ? 0.635 : 0.42)) + (1 - win.ePanel) * 28 + win.out * 24
         opacity: win.ePanel * (1 - win.out)
         userName: win.current.name
         displayName: win.current.display
@@ -103,9 +98,8 @@ Window {
             Rectangle {
                 width: 38; height: 38; radius: 19
                 color: index === win.userIndex ? Qt.rgba(1, 1, 1, 0.9) : Qt.rgba(1, 1, 1, 0.18)
-                Text { anchors.centerIn: parent; text: modelData.display.charAt(0).toUpperCase()
-                       color: index === win.userIndex ? Theme.midnight : Theme.white
-                       font.family: Theme.fontFamily; font.pixelSize: 17; font.weight: Font.DemiBold }
+                Avatar { anchors.centerIn: parent; width: 34; user: modelData.name; display: modelData.display
+                         from: "transparent"; to: "transparent"; ink: index === win.userIndex ? Theme.midnight : Theme.white }
                 MouseArea { anchors.fill: parent; onClicked: { win.userIndex = index; panel.clear(); panel.focusField() } }
             }
         }
@@ -183,7 +177,7 @@ Window {
         opacity: 0
         visible: opacity > 0
         z: 1000
-        Brand { anchors.centerIn: parent; logoHeight: 56; opacity: fade.opacity }
+        Brand { anchors.horizontalCenter: parent.horizontalCenter; y: parent.height * 0.38 - height / 2; logoHeight: 56; opacity: fade.opacity }
     }
     SequentialAnimation {
         id: leave

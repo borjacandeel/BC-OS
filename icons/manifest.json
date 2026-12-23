@@ -72,7 +72,7 @@
       "label": "Apps del sistema",
       "context": "Apps",
       "lote": "B",
-      "count": 23
+      "count": 24
     },
     {
       "id": "places",
@@ -1704,6 +1704,41 @@
       "file": "dist/svg/bc-assistant.svg"
     },
     {
+      "name": "bc-installer",
+      "label": "Instalar BC OS",
+      "category": "apps",
+      "context": "Apps",
+      "kind": "app",
+      "viewBox": "0 0 1024 1024",
+      "variants": {
+        "regular": "bc-installer"
+      },
+      "tags": [
+        "instalar",
+        "instalador",
+        "disco",
+        "flecha",
+        "install",
+        "installer",
+        "drive",
+        "BC"
+      ],
+      "sizes": [
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024
+      ],
+      "hints": [
+        16,
+        32
+      ],
+      "file": "dist/svg/bc-installer.svg"
+    },
+    {
       "name": "bc-launcher",
       "label": "Lanzador",
       "category": "apps",
@@ -1855,7 +1890,8 @@
         "apps",
         "software",
         "store",
-        "BC"
+        "descargar",
+        "flecha"
       ],
       "sizes": [
         16,

@@ -34,7 +34,7 @@ Column {
             id: lv
             OverlayScroll { flick: lv }
             anchors.fill: parent; anchors.margins: 4; clip: true
-            model: fp.shown
+            model: fp.shown; reuseItems: true
             boundsBehavior: Flickable.StopAtBounds
             Component.onCompleted: positionViewAtIndex(Math.max(0, fp.shown.indexOf(fp.family)), ListView.Center)
             delegate: Rectangle {

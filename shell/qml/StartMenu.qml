@@ -93,9 +93,7 @@ Rectangle {
         anchors.bottom: parent.bottom; width: parent.width; height: 64; radius: 16
         color: Qt.rgba(1, 1, 1, 0.05)
         Rectangle { anchors.top: parent.top; width: parent.width; height: 1; color: Theme.hairline }
-        Rectangle { x: 24; anchors.verticalCenter: parent.verticalCenter; width: 34; height: 34; radius: 17; color: Theme.accent
-                    Text { anchors.centerIn: parent; text: PamAuth.currentUser.charAt(0).toUpperCase(); color: Theme.white
-                           font.family: Theme.fontFamily; font.pixelSize: 17; font.weight: Font.DemiBold } }
+        Avatar { x: 24; anchors.verticalCenter: parent.verticalCenter; width: 34; user: PamAuth.currentUser; from: Theme.accent; to: Theme.accent }
         Text { x: 68; anchors.verticalCenter: parent.verticalCenter; text: PamAuth.currentUser
                color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 15 }
         Row {

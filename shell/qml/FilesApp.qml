@@ -58,6 +58,9 @@ AppWindow {
     property real wClass: 122
     readonly property var colW: { const c = hdrW > 520 ? wClass : 0, z = hdrW > 420 ? wSize : 0, d = Math.min(wDate, hdrW * 0.4); return [hdrW - d - z - c, d, z, c] }
     property real hdrW: 600
+    // La vista a la vista: las demás no cargan nada (antes las cuatro creaban sus elementos con cada carpeta)
+    readonly property string live: searchAll || recents ? "" : view
+    onLiveChanged: if (live !== "") Qt.callLater(reveal)
     readonly property bool showPane: previewPane && (view === "icons" || view === "list") && !searchAll && !recents
     property bool sidebar: true
     property var tabs: [Files.path]
@@ -197,7 +200,7 @@ AppWindow {
                         Text { anchors.fill: parent; anchors.margins: 10; text: visible && pv.info ? Files.textPreview(pv.info.path, 6000) : ""; color: Theme.textPrimary
                                font.family: Theme.fontMono; font.pixelSize: 11; wrapMode: Text.Wrap } }
             FileGlyph { visible: !!pv.info && pv.info.kind !== "imagen" && pv.info.kind !== "texto" && pv.info.kind !== "codigo"; anchors.horizontalCenter: parent.horizontalCenter; y: parent.height * 0.2
-                        kind: pv.info ? pv.info.kind : "archivo"; width: 128; height: 108 }
+                        kind: pv.info ? pv.info.kind : "archivo"; path: pv.info ? pv.info.path || "" : ""; width: 128; height: 108 }
             Column {
                 id: infoCol
                 visible: !!pv.info && !pv.big; anchors.bottom: parent.bottom; width: parent.width; spacing: 2
@@ -481,7 +484,7 @@ AppWindow {
                     visible: win.view === "icons" && !win.searchAll && !win.recents
                     anchors.fill: parent; anchors.margins: 10
                     cellWidth: Math.max(104, Math.floor(width / Math.max(1, Math.floor(width / 112)))); cellHeight: 118
-                    model: Files; boundsBehavior: Flickable.DragAndOvershootBounds
+                    model: win.live === "icons" ? Files : null; boundsBehavior: Flickable.DragAndOvershootBounds; reuseItems: true
                     delegate: Item {
                         id: cell
                         required property int index
@@ -563,7 +566,7 @@ AppWindow {
                         OverlayScroll { flick: list }
                         EdgeFade { flick: list }
                         y: 29; x: 10; width: parent.width - 20; height: parent.height - 29; clip: true; topMargin: 5; bottomMargin: 5
-                        model: Files; boundsBehavior: Flickable.DragAndOvershootBounds
+                        model: win.live === "list" ? Files : null; boundsBehavior: Flickable.DragAndOvershootBounds; reuseItems: true
                         section.property: Files.groups ? "section" : ""
                         section.delegate: Item { required property string section; width: list.width; height: 30
                                                  Text { x: 10; anchors.bottom: parent.bottom; anchors.bottomMargin: 6; text: parent.section; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.Bold } }
@@ -626,7 +629,7 @@ AppWindow {
                 Row {
                     id: colRow
                     height: colFlick.height
-                    readonly property var anc: Files.crumbs.slice(Math.max(0, Files.crumbs.length - 12), Files.crumbs.length - 1)
+                    readonly property var anc: win.live !== "columns" ? [] : Files.crumbs.slice(Math.max(0, Files.crumbs.length - 12), Files.crumbs.length - 1)
                     Repeater {
                         model: colRow.anc
                         Rectangle {
@@ -639,7 +642,7 @@ AppWindow {
                             ListView {
                                 id: colList
                                 EdgeFade { flick: colList }
-                                anchors.fill: parent; anchors.margins: 4; clip: true; model: cm
+                                anchors.fill: parent; anchors.margins: 4; clip: true; model: cm; reuseItems: true
                                 delegate: Rectangle {
                                     required property string name
                                     required property string filePath
@@ -661,7 +664,7 @@ AppWindow {
                         ListView {
                             id: colNow
                             EdgeFade { flick: colNow }
-                            anchors.fill: parent; anchors.margins: 4; clip: true; model: Files
+                            anchors.fill: parent; anchors.margins: 4; clip: true; model: win.live === "columns" ? Files : null; reuseItems: true
                             delegate: Rectangle {
                                 required property int index
                                 required property string name
@@ -677,7 +680,7 @@ AppWindow {
                     }
                     Item {
                         width: Math.max(260, colFlick.width - 230 - colRow.anc.length * 210); height: parent.height
-                        Preview { anchors.fill: parent; anchors.margins: 16; info: win.sel }
+                        Preview { anchors.fill: parent; anchors.margins: 16; info: win.live === "columns" ? win.sel : null }
                     }
                 }
                 }
@@ -688,7 +691,7 @@ AppWindow {
                     // Al cambiar de archivo, la vista previa entra con un fundido y un leve desplazamiento en el sentido del avance
                     Preview {
                         id: galPrev
-                        anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: strip.top; anchors.margins: 16; info: win.sel; big: true
+                        anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: strip.top; anchors.margins: 16; info: win.live === "gallery" ? win.sel : null; big: true
                         property int last: -1
                         property real dx: 0
                         transform: Translate { x: galPrev.dx }
@@ -710,7 +713,7 @@ AppWindow {
                     ListView {
                         id: strip
                         anchors.bottom: parent.bottom; anchors.bottomMargin: 8; x: 10; width: parent.width - 20; height: 88
-                        orientation: ListView.Horizontal; spacing: 8; clip: true; model: Files
+                        orientation: ListView.Horizontal; spacing: 8; clip: true; model: win.live === "gallery" ? Files : null; reuseItems: true
                         currentIndex: win.current
                         preferredHighlightBegin: width / 2 - 38; preferredHighlightEnd: width / 2 + 38
                         highlightRangeMode: ListView.ApplyRange; highlightMoveDuration: Theme.d(280); highlightFollowsCurrentItem: true

@@ -146,12 +146,17 @@ public:
     // Pista de la contraseña (botón «?» del login, como macOS): /var/lib/bc-greeter/pista-<usuario>, legible por el login
     Q_INVOKABLE static QString passwordHint(const QString &user);
     Q_INVOKABLE static bool setPasswordHint(const QString &hint);
+    // Foto del usuario: PNG cuadrado ya recortado en círculo, donde también lo lee el inicio de sesión
+    Q_INVOKABLE static QString userPhoto(const QString &user);
+    Q_INVOKABLE bool setUserPhoto(const QString &path);   // vacío: vuelve a la inicial
+    Q_INVOKABLE void chooseUserPhoto(const QString &title);
     void setReduceTransparency(bool on);
     void setIncreaseContrast(bool on);
     void setLanguage(const QString &l);
     void reload();
 signals:
     void changed();
+    void photoChanged();
 
 private:
     qint64 m_stamp = -1;

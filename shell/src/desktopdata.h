@@ -136,6 +136,7 @@ public:
     Q_INVOKABLE static QString mini(const QString &path);
     Q_INVOKABLE static QString iconPath(const QString &name); // ruta del icono del tema (vacía si no existe)
     // Emblema de un archivo (como Finder): "alias" si es un enlace, "lock" si no se puede modificar, "" si nada
+    Q_INVOKABLE static bool folderHasItems(const QString &path);   // algo visible dentro (para el icono de carpeta)
     Q_INVOKABLE static QString fileEmblem(const QString &path);
     // Ajustes del Sistema ▸ Pantallas y Teclado
     Q_INVOKABLE void listDisplayModes();                       // → displayModes

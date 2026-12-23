@@ -27,7 +27,10 @@ fichero() { awk -v r="$2" '$1=="+" && $2=="escribir" {on = ($3 ~ r"$")} on && /^
 # Línea options de la imagen con la raíz y el idioma neutralizados
 norm() { sed -n 's/^options //p' | sed -E 's/(^| )rd\.luks\.name=[^ ]+//; s/root=[^ ]+/root=X/; s/^ +//'; }
 
+# En un equipo real el instalador añade «autodetect» (con el teclado antes) y una imagen completa de respaldo
 HOOKS_IMG="$(sed -n 's/^HOOKS=(\(.*\))$/\1/p' "$OV/etc/mkinitcpio.conf.d/bcos.conf")"
+
+HOOKS_IMG="${HOOKS_IMG/modconf kms keyboard/modconf keyboard autodetect kms}"
 
 for caso in plano cifrado; do
   echo "== $caso"
@@ -39,7 +42,7 @@ for caso in plano cifrado; do
     [[ -s "$T/$e.conf" ]] && ok "se escribe $e.conf" || mal "se escribe $e.conf"
     if [[ "$(norm <"$T/$e.conf")" == "$(norm <"$OV/boot/loader/entries/$e.conf")" ]]; then ok "$e.conf: parámetros iguales a la imagen"
     else mal "$e.conf: parámetros distintos de la imagen: $(norm <"$T/$e.conf")"; fi
-    if diff <(grep -v '^options' "$T/$e.conf") <(grep -v '^options' "$OV/boot/loader/entries/$e.conf") >/dev/null; then ok "$e.conf: título/kernel/initrd iguales a la imagen"
+    if diff <(grep -v '^options' "$T/$e.conf" | sed 's/-fallback//') <(grep -v '^options' "$OV/boot/loader/entries/$e.conf") >/dev/null; then ok "$e.conf: título/kernel/initrd iguales a la imagen"
     else mal "$e.conf: título/kernel/initrd distintos de la imagen"; fi
     if [[ $caso == cifrado ]]; then
       tiene "$T/$e.conf" "rd.luks.name=<UUID-LUKS>=bc-root root=/dev/mapper/bc-root " "$e.conf: parámetros LUKS"
@@ -71,6 +74,9 @@ for caso in plano cifrado; do
     [[ "$hooks" == "$HOOKS_IMG" ]] && ok "HOOKS iguales a la imagen" || mal "HOOKS distintos de la imagen: $hooks"
   fi
 
+  tiene "$T/bcos-seguro.conf" "initrd  /initramfs-linux-fallback.img" "bcos-seguro.conf: initramfs completo"
+  no_tiene "$T/bcos.conf" "fallback" "bcos.conf: initramfs del equipo"
+  tiene "$O" "fallback_options='-S autodetect'" "preset con imagen de respaldo"
   tema="$(grep -n 'plymouth-set-default-theme bcos' "$O" | head -n1 | cut -d: -f1)"
   mk="$(grep -n '(chroot) mkinitcpio -P' "$O" | head -n1 | cut -d: -f1)"
   [[ -n "$tema" && -n "$mk" && "$tema" -lt "$mk" ]] && ok "tema Plymouth bcos antes de mkinitcpio -P" || mal "tema Plymouth bcos antes de mkinitcpio -P"

@@ -31,7 +31,7 @@ public:
 
     // Núcleo puro (pruebas)
     // Gris 0…255 del tamaño de src; nula si no hay un sujeto claro
-    static QImage subjectMask(const QImage &src, const QString &model = QStringLiteral(":/BCShell/assets/modelos/u2netp.bin"));
+    static QImage subjectMask(const QImage &src, const QString &model = QString());
     static QImage inpaint(const QImage &src, const QImage &mask);   // mask: blanco = rellenar
     static QVariantList parseTsv(const QString &tsv);        // [{t, x, y, w, h, line}]
     static QDateTime takenAt(const QString &path);

@@ -1,3 +1,4 @@
+#include <QImageReader>
 #include <QQuickImageProvider>
 #include <QUrl>
 #include <QCommandLineParser>
@@ -84,29 +85,31 @@ int main(int argc, char *argv[]) {
 
     g_prev = qInstallMessageHandler(countingHandler);
     QQmlApplicationEngine engine;
-    // «image://blur/<ruta>»: el fondo del usuario muy desenfocado (como el login de macOS), calculado una vez
-    class BlurProvider : public QQuickImageProvider {
+    // «image://fondo/<ruta>»: el fondo de escritorio del usuario, nítido como en la pantalla de bloqueo. Se lee ya a la
+    // medida de la pantalla y recortado: una foto enorme no gasta memoria ni se reescala en cada fotograma
+    class UserWallpaper : public QQuickImageProvider {
     public:
-        BlurProvider() : QQuickImageProvider(QQuickImageProvider::Image) {}
+        UserWallpaper() : QQuickImageProvider(QQuickImageProvider::Image) {}
         QImage requestImage(const QString &id, QSize *size, const QSize &req) override {
-            QString path = QUrl::fromPercentEncoding(id.toUtf8());
-            QImage src(path);
-            if (src.isNull()) src = QImage("/usr/share/bc/wallpapers/liquid-abismo.jpg");   // fondo de serie de BC OS
-            if (src.isNull()) src = QImage(":/BCShell/assets/wallpaper-default.png");
             const QSize out = req.isValid() ? req : QSize(1920, 1080);
-            src = src.scaled(out, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
-            // Reducción por mitades (promedia y quita el tramado) y ampliación suave: desenfoque gaussiano amplio
-            QImage small = src.convertToFormat(QImage::Format_RGB32);
-            while (small.width() > 48) small = small.scaled(small.width() / 2, small.height() / 2, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
-            // Ampliación de 2 en 2 (cada paso bilineal suaviza el anterior): sin los bloques que dejaba ampliar ×10 de golpe
-            QImage res = small;
-            while (res.width() * 2 < src.width()) res = res.scaled(res.width() * 2, res.height() * 2, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
-            res = res.scaled(src.size(), Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
-            if (size) *size = res.size();
-            return res;
+            QImage src;
+            for (const QString &p : {QUrl::fromPercentEncoding(id.toUtf8()), QStringLiteral("/usr/share/bc/wallpapers/liquid-abismo.jpg"),
+                                     QStringLiteral(":/BCShell/assets/wallpaper-default.png")}) {
+                QImageReader r(p);
+                r.setDecideFormatFromContent(true);   // la copia del fondo no lleva extensión
+                r.setAutoTransform(true);
+                const QSize full = r.size();
+                const bool turned = r.transformation() & QImageIOHandler::TransformationRotate90;
+                if (full.isValid()) r.setScaledSize(full.scaled(turned ? out.transposed() : out, Qt::KeepAspectRatioByExpanding));
+                src = r.read();
+                if (!src.isNull()) break;
+            }
+            src = src.copy((src.width() - out.width()) / 2, (src.height() - out.height()) / 2, out.width(), out.height()).convertToFormat(QImage::Format_RGB32);
+            if (size) *size = src.size();
+            return src;
         }
     };
-    engine.addImageProvider("blur", new BlurProvider);
+    engine.addImageProvider("fondo", new UserWallpaper);
     engine.addImageProvider("redonda", new RoundProvider);
     QObject::connect(&engine, &QQmlEngine::quit, &app, [] { QCoreApplication::exit(0); });   // Qt.quit() de QML
     engine.load(QUrl("qrc:/BCShell/Greeter.qml"));

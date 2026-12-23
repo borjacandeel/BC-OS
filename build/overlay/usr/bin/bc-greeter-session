@@ -15,5 +15,15 @@ i=0; while [ $i -lt 100 ] && ! ls /dev/dri/card* >/dev/null 2>&1; do sleep 0.2; 
 export WLR_RENDERER=pixman WLR_NO_HARDWARE_CURSORS=1 QT_QUICK_BACKEND=software
 export XCURSOR_THEME=McMojave-cursors XCURSOR_SIZE=24
 export QT_QPA_PLATFORM=wayland XDG_SESSION_TYPE=wayland LANG="${LANG:-es_ES.UTF-8}" BC_GREETER_DIR="$D"
+# Mientras se escribe la contraseña, el escritorio se va leyendo del disco (prioridad mínima): al entrar ya está en
+# memoria. Con menos de 1,5 GB libres no se hace
+precarga() {
+  sleep 2
+  [ "$(awk '/^MemAvailable/ {print int($2 / 1024)}' /proc/meminfo)" -gt 1500 ] || return 0
+  p="/usr/bin/bc-shell"
+  for x in /usr/bin/Hyprland /opt/swayfx/bin/sway /usr/bin/sway /usr/bin/swaybg /usr/bin/Xwayland /usr/lib/xdg-desktop-portal /usr/bin/bc-daemon; do [ -r "$x" ] && p="$p $x"; done
+  nice -n 19 ionice -c 3 cat $p $(ldd $p 2>/dev/null | awk '$3 ~ /^\// {print $3}' | sort -u) /usr/share/icons/hicolor/icon-theme.cache /usr/share/bc/wallpapers/liquid-abismo.jpg >/dev/null 2>&1
+}
+precarga &
 # La pantalla del login con la resolución, frecuencia y escala que eligió la última persona que entró (bc-display)
 exec cage -s -- sh -c '/usr/lib/bc/bc-pantalla-login; exec /usr/bin/bc-greeter'

@@ -71,8 +71,10 @@ hl.config({
     animations = { enabled = true },
     -- Sin gestión de color (solo sirve para HDR y cuesta en cada fotograma). El triple búfer automático
     -- (new_render_scheduling) daba más tirones en la Intel HD 620 del creador que el doble búfer: desactivado.
-    render = { new_render_scheduling = false, cm_enabled = false },
+    -- direct_scanout: un juego o un vídeo a pantalla completa va directo a la pantalla, sin pasar por el compositor
+    render = { new_render_scheduling = false, cm_enabled = false, direct_scanout = 1 },
     misc = {
+        vrr = 2,                      -- frecuencia variable (FreeSync / G-Sync) solo a pantalla completa
         disable_hyprland_logo = true,
         disable_splash_rendering = true,
         force_default_wallpaper = 0,

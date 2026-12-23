@@ -1,5 +1,6 @@
 #include "../src/imagelab.h"
 #include "../src/polkitagent.h"
+#include <QImage>
 #include <QPainter>
 #include <QDBusMetaType>
 #include <QDir>
@@ -29,6 +30,46 @@
 class TstShell : public QObject {
     Q_OBJECT
 private slots:
+    // Foto de usuario: recortada en círculo, sustituye a la anterior y se puede quitar; no confunde usuarios parecidos
+    void fotoDeUsuario() {
+        QTemporaryDir d;
+        qputenv("BC_FOTOS_DIR", d.path().toUtf8());
+        const QByteArray antes = qgetenv("USER");
+        qputenv("USER", "ana");
+        QFile f(d.path() + "/foto-9-otra-ana.png"); QVERIFY(f.open(QIODevice::WriteOnly)); f.write("x"); f.close();
+        QImage a(300, 200, QImage::Format_RGB32); a.fill(Qt::red);
+        QVERIFY(a.save(d.path() + "/a.jpg"));
+        AppSettings s;
+        QSignalSpy spy(&s, &AppSettings::photoChanged);
+        QVERIFY(AppSettings::userPhoto("ana").isEmpty());
+        QVERIFY(s.setUserPhoto(d.path() + "/a.jpg"));
+        const QString uno = AppSettings::userPhoto("ana");
+        const QImage r(QUrl(uno).toLocalFile());
+        QCOMPARE(r.size(), QSize(512, 512));
+        QCOMPARE(qAlpha(r.pixel(2, 2)), 0);
+        QVERIFY(qRed(r.pixel(256, 256)) > 240);
+        QTest::qWait(3);
+        QVERIFY(s.setUserPhoto(d.path() + "/a.jpg"));
+        QVERIFY(AppSettings::userPhoto("ana") != uno);
+        QVERIFY(!QFile::exists(QUrl(uno).toLocalFile()));
+        QVERIFY(!s.setUserPhoto(d.path() + "/foto-9-otra-ana.png"));   // no es una imagen: se queda la que había
+        QVERIFY(!AppSettings::userPhoto("ana").isEmpty());
+        QVERIFY(s.setUserPhoto(""));
+        QVERIFY(AppSettings::userPhoto("ana").isEmpty());
+        QVERIFY(QFile::exists(d.path() + "/foto-9-otra-ana.png"));
+        QVERIFY(AppSettings::userPhoto("../x").isEmpty());
+        QCOMPARE(spy.count(), 3);
+        qputenv("USER", antes); qunsetenv("BC_FOTOS_DIR");
+    }
+    void carpetaConContenido() {
+        QTemporaryDir d;
+        QVERIFY(!QuickTools::folderHasItems(d.path()));
+        { QFile f(d.filePath(".oculto")); QVERIFY(f.open(QIODevice::WriteOnly)); }
+        QVERIFY(!QuickTools::folderHasItems(d.path()));
+        { QFile f(d.filePath("a")); QVERIFY(f.open(QIODevice::WriteOnly)); }
+        QVERIFY(QuickTools::folderHasItems(d.path()));
+        QVERIFY(!QuickTools::folderHasItems(d.filePath("nada")));
+    }
     void indiceDeArchivos() {
         QTemporaryDir d; QDir r(d.path());
         r.mkpath("Documentos/Viajes/a/b"); r.mkpath(".oculto"); r.mkpath("Música");

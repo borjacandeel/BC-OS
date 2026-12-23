@@ -1,6 +1,6 @@
 # SPEC — Pack de iconos BC OS (macOS minimal)
 
-Fuente de verdad del pack. Versión 0.7.0 (añade §3.11, símbolos de imagen, envío y asistente, y §7.11, app Asistente; 0.6.0: §3.10, Ajustes ▸ General; 0.5.0: §3.9, Centro de control y Ajustes; 0.4.0: §3.7, símbolos de barra lateral a 16 px, §3.8, Tiempo y Baterías, y §7.10, volumen común del Dock; 0.3.0: §7.8, iconos propios del Dock MacOS-Like, y §7.9, cursor de espera; 0.2.0: §7.7, capas de vidrio «Golden Gate»). La parte ejecutable vive en `icons/scripts/lib/spec.mjs` (constantes) y `icons/scripts/lint.mjs` (reglas): si algo de aquí cambia, cambia también allí. Todo icono nuevo debe pasar `npm run lint` sin errores ni avisos.
+Fuente de verdad del pack. Versión 0.8.0 (añade §7.12, Tienda, Instalador y carpeta con contenido; 0.7.0: §3.11, símbolos de imagen, envío y asistente, y §7.11, app Asistente; 0.6.0: §3.10, Ajustes ▸ General; 0.5.0: §3.9, Centro de control y Ajustes; 0.4.0: §3.7, símbolos de barra lateral a 16 px, §3.8, Tiempo y Baterías, y §7.10, volumen común del Dock; 0.3.0: §7.8, iconos propios del Dock MacOS-Like, y §7.9, cursor de espera; 0.2.0: §7.7, capas de vidrio «Golden Gate»). La parte ejecutable vive en `icons/scripts/lib/spec.mjs` (constantes) y `icons/scripts/lint.mjs` (reglas): si algo de aquí cambia, cambia también allí. Todo icono nuevo debe pasar `npm run lint` sin errores ni avisos.
 
 Originalidad: se capta la sensación de macOS (proporciones, suavidad, luz) sin copiar glifos de SF Symbols ni iconos de apps de Apple. Cada path es propio. Sin logo ni nombres de Apple.
 
@@ -197,7 +197,7 @@ Familia común de saturación/luminosidad: tono claro arriba (L≈72%), oscuro a
 
 | Color | Arriba | Abajo | Apps |
 |---|---|---|---|
-| azul | `#5CB0FF` | `#1B6FF0` | Archivos (`system-file-manager`) |
+| azul | `#5CB0FF` | `#1B6FF0` | Archivos (`system-file-manager`), Instalador (`bc-installer`) |
 | cian | `#67D3FF` | `#1A8CF2` | Navegador (`web-browser`), Vista previa (`multimedia-photo-viewer`) |
 | teal | `#5BE0C8` | `#16A085` | Tienda (`gnome-software`), Instalar software (`system-software-install`) |
 | grafito | `#B4BDCC` | `#5E6A80` | Configuración (`preferences-system`), Lanzador (`bc-launcher`) |
@@ -226,7 +226,7 @@ Sobre "papel", "plata" y "niebla" el glifo usa `#0B1220`, `#1F63D6`, `#E8453C` o
 `dist/png/<tamaño>/<stem>.png`, `dist/icns/<stem>.icns` (tipos `icp4 icp5 icp6 ic07 ic08 ic09 ic10 ic11 ic12 ic13 ic14`, PNG embebido), tema Freedesktop `scalable/apps` + `<N>x<N>/apps`.
 
 ### 7.7 Glifo por capas de vidrio («Golden Gate», v0.2)
-Opcional para cualquier app y obligatorio en las apps del Dock rediseñadas desde la 0.2.0 (`system-file-manager`, `preferences-system`, `utilities-system-monitor`, `gnome-software`, `utilities-terminal`, `view-app-grid`, papeleras, `accessories-calculator`, `accessories-notes`, `multimedia-photo-viewer`, `x-office-calendar`, `bc-reminders`, `multimedia-audio-player`, `bc-restore`). Mantiene §7.1–7.4: mismo squircle, mismas sombras del cuerpo, una sola luz cenital. El glifo se compone, de abajo arriba, con como mucho estas capas:
+Opcional para cualquier app y obligatorio en las apps del Dock rediseñadas desde la 0.2.0 (`system-file-manager`, `preferences-system`, `utilities-system-monitor`, `utilities-terminal`, `view-app-grid`, papeleras, `accessories-calculator`, `accessories-notes`, `multimedia-photo-viewer`, `x-office-calendar`, `bc-reminders`, `multimedia-audio-player`, `bc-restore`). Mantiene §7.1–7.4: mismo squircle, mismas sombras del cuerpo, una sola luz cenital. El glifo se compone, de abajo arriba, con como mucho estas capas:
 
 1. **Placa de vidrio** (opcional, una): forma secundaria detrás del objeto. `fill="#FFFFFF" fill-opacity=".3"` (.16 sobre fondo "noche", .35 en piezas pequeñas) y borde de vidrio `stroke="#FFFFFF" stroke-opacity=".5" stroke-width="4"` (única excepción al trazo mínimo de §7.3; el lint la reconoce por ancho 4 y opacidad ≤ .6).
 2. **Sombra del objeto**: la silueta del objeto principal desplazada **+16 en Y**, `fill="#000000" fill-opacity=".16"` (.3 sobre "noche"). Un solo path (nunca piezas solapadas, que duplicarían la opacidad).
@@ -239,7 +239,7 @@ Opcional para cualquier app y obligatorio en las apps del Dock rediseñadas desd
 Variantes oscura y tintada: aún no forman parte del formato (ver propuesta en `REVIEW.md`, «Propuesta 0.3»).
 
 ### 7.8 Iconos propios del Dock «MacOS-Like» (v0.3)
-El Dock usa el tema MacOS-Like (terceros, GPL) en `shell/assets/apps/`. Los iconos que BC añade a ese conjunto siguen este formato, no el de §7.1–7.7, para no desentonar. Viven solo en `shell/assets/apps/` (no en `src/`, no entran en el tema `BC`) y se escriben con `node scripts/authoring/dock-dynamic.mjs` y `dock-relief.mjs`. Lista en `DOCK_OWN` (`spec.mjs`): `bc-calendar-base`, `bc-clock-base`, `bc-clock`, `bc-restore`, `bc-assistant`, `preferences-system`, `multimedia-photo-viewer`. El lint los comprueba (viewBox, sin raster/texto/filtros/`transform`, colores, loseta).
+El Dock usa el tema MacOS-Like (terceros, GPL) en `shell/assets/apps/`. Los iconos que BC añade a ese conjunto siguen este formato, no el de §7.1–7.7, para no desentonar. Viven solo en `shell/assets/apps/` (no en `src/`, no entran en el tema `BC`) y se escriben con `node scripts/authoring/dock-dynamic.mjs`, `dock-relief.mjs` y `dock-install.mjs` (este último escribe también las fuentes de `src/`, §7.12). Lista en `DOCK_OWN` (`spec.mjs`): `bc-calendar-base`, `bc-clock-base`, `bc-clock`, `bc-restore`, `bc-assistant`, `preferences-system`, `multimedia-photo-viewer`, `gnome-software`, `bc-installer`. El lint los comprueba (viewBox, sin raster/texto/filtros/`transform`, colores, loseta).
 - Lienzo `0 0 1024 1024`, sin `width`/`height`. Vectorial puro: sin `<image>`, `<filter>` ni `<text>` (QtSvg).
 - Loseta: `squircle(896, 232, 0.4, 64, 64)` (de 64 a 960; misma silueta medida que la del tema). Degradado vertical `bg` de y 64 a 960: `#414144` (0) → `#232326` (.55) → `#1C1C1E` (1). Estos tres grises solo se admiten aquí (`DOCK_COLORS`).
 - Sombra sin filtros: 6 losetas crecientes `e` = 3, 9, 16, 24, 32, 40, bajadas `2 + 0.55·e`, `#000000` con opacidad .08, .05, .04, .03, .02, .012 (≈ .20 en el borde, se apaga a 40–60 px; más larga abajo). Nada sale del lienzo.
@@ -273,6 +273,12 @@ Orbe propio de BC: un núcleo, una órbita abierta y un destello en la abertura.
 - Halo: radial `#2F7BFF` de .42 a 0, radio 1.12 R. Sombras de §7.7 y §7.8.
 - `@32`: órbita más gruesa y más abierta, sin halo ni sombras. `@16`: disco `#6AA8FF` r 240 y destello, sin órbita.
 - Solo azules fríos y blanco. Prohibido: ondas o cintas de color dentro del orbe, arcoíris y mordiscos en el disco (recuerdan a marcas ajenas).
+
+### 7.12 Tienda, Instalador y carpeta con contenido (0.8.0)
+Tienda e Instalador se escriben con `node scripts/authoring/dock-install.mjs`: un solo dibujo para el Dock (`shell/assets/apps`, loseta de 896, tono `color` de §7.10) y para el tema BC (`src/app/apps`, el mismo glifo a 824/896). El dibujo completo admite trazos finos (`lint-allow`); `@32` y `@16` cumplen el mínimo de §7.3.
+- `gnome-software` (Tienda), teal `#5BE0C8`→`#16A085`: bolsa de papel blanca, más ancha en la base (boca 444, base 508, y 396–824), borde trasero visible, cordón de 34 por ojales de r 27 y flecha hacia abajo hundida (trazo 58, pared `#16A085` oscurecida, fondo aclarado y filo blanco +6). Prohibido: letra «A», palos o útiles cruzados y cuatro cuadros en la bolsa (marcas ajenas). Para que no parezca un candado: base más ancha que la boca y ojales siempre; `@16` sin flecha y asa a .7.
+- `bc-installer` (Instalador), azul `#5CB0FF`→`#1B6FF0`: disco interno plateado abierto, visto desde arriba (tapa y 508–730, frente hasta 838, piloto `#30D158`), con plato metálico de dos surcos, brazo lector en cuña y flecha blanca de bloque (y 172–618) cuya punta entra en el plato. `@32`: caja, hueco `#1B2742` y flecha. `@16`: frente, ranura y flecha.
+- `folder-full` (solo Dock y escritorio, `shell/assets/apps`): sale de la misma función que `folder.svg` en `scripts/authoring/dock-volume.mjs`, así que respaldo, frontal y sombras son idénticos. Entre el respaldo y el frontal van dos hojas de esquinas .45: la trasera a 5° (`#EDF3F8`→`#C9D6E2`) y la delantera a -4° (`#FFFFFF`→`#D5E0EA`), con un filo `#0B3A5C` de .08 al .34 que las separa de fondos blancos. Sobresalen como mucho 1.1 unidades por encima de la pestaña. Si cambia `folder.svg`, cambian las dos a la vez.
 
 ## 8. Proceso de diseño de un icono
 

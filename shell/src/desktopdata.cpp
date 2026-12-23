@@ -1,3 +1,4 @@
+#include <dirent.h>
 #include <algorithm>
 #include <QTimeZone>
 #include <QPointer>
@@ -612,6 +613,15 @@ bool Processes::quit(int pid, bool force) {
 }
 
 #include "appindex.h"
+bool QuickTools::folderHasItems(const QString &path) {
+    if (path.isEmpty() || path.startsWith("/run/user/")) return false;     // carpetas de red: no se esperan
+    DIR *d = opendir(QFile::encodeName(path).constData());
+    if (!d) return false;
+    bool any = false;
+    while (const dirent *e = readdir(d)) if (e->d_name[0] != '.') { any = true; break; }   // basta el primero
+    closedir(d);
+    return any;
+}
 QString QuickTools::fileEmblem(const QString &path) {
     if (path.isEmpty()) return {};
     const QFileInfo fi(path);

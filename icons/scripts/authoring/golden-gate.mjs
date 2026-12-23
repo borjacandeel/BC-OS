@@ -132,26 +132,7 @@ const out = {};
     `<path d="M272 600L408 472L520 568L656 376L752 472" ${STROKE(96)}/>` });
 }
 
-// ===== Tienda (gnome-software): bolsa de compra con la marca BC =====
-{
-  const base = { top: '#5BE0C8', bottom: '#16A085' };
-  const bag = (dy = 0) => rpoly([[316, 380 + dy], [708, 380 + dy], [732, 772 + dy], [292, 772 + dy]], [36, 36, 64, 64]);
-  const handle = 'M424 452V352A88 88 0 0 1 600 352V452';
-  const holes = '<circle cx="424" cy="452" r="22" fill="#16A085"/><circle cx="600" cy="452" r="22" fill="#16A085"/>';
-  const B = 'M390 532H440A37.5 37.5 0 0 1 440 607H448A37.5 37.5 0 0 1 448 682H384A24 24 0 0 1 360 658V556A24 24 0 0 1 384 532Z';
-  const C = 'M634 560H584L537 607L584 654H634';
-  out['gnome-software'] = app({ ...base, glyph:
-    `<path d="${handle}" ${STROKE(56, W, '.7')}/>` +
-    `<path d="${bag(16)}" ${SHADOW()}/>` +
-    `<path d="${bag()}" ${OBJ}/>` + holes +
-    `<path d="${B}" fill="#16A085"/><path d="${C}" ${STROKE(56, '#16A085')}/>` });
-  out['gnome-software@32'] = app({ ...base, gl: false, glyph:
-    `<path d="${handle}" ${STROKE(64, W, '.7')}/><path d="${bag()}" fill="${W}"/>` + holes + `<path d="${B}" fill="#16A085"/><path d="${C}" ${STROKE(64, '#16A085')}/>` });
-  out['gnome-software@16'] = app({ ...base, gl: false, glyph:
-    `<path d="M408 440V344A104 104 0 0 1 616 344V440" ${STROKE(88, W, '.7')}/>` +
-    `<path d="${rpoly([[300, 380], [724, 380], [756, 792], [268, 792]], [44, 44, 72, 72])}" fill="${W}"/>` +
-    '<circle cx="408" cy="452" r="32" fill="#16A085"/><circle cx="616" cy="452" r="32" fill="#16A085"/>' });
-}
+// Tienda (gnome-software) e Instalador (bc-installer): scripts/authoring/dock-install.mjs (SPEC §7.12)
 
 // ===== Terminal: ventana de vidrio oscura con >_ =====
 {

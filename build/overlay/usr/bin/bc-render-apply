@@ -28,6 +28,10 @@ if [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ] || pgrep -x Hyprland >/dev/null 2>&1; t
   if [ "$BS" -gt 0 ] 2>/dev/null; then BL="enabled = true, size = $BS, passes = $BP, xray = $XR"; else BL="enabled = false"; fi
   run hyprctl eval "hl.config({ decoration = { blur = { $BL }, shadow = { enabled = $SH, range = $SR } }, animations = { enabled = $AN } })"
   echo "bc-render-apply: Hyprland → $NIVEL (desenfoque $BS×$BP, sombras $SH, animaciones $AN)"
+elif [ "$BC_FX" = ligero ]; then
+  # Gráficas sin control de frecuencia (GT 710 con nouveau) y equipos sin GPU: solo esquinas. El cristal lo pinta el panel
+  run swaymsg "blur disable; shadows disable"
+  echo "bc-render-apply: swayfx ligero → solo esquinas"
 elif [ -n "$SWAYSOCK" ] && swaymsg -t get_version 2>/dev/null | grep -qi swayfx; then
   if [ "$BS" -gt 0 ] 2>/dev/null; then run swaymsg "blur enable; blur_radius $BS; blur_passes $BP"; else run swaymsg "blur disable"; fi
   [ "$SH" = true ] && run swaymsg "shadows enable" || run swaymsg "shadows disable"

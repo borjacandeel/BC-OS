@@ -29,11 +29,18 @@ lspci -nn 2>/dev/null | grep -qiE "network.*broadcom|broadcom.*802\.11" && PK="$
 grep -qi intel /proc/cpuinfo && PK="$PK intel-ucode thermald"
 grep -qi amd /proc/cpuinfo && PK="$PK amd-ucode"
 ls /sys/class/power_supply/BAT* >/dev/null 2>&1 && PK="$PK power-profiles-daemon"
+# El microcódigo descargado solo se aplica si el arranque lo lleva dentro (gancho «microcode» de mkinitcpio)
+microcodigo() {
+  c=/etc/mkinitcpio.conf.d/bcos.conf
+  ls /usr/lib/firmware/intel-ucode /usr/lib/firmware/amd-ucode /boot/*-ucode.img >/dev/null 2>&1 || pacman -Q intel-ucode >/dev/null 2>&1 || pacman -Q amd-ucode >/dev/null 2>&1 || return 1
+  [ -f "$c" ] && [ -e /usr/lib/initcpio/install/microcode ] && ! grep -q microcode "$c" || return 1
+  if grep -q autodetect "$c"; then sed -i 's/^\(HOOKS=.*autodetect\)/\1 microcode/' "$c"; else sed -i 's/^\(HOOKS=.*\) modconf/\1 microcode modconf/' "$c"; fi
+}
 # Solo lo que falte (cada equipo y cada actualización lo comprueba: si cambias de equipo o de gráfica, se completa)
 pacman -Sy --noconfirm >/dev/null 2>&1 || true
 # (los que no existen en esta arquitectura, p. ej. sof-firmware en ARM, se ignoran: si no, se reintentarían siempre)
 FALTA="$(for p in $(pacman -T $PK 2>/dev/null); do pacman -Si "$p" >/dev/null 2>&1 && echo "$p"; done | tr '\n' ' ')"
-if [ -z "$(echo "$FALTA" | tr -d ' ')" ]; then echo "todos los controladores ya están instalados"; echo "hecho $(date)"; systemctl disable bc-drivers.service 2>/dev/null; exit 0; fi
+if [ -z "$(echo "$FALTA" | tr -d ' ')" ]; then echo "todos los controladores ya están instalados"; microcodigo && mkinitcpio -P; echo "hecho $(date)"; systemctl disable bc-drivers.service 2>/dev/null; exit 0; fi
 echo "faltan: $FALTA"
 # (paquete a paquete si alguno no existe en esta arquitectura, para que no bloquee al resto)
 pacman -S --noconfirm --needed $FALTA || for p in $FALTA; do pacman -S --noconfirm --needed "$p" || echo "AVISO: no se pudo instalar $p"; done
@@ -41,6 +48,7 @@ command -v thermald >/dev/null 2>&1 && systemctl enable --now thermald 2>/dev/nu
 systemctl enable --now bluetooth.service 2>/dev/null
 command -v powerprofilesctl >/dev/null 2>&1 && systemctl enable --now power-profiles-daemon 2>/dev/null
 # Microcódigo y firmware nuevos: initramfs al día
+microcodigo
 mkinitcpio -P || true
 systemctl disable bc-drivers.service
 echo "hecho $(date)"

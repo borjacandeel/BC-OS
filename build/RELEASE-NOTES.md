@@ -15,7 +15,17 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 - **Música con carátulas**: álbumes con portada grande (la del archivo o `cover.jpg`), página de cada disco con su orden de pistas, vista «Reproduciendo» a ventana completa y letra que avanza con la canción (archivo `.lrc` o la que lleve dentro).
 - Arrastrar archivos entre unidades distintas los copia, como en macOS.
 
+- **Inicio de sesión con tu fondo**, nítido como en la pantalla de bloqueo, y **con tu foto**: se elige en Ajustes ▸ Usuarios y sale también en el bloqueo y en Ajustes.
+- **Iconos propios para Tienda y para el instalador**, y las carpetas con algo dentro asoman sus papeles.
+- **`bc-diagnostico`**: un informe de arranque, apagado, gráfica, pantallas, vídeo y memoria, sin datos personales, para ver qué frena a un equipo.
+
 **Más rápido**
+- **Archivos abre las carpetas grandes un 30 % antes** (1 560 elementos: de 39 a 27 ms el primer fotograma) y todas las listas largas reutilizan sus filas.
+- **El escritorio ocupa menos** (de 24,6 a 20,3 MB) y se va leyendo del disco mientras escribes la contraseña.
+- **El compositor se elige midiendo la gráfica** (0,4 s, una sola vez), no por su modelo.
+- **Juegos y vídeos a pantalla completa** van directos a la pantalla, con frecuencia variable (FreeSync / G-Sync) si el monitor la tiene.
+- **Instalaciones nuevas**: la copia usa todos los núcleos y el arranque lleva solo los controladores del equipo; «modo seguro» conserva la imagen completa.
+- El microcódigo del procesador ya se aplica al arrancar (se descargaba, pero no se cargaba).
 - **Las apps se abren entre 2 y 6 veces antes** (Archivos 111 → 38 ms, Ajustes 158 → 31, Calculadora 69 → 11).
 - **Spotlight encuentra archivos al momento**: busca en un índice (de 1 a 9 ms con 104 000 archivos; antes recorría las carpetas en cada búsqueda y esperaba 220 ms), sin importar acentos ni mayúsculas y hasta 8 niveles de carpetas.
 - **SSH apagado de serie** en instalaciones nuevas; se enciende en Ajustes ▸ General ▸ Envío cercano ▸ Acceso remoto, con contraseña. En los equipos ya instalados no cambia.
@@ -32,7 +42,7 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 **Arreglos**
 - **Esquinas redondeadas también en los programas de otros** (Mousepad y demás apps GTK 3), también sin aceleración 3D.
 - **Nada cortado**: las listas se desvanecen al llegar al borde en lugar de partir el texto; Spotlight se aparta si la vista previa no cabe; los nombres largos de Aplicaciones y las opciones de Ajustes pasan a dos líneas.
-- **Menú de arranque nuevo**: negro, sobrio y a pantalla completa, en lugar del recuadro azul de 800×600.
+- **Menú de arranque nuevo**: negro, sobrio y a pantalla completa, en lugar del recuadro azul de 800×600. El logo queda a la misma altura en el menú, la animación de arranque y la entrada al escritorio.
 - **Widgets nuevos y a tu tamaño**: Música (carátula, anterior, pausa y siguiente) y Fotos (de tu carpeta Imágenes). Clic derecho ▸ Pequeño, Mediano o Grande. Al arrastrarlos salen guías, encajan alineados y nunca quedan uno encima de otro.
 - **Música se anuncia al sistema (MPRIS)**: el Centro de control, el widget, las teclas multimedia y los auriculares ya controlan la Música de BC, con su carátula.
 - **Widgets**: Baterías mide lo que ocupan tus aparatos (sobraba un tercio), Recordatorios enseña tres en vez de uno y los que quedan tapados por una ventana dejan de trabajar.
@@ -53,10 +63,12 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 - **VirtualBox en Mac (ARM64): el kernel nuevo ya no deja el equipo sin pantalla.** Su pantalla depende de un módulo de BC OS que solo venía para el kernel de la imagen; ahora llega con cada actualización y, si para un kernel aún no lo hay, ese kernel espera.
 - **VirtualBox**: portapapeles compartido, carpetas compartidas accesibles para tu usuario y ajuste al tamaño de la ventana, en ARM64 y x86_64 y en los tres escritorios.
 - **Hyprland sin aceleración 3D** ya no devuelve al inicio de sesión: entra con sway y lo avisa.
+- **bspwm**: iconos del escritorio más grandes, menús con la letra del sistema y, en pantallas con escala, las apps GTK y Firefox ya no salen con la letra diminuta.
 - **bspwm**: los atajos vuelven solos si su programa se cierra. En VirtualBox para Mac, un aviso explica que el ⌘ izquierdo se lo queda VirtualBox.
 - Mousepad ya no se queja de bibliotecas que faltan.
 
 **Sin probar todavía en equipos reales**
+- La elección de compositor por medida, el arranque solo con los controladores del equipo, la copia con todos los núcleos y la frecuencia variable.
 - Los USB se han probado con un servicio de discos simulado; Hyprland, con fallos simulados; el portapapeles y las carpetas de VirtualBox, sin una máquina de VirtualBox.
 
 <details>

@@ -34,20 +34,13 @@ Item {
         property real shiftX: 0
         transform: Translate { x: col.shiftX }
 
-        RoundGrad {
+        Avatar {
             id: avatar
-            width: Theme.gg ? 84 : 108; height: width; radius: width / 2
+            width: Theme.gg ? 84 : 108
             anchors.horizontalCenter: parent.horizontalCenter
-            from: "#6E86B8"; to: "#2C3E66"
-            Rectangle { anchors.fill: parent; radius: width / 2; color: "transparent"; border.width: Theme.gg ? 3 : 2; border.color: Qt.rgba(1, 1, 1, Theme.gg ? 0.28 : 0.35) }
-            Text {
-                anchors.centerIn: parent
-                text: root.displayName.length > 0 ? root.displayName.charAt(0).toUpperCase() : "?"
-                color: Theme.white
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.gg ? 36 : 46
-                font.weight: Font.DemiBold
-            }
+            user: root.userName; display: root.displayName
+            from: "#6E86B8"; to: "#2C3E66"; ink: Theme.white
+            rim: Theme.gg ? 3 : 2; rimColor: Qt.rgba(1, 1, 1, Theme.gg ? 0.28 : 0.35)
         }
 
         Text {

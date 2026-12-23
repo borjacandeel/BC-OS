@@ -61,8 +61,9 @@ export const ALLOWED_COLORS = new Set(Object.values(PALETTE).flat().map((c) => c
 export const NAME_RE = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 
 // SPEC §7.8: iconos propios del Dock «MacOS-Like» (shell/assets/apps), escritos por
-// scripts/authoring/dock-dynamic.mjs (loseta oscura neutra) y dock-relief.mjs (Ajustes y Vista previa).
-export const DOCK_OWN = ['bc-calendar-base', 'bc-clock-base', 'bc-clock', 'bc-restore', 'bc-assistant', 'preferences-system', 'multimedia-photo-viewer'];
+// scripts/authoring/dock-dynamic.mjs (loseta oscura neutra), dock-relief.mjs (Ajustes y Vista previa) y
+// dock-install.mjs (Tienda e Instalador, §7.12).
+export const DOCK_OWN = ['bc-calendar-base', 'bc-clock-base', 'bc-clock', 'bc-restore', 'bc-assistant', 'preferences-system', 'multimedia-photo-viewer', 'gnome-software', 'bc-installer'];
 // SPEC §7.10: iconos del tema MacOS-Like a los que scripts/authoring/dock-volume.mjs añade el volumen común.
 // tone: dark | color | paper; metal: brillo metálico de las utilidades; shape: silueta del tema o radio (en 1024).
 export const DOCK_VOLUME = {
@@ -76,7 +77,6 @@ export const DOCK_VOLUME = {
   'x-office-calendar': { tone: 'dark' },
   'bc-music': { tone: 'color' },
   'multimedia-audio-player': { tone: 'color' },
-  'gnome-software': { tone: 'color' },
   'system-file-manager': { tone: 'dark' },
   'view-app-grid': { tone: 'dark' },
   firefox: { tone: 'dark', shape: 224 },

@@ -1,4 +1,13 @@
 #include "appsettings.h"
+#include <QCoreApplication>
+#include <QDateTime>
+#include <QImage>
+#include <QImageReader>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QPainter>
+#include <QUrl>
 #include <QColor>
 #include <QDir>
 #include <QFile>
@@ -208,6 +217,69 @@ bool AppSettings::setPasswordHint(const QString &hint) {
     f.close();
     QFile::setPermissions(p, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther);
     return true;
+}
+
+static QString photoDir() {
+    const QString t = qEnvironmentVariable("BC_FOTOS_DIR", QStringLiteral("/var/lib/bc-greeter"));
+    if (QFileInfo(t).isDir()) return t;
+    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/bc";
+}
+// foto-<momento>-<usuario>.png: el nombre cambia con cada foto y la caché de imágenes nunca enseña la anterior
+static QStringList photosOf(const QString &user) {
+    static const QRegularExpression ok("^[a-z_][a-z0-9_-]{0,31}$");
+    if (!ok.match(user).hasMatch()) return {};
+    const QRegularExpression mine("^foto-\\d+-" + QRegularExpression::escape(user) + "\\.png$");
+    QStringList l;
+    for (const QString &f : QDir(photoDir()).entryList({"foto-*.png"}, QDir::Files, QDir::Name | QDir::Reversed))
+        if (mine.match(f).hasMatch()) l << photoDir() + '/' + f;
+    return l;
+}
+QString AppSettings::userPhoto(const QString &user) {
+    const QStringList l = photosOf(user);
+    return l.isEmpty() ? QString() : QUrl::fromLocalFile(l.first()).toString();
+}
+bool AppSettings::setUserPhoto(const QString &path) {
+    const QString user = QString::fromUtf8(qgetenv("USER"));
+    static const QRegularExpression ok("^[a-z_][a-z0-9_-]{0,31}$");
+    if (!ok.match(user).hasMatch()) return false;
+    const QStringList old = photosOf(user);
+    if (!path.isEmpty()) {
+        QImageReader r(path);
+        r.setAutoTransform(true);
+        const QSize full = r.size();
+        // Fotos enormes: se leen ya reducidas
+        if (full.isValid() && qMin(full.width(), full.height()) > 1024) r.setScaledSize(full.scaled(1024, 1024, Qt::KeepAspectRatioByExpanding));
+        const QImage src = r.read();
+        if (src.isNull()) return false;
+        const int s = qMin(src.width(), src.height()), side = 512;
+        QImage img = src.copy((src.width() - s) / 2, (src.height() - s) / 2, s, s).scaled(side, side, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        QImage out(side, side, QImage::Format_ARGB32_Premultiplied);
+        out.fill(Qt::transparent);
+        QPainter p(&out);
+        p.setRenderHint(QPainter::Antialiasing);
+        p.setPen(Qt::NoPen);
+        p.setBrush(QBrush(img));
+        p.drawEllipse(0, 0, side, side);
+        p.end();
+        QDir().mkpath(photoDir());
+        const QString dst = QStringLiteral("%1/foto-%2-%3.png").arg(photoDir()).arg(QDateTime::currentMSecsSinceEpoch()).arg(user);
+        if (!out.save(dst)) return false;
+        QFile::setPermissions(dst, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther);
+    }
+    for (const QString &f : old) QFile::remove(f);
+    emit photoChanged();
+    return true;
+}
+void AppSettings::chooseUserPhoto(const QString &title) {
+    auto *p = new QProcess(this);
+    connect(p, &QProcess::finished, this, [this, p](int code, QProcess::ExitStatus) {
+        const QString l = QString::fromUtf8(p->readAllStandardOutput()).section('\n', 0, 0).trimmed();
+        if (code == 0 && l.startsWith("file://")) setUserPhoto(QUrl(l).toLocalFile());
+        p->deleteLater();
+    });
+    const QJsonObject req{{"mode", "open"}, {"title", title}, {"folder", QStandardPaths::writableLocation(QStandardPaths::PicturesLocation)},
+                          {"filters", QJsonArray{QJsonObject{{"name", "JPG, PNG, WebP"}, {"globs", QJsonArray{"*.jpg", "*.jpeg", "*.png", "*.webp"}}}}}};
+    p->start(QCoreApplication::applicationFilePath(), {"--app", "chooser", "--open", QString::fromUtf8(QJsonDocument(req).toJson(QJsonDocument::Compact))});
 }
 
 void AppSettings::setHighlight(const QString &c) {

@@ -200,7 +200,7 @@ if (i0 < 0) {
   let n = 0;
   for (const name of DOCK_OWN) { checkLoose(path.join(SHELL_APPS, name + '.svg'), { viewBox: DOCK.viewBox, colors: DOCK_COLORS, body: DOCK.body }); n++; }
   // SPEC §7.10: iconos del tema con el volumen común: sin filtros ni modos de fusión y con las tres capas una sola vez.
-  for (const name of [...Object.keys(DOCK_VOLUME), 'user-trash', 'user-trash-full', 'folder']) {
+  for (const name of [...Object.keys(DOCK_VOLUME), 'user-trash', 'user-trash-full', 'folder', 'folder-full']) {
     const f = path.join(SHELL_APPS, name + '.svg'); n++;
     if (!fs.existsSync(f)) { err(f, 'no existe'); continue; }
     const svg = fs.readFileSync(f, 'utf8');
