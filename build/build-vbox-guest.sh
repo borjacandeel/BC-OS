@@ -21,6 +21,7 @@ bc_binfmt; bc_mount "$R"
 KV="$(ls "$R/usr/lib/modules" | head -n1)"
 if ! ls "$R/usr/lib/modules/$KV" -R 2>/dev/null | grep -q '^vboxguest\.ko'; then
   rm -rf "$R/tmp/vboxsrc"; cp -a "$T/ga/src/vboxguest-$V" "$R/tmp/vboxsrc"
+  bash "$(dirname "$0")/vbox-parche.sh" "$R/tmp/vboxsrc"
   BUILD="linux-aarch64-headers gcc make"
   NEW="$(bc_chroot "$R" bash -c "for p in $BUILD; do pacman -Qq \$p >/dev/null 2>&1 || echo \$p; done" | tr '\n' ' ')"
   bc_chroot "$R" bash -c "pacman -S --needed --noconfirm --disable-sandbox $BUILD" || true
