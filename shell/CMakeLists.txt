@@ -116,8 +116,10 @@ else()
 endif()
 
 # Apps Qt de terceros (VLC, KeePassXC…): marco propio con las cuatro esquinas redondeadas (QT_WAYLAND_DECORATION=bc)
-find_package(Qt6 QUIET OPTIONAL_COMPONENTS WaylandClient WaylandClientPrivate)
-if(TARGET Qt6::WaylandClientPrivate AND Qt6_VERSION VERSION_GREATER_EQUAL 6.10)
+if(Qt6_VERSION VERSION_GREATER_EQUAL 6.10)     # antes no sirve, y el paquete de Ubuntu ARM64 aborta con solo buscarlo
+    find_package(Qt6 QUIET OPTIONAL_COMPONENTS WaylandClient WaylandClientPrivate)
+endif()
+if(TARGET Qt6::WaylandClientPrivate)
     add_library(bc-decoracion MODULE esquinas/bc-decoracion.cpp)
     set_target_properties(bc-decoracion PROPERTIES AUTOMOC ON PREFIX "lib")
     target_link_libraries(bc-decoracion PRIVATE Qt6::Core Qt6::Gui Qt6::GuiPrivate Qt6::WaylandClientPrivate)
