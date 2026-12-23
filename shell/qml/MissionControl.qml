@@ -96,7 +96,7 @@ Item {
                                 readonly property var info: Apps.infoFor(parent.modelData.appId)
                                 anchors.centerIn: parent; width: Math.min(px(18), parent.height * 0.7); height: width
                                 smooth: true; mipmap: true; sourceSize: Qt.size(64, 64); asynchronous: true
-                                source: "file://" + (info.iconPath || Quick.iconPath("application-x-executable"))
+                                source: Quick.mini(info.iconPath || Quick.iconPath("application-x-executable"))
                                 LiveIcon { anchors.fill: parent; appId: parent.parent.modelData.appId }      // día y hora de ahora
                             }
                         }
@@ -190,7 +190,7 @@ Item {
                 width: px(44); height: width; opacity: mc.t; visible: wd.front && mc.t > 0.05 && status === Image.Ready
                 sourceSize: Qt.size(Math.ceil(px(44) * Screen.devicePixelRatio), Math.ceil(px(44) * Screen.devicePixelRatio))
                 smooth: true; mipmap: true; asynchronous: true
-                source: info.iconPath ? "file://" + info.iconPath : (fallback !== "" ? "file://" + fallback : "")
+                source: info.iconPath ? Quick.mini(info.iconPath) : (fallback !== "" ? Quick.mini(fallback) : "")
                 LiveIcon { anchors.fill: parent; appId: modelData.appId }
             }
             Rectangle {

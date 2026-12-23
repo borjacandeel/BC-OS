@@ -1,4 +1,6 @@
 #include "systemstatus.h"
+#include "pulse.h"
+#include "sysbus.h"
 #include <QCoreApplication>
 #include <QPointer>
 #include <QThreadPool>
@@ -8,7 +10,6 @@
 #include <QProcess>
 #include <QRegularExpression>
 #include <QSettings>
-#include <QStandardPaths>
 #include <QStandardPaths>
 #include <QtMath>
 
@@ -34,29 +35,49 @@ QStringList splitNm(const QString &line) {
 
 SystemStatus::SystemStatus(QObject *parent) : QObject(parent) {
     m_dnd = QSettings("BC-OS", "bc-shell").value("noMolestar", false).toBool();
-    m_timer.setInterval(5000);
+}
+
+void SystemStatus::begin() {
+    connect(PulseLive::instance(), &PulseLive::changed, this, &SystemStatus::readAudio);
+    connect(NetLive::instance(), &NetLive::changed, this, &SystemStatus::readNet);
+    if (BtLive::hardware()) connect(BtLive::instance(), &BtLive::changed, this, &SystemStatus::readBt);
+    KernelLive *k = KernelLive::instance();
+    connect(k, &KernelLive::power, this, &SystemStatus::readBattery);
+    connect(k, &KernelLive::backlight, this, &SystemStatus::readLight);
+    connect(k, &KernelLive::camera, this, &SystemStatus::readCamera);
     connect(&m_timer, &QTimer::timeout, this, &SystemStatus::refresh);
+    readBattery(); readLight(); readCamera(); readAudio(); readNet();
+    m_timer.setInterval(5000);
     m_timer.start();
-    QTimer::singleShot(0, this, &SystemStatus::refresh);
-    m_paSettle.setSingleShot(true);
-    m_paSettle.setInterval(120);
-    connect(&m_paSettle, &QTimer::timeout, this, &SystemStatus::refreshAudio);
-    connect(&m_paSub, &QProcess::readyReadStandardOutput, this, [this] {
-        const QByteArray ev = m_paSub.readAllStandardOutput();
-        if (ev.contains("sink") || ev.contains("source-output") || ev.contains("server")) m_paSettle.start();
-    });
-    connect(&m_paSub, &QProcess::started, this, [this] { m_paLive = true; });
-    connect(&m_paSub, &QProcess::finished, this, [this] {
-        m_paLive = false;
-        QTimer::singleShot(10000, this, [this] { if (m_paSub.state() == QProcess::NotRunning) m_paSub.start(); });   // PipeWire reiniciado
-    });
-    const QString pactl = QStandardPaths::findExecutable("pactl");
-    if (!pactl.isEmpty() && qEnvironmentVariableIsEmpty("BC_FIXED_TIME")) {
-        m_paSub.setProgram(pactl);
-        m_paSub.setArguments({"subscribe"});
-        m_paSub.setStandardErrorFile(QProcess::nullDevice());
-        m_paSub.start();
-    }
+    // Los servicios contestan en milisegundos: solo después se ve si hace falta preguntar con las órdenes de reserva
+    QTimer::singleShot(400, this, &SystemStatus::refresh);
+}
+
+void SystemStatus::readAudio() {
+    const PulseLive *p = PulseLive::instance();
+    if (!p->live()) return;
+    if (p->hasSink() == m_audio && p->volume() == m_volume && p->muted() == m_muted && p->micInUse() == m_mic) return;
+    m_audio = p->hasSink(); m_volume = p->volume(); m_muted = p->muted(); m_mic = p->micInUse();
+    emit changed();
+}
+void SystemStatus::readNet() {
+    if (!NetLive::instance()->live()) return;
+    const NetLive::State n = NetLive::read(NetLive::instance()->objects());
+    if (n.hasWifi == m_hasWifi && n.wifiEnabled == m_wifiEnabled && n.online == m_online && n.wired == m_wired && n.connection == m_connection
+        && signalBars(n.signal) == signalBars(m_signal) && (n.signal < 0) == (m_signal < 0)) { m_signal = n.signal; return; }   // solo si se nota en el icono
+    m_hasWifi = n.hasWifi; m_wifiEnabled = n.wifiEnabled; m_online = n.online; m_wired = n.wired; m_connection = n.connection; m_signal = n.signal;
+    emit changed();
+}
+void SystemStatus::readBt() {
+    if (!BtLive::instance()->live()) return;
+    bool on = false;
+    const bool avail = BtLive::available(BtLive::instance()->objects(), &on);
+    if (avail != m_btAvailable || on != m_btOn) { m_btAvailable = avail; m_btOn = on; emit changed(); }
+}
+void SystemStatus::readLight() {
+    const double v = KernelLive::brightness();
+    if (v < 0) return;
+    if (!m_hasBacklight || qAbs(v - m_brightness) > 0.005) { m_hasBacklight = true; m_brightness = v; emit changed(); }
 }
 
 SystemStatus::Volume SystemStatus::parseWpctl(const QString &out) {
@@ -171,26 +192,31 @@ bool SystemStatus::cameraInUse() {
     return false;
 }
 
+void SystemStatus::readCamera() {
+    // Recorre /proc/*/fd de todos los procesos: en un hilo aparte, y solo cuando se abre o se cierra una cámara
+    if (m_camBusy) return;
+    m_camBusy = true;
+    QPointer<SystemStatus> self(this);
+    QThreadPool::globalInstance()->start([self] {
+        const bool cam = cameraInUse();
+        QMetaObject::invokeMethod(qApp, [self, cam] {
+            if (!self) return;
+            self->m_camBusy = false;
+            if (cam != self->m_cam) { self->m_cam = cam; emit self->changed(); }
+        }, Qt::QueuedConnection);
+    });
+}
+
+// Repaso de seguridad: la batería (no todos los equipos avisan de cada 1 %) y, si falta algún servicio, sus órdenes
 void SystemStatus::refresh() {
+    if (!m_started) { ensure(); return; }
+    const bool pulse = PulseLive::instance()->live(), net = NetLive::instance()->live(), cam = KernelLive::instance()->cameraLive();
     readBattery();
-    // Cámara: recorre /proc/*/fd de todos los procesos; en un hilo aparte (antes bloqueaba el hilo que dibuja cada 5 s
-    // en equipos con webcam: un tirón periódico)
-    if (!m_camBusy) {
-        m_camBusy = true;
-        QPointer<SystemStatus> self(this);
-        QThreadPool::globalInstance()->start([self] {
-            const bool cam = cameraInUse();
-            QMetaObject::invokeMethod(qApp, [self, cam] {
-                if (!self) return;
-                self->m_camBusy = false;
-                if (cam != self->m_cam) { self->m_cam = cam; emit self->changed(); }
-            }, Qt::QueuedConnection);
-        });
-    }
-    if (!m_paLive || m_tick % 12 == 0) refreshAudio();   // con eventos, solo una comprobación de seguridad por minuto
-    // Red, Bluetooth y brillo cambian poco (y se refrescan al momento cuando BC los cambia): cada 15 s en vez de cada 5
-    if (m_tick++ % 3 != 0) return;
-    refreshSlow();
+    readLight();
+    if (!cam) readCamera();
+    if (!pulse) refreshAudio();
+    if (m_tick++ % 3 == 0) refreshSlow();
+    m_timer.setInterval(pulse && net && cam ? 60000 : 5000);
 }
 
 void SystemStatus::refreshAudio() {
@@ -208,7 +234,7 @@ void SystemStatus::refreshAudio() {
 }
 
 void SystemStatus::refreshSlow() {
-    run("nmcli", {"-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "device"}, [this](int code, const QString &out) {
+    if (!NetLive::instance()->live()) run("nmcli", {"-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "device"}, [this](int code, const QString &out) {
         const Net n = code == 0 ? parseNmcliDevices(out) : Net();
         if (n.hasWifi != m_hasWifi || n.online != m_online || n.wired != m_wired || n.connection != m_connection) {
             const bool found = n.hasWifi && !m_hasWifi;
@@ -217,15 +243,15 @@ void SystemStatus::refreshSlow() {
             if (found) refreshWifi();   // sin esperar a la vuelta siguiente: al entrar, el Wi-Fi salía apagado unos segundos
         }
     });
-    if (m_hasWifi) refreshWifi();
-    if (!QDir("/sys/class/bluetooth").entryList(QDir::Dirs | QDir::NoDotAndDotDot).isEmpty()) {
+    if (m_hasWifi && !NetLive::instance()->live()) refreshWifi();
+    if (BtLive::hardware() && !BtLive::instance()->live()) {
         run("bluetoothctl", {"show"}, [this](int code, const QString &out) {
             const bool avail = code == 0 && out.contains("Controller");
             const bool on = avail && parseBluetoothPowered(out);
             if (avail != m_btAvailable || on != m_btOn) { m_btAvailable = avail; m_btOn = on; emit changed(); }
         });
     }
-    run("brightnessctl", {"-c", "backlight", "-m"}, [this](int code, const QString &out) {
+    if (KernelLive::brightness() < 0) run("brightnessctl", {"-c", "backlight", "-m"}, [this](int code, const QString &out) {
         bool ok = false; double frac = 0;
         if (code == 0) parseBrightnessctl(out, ok, frac);
         if (ok != m_hasBacklight || (ok && qAbs(frac - m_brightness) > 0.005)) {
@@ -250,18 +276,21 @@ void SystemStatus::setVolume(double v) {
     v = qBound(0.0, v, 1.0);
     m_volume = v;
     emit changed();
+    if (PulseLive::instance()->live()) { PulseLive::instance()->setVolume(v); return; }
     run("wpctl", {"set-volume", "@DEFAULT_AUDIO_SINK@", QString::number(v, 'f', 2)}, [](int, const QString &) {});
 }
 
 void SystemStatus::toggleMute() {
     m_muted = !m_muted;
     emit changed();
+    if (PulseLive::instance()->live()) { PulseLive::instance()->toggleMute(); return; }
     run("wpctl", {"set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"}, [](int, const QString &) {});
 }
 
 void SystemStatus::setWifi(bool on) {
     m_wifiEnabled = on;
     emit changed();
+    if (NetLive::instance()->live()) { NetLive::instance()->setWifi(on); return; }
     run("nmcli", {"radio", "wifi", on ? "on" : "off"}, [this](int, const QString &) { m_tick = 0; refresh(); });
 }
 
@@ -269,12 +298,14 @@ void SystemStatus::setBrightness(double v) {
     v = qBound(0.05, v, 1.0);
     m_brightness = v;
     emit changed();
+    if (KernelLive::brightness() >= 0) { KernelLive::setBrightness(v); return; }
     run("brightnessctl", {"set", QString::number(qRound(v * 100)) + "%"}, [](int, const QString &) {});
 }
 
 void SystemStatus::setBluetooth(bool on) {
     m_btOn = on;
     emit changed();
+    if (BtLive::hardware() && BtLive::instance()->live()) { BtLive::instance()->setPowered(on); return; }
     run("bluetoothctl", {"power", on ? "on" : "off"}, [this](int, const QString &) { m_tick = 0; refresh(); });
 }
 

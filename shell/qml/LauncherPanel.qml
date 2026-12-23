@@ -61,7 +61,7 @@ Rectangle {
                 Image {
                     visible: modelData.iconPath !== ""
                     x: 10; anchors.verticalCenter: parent.verticalCenter; width: 34; height: 34
-                    source: modelData.iconPath !== "" ? "file://" + modelData.iconPath : ""
+                    source: modelData.iconPath !== "" ? Quick.mini(modelData.iconPath) : ""
                     sourceSize: Qt.size(68, 68); fillMode: Image.PreserveAspectFit; asynchronous: true
                 }
                 Rectangle {

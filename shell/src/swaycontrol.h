@@ -121,6 +121,9 @@ private:
     void hyprCascade(const QString &addr);
     void hyprEval(const QString &lua);
     void doneRefresh();
+    void applyTree(const QByteArray &tree);
+    void followChrome();
+    QElapsedTimer m_moved;           // última vez que cambió de sitio una ventana ajena
     QFileSystemWatcher m_watch;
     bool m_busy = false;
     QVariantList m_workspaces;

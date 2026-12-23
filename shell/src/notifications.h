@@ -26,18 +26,22 @@ public:
     bool dnd() const { return m_dnd; }
     void setDnd(bool on) { if (m_dnd != on) { m_dnd = on; emit changed(); } }
     // timeoutMs <= 0: 5 s por defecto. Con No molestar solo se guarda en el historial.
-    Q_INVOKABLE void push(const QString &app, const QString &title, const QString &body, const QString &icon, int timeoutMs = 5000);
+    Q_INVOKABLE void push(const QString &app, const QString &title, const QString &body, const QString &icon, int timeoutMs = 5000,
+                          const QStringList &action = {});
     Q_INVOKABLE void dismiss();
-    // Orden que se ejecuta al pulsar la notificación activa (p. ej. actualizar el sistema); vacía = abrir el Centro
-    void setAction(const QStringList &command) { m_action = command; }
-    Q_INVOKABLE bool activate();
+    // Cada aviso guarda su propia orden («action» de push, p. ej. actualizar el sistema) y la conserva en el Centro de
+    // notificaciones aunque después lleguen otros. Vacía = el globo abre el Centro.
+    Q_INVOKABLE bool activate();             // el globo visible
+    Q_INVOKABLE bool activateAt(int i);      // uno del Centro de notificaciones
     Q_INVOKABLE void clearHistory() { m_history.clear(); emit changed(); }
     Q_INVOKABLE void removeAt(int i) { if (i >= 0 && i < m_history.size()) { m_history.removeAt(i); emit changed(); } }
 signals:
+    void ran(const QStringList &command);
     void changed();
     void dismissedByUser();
 
 private:
+    void run(const QStringList &cmd);
     QTimer m_timer;
     bool m_visible = false, m_dnd = false;
     QString m_app, m_title, m_body, m_icon;

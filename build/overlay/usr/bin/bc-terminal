@@ -14,8 +14,8 @@ case "$PREF" in ghostty|alacritty|foot) ;; *) [ -x /usr/lib/bc/bc-terminal-app ]
 # --actualizar (aviso de actualizaciones) en las otras terminales: ejecutar la actualización y quedarse en la shell
 if [ "$1" = --actualizar ]; then
   shift
-  case "$PREF" in foot) exec foot sh -c 'sudo bc-actualizar; exec "${SHELL:-fish}"' ;; esac
-  set -- -e sh -c 'sudo bc-actualizar; exec "${SHELL:-fish}"'
+  case "$PREF" in foot) exec foot sh /usr/lib/bc/bc-actualizar-ventana ;; esac
+  set -- -e sh /usr/lib/bc/bc-actualizar-ventana
 fi
 [ "$PREF" = foot ] && exec foot "$@"
 [ "$PREF" = alacritty ] && : > "$RT/bc-no-ghostty"

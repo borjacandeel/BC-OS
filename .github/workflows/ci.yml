@@ -153,7 +153,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends cmake ninja-build g++ \
             qt6-base-dev qt6-declarative-dev qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools \
-            qt6-wayland-dev qt6-svg-dev libqt6svg6 libpam0g-dev python3 \
+            qt6-wayland-dev qt6-svg-dev libqt6svg6 libpam0g-dev libpulse-dev python3 \
             dbus dbus-bin dbus-daemon fonts-dejavu-core \
             qml6-module-qtquick qml6-module-qtquick-controls \
             qml6-module-qtquick-layouts qml6-module-qtquick-window \

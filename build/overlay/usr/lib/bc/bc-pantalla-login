@@ -1,0 +1,33 @@
+#!/bin/sh
+# Pantalla de inicio de sesión: misma resolución, frecuencia y escala que el escritorio de la última persona que entró
+# (bc-display las guarda en /var/lib/bc-greeter/pantalla-<usuario>). Se ejecuta dentro de cage, antes de bc-greeter.
+command -v wlr-randr >/dev/null 2>&1 || exit 0
+P="$(ls -t "${BC_LOGIN_DIR:-/var/lib/bc-greeter}"/pantalla-* 2>/dev/null | grep -v '\.tmp$' | head -n 1)"
+res=; hz=; esc=
+if [ -n "$P" ] && [ -r "$P" ]; then
+  res="$(sed -n 's/^resolucion=//p' "$P" | grep -Ex '[0-9]{3,5}x[0-9]{3,5}')"
+  hz="$(sed -n 's/^frecuencia=//p' "$P" | grep -Ex '[0-9]{2,3}')"
+  esc="$(sed -n 's/^escala=//p' "$P" | grep -Ex '[1-3](\.[0-9]{1,3})?')"
+fi
+aplicar() {
+  inf="$(wlr-randr 2>/dev/null)"; o="$(echo "$inf" | awk 'NR==1{print $1}')"; [ -n "$o" ] || return 1
+  act="$(echo "$inf" | awk '/current/{print $1; exit}')"
+  if [ -n "$res" ] && [ "$act" != "$res" ]; then
+    { [ -n "$hz" ] && wlr-randr --output "$o" --mode "$res@${hz}Hz" 2>/dev/null; } || wlr-randr --output "$o" --mode "$res" 2>/dev/null \
+      || wlr-randr --output "$o" --custom-mode "$res@${hz:-60}Hz" 2>/dev/null || wlr-randr --output "$o" --custom-mode "$res" 2>/dev/null
+    act="$(wlr-randr 2>/dev/null | awk '/current/{print $1; exit}')"
+  fi
+  # Sin escala elegida, la misma regla automática que bc-display (ppp del monitor; en máquinas virtuales, 2 desde 2400 px)
+  e="$esc"
+  if [ -z "$e" ]; then
+    mm="$(echo "$inf" | sed -n 's/.*Physical size: \([0-9]*\)x.*/\1/p' | head -n 1)"
+    e="$(awk -v w="${act%x*}" -v mm="${mm:-0}" 'BEGIN { if (mm > 0) { d = w * 25.4 / mm; print d < 135 ? 1 : d < 175 ? 1.25 : d < 215 ? 1.5 : 2 } else print (w >= 2400 ? 2 : 1) }')"
+  fi
+  s="$(echo "$inf" | sed -n 's/^ *Scale: //p' | head -n 1)"
+  awk -v a="${s:-1}" -v b="$e" 'BEGIN { exit !((a - b) ^ 2 > 0.0001) }' && wlr-randr --output "$o" --scale "$e" 2>/dev/null
+  return 0
+}
+aplicar
+# VirtualBox/VMware anuncian el tamaño de su ventana unos segundos después: se comprueba y se vuelve a poner
+[ -n "$res" ] && (for t in 2 3 5 10; do sleep "$t"; aplicar; done) >/dev/null 2>&1 &
+exit 0

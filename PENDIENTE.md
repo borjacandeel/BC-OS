@@ -2,30 +2,39 @@
 
 Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar algo y al terminarlo.
 
+## Fallos vistos por el creador en la máquina virtual (2026-12-23) — PRIMERO
+- [~] V1. Ajustes: a veces se queda mal al abrir algo.
+- [x] V2. Redimensionar ventanas: el puntero desaparecía justo en el borde (al tema le faltaban ew-resize/ns-resize) y la Terminal tapaba medio borde.
+- [x] V3. Aviso de actualizaciones: al pulsarlo, abrir la Terminal con la orden de actualizar y que pida la contraseña.
+- [x] V4. Máquina virtual: tras reiniciar, la pantalla de bloqueo/inicio no usa la resolución elegida por el usuario (sale otra); tiene que ser la misma
+- [~] V5. Textos cortados en Ajustes, Spotlight y en todo el sistema: que no salga nada cortado (repaso con detector automático, castellano e inglés, varios anchos)
+- [ ] V6. Mínimo 60 fps estables; si el monitor da más Hz, a los suyos. Medir antes y después (escritorio, abrir/mover ventanas, Dock, Spotlight), por software y con GPU
+- [ ] V7. Guest Additions de VirtualBox funcionando en ARM64 y x86_64 (portapapeles, tamaño de la ventana, carpetas compartidas)
+
 ## 100 mejoras de rendimiento y estética (creador, 2026-12-23: «todo»)
 Orden: primero ★ (1, 2, 5, 11, 19, 41, 51, 52, 54, 72), luego el resto. Antes/después al creador en cada parte. Medir antes y después.
 
 **Rendimiento · Abrir apps**
-- [ ] M1. Abrirlas desde un proceso ya cargado (hoy cada una arranca el suyo) ★
-- [ ] M2. Ajustes: crear cada panel al entrar, no todos al abrir ★
+- [x] M1. Abrirlas desde un proceso ya cargado (hoy cada una arranca el suyo) ★
+- [x] M2. Ajustes: crear cada panel al entrar, no todos al abrir ★
 - [ ] M3. Archivos: cargar solo la vista en uso
-- [ ] M4. Precargar Archivos y Ajustes en reposo
-- [ ] M5. Guardar las miniaturas en disco ★
+- [x] M4. Precargar Archivos y Ajustes en reposo
+- [x] M5. Guardar las miniaturas en disco ★
 - [ ] M6. Reutilizar filas en las listas (hoy solo Aplicaciones)
 - [ ] M7. Cargar los iconos sin frenar la ventana
-- [ ] M8. Guardar los iconos SVG ya dibujados
+- [x] M8. Guardar los iconos SVG ya dibujados
 - [ ] M9. Reducir los recortes al dibujar
 - [ ] M10. Sacar el modelo de IA del programa principal
 
 **Rendimiento · Trabajo de fondo**
-- [ ] M11. Botones de ventanas externas en sway por eventos, no cada 0,6 s ★
-- [ ] M12. Posición de ventanas por eventos, no cada 1,5 s
-- [ ] M13. Estado del sistema por eventos, no cada 5 s
-- [ ] M14. Wi-Fi por D-Bus, sin nmcli
-- [ ] M15. Bluetooth por D-Bus, sin bluetoothctl
-- [ ] M16. Volumen directo con PipeWire, sin wpctl
-- [ ] M17. Música por señales, no cada 3 s
-- [ ] M18. Brillo sin lanzar brightnessctl
+- [x] M11. Botones de ventanas externas en sway por eventos, no cada 0,6 s ★
+- [x] M12. Posición de ventanas por eventos, no cada 1,5 s
+- [x] M13. Estado del sistema por eventos, no cada 5 s
+- [x] M14. Wi-Fi por D-Bus, sin nmcli
+- [x] M15. Bluetooth por D-Bus, sin bluetoothctl
+- [x] M16. Volumen directo con PipeWire, sin wpctl
+- [x] M17. Música por señales, no cada 3 s
+- [x] M18. Brillo sin lanzar brightnessctl
 - [ ] M19. Spotlight con índice (hoy recorre las carpetas en cada búsqueda) ★
 - [ ] M20. Pausar los widgets tapados por ventanas
 

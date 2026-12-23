@@ -74,7 +74,7 @@ Rectangle {
             width: list.width; height: 48; radius: 10
             color: rma.containsMouse ? Qt.rgba(1, 1, 1, 0.1) : "transparent"
             Image { visible: modelData.iconPath !== ""; x: 8; anchors.verticalCenter: parent.verticalCenter; width: 32; height: 32
-                    source: modelData.iconPath !== "" ? "file://" + modelData.iconPath : ""; sourceSize: Qt.size(64, 64)
+                    source: modelData.iconPath !== "" ? Quick.mini(modelData.iconPath) : ""; sourceSize: Qt.size(64, 64)
                     fillMode: Image.PreserveAspectFit; asynchronous: true }
             Rectangle { visible: modelData.iconPath === ""; x: 8; anchors.verticalCenter: parent.verticalCenter; width: 32; height: 32; radius: 8
                         color: Qt.hsla((modelData.name.charCodeAt(0) * 37 % 360) / 360, 0.45, 0.42, 1)

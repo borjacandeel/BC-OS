@@ -1,0 +1,14 @@
+#!/bin/sh
+# Lo que se ve al pulsar el aviso «Actualizaciones disponibles»: pide la contraseña, actualiza y deja la Terminal abierta.
+trap : INT                      # Ctrl+C cancela la actualización, no cierra la ventana
+printf '\033[1mActualizar BC OS\033[0m\nEscribe tu contraseña para instalar las novedades (Ctrl+C para cancelar).\n\n'
+sudo -k                         # pregunta siempre, aunque se acabe de usar sudo en otra ventana
+# Si el sistema ya se está actualizando solo (bc-autoactualizar), se espera a que acabe en vez de dar error
+sudo -p 'Contraseña de %p: ' sh -c '
+  n=0
+  while [ -e /var/lib/pacman/db.lck ] && pgrep -x pacman >/dev/null; do
+    [ $n = 0 ] && echo "BC OS ya se está actualizando en segundo plano: esperando a que termine…"; n=1; sleep 2
+  done
+  exec bc-actualizar' || printf '\nNo se ha completado la actualización. Para intentarlo otra vez: sudo bc-actualizar\n'
+trap - INT
+exec "${SHELL:-/usr/bin/fish}"

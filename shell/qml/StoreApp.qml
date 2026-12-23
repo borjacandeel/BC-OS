@@ -173,7 +173,7 @@ AppWindow {
         Text { visible: at.iconFile === ""; anchors.centerIn: parent; text: at.letter; color: "white"; font.family: Theme.displayFor(26); font.pixelSize: 26; font.letterSpacing: Theme.track(26); font.weight: Font.Bold }
         // Icono real del tema (MacOS-Like) si existe: entonces la placa de color desaparece
         color: "transparent"
-        Image { visible: at.iconFile !== ""; anchors.fill: parent; anchors.margins: -2; source: at.iconFile !== "" ? "file://" + at.iconFile : ""; sourceSize: Qt.size(128, 128); smooth: true }
+        Image { visible: at.iconFile !== ""; anchors.fill: parent; anchors.margins: -2; source: at.iconFile !== "" ? Quick.mini(at.iconFile) : ""; sourceSize: Qt.size(128, 128); smooth: true }
     }
 
     Item {

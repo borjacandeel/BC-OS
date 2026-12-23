@@ -326,7 +326,7 @@ AppWindow {
                                     border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.15) }
                         Image { id: thumb; visible: status === Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: 8; width: 62; height: 52
                                 fillMode: Image.PreserveAspectFit; asynchronous: true; sourceSize: Qt.size(124, 104)
-                                source: cell.kind === "imagen" ? "file://" + cell.filePath : "" }
+                                source: cell.kind === "imagen" ? Quick.mini(cell.filePath) : "" }
                         Rectangle {
                             anchors.horizontalCenter: parent.horizontalCenter; y: 68
                             width: Math.min(parent.width - 8, nm.implicitWidth + 8); height: nm.height + 2; radius: 4

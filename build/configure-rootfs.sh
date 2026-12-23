@@ -60,6 +60,8 @@ install -m644 "$HERE"/overlay/usr/share/applications/bc-*.desktop "$R/usr/share/
 # para que los paquetes de BC tengan prioridad. bc-actualizar actualiza desde ahí (y la Tienda lo usa).
 install -m755 "$HERE/repo/bc-actualizar" "$R/usr/bin/bc-actualizar"
 # Instantáneas antes de cada cambio de paquetes (gancho de pacman) y bc-restaurar; la caché guarda 3 versiones
+install -D -m755 "$HERE/overlay/usr/lib/bc/bc-actualizar-ventana" "$R/usr/lib/bc/bc-actualizar-ventana"
+install -D -m755 "$HERE/overlay/usr/lib/bc/bc-pantalla-login" "$R/usr/lib/bc/bc-pantalla-login"
 install -D -m755 "$HERE/overlay/usr/lib/bc/bc-instantanea" "$R/usr/lib/bc/bc-instantanea"
 install -D -m644 "$HERE/overlay/usr/share/libalpm/hooks/00-bc-instantanea.hook" "$R/usr/share/libalpm/hooks/00-bc-instantanea.hook"
 install -m755 "$HERE/overlay/usr/bin/bc-restaurar" "$HERE/overlay/usr/bin/bc-rendimiento" "$R/usr/bin/"

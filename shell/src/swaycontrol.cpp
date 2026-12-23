@@ -65,7 +65,7 @@ SwayControl::SwayControl(QObject *parent) : QObject(parent) {
     m_slow.setInterval(500);
     connect(&m_slow, &QTimer::timeout, this, &SwayControl::refresh);
     m_poll.setInterval(10000);
-    connect(&m_poll, &QTimer::timeout, this, &SwayControl::refresh);
+    connect(&m_poll, &QTimer::timeout, this, [this] { m_poll.interval() >= 10000 ? refresh() : followChrome(); });
     m_poll.start();
     if (m_hypr) { hyprConnect(); QTimer::singleShot(300, this, &SwayControl::refresh); return; }
     m_events.setProcessChannelMode(QProcess::SeparateChannels);
@@ -121,35 +121,7 @@ void SwayControl::refresh() {
     m_busy = true;
     query("get_tree", [this](const QByteArray &tree) {
         doneRefresh();
-        if (!tree.isEmpty()) {
-            const QVariantList w = parseTree(tree);
-            QStringList ids;
-            int fid = -1;
-            QString fapp, ftitle;
-            for (const QVariant &v : w) {
-                const QVariantMap m = v.toMap();
-                if (!m.value("minimized").toBool()) ids << m.value("appId").toString();
-                else ids << m.value("appId").toString();
-                if (m.value("focused").toBool()) { fid = m.value("id").toInt(); fapp = m.value("appId").toString(); ftitle = m.value("title").toString(); }
-            }
-            QVariantList chrome;
-            for (const QVariant &v : w) {
-                const QVariantMap m = v.toMap();
-                if (m.value("minimized").toBool() || m.value("fullscreen").toBool() || m.value("decoH").toInt() <= 0) continue;
-                if (m.value("appId").toString().startsWith("bc-")) continue;   // las apps de BC llevan su propio semáforo
-                chrome.append(QVariantMap{{"id", m.value("id")}, {"x", m.value("decoX")}, {"y", m.value("decoY")}, {"w", m.value("decoW")}, {"h", m.value("decoH")},
-                                          {"rw", m.value("rectW")}, {"rh", m.value("rectH")}, {"focused", m.value("focused")}});
-            }
-            if (chrome != m_chrome) {
-                m_chrome = chrome;
-                m_poll.setInterval(m_chrome.isEmpty() ? 10000 : 600);   // con ventanas externas se sigue su posición para colocar los botones
-                emit chromeChanged();
-            }
-            if (w != m_windows || fid != m_focusedId) {
-                m_windows = w; m_appIds = ids; m_focusedId = fid; m_focusedApp = fapp; m_focusedTitle = ftitle;
-                emit windowsChanged();
-            }
-        }
+        applyTree(tree);
     });
     query("get_workspaces", [this](const QByteArray &j) {
         if (j.isEmpty()) return;
@@ -161,6 +133,46 @@ void SwayControl::refresh() {
         const QString l = parseLayout(j);
         if (l != m_layout) { m_layout = l; emit layoutChanged(); }
     });
+}
+
+void SwayControl::followChrome() {
+    if (m_busy) return;
+    m_busy = true;
+    query("get_tree", [this](const QByteArray &tree) { doneRefresh(); applyTree(tree); });
+}
+void SwayControl::applyTree(const QByteArray &tree) {
+    if (tree.isEmpty()) return;
+    const QVariantList w = parseTree(tree);
+    QStringList ids;
+    int fid = -1;
+    QString fapp, ftitle;
+    for (const QVariant &v : w) {
+        const QVariantMap m = v.toMap();
+        if (!m.value("minimized").toBool()) ids << m.value("appId").toString();
+        else ids << m.value("appId").toString();
+        if (m.value("focused").toBool()) { fid = m.value("id").toInt(); fapp = m.value("appId").toString(); ftitle = m.value("title").toString(); }
+    }
+    QVariantList chrome;
+    for (const QVariant &v : w) {
+        const QVariantMap m = v.toMap();
+        if (m.value("minimized").toBool() || m.value("fullscreen").toBool() || m.value("decoH").toInt() <= 0) continue;
+        if (m.value("appId").toString().startsWith("bc-")) continue;   // las apps de BC llevan su propio semáforo
+        chrome.append(QVariantMap{{"id", m.value("id")}, {"x", m.value("decoX")}, {"y", m.value("decoY")}, {"w", m.value("decoW")}, {"h", m.value("decoH")},
+                                  {"rw", m.value("rectW")}, {"rh", m.value("rectH")}, {"focused", m.value("focused")}});
+    }
+    const bool moved = chrome != m_chrome;
+    if (moved) { m_chrome = chrome; m_moved.start(); emit chromeChanged(); }
+    // sway no avisa mientras se arrastra una ventana, y para arrastrarla hay que pulsarla (queda activa). Así que solo se
+    // mira la posición si la activa es una ventana ajena con barra de título: cada medio segundo y, en cuanto se mueve,
+    // al ritmo de la pantalla para que los botones vayan pegados a ella. En el resto de casos bastan los avisos.
+    bool own = false;
+    for (const QVariant &v : std::as_const(m_chrome)) own = own || v.toMap().value("focused").toBool();
+    const int every = !own ? 10000 : m_moved.isValid() && m_moved.elapsed() < 700 ? 24 : 500;
+    if (m_poll.interval() != every) m_poll.setInterval(every);
+    if (w != m_windows || fid != m_focusedId) {
+        m_windows = w; m_appIds = ids; m_focusedId = fid; m_focusedApp = fapp; m_focusedTitle = ftitle;
+        emit windowsChanged();
+    }
 }
 
 // Consulta a sway por su socket IPC (sin lanzar swaymsg: cada proceso duplicaba el panel en el hilo de la interfaz y

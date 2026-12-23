@@ -46,6 +46,10 @@
 #include "renderengine.h"
 #include "burstmouse.h"
 #include "espera.h"
+#include "miniprovider.h"
+#include <QStandardPaths>
+#include <QThreadPool>
+#include "sysbus.h"
 
 static int g_warnings = 0;
 static QtMessageHandler g_prev = nullptr;
@@ -207,11 +211,11 @@ int main(int argc, char *argv[]) {
         if (updates) QObject::connect(updates.get(), &UpdateChecker::updatesFound, &notifications, [&notifications](int n) {
             // Al pulsarla se abre la Terminal con la actualización completa; solo hay que escribir la contraseña
             notifications.push("BC OS", QObject::tr("Actualizaciones disponibles"),
-                               QObject::tr("%n paquete(s) por actualizar. Pulsa para actualizar ahora.", "", n), "", 15000);
-            notifications.setAction({"bc-terminal", "--actualizar"});
+                               QObject::tr("%n paquete(s) por actualizar. Pulsa para actualizar ahora.", "", n), "", 15000,
+                               {"bc-terminal", "--actualizar"});
         });
         qmlRegisterSingletonInstance("BCShell", 1, 0, "AppActions", &actions);
-        if (!(p.isSet(oShot) || p.isSet(oCheck))) { notifServer.start(); shell.start(); polkit.start(); AppPool::instance()->start(); }
+        if (!(p.isSet(oShot) || p.isSet(oCheck))) { notifServer.start(); shell.start(); polkit.start(); AppPool::instance()->start(); MediaLive::instance(); }
     } else {
         qmlRegisterSingletonInstance("BCShell", 1, 0, "Notifications", &notifClient);
         qmlRegisterSingletonInstance("BCShell", 1, 0, "AppActions", &actions);
@@ -224,6 +228,9 @@ int main(int argc, char *argv[]) {
     QQmlApplicationEngine engine;
     engine.addImageProvider("glass", new GlassProvider);
     engine.addImageProvider("redonda", new RoundProvider);
+    engine.addImageProvider("mini", new MiniProvider);
+    if (!appMode && !p.isSet(oShot) && !p.isSet(oCheck))
+        QTimer::singleShot(60000, &app, [] { QThreadPool::globalInstance()->start([] { MiniProvider::prune(QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation)); }); });
     // Qt.quit() desde QML (cerrar la ventana de una app) debe terminar el proceso
     // (se usa exit(0): con QCoreApplication::quit() el bucle de eventos seguía vivo en Qt 6.4)
     QObject::connect(&engine, &QQmlEngine::quit, &app, [] { QCoreApplication::exit(0); });

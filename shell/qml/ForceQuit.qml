@@ -68,7 +68,7 @@ Item {
                         AppIcon { visible: modelData.kind !== ""; kind: modelData.kind; size: px(24); x: px(8); anchors.verticalCenter: parent.verticalCenter }
                         Image { visible: modelData.kind === ""; width: px(24); height: width; x: px(8); anchors.verticalCenter: parent.verticalCenter
                                 sourceSize: Qt.size(48, 48); smooth: true
-                                source: modelData.icon ? "file://" + modelData.icon : "qrc:/BCShell/apps/text-x-script.svg"
+                                source: modelData.icon ? Quick.mini(modelData.icon) : "qrc:/BCShell/apps/text-x-script.svg"
                                 LiveIcon { anchors.fill: parent; appId: modelData.appId } }
                         Text { x: px(40); anchors.verticalCenter: parent.verticalCenter; text: modelData.name
                                color: fq.sel === index ? "white" : Theme.label; font.family: Theme.font; font.pixelSize: px(13) }

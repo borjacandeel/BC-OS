@@ -305,7 +305,7 @@ Item {
         property bool trash: false
         property bool minimizedWindow: false
         property string thumb: ""
-        readonly property string iconUrl: icon !== "" ? "file://" + icon : Quick.iconPath("application-x-executable") !== "" ? "file://" + Quick.iconPath("application-x-executable") : "qrc:/BCShell/apps/text-x-script.svg"
+        readonly property string iconUrl: icon !== "" ? Quick.mini(icon) : Quick.iconPath("application-x-executable") !== "" ? Quick.mini(Quick.iconPath("application-x-executable")) : "qrc:/BCShell/apps/text-x-script.svg"
         property bool dragEnabled: false
         signal activated()
         signal context(point p)

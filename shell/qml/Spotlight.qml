@@ -117,7 +117,7 @@ Item {
             x: px(20); y: px(20); width: parent.width - px(40); height: parent.height - px(20) - meta.height - px(36)
             Image {
                 visible: sp.isImage; anchors.fill: parent; fillMode: Image.PreserveAspectFit; asynchronous: true
-                source: sp.isImage && sp.cur ? "file://" + sp.cur.path : ""; sourceSize: Qt.size(px(520), px(520)); smooth: true
+                source: sp.isImage && sp.cur ? Quick.mini(sp.cur.path) : ""; sourceSize: Qt.size(px(520), px(520)); smooth: true
             }
             Rectangle {
                 visible: sp.isText; anchors.fill: parent; radius: px(10); color: Theme.dark ? Qt.rgba(0, 0, 0, 0.25) : Qt.rgba(1, 1, 1, 0.7); clip: true
@@ -128,7 +128,7 @@ Item {
             Image {
                 visible: !sp.isImage && !sp.isText && sp.cur !== null && sp.cur.kind === "app"
                 anchors.centerIn: parent; width: px(128); height: width; smooth: true; mipmap: true
-                source: visible ? "file://" + (sp.cur.iconPath || Quick.iconPath("application-x-executable")) : ""
+                source: visible ? Quick.mini(sp.cur.iconPath || Quick.iconPath("application-x-executable")) : ""
                 sourceSize: Qt.size(256, 256)
             }
             Icon {
@@ -204,7 +204,7 @@ Item {
             // macOS 27: la fila elegida se aclara (no se pinta en azul); título arriba y detalle gris debajo
             color: index === sp.selected && !header ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.07)) : "transparent"
             Image { visible: modelData.kind === "app"; x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width
-                    source: "file://" + (modelData.iconPath || Quick.iconPath("application-x-executable")); sourceSize: Qt.size(96, 96); smooth: true; mipmap: true }
+                    source: Quick.mini(modelData.iconPath || Quick.iconPath("application-x-executable")); sourceSize: Qt.size(96, 96); smooth: true; mipmap: true }
             LiveIcon { visible: live && modelData.kind === "app"; x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width; appId: modelData.id || "" }
             Rectangle { visible: modelData.kind !== "app" && !parent.header; x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width; radius: px(10)
                         color: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06)

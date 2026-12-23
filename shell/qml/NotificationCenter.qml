@@ -147,7 +147,7 @@ Item {
                                width: parent.width; maximumLineCount: 4; wrapMode: Text.Wrap; elide: Text.ElideRight }
                     }
                     HoverHandler { id: hov }
-                    MouseArea { anchors.fill: parent; onClicked: if (slot.modelData.more > 0) nc.setOpen(slot.modelData.app, true) }
+                    MouseArea { anchors.fill: parent; onClicked: { if (slot.modelData.more > 0) nc.setOpen(slot.modelData.app, true); else if (Notifications.activateAt(slot.n.idx)) UiState.closePopups() } }
                     Cross { visible: hov.hovered; x: -px(6); y: -px(6)
                             onClicked: { const l = slot.modelData.all ? slot.modelData.all.slice().sort((a, b) => b - a) : [slot.n.idx]; for (const i of l) Notifications.removeAt(i) } }
                     Chip { visible: slot.modelData.open && slot.modelData.first && hov.hovered; anchors.right: parent.right; anchors.rightMargin: px(8); y: -px(12); text: qsTr("Mostrar menos"); onClicked: nc.setOpen(slot.modelData.app, false) }

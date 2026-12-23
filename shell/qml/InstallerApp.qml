@@ -92,7 +92,7 @@ AppWindow {
         y: -win.titlebarHeight; width: win.sidebarWidth; height: parent.height + win.titlebarHeight
         SidebarGlass { anchors.fill: parent; active: win.active; z: -1 }
         Image { x: 24; y: win.titlebarHeight + 18; width: 64; height: 64; sourceSize: Qt.size(128, 128); smooth: true
-                source: "file://" + (Quick.iconPath("system-software-install") || Quick.iconPath("bc-store")) }
+                source: Quick.mini(Quick.iconPath("system-software-install") || Quick.iconPath("bc-store")) }
         Column {
             x: 24; y: win.titlebarHeight + 104; spacing: 12
             Repeater {
@@ -188,7 +188,7 @@ AppWindow {
                         border.width: sel ? 2 : 0; border.color: Theme.accent
                         opacity: usable ? 1 : 0.45
                         Image { anchors.horizontalCenter: parent.horizontalCenter; y: 14; width: 64; height: 64; sourceSize: Qt.size(128, 128)
-                                source: "file://" + (Quick.iconPath(modelData.removable ? "drive-removable-media-usb" : "drive-harddisk") || Quick.iconPath("drive-harddisk")) }
+                                source: Quick.mini(Quick.iconPath(modelData.removable ? "drive-removable-media-usb" : "drive-harddisk") || Quick.iconPath("drive-harddisk")) }
                         Column { anchors.horizontalCenter: parent.horizontalCenter; y: 86; spacing: 2
                             Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.model; color: sel ? "white" : Theme.textPrimary; font.family: Theme.fontFamily
                                    font.pixelSize: 13; font.weight: Font.DemiBold; width: 136; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight }
@@ -291,7 +291,7 @@ AppWindow {
         Column {
             visible: win.page === 6; width: parent.width; spacing: 14; y: 60
             Image { anchors.horizontalCenter: parent.horizontalCenter; width: 96; height: 96; sourceSize: Qt.size(192, 192)
-                    source: "file://" + (Quick.iconPath("system-software-install") || Quick.iconPath("bc-store")) }
+                    source: Quick.mini(Quick.iconPath("system-software-install") || Quick.iconPath("bc-store")) }
             Title { horizontalAlignment: Text.AlignHCenter
                     text: Installer.finished ? qsTr("BC OS se ha instalado") : (Installer.error !== "" ? qsTr("No se pudo instalar BC OS") : qsTr("Instalando BC OS…")) }
             // Barra de progreso fina como la del instalador de macOS

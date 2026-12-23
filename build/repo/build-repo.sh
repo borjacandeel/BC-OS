@@ -20,7 +20,7 @@ ST="$W/stage"
 
 # --- bc-shell ---------------------------------------------------------------------------------
 DEPS="$(grep -v '^#' "$HERE/packages/build-deps.txt" | tr '\n' ' ')"
-sh "pacman -S --needed --noconfirm --disable-sandbox $DEPS fakeroot qt6-base qt6-declarative qt6-wayland qt6-svg layer-shell-qt qtermwidget"
+sh "pacman -S --needed --noconfirm --disable-sandbox $DEPS fakeroot qt6-base qt6-declarative qt6-wayland qt6-svg layer-shell-qt qtermwidget libpulse"
 cp -a "$TOP/shell" "$W/src-shell"
 sh "cd /tmp/bcrepo/src-shell && rm -rf build && cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
     && cmake --build build && DESTDIR=/tmp/bcrepo/stage/bc-shell cmake --install build"
@@ -42,6 +42,8 @@ install -m755 "$O"/usr/bin/bc-* "$E2/usr/bin/"
 install -D -m644 "$HERE/VERSION" "$E2/usr/share/bc/version"      # versión de BC OS que se ve en Ajustes y en «Novedades»
 install -m755 "$HERE/repo/bc-actualizar" "$E2/usr/bin/bc-actualizar"
 install -D -m755 "$O/usr/lib/bc/bc-paquetes" "$E2/usr/lib/bc/bc-paquetes"
+install -D -m755 "$O/usr/lib/bc/bc-actualizar-ventana" "$E2/usr/lib/bc/bc-actualizar-ventana"
+install -D -m755 "$O/usr/lib/bc/bc-pantalla-login" "$E2/usr/lib/bc/bc-pantalla-login"
 install -D -m755 "$O/usr/lib/bc/bc-instantanea" "$E2/usr/lib/bc/bc-instantanea"
 install -D -m644 "$O/usr/share/libalpm/hooks/00-bc-instantanea.hook" "$E2/usr/share/libalpm/hooks/00-bc-instantanea.hook"
 install -D -m755 "$O/usr/lib/bc/sin-huella" "$E2/usr/lib/bc/sin-huella"
@@ -131,9 +133,9 @@ package() { [ -d /tmp/bcrepo/stage/$n ] && cp -a /tmp/bcrepo/stage/$n/. "\$pkgdi
 P
 }
 A="${BC_ARCH:-aarch64}"
-mk bc-shell "$A" "BC Shell: escritorio Golden Gate y apps de BC OS" "'qt6-declarative' 'layer-shell-qt' 'qtermwidget'"
+mk bc-shell "$A" "BC Shell: escritorio Golden Gate y apps de BC OS" "'qt6-declarative' 'layer-shell-qt' 'qtermwidget' 'libpulse'"
 mk bc-core "$A" "BC Core: servicios del sistema de BC OS" ""
-mk bc-escritorio any "Sesión, configuración, fondos y sonidos de BC OS" "'bc-shell' 'sway' 'jq' 'grim' 'slurp' 'wl-clipboard' 'wf-recorder' 'xdg-desktop-portal' 'xdg-desktop-portal-gtk'"
+mk bc-escritorio any "Sesión, configuración, fondos y sonidos de BC OS" "'bc-shell' 'sway' 'wlr-randr' 'jq' 'grim' 'slurp' 'wl-clipboard' 'wf-recorder' 'xdg-desktop-portal' 'xdg-desktop-portal-gtk'"
 mk yay "$A" "yay: asistente del AUR (binario oficial de Jguer/yay, GPL-3.0)" "'pacman' 'git' 'base-devel'"
 # Ghostty: la terminal por defecto en equipos con GPU (bc-terminal); en aarch64 desde [bc], en x86_64 desde [extra]
 mk bc-os any "BC OS: metapaquete del sistema completo" "'bc-shell' 'bc-core' 'bc-escritorio' 'yay' 'ghostty' $BASE"

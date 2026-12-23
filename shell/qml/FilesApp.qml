@@ -468,7 +468,7 @@ AppWindow {
                                     border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.15) }
                         Image { id: thumb; visible: status === Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: 9; width: 64; height: 58
                                 fillMode: Image.PreserveAspectFit; asynchronous: true; sourceSize: Qt.size(132, 112)
-                                source: cell.kind === "imagen" ? "file://" + cell.filePath : "" }
+                                source: cell.kind === "imagen" ? Quick.mini(cell.filePath) : "" }
                         DeskLabel { id: nm; anchors.horizontalCenter: parent.horizontalCenter; y: 78; maxW: grid.cellWidth - 8; pixelSize: 12; text: cell.name; selected: cell.on; plain: true; fill: Theme.accent }
                         Row { visible: cell.tags.length > 0; anchors.horizontalCenter: parent.horizontalCenter; y: 68; spacing: -3
                               Repeater { model: cell.tags; Rectangle { required property string modelData; width: 9; height: 9; radius: 4.5; color: win.tagColors[modelData] || "gray"; border.width: 1; border.color: Theme.windowBg } } }
@@ -682,7 +682,7 @@ AppWindow {
                             scale: on ? 1.1 : 1
                             Behavior on scale { NumberAnimation { duration: Theme.d(180); easing: Theme.springSmooth } }
                             border.width: on ? 2.5 : 0; border.color: Theme.accent
-                            Image { anchors.fill: parent; anchors.margins: 4; visible: parent.kind === "imagen"; source: visible ? "file://" + parent.filePath : ""
+                            Image { anchors.fill: parent; anchors.margins: 4; visible: parent.kind === "imagen"; source: visible ? Quick.mini(parent.filePath) : ""
                                     sourceSize: Qt.size(128, 128); fillMode: Image.PreserveAspectCrop; asynchronous: true }
                             FileGlyph { anchors.centerIn: parent; visible: parent.kind !== "imagen"; kind: parent.kind; path: parent.filePath; width: 48; height: 40 }
                             MouseArea { anchors.fill: parent; onClicked: { win.current = parent.index; fx.forceActiveFocus() } onDoubleClicked: Files.activate(parent.index) }
@@ -730,7 +730,7 @@ AppWindow {
                                                 visible: parent.modelData.kind === "imagen"; anchors.horizontalCenter: parent.horizontalCenter; y: 8
                                                 width: thumb.paintedWidth + 6; height: thumb.paintedHeight + 6; color: "white"; radius: 2
                                                 Image { id: thumb; anchors.centerIn: parent; width: 58; height: 46; fillMode: Image.PreserveAspectFit; asynchronous: true
-                                                        sourceSize: Qt.size(116, 92); source: parent.visible ? "file://" + parent.parent.modelData.path : "" }
+                                                        sourceSize: Qt.size(116, 92); source: parent.visible ? Quick.mini(parent.parent.modelData.path) : "" }
                                             }
                                             Text { x: 4; y: 66; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; maximumLineCount: 2; wrapMode: Text.Wrap
                                                    elide: Text.ElideMiddle; text: parent.modelData.name; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 11 }
@@ -878,7 +878,7 @@ AppWindow {
             FileGlyph { anchors.fill: parent; visible: !win.drag || win.drag.kind !== "imagen" || pthumb.status !== Image.Ready
                         kind: win.drag ? win.drag.kind : ""; path: win.drag ? win.drag.path : "" }
             Image { id: pthumb; anchors.fill: parent; anchors.margins: 3; fillMode: Image.PreserveAspectFit; asynchronous: true; sourceSize: Qt.size(128, 112)
-                    source: win.drag && win.drag.kind === "imagen" ? "file://" + win.drag.path : "" }
+                    source: win.drag && win.drag.kind === "imagen" ? Quick.mini(win.drag.path) : "" }
             opacity: 0.85
             Rectangle {   // nombre bajo el icono, como en el Finder
                 anchors.horizontalCenter: parent.horizontalCenter; y: parent.height + 2

@@ -21,6 +21,24 @@ private slots:
         QVERIFY(!q.visible());
         QCOMPARE(q.history().size(), 2);
     }
+    // La orden de un aviso no se pierde porque llegue otro después: sigue en el Centro de notificaciones
+    void cadaAvisoConSuOrden() {
+        NotificationQueue q;
+        QSignalSpy ran(&q, &NotificationQueue::ran);
+        q.push("BC OS", "Actualizaciones disponibles", "3", "", 5000, {"orden-que-no-existe", "--actualizar"});
+        q.push("app", "Otro", "x", "", 5000);
+        QVERIFY(!q.activate());                 // el globo visible no tiene orden
+        QVERIFY(!q.activateAt(0));
+        QVERIFY(q.activateAt(1));
+        QCOMPARE(ran.size(), 1);
+        QCOMPARE(ran.at(0).at(0).toStringList(), QStringList({"orden-que-no-existe", "--actualizar"}));
+        QCOMPARE(q.history().size(), 1);        // atendido: sale de la lista
+        q.push("BC OS", "Actualizaciones disponibles", "3", "", 5000, {"orden-que-no-existe"});
+        QVERIFY(q.activate());
+        QVERIFY(!q.visible());
+        QCOMPARE(ran.size(), 2);
+        QCOMPARE(q.history().size(), 1);
+    }
     void servicioDbus() {
         if (!QDBusConnection::sessionBus().isConnected()) QSKIP("sin bus de sesión");
         NotificationQueue q;

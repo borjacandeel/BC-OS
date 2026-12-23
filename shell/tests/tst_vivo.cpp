@@ -1,0 +1,190 @@
+// Estado por avisos (sysbus.h) contra servicios simulados: NetworkManager, BlueZ y un reproductor MPRIS en un bus privado.
+// Se ejecuta con dbus-run-session; el bus «del sistema» es el mismo (DBUS_SYSTEM_BUS_ADDRESS se fija en main).
+#include <QDBusConnection>
+#include <QDBusMetaType>
+#include <QDBusVariant>
+#include <QDBusVirtualObject>
+#include <QSignalSpy>
+#include <QTemporaryDir>
+#include <QTest>
+#include "../src/sysbus.h"
+#include "../src/espera.h"
+#include "../src/miniprovider.h"
+#include <QGuiApplication>
+
+static const QString NM = "org.freedesktop.NetworkManager", PROPS = "org.freedesktop.DBus.Properties";
+
+// Servicio de mentira: responde GetManagedObjects, Get/GetAll/Set y apunta el resto de llamadas
+class Fake : public QDBusVirtualObject {
+public:
+    Fake(const QString &service) : bus(QDBusConnection::connectToBus(QDBusConnection::SessionBus, service)) {
+        bus.registerVirtualObject("/", this, QDBusConnection::SubPath);
+        bus.registerService(service);
+    }
+    QString introspect(const QString &) const override { return {}; }
+    bool handleMessage(const QDBusMessage &m, const QDBusConnection &c) override {
+        const QList<QVariant> a = m.arguments();
+        calls << m.path() + " " + m.member();
+        if (m.member() == "GetManagedObjects") return c.send(m.createReply(QVariant::fromValue(objs)));
+        if (m.member() == "GetAll") return c.send(m.createReply(QVariant::fromValue(objs.value(QDBusObjectPath(m.path())).value(a[0].toString()))));
+        if (m.member() == "Set") { c.send(m.createReply()); change(m.path(), a[0].toString(), {{a[1].toString(), a[2].value<QDBusVariant>().variant()}}); return true; }
+        return c.send(m.createReply());
+    }
+    void change(const QString &path, const QString &iface, const QVariantMap &v) {
+        for (auto it = v.cbegin(); it != v.cend(); ++it) objs[QDBusObjectPath(path)][iface][it.key()] = it.value();
+        QDBusMessage s = QDBusMessage::createSignal(path, PROPS, "PropertiesChanged");
+        s << iface << v << QStringList();
+        bus.send(s);
+    }
+    void added(const QString &path) {
+        QDBusMessage s = QDBusMessage::createSignal("/org/freedesktop", "org.freedesktop.DBus.ObjectManager", "InterfacesAdded");
+        s << QVariant::fromValue(QDBusObjectPath(path)) << QVariant::fromValue(objs.value(QDBusObjectPath(path)));
+        bus.send(s);
+    }
+    QDBusConnection bus;
+    DbusObjects objs;
+    QStringList calls;
+};
+
+class TstVivo : public QObject {
+    Q_OBJECT
+    Fake *nm = nullptr, *bz = nullptr;
+    static QVariant path(const QString &p) { return QVariant::fromValue(QDBusObjectPath(p)); }
+    static QVariantMap ap(const QByteArray &ssid, int sig, uint rsn) { return {{"Ssid", ssid}, {"Strength", QVariant::fromValue(uchar(sig))}, {"Flags", 0u}, {"WpaFlags", 0u}, {"RsnFlags", rsn}}; }
+private slots:
+    void initTestCase() {
+        qDBusRegisterMetaType<DbusIfaces>();
+        qDBusRegisterMetaType<DbusObjects>();
+        nm = new Fake(NM);
+        const QString b = "/org/freedesktop/NetworkManager";
+        nm->objs[QDBusObjectPath(b)][NM] = {{"WirelessEnabled", true}};
+        nm->objs[QDBusObjectPath(b + "/Devices/1")][NM + ".Device"] = {{"DeviceType", 14u}, {"State", 100u}};   // lo
+        auto &w = nm->objs[QDBusObjectPath(b + "/Devices/2")];
+        w[NM + ".Device"] = {{"DeviceType", 2u}, {"State", 100u}, {"ActiveConnection", path(b + "/ActiveConnection/1")}};
+        w[NM + ".Device.Wireless"] = {{"ActiveAccessPoint", path(b + "/AccessPoint/1")}};
+        nm->objs[QDBusObjectPath(b + "/ActiveConnection/1")][NM + ".Connection.Active"] = {{"Id", "Casa"}};
+        nm->objs[QDBusObjectPath(b + "/AccessPoint/1")][NM + ".AccessPoint"] = ap("Casa", 62, 0x188);
+        nm->objs[QDBusObjectPath(b + "/AccessPoint/2")][NM + ".AccessPoint"] = ap("Casa", 90, 0x188);
+        nm->objs[QDBusObjectPath(b + "/AccessPoint/3")][NM + ".AccessPoint"] = ap("Cafetería", 71, 0);
+        nm->objs[QDBusObjectPath(b + "/AccessPoint/4")][NM + ".AccessPoint"] = ap("", 99, 0);
+        bz = new Fake("org.bluez");
+        bz->objs[QDBusObjectPath("/org/bluez/hci0")]["org.bluez.Adapter1"] = {{"Powered", false}};
+        bz->objs[QDBusObjectPath("/org/bluez/hci0/dev_1")]["org.bluez.Device1"] = {{"Address", "AA:BB:CC:DD:EE:01"}, {"Name", "Ratón"}, {"Alias", "Ratón"}, {"Connected", false}, {"Paired", true}};
+        bz->objs[QDBusObjectPath("/org/bluez/hci0/dev_2")]["org.bluez.Device1"] = {{"Address", "AA:BB:CC:DD:EE:02"}, {"Alias", "AA-BB-CC-DD-EE-02"}, {"Connected", false}, {"Paired", false}};
+        bz->objs[QDBusObjectPath("/org/bluez/hci0/dev_3")]["org.bluez.Device1"] = {{"Address", "AA:BB:CC:DD:EE:03"}, {"Name", "Altavoz"}, {"Alias", "Altavoz"}, {"Connected", false}, {"Paired", false}};
+    }
+    void red() {
+        NetLive *n = NetLive::instance();
+        QTRY_VERIFY(n->live());
+        NetLive::State s = NetLive::read(n->objects());
+        QVERIFY(s.hasWifi && s.wifiEnabled && s.online && !s.wired);
+        QCOMPARE(s.connection, QString("Casa"));
+        QCOMPARE(s.signal, 62);
+        const QVariantList l = NetLive::networks(n->objects());
+        QCOMPARE(l.size(), 2);                                    // sin la oculta y «Casa» una sola vez
+        QCOMPARE(l[0].toMap()["ssid"].toString(), QString("Casa"));
+        QVERIFY(l[0].toMap()["active"].toBool() && l[0].toMap()["secure"].toBool());
+        QVERIFY(!l[1].toMap()["secure"].toBool());
+        // Un cambio llega solo, sin volver a consultar
+        const int fetches = nm->calls.filter("GetManagedObjects").size();
+        nm->change("/org/freedesktop/NetworkManager/AccessPoint/1", NM + ".AccessPoint", {{"Strength", QVariant::fromValue(uchar(20))}});
+        QTRY_COMPARE(NetLive::read(n->objects()).signal, 20);
+        QCOMPARE(nm->calls.filter("GetManagedObjects").size(), fetches);
+        n->setWifi(false);
+        QTRY_VERIFY(!NetLive::read(n->objects()).wifiEnabled);
+        // Red nueva: se vuelve a pedir la lista una vez
+        nm->objs[QDBusObjectPath("/org/freedesktop/NetworkManager/AccessPoint/9")][NM + ".AccessPoint"] = ap("Nueva", 50, 0);
+        nm->added("/org/freedesktop/NetworkManager/AccessPoint/9");
+        QTRY_COMPARE(NetLive::networks(n->objects()).size(), 3);
+        n->scan();
+        QTRY_VERIFY(nm->calls.contains("/org/freedesktop/NetworkManager/Devices/2 RequestScan"));
+    }
+    void redPorCable() {
+        DbusObjects o = nm->objs;
+        o[QDBusObjectPath("/org/freedesktop/NetworkManager/Devices/3")][NM + ".Device"] = {{"DeviceType", 1u}, {"State", 100u}};
+        QVERIFY(NetLive::read(o).wired);
+    }
+    void bluetooth() {
+        BtLive *b = BtLive::instance();
+        QTRY_VERIFY(b->live());
+        bool on = true;
+        QVERIFY(BtLive::available(b->objects(), &on) && !on);
+        b->setPowered(true);
+        QTRY_VERIFY(BtLive::available(b->objects(), &on) && on);
+        const QVariantList l = BtLive::devices(b->objects());
+        QCOMPARE(l.size(), 2);                                    // la baliza sin nombre no sale
+        QCOMPARE(l[0].toMap()["name"].toString(), QString::fromUtf8("Ratón"));
+        QVERIFY(b->connectDevice("AA:BB:CC:DD:EE:01", true, {}));
+        QTRY_VERIFY(bz->calls.contains("/org/bluez/hci0/dev_1 Connect"));
+        QVERIFY(!b->connectDevice("AA:BB:CC:DD:EE:03", true, {}));   // sin emparejar: lo hace bluetoothctl
+    }
+    void musica() {
+        MediaLive *m = MediaLive::instance();
+        QVERIFY(m->live());
+        QVERIFY(!m->media()["available"].toBool());
+        const QString P = "org.mpris.MediaPlayer2.Player", O = "/org/mpris/MediaPlayer2";
+        Fake a("org.mpris.MediaPlayer2.uno"), b("org.mpris.MediaPlayer2.dos");
+        a.change(O, P, {{"PlaybackStatus", "Paused"}, {"Metadata", QVariantMap{{"xesam:title", "Una"}, {"xesam:artist", QStringList{"Ana"}}}}});
+        QTRY_COMPARE(m->media()["title"].toString(), QString("Una"));
+        b.change(O, P, {{"PlaybackStatus", "Playing"}, {"Metadata", QVariantMap{{"xesam:title", "Dos"}, {"xesam:artist", QStringList{"Eva", "Luz"}}}}});
+        QTRY_COMPARE(m->media()["title"].toString(), QString("Dos"));   // manda el que suena
+        QCOMPARE(m->media()["artist"].toString(), QString("Eva, Luz"));
+        QVERIFY(m->command("next"));
+        QTRY_VERIFY(b.calls.contains(O + " Next"));
+        QVERIFY(!m->command("borrar"));
+        b.bus.unregisterService("org.mpris.MediaPlayer2.dos");
+        QTRY_COMPARE(m->media()["title"].toString(), QString("Una"));
+        a.bus.unregisterService("org.mpris.MediaPlayer2.uno");
+        QTRY_VERIFY(!m->media()["available"].toBool());
+    }
+    void nucleo() {
+        QCOMPARE(KernelLive::subsystem(QByteArray("change@/x\0ACTION=change\0SUBSYSTEM=backlight\0SEQNUM=1\0", 58)), QString("backlight"));
+        QCOMPARE(KernelLive::subsystem("nada"), QString());
+        QTemporaryDir t;
+        QCOMPARE(KernelLive::brightness(t.path()), -1.0);
+        QDir(t.path()).mkpath("intel_backlight");
+        for (const auto &[n, v] : {std::pair{"max_brightness", "400\n"}, std::pair{"brightness", "100\n"}}) { QFile f(t.path() + "/intel_backlight/" + n); QVERIFY(f.open(QIODevice::WriteOnly)); f.write(v); }
+        QCOMPARE(KernelLive::brightness(t.path()), 0.25);
+    }
+    void servicioCaido() {
+        nm->bus.unregisterService(NM);
+        QTRY_VERIFY(!NetLive::instance()->live());
+        nm->bus.registerService(NM);
+        QTRY_VERIFY(NetLive::instance()->live());
+    }
+    void miniaturas() {
+        QTemporaryDir t;
+        QImage big(1600, 900, QImage::Format_RGB32); big.fill(QColor("#336699"));
+        const QString f = t.path() + "/foto ñ.png"; QVERIFY(big.save(f));
+        const QImage a = MiniProvider::thumbnail(f, QSize(120, 104), t.path());
+        QVERIFY(a.width() >= 120 && a.width() <= 256 && qAbs(a.width() * 9 - a.height() * 16) < 24);
+        QCOMPARE(QDir(t.path() + "/thumbnails/normal").entryList({"*.png"}).size(), 1);   // la estándar, con su fecha
+        QImage saved(t.path() + "/thumbnails/normal/" + QDir(t.path() + "/thumbnails/normal").entryList({"*.png"}).first());
+        QVERIFY(saved.text("Thumb::URI").startsWith("file:///") && !saved.text("Thumb::MTime").isEmpty());
+        // Si la foto cambia, su miniatura se rehace
+        big.fill(QColor("#cc2200")); QVERIFY(big.save(f));
+        { QFile x(f); QVERIFY(x.open(QIODevice::ReadWrite)); x.setFileTime(QDateTime::currentDateTime().addSecs(90), QFileDevice::FileModificationTime); }
+        QCOMPARE(MiniProvider::thumbnail(f, QSize(120, 104), t.path()).pixelColor(5, 5), QColor("#cc2200"));
+        // Pequeñas: sin guardar nada
+        const QString g = t.path() + "/s.png"; QVERIFY(big.scaled(80, 45).save(g));
+        QCOMPARE(MiniProvider::thumbnail(g, QSize(120, 104), t.path()).width(), 80);
+        QVERIFY(MiniProvider::thumbnail(t.path() + "/no.png", QSize(64, 64), t.path()).isNull());
+    }
+    void procesoPreparado() {
+        QCOMPARE(AppPool::parse({"bc-shell", "--app", "files"}), (QStringList{"files", QString()}));
+        QCOMPARE(AppPool::parse({"/usr/bin/bc-shell", "--app", "files", "--open", "/tmp/a b"}), (QStringList{"files", "/tmp/a b"}));
+        QVERIFY(AppPool::parse({"bc-shell", "--app", "installer"}).isEmpty());   // el instalador, siempre de cero
+        QVERIFY(AppPool::parse({"firefox"}).isEmpty());
+        QVERIFY(AppPool::enoughMemory("MemTotal:       16282000 kB\nMemFree: 1 kB\n"));
+        QVERIFY(!AppPool::enoughMemory("MemTotal:        2014000 kB\n"));
+        QCOMPARE(AppPool::instance()->open("files", ""), qint64(0));
+    }
+};
+int main(int argc, char **argv) {
+    qputenv("DBUS_SYSTEM_BUS_ADDRESS", qgetenv("DBUS_SESSION_BUS_ADDRESS"));
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+    QGuiApplication app(argc, argv);
+    TstVivo t;
+    return QTest::qExec(&t, argc, argv);
+}
+#include "tst_vivo.moc"

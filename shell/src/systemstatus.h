@@ -3,11 +3,11 @@
 #include <QSet>
 #include <QStringList>
 #include <QTimer>
-#include <QProcess>
 #include <functional>
 
-// Estado real del sistema para la barra y el Centro de control: audio (wpctl), red (nmcli),
-// batería (sysfs), brillo (brightnessctl/sysfs), Bluetooth (bluetoothctl) y No molestar.
+// Estado real del sistema para la barra y el Centro de control: audio, red, batería, brillo, Bluetooth y No molestar.
+// Llega por avisos (sysbus.h, pulse.h); wpctl, nmcli, bluetoothctl y brightnessctl quedan de reserva si falta el servicio.
+// No empieza a trabajar hasta que algo lee su primer dato: las apps que no enseñan nada de esto no gastan nada.
 class SystemStatus : public QObject {
     Q_OBJECT
     Q_PROPERTY(bool audioAvailable READ audioAvailable NOTIFY changed)
@@ -32,22 +32,22 @@ class SystemStatus : public QObject {
     Q_PROPERTY(bool camActive READ camActive NOTIFY changed)
 public:
     explicit SystemStatus(QObject *parent = nullptr);
-    bool audioAvailable() const { return m_audio; }
-    double volume() const { return m_volume; }
-    bool muted() const { return m_muted; }
-    bool hasWifi() const { return m_hasWifi; }
-    bool wifiEnabled() const { return m_wifiEnabled; }
-    bool online() const { return m_online; }
-    bool wired() const { return m_wired; }
-    QString connection() const { return m_connection; }
-    int signal() const { return m_signal; }
-    bool hasBattery() const { return m_hasBattery; }
-    int batteryPercent() const { return m_batteryPercent; }
-    bool batteryCharging() const { return m_batteryCharging; }
-    bool hasBacklight() const { return m_hasBacklight; }
-    double brightness() const { return m_brightness; }
-    bool bluetoothAvailable() const { return m_btAvailable; }
-    bool bluetoothOn() const { return m_btOn; }
+    bool audioAvailable() const { ensure(); return m_audio; }
+    double volume() const { ensure(); return m_volume; }
+    bool muted() const { ensure(); return m_muted; }
+    bool hasWifi() const { ensure(); return m_hasWifi; }
+    bool wifiEnabled() const { ensure(); return m_wifiEnabled; }
+    bool online() const { ensure(); return m_online; }
+    bool wired() const { ensure(); return m_wired; }
+    QString connection() const { ensure(); return m_connection; }
+    int signal() const { ensure(); return m_signal; }
+    bool hasBattery() const { ensure(); return m_hasBattery; }
+    int batteryPercent() const { ensure(); return m_batteryPercent; }
+    bool batteryCharging() const { ensure(); return m_batteryCharging; }
+    bool hasBacklight() const { ensure(); return m_hasBacklight; }
+    double brightness() const { ensure(); return m_brightness; }
+    bool bluetoothAvailable() const { ensure(); return m_btAvailable; }
+    bool bluetoothOn() const { ensure(); return m_btOn; }
     bool dnd() const { return m_dnd; }
 
     Q_INVOKABLE void setVolume(double v);
@@ -57,8 +57,8 @@ public:
     Q_INVOKABLE void setBluetooth(bool on);
     void setDnd(bool on);
     Q_INVOKABLE void refresh();
-    bool micActive() const { return m_mic; }
-    bool camActive() const { return m_cam; }
+    bool micActive() const { ensure(); return m_mic; }
+    bool camActive() const { ensure(); return m_cam; }
 
     // Analizadores puros (probados en tst_shell).
     struct Volume { bool ok = false; double value = 0; bool muted = false; };
@@ -79,11 +79,14 @@ private:
     static bool cameraInUse();
     bool m_mic = false, m_cam = false;
     QTimer m_timer;
-    // Audio por eventos: «pactl subscribe» avisa de cambios de volumen/micrófono (antes se lanzaban pactl y wpctl
-    // cada 5 s). Si no está disponible se vuelve al sondeo.
-    QProcess m_paSub;
-    QTimer m_paSettle;
-    bool m_paLive = false;
+    void ensure() const { if (!m_started) { m_started = true; QMetaObject::invokeMethod(const_cast<SystemStatus *>(this), &SystemStatus::begin, Qt::QueuedConnection); } }
+    void begin();
+    mutable bool m_started = false;
+    void readAudio();
+    void readNet();
+    void readBt();
+    void readLight();
+    void readCamera();
     void refreshAudio();
     void refreshSlow();
     void refreshWifi();

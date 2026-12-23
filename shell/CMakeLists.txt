@@ -18,8 +18,8 @@ target_link_libraries(bccommon PUBLIC Qt6::Core Qt6::Gui)
 add_library(bcrender STATIC src/renderengine.h src/renderengine.cpp)
 target_link_libraries(bcrender PUBLIC Qt6::Core Qt6::Gui Qt6::Quick Qt6::DBus)
 
-qt_add_executable(bc-shell src/main.cpp src/burstmouse.h src/launcher.h src/launcher.cpp src/espera.h src/espera.cpp src/filebrowser.h src/filebrowser.cpp
-    src/pamauth.h src/pamauth.cpp src/systemstatus.h src/systemstatus.cpp
+qt_add_executable(bc-shell src/main.cpp src/burstmouse.h src/miniprovider.h src/miniprovider.cpp src/launcher.h src/launcher.cpp src/espera.h src/espera.cpp src/filebrowser.h src/filebrowser.cpp
+    src/pamauth.h src/pamauth.cpp src/systemstatus.h src/systemstatus.cpp src/sysbus.h src/sysbus.cpp src/pulse.h src/pulse.cpp
     src/notifications.h src/notifications.cpp src/sysmonitor.h src/sysmonitor.cpp src/appindex.h src/appindex.cpp src/packagestore.h src/packagestore.cpp
     src/swaycontrol.h src/swaycontrol.cpp src/sessionlist.h src/sessionlist.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/updatechecker.h src/updatechecker.cpp src/layerhelper.h src/layerhelper.cpp src/shellcontrol.h src/shellcontrol.cpp src/imagelab.h src/imagelab.cpp src/tinynet.h src/tinynet.cpp src/polkitagent.h src/polkitagent.cpp src/fingerprints.h src/fingerprints.cpp src/nearbyshare.h src/nearbyshare.cpp src/audiotags.h src/audiotags.cpp src/glassprovider.h src/glassprovider.cpp src/genieitem.h src/genieitem.cpp src/geniemesh.h src/geniemesh.cpp src/desktopdata.h src/desktopdata.cpp src/installer.h src/installer.cpp src/portal.h src/portal.cpp src/weather.h src/weather.cpp)
 
@@ -70,6 +70,18 @@ else()
     message(WARNING "layer-shell-qt no encontrado: el panel no podrá usar wlr-layer-shell")
 endif()
 
+# Sonido directo con PipeWire/PulseAudio (sin él se usan wpctl y pactl)
+find_package(PkgConfig QUIET)
+if(PkgConfig_FOUND)
+    pkg_check_modules(PULSE QUIET IMPORTED_TARGET libpulse)
+endif()
+if(TARGET PkgConfig::PULSE)
+    target_link_libraries(bc-shell PRIVATE PkgConfig::PULSE)
+    target_compile_definitions(bc-shell PRIVATE BC_HAVE_PULSE)
+else()
+    message(WARNING "libpulse no encontrado: el volumen se consultará con wpctl")
+endif()
+
 # Greeter para greetd
 qt_add_executable(bc-greeter src/greeter_main.cpp src/glassprovider.h src/glassprovider.cpp src/greetd.h src/greetd.cpp src/sessionlist.h src/sessionlist.cpp)
 qt_add_qml_module(bc-greeter
@@ -115,7 +127,7 @@ add_test(NAME traduccion_completa COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/i1
 set_tests_properties(carga_es carga_en movimiento_reducido PROPERTIES ENVIRONMENT "${BC_ENV}")
 
 qt_add_executable(tst_shell tests/tst_shell.cpp src/polkitagent.h src/polkitagent.cpp src/audiotags.h src/audiotags.cpp src/imagelab.h src/imagelab.cpp src/tinynet.h src/tinynet.cpp src/weather.h src/weather.cpp src/installer.h src/installer.cpp src/sessionlist.h src/sessionlist.cpp src/sysmonitor.h src/sysmonitor.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/updatechecker.h src/updatechecker.cpp src/launcher.h src/launcher.cpp src/espera.h src/espera.cpp src/filebrowser.h src/filebrowser.cpp
-    src/systemstatus.h src/systemstatus.cpp src/appindex.h src/appindex.cpp src/packagestore.h src/packagestore.cpp src/swaycontrol.h src/swaycontrol.cpp src/userlist.h src/userlist.cpp src/greetd.h src/greetd.cpp src/powercontrol.h src/powercontrol.cpp src/appsettings.h src/appsettings.cpp src/desktopdata.h src/desktopdata.cpp)
+    src/systemstatus.h src/systemstatus.cpp src/sysbus.h src/sysbus.cpp src/pulse.h src/pulse.cpp src/appindex.h src/appindex.cpp src/packagestore.h src/packagestore.cpp src/swaycontrol.h src/swaycontrol.cpp src/userlist.h src/userlist.cpp src/greetd.h src/greetd.cpp src/powercontrol.h src/powercontrol.cpp src/appsettings.h src/appsettings.cpp src/desktopdata.h src/desktopdata.cpp)
 target_link_libraries(tst_shell PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Network Qt6::DBus Qt6::Test)
 target_compile_definitions(tst_shell PRIVATE BC_SRC="${CMAKE_CURRENT_SOURCE_DIR}")
 add_test(NAME modelo_archivos_y_lanzador COMMAND tst_shell)
@@ -143,6 +155,14 @@ add_test(NAME etiquetas_de_musica COMMAND tst_musica)
 qt_add_executable(tst_portal tests/tst_portal.cpp src/portal.h src/portal.cpp)
 target_link_libraries(tst_portal PRIVATE Qt6::Core Qt6::DBus Qt6::Test)
 add_test(NAME portal_archivos COMMAND tst_portal)
+# Estado por avisos (red, Bluetooth, reproductores) contra servicios simulados en un bus privado
+qt_add_executable(tst_vivo tests/tst_vivo.cpp src/sysbus.h src/sysbus.cpp src/espera.h src/espera.cpp src/miniprovider.h src/miniprovider.cpp)
+target_link_libraries(tst_vivo PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::Network Qt6::DBus Qt6::Test)
+find_program(BC_DBUS_RUN dbus-run-session)
+if(BC_DBUS_RUN)
+    add_test(NAME estado_por_avisos COMMAND ${BC_DBUS_RUN} -- $<TARGET_FILE:tst_vivo>)
+endif()
+
 qt_add_executable(tst_notif tests/tst_notif.cpp src/notifications.h src/notifications.cpp)
 target_link_libraries(tst_notif PRIVATE Qt6::Core Qt6::Gui Qt6::DBus Qt6::Test)
 find_program(BC_DBUS_RUN_SESSION dbus-run-session)

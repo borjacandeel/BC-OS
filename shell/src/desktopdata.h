@@ -96,10 +96,10 @@ class QuickTools : public QObject {
     // Render por software (sway sin GPU): las animaciones evitan escalados, que cuestan mucha CPU
     Q_PROPERTY(bool softwareRender READ softwareRender CONSTANT)
 public:
-    bool active() const { return m_mediaTimer.isActive(); }
+    bool active() const { return m_active; }
     static bool softwareRender() { return qEnvironmentVariable("QT_QUICK_BACKEND") == "software" || qEnvironmentVariable("QT_QUICK_BACKEND") == "softwarecontext"; }   // = Render.software (RenderEngine lo fija)
     static bool realBlur() { return qEnvironmentVariable("BC_COMPOSITOR") == "hyprland" || !qEnvironmentVariable("HYPRLAND_INSTANCE_SIGNATURE").isEmpty(); }
-    void setActive(bool on) { if (on == active()) return; if (on) { refreshMedia(); m_mediaTimer.start(); } else m_mediaTimer.stop(); emit activeChanged(); }
+    void setActive(bool on);
     explicit QuickTools(QObject *parent = nullptr);
     QVariantList networks() const { return m_networks; }
     QVariantList audioOutputs() const { return m_audio; }
@@ -109,9 +109,9 @@ public:
     QStringList displayModes() const { return m_modes; }
     QStringList refreshRates() const { return m_rates; }
     QPoint windowPos() const { return m_winPos; }
-    bool trackWindow() const { return m_winTimer.isActive(); }
+    bool trackWindow() const { return m_track; }
     void setTrackWindow(bool on);
-    Q_INVOKABLE void refreshWindowPos() { if (m_winTimer.isActive()) { pollWindow(); QTimer::singleShot(300, this, &QuickTools::pollWindow); } }
+    Q_INVOKABLE void refreshWindowPos() { if (m_track) { pollWindow(); m_winTimer.start(); } }
     // Arrastre de la ventana: sigue su posición a ~60 Hz (socket IPC de sway) hasta que se queda quieta
     Q_INVOKABLE void followWindowMove();
     bool busy() const { return m_busy > 0; }
@@ -129,6 +129,8 @@ public:
     Q_INVOKABLE void searchFiles(const QString &text);
     Q_INVOKABLE static QString calculate(const QString &expr);   // «2+2*3» → «8»; vacío si no es una operación
     Q_INVOKABLE void open(const QString &path);              // xdg-open
+    // Dirección de la miniatura (fotos) o del dibujo guardado (SVG) de un archivo: la sirve MiniProvider
+    Q_INVOKABLE static QString mini(const QString &path);
     Q_INVOKABLE static QString iconPath(const QString &name); // ruta del icono del tema (vacía si no existe)
     // Emblema de un archivo (como Finder): "alias" si es un enlace, "lock" si no se puede modificar, "" si nada
     Q_INVOKABLE static QString fileEmblem(const QString &path);
@@ -230,6 +232,10 @@ private:
     QStringList m_modes;
     QStringList m_rates;
     QPoint m_winPos;
+    bool m_active = false, m_wifiSeen = false, m_btSeen = false, m_audioSeen = false;
+    void look();                      // «buscando…» durante unos segundos
+    bool m_track = false;
+    class QLocalSocket *m_winEvents = nullptr;
     QTimer m_winTimer;
     QTimer m_fastTimer;
     int m_still = 0;

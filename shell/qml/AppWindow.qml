@@ -77,6 +77,9 @@ Window {
         if (!ok) minAnim.restart()
     }
     onActiveChanged: if (active) Quick.refreshWindowPos()
+    onWidthChanged: Quick.refreshWindowPos()
+    onHeightChanged: Quick.refreshWindowPos()
+    HoverHandler { onHoveredChanged: if (hovered) Quick.refreshWindowPos() }   // sway no avisa si otra cosa la movió
     Connections { target: win; function onActiveChanged() { if (!win.active || frame.opacity >= 0.1) return
         frame.transformOrigin = Item.Bottom
         frame.scale = 1

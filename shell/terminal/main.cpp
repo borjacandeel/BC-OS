@@ -53,7 +53,7 @@ class TitleBar;
 
 class TerminalWindow : public QWidget {
 public:
-    explicit TerminalWindow(const QString &workdir) : startDir(workdir) {
+    explicit TerminalWindow(const QString &workdir, bool actualizar = false) : startDir(workdir) {
         setAttribute(Qt::WA_TranslucentBackground);
         setWindowFlag(Qt::FramelessWindowHint);
         setWindowTitle(QStringLiteral("Terminal"));
@@ -118,13 +118,37 @@ public:
         const QFontMetrics fm(f);
         resize(fm.horizontalAdvance(QLatin1Char('M')) * 80 + 2 * kShadow + 2 + 12 + 14,
                fm.lineSpacing() * 24 + 2 * kShadow + kTitleH + kRadius + 12);
+        if (actualizar) {
+            // Aviso «Actualizaciones disponibles»: la actualización ES el programa de la ventana y al acabar queda la shell
+            // de siempre. (Antes se tecleaba la orden a los 0,4 s: en equipos lentos la shell aún no estaba lista y se perdía)
+            term->setShellProgram(QStringLiteral("/bin/sh"));
+            term->setArgs({QStringLiteral("/usr/lib/bc/bc-actualizar-ventana")});
+        }
         term->startShellProgram();
+        // Los bordes de la ventana también por dentro: el contenido llega hasta el marco y tapaba la mitad de la franja
+        term->installEventFilter(this);
+        for (QWidget *w : term->findChildren<QWidget *>()) { w->installEventFilter(this); w->setMouseTracking(true); }
         term->setFocus();
     }
 
     QTermWidget *term = nullptr;
 
 protected:
+    bool eventFilter(QObject *o, QEvent *e) override {
+        if (e->type() == QEvent::MouseMove || e->type() == QEvent::MouseButtonPress) {
+            auto *w = static_cast<QWidget *>(o);
+            auto *m = static_cast<QMouseEvent *>(e);
+            const Qt::Edges ed = m->type() == QEvent::MouseMove && m->buttons() ? Qt::Edges() : edgesAt(w->mapTo(this, m->position().toPoint()));
+            if (ed && m->type() == QEvent::MouseButtonPress && m->button() == Qt::LeftButton && windowHandle()) { windowHandle()->startSystemResize(ed); return true; }
+            if (ed && m->type() == QEvent::MouseMove) {
+                if (!edgeOver) { edgeOver = w; edgeOld = w->cursor(); }
+                w->setCursor(cursorFor(ed));
+                return true;
+            }
+            if (edgeOver && m->type() == QEvent::MouseMove) { edgeOver->setCursor(edgeOld); edgeOver = nullptr; }
+        } else if (e->type() == QEvent::Leave && edgeOver == o) { edgeOver->setCursor(edgeOld); edgeOver = nullptr; }
+        return QWidget::eventFilter(o, e);
+    }
     void paintEvent(QPaintEvent *) override {
         QPainter p(this);
         p.setRenderHint(QPainter::Antialiasing);
@@ -194,9 +218,7 @@ protected:
     void mouseDoubleClickEvent(QMouseEvent *e) override { if (titleRect().contains(e->position())) toggleZoom(); }
     void mouseMoveEvent(QMouseEvent *e) override {
         const Qt::Edges ed = edgesAt(e->position());
-        setCursor((ed == (Qt::LeftEdge | Qt::TopEdge) || ed == (Qt::RightEdge | Qt::BottomEdge)) ? Qt::SizeFDiagCursor
-                  : (ed == (Qt::RightEdge | Qt::TopEdge) || ed == (Qt::LeftEdge | Qt::BottomEdge)) ? Qt::SizeBDiagCursor
-                  : (ed & (Qt::LeftEdge | Qt::RightEdge)) ? Qt::SizeHorCursor : (ed & (Qt::TopEdge | Qt::BottomEdge)) ? Qt::SizeVerCursor : Qt::ArrowCursor);
+        setCursor(cursorFor(ed));
         const bool h = QRectF(light(0).topLeft() - QPointF(4, 4), light(2).bottomRight() + QPointF(4, 4)).contains(e->position());
         if (h != hoverLights) { hoverLights = h; update(titleRect().toRect()); }
     }
@@ -221,9 +243,19 @@ private:
     QRectF frameRect() const { return QRectF(rect()).adjusted(kShadow, kShadow, -kShadow, -kShadow); }
     QRectF titleRect() const { const QRectF r = frameRect(); return QRectF(r.x(), r.y(), r.width(), kTitleH); }
     QRectF light(int i) const { const QRectF r = frameRect(); return QRectF(r.x() + 10 + i * 23, r.y() + (kTitleH - 14) / 2.0, 14, 14); }
+    QWidget *edgeOver = nullptr;     // parte del contenido que enseña ahora el puntero de redimensionar
+    QCursor edgeOld;
+    static Qt::CursorShape cursorFor(Qt::Edges ed) {
+        return (ed == (Qt::LeftEdge | Qt::TopEdge) || ed == (Qt::RightEdge | Qt::BottomEdge)) ? Qt::SizeFDiagCursor
+             : (ed == (Qt::RightEdge | Qt::TopEdge) || ed == (Qt::LeftEdge | Qt::BottomEdge)) ? Qt::SizeBDiagCursor
+             : (ed & (Qt::LeftEdge | Qt::RightEdge)) ? Qt::SizeHorCursor : (ed & (Qt::TopEdge | Qt::BottomEdge)) ? Qt::SizeVerCursor : Qt::ArrowCursor;
+    }
     Qt::Edges edgesAt(const QPointF &p) const {
         const QRectF r = frameRect(); Qt::Edges e;
         if (isMaximized() || isFullScreen()) return e;
+        // Esquinas: hasta 14 px hacia dentro y 12 hacia fuera, como en las demás ventanas de BC
+        const bool l = qAbs(p.x() - r.left()) <= 14, d = qAbs(p.x() - r.right()) <= 14, t = p.y() - r.top() >= -12 && p.y() - r.top() <= 8, b = qAbs(p.y() - r.bottom()) <= 14;
+        if ((l || d) && (t || b)) return (l ? Qt::LeftEdge : Qt::RightEdge) | (t ? Qt::TopEdge : Qt::BottomEdge);
         if (p.x() >= r.left() - kGrip && p.x() <= r.left() + kGrip) e |= Qt::LeftEdge;
         if (p.x() >= r.right() - kGrip && p.x() <= r.right() + kGrip) e |= Qt::RightEdge;
         if (p.y() >= r.top() - kGrip && p.y() <= r.top() + 3) e |= Qt::TopEdge;
@@ -284,19 +316,16 @@ int main(int argc, char **argv) {
     app.setApplicationName(QStringLiteral("bc-terminal"));
     app.setDesktopFileName(QStringLiteral("bc-terminal"));   // app_id en sway: «bc-…» = sin marco del compositor
     if (QIcon::themeName().isEmpty()) QIcon::setThemeName(QStringLiteral("MacOS-Like-Dark"));
-    QString dir, run;
+    QString dir; bool actualizar = false;
     const QStringList a = app.arguments();
     for (int i = 1; i < a.size(); ++i) {
         if (a[i] == QLatin1String("--working-directory") && i + 1 < a.size()) dir = a[++i];
-        // Aviso «Actualizaciones disponibles»: la Terminal se abre con la actualización completa ya escrita y en
-        // marcha (pacman -Syyu desde el repositorio firmado de BC y Arch); solo hay que poner la contraseña
-        else if (a[i] == QLatin1String("--actualizar")) run = QStringLiteral("sudo bc-actualizar");
+        else if (a[i] == QLatin1String("--actualizar")) actualizar = true;
         else if (QFileInfo(a[i]).isDir()) dir = a[i];
     }
     if (dir.isEmpty()) dir = QDir::homePath();
-    TerminalWindow w(dir);
+    TerminalWindow w(dir, actualizar);
     w.show();
-    if (!run.isEmpty()) QTimer::singleShot(400, &w, [&w, run] { w.term->sendText(run + QLatin1Char('\r')); });
     // Pruebas: BC_TERMINAL_SHOT=<png> guarda una captura a los 2,5 s y sale
     if (const QString shot = qEnvironmentVariable("BC_TERMINAL_SHOT"); !shot.isEmpty())
         QTimer::singleShot(2500, &app, [&w, shot] { w.grab().save(shot); QCoreApplication::exit(0); });

@@ -171,8 +171,8 @@ Item {
                 // Los iconos traen su margen dentro: algo más grande para que el dibujo mida los 60
                 width: px(cell.row ? 32 : 68); height: width
                 sourceSize: Qt.size(width, height)
-                source: cell.app === null ? "" : (cell.app.iconPath ? "file://" + cell.app.iconPath
-                        : (Quick.iconPath("application-x-executable") !== "" ? "file://" + Quick.iconPath("application-x-executable") : "qrc:/BCShell/apps/text-x-script.svg"))
+                source: cell.app === null ? "" : (cell.app.iconPath ? Quick.mini(cell.app.iconPath)
+                        : (Quick.iconPath("application-x-executable") !== "" ? Quick.mini(Quick.iconPath("application-x-executable")) : "qrc:/BCShell/apps/text-x-script.svg"))
             }
             LiveIcon { id: live; visible: live.live && !cell.isFolder; anchors.centerIn: parent; width: px(cell.row ? 32 : 68); height: width; appId: cell.app !== null ? cell.app.id : "" }
             // Carpeta: cuadro translúcido con hasta 9 iconos en miniatura (3×3)
@@ -185,7 +185,7 @@ Item {
                     Repeater {
                         model: cell.isFolder ? cell.entry.apps.slice(0, 9) : []
                         Image { required property var modelData; width: Math.floor((ic.width - 2 * px(cell.row ? 3 : 6) - 2 * px(cell.row ? 1 : 2)) / 3); height: width; asynchronous: true
-                                sourceSize: Qt.size(width, height); source: modelData.iconPath ? "file://" + modelData.iconPath : "" }
+                                sourceSize: Qt.size(width, height); source: modelData.iconPath ? Quick.mini(modelData.iconPath) : "" }
                     }
                 }
             }
@@ -411,7 +411,7 @@ Item {
                     Image {
                         id: fic; anchors.horizontalCenter: parent.horizontalCenter; y: px(6); width: px(62); height: width
                         sourceSize: Qt.size(width, height); asynchronous: true
-                        source: fc.modelData.iconPath ? "file://" + fc.modelData.iconPath : "file://" + Quick.iconPath("application-x-executable")
+                        source: fc.modelData.iconPath ? Quick.mini(fc.modelData.iconPath) : Quick.mini(Quick.iconPath("application-x-executable"))
                         opacity: lp.dragApp !== null && lp.dragApp.id === fc.modelData.id ? 0.25 : 1
                         scale: fma.pressed ? 0.9 : (fma.containsMouse ? 1.04 : 1)
                         Behavior on scale { NumberAnimation { duration: Theme.d(Theme.durHover) } }
@@ -442,7 +442,7 @@ Item {
         visible: lp.dragApp !== null
         width: px(68); height: width; x: lp.dragPos.x - width / 2; y: lp.dragPos.y - height / 2
         sourceSize: Qt.size(128, 128); smooth: true; mipmap: true; opacity: 0.92
-        source: lp.dragApp && lp.dragApp.iconPath ? "file://" + lp.dragApp.iconPath : ""
+        source: lp.dragApp && lp.dragApp.iconPath ? Quick.mini(lp.dragApp.iconPath) : ""
     }
 
     // Confirmación al borrar (como macOS)

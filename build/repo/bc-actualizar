@@ -92,6 +92,14 @@ done <<'VIEJOS'
 c6a24e40660fea194d4d2fbc58b99abf /etc/udev/rules.d/60-bcos-ioscheduler.rules
 a7679fd20171c0cd392c6b6791b0126b /etc/systemd/zram-generator.conf
 VIEJOS
+# Puntero de redimensionar: al tema le faltaban los nombres que piden las apps de hoy (ew-resize, ns-resize…) y en el
+# borde exacto de una ventana el puntero desaparecía
+cur=/usr/share/icons/McMojave-cursors/cursors
+if [ -f "$cur/size_hor" ]; then
+  for p in ew-resize:size_hor ns-resize:size_ver nw-resize:size_fdiag se-resize:size_fdiag ne-resize:size_bdiag sw-resize:size_bdiag; do
+    ln -sfn "${p#*:}" "$cur/${p%%:*}" 2>/dev/null || true
+  done
+fi
 gtk-update-icon-cache -q -f /usr/share/icons/hicolor 2>/dev/null || true
 gtk-update-icon-cache -q -f /usr/share/icons/BC 2>/dev/null || true
 fc-cache -f >/dev/null 2>&1 || true                     # fuentes nuevas (emoji en color…)

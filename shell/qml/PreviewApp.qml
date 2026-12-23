@@ -115,7 +115,7 @@ AppWindow {
                 Rectangle { anchors.centerIn: th; width: th.paintedWidth + 8; height: th.paintedHeight + 8; radius: 5; color: "transparent"
                             border.width: 3; border.color: win.index === index ? Theme.accent : "transparent" }
                 Image { id: th; anchors.horizontalCenter: parent.horizontalCenter; y: 6; width: parent.width - 40; height: 92; fillMode: Image.PreserveAspectFit
-                        source: kind === "imagen" ? "file://" + filePath : ""; sourceSize: Qt.size(240, 184); asynchronous: true }
+                        source: kind === "imagen" ? Quick.mini(filePath) : ""; sourceSize: Qt.size(240, 184); asynchronous: true }
                 Text { anchors.horizontalCenter: parent.horizontalCenter; y: 102; width: parent.width - 20; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideMiddle
                        text: name; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 10 }
                 MouseArea { anchors.fill: parent; onClicked: { win.index = index; win.zoom = 0; win.rot = 0 } }

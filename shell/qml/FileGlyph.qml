@@ -22,7 +22,7 @@ Item {
         if (kind !== "carpeta" || path === "") return ""
         const m = { downloads: "folder-download", documents: "folder-documents", pictures: "folder-pictures", music: "folder-music",
                     desktop: "folder-desktop", videos: "folder-videos", home: "user-home" }
-        for (const k in m) if (Files.placePath(k) === path) { const p = Quick.iconPath(m[k]); if (p !== "") return "file://" + p }
+        for (const k in m) if (Files.placePath(k) === path) { const p = Quick.iconPath(m[k]); if (p !== "") return Quick.mini(p) }
         return ""
     }
     // Documentos: icono del tipo de archivo del tema (PNG, PDF, ZIP, audio, vídeo, HTML…), como en el Finder
@@ -41,7 +41,7 @@ Item {
                     docx: "application-vnd.openxmlformats-officedocument.wordprocessingml.document",
                     xlsx: "application-vnd.openxmlformats-officedocument.spreadsheetml.sheet", ttf: "font-x-generic", otf: "font-x-generic" }
         const generic = { imagen: "image-x-generic", codigo: "text-x-script", texto: "text-x-generic", pdf: "application-pdf" }
-        for (const n of [m[e], generic[kind]]) { if (!n) continue; const p = Quick.iconPath(n); if (p !== "") return "file://" + p }
+        for (const n of [m[e], generic[kind]]) { if (!n) continue; const p = Quick.iconPath(n); if (p !== "") return Quick.mini(p) }
         return ""
     }
     readonly property real dpr: Screen.devicePixelRatio > 0 ? Screen.devicePixelRatio : 1

@@ -10,7 +10,10 @@ para_login() {
   { echo "resolucion=$(cat "${XDG_CONFIG_HOME:-$HOME/.config}/bc/resolucion" 2>/dev/null)"
     echo "frecuencia=$(cat "${XDG_CONFIG_HOME:-$HOME/.config}/bc/frecuencia" 2>/dev/null)"
     echo "escala=$(cat "${XDG_CONFIG_HOME:-$HOME/.config}/bc/escala" 2>/dev/null)"; } > "$f.tmp" 2>/dev/null && mv -f "$f.tmp" "$f"
-  ln -sfn "$f" /var/lib/bc-greeter/pantalla 2>/dev/null || true
+  # La pantalla de inicio lee el archivo más reciente. (Antes, un enlace «pantalla»: en una carpeta compartida el núcleo
+  # no deja a otro usuario seguirlo —fs.protected_symlinks— y la resolución elegida nunca llegaba al inicio de sesión)
+  [ -L /var/lib/bc-greeter/pantalla ] && rm -f /var/lib/bc-greeter/pantalla 2>/dev/null
+  return 0
 }
 
 # Frecuencia elegida por el usuario (Ajustes ▸ Pantallas); sin ella, la más alta que admita el monitor
@@ -61,6 +64,7 @@ if [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]; then
       done
       [ -n "$first" ] && hyprctl eval "hl.dispatch(hl.dsp.focus({ monitor = \"$first\" }))" >/dev/null 2>&1
       [ "$1" = watch ] || exit 0
+      para_login
       # Pantallas que se conectan o cambian después: se vuelve a ordenar
       antes="$(hyprctl monitors all -j 2>/dev/null | jq -r '[.[].name] | join(" ")')"
       udevadm monitor --udev --subsystem-match=drm 2>/dev/null | while read -r _; do
@@ -131,16 +135,19 @@ case "$cmd" in
         swaymsg "output $n position $x 0" >/dev/null; x=$((x + w)); [ -n "$first" ] || first=$n
       done; [ "$x" -gt 0 ] && [ -n "$first" ] && swaymsg "focus output $first" >/dev/null; } ;;
   watch)
+    para_login      # al entrar: la pantalla de inicio usará lo de la última persona que inició sesión
     bc-display inicio
     # En máquina virtual, al cambiar el tamaño de su ventana (pantalla completa) se sigue a la ventana, como macOS en
     # una VM; en equipo físico (monitor conectado), se vuelve a aplicar la resolución elegida
     # (solo si cambia el tamaño preferido que anuncia la pantalla: los cambios de modo propios no cuentan)
     vm=0; [ "${BC_EQUIPO:-}" = vm ] && vm=1
     pref() { outs | jq -r '[.[] | select(.active) | "\(.name):\(.modes[0].width)x\(.modes[0].height)"] | join(" ")'; }
-    antes="$(pref)"
+    antes="$(pref)"; t0=$(date +%s)
     udevadm monitor --udev --subsystem-match=drm 2>/dev/null | while read -r _; do
       sleep 1; ahora="$(pref)"; [ "$ahora" = "$antes" ] && continue; antes="$ahora"
-      if [ $vm = 1 ]; then bc-display seguir; else bc-display inicio; fi
+      # Al arrancar, VirtualBox/VMware anuncian el tamaño de su ventana unos segundos tarde: eso no es que la persona la
+      # haya cambiado, y pisaba la resolución elegida en Ajustes. En los primeros 45 s manda la elegida.
+      if [ $vm = 1 ] && [ $(( $(date +%s) - t0 )) -gt 45 ]; then bc-display seguir; else bc-display inicio; fi
     done ;;
   *) echo "uso: bc-display auto|list|set <AnchoxAlto>|watch" >&2; exit 2 ;;
 esac

@@ -8,6 +8,6 @@ systemd-inhibit --what=shutdown:sleep --who="BC OS" --why="Actualizando el siste
 for d in /run/user/*; do
   uid="${d##*/}"; [ "$uid" -ge 1000 ] 2>/dev/null || continue
   u="$(id -nu "$uid" 2>/dev/null)" || continue
-  runuser -u "$u" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=$d/bus" notify-send -a "BC OS" -i system-software-update \
+  runuser -u "$u" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=$d/bus" notify-send -h string:x-bc-abrir:actualizacion -a "BC OS" -i system-software-update \
     "BC OS se ha actualizado" "Reinicia el ordenador cuando puedas para aplicar todos los cambios." >/dev/null 2>&1 || true
 done

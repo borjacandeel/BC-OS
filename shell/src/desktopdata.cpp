@@ -6,6 +6,8 @@
 #include <QImageReader>
 #include <QHash>
 #include "desktopdata.h"
+#include "pulse.h"
+#include "sysbus.h"
 #include "audiotags.h"
 #include <QDBusArgument>
 #include <QDBusConnection>
@@ -211,7 +213,8 @@ QuickTools::QuickTools(QObject *parent) : QObject(parent) {
     m_media = {{"available", false}, {"playing", false}, {"title", ""}, {"artist", ""}};
     m_mediaTimer.setInterval(3000);
     connect(&m_mediaTimer, &QTimer::timeout, this, &QuickTools::refreshMedia);
-    m_winTimer.setInterval(1500);   // además se refresca al soltar la barra de título (AppWindow)
+    m_winTimer.setSingleShot(true);
+    m_winTimer.setInterval(40);
     connect(&m_winTimer, &QTimer::timeout, this, &QuickTools::pollWindow);
     m_fastTimer.setInterval(16);
     connect(&m_fastTimer, &QTimer::timeout, this, [this] {
@@ -257,7 +260,16 @@ QVariantList QuickTools::parseWifi(const QString &t) {
     }
     return out;
 }
+void QuickTools::look() { ++m_busy; emit busyChanged(); QTimer::singleShot(4000, this, [this] { --m_busy; emit busyChanged(); }); }
 void QuickTools::scanWifi() {
+    NetLive *n = NetLive::instance();
+    if (n->live()) {
+        // La lista sale al momento y se completa sola según responden las redes
+        auto put = [this, n] { const QVariantList l = NetLive::networks(n->objects()); if (l != m_networks) { m_networks = l; emit networksChanged(); } };
+        if (!m_wifiSeen) { m_wifiSeen = true; connect(n, &NetLive::changed, this, put); }
+        put(); n->scan(); look();
+        return;
+    }
     run("nmcli", {"-t", "-f", "IN-USE,SIGNAL,SECURITY,SSID", "dev", "wifi", "list", "--rescan", "auto"}, [this](int code, const QString &o) {
         const QVariantList n = code == 0 ? parseWifi(o) : QVariantList();
         if (n != m_networks) { m_networks = n; emit networksChanged(); }
@@ -304,6 +316,13 @@ QVariantList QuickTools::parseSinks(const QByteArray &json, const QString &def) 
     return out;
 }
 void QuickTools::scanAudio() {
+    PulseLive *p = PulseLive::instance();
+    if (p->live()) {
+        auto put = [this, p] { if (p->outputs() != m_audio) { m_audio = p->outputs(); emit audioChanged(); } };
+        if (!m_audioSeen) { m_audioSeen = true; connect(p, &PulseLive::changed, this, put); }
+        put();
+        return;
+    }
     run("pactl", {"get-default-sink"}, [this](int, const QString &d) {
         run("pactl", {"-f", "json", "list", "sinks"}, [this, d](int, const QString &o) {
             const QVariantList l = parseSinks(o.toUtf8(), d.trimmed());
@@ -313,9 +332,17 @@ void QuickTools::scanAudio() {
 }
 void QuickTools::setAudioOutput(const QString &id) {
     if (id.isEmpty() || id.startsWith('-')) return;
+    if (PulseLive::instance()->live()) { PulseLive::instance()->setOutput(id); return; }
     run("pactl", {"set-default-sink", id}, [this](int, const QString &) { scanAudio(); });
 }
 void QuickTools::scanBluetooth() {
+    BtLive *b = BtLive::hardware() ? BtLive::instance() : nullptr;
+    if (b && b->live()) {
+        auto put = [this, b] { const QVariantList l = BtLive::devices(b->objects()); if (l != m_bt) { m_bt = l; emit btChanged(); } };
+        if (!m_btSeen) { m_btSeen = true; connect(b, &BtLive::changed, this, put); }
+        put(); b->scan(); look();
+        return;
+    }
     run("bluetoothctl", {"devices"}, [this](int, const QString &all) {
         run("bluetoothctl", {"devices", "Connected"}, [this, all](int, const QString &c) {
             const QVariantList l = parseBluetooth(all, c);
@@ -334,12 +361,28 @@ void QuickTools::scanBluetooth() {
 void QuickTools::toggleBluetoothDevice(const QString &mac, bool on) {
     static const QRegularExpression ok("^[0-9A-Fa-f:]{17}$");
     if (!ok.match(mac).hasMatch()) return;
+    if (BtLive::hardware() && BtLive::instance()->live() && BtLive::instance()->connectDevice(mac, on, {})) return;
     if (on) run("bluetoothctl", {"pair", mac}, [this, mac](int, const QString &) {
         run("bluetoothctl", {"trust", mac}, [this, mac](int, const QString &) { run("bluetoothctl", {"connect", mac}, [this](int, const QString &) { scanBluetooth(); }); });
     });
     else run("bluetoothctl", {"disconnect", mac}, [this](int, const QString &) { scanBluetooth(); });
 }
+void QuickTools::setActive(bool on) {
+    if (on == m_active) return;
+    m_active = on;
+    MediaLive *l = MediaLive::instance();
+    if (on) {
+        refreshMedia();
+        if (l->live()) connect(l, &MediaLive::changed, this, &QuickTools::refreshMedia, Qt::UniqueConnection); else m_mediaTimer.start();
+    } else { m_mediaTimer.stop(); disconnect(l, &MediaLive::changed, this, nullptr); }
+    emit activeChanged();
+}
 void QuickTools::refreshMedia() {
+    if (MediaLive::instance()->live()) {
+        const QVariantMap m = MediaLive::instance()->media();
+        if (m != m_media) { m_media = m; emit mediaChanged(); }
+        return;
+    }
     run("playerctl", {"metadata", "--format", "{{status}}\t{{title}}\t{{artist}}"}, [this](int code, const QString &o) {
         QVariantMap m{{"available", false}, {"playing", false}, {"title", ""}, {"artist", ""}};
         if (code == 0) {
@@ -351,7 +394,15 @@ void QuickTools::refreshMedia() {
 }
 void QuickTools::mediaCommand(const QString &cmd) {
     if (!QStringList{"play-pause", "next", "previous"}.contains(cmd)) return;
+    if (MediaLive::instance()->live()) { MediaLive::instance()->command(cmd); return; }
     run("playerctl", {cmd}, [this](int, const QString &) { refreshMedia(); });
+}
+
+QString QuickTools::mini(const QString &path) {
+    if (path.isEmpty()) return {};
+    // La fecha va en la dirección: si el archivo cambia, la imagen también. Lo de dentro del programa cambia con él
+    const qint64 when = path.startsWith(':') ? qint64(1) : QFileInfo(path).lastModified().toMSecsSinceEpoch();
+    return QStringLiteral("image://mini/%1/%2").arg(when, 0, 36).arg(QString::fromLatin1(path.toUtf8().toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals)));
 }
 
 void QuickTools::searchFiles(const QString &text) {
@@ -705,9 +756,30 @@ bool QuickTools::writeData(const QString &name, const QString &json) {
     return f.commit();
 }
 
+// La posición se mira cuando sway avisa de un cambio en alguna ventana (antes, cada 1,5 s aunque no pasara nada), al
+// cambiar de tamaño y mientras se arrastra (followWindowMove)
 void QuickTools::setTrackWindow(bool on) {
-    if (on == m_winTimer.isActive() || qEnvironmentVariable("SWAYSOCK").isEmpty()) return;
-    if (on) { pollWindow(); m_winTimer.start(); } else m_winTimer.stop();
+    const QString path = qEnvironmentVariable("SWAYSOCK");
+    if (on == m_track || path.isEmpty()) return;
+    m_track = on;
+    if (on) {
+        pollWindow();
+        if (!m_winEvents) {
+            m_winEvents = new QLocalSocket(this);
+            connect(m_winEvents, &QLocalSocket::connected, this, [this] {
+                const QByteArray what = R"(["window","workspace"])";
+                QByteArray msg("i3-ipc");
+                const quint32 len = quint32(what.size()), type = 2;   // SUBSCRIBE
+                msg.append(reinterpret_cast<const char *>(&len), 4).append(reinterpret_cast<const char *>(&type), 4).append(what);
+                m_winEvents->write(msg);
+            });
+            connect(m_winEvents, &QLocalSocket::readyRead, this, [this] { m_winEvents->readAll(); if (!m_fastTimer.isActive()) m_winTimer.start(); });
+        }
+        m_winEvents->connectToServer(path);
+    } else {
+        m_winTimer.stop();
+        if (m_winEvents) m_winEvents->abort();
+    }
     emit windowPosChanged();
 }
 void QuickTools::followWindowMove() {
