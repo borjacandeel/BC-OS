@@ -173,6 +173,11 @@ QImage GlassProvider::requestImage(const QString &id, QSize *size, const QSize &
             fade(QRect(w - sw2, 0, sw2, h), {double(w), 0}, {double(w - sw2), 0}, 0.4);
         }
     }
+    // Rectángulo entero (fondo de Mission Control): sin transparencia, Qt lo copia en vez de mezclarlo y no redibuja lo de debajo
+    if (r == 0 && p.value(15) == "0" && p.value(17) == "0" && !ok.isEmpty()) {
+        if (size) *size = out.size();
+        return std::move(out).convertToFormat(QImage::Format_RGB32);
+    }
     {
         QImage mask(w, h, QImage::Format_ARGB32_Premultiplied);
         mask.fill(Qt::transparent);

@@ -5,6 +5,7 @@ Golden Gate, sobre la misma base (Arch Linux ARM aarch64, sway, BC Shell Qt6/QML
 disponible en el login como **«BC clásico»**.
 
 ## Arquitectura
+- **Fluidez por software (V6):** `ScreenClock` (`renderengine.cpp`) es el reloj de animaciones de Qt cuando dibuja la CPU: sigue los Hz del monitor y baja a la mitad (nunca de 60) si el equipo no llega. El fondo de Mission Control es una imagen sin transparencia y su fundido acaba a la mitad del gesto. Los `MouseArea` de una tarjeta con `DragHandler` van los primeros, nunca con `z: -1`: el gesto se queda el clic.
 - **Compositor**: sway (sin cambios). swayfx opcional con GPU (`bc.gpu=1`): radio 20, desenfoque real de capas.
 - **BC Shell** (`shell/`): un proceso «panel» con superficies wlr-layer-shell y apps BC (`bc-shell --app …`).
   - Fondo (capa background): `Wallpaper` (solo pruebas), `DesktopIcons`, `DesktopWidgets`.

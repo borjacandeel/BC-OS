@@ -44,7 +44,9 @@ Item {
     }
 
     // Fondo: escritorio desenfocado y oscurecido
-    Glass { anchors.fill: parent; radius: 0; shadow: false; rim: false; tintBoost: 0.15 - Theme.glassAdapt; opacity: mc.t; vignette: true }
+    Glass { anchors.fill: parent; radius: 0; shadow: false; rim: false; tintBoost: 0.15 - Theme.glassAdapt; vignette: true
+            // Por software, el fundido a pantalla completa es lo más caro: acaba a la mitad del gesto y el resto solo mueve ventanas
+            opacity: Render.software ? Math.min(1, mc.t * 2) : mc.t }
     // Con desenfoque real no hay imagen propia: el oscurecido y la viñeta van aparte
     Rectangle { anchors.fill: parent; color: "black"; opacity: 0.25 * mc.t; visible: Quick.realBlur && mc.t > 0 }
     // Profundidad atmosférica: viñeta suave (bordes más oscuros, centro despejado) con cuatro degradados baratos
@@ -172,14 +174,15 @@ Item {
                         border.color: Theme.selection; visible: dma.containsMouse }
             // Sin captura (aún no lista o sin grim): tarjeta con el nombre de la ventana en vez de un rectángulo vacío
             Rectangle {
-                anchors.fill: parent; radius: px(10); color: Theme.windowBg; visible: mc.shot === ""
+                anchors.fill: parent; radius: px(10); color: Theme.windowBg; visible: foto.status !== Image.Ready
                 border.width: 1; border.color: Theme.hairline
                 Text { anchors.centerIn: parent; width: parent.width - px(24); horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
                        text: modelData.title || AppMenus.nameFor(modelData.appId); color: Theme.labelSecondary
                        font.family: Theme.font; font.pixelSize: px(13); opacity: mc.t }
             }
             Image {
-                anchors.fill: parent; source: mc.shot; smooth: true; cache: false
+                id: foto
+                anchors.fill: parent; source: mc.shot; smooth: true; cache: false; asynchronous: true   // leer la captura no frena el gesto
                 sourceClipRect: Qt.rect(wd.a.x, wd.a.y, wd.a.width, wd.a.height)
             }
             // Icono de la app bajo cada ventana, como Mission Control de macOS

@@ -1,3 +1,5 @@
+#include <QScreen>
+#include <QAnimationDriver>
 #include <cmath>
 #include "renderengine.h"
 #include <QTime>
@@ -271,10 +273,50 @@ void RenderEngine::setQuality(const QString &q) {
     emit changed();
 }
 
+// Reloj de las animaciones por software. Qt usa uno fijo de 16 ms (60 por segundo) aunque la pantalla dé 75, 120 o 144 Hz;
+// con GPU ya sigue al monitor. Este avanza al ritmo de la pantalla y, si el equipo no llega a dibujar tan deprisa, baja a
+// la mitad (nunca por debajo de 60).
+class ScreenClock : public QAnimationDriver {
+public:
+    explicit ScreenClock(RenderEngine *e) : QAnimationDriver(e), m_e(e) {
+        m_t.setTimerType(Qt::PreciseTimer);
+        connect(&m_t, &QTimer::timeout, this, [this] { advance(); m_t.start(next()); });
+        m_t.setSingleShot(true);
+    }
+    static qreal hz() {
+        qreal r = 0;
+        for (const QScreen *s : QGuiApplication::screens()) r = qMax(r, s->refreshRate());
+        return r;
+    }
+protected:
+    void start() override { m_wall.start(); m_due = 0; QAnimationDriver::start(); m_t.start(next()); }
+    void stop() override { m_t.stop(); QAnimationDriver::stop(); }
+private:
+    int next() {
+        qreal step = 1000.0 / qBound<qreal>(60, hz(), 240);
+        while (step < 12 && m_e->frameMs() > step * 0.7) step *= 2;
+        step = qMin(step, 1000.0 / 60);
+        const qreal now = m_wall.nsecsElapsed() / 1e6;
+        m_due = qMax(m_due + step, now);          // instantes exactos: sin deriva por redondear a milisegundos
+        return qMax(1, qRound(m_due - now));
+    }
+    RenderEngine *m_e;
+    QTimer m_t;
+    QElapsedTimer m_wall;
+    qreal m_due = 0;
+};
+
+void RenderEngine::followRefreshRate() {
+    if (!software() || m_clock || QGuiApplication::platformName() == QLatin1String("offscreen")) return;   // siempre: el monitor puede cambiar de Hz
+    m_clock = new ScreenClock(this);
+    m_clock->install();
+}
+
 void RenderEngine::watchWindow(QObject *w) { watch(qobject_cast<QQuickWindow *>(w)); }
 
 void RenderEngine::watch(QQuickWindow *w) {
     if (!w) return;
+    followRefreshRate();
     for (const Meter *m : std::as_const(m_meters)) if (m->win == w) return;
     auto *m = new Meter;
     m->win = w;

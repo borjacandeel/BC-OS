@@ -116,6 +116,7 @@ private:
     void loadDefaults();
     void applyOverrides();
     void publish();
+    void followRefreshRate();
 
     static QString s_backend;
     static QAtomicInt s_blurPx, s_lens;
@@ -131,4 +132,5 @@ private:
     // Medida de fotogramas: tiempo de sincronizar+dibujar de cada fotograma
     struct Meter { QPointer<QQuickWindow> win; QElapsedTimer t; qint64 sum = 0; int n = 0, slow = 0; };
     QList<Meter *> m_meters;
+    class QAnimationDriver *m_clock = nullptr;
 };

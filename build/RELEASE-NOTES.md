@@ -24,6 +24,7 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 - **Menú de arranque nuevo**: negro, sobrio y a pantalla completa, en lugar del recuadro azul de 800×600.
 - **Borde de las ventanas**: ya no deja ver el escritorio a través.
 - **Redimensionar**: el puntero ya no desaparece justo en el borde, y la Terminal se puede coger desde todos sus bordes.
+- **Animaciones a los Hz del monitor**: sin aceleración 3D iban siempre a 60 aunque la pantalla diera 75, 120 o 144. Mission Control dibuja hasta un 60 % menos por fotograma en pantallas grandes.
 - **Los avisos responden al clic**: el gesto de deslizar se lo quedaba y no pasaba nada.
 - **Aviso de actualizaciones**: al pulsarlo se abre la Terminal, pide la contraseña y actualiza.
 - **Máquinas virtuales**: tras reiniciar, la pantalla de inicio usa la resolución que elegiste.
