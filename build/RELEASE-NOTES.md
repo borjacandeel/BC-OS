@@ -17,6 +17,7 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 
 **Más rápido**
 - **Las apps se abren entre 2 y 6 veces antes** (Archivos 111 → 38 ms, Ajustes 158 → 31, Calculadora 69 → 11).
+- **Spotlight encuentra archivos al momento**: busca en un índice (de 1 a 9 ms con 104 000 archivos; antes recorría las carpetas en cada búsqueda y esperaba 220 ms), sin importar acentos ni mayúsculas y hasta 8 niveles de carpetas.
 - Las miniaturas se guardan en disco: de 51 a 0,24 ms cada una.
 - Con una app abierta sin usar ya no se lanzan programas de fondo (33 → 0 en 45 s).
 - Los botones de las ventanas de otros programas siguen a su ventana 25 veces antes.

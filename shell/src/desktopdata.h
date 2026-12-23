@@ -1,4 +1,5 @@
 #pragma once
+#include <memory>
 #include <QSize>
 #include <QColor>
 #include <QFileInfo>
@@ -127,6 +128,8 @@ public:
     Q_INVOKABLE void mediaCommand(const QString &cmd);     // play-pause, next, previous
     // Spotlight: archivos de la carpeta personal cuyo nombre contiene el texto (asíncrono → fileResults)
     Q_INVOKABLE void searchFiles(const QString &text);
+    Q_INVOKABLE void warmFiles();                              // pone el índice al día (al abrir Spotlight)
+    ~QuickTools() override;
     Q_INVOKABLE static QString calculate(const QString &expr);   // «2+2*3» → «8»; vacío si no es una operación
     Q_INVOKABLE void open(const QString &path);              // xdg-open
     // Dirección de la miniatura (fotos) o del dibujo guardado (SVG) de un archivo: la sirve MiniProvider
@@ -251,7 +254,7 @@ private:
     void handleTree(const QByteArray &json);
     void pollWindow();
     int m_searchSeq = 0;
-    QPointer<QProcess> m_searchProc;
+    struct FileSearch; std::unique_ptr<FileSearch> m_search;
     QVariantMap m_media;
     int m_busy = 0;
     QTimer m_mediaTimer;

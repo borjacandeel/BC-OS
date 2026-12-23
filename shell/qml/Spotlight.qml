@@ -63,7 +63,7 @@ Item {
         if (i >= 0 && i < results.length) selected = i
     }
     Connections { target: Quick; function onFilesChanged() { if (sp.visible) sp.refresh() } }
-    Timer { id: fileDelay; interval: 220; onTriggered: Quick.searchFiles(field.text) }
+    Timer { id: fileDelay; interval: 30; onTriggered: Quick.searchFiles(field.text) }
     function run(r) {
         if (!r) return
         done()
@@ -76,7 +76,7 @@ Item {
     // Resplandor al abrir: halo suave del color de resalte que se enciende y se apaga alrededor de la barra
     // (tres anillos solapados con opacidad decreciente: sin shaders ni desenfoque)
     property real glow: 0
-    onVisibleChanged: if (visible && !Theme.reduced) glowAnim.restart(); else { glowAnim.stop(); glow = 0 }
+    onVisibleChanged: { if (visible) Quick.warmFiles(); if (visible && !Theme.reduced) glowAnim.restart(); else { glowAnim.stop(); glow = 0 } }
     SequentialAnimation {
         id: glowAnim
         NumberAnimation { target: sp; property: "glow"; from: 0; to: 1; duration: 260; easing: Theme.springSmooth }

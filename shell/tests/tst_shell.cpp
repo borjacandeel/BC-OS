@@ -24,10 +24,29 @@
 #include "../src/weather.h"
 #include "../src/appsettings.h"
 #include "../src/desktopdata.h"
+#include "../src/fileindex.h"
 
 class TstShell : public QObject {
     Q_OBJECT
 private slots:
+    void indiceDeArchivos() {
+        QTemporaryDir d; QDir r(d.path());
+        r.mkpath("Documentos/Viajes/a/b"); r.mkpath(".oculto"); r.mkpath("Música");
+        const auto touch = [&](const QString &p) { QFile f(r.filePath(p)); QVERIFY(f.open(QIODevice::WriteOnly)); };
+        for (const char *p : {"Documentos/Presupuesto 2027.pdf", "Documentos/viejo presupuesto.txt", "Documentos/Viajes/a/b/Camión.txt", ".oculto/presupuesto.txt", "Música/superpresupuesto.mp3"}) touch(p);
+        QFile::link(d.path(), r.filePath("bucle"));                       // un enlace a sí misma no la recorre sin fin
+        FileIndex i(d.path());
+        QVERIFY(i.refresh()); QVERIFY(!i.refresh());
+        const auto h = i.search("presupuesto");
+        QCOMPARE(h.size(), 3);
+        QVERIFY(h[0].path.endsWith("Presupuesto 2027.pdf")); QVERIFY(h[1].path.endsWith("viejo presupuesto.txt")); QVERIFY(h[2].path.endsWith(".mp3"));
+        QCOMPARE(i.search("CAMION").value(0).path, r.filePath("Documentos/Viajes/a/b/Camión.txt"));
+        QVERIFY(i.search("viajes").value(0).dir); QVERIFY(!i.search("camión").value(0).dir);
+        QVERIFY(i.search("t p").isEmpty()); QVERIFY(i.search("").isEmpty()); QCOMPARE(i.search("musica").size(), 1);
+        touch("Documentos/Viajes/Nuevo.txt"); QVERIFY(QFile::remove(r.filePath("Música/superpresupuesto.mp3"))); QVERIFY(QDir(r.filePath("Documentos/Viajes/a")).removeRecursively());
+        QVERIFY(i.refresh());
+        QCOMPARE(i.search("nuevo").size(), 1); QCOMPARE(i.search("presupuesto").size(), 2); QVERIFY(i.search("camion").isEmpty());
+    }
     void direccionesDeRed() {
         const QString route = "Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\n"
                               "enp1s0\t0001A8C0\t00000000\t0001\t0\t0\t100\t00FFFFFF\nenp1s0\t00000000\t0101A8C0\t0003\t0\t0\t100\t00000000\n";

@@ -7,6 +7,11 @@
 #include <QImageReader>
 #include <QHash>
 #include "desktopdata.h"
+#include "fileindex.h"
+#include <QElapsedTimer>
+#include <sys/resource.h>
+#include <sys/syscall.h>
+#include <unistd.h>
 #include "pulse.h"
 #include "sysbus.h"
 #include "audiotags.h"
@@ -407,32 +412,42 @@ QString QuickTools::mini(const QString &path) {
     return QStringLiteral("image://mini/%1/%2").arg(when, 0, 36).arg(QString::fromLatin1(path.toUtf8().toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals)));
 }
 
+// Índice de nombres en un hilo propio de prioridad baja: buscar no recorre las carpetas
+struct QuickTools::FileSearch {
+    FileIndex index{QDir::homePath()};
+    QThreadPool pool;
+    QElapsedTimer age;                       // desde la última puesta al día (solo se toca en el hilo)
+    FileSearch() { pool.setMaxThreadCount(1); pool.setExpiryTimeout(-1); pool.start([] { setpriority(PRIO_PROCESS, id_t(syscall(SYS_gettid)), 10); }); }
+    ~FileSearch() { index.cancel(); pool.clear(); pool.waitForDone(); }
+};
+QuickTools::~QuickTools() = default;
+void QuickTools::warmFiles() { searchFiles(QString()); }
 void QuickTools::searchFiles(const QString &text) {
+    if (!m_search) m_search = std::make_unique<FileSearch>();
+    FileSearch *fs = m_search.get();
     const QString t = text.trimmed();
     const int seq = ++m_searchSeq;
-    if (t.size() < 2) { m_files.clear(); emit filesChanged(); return; }
-    QString pat = t; pat.replace('[', "\\[").replace('*', "\\*").replace('?', "\\?");
-    const QString home = QDir::homePath();
-    // Una sola búsqueda a la vez: la anterior se mata (antes seguían recorriendo la carpeta personal en paralelo
-    // mientras se escribía, gastando la CPU que necesitan las animaciones)
-    if (m_searchProc) { m_searchProc->disconnect(this); m_searchProc->kill(); m_searchProc->deleteLater(); }
-    if (QStandardPaths::findExecutable("find").isEmpty()) return;
-    auto *p = new QProcess(this);
-    m_searchProc = p;
-    connect(p, &QProcess::finished, this, [this, p, seq, home](int) {
-        p->deleteLater();
-        if (seq != m_searchSeq) return;
-        QVariantList out;
-        for (const QString &l : QString::fromUtf8(p->readAllStandardOutput()).split('\n', Qt::SkipEmptyParts)) {
-            if (l == home) continue;
-            const QFileInfo fi(l);
-            out.append(QVariantMap{{"path", l}, {"name", fi.fileName()}, {"dir", fi.isDir()}, {"parent", QString(fi.absolutePath()).replace(home, "~")}});
-            if (out.size() >= 12) break;
+    fs->pool.clear();                        // las que esperaban ya no hacen falta
+    if (t.size() < 2 && !m_files.isEmpty()) { m_files.clear(); emit filesChanged(); }
+    fs->pool.start([this, fs, t, seq] {
+        const auto answer = [&] {
+            if (t.size() < 2) return;
+            const QString home = QDir::homePath();
+            QVariantList out;
+            for (const FileIndex::Hit &h : fs->index.search(t)) {
+                const int cut = h.path.lastIndexOf('/');
+                const QString dir = h.path.left(cut);
+                out.append(QVariantMap{{"path", h.path}, {"name", h.path.mid(cut + 1)}, {"dir", h.dir}, {"parent", dir.startsWith(home) ? "~" + dir.mid(home.size()) : dir}});
+            }
+            QMetaObject::invokeMethod(this, [this, out, seq] { if (seq == m_searchSeq && out != m_files) { m_files = out; emit filesChanged(); } }, Qt::QueuedConnection);
+        };
+        if (fs->index.folders() > 0) answer();                       // al momento, con lo que ya se sabe…
+        if (!fs->age.isValid() || fs->age.elapsed() > 2000) {        // …y otra vez si algo cambió en el disco
+            const bool changed = fs->index.refresh();
+            fs->age.start();
+            if (changed) answer();
         }
-        m_files = out; emit filesChanged();
     });
-    QTimer::singleShot(8000, p, [p] { if (p->state() != QProcess::NotRunning) p->kill(); });
-    p->start("nice", {"-n", "10", "find", home, "-maxdepth", "5", "-not", "-path", "*/.*", "-iname", "*" + pat + "*"});
 }
 
 // Evaluador seguro de expresiones aritméticas (sin JavaScript eval): + - * / % ^ ( ) y coma decimal

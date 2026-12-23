@@ -45,7 +45,7 @@ Orden: primero ★ (1, 2, 5, 11, 19, 41, 51, 52, 54, 72), luego el resto. Antes/
 - [x] M16. Volumen directo con PipeWire, sin wpctl
 - [x] M17. Música por señales, no cada 3 s
 - [x] M18. Brillo sin lanzar brightnessctl
-- [~] M19. Spotlight con índice (hoy recorre las carpetas en cada búsqueda) ★
+- [x] M19. Spotlight con índice (hoy recorre las carpetas en cada búsqueda) ★
 - [x] M20. Pausar los widgets tapados por ventanas
 
 **Rendimiento · Compilación**
@@ -68,23 +68,23 @@ Orden: primero ★ (1, 2, 5, 11, 19, 41, 51, 52, 54, 72), luego el resto. Antes/
 **Rendimiento · Arranque y apagado**
 - [ ] M34. Medir el arranque real y quitar lo más lento ★
 - [ ] M35. Arranque inicial solo con los módulos del equipo
-- [ ] M36. SSH apagado de serie
-- [ ] M37. Bluetooth solo si hay adaptador
+- [~] M36. SSH apagado de serie
+- [~] M37. Bluetooth solo si hay adaptador
 - [ ] M38. Precargar el escritorio mientras se escribe la contraseña
 - [ ] M39. Medir y recortar el apagado
 - [ ] M40. Medir la vuelta del reposo (necesita el PC)
 
 **Rendimiento · Disco y memoria**
-- [ ] M41. Adelgazar la ISO (2,04 GB; límite de GitHub 2,15 GB) ★
-- [ ] M42. Quitar ClamAV de serie
-- [ ] M43. bspwm como paquete opcional
-- [ ] M44. Herramientas de compilación opcionales
+- [~] M41. Adelgazar la ISO (2,04 GB; límite de GitHub 2,15 GB) ★
+- [~] M42. Quitar ClamAV de serie
+- [~] M43. bspwm como paquete opcional
+- [~] M44. Herramientas de compilación opcionales
 - [ ] M45. Fondos en AVIF o JPEG XL (42 MB)
 - [ ] M46. Instalador: copiar con todos los núcleos
 - [ ] M47. Medir la memoria tras 8 horas de uso
-- [ ] M48. Descargas de actualizaciones en paralelo
+- [~] M48. Descargas de actualizaciones en paralelo
 - [ ] M49. Actualizaciones que bajen solo lo cambiado
-- [ ] M50. Limpiar cachés viejas automáticamente
+- [~] M50. Limpiar cachés viejas automáticamente
 
 **Estética · Escritorio**
 - [x] M51. Widget Baterías: sobra un tercio vacío ★
