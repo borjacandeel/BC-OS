@@ -45,6 +45,7 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 - Los botones de las ventanas de otros programas siguen a su ventana 25 veces antes.
 
 **Arreglos**
+- **Seguridad**: en las imágenes anteriores, parte de `/etc` y `/usr` no era de root, y una segunda cuenta del equipo habría podido cambiar el sistema. Corregido en la imagen; `sudo bc-actualizar` lo corrige en los equipos ya instalados.
 - **Esquinas redondeadas también en los programas de otros** (Mousepad y demás apps GTK 3), también sin aceleración 3D.
 - **Nada cortado**: las listas se desvanecen al llegar al borde en lugar de partir el texto; Spotlight se aparta si la vista previa no cabe; los nombres largos de Aplicaciones y las opciones de Ajustes pasan a dos líneas.
 - **Menú de arranque nuevo**: negro, sobrio y a pantalla completa, en lugar del recuadro azul de 800×600. El logo queda a la misma altura en el menú, la animación de arranque y la entrada al escritorio.

@@ -220,3 +220,8 @@ Fuentes: `CachyOS/CachyOS-Settings` (323f895) y la guía `fernbacher/cachyos-opt
   propio `qt6ct.conf`, no se toca. BC Shell y la Terminal lo ignoran.
 - **Repositorio [bc]**: `bc-fondos` aparte y `contenido.txt` con la huella de cada paquete; ver `build/repo/LEEME.md`.
 - **CI**: `tools/bench/comparar.py` avisa si algo gasta más CPU, tiempo por fotograma o memoria que en los últimos commits.
+
+## Dueños de los archivos de la imagen (2026-12-23)
+`cp -a` del repositorio conservaba el usuario del servidor que compila (1001): `/etc`, `/usr`, los iconos Qogir y, con 1000, el
+tema MacTahoe quedaban a su nombre. En un equipo instalado, 1001 es la segunda cuenta. `build/lib/duenos.sh` lo pasa todo a root
+antes de hacer la ISO o el disco y corta la compilación si queda algo; `bc-actualizar` repara los equipos ya instalados.

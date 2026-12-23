@@ -75,6 +75,12 @@ rm -f /usr/share/bc/sessions/bc-clasico.desktop
 # --- Aplicar TODO lo nuevo ------------------------------------------------------------------------
 echo "Aplicando las novedades…"
 systemctl daemon-reload 2>/dev/null || true
+# Imágenes hasta la 0.9.32: parte de /etc y /usr quedó a nombre del usuario 1001 (el del servidor que las compiló), que en
+# el equipo es el de la segunda cuenta. Pasa a root
+if [ "$(stat -c %u /etc 2>/dev/null)" = 1001 ] || [ "$(stat -c %u /usr/share/icons/Qogir 2>/dev/null)" = 1001 ]; then
+  find /etc /usr /opt -xdev \( -uid 1001 -o -gid 1001 \) -exec chown -h root:root {} + 2>/dev/null || true
+  chown -hR root:root /usr/share/themes/MacTahoe* 2>/dev/null || true
+fi
 # greetd ocupa la consola 1: un agetty ahí fallaba cada 10 s (equipos ya instalados)
 systemctl is-enabled -q greetd 2>/dev/null && [ ! -e /etc/systemd/system/getty@tty1.service.d/autologin.conf ] && systemctl mask getty@tty1.service >/dev/null 2>&1 || true
 # Cortafuegos de BC OS sin tocar por el usuario: abre el Envío cercano solo a la red local

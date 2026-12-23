@@ -8,6 +8,7 @@ ESP_MIB=512
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 
 # Raíz sin /boot (el ESP se monta en /boot)
+bash "$HERE/lib/duenos.sh" "$R"   # nada del sistema puede ser de un usuario normal
 mkdir -p "$TMP/root"
 rsync -aHAX --exclude='/boot/*' --exclude='/proc/*' --exclude='/sys/*' --exclude='/dev/*' --exclude='/run/*' --exclude='/tmp/*' \
   --exclude='/var/cache/pacman/pkg/*' "$R"/ "$TMP/root"/

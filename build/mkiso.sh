@@ -34,12 +34,13 @@ cp "$R/boot/initramfs-live.img" "$T/initramfs-live.img"; rm -f "$R/boot/initramf
 bc_umount "$R"
 
 # Solo en live: app «Instalar BC OS» y permiso polkit para lanzarla (ver overlay-live/LEEME.md)
-cp -a "$HERE/overlay-live/usr" "$HERE/overlay-live/etc" "$R/"
+cp -a --no-preserve=ownership "$HERE/overlay-live/usr" "$HERE/overlay-live/etc" "$R/"
 # Live: entra directamente en la sesión (sin pedir contraseña) y se abre el instalador, como el de macOS.
 # bc-install quita este bloque al instalar (marcador «# bc-live»).
 printf '\n# bc-live\n[initial_session]\ncommand = "/usr/bin/bc-session --greetd"\nuser = "bc"\n' >> "$R/etc/greetd/config.toml"
 # En live no hay particiones propias: fstab vacío (la imagen de disco ya se generó antes con el suyo)
 printf '# BC OS live: la raíz la monta archiso\n' > "$R/etc/fstab"
+bash "$HERE/lib/duenos.sh" "$R"   # nada del sistema puede ser de un usuario normal
 # 2) raíz en squashfs (zstd), en la ruta que espera archiso: /arch/<arch>/airootfs.sfs
 mkdir -p "$T/iso/arch/$ARCH"
 # x86_64 con xz (+ filtro BCJ de x86): ~10-15 % más pequeña que zstd, para no pasar de 2 GiB (límite de GitHub) con el
