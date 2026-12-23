@@ -19,6 +19,9 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 
 **Arreglos**
 - **Esquinas redondeadas también en los programas de otros** (Mousepad y demás apps GTK 3), también sin aceleración 3D.
+- **Nada cortado**: las listas se desvanecen al llegar al borde en lugar de partir el texto; Spotlight se aparta si la vista previa no cabe; los nombres largos de Aplicaciones y las opciones de Ajustes pasan a dos líneas.
+- **Menú de arranque nuevo**: negro, sobrio y a pantalla completa, en lugar del recuadro azul de 800×600.
+- **Borde de las ventanas**: ya no deja ver el escritorio a través.
 - **Redimensionar**: el puntero ya no desaparece justo en el borde, y la Terminal se puede coger desde todos sus bordes.
 - **Aviso de actualizaciones**: al pulsarlo se abre la Terminal, pide la contraseña y actualiza.
 - **Máquinas virtuales**: tras reiniciar, la pantalla de inicio usa la resolución que elegiste.

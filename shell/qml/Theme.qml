@@ -232,6 +232,8 @@ QtObject {
     readonly property int durSwitcher: 100
     readonly property int durSpotlight: 280
     readonly property int durLaunchpad: 400
+    // Opacidad de una fila al salir por el borde de su lista: se apaga antes de verse partida (y y alto en el contenido)
+    function edge(f, y, h) { return f ? Math.max(0, Math.min(1, 1 + 1.7 * Math.min(f.contentY + f.height - y - h, y - f.contentY) / Math.max(1, h))) : 1 }
     readonly property int durQuickLook: 300
     readonly property int durControlCenter: 340
     readonly property int durNotifyIn: 500

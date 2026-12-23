@@ -146,10 +146,11 @@ AppWindow {
         if (dropItem) fx.flyTo(dropItem); else fx.flyBack()
     }
 
-            component Head: Text { x: 18; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.DemiBold; height: 30; verticalAlignment: Text.AlignBottom; bottomPadding: 5 }
+            component Head: Text { x: 18; opacity: Theme.edge(sideFlick, y, height); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.DemiBold; height: 30; verticalAlignment: Text.AlignBottom; bottomPadding: 5 }
             // Fila de 32 con símbolo de 18 en el color de énfasis; la elegida, gris neutro (medido en macOS 27)
             component Place: Rectangle {
                 id: pl
+                opacity: Theme.edge(sideFlick, y, height)
                 property string icon
                 property string label
                 property bool on: false
@@ -194,7 +195,7 @@ AppWindow {
                     source: visible ? "file://" + pv.info.path : ""; sourceSize: Qt.size(1200, 1200) }
             Rectangle { visible: !!pv.info && (pv.info.kind === "texto" || pv.info.kind === "codigo"); width: parent.width; height: parent.height - pv.infoH - 8; radius: 8; color: Theme.tileFill; clip: true
                         Text { anchors.fill: parent; anchors.margins: 10; text: visible && pv.info ? Files.textPreview(pv.info.path, 6000) : ""; color: Theme.textPrimary
-                               font.family: Theme.fontMono; font.pixelSize: 11; wrapMode: Text.WrapAnywhere } }
+                               font.family: Theme.fontMono; font.pixelSize: 11; wrapMode: Text.Wrap } }
             FileGlyph { visible: !!pv.info && pv.info.kind !== "imagen" && pv.info.kind !== "texto" && pv.info.kind !== "codigo"; anchors.horizontalCenter: parent.horizontalCenter; y: parent.height * 0.2
                         kind: pv.info ? pv.info.kind : "archivo"; width: 128; height: 108 }
             Column {
@@ -476,6 +477,7 @@ AppWindow {
                 GridView {
                     id: grid
                     OverlayScroll { flick: grid }
+                    EdgeFade { flick: grid; visible: grid.visible }
                     visible: win.view === "icons" && !win.searchAll && !win.recents
                     anchors.fill: parent; anchors.margins: 10
                     cellWidth: Math.max(104, Math.floor(width / Math.max(1, Math.floor(width / 112)))); cellHeight: 118
@@ -559,6 +561,7 @@ AppWindow {
                     ListView {
                         id: list
                         OverlayScroll { flick: list }
+                        EdgeFade { flick: list }
                         y: 29; x: 10; width: parent.width - 20; height: parent.height - 29; clip: true; topMargin: 5; bottomMargin: 5
                         model: Files; boundsBehavior: Flickable.DragAndOvershootBounds
                         section.property: Files.groups ? "section" : ""
@@ -728,6 +731,7 @@ AppWindow {
                 Flickable {
                     id: recentView
                     OverlayScroll { flick: recentView }
+                    EdgeFade { flick: recentView; visible: recentView.visible }
                     visible: win.recents && !win.searchAll
                     anchors.fill: parent; anchors.margins: 14; clip: true
                     contentHeight: recentCol.height; boundsBehavior: Flickable.DragAndOvershootBounds

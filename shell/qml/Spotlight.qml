@@ -102,6 +102,7 @@ Item {
     readonly property bool isImage: ["jpg", "jpeg", "png", "webp", "gif", "bmp", "svg"].indexOf(ext) >= 0
     readonly property bool isText: ["txt", "md", "qml", "js", "py", "sh", "c", "cpp", "h", "json", "conf", "ini", "lua", "rs", "css", "html", "xml", "csv", "log"].indexOf(ext) >= 0
     readonly property var info: cur && cur.kind === "file" && !cur.dir ? Quick.fileInfo(cur.path) : ({})
+    readonly property real previewW: canPreview && results.length > 0 ? px(312) : 0
     Item {
         id: pv
         visible: opacity > 0.01
@@ -120,8 +121,11 @@ Item {
                 source: sp.isImage && sp.cur ? Quick.mini(sp.cur.path) : ""; sourceSize: Qt.size(px(520), px(520)); smooth: true
             }
             Rectangle {
-                visible: sp.isText; anchors.fill: parent; radius: px(10); color: Theme.dark ? Qt.rgba(0, 0, 0, 0.25) : Qt.rgba(1, 1, 1, 0.7); clip: true
-                Text { x: px(10); y: px(8); width: parent.width - px(20); wrapMode: Text.WrapAnywhere; color: Theme.label
+                visible: sp.isText; width: parent.width; height: Math.min(parent.height, pvText.contentHeight + px(16)); radius: px(10); color: Theme.dark ? Qt.rgba(0, 0, 0, 0.25) : Qt.rgba(1, 1, 1, 0.7); clip: true
+                FontMetrics { id: pvFm; font: pvText.font }
+                // Solo renglones enteros: ninguno queda partido por abajo
+                Text { id: pvText; x: px(10); y: px(8); width: parent.width - px(20); wrapMode: Text.Wrap; color: Theme.label
+                       maximumLineCount: Math.max(1, Math.floor((pvTop.height - px(16)) / (pvFm.height * 1.15 + 1))); elide: Text.ElideRight
                        text: sp.isText && sp.cur ? Files.textPreview(sp.cur.path, 1500) : ""
                        font.family: Theme.fontMono || "monospace"; font.pixelSize: px(10); lineHeight: 1.15 }
             }
@@ -148,7 +152,7 @@ Item {
                          : [sp.info.kind ? sp.info.kind.charAt(0).toUpperCase() + sp.info.kind.slice(1) : "", sp.info.size].filter(x => x).join(" · ") }
             Rectangle { visible: sp.cur !== null && sp.cur.kind === "file" && !sp.cur.dir; width: parent.width; height: 1; color: Theme.separator }
             Text { visible: sp.cur !== null && sp.cur.kind === "file" && !sp.cur.dir; width: parent.width; elide: Text.ElideRight; horizontalAlignment: Text.AlignHCenter
-                   text: qsTr("Modificado: %1").arg(sp.info.modified || ""); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(11) }
+                   text: qsTr("Modificado: %1").arg(sp.info.changed || ""); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(11) }
             Text { visible: sp.cur !== null && sp.cur.kind === "file"; width: parent.width; elide: Text.ElideMiddle; horizontalAlignment: Text.AlignHCenter
                    text: sp.info.path || (sp.cur && sp.cur.sub ? sp.cur.sub : ""); color: Theme.labelTertiary; font.family: Theme.font; font.pixelSize: px(11) }
         }

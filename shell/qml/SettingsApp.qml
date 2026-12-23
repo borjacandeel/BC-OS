@@ -167,8 +167,14 @@ AppWindow {
             for (let i = 0; i < ch.length; i++) if (ch[i].visible) return ch[i] === r2; return true }
         width: parent.width; height: Theme.gg ? 38 : 44; radius: Theme.gg ? 10 : 12; color: grouped ? "transparent" : Theme.tileFill
         Rectangle { visible: r2.grouped && !r2.firstVis; x: 10; width: parent.width - 20; height: 1; color: Theme.hairline }
-        Label { x: Theme.gg ? 10 : 14; anchors.verticalCenter: parent.verticalCenter; text: parent.label }
-        Label { anchors.right: parent.right; anchors.rightMargin: Theme.gg ? 10 : 14; anchors.verticalCenter: parent.verticalCenter
+        // La etiqueta usa el sitio que deja libre el control de la derecha y, si no cabe, pasa a una segunda línea
+        readonly property real free: { let m = width - 10 - (value ? Math.min(r2v.implicitWidth, width * 0.6) + 14 : 0)
+            for (let i = 0; i < children.length; i++) { const c = children[i]
+                if (c !== r2l && c !== r2v && c.visible && c.width > 0 && c.width < width - 40 && c.x > width * 0.3) m = Math.min(m, c.x - 8) }
+            return m }
+        Label { id: r2l; x: Theme.gg ? 10 : 14; anchors.verticalCenter: parent.verticalCenter; text: parent.label
+                width: Math.min(implicitWidth, Math.max(60, r2.free - x)); wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight }
+        Label { id: r2v; width: Math.min(implicitWidth, r2.width * 0.6); elide: Text.ElideMiddle; anchors.right: parent.right; anchors.rightMargin: Theme.gg ? 10 : 14; anchors.verticalCenter: parent.verticalCenter
                 text: parent.value; color: Theme.textSecondary }
     }
     component Switch: Rectangle {
@@ -241,7 +247,8 @@ AppWindow {
         width: pbR.width + 28; height: 26
         Row { id: pbR; anchors.right: pbC.left; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter; spacing: 8
               Rectangle { visible: pb.dots.length > 0; anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; radius: 8; color: pb.dots[Math.max(0, pb.current)] || "transparent" }
-              Text { anchors.verticalCenter: parent.verticalCenter; text: pb.current >= 0 && pb.current < pb.options.length ? pb.options[pb.current] : pb.placeholder
+              Text { anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, Math.max(80, (pb.parent ? pb.parent.width : 600) * 0.6 - 28)); wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; horizontalAlignment: Text.AlignRight
+                     text: pb.current >= 0 && pb.current < pb.options.length ? pb.options[pb.current] : pb.placeholder
                      color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 } }
         Rectangle { id: pbC; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20; radius: 10
                     color: pbM.pressed ? Theme.fillPressed : Theme.lightUi ? Qt.rgba(0, 0, 0, pbM.containsMouse ? 0.10 : 0.06) : Qt.rgba(1, 1, 1, pbM.containsMouse ? 0.16 : 0.10)
@@ -390,6 +397,7 @@ AppWindow {
                 // Cuenta: avatar, nombre y tipo de cuenta
                 Rectangle {
                     id: acc
+                    opacity: Theme.edge(sideFlick, y, height)
                     visible: win.query.trim() === ""
                     width: parent.width; height: 48; radius: 8
                     color: win.page === 4 && um.pressed ? Theme.tileFill : "transparent"
@@ -406,6 +414,7 @@ AppWindow {
                     model: win.shown
                     Item {
                         id: sr
+                        opacity: Theme.edge(sideFlick, y, height)
                         required property var modelData
                         function reveal() { if (!sel) return
                             if (y + height + 8 > sideFlick.contentY + sideFlick.height) sideFlick.contentY = Math.min(sideFlick.contentHeight - sideFlick.height, y + height + 8 - sideFlick.height)
@@ -449,6 +458,7 @@ AppWindow {
     }
     Flickable {
         id: pageFlick
+        EdgeFade { flick: pageFlick }
         x: win.sidebarWidth + 20; y: 1; width: parent.width - x - 20; height: parent.height - y - 1
         transform: Translate { id: pageShift }
         // Alto de la página visible (todas las páginas son hijas directas): así cualquier página larga se desplaza

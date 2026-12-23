@@ -184,6 +184,7 @@ AppWindow {
             visible: win.section === "discover"
             id: discFlick
             OverlayScroll { flick: discFlick }
+            EdgeFade { flick: discFlick; visible: discFlick.visible }
             anchors.fill: parent; contentHeight: disc.height + 40; clip: true; boundsBehavior: Flickable.DragAndOvershootBounds
             Column {
                 id: disc; x: 28; y: 18; width: parent.width - 56; spacing: 16
@@ -236,6 +237,7 @@ AppWindow {
         ListView {
             id: list
             OverlayScroll { flick: list }
+            EdgeFade { flick: list; visible: list.visible }
             visible: win.section !== "discover" && win.section !== "updates"
             x: 18; y: 64; width: parent.width - 36; height: parent.height - 64 - 12
             clip: true; model: Store; boundsBehavior: Flickable.DragAndOvershootBounds

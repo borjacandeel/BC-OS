@@ -89,6 +89,7 @@ AppWindow {
         ListView {
             id: list
             OverlayScroll { flick: list }
+            EdgeFade { flick: list }
             x: 10; y: 28; width: parent.width - 20; height: parent.height - 28; clip: true
             model: Processes.list; boundsBehavior: Flickable.DragAndOvershootBounds
             delegate: Rectangle {

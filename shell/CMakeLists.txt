@@ -27,7 +27,7 @@ set(BC_QML_FILES
     qml/Panel.qml qml/Taskbar.qml qml/StartMenu.qml qml/Widgets.qml qml/Welcome.qml qml/SlideIn.qml qml/WindowChrome.qml qml/Osd.qml qml/ClipboardPopup.qml qml/LayerWindow.qml qml/UiState.qml qml/AppMenus.qml qml/MenuPopup.qml qml/OverlayScroll.qml qml/ForceQuit.qml qml/EmojiPicker.qml qml/Lazy.qml qml/ScreenshotPanel.qml qml/FilesApp.qml
     qml/Theme.qml qml/Icons.qml qml/IconCache.qml qml/Icon.qml qml/Wallpaper.qml
     qml/TopBar.qml qml/Dock.qml qml/AppIcon.qml
-    qml/FileGlyph.qml qml/EjectGlyph.qml qml/QuickLookCard.qml qml/ControlCenter.qml qml/NotificationCard.qml qml/NotifIcon.qml qml/Brand.qml
+    qml/FileGlyph.qml qml/EjectGlyph.qml qml/EdgeFade.qml qml/QuickLookCard.qml qml/ControlCenter.qml qml/NotificationCard.qml qml/NotifIcon.qml qml/Brand.qml
     qml/LoginPanel.qml qml/Spinner.qml qml/WorkProgress.qml qml/SheetScrim.qml qml/RoundGrad.qml qml/Tip.qml qml/Glint.qml qml/EyeDropper.qml qml/PowerButton.qml qml/PowerDialog.qml qml/BigClock.qml qml/LockScreen.qml
     qml/Splash.qml qml/AppWindow.qml qml/Preparado.qml qml/MonitorApp.qml qml/SettingsApp.qml qml/LauncherPanel.qml qml/StoreApp.qml
     qml/Glass.qml qml/MenuBar.qml qml/DesktopWidgets.qml qml/DockGG.qml qml/ControlCenterGG.qml
@@ -136,6 +136,7 @@ add_test(NAME carga_en COMMAND bc-shell --check --lang en --expect-title "Update
 add_test(NAME movimiento_reducido COMMAND bc-shell --check --lang es_ES --reduced-motion
          --expect-title "Actualizaciones")
 # Ningún texto nuevo sin traducir al inglés (shell/i18n/actualizar.py lo pone al día)
+add_test(NAME apps_abren COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/abren.sh $<TARGET_FILE:bc-shell>)
 add_test(NAME traduccion_completa COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/i18n/actualizar.py --comprobar)
 set_tests_properties(carga_es carga_en movimiento_reducido PROPERTIES ENVIRONMENT "${BC_ENV}")
 

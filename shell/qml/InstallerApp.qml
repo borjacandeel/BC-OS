@@ -206,8 +206,8 @@ AppWindow {
             Body { visible: Installer.disks.length === 0; text: qsTr("No se ha encontrado ningún disco. Comprueba que la máquina tiene un disco conectado.") }
             Body { visible: text !== ""; text: win.disk !== "" ? win.windowsNote : "" }
             Rectangle {
-                width: parent.width; height: 44; radius: 10; color: Theme.tileFill
-                Text { x: 12; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 80; elide: Text.ElideRight
+                width: parent.width; height: Math.max(44, encT.height + 20); radius: 10; color: Theme.tileFill
+                Text { id: encT; x: 12; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 80; wrapMode: Text.Wrap
                        text: qsTr("Cifrar el disco (como FileVault; pide la contraseña al arrancar)"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
                 Rectangle { id: encSw; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
                             width: 38; height: 22; radius: 11; color: win.encrypt ? Theme.accent : (Theme.lightUi ? Qt.rgba(0, 0, 0, 0.12) : Qt.rgba(1, 1, 1, 0.22))

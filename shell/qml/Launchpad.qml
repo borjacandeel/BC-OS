@@ -193,6 +193,7 @@ Item {
         Text { x: cell.row ? px(50) : px(3); y: cell.row ? Math.round((cell.height - height) / 2) : px(69)
                width: cell.row ? Math.round(cell.width * 0.6) : cell.width - px(6)
                horizontalAlignment: cell.row ? Text.AlignLeft : Text.AlignHCenter; elide: Text.ElideRight
+               wrapMode: Text.Wrap; maximumLineCount: cell.row ? 1 : 2; lineHeight: 0.9   // los nombres largos, en dos líneas
                text: cell.entry !== null ? cell.entry.name : ""; color: Theme.label
                font.family: Theme.font; font.pixelSize: px(13); font.letterSpacing: Theme.letterSpacing }
         Text { visible: cell.row; anchors.right: parent.right; anchors.rightMargin: px(12); y: Math.round((cell.height - height) / 2)
@@ -417,7 +418,7 @@ Item {
                         Behavior on scale { NumberAnimation { duration: Theme.d(Theme.durHover) } }
                     }
                     Text { anchors.horizontalCenter: parent.horizontalCenter; anchors.top: fic.bottom; anchors.topMargin: px(8); width: parent.width - px(8)
-                           horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: fc.modelData.name; color: Theme.label
+                           horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; wrapMode: Text.Wrap; maximumLineCount: 2; lineHeight: 0.9; text: fc.modelData.name; color: Theme.label
                            font.family: Theme.font; font.pixelSize: px(13) }
                     MouseArea {
                         id: fma; anchors.fill: parent; hoverEnabled: true

@@ -5,7 +5,7 @@ import BCShell
 // fecha y fragmento, y editor a la derecha. Guarda solo, al escribir, en ~/.local/share/bc/notas.
 AppWindow {
     id: win
-    sidebarWidth: 220
+    sidebarWidth: 240
     width: 980
     height: 620
     minimumWidth: 720 + 2 * sh
@@ -81,7 +81,7 @@ AppWindow {
     // ---- Barra lateral: carpetas --------------------------------------------------------------
     Rectangle {
         id: side
-        y: -win.titlebarHeight; width: 220; height: parent.height + win.titlebarHeight
+        y: -win.titlebarHeight; width: win.sidebarWidth; height: parent.height + win.titlebarHeight
         color: Theme.gg ? "transparent" : Theme.sidebarFill
         SidebarGlass { anchors.fill: parent; active: win.active; z: -1 }
         Rectangle { visible: !Theme.gg; anchors.right: parent.right; width: 1; height: parent.height; color: Theme.hairline }
@@ -116,6 +116,8 @@ AppWindow {
         x: side.width; width: 260; height: parent.height; color: "transparent"
         Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.hairline }
         ListView {
+            id: noteList
+            EdgeFade { flick: noteList }
             anchors.fill: parent; anchors.margins: 8; clip: true; spacing: 2
             model: win.list
             delegate: Rectangle {

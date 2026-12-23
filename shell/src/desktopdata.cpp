@@ -1279,7 +1279,7 @@ QVariantMap QuickTools::fileInfo(const QString &path) const {
                       int n = 0; while (it.hasNext() && n++ < 20000) { it.next(); size += it.fileInfo().size(); } }
     const QLocale l;
     return {{"name", fi.fileName()}, {"dir", fi.isDir()}, {"path", QString(fi.absolutePath()).replace(QDir::homePath(), "~")},
-            {"size", l.formattedDataSize(size)}, {"modified", l.toString(fi.lastModified(), QLocale::LongFormat)},
+            {"size", l.formattedDataSize(size)}, {"modified", l.toString(fi.lastModified(), QLocale::LongFormat)}, {"changed", QString("%1, %2").arg(l.toString(fi.lastModified().date(), "d MMM yyyy"), l.toString(fi.lastModified().time(), QLocale::ShortFormat))},
             {"created", l.toString(fi.birthTime().isValid() ? fi.birthTime() : fi.lastModified(), QLocale::LongFormat)},
             {"kind", fi.isDir() ? QObject::tr("Carpeta") : FileBrowser::kindFor(fi)}};
 }

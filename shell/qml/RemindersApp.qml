@@ -81,6 +81,7 @@ AppWindow {
         ListView {
             id: lv
             OverlayScroll { flick: lv }
+            EdgeFade { flick: lv }
             x: 20; y: 84; width: parent.width - 40; height: parent.height - 84 - 10; clip: true
             model: win.items
             delegate: Item {
