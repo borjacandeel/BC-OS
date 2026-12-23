@@ -94,7 +94,7 @@ Item {
                 onTextChanged: if (text.length > 0) root.message = ""
                 onAccepted: if (text.length > 0) { root.busy = true; root.submitted(text) }
                 Text {
-                    visible: pw.text.length === 0
+                    visible: pw.text.length === 0; x: 3   // sin que el cursor tape la primera letra
                     anchors.verticalCenter: parent.verticalCenter
                     text: root.placeholder
                     color: Qt.rgba(1, 1, 1, 0.55)

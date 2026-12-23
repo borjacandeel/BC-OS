@@ -5,6 +5,10 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 ## Fallos vistos por el creador en la máquina virtual (2026-12-23) — PRIMERO
 - [x] V15. (creador, 2026-12-23; con Hyprland falta verlo en equipo real) El Dock no parece Liquid Glass y los widgets transparentan demasiado: hay cosas que no se leen
 - [x] V16. (creador, 2026-12-23; «Abismo», por defecto en todo y para siempre) Diez fondos nuevos de estilo Liquid Glass con el logo BC, cinco oscuros y cinco claros, en alta resolución
+- [x] V20. (foto del creador, 2026-12-23, primer arranque en el PC) El inicio de sesión salía en el cuarto izquierdo de la pantalla: `cage` estira la ventana por todas las salidas conectadas. Reproducido con 1024×768 + 1920×1080 y corregido (`Greeter.qml`, `bc-pantalla-login`). **Falta saber** si ese PC tiene otro monitor o es una salida fantasma de la GT 710
+- [x] V21. (misma foto) El cursor tapaba la primera letra de «Introduce la contraseña»; también en la autorización y el Asistente
+- [~] V18. (foto del creador, 2026-12-23, instalando la 0.9.32 en la GT 710) Icono del instalador con un cuadro blanco detrás en el Dock. No se reproduce por software ni por OpenGL (Qt 6.4 y 6.12, todos los tamaños); parece de la gráfica. En la 0.9.33 ese icono es otro y se carga ya convertido a imagen. Falta ver si pasa con algún icono en el PC ya instalado
+- [x] V19. (misma foto) Filo muy blanco en las ventanas oscuras sobre fondo claro: corregido en la 0.9.33, comprobado con antes/después. También el punto de «Requisitos» del instalador, a la altura de la primera línea
 - [~] V1. Ajustes: a veces se queda mal al abrir algo.
 - [x] V2. Redimensionar ventanas: el puntero desaparecía justo en el borde (al tema le faltaban ew-resize/ns-resize) y la Terminal tapaba medio borde.
 - [x] V3. Aviso de actualizaciones: al pulsarlo, abrir la Terminal con la orden de actualizar y que pida la contraseña.

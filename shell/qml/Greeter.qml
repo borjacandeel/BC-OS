@@ -18,20 +18,67 @@ Window {
     Component.onCompleted: Sessions.selectFor(current.name)
     readonly property var current: userList.length > 0 ? userList[Math.min(userIndex, userList.length - 1)] : ({ name: "bc", display: "BC" })
 
+    // cage estira esta ventana por todas las pantallas conectadas: sin esto, la hora y la contraseña salían en el centro
+    // del conjunto (a un lado de la principal, o partidas entre dos). Se dibuja en una sola, con la misma regla que el
+    // escritorio (bc-display): digital antes que VGA y, si no, la más grande. Un clic en otra pantalla lo lleva a ella
+    property string chosen: ""
+    readonly property var areas: {
+        const out = [], ss = Qt.application.screens
+        if (Qt.platform.pluginName.startsWith("wayland") && ss.length > 1) {
+            let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
+            for (let i = 0; i < ss.length; i++) {
+                const s = ss[i]
+                out.push({ name: s.name, x: s.virtualX, y: s.virtualY, width: s.width, height: s.height })
+                x0 = Math.min(x0, s.virtualX); y0 = Math.min(y0, s.virtualY)
+                x1 = Math.max(x1, s.virtualX + s.width); y1 = Math.max(y1, s.virtualY + s.height)
+            }
+            // Solo si la ventana ocupa de verdad todas (con «cage -m last», por ejemplo, no)
+            if (Math.abs(x1 - x0 - win.width) <= 2 && Math.abs(y1 - y0 - win.height) <= 2) {
+                for (const a of out) { a.x -= x0; a.y -= y0 }
+                return out
+            }
+        }
+        return [{ name: "", x: 0, y: 0, width: win.width, height: win.height }]
+    }
+    readonly property var mainArea: {
+        let best = areas[0]
+        const rank = (a) => (a.name === win.chosen && a.name !== "" ? 2e9 : 0) + (/^(VGA|DVI-A)/i.test(a.name) ? 0 : 1e9) + a.width * a.height
+        for (const a of areas) if (rank(a) > rank(best)) best = a
+        return best
+    }
+
     Wallpaper { anchors.fill: parent; visible: !Theme.gg; source: "qrc:/BCShell/assets/wallpaper-login.png" }
     // Golden Gate: el fondo del usuario (copia en /var/lib/bc-greeter), igual que en la pantalla de bloqueo
-    Image {
-        // Llega con un leve acercamiento que se asienta (como el fondo del login de macOS)
-        visible: Theme.gg; anchors.fill: parent; smooth: true; asynchronous: true
-        scale: Render.software ? 1 : 1.045 - 0.045 * win.enter + 0.02 * win.out   // sin GPU, sin escalar la imagen entera
-        sourceSize: Qt.size(Math.max(640, win.width), Math.max(400, win.height))
-        source: "image://fondo/" + encodeURIComponent("/var/lib/bc-greeter/fondo-" + win.current.name)
-    }
-    Rectangle {
-        anchors.fill: parent
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.rgba(0.01, 0.04, 0.10, 0.20) }
-            GradientStop { position: 1.0; color: Qt.rgba(0.01, 0.04, 0.10, 0.65) }
+    Repeater {
+        model: win.areas
+        Item {
+            id: bg
+            required property var modelData
+            x: modelData.x; y: modelData.y; width: modelData.width; height: modelData.height; clip: true
+            Image {
+                // Llega con un leve acercamiento que se asienta (como el fondo del login de macOS)
+                visible: Theme.gg; anchors.fill: parent; smooth: true; asynchronous: true
+                scale: Render.software ? 1 : 1.045 - 0.045 * win.enter + 0.02 * win.out   // sin GPU, sin escalar la imagen entera
+                sourceSize: Qt.size(Math.max(640, bg.width), Math.max(400, bg.height))
+                source: "image://fondo/" + encodeURIComponent("/var/lib/bc-greeter/fondo-" + win.current.name)
+            }
+            Rectangle {
+                anchors.fill: parent
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: Qt.rgba(0.01, 0.04, 0.10, 0.20) }
+                    GradientStop { position: 1.0; color: Qt.rgba(0.01, 0.04, 0.10, 0.65) }
+                }
+            }
+            // Pantalla secundaria: solo el fondo y cómo traer aquí el inicio de sesión
+            Text {
+                visible: bg.modelData.name !== win.mainArea.name
+                anchors.horizontalCenter: parent.horizontalCenter; y: Math.round(parent.height * 0.9)
+                width: parent.width - 40; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
+                text: qsTr("Haz clic para iniciar sesión en esta pantalla"); opacity: win.eBottom * (1 - win.out)
+                color: Qt.rgba(1, 1, 1, 0.75); font.family: Theme.fontFamily; font.pixelSize: 13
+            }
+            MouseArea { anchors.fill: parent; enabled: win.areas.length > 1
+                        onClicked: { win.chosen = bg.modelData.name; panel.focusField() } }
         }
     }
 
@@ -45,129 +92,134 @@ Window {
     readonly property real eBottom: stage(0.35, 1)
     property real out: 0
 
-    BigClock {
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.round(win.height * 0.07) - (1 - win.eClock) * 24 - win.out * 40
-        opacity: win.eClock * (1 - win.out)
-        scale: Math.min(1, win.height / 800)
-        transformOrigin: Item.Top
-    }
+    Item {
+        id: scr
+        x: win.mainArea.x; y: win.mainArea.y; width: win.mainArea.width; height: win.mainArea.height
 
-    LoginPanel {
-        id: panel
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.round(win.height * (Theme.gg ? 0.635 : 0.42)) + (1 - win.ePanel) * 28 + win.out * 24
-        opacity: win.ePanel * (1 - win.out)
-        userName: win.current.name
-        displayName: win.current.display
-        scale: Math.min(1, win.height / 800)
-        transformOrigin: Item.Top
-        onSubmitted: (password) => Greetd.login(win.current.name, password)
-        Component.onCompleted: focusField()
-    }
-
-    // Entorno de escritorio: pastilla discreta bajo la contraseña (pulsar alterna BC OS / Dotfiles), como el menú de
-    // sesión de los logins de macOS con varias opciones
-    Rectangle {
-        visible: Sessions.sessions.length > 1
-        x: parent.width - width - 24; y: parent.height - height - 24
-        height: 26; width: sesT.implicitWidth + 34; radius: 13
-        color: sesM.containsMouse ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.12)
-        border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.16)
-        opacity: win.eBottom * (1 - win.out)
-        Text { id: sesT; anchors.centerIn: parent; anchors.horizontalCenterOffset: -5
-               text: Sessions.sessions.length ? Sessions.sessions[Math.max(0, Sessions.current)].name : ""
-               color: Theme.white; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium }
-        Text { anchors.verticalCenter: parent.verticalCenter; anchors.right: parent.right; anchors.rightMargin: 10
-               text: "⌄"; color: Qt.rgba(1, 1, 1, 0.7); font.pixelSize: 11 }
-        MouseArea { id: sesM; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                    onClicked: { Sessions.current = (Sessions.current + 1) % Sessions.sessions.length; panel.focusField() } }
-    }
-
-    // Selector de usuario (solo si hay más de uno).
-    Row {
-        visible: win.userList.length > 1
-        anchors.horizontalCenter: parent.horizontalCenter
-        // Encima del avatar (el panel está escalado desde arriba: su «bottom» no coincide con lo que se ve y la fila
-        // acababa encima de los botones de Reposo/Reiniciar)
-        y: panel.y - height - 18
-        spacing: 12
-        opacity: win.eBottom * (1 - win.out)
-        Repeater {
-            model: win.userList
-            Rectangle {
-                width: 38; height: 38; radius: 19
-                color: index === win.userIndex ? Qt.rgba(1, 1, 1, 0.9) : Qt.rgba(1, 1, 1, 0.18)
-                Avatar { anchors.centerIn: parent; width: 34; user: modelData.name; display: modelData.display
-                         from: "transparent"; to: "transparent"; ink: index === win.userIndex ? Theme.midnight : Theme.white }
-                MouseArea { anchors.fill: parent; onClicked: { win.userIndex = index; panel.clear(); panel.focusField() } }
-            }
+        BigClock {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: Math.round(scr.height * 0.07) - (1 - win.eClock) * 24 - win.out * 40
+            opacity: win.eClock * (1 - win.out)
+            scale: Math.min(1, scr.height / 800)
+            transformOrigin: Item.Top
         }
-    }
 
-    // macOS: Reposo, Reiniciar y Apagar abajo, con iconos redondos de vidrio y su nombre
-    Row {
-        visible: Theme.gg
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom; anchors.bottomMargin: Math.round(34 * Math.min(1, win.height / 800))
-        spacing: 34
-        opacity: win.eBottom * (1 - win.out)
-        Repeater {
-            model: [ { i: Icons.suspend, t: qsTr("Reposo"), a: "suspend" }, { i: Icons.reboot, t: qsTr("Reiniciar"), a: "reboot" },
-                     { i: Icons.shutdown, t: qsTr("Apagar"), a: "poweroff" } ]
-            Column {
-                required property var modelData
-                spacing: 6
+        LoginPanel {
+            id: panel
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: Math.round(scr.height * (Theme.gg ? 0.635 : 0.42)) + (1 - win.ePanel) * 28 + win.out * 24
+            opacity: win.ePanel * (1 - win.out)
+            userName: win.current.name
+            displayName: win.current.display
+            scale: Math.min(1, scr.height / 800)
+            transformOrigin: Item.Top
+            onSubmitted: (password) => Greetd.login(win.current.name, password)
+            Component.onCompleted: focusField()
+        }
+
+        // Entorno de escritorio: pastilla discreta bajo la contraseña (pulsar alterna BC OS / Dotfiles), como el menú de
+        // sesión de los logins de macOS con varias opciones
+        Rectangle {
+            visible: Sessions.sessions.length > 1
+            x: parent.width - width - 24; y: parent.height - height - 24
+            height: 26; width: sesT.implicitWidth + 34; radius: 13
+            color: sesM.containsMouse ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.12)
+            border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.16)
+            opacity: win.eBottom * (1 - win.out)
+            Text { id: sesT; anchors.centerIn: parent; anchors.horizontalCenterOffset: -5
+                   text: Sessions.sessions.length ? Sessions.sessions[Math.max(0, Sessions.current)].name : ""
+                   color: Theme.white; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium }
+            Text { anchors.verticalCenter: parent.verticalCenter; anchors.right: parent.right; anchors.rightMargin: 10
+                   text: "⌄"; color: Qt.rgba(1, 1, 1, 0.7); font.pixelSize: 11 }
+            MouseArea { id: sesM; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                        onClicked: { Sessions.current = (Sessions.current + 1) % Sessions.sessions.length; panel.focusField() } }
+        }
+
+        // Selector de usuario (solo si hay más de uno).
+        Row {
+            visible: win.userList.length > 1
+            anchors.horizontalCenter: parent.horizontalCenter
+            // Encima del avatar (el panel está escalado desde arriba: su «bottom» no coincide con lo que se ve y la fila
+            // acababa encima de los botones de Reposo/Reiniciar)
+            y: panel.y - height - 18
+            spacing: 12
+            opacity: win.eBottom * (1 - win.out)
+            Repeater {
+                model: win.userList
                 Rectangle {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width: 40; height: 40; radius: 20
-                    color: pbm.containsMouse ? Qt.rgba(1, 1, 1, 0.26) : Qt.rgba(1, 1, 1, 0.14)
-                    border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.18)
-                    Behavior on color { ColorAnimation { duration: Theme.tFast } }
-                    Icon { anchors.centerIn: parent; name: modelData.i; size: 18; color: Theme.white }
-                    MouseArea { id: pbm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: dialog.open(modelData.a) }
+                    width: 38; height: 38; radius: 19
+                    color: index === win.userIndex ? Qt.rgba(1, 1, 1, 0.9) : Qt.rgba(1, 1, 1, 0.18)
+                    Avatar { anchors.centerIn: parent; width: 34; user: modelData.name; display: modelData.display
+                             from: "transparent"; to: "transparent"; ink: index === win.userIndex ? Theme.midnight : Theme.white }
+                    MouseArea { anchors.fill: parent; onClicked: { win.userIndex = index; panel.clear(); panel.focusField() } }
                 }
-                Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.t; color: Qt.rgba(1, 1, 1, 0.85)
-                       font.family: Theme.fontFamily; font.pixelSize: 12 }
             }
         }
-    }
-    Rectangle {
-        visible: false
-        x: parent.width - width - 14; y: 9; width: 28; height: 28; radius: 14
-        color: pwm.containsMouse ? Qt.rgba(1, 1, 1, 0.22) : "transparent"; opacity: win.eBottom * (1 - win.out)
-        Icon { anchors.centerIn: parent; name: Icons.shutdown; size: 16; color: Theme.white }
-        MouseArea { id: pwm; anchors.fill: parent; hoverEnabled: true; onClicked: pwMenu.visible = !pwMenu.visible }
-    }
-    Column {
-        id: pwMenu; visible: false
-        x: parent.width - width - 14; y: 42; width: 170
-        Repeater {
-            model: [ { t: qsTr("Suspender"), a: "suspend" }, { t: qsTr("Reiniciar…"), a: "reboot" }, { t: qsTr("Apagar…"), a: "poweroff" } ]
-            Rectangle {
-                required property var modelData
-                width: 170; height: 30; radius: 8; color: mi.containsMouse ? Theme.accent : Qt.rgba(0.12, 0.12, 0.16, 0.86)
-                Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: modelData.t; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 13 }
-                MouseArea { id: mi; anchors.fill: parent; hoverEnabled: true; onClicked: { pwMenu.visible = false; dialog.open(modelData.a) } }
-            }
-        }
-    }
-    Row {
-        visible: !Theme.gg
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: Math.round(36 * Math.min(1, win.height / 800))
-        spacing: 26
-        opacity: win.eBottom * (1 - win.out)
-        PowerButton { icon: Icons.suspend; label: qsTr("Suspender"); onClicked: dialog.open("suspend") }
-        PowerButton { icon: Icons.reboot; label: qsTr("Reiniciar"); onClicked: dialog.open("reboot") }
-        PowerButton { icon: Icons.shutdown; label: qsTr("Apagar"); onClicked: dialog.open("poweroff") }
-    }
 
-    PowerDialog {
-        id: dialog
-        onConfirmed: (a) => { if (a === "poweroff") Power.poweroff(); else if (a === "reboot") Power.reboot(); else Power.suspend() }
-        onCancelled: panel.focusField()
+        // macOS: Reposo, Reiniciar y Apagar abajo, con iconos redondos de vidrio y su nombre
+        Row {
+            visible: Theme.gg
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom; anchors.bottomMargin: Math.round(34 * Math.min(1, scr.height / 800))
+            spacing: 34
+            opacity: win.eBottom * (1 - win.out)
+            Repeater {
+                model: [ { i: Icons.suspend, t: qsTr("Reposo"), a: "suspend" }, { i: Icons.reboot, t: qsTr("Reiniciar"), a: "reboot" },
+                         { i: Icons.shutdown, t: qsTr("Apagar"), a: "poweroff" } ]
+                Column {
+                    required property var modelData
+                    spacing: 6
+                    Rectangle {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: 40; height: 40; radius: 20
+                        color: pbm.containsMouse ? Qt.rgba(1, 1, 1, 0.26) : Qt.rgba(1, 1, 1, 0.14)
+                        border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.18)
+                        Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                        Icon { anchors.centerIn: parent; name: modelData.i; size: 18; color: Theme.white }
+                        MouseArea { id: pbm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: dialog.open(modelData.a) }
+                    }
+                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.t; color: Qt.rgba(1, 1, 1, 0.85)
+                           font.family: Theme.fontFamily; font.pixelSize: 12 }
+                }
+            }
+        }
+        Rectangle {
+            visible: false
+            x: parent.width - width - 14; y: 9; width: 28; height: 28; radius: 14
+            color: pwm.containsMouse ? Qt.rgba(1, 1, 1, 0.22) : "transparent"; opacity: win.eBottom * (1 - win.out)
+            Icon { anchors.centerIn: parent; name: Icons.shutdown; size: 16; color: Theme.white }
+            MouseArea { id: pwm; anchors.fill: parent; hoverEnabled: true; onClicked: pwMenu.visible = !pwMenu.visible }
+        }
+        Column {
+            id: pwMenu; visible: false
+            x: parent.width - width - 14; y: 42; width: 170
+            Repeater {
+                model: [ { t: qsTr("Suspender"), a: "suspend" }, { t: qsTr("Reiniciar…"), a: "reboot" }, { t: qsTr("Apagar…"), a: "poweroff" } ]
+                Rectangle {
+                    required property var modelData
+                    width: 170; height: 30; radius: 8; color: mi.containsMouse ? Theme.accent : Qt.rgba(0.12, 0.12, 0.16, 0.86)
+                    Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: modelData.t; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 13 }
+                    MouseArea { id: mi; anchors.fill: parent; hoverEnabled: true; onClicked: { pwMenu.visible = false; dialog.open(modelData.a) } }
+                }
+            }
+        }
+        Row {
+            visible: !Theme.gg
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: Math.round(36 * Math.min(1, scr.height / 800))
+            spacing: 26
+            opacity: win.eBottom * (1 - win.out)
+            PowerButton { icon: Icons.suspend; label: qsTr("Suspender"); onClicked: dialog.open("suspend") }
+            PowerButton { icon: Icons.reboot; label: qsTr("Reiniciar"); onClicked: dialog.open("reboot") }
+            PowerButton { icon: Icons.shutdown; label: qsTr("Apagar"); onClicked: dialog.open("poweroff") }
+        }
+
+        PowerDialog {
+            id: dialog
+            onConfirmed: (a) => { if (a === "poweroff") Power.poweroff(); else if (a === "reboot") Power.reboot(); else Power.suspend() }
+            onCancelled: panel.focusField()
+        }
     }
 
     Rectangle {
@@ -177,7 +229,7 @@ Window {
         opacity: 0
         visible: opacity > 0
         z: 1000
-        Brand { anchors.horizontalCenter: parent.horizontalCenter; y: parent.height * 0.38 - height / 2; logoHeight: 56; opacity: fade.opacity }
+        Brand { x: scr.x + (scr.width - width) / 2; y: scr.y + scr.height * 0.38 - height / 2; logoHeight: 56; opacity: fade.opacity }
     }
     SequentialAnimation {
         id: leave

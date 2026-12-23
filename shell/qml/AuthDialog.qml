@@ -67,7 +67,7 @@ Item {
                     id: pw; x: 10; width: parent.width - 40; anchors.verticalCenter: parent.verticalCenter; clip: true; focus: true; enabled: !d.ok
                     echoMode: TextInput.Password; passwordCharacter: "●"; color: Theme.textPrimary; selectionColor: Theme.accent; font.family: Theme.fontFamily; font.pixelSize: 13
                     inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
-                    Text { visible: parent.text === ""; text: qsTr("Contraseña"); color: Theme.textSecondary; font: parent.font }
+                    Text { x: 3; visible: parent.text === ""; text: qsTr("Contraseña"); color: Theme.textSecondary; font: parent.font }
                     onAccepted: d.submit()
                     Keys.onEscapePressed: PolkitAgent.cancel()
                 }

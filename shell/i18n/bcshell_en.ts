@@ -2945,6 +2945,10 @@
         <source>Apagar</source>
         <translation>Shut down</translation>
     </message>
+    <message>
+        <source>Haz clic para iniciar sesión en esta pantalla</source>
+        <translation>Click to log in on this display</translation>
+    </message>
 </context>
 <context>
     <name>ImageLab</name>

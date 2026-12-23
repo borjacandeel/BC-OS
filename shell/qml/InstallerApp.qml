@@ -155,8 +155,8 @@ AppWindow {
             Title { text: qsTr("Te damos la bienvenida al instalador de BC OS") }
             Body { text: qsTr("Este asistente instala BC OS en el disco de este equipo en unos minutos. Te pedirá el disco, tu cuenta y la región.\n\nAntes de seguir, guarda una copia de lo que tengas en el disco: la instalación lo borra por completo.") }
             Row { spacing: 10
-                  Rectangle { width: 6; height: 6; radius: 3; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
-                  Body { width: content.width - 20; text: qsTr("Requisitos: un disco de 12 GB o más; arranca en equipos UEFI y en PCs antiguos con BIOS.") } }
+                  Rectangle { width: 6; height: 6; radius: 3; color: Theme.accent; y: Math.round((reqs.height / Math.max(1, reqs.lineCount) - height) / 2) }   // a la altura de la primera línea
+                  Body { id: reqs; width: content.width - 20; text: qsTr("Requisitos: un disco de 12 GB o más; arranca en equipos UEFI y en PCs antiguos con BIOS.") } }
         }
 
         // 1 Licencia

@@ -225,3 +225,10 @@ Fuentes: `CachyOS/CachyOS-Settings` (323f895) y la guía `fernbacher/cachyos-opt
 `cp -a` del repositorio conservaba el usuario del servidor que compila (1001): `/etc`, `/usr`, los iconos Qogir y, con 1000, el
 tema MacTahoe quedaban a su nombre. En un equipo instalado, 1001 es la segunda cuenta. `build/lib/duenos.sh` lo pasa todo a root
 antes de hacer la ISO o el disco y corta la compilación si queda algo; `bc-actualizar` repara los equipos ya instalados.
+
+## Inicio de sesión con varias pantallas (2026-12-23)
+`cage` estira la ventana por todas las salidas conectadas (y «-m last» podría elegir una apagada o fantasma). `Greeter.qml` lee la
+posición de cada pantalla y dibuja la hora, la contraseña y los botones en una sola, con la regla de `bc-display` (digital antes
+que VGA y, si no, la más grande); las demás llevan el fondo. `bc-pantalla-login` aplica la resolución guardada a esa misma y la
+pone en 0,0. Prueba: sway sin pantalla real con dos salidas y la ventana a pantalla completa global (cage 0.1.5 no admite cambiar
+el modo de una salida virtual).

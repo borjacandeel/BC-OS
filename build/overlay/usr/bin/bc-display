@@ -9,7 +9,8 @@ para_login() {
   f="/var/lib/bc-greeter/pantalla-$(id -un)"
   { echo "resolucion=$(cat "${XDG_CONFIG_HOME:-$HOME/.config}/bc/resolucion" 2>/dev/null)"
     echo "frecuencia=$(cat "${XDG_CONFIG_HOME:-$HOME/.config}/bc/frecuencia" 2>/dev/null)"
-    echo "escala=$(cat "${XDG_CONFIG_HOME:-$HOME/.config}/bc/escala" 2>/dev/null)"; } > "$f.tmp" 2>/dev/null && mv -f "$f.tmp" "$f"
+    echo "escala=$(cat "${XDG_CONFIG_HOME:-$HOME/.config}/bc/escala" 2>/dev/null)"
+    echo "principal=$(cat "${XDG_CONFIG_HOME:-$HOME/.config}/bc/pantalla-principal" 2>/dev/null)"; } > "$f.tmp" 2>/dev/null && mv -f "$f.tmp" "$f"
   # La pantalla de inicio lee el archivo más reciente. (Antes, un enlace «pantalla»: en una carpeta compartida el núcleo
   # no deja a otro usuario seguirlo —fs.protected_symlinks— y la resolución elegida nunca llegaba al inicio de sesión)
   [ -L /var/lib/bc-greeter/pantalla ] && rm -f /var/lib/bc-greeter/pantalla 2>/dev/null
