@@ -1,4 +1,5 @@
 #include "appindex.h"
+#include "espera.h"
 #include <QMutex>
 #include <QMutexLocker>
 #include <QFileInfo>
@@ -213,6 +214,9 @@ bool AppIndex::launch(const QString &id) {
         if (e.id != id) continue;
         const QStringList a = commandFor(e.exec, e.terminal);
         if (a.isEmpty()) return false;
+        // Las apps de BC las abre el proceso que ya estaba preparado, si lo hay
+        const QStringList bc = AppPool::parse(a);
+        if (!bc.isEmpty() && AppPool::instance()->open(bc[0], bc[1]) > 0) { noteUse(id); return true; }
         const QString exe = QStandardPaths::findExecutable(a.first());
         const bool ok = QProcess::startDetached(exe.isEmpty() ? a.first() : exe, a.mid(1));
         if (ok) noteUse(id);

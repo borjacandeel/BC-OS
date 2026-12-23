@@ -59,6 +59,7 @@ class AppActions : public QObject {
     Q_CLASSINFO("D-Bus Interface", "org.bcos.App")
 public:
     explicit AppActions(const QString &name, QObject *parent = nullptr);
+    void setName(const QString &n) { m_name = n; }
     bool start();
 public slots:
     void Invoke(const QString &action) { emit actionInvoked(action); }

@@ -45,6 +45,7 @@
 #include "weather.h"
 #include "renderengine.h"
 #include "burstmouse.h"
+#include "espera.h"
 
 static int g_warnings = 0;
 static QtMessageHandler g_prev = nullptr;
@@ -53,7 +54,15 @@ static void countingHandler(QtMsgType t, const QMessageLogContext &c, const QStr
     g_prev(t, c, m);
 }
 
+// Medida del arranque (BC_ARRANQUE=1): fases en ms desde main() y salida tras el primer fotograma en pantalla
+static QElapsedTimer g_reloj;
+static void fase(const char *n) {
+    static const bool on = qEnvironmentVariableIntValue("BC_ARRANQUE") == 1;
+    if (on) fprintf(stderr, "[arranque] %s %.1f\n", n, g_reloj.nsecsElapsed() / 1e6);
+}
+
 int main(int argc, char *argv[]) {
+    g_reloj.start();
     // Backend del portal de archivos (activación D-Bus): sin ventanas ni QML
     for (int i = 1; i < argc; ++i) if (qstrcmp(argv[i], "--portal") == 0) return runPortal(argc, argv);
     // Texto nítido con hinting nativo (como macOS en pantallas sin Retina); con GPU sigue siendo nítido
@@ -68,6 +77,7 @@ int main(int argc, char *argv[]) {
     RenderEngine::configureBackend();
     QGuiApplication app(argc, argv);
     if (!platformTheme.isEmpty()) qputenv("QT_QPA_PLATFORMTHEME", platformTheme);
+    fase("qt");
     app.setApplicationName("bc-shell");
     app.setOrganizationName("BC-OS");
 
@@ -84,7 +94,8 @@ int main(int argc, char *argv[]) {
     QCommandLineOption oPanel("panel", "Modo panel (por defecto): barra, Dock y ventanas emergentes");
     QCommandLineOption oApp("app", "Modo aplicación: files, monitor, settings, store, calculator, notes o preview", "nombre");
     QCommandLineOption oOpen("open", "Argumento de apertura de la app (carpeta o «trash»)", "arg");
-    p.addOptions({oPanel, oApp, oOpen, oLang, oShot, oCheck, oTitle, oReduced, oNoSplash, oFixed, oSize});
+    QCommandLineOption oEspera("espera", "Proceso preparado para abrir la siguiente app al momento (lo gestiona el panel)", "socket");
+    p.addOptions({oEspera, oPanel, oApp, oOpen, oLang, oShot, oCheck, oTitle, oReduced, oNoSplash, oFixed, oSize});
     p.process(app);
 
     QSettings st;
@@ -101,9 +112,10 @@ int main(int argc, char *argv[]) {
     if (tr.load(QLocale(lang), "bcshell", "_", ":/i18n")) app.installTranslator(&tr);
     else qWarning() << "No se pudo cargar la traducción" << lang;
 
-    const QString appName = p.value(oApp);
-    const bool appMode = !appName.isEmpty();
-    if (appMode) {
+    QString appName = p.value(oApp);
+    const bool espera = p.isSet(oEspera);
+    const bool appMode = espera || !appName.isEmpty();
+    if (appMode && !espera) {
         static const QStringList known{"files", "monitor", "settings", "store", "calculator", "notes", "preview", "reminders", "calendar", "music", "installer", "chooser", "clock"};
         if (!known.contains(appName)) { qCritical() << "App desconocida:" << appName; return 2; }
         app.setDesktopFileName("bc-" + appName);  // app_id en sway
@@ -199,14 +211,15 @@ int main(int argc, char *argv[]) {
             notifications.setAction({"bc-terminal", "--actualizar"});
         });
         qmlRegisterSingletonInstance("BCShell", 1, 0, "AppActions", &actions);
-        if (!(p.isSet(oShot) || p.isSet(oCheck))) { notifServer.start(); shell.start(); polkit.start(); }
+        if (!(p.isSet(oShot) || p.isSet(oCheck))) { notifServer.start(); shell.start(); polkit.start(); AppPool::instance()->start(); }
     } else {
         qmlRegisterSingletonInstance("BCShell", 1, 0, "Notifications", &notifClient);
         qmlRegisterSingletonInstance("BCShell", 1, 0, "AppActions", &actions);
-        if (!actions.start()) qWarning() << "[app] no se pudo registrar el servicio D-Bus de la app";
+        if (!espera && !actions.start()) qWarning() << "[app] no se pudo registrar el servicio D-Bus de la app";
     }
 
     g_prev = qInstallMessageHandler(countingHandler);
+    fase("objetos");
     QQuickWindow::setDefaultAlphaBuffer(true);   // superficies del panel transparentes (y capturas compuestas con alfa)
     QQmlApplicationEngine engine;
     engine.addImageProvider("glass", new GlassProvider);
@@ -214,6 +227,20 @@ int main(int argc, char *argv[]) {
     // Qt.quit() desde QML (cerrar la ventana de una app) debe terminar el proceso
     // (se usa exit(0): con QCoreApplication::quit() el bucle de eventos seguía vivo en Qt 6.4)
     QObject::connect(&engine, &QQmlEngine::quit, &app, [] { QCoreApplication::exit(0); });
+    if (espera) {
+        // Todo listo salvo la ventana: se espera a que el panel diga qué app abrir
+        Espera e(&engine);
+        if (!e.wait(p.value(oEspera), lang, reduced)) return 0;
+        g_reloj.restart();
+        appName = e.app();
+        app.setDesktopFileName("bc-" + appName);
+        app.setApplicationName("bc-" + appName);
+        cfg.setOpenArg(e.open());
+        notesStore.reload();      // pudo cambiar mientras esperaba (los recordatorios y los ajustes se vigilan solos)
+        weather.load();
+        actions.setName(appName);
+        if (!actions.start()) qWarning() << "[app] no se pudo registrar el servicio D-Bus de la app";
+    }
     if (appMode) {
         const QString n = appName.left(1).toUpper() + appName.mid(1);
         engine.load(QUrl("qrc:/BCShell/" + n + "App.qml"));
@@ -224,6 +251,9 @@ int main(int argc, char *argv[]) {
     auto *win = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
     RenderEngine::instance()->watch(win);
     if (!win) return 2;
+    fase("qml");
+    if (qEnvironmentVariableIntValue("BC_ARRANQUE") == 1)
+        QObject::connect(win, &QQuickWindow::frameSwapped, &app, [&app] { fase("fotograma"); app.exit(0); });
 
     if (p.isSet(oSize)) {
         const QStringList wh = p.value(oSize).split('x');

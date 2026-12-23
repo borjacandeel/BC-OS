@@ -1,4 +1,5 @@
 #include "launcher.h"
+#include "espera.h"
 #include <QCoreApplication>
 #include <QFile>
 #include <QFileInfo>
@@ -64,7 +65,8 @@ QString Launcher::launch(const QString &kind, const QString &open) {
     }
     if (m_pids.contains(kind)) return "started";
     qint64 pid = 0;
-    if (!QProcess::startDetached(exe, args, QString(), &pid) || pid <= 0) return "failed";
+    if (!bc.isEmpty()) pid = AppPool::instance()->open(bc, open);   // la abre el proceso que ya estaba preparado
+    if (pid <= 0 && (!QProcess::startDetached(exe, args, QString(), &pid) || pid <= 0)) return "failed";
     m_pids.insert(kind, pid);
     m_timer.start();
     emit runningChanged();

@@ -18,7 +18,7 @@ target_link_libraries(bccommon PUBLIC Qt6::Core Qt6::Gui)
 add_library(bcrender STATIC src/renderengine.h src/renderengine.cpp)
 target_link_libraries(bcrender PUBLIC Qt6::Core Qt6::Gui Qt6::Quick Qt6::DBus)
 
-qt_add_executable(bc-shell src/main.cpp src/burstmouse.h src/launcher.h src/launcher.cpp src/filebrowser.h src/filebrowser.cpp
+qt_add_executable(bc-shell src/main.cpp src/burstmouse.h src/launcher.h src/launcher.cpp src/espera.h src/espera.cpp src/filebrowser.h src/filebrowser.cpp
     src/pamauth.h src/pamauth.cpp src/systemstatus.h src/systemstatus.cpp
     src/notifications.h src/notifications.cpp src/sysmonitor.h src/sysmonitor.cpp src/appindex.h src/appindex.cpp src/packagestore.h src/packagestore.cpp
     src/swaycontrol.h src/swaycontrol.cpp src/sessionlist.h src/sessionlist.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/updatechecker.h src/updatechecker.cpp src/layerhelper.h src/layerhelper.cpp src/shellcontrol.h src/shellcontrol.cpp src/imagelab.h src/imagelab.cpp src/tinynet.h src/tinynet.cpp src/polkitagent.h src/polkitagent.cpp src/fingerprints.h src/fingerprints.cpp src/nearbyshare.h src/nearbyshare.cpp src/audiotags.h src/audiotags.cpp src/glassprovider.h src/glassprovider.cpp src/genieitem.h src/genieitem.cpp src/geniemesh.h src/geniemesh.cpp src/desktopdata.h src/desktopdata.cpp src/installer.h src/installer.cpp src/portal.h src/portal.cpp src/weather.h src/weather.cpp)
@@ -29,7 +29,7 @@ set(BC_QML_FILES
     qml/TopBar.qml qml/Dock.qml qml/AppIcon.qml
     qml/FileGlyph.qml qml/ControlCenter.qml qml/NotificationCard.qml qml/NotifIcon.qml qml/Brand.qml
     qml/LoginPanel.qml qml/Spinner.qml qml/WorkProgress.qml qml/SheetScrim.qml qml/RoundGrad.qml qml/Tip.qml qml/Glint.qml qml/EyeDropper.qml qml/PowerButton.qml qml/PowerDialog.qml qml/BigClock.qml qml/LockScreen.qml
-    qml/Splash.qml qml/AppWindow.qml qml/MonitorApp.qml qml/SettingsApp.qml qml/LauncherPanel.qml qml/StoreApp.qml
+    qml/Splash.qml qml/AppWindow.qml qml/Preparado.qml qml/MonitorApp.qml qml/SettingsApp.qml qml/LauncherPanel.qml qml/StoreApp.qml
     qml/Glass.qml qml/MenuBar.qml qml/DesktopWidgets.qml qml/DockGG.qml qml/ControlCenterGG.qml
     qml/NotificationCenter.qml qml/WeatherCard.qml qml/BatteryRings.qml qml/Spotlight.qml qml/Launchpad.qml qml/Genie.qml qml/SnapFrame.qml qml/FilesTreeRows.qml qml/FileRow.qml qml/PopMenu.qml qml/ImageTools.qml qml/MemoriesView.qml qml/HudButton.qml qml/AuthDialog.qml qml/NearbyPanel.qml qml/NearbyCard.qml qml/AssistantCore.qml qml/Confetti.qml qml/WhatsNew.qml qml/AssistantPanel.qml qml/asistente.js qml/AnimatedWallpaper.qml qml/Screensaver.qml qml/MissionControl.qml qml/AppSwitcher.qml qml/DesktopIcons.qml qml/DeskLabel.qml qml/CalculatorApp.qml qml/NotesApp.qml qml/PreviewApp.qml qml/RemindersApp.qml qml/CalendarApp.qml qml/SidebarGlass.qml qml/MusicApp.qml qml/InstallerApp.qml qml/TextCursor.qml qml/FieldInset.qml qml/StageStrip.qml qml/ChooserApp.qml qml/Popover.qml qml/Stepper.qml qml/ToolBtn.qml qml/Segmented.qml qml/ColorPicker.qml qml/ColorWell.qml qml/FontPicker.qml qml/ClockApp.qml qml/LiveIcon.qml qml/TabularText.qml)
 set(BC_GREETER_QML qml/Greeter.qml qml/LoginPanel.qml qml/Spinner.qml qml/WorkProgress.qml qml/SheetScrim.qml qml/RoundGrad.qml qml/Tip.qml qml/Glint.qml qml/EyeDropper.qml qml/PowerButton.qml qml/PowerDialog.qml qml/BigClock.qml
@@ -114,9 +114,9 @@ add_test(NAME movimiento_reducido COMMAND bc-shell --check --lang es_ES --reduce
 add_test(NAME traduccion_completa COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/i18n/actualizar.py --comprobar)
 set_tests_properties(carga_es carga_en movimiento_reducido PROPERTIES ENVIRONMENT "${BC_ENV}")
 
-qt_add_executable(tst_shell tests/tst_shell.cpp src/polkitagent.h src/polkitagent.cpp src/audiotags.h src/audiotags.cpp src/imagelab.h src/imagelab.cpp src/tinynet.h src/tinynet.cpp src/weather.h src/weather.cpp src/installer.h src/installer.cpp src/sessionlist.h src/sessionlist.cpp src/sysmonitor.h src/sysmonitor.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/updatechecker.h src/updatechecker.cpp src/launcher.h src/launcher.cpp src/filebrowser.h src/filebrowser.cpp
+qt_add_executable(tst_shell tests/tst_shell.cpp src/polkitagent.h src/polkitagent.cpp src/audiotags.h src/audiotags.cpp src/imagelab.h src/imagelab.cpp src/tinynet.h src/tinynet.cpp src/weather.h src/weather.cpp src/installer.h src/installer.cpp src/sessionlist.h src/sessionlist.cpp src/sysmonitor.h src/sysmonitor.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/updatechecker.h src/updatechecker.cpp src/launcher.h src/launcher.cpp src/espera.h src/espera.cpp src/filebrowser.h src/filebrowser.cpp
     src/systemstatus.h src/systemstatus.cpp src/appindex.h src/appindex.cpp src/packagestore.h src/packagestore.cpp src/swaycontrol.h src/swaycontrol.cpp src/userlist.h src/userlist.cpp src/greetd.h src/greetd.cpp src/powercontrol.h src/powercontrol.cpp src/appsettings.h src/appsettings.cpp src/desktopdata.h src/desktopdata.cpp)
-target_link_libraries(tst_shell PRIVATE Qt6::Core Qt6::Gui Qt6::Network Qt6::DBus Qt6::Test)
+target_link_libraries(tst_shell PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Network Qt6::DBus Qt6::Test)
 target_compile_definitions(tst_shell PRIVATE BC_SRC="${CMAKE_CURRENT_SOURCE_DIR}")
 add_test(NAME modelo_archivos_y_lanzador COMMAND tst_shell)
 set_tests_properties(modelo_archivos_y_lanzador PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

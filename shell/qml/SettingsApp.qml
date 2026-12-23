@@ -10,6 +10,7 @@ AppWindow {
     height: 625 + 2 * sh
     title: qsTr("Ajustes del Sistema")
     property int page: 0
+    property bool ready: false   // ya se sabe con qué panel se abre
     // Historial para los botones atrás/adelante de la barra de herramientas (como en macOS 27)
     property var back: []
     property var fwd: []
@@ -66,12 +67,14 @@ AppWindow {
         Monitor.active = Qt.binding(() => win.visible && (win.page === 5 || win.page === 18))
         const o = keys[AppConfig.openArg]
         if (o !== undefined) win.page = o
+        ready = true
         // Al abrir directamente en una subpágina, «atrás» lleva a General
         win.back = win.sidePage !== win.page ? [0] : []
         if (AppConfig.demo === "ajustes-menu") demoT.start()
         else if (AppConfig.demo === "ajustes-buscar") q.text = "col"
     }
-    Timer { id: demoT; interval: 700; onTriggered: hlSel.open() }
+    signal demoMenu()
+    Timer { id: demoT; interval: 700; onTriggered: win.demoMenu() }
     Connections {
         target: AppActions
         function onActionInvoked(a) { if (a.indexOf("page") === 0) win.page = parseInt(a.substring(4)) }
@@ -435,6 +438,15 @@ AppWindow {
         NumberAnimation { target: pageShift; property: "x"; from: 18 * pageIn.dir; to: 0; duration: Theme.d(240); easing: Theme.springSmooth }
         NumberAnimation { target: pageFlick; property: "opacity"; from: 0.25; to: 1; duration: Theme.d(200); easing: Theme.springSmooth }
     }
+    // Cada panel se crea la primera vez que se entra en él y después se conserva (antes se creaban los 25 al abrir)
+    component Page: Loader {
+        property int idx
+        readonly property bool want: win.ready && win.page === idx
+        y: 11; width: parent ? parent.width : 0
+        visible: win.page === idx
+        active: false
+        onWantChanged: if (want) active = true
+    }
     Flickable {
         id: pageFlick
         x: win.sidebarWidth + 20; y: 1; width: parent.width - x - 20; height: parent.height - y - 1
@@ -444,8 +456,8 @@ AppWindow {
         clip: true
 
         // 0 General: tarjeta y enlaces a sus subpáginas, como en macOS
-        Column {
-            y: 11; visible: win.page === 0; width: parent.width; spacing: 10
+        Page { idx: 0; sourceComponent: Column {
+            spacing: 10
             HeaderCard { m: win.pages.find(x => x.idx === 0)
                          text: qsTr("Gestiona la configuración y las preferencias generales de BC OS, como las actualizaciones de software, el idioma, la fecha y hora, etc.") }
             Repeater {
@@ -458,12 +470,13 @@ AppWindow {
                                          note: modelData.idx === 17 && Quick.rebootPending() ? qsTr("Reinicio pendiente") : "" } }
                 }
             }
-        }
+        } }
 
         // 6 Aspecto (medidas de macOS 27)
-        Column {
+        Page { idx: 6; sourceComponent: Column {
             id: pageCol6
-            y: 11; visible: win.page === 6; width: parent.width; spacing: 10
+            Connections { target: win; function onDemoMenu() { hlSel.open() } }
+            spacing: 10
             // Miniatura del escritorio: fondo, menú resaltado con el color de énfasis y una ventana asomando
             component Desk: Item {
                 id: dk
@@ -631,11 +644,11 @@ AppWindow {
                                 options: [qsTr("Automáticamente, según el ratón o el trackpad"), qsTr("Al desplazarse"), qsTr("Siempre")]
                                 current: Math.max(0, vals.indexOf(Settings.scrollBars)); onPicked: (i) => Settings.scrollBars = vals[i] } }
             }
-        }
+        } }
 
         // 15 Accesibilidad
-        Column {
-            y: 11; visible: win.page === 15; width: parent.width; spacing: 10
+        Page { idx: 15; sourceComponent: Column {
+            spacing: 10
             HeaderCard { m: win.pages.find(x => x.idx === 15); text: qsTr("Ajusta lo que se ve y cómo se mueve para que BC OS te resulte más cómodo.") }
             Section { text: qsTr("Visión") }
             Group {
@@ -648,11 +661,11 @@ AppWindow {
                 visible: Quick.realBlur
                 SwRow { label: qsTr("Agitar el puntero del ratón para localizarlo"); on: Settings.shakeCursor; onToggled: (v) => Settings.shakeCursor = v }
             }
-        }
+        } }
 
         // 16 Barra de menús
-        Column {
-            y: 11; visible: win.page === 16; width: parent.width; spacing: 10
+        Page { idx: 16; sourceComponent: Column {
+            spacing: 10
             Group {
                 SwRow { label: qsTr("Mostrar Spotlight"); on: Settings.barSpotlight; onToggled: (v) => Settings.barSpotlight = v }
                 SwRow { label: qsTr("Mostrar la fuente de entrada"); on: Settings.barLayout; onToggled: (v) => Settings.barLayout = v }
@@ -663,12 +676,12 @@ AppWindow {
                 SwRow { label: qsTr("Formato de 24 horas"); on: Settings.clock24; onToggled: (v) => Settings.clock24 = v }
             }
             Hint { width: parent.width; text: qsTr("Los módulos del Centro de control se eligen dentro de él, con «Editar controles».") }
-        }
+        } }
 
         // 7 Escritorio y Dock
-        Column {
+        Page { idx: 7; sourceComponent: Column {
             id: pageCol7
-            y: 11; visible: win.page === 7; width: parent.width; spacing: 10
+            spacing: 10
             Section { visible: Theme.gg; text: qsTr("Dock") }
             Group {
                 Item {
@@ -745,11 +758,11 @@ AppWindow {
                                 on: Settings.missionGroup; onToggled: (v) => Settings.missionGroup = v } }
             }
             Hint { width: parent.width; text: qsTr("Ctrl+↑ o F3, o desliza tres dedos hacia arriba. Ctrl+←/→ cambia de escritorio.") }
-        }
+        } }
 
         // 8 Fondo de pantalla
-        Column {
-            y: 11; visible: win.page === 8; width: parent.width; spacing: 10
+        Page { idx: 8; sourceComponent: Column {
+            spacing: 10
             Repeater {
                 model: [{ t: qsTr("Invierno 2026"), l: ["invierno-carambanos.jpg", "invierno-monumental.jpg", "invierno-aurora.jpg", "invierno-copo.jpg", "invierno-ventisca.jpg", "invierno-solsticio.jpg", "invierno-cordillera.jpg", "invierno-pinar.jpg", "invierno-hielo-negro.jpg", "invierno-cascada-helada.jpg", "invierno-orbita-polar.jpg", "invierno-portal.jpg", "invierno-tejido.jpg", "invierno-veintiseis.jpg", "invierno-espejo.jpg", "invierno-prisma.jpg", "invierno-cinta.jpg", "invierno-nevada.jpg", "invierno-fuego-y-hielo.jpg", "invierno-medianoche.jpg"] },
                         { t: qsTr("Más fondos"), l: ["dunas-claro.jpg", "bosque-niebla.jpg", "pinar-alba.jpg", "lago-claro.jpg", "nieve.jpg", "salvia.jpg",
@@ -798,12 +811,13 @@ AppWindow {
                                 on: Settings.animatedWallpaper; onToggled: (v) => Settings.animatedWallpaper = v } }
             }
             Hint { width: parent.width; text: qsTr("El salvapantallas muestra tu fondo de pantalla acercándose despacio, con la hora. Se quita al mover el ratón o pulsar una tecla. El movimiento necesita aceleración gráfica.") }
-        }
+        } }
 
         // 10 Wi-Fi
-        Column {
-            y: 11; visible: win.page === 10; width: parent.width; spacing: 10
+        Page { idx: 10; sourceComponent: Column {
+            spacing: 10
             onVisibleChanged: if (visible) Quick.scanWifi()
+            Component.onCompleted: Quick.scanWifi()
             Group {
                 Row2 { label: qsTr("Wi-Fi"); value: ""
                        Switch { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
@@ -843,12 +857,13 @@ AppWindow {
                             onAccepted: { Quick.connectWifi(wpw.ssid, text); text = ""; wpw.visible = false }
                             Text { x: 2; visible: !parent.text; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Contraseña de «%1»").arg(wpw.ssid); color: Theme.textSecondary; font: parent.font } }
             }
-        }
+        } }
 
         // 11 Bluetooth
-        Column {
-            y: 11; visible: win.page === 11; width: parent.width; spacing: 10
+        Page { idx: 11; sourceComponent: Column {
+            spacing: 10
             onVisibleChanged: if (visible && SystemStatus.bluetoothOn) Quick.scanBluetooth()
+            Component.onCompleted: if (SystemStatus.bluetoothOn) Quick.scanBluetooth()
             Group {
                 Row2 { label: qsTr("Bluetooth"); value: ""
                        Switch { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
@@ -878,16 +893,17 @@ AppWindow {
                     Hint { visible: Quick.btDevices.length === 0; padding: 10; text: Quick.busy ? qsTr("Buscando dispositivos…") : qsTr("No hay dispositivos") }
                 }
             }
-        }
+        } }
 
         // 12 Pantallas (como macOS: monitor con el fondo actual y la resolución en una lista agrupada)
-        Column {
+        Page { idx: 12; sourceComponent: Column {
             id: dispPage
-            y: 11; visible: win.page === 12; width: parent.width; spacing: 10
+            spacing: 10
             property string chosen: Quick.savedDisplayMode()
             property string hz: Quick.savedRefreshRate()
             property string esc: Quick.savedUiScale()
             onVisibleChanged: if (visible) { Quick.listDisplayModes(); chosen = Quick.savedDisplayMode(); hz = Quick.savedRefreshRate() }
+            Component.onCompleted: { Quick.listDisplayModes(); chosen = Quick.savedDisplayMode(); hz = Quick.savedRefreshRate() }
             Item {
                 width: parent.width; height: 196
                 Rectangle {
@@ -996,11 +1012,11 @@ AppWindow {
                 Row2 { label: qsTr("Gráficos"); value: Render.software ? Render.gpuSummary : Render.gpuSummary + " · " + (Render.backend === "vulkan" ? "Vulkan" : "OpenGL") }
             }
             Hint { width: parent.width; text: qsTr("«Automática» ajusta los efectos (cristal, desenfoque, sombras, animaciones) al equipo, a la batería y a la temperatura, y baja un nivel si se pierden fotogramas. Sin aceleración 3D no se puede subir por encima de «Eficiente».") }
-        }
+        } }
 
         // 13 Teclado
-        Column {
-            y: 11; visible: win.page === 13; width: parent.width; spacing: 10
+        Page { idx: 13; sourceComponent: Column {
+            spacing: 10
             property string current: Quick.keyboardLayout()
             Section { text: qsTr("Fuentes de entrada") }
             Rectangle {
@@ -1024,11 +1040,11 @@ AppWindow {
                 }
             }
             Hint { width: parent.width; text: qsTr("La distribución se aplica al momento y se recuerda al iniciar sesión. Atajos: Súper+F1.") }
-        }
+        } }
 
         // 14 Fecha y hora
-        Column {
-            y: 11; visible: win.page === 14; width: parent.width; spacing: 10
+        Page { idx: 14; sourceComponent: Column {
+            spacing: 10
             Group {
                 Row2 { label: qsTr("Formato de 24 horas"); value: ""
                        Switch { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
@@ -1036,22 +1052,22 @@ AppWindow {
                 Row2 { label: qsTr("Hora y fecha automáticas"); value: qsTr("Activado (systemd-timesyncd)") }
             }
             Hint { width: parent.width; text: qsTr("La barra de menús muestra la fecha y la hora como en macOS («Dom 15 nov 12:19 a.m.»); con 24 horas, «Dom 15 nov 0:19».") }
-        }
+        } }
 
         // 9 Notificaciones
-        Column {
-            y: 11; visible: win.page === 9; width: parent.width; spacing: 10
+        Page { idx: 9; sourceComponent: Column {
+            spacing: 10
             Group {
                 Row2 { label: qsTr("No molestar"); value: ""
                        Switch { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
                                 on: Settings.mode === "focus"; onToggled: (v) => Settings.mode = v ? "focus" : "" } }
             }
             Hint { width: parent.width; text: qsTr("Con «No molestar» las notificaciones se guardan en el Centro de notificaciones sin mostrarse. Ábrelo pulsando la fecha y la hora.") }
-        }
+        } }
 
         // 1 Sonido
-        Column {
-            y: 11; visible: win.page === 1; width: parent.width; spacing: 10
+        Page { idx: 1; sourceComponent: Column {
+            spacing: 10
             Section { text: qsTr("Efectos de sonido") }
             Group {
                 SwRow { label: qsTr("Reproducir efectos de sonido de la interfaz"); on: Settings.sounds; onToggled: (v) => Settings.sounds = v }
@@ -1081,11 +1097,11 @@ AppWindow {
                        Icon { anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; name: "audio-volume-high-symbolic"; size: 16; color: Theme.textSecondary } }
                 SwRow { label: qsTr("Silenciar"); on: SystemStatus.muted; onToggled: SystemStatus.toggleMute() }
             }
-        }
+        } }
 
         // 2 Red
-        Column {
-            y: 11; visible: win.page === 2; width: parent.width; spacing: 10
+        Page { idx: 2; sourceComponent: Column {
+            spacing: 10
             Group {
                 Row2 { label: qsTr("Estado"); value: SystemStatus.online ? qsTr("Conectado") : qsTr("Sin conexión") }
                 Row2 { label: qsTr("Conexión"); value: SystemStatus.connection !== "" ? SystemStatus.connection : "—" }
@@ -1099,11 +1115,11 @@ AppWindow {
                 Switch { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter
                          on: SystemStatus.wifiEnabled; onToggled: (v) => SystemStatus.setWifi(v) }
             }
-        }
+        } }
 
         // 3 Energía
-        Column {
-            y: 11; visible: win.page === 3; width: parent.width; spacing: 10
+        Page { idx: 3; sourceComponent: Column {
+            spacing: 10
             Group {
                 Row2 { label: qsTr("Fuente de alimentación"); value: SystemStatus.hasBattery ? qsTr("Batería") : qsTr("Corriente eléctrica") }
                 Row2 { visible: SystemStatus.hasBattery; label: qsTr("Carga"); value: SystemStatus.batteryPercent + " %" }
@@ -1135,11 +1151,11 @@ AppWindow {
                 EnergyRow { label: qsTr("Reposo"); key: "reposo_ac"; def: 0; mins: [15, 30, 60, 120, 0] }
             }
             Hint { width: parent.width; text: qsTr("Al apagarse la pantalla, el equipo se bloquea. Los vídeos a pantalla completa y las llamadas evitan que se apague. Al cerrar la tapa del portátil entra en reposo.") }
-        }
+        } }
 
         // 4 Usuarios
-        Column {
-            y: 11; visible: win.page === 4; width: parent.width; spacing: 10
+        Page { idx: 4; sourceComponent: Column {
+            spacing: 10
             Repeater {
                 model: Users.users
                 Rectangle {
@@ -1170,11 +1186,11 @@ AppWindow {
                     }
                 }
             }
-        }
+        } }
 
         // 17 Actualización de software
-        Column {
-            y: 11; visible: win.page === 17; width: parent.width; spacing: 10
+        Page { idx: 17; sourceComponent: Column {
+            spacing: 10
             Group {
                 id: upd
                 property string state: ""          // "", "buscando", "al-dia", "hay", "error"
@@ -1206,11 +1222,11 @@ AppWindow {
                                   text: qsTr("Ver…"); onClicked: Launcher.run("bc-ctl", ["whatsnew"]) } }
             }
             Hint { width: parent.width; text: qsTr("Las actualizaciones llegan firmadas desde el repositorio de BC OS: escritorio, apps, ajustes y sistema. Al terminar, reinicia el ordenador para que se aplique todo.") }
-        }
+        } }
 
         // 20 Inicio de sesión
-        Column {
-            y: 11; visible: win.page === 20; width: parent.width; spacing: 10
+        Page { idx: 20; sourceComponent: Column {
+            spacing: 10
             Group {
                 Repeater {
                     model: Sessions.sessions
@@ -1233,11 +1249,11 @@ AppWindow {
                        SmallBtn { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
                                   text: qsTr("Abrir…"); onClicked: Launcher.run("bc-ctl", ["welcome"]) } }
             }
-        }
+        } }
 
         // 21 Instantáneas del sistema
-        Column {
-            y: 11; visible: win.page === 21; width: parent.width; spacing: 10
+        Page { idx: 21; sourceComponent: Column {
+            spacing: 10
             Group {
                 id: snapGroup
                 property var list: win.page === 21 ? Quick.snapshots() : []
@@ -1255,11 +1271,11 @@ AppWindow {
                 }
             }
             Hint { width: parent.width; text: qsTr("Se guarda una antes de cada actualización o instalación. Restaurar vuelve a las versiones de entonces.") }
-        }
+        } }
 
         // 22 Rendimiento
-        Column {
-            y: 11; visible: win.page === 22; width: parent.width; spacing: 10
+        Page { idx: 22; sourceComponent: Column {
+            spacing: 10
             Group {
                 Row2 { id: eqRow; label: qsTr("Este equipo es"); value: ""
                        property string kind: Quick.machineKind()
@@ -1291,11 +1307,11 @@ AppWindow {
                                                            : (Quick.hasGpu() ? qsTr("Detectado: equipo físico con GPU (desenfoque, sombras y esquinas por GPU). ")
                                                                              : qsTr("Detectado: equipo físico sin GPU utilizable. ")))
                          + qsTr("Los cambios se aplican al volver a iniciar sesión.") }
-        }
+        } }
 
         // 24 Envío cercano
-        Column {
-            y: 11; visible: win.page === 24; width: parent.width; spacing: 10
+        Page { idx: 24; sourceComponent: Column {
+            spacing: 10
             HeaderCard { m: win.subs.find((x) => x.idx === 24); text: qsTr("Manda archivos a equipos de tu misma red, cifrados y sin pasar por internet.") }
             Group {
                 SwRow { label: qsTr("Recibir de equipos de la red local"); on: Settings.nearbyShare; onToggled: (v) => Settings.nearbyShare = v }
@@ -1306,12 +1322,12 @@ AppWindow {
                                    Text { anchors.right: parent.right; visible: parent.text === "" && !parent.activeFocus; text: qsTr("El del sistema"); color: Theme.textSecondary; font: parent.font } } }
             }
             Hint { width: parent.width; text: qsTr("Siempre se pregunta antes de recibir y los archivos van a Descargas. Para enviar: en Archivos, Compartir ▸ Enviar a un equipo cercano. Con iPhone, Android, Windows y macOS funciona mediante la app gratuita LocalSend, abierta en los dos lados.") }
-        }
+        } }
 
         // 23 Huella y contraseña
-        Column {
+        Page { idx: 23; sourceComponent: Column {
             id: fpPage
-            y: 11; visible: win.page === 23; width: parent.width; spacing: 10
+            spacing: 10
             readonly property var free: ["right-index-finger", "left-index-finger", "right-thumb", "left-thumb", "right-middle-finger", "left-middle-finger", "right-ring-finger", "left-ring-finger"].filter((f) => Fingerprints.fingers.indexOf(f) < 0)
             HeaderCard { m: win.pages.find((x) => x.idx === 23); text: qsTr("Autoriza instalaciones y cambios del sistema con el dedo o con tu contraseña.") }
             Section { text: qsTr("Huellas") }
@@ -1347,11 +1363,11 @@ AppWindow {
                        SmallBtn { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Cambiar…"); onClicked: Launcher.run("bc-terminal", ["-e", "sh", "-c", "passwd; printf '\\n%s ' \"$1\"; read -r _", "sh", qsTr("Pulsa Intro para cerrar.")]) } }
             }
             Hint { width: parent.width; text: qsTr("La pantalla de bloqueo y el inicio de sesión siguen pidiendo la contraseña.") }
-        }
+        } }
 
         // 5 Información (como «Acerca de este Mac»)
-        Column {
-            y: 11; visible: win.page === 5; width: parent.width; spacing: 10
+        Page { idx: 5; sourceComponent: Column {
+            spacing: 10
             Item {
                 width: parent.width; height: 158
                 RoundGrad { anchors.horizontalCenter: parent.horizontalCenter; y: 10; width: 96; height: 96; radius: 22; from: "#2B2F6E"; to: "#0B1033"
@@ -1375,12 +1391,12 @@ AppWindow {
                 LinkRow { m: win.subs.find(x => x.idx === 18) }
             }
             Hint { width: parent.width; text: qsTr("Creado por Borja Candel. LIGERO. POTENTE. FLUIDO.") }
-        }
+        } }
 
         // 18 Almacenamiento: barra por categorías con datos reales del disco
-        Column {
+        Page { idx: 18; sourceComponent: Column {
             id: disk
-            y: 11; visible: win.page === 18; width: parent.width; spacing: 10
+            spacing: 10
             property var sizes: null
             Connections { target: Quick; function onStorageScanned(m) { disk.sizes = m } }
             readonly property var cats: [ { k: "documentos", t: qsTr("Documentos"), c: "#FF9F0A", i: "folder-documents-symbolic", p: "Documentos" }, { k: "descargas", t: qsTr("Descargas"), c: "#0A84FF", i: "folder-download-symbolic" },
@@ -1416,11 +1432,11 @@ AppWindow {
                            Label { x: 48; anchors.verticalCenter: parent.verticalCenter; text: dr.modelData.t } }
                 }
             }
-        }
+        } }
 
         // 19 Idioma y región
-        Column {
-            y: 11; visible: win.page === 19; width: parent.width; spacing: 10
+        Page { idx: 19; sourceComponent: Column {
+            spacing: 10
             Group {
                 Row2 { label: qsTr("Idioma"); value: ""
                        PopSel { anchors.right: parent.right; anchors.rightMargin: 13; anchors.verticalCenter: parent.verticalCenter
@@ -1431,7 +1447,7 @@ AppWindow {
                 Row2 { label: qsTr("Formato de número"); value: { const l = Qt.locale(Settings.language); return ["1", "234", "567"].join(l.groupSeparator) + l.decimalPoint + "89" } }
             }
             Hint { width: parent.width; text: qsTr("El idioma se aplica al volver a iniciar sesión.") }
-        }
+        } }
     }
     OverlayScroll { flick: pageFlick; edge: -17; insetTop: 2; insetBottom: 8 }
 }

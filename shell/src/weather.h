@@ -37,12 +37,12 @@ public:
     // Interpreta la respuesta de Open-Meteo; «at» fija la hora actual (pruebas)
     bool parse(const QByteArray &json, const QDateTime &at = QDateTime());
     static QString cityFromZone(const QString &zone);           // «Europe/Madrid» → «Madrid»
+    void load();          // relee la última consulta guardada
 signals:
     void changed();
     void activeChanged();
     void resultsChanged();
 private:
-    void load();
     void save() const;
     void locate();
     QNetworkAccessManager *net();
