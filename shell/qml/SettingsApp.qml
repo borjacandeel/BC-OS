@@ -1409,6 +1409,8 @@ AppWindow {
             id: disk
             spacing: 10
             property var sizes: null
+            function rescan() { reT.n = 0; reT.restart() }
+            Timer { id: reT; property int n: 0; interval: 1500; repeat: true; onTriggered: { Quick.scanStorage(); if (++n >= 4) stop() } }
             Connections { target: Quick; function onStorageScanned(m) { disk.sizes = m } }
             readonly property var cats: [ { k: "documentos", t: qsTr("Documentos"), c: "#FF9F0A", i: "folder-documents-symbolic", p: "Documentos" }, { k: "descargas", t: qsTr("Descargas"), c: "#0A84FF", i: "folder-download-symbolic" },
                                           { k: "imagenes", t: qsTr("Imágenes"), c: "#FFD60A", i: "folder-pictures-symbolic" }, { k: "musica", t: qsTr("Música"), c: "#FF375F", i: "folder-music-symbolic" },
@@ -1416,7 +1418,7 @@ AppWindow {
                                           { k: "paquetes", t: qsTr("Paquetes descargados"), c: "#64D2FF", i: "browser-download-symbolic" }, { k: "sistema", t: qsTr("BC OS, apps y otros datos"), c: "#8E8E93", i: "emblem-system-symbolic" } ]
             // Lo que no es de ninguna carpeta (sistema, apps y otros datos) es el resto de lo usado
             readonly property var list: { const s = sizes || {}; let sum = 0; for (const k in s) sum += s[k]
-                return cats.map(c => ({ t: c.t, c: c.c, i: c.i, b: c.k === "sistema" ? Math.max(0, Monitor.diskUsed - sum) : (s[c.k] || 0) })).filter(c => c.b > 0).sort((a, b) => b.b - a.b) }
+                return cats.map(c => ({ k: c.k, t: c.t, c: c.c, i: c.i, b: c.k === "sistema" ? Math.max(0, Monitor.diskUsed - sum) : (s[c.k] || 0) })).filter(c => c.b > 0).sort((a, b) => b.b - a.b) }
             Group {
                 Item {
                     width: parent.width; height: 86
@@ -1439,6 +1441,16 @@ AppWindow {
                 Repeater {
                     model: disk.list
                     Row2 { id: dr; required property var modelData; label: ""; value: Monitor.formatBytes(modelData.b); height: 42
+                           // Lo que se puede liberar de una vez, a la izquierda de su tamaño; pide confirmarlo con otro clic
+                           SmallBtn { id: lib; visible: modelData.k === "papelera" || modelData.k === "paquetes"
+                                      property bool seguro: false
+                                      x: parent.width - 100 - width; anchors.verticalCenter: parent.verticalCenter
+                                      text: seguro ? qsTr("¿Seguro?") : modelData.k === "papelera" ? qsTr("Vaciar") : qsTr("Limpiar")
+                                      onClicked: { if (!seguro) { seguro = true; libOff.restart(); return }
+                                          seguro = false
+                                          if (modelData.k === "papelera") Files.emptyTrash(); else Launcher.run("pkexec", ["/usr/lib/bc/bc-paquetes", "limpiar"])
+                                          disk.rescan() }
+                                      Timer { id: libOff; interval: 4000; onTriggered: lib.seguro = false } }
                            SymTile { x: 13; anchors.verticalCenter: parent.verticalCenter; size: 22; m: ({ icon: dr.modelData.i, c: dr.modelData.c }) }
                            Label { x: 48; anchors.verticalCenter: parent.verticalCenter; text: dr.modelData.t } }
                 }

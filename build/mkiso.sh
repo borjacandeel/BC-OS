@@ -50,7 +50,8 @@ mksquashfs "$R" "$T/iso/arch/$ARCH/airootfs.sfs" $COMP -b 1M -noappend -quiet \
 sha512sum "$T/iso/arch/$ARCH/airootfs.sfs" | sed "s| .*/| |" > "$T/iso/arch/$ARCH/airootfs.sha512"
 
 # 3) imagen EFI (FAT) con GRUB de BC OS (tema; systemd-boot si no hay GRUB), kernel e initramfs live
-OPTS="archisobasedir=arch archisolabel=$LABEL rw quiet splash plymouth.ignore-serial-consoles $CON lang=es_ES"
+# La sesión de prueba guarda sus cambios en la RAM: 256 MB por defecto, que se llenaban enseguida («40 MB disponibles»)
+OPTS="cow_spacesize=60% archisobasedir=arch archisolabel=$LABEL rw quiet splash plymouth.ignore-serial-consoles $CON lang=es_ES"
 G="$T/gesp"; mkdir -p "$G/loader/entries"
 printf 'default live.conf\ntimeout 5\nconsole-mode max\n' > "$G/loader/loader.conf"
 printf 'title   BC OS (live)\nlinux   /%s\ninitrd  /initramfs-live.img\noptions %s\n' "$KIMG" "$OPTS" > "$G/loader/entries/live.conf"

@@ -17,6 +17,9 @@ Item {
     property string icon: ""
     signal dismissed()
 
+    // Debajo de todo por ser el primero, no con «z: -1»: detrás de la tarjeta, el gesto de deslizar se quedaba el clic
+    MouseArea { id: hov; anchors.fill: parent; hoverEnabled: true; onClicked: { if (Notifications.activate()) return; if (!UiState.classic) { card.dismissed(); UiState.toggleNotifCenter() } } }
+
     Glass { id: glass; visible: !UiState.classic; anchors.fill: parent; radius: card.px(Theme.cardRadius); tintBoost: 0.3 }
     Rectangle { visible: UiState.classic; anchors.fill: parent; radius: card.px(22); color: Theme.panelFill; border.width: card.px(1); border.color: Theme.hairline }
 
@@ -45,5 +48,4 @@ Item {
         Icon { anchors.centerIn: parent; name: Icons.closeX; size: card.px(18); }
         MouseArea { anchors.fill: parent; onClicked: card.dismissed() }
     }
-    MouseArea { id: hov; anchors.fill: parent; hoverEnabled: true; z: -1; onClicked: { if (Notifications.activate()) return; if (!UiState.classic) { card.dismissed(); UiState.toggleNotifCenter() } } }
 }

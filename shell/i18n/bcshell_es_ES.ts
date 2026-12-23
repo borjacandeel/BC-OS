@@ -4398,6 +4398,14 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <source>Carpeta</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>El disco está casi lleno</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quedan %1. Pulsa para ver qué ocupa sitio y liberarlo.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>QuickLookCard</name>
@@ -5766,6 +5774,18 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Hyprland necesita aceleración 3D: si no está activa, se entrará con sway. </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>¿Seguro?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vaciar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Limpiar</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

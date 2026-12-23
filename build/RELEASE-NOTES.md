@@ -9,6 +9,7 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 - **Vista rápida como la de macOS**: un clic elige el archivo y Espacio lo enseña por encima de todas las ventanas, creciendo desde su icono. Flechas para pasar de uno a otro, ⌥Espacio a pantalla completa, y varios a la vez con su índice. Enseña imágenes, PDF, vídeo, audio, texto, código y carpetas, también en el escritorio.
 - **El escritorio se maneja con el teclado**: flechas, Intro para renombrar, ⌘⌫ a la papelera y ⌘O para abrir.
 - Avisa si se quita una unidad sin expulsarla, o si no se puede expulsar porque algo la está usando.
+- **Aviso de disco casi lleno**, que abre Ajustes ▸ Almacenamiento; allí se vacía la Papelera y se borran los paquetes descargados viejos. La sesión de prueba de la ISO tiene más sitio (antes, 256 MB).
 - Arrastrar archivos entre unidades distintas los copia, como en macOS.
 
 **Más rápido**
@@ -23,6 +24,7 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 - **Menú de arranque nuevo**: negro, sobrio y a pantalla completa, en lugar del recuadro azul de 800×600.
 - **Borde de las ventanas**: ya no deja ver el escritorio a través.
 - **Redimensionar**: el puntero ya no desaparece justo en el borde, y la Terminal se puede coger desde todos sus bordes.
+- **Los avisos responden al clic**: el gesto de deslizar se lo quedaba y no pasaba nada.
 - **Aviso de actualizaciones**: al pulsarlo se abre la Terminal, pide la contraseña y actualiza.
 - **Máquinas virtuales**: tras reiniciar, la pantalla de inicio usa la resolución que elegiste.
 - **VirtualBox en Mac (ARM64): el kernel nuevo ya no deja el equipo sin pantalla.** Su pantalla depende de un módulo de BC OS que solo venía para el kernel de la imagen; ahora llega con cada actualización y, si para un kernel aún no lo hay, ese kernel espera.

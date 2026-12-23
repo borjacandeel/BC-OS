@@ -4406,6 +4406,14 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <source>Carpeta</source>
         <translation>Folder</translation>
     </message>
+    <message>
+        <source>El disco está casi lleno</source>
+        <translation>Your disk is almost full</translation>
+    </message>
+    <message>
+        <source>Quedan %1. Pulsa para ver qué ocupa sitio y liberarlo.</source>
+        <translation>%1 left. Click to see what is using space and free it up.</translation>
+    </message>
 </context>
 <context>
     <name>QuickLookCard</name>
@@ -5775,6 +5783,18 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Hyprland necesita aceleración 3D: si no está activa, se entrará con sway. </source>
         <translation>Hyprland needs 3D acceleration: if it is off, sway will be used instead. </translation>
+    </message>
+    <message>
+        <source>¿Seguro?</source>
+        <translation>Are you sure?</translation>
+    </message>
+    <message>
+        <source>Vaciar</source>
+        <translation>Empty</translation>
+    </message>
+    <message>
+        <source>Limpiar</source>
+        <translation>Clean Up</translation>
     </message>
 </context>
 <context>

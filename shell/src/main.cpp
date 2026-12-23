@@ -8,7 +8,10 @@
 #include <QSettings>
 #include <QTimer>
 #include <QElapsedTimer>
+#include <QDir>
 #include <QFile>
+#include <QLocale>
+#include <QStorageInfo>
 #include <QMutex>
 #include "revision.h"
 #include "peek.h"
@@ -223,6 +226,22 @@ int main(int argc, char *argv[]) {
         });
         qmlRegisterSingletonInstance("BCShell", 1, 0, "AppActions", &actions);
         QObject::connect(&volumes, &Volumes::notice, &notifications, [&notifications](const QString &t, const QString &b) { notifications.push("BC OS", t, b, "drive-removable-media-usb", 8000); });
+        // Disco casi lleno, como en macOS: un aviso al quedar menos de 1 GB (y otro si después de liberar vuelve a pasar)
+        auto lleno = std::make_shared<bool>(false);
+        auto mirarDisco = [&notifications, lleno] {
+            const QStorageInfo st(QDir::homePath());
+            const qint64 libre = st.bytesAvailable(), limite = qEnvironmentVariable("BC_DISCO_MIN", "1000000000").toLongLong();
+            if (!st.isValid() || libre > limite * 3 / 2) { *lleno = false; return; }
+            if (*lleno || libre > limite) return;
+            *lleno = true;
+            notifications.push("BC OS", QObject::tr("El disco está casi lleno"),
+                               QObject::tr("Quedan %1. Pulsa para ver qué ocupa sitio y liberarlo.").arg(QLocale().formattedDataSize(libre, 1, QLocale::DataSizeSIFormat)),
+                               "drive-harddisk", 15000, {"bc-shell", "--app", "settings", "--open", "almacenamiento"});
+        };
+        if (!(p.isSet(oShot) || p.isSet(oCheck))) {
+            auto *t = new QTimer(&app); t->setTimerType(Qt::VeryCoarseTimer);
+            QObject::connect(t, &QTimer::timeout, &app, mirarDisco); t->start(10 * 60 * 1000); QTimer::singleShot(20000, &app, mirarDisco);
+        }
         if (!(p.isSet(oShot) || p.isSet(oCheck))) { volumes.setAutomount(true); notifServer.start(); shell.start(); polkit.start(); AppPool::instance()->start(); MediaLive::instance(); }
     } else {
         qmlRegisterSingletonInstance("BCShell", 1, 0, "Notifications", &notifClient);
