@@ -54,6 +54,7 @@
 #include "burstmouse.h"
 #include "espera.h"
 #include "miniprovider.h"
+#include "mpris.h"
 #include <QStandardPaths>
 #include <QThreadPool>
 #include "sysbus.h"
@@ -155,6 +156,7 @@ int main(int argc, char *argv[]) {
     Processes processes;
     NotesStore notesStore;
     MusicPlayer music;
+    MprisPlayer::attach(&music);
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Settings", &appSettings);
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Monitor", &monitor);
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Store", &store);

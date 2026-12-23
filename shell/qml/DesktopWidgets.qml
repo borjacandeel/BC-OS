@@ -15,8 +15,7 @@ Item {
 
     // Tapados del todo por una ventana: nadie los ve, así que no se leen datos ni se redibujan
     function tapado(id) {
-        const p = layout[id] ? Qt.point(layout[id][0] * s, layout[id][1] * s) : defPos(id), small = smalls.indexOf(id) >= 0
-        const w = px(small ? Theme.widgetSmall : Theme.widgetW), h = px(heights[id] || Theme.widgetMediumH)
+        const p = posOf(id), w = px(wide(id)), h = px(tall(id))
         const ox = Screen.virtualX, oy = Screen.virtualY      // las ventanas vienen en coordenadas de todas las pantallas
         for (const v of Sway.windows) {
             if (v.minimized || (v.workspace !== undefined && ocultos[v.workspace])) continue
@@ -27,6 +26,10 @@ Item {
     readonly property var ocultos: { const o = {}; for (const e of Sway.workspaces) if (!e.visible) o[e.name] = true; return o }
     function vivo(id) { return root.visible && isOn(id) && !tapado(id) }
     Binding { target: Batteries; property: "active"; value: root.visible || UiState.notifCenterOpen }
+    readonly property bool musicaVisible: vivo("musica")
+    onMusicaVisibleChanged: UiState.mediaWidget = musicaVisible
+    Component.onCompleted: UiState.mediaWidget = musicaVisible
+    Binding { target: Quick; property: "active"; value: root.musicaVisible || UiState.centerOpen }
     Binding { target: Weather; property: "active"; value: root.vivo("tiempo") || UiState.notifCenterOpen }
     // Solo si el widget «Uso del equipo» está puesto: antes leía todos los procesos cada 2 s aunque no se viera (tirones)
     Binding { target: Monitor; property: "active"; value: root.vivo("app") && WidgetHost.widgets.length === 0 }
@@ -37,7 +40,15 @@ Item {
         const l = Object.assign({}, layout); l[id] = [Math.round(x / s), Math.round(y / s)]
         Settings.widgetLayout = JSON.stringify(l)
     }
-    function resetLayout() { const l = {}; if (layout._activos) l._activos = layout._activos; if (layout._centro) l._centro = layout._centro; Settings.widgetLayout = JSON.stringify(l) }
+    // Solo los widgets: los iconos del escritorio guardan ahí también sus sitios y no se tocan
+    function resetLayout() { const l = Object.assign({}, layout); for (const k in sizes) delete l[k]; Settings.widgetLayout = JSON.stringify(l) }
+    // Tamaños como en macOS: pequeño (164×164), mediano (344×164) y grande (344×344); el primero es el de fábrica
+    readonly property var sizes: ({ baterias: ["m", "p"], app: ["m"], recordatorios: ["m", "g"], tiempo: ["m"], calendario: ["p", "m"], reloj: ["p"], musica: ["p", "m"], fotos: ["p", "m", "g"] })
+    function sizeOf(id) { const l = sizes[id] || ["m"], t = (layout._tam || {})[id]; return l.indexOf(t) >= 0 ? t : l[0] }
+    function setSize(id, t) { const l = Object.assign({}, layout), m = Object.assign({}, l._tam || {}); m[id] = t; l._tam = m; Settings.widgetLayout = JSON.stringify(l) }
+    function wide(id) { return sizeOf(id) === "p" ? Theme.widgetSmall : Theme.widgetW }
+    function tall(id) { return sizeOf(id) === "g" ? 2 * Theme.widgetMediumH + Theme.widgetGap : sizeOf(id) === "p" ? Theme.widgetSmall : heights[id] || Theme.widgetMediumH }
+    function posOf(id) { return layout[id] ? Qt.point(layout[id][0] * s, layout[id][1] * s) : defPos(id) }
     function setOn(id, on) {
         const l = Object.assign({}, layout); let a = active.slice()
         if (on && a.indexOf(id) < 0) a.push(id)
@@ -45,9 +56,7 @@ Item {
         l._activos = a; Settings.widgetLayout = JSON.stringify(l)
     }
     // Widgets activos (Editar widgets…): orden de la columna. Por defecto, los de la captura de referencia.
-    readonly property var heights: ({ baterias: Math.max(Theme.widgetMediumH, Math.min(6, Batteries.devices.length) * Theme.batteryRowH), app: Theme.widgetMediumH, recordatorios: Theme.widgetMediumH, tiempo: 164,
-                                      calendario: Theme.widgetSmall, reloj: Theme.widgetSmall })
-    readonly property var smalls: ["calendario", "reloj"]
+    readonly property var heights: ({ baterias: Math.max(Theme.widgetMediumH, Math.min(6, Batteries.devices.length) * Theme.batteryRowH) })
     // Sin baterías (máquina virtual, sobremesa) el widget de baterías no aparece: en su lugar, calendario y reloj
     readonly property bool hayBaterias: Batteries.devices.length > 0
     readonly property var active: (layout._activos || (hayBaterias ? ["baterias", "app", "recordatorios"] : ["calendario", "reloj", "recordatorios"]))
@@ -59,7 +68,7 @@ Item {
         let x = Theme.widgetX, y = Theme.widgetY, rowY = y, half = false
         const maxY = UiState.sh / s - Theme.dockIcon - 40
         for (const k of active) {
-            const h = heights[k] || Theme.widgetMediumH, small = smalls.indexOf(k) >= 0
+            const h = tall(k), small = sizeOf(k) === "p"
             if (small && half) {
                 if (k === id) return Qt.point(px(x + Theme.widgetSmall + Theme.widgetGap) + UiState.dockLeftInset, px(rowY))
                 half = false; y = rowY + h + Theme.widgetGap; continue
@@ -78,29 +87,49 @@ Item {
         id: w
         property string wid
         property int order: 0
-        property real baseH: root.heights[wid] || Theme.widgetMediumH
-        property real baseW: Theme.widgetW
+        readonly property real baseH: root.tall(wid)
+        readonly property real baseW: root.wide(wid)
+        readonly property string tam: root.sizeOf(wid)
+        signal tapped()                 // clic sin arrastrar
         default property alias content: inner.data
         width: root.px(baseW); height: root.px(baseH)
         visible: root.isOn(wid)
-        x: root.layout[wid] ? root.layout[wid][0] * root.s : root.defPos(wid).x
-        y: root.layout[wid] ? root.layout[wid][1] * root.s : root.defPos(wid).y
+        x: root.posOf(wid).x
+        y: root.posOf(wid).y
+        z: grab.drag.active ? 5 : 0
+        function dragged() { if (grab.drag.active || grab.pressed && grab.moved) { grab.moved = true; root.guiding = root.snap(wid, x, y) } }
+        onXChanged: dragged()
+        onYChanged: dragged()
+        Behavior on width { enabled: !Theme.reduced; NumberAnimation { duration: Theme.d(Theme.durPopover); easing: Theme.springSmooth } }
+        Behavior on height { enabled: !Theme.reduced; NumberAnimation { duration: Theme.d(Theme.durPopover); easing: Theme.springSmooth } }
         Glass { anchors.fill: parent; radius: root.px(Theme.widgetRadius); tintBoost: Theme.dark ? 0.42 : 0.18; soft: false }   // oscuro: tinte firme, el mismo tono en todos caiga lo que caiga detrás
         Item { id: inner; anchors.fill: parent; opacity: root.apagado ? 0.78 : 1
                Behavior on opacity { NumberAnimation { duration: Theme.d(320); easing: Theme.springSmooth } } }
         // Arrastrar desde cualquier zona sin controles (como en macOS: se coge el widget entero)
         MouseArea {
+            id: grab
             anchors.fill: parent; z: -1
             acceptedButtons: Qt.LeftButton | Qt.RightButton
+            property bool moved: false
+            onCanceled: root.guiding = null
             drag.target: w; drag.threshold: 6
             drag.minimumX: 0; drag.maximumX: UiState.sw - w.width
             drag.minimumY: UiState.topInset; drag.maximumY: UiState.sh - w.height
-            onReleased: if (drag.active || w.x !== (root.layout[w.wid] ? root.layout[w.wid][0] * root.s : root.defPos(w.wid).x)) root.savePos(w.wid, w.x, w.y)
-            onClicked: (m) => { if (m.button === Qt.RightButton) UiState.openContextMenu([
-                { label: qsTr("Editar widgets…"), cmd: "bc:widgetGallery" },
-                { label: qsTr("Eliminar widget"), cmd: "bc:widgetOff:" + w.wid }, { sep: true },
+            onReleased: {
+                const g = moved ? root.snap(w.wid, w.x, w.y) : null; root.guiding = null
+                if (g) root.savePos(w.wid, g.x, g.y)
+                else if (moved) root.savePos(w.wid, w.x, w.y)
+                // Si vuelve al mismo sitio el valor no cambia: hay que pedirle que vaya
+                if (moved) { w.x = Qt.binding(() => root.posOf(w.wid).x); w.y = Qt.binding(() => root.posOf(w.wid).y) }
+            }
+            onPressed: moved = false
+            onClicked: (m) => { if (m.button === Qt.LeftButton && !moved) w.tapped(); if (m.button === Qt.RightButton) UiState.openContextMenu([
+                { label: qsTr("Editar widgets…"), cmd: "bc:widgetGallery" }]
+                .concat(root.sizes[w.wid].length > 1 ? [{ sep: true }].concat(["p", "m", "g"].filter(t => root.sizes[w.wid].indexOf(t) >= 0).map(t => (
+                    { label: ({ p: qsTr("Pequeño"), m: qsTr("Mediano"), g: qsTr("Grande") })[t], checked: w.tam === t, cmd: "bc:widgetSize:" + w.wid + ":" + t }))) : [])
+                .concat([{ sep: true }, { label: qsTr("Eliminar widget"), cmd: "bc:widgetOff:" + w.wid }, { sep: true },
                 { label: qsTr("Volver a colocar los widgets"), cmd: "bc:widgetsReset" },
-                { label: qsTr("Ocultar widgets"), cmd: "bc:toggleWidgets" } ], w.mapToItem(null, m.x, m.y)) }
+                { label: qsTr("Ocultar widgets"), cmd: "bc:toggleWidgets" } ]), w.mapToItem(null, m.x, m.y)) }
         }
         Behavior on x { enabled: !Theme.reduced; NumberAnimation { duration: Theme.d(Theme.durPopover); easing: Theme.springSmooth } }
         Behavior on y { enabled: !Theme.reduced; NumberAnimation { duration: Theme.d(Theme.durPopover); easing: Theme.springSmooth } }
@@ -108,8 +137,37 @@ Item {
     Connections { target: UiState; function onCommand(kind, arg) {
         if (kind !== "bc") return
         if (arg === "widgetsReset") root.resetLayout()
+        else if (arg.indexOf("widgetSize:") === 0) root.setSize(arg.split(":")[1], arg.split(":")[2])
         else if (arg.indexOf("widgetOff:") === 0) root.setOn(arg.substring(10), false)
         else if (arg.indexOf("widgetOn:") === 0) root.setOn(arg.substring(9), true) } }
+
+    // Guías al colocar: el hueco donde va a caer el widget, alineado con los demás, y las líneas con las que casa
+    property var guiding: null
+    function snap(id, x, y) {
+        const w = px(wide(id)), h = px(tall(id)), gap = px(Theme.widgetGap), near = px(14)
+        const xs = [[px(Theme.widgetX) + UiState.dockLeftInset, 0], [UiState.sw - px(Theme.widgetX) - w, w]], ys = [[px(Theme.widgetY), 0]]
+        for (const k of active) {
+            if (k === id) continue
+            const p = posOf(k), W = px(wide(k)), H = px(tall(k))
+            xs.push([p.x, 0], [p.x + W - w, w], [p.x + W + gap, 0], [p.x - gap - w, w])
+            ys.push([p.y, 0], [p.y + H - h, h], [p.y + H + gap, 0], [p.y - gap - h, h])
+        }
+        const free = (X, Y) => X >= 0 && Y >= UiState.topInset && X + w <= UiState.sw && Y + h <= UiState.sh
+                               && !active.some(k => { if (k === id) return false; const p = posOf(k); return X < p.x + px(wide(k)) - 1 && X + w > p.x + 1 && Y < p.y + px(tall(k)) - 1 && Y + h > p.y + 1 })
+        const best = (l, v) => l.reduce((a, c) => Math.abs(c[0] - v) <= near && (!a || Math.abs(c[0] - v) < Math.abs(a[0] - v)) ? c : a, null)
+        const at = (bx, by) => ({ x: bx ? bx[0] : x, y: by ? by[0] : y, w: w, h: h, lx: bx ? bx[0] + bx[1] : -1, ly: by ? by[0] + by[1] : -1 })
+        const bx = best(xs, x), by = best(ys, y), r = at(bx, by)
+        if ((bx || by) && free(r.x, r.y)) return r
+        if (free(x, y)) return null
+        // Encima de otro: al hueco libre alineado más cercano, como macOS
+        let win = null, far = 1e9
+        for (const a of xs) for (const b of ys) { const d = Math.hypot(a[0] - x, b[0] - y); if (d < far && free(a[0], b[0])) { far = d; win = at(a, b) } }
+        return win
+    }
+    Rectangle { visible: root.guiding !== null; x: root.guiding ? root.guiding.x : 0; y: root.guiding ? root.guiding.y : 0; width: root.guiding ? root.guiding.w : 0; height: root.guiding ? root.guiding.h : 0
+                radius: root.px(Theme.widgetRadius); color: Qt.rgba(1, 1, 1, 0.14); border.width: 2; border.color: Qt.rgba(1, 1, 1, 0.7) }
+    Rectangle { visible: root.guiding !== null && root.guiding.lx >= 0; x: root.guiding ? root.guiding.lx : 0; y: UiState.topInset; width: 1; height: UiState.sh - y; color: Theme.accent; opacity: 0.8 }
+    Rectangle { visible: root.guiding !== null && root.guiding.ly >= 0; y: root.guiding ? root.guiding.ly : 0; width: UiState.sw; height: 1; color: Theme.accent; opacity: 0.8 }
 
     component Label: Text {
         color: Theme.label; font.family: Theme.font; font.pixelSize: root.px(Theme.widgetBodyPx)
@@ -134,7 +192,7 @@ Item {
         readonly property var devs: Batteries.devices.length > 0 ? Batteries.devices
                                    : [{ name: qsTr("Este equipo"), percent: -1, kind: "laptop", charging: false }]
         Repeater {
-            model: Math.min(6, batW.devs.length)      // tantas filas como aparatos: el widget mide lo que ocupan
+            model: batW.tam === "p" ? 0 : Math.min(6, batW.devs.length)      // tantas filas como aparatos: el widget mide lo que ocupan
             delegate: Item {
                 required property int index
                 readonly property var dev: batW.devs[index] || null
@@ -156,10 +214,12 @@ Item {
         }
     }
 
+    BatteryRings { parent: batW; visible: batW.tam === "p"; anchors.fill: parent; u: root.s }
+
     // ---- 2. Widget de app (o «Uso del equipo») --------------------------------------------------
     Widget {
         id: appW
-        wid: "app"; order: 1; baseH: Theme.widgetMediumH
+        wid: "app"; order: 1
         readonly property var info: WidgetHost.widgets.length > 0 ? WidgetHost.widgets[0] : {
             title: qsTr("Uso del equipo"), icon: "power-profile-performance-symbolic",
             rows: [ { label: qsTr("CPU"), detail: Monitor.cpu.toFixed(0) + " %", value: Monitor.cpu / 100, hasValue: true, right: (100 - Monitor.cpu).toFixed(0) + qsTr("% libre") },
@@ -272,15 +332,18 @@ Item {
     // ---- 4. Calendario (pequeño, 164×164, calcado del de macOS 27) ------------------------------
     Widget {
         id: calW
-        wid: "calendario"; baseH: Theme.widgetSmall; baseW: Theme.widgetSmall
+        onTapped: Launcher.run("bc-shell", ["--app", "calendar"])
+        wid: "calendario"
         property date now: new Date()
         Timer { interval: 60000; running: calW.visible; repeat: true; triggeredOnStart: true; onTriggered: calW.now = (AppConfig.fixedTime !== "" ? new Date(AppConfig.fixedTime) : new Date()) }
         readonly property int first: (new Date(now.getFullYear(), now.getMonth(), 1).getDay() + 6) % 7
         readonly property int days: new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
         readonly property real colW: root.px(19.4)
-        Label { x: root.px(17); y: root.px(12); text: calW.now.toLocaleDateString(Qt.locale(AppConfig.language), "MMMM").toUpperCase()
+        CalendarCard { visible: calW.tam === "m"; anchors.fill: parent; u: root.s; now: calW.now; clickable: false }
+        Label { visible: calW.tam === "p"; x: root.px(17); y: root.px(12); text: calW.now.toLocaleDateString(Qt.locale(AppConfig.language), "MMMM").toUpperCase()
                 color: Theme.systemRed; font.pixelSize: root.px(11); font.weight: Font.Bold; font.letterSpacing: 0.2 }
         Grid {
+            visible: calW.tam === "p"
             x: root.px(14); y: root.px(28); columns: 7; rowSpacing: root.px(0)
             Repeater { model: Theme.weekInitials
                 Label { required property string modelData; required property int index; width: calW.colW; height: root.px(17.5); horizontalAlignment: Text.AlignHCenter
@@ -299,7 +362,7 @@ Item {
     // ---- 5. Reloj (pequeño) -------------------------------------------------------------------
     Widget {
         id: clockW
-        wid: "reloj"; baseH: Theme.widgetSmall; baseW: Theme.widgetSmall
+        wid: "reloj"
         property date now: new Date()
         Timer { interval: 60050 - (Date.now() % 60000); running: clockW.visible; repeat: true; triggeredOnStart: true; onTriggered: { clockW.now = (AppConfig.fixedTime !== "" ? new Date(AppConfig.fixedTime) : new Date()); interval = 60050 - (Date.now() % 60000) } }   // al minuto (antes cada segundo)
         Label { x: root.px(17); y: root.px(14)
@@ -323,5 +386,56 @@ Item {
         }
         Label { x: root.px(17); anchors.bottom: parent.bottom; anchors.bottomMargin: root.px(14)
                 text: clockW.now.toLocaleTimeString(Qt.locale(AppConfig.language), "H:mm"); font.pixelSize: root.px(28); font.letterSpacing: Theme.track(root.px(28)); font.weight: Font.DemiBold }
+    }
+    // ---- 6. Música: lo que suena en cualquier app, con su carátula y los controles ----------------
+    Widget {
+        id: musW
+        wid: "musica"
+        readonly property var m: Quick.media
+        readonly property bool on: !!m.available
+        readonly property string art: on && m.art && m.art.indexOf("file://") === 0 ? decodeURIComponent(m.art.substring(7)) : ""
+        readonly property bool wideOne: tam === "m"
+        onTapped: Launcher.run("bc-shell", ["--app", "music"])
+        CoverArt { id: musArt; x: root.px(16); y: root.px(16); width: root.px(musW.wideOne ? 132 : 56); height: width; radius: root.px(musW.wideOne ? 14 : 10)
+                   path: musW.art; name: musW.on ? musW.m.title : "Música" }
+        Item {
+            x: musW.wideOne ? musArt.x + musArt.width + root.px(16) : root.px(16); width: musW.width - x - root.px(16)
+            y: root.px(musW.wideOne ? 26 : 80); height: root.px(40)
+            Label { id: musT; width: parent.width; text: musW.on ? musW.m.title : qsTr("Nada en reproducción"); font.pixelSize: root.px(musW.wideOne ? 15 : 13); font.weight: Font.DemiBold
+                    wrapMode: musW.wideOne ? Text.Wrap : Text.NoWrap; maximumLineCount: musW.wideOne ? 2 : 1; elide: Text.ElideRight }
+            Label { anchors.top: musT.bottom; anchors.topMargin: root.px(1); width: parent.width; text: musW.on ? musW.m.artist : qsTr("Abre Música"); color: Theme.labelSecondary; font.pixelSize: root.px(12) }
+        }
+        Row {
+            anchors.bottom: parent.bottom; anchors.bottomMargin: root.px(musW.wideOne ? 18 : 10); opacity: musW.on ? 1 : 0.4
+            x: musW.wideOne ? musArt.x + musArt.width + root.px(8) : (musW.width - width) / 2; spacing: root.px(4)
+            Repeater {
+                model: [{ c: "previous", i: "" }, { c: "play-pause", i: musW.on && musW.m.playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic" }, { c: "next", i: "" }]
+                Rectangle { required property var modelData; width: root.px(38); height: root.px(32); radius: height / 2; color: musMa.containsMouse && musW.on ? Theme.fillHover : "transparent"
+                            Icon { anchors.centerIn: parent; name: modelData.i; size: root.px(24); color: Theme.label; visible: modelData.i !== "" }
+                            SkipGlyph { anchors.centerIn: parent; u: root.s; visible: modelData.i === ""; back: modelData.c === "previous" }
+                            MouseArea { id: musMa; anchors.fill: parent; hoverEnabled: true; onClicked: if (musW.on) Quick.mediaCommand(modelData.c) } }
+            }
+        }
+    }
+    // ---- 7. Fotos: una de tu carpeta Imágenes, que cambia cada media hora ---------------------------
+    Widget {
+        id: phoW
+        wid: "fotos"
+        property var list: []
+        property int turn: 0
+        readonly property string now: list.length ? list[turn % list.length] : ""
+        function read() { list = Quick.recentPhotos(40) }
+        onVisibleChanged: if (visible) read()
+        Component.onCompleted: if (visible) read()
+        Timer { interval: 1800000; running: root.vivo("fotos"); repeat: true; onTriggered: { phoW.read(); phoW.turn++ } }
+        onTapped: if (phoW.now !== "") Launcher.run("bc-shell", ["--app", "preview", "--open", phoW.now])
+        Image { anchors.fill: parent; asynchronous: true; smooth: true
+                source: phoW.now === "" || width < 20 ? "" : "image://caratula/r" + root.px(Theme.widgetRadius) + "@" + root.px(phoW.baseW) + "x" + root.px(phoW.baseH) + "/" + encodeURIComponent(phoW.now)
+                opacity: status === Image.Ready ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: Theme.d(400) } } }
+        Rectangle { anchors.fill: parent; radius: root.px(Theme.widgetRadius); color: "transparent"; border.width: 1; border.color: Theme.glassRim; visible: phoW.now !== "" }
+        Column { visible: phoW.now === ""; anchors.centerIn: parent; spacing: root.px(6); width: parent.width - root.px(28)
+                 Icon { anchors.horizontalCenter: parent.horizontalCenter; name: "folder-pictures-symbolic"; size: root.px(34); color: Theme.labelSecondary }
+                 Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; text: qsTr("Guarda fotos en Imágenes"); font.pixelSize: root.px(12); color: Theme.labelSecondary } }
     }
 }

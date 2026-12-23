@@ -33,6 +33,8 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 - **Esquinas redondeadas también en los programas de otros** (Mousepad y demás apps GTK 3), también sin aceleración 3D.
 - **Nada cortado**: las listas se desvanecen al llegar al borde en lugar de partir el texto; Spotlight se aparta si la vista previa no cabe; los nombres largos de Aplicaciones y las opciones de Ajustes pasan a dos líneas.
 - **Menú de arranque nuevo**: negro, sobrio y a pantalla completa, en lugar del recuadro azul de 800×600.
+- **Widgets nuevos y a tu tamaño**: Música (carátula, anterior, pausa y siguiente) y Fotos (de tu carpeta Imágenes). Clic derecho ▸ Pequeño, Mediano o Grande. Al arrastrarlos salen guías, encajan alineados y nunca quedan uno encima de otro.
+- **Música se anuncia al sistema (MPRIS)**: el Centro de control, el widget, las teclas multimedia y los auriculares ya controlan la Música de BC, con su carátula.
 - **Widgets**: Baterías mide lo que ocupan tus aparatos (sobraba un tercio), Recordatorios enseña tres en vez de uno y los que quedan tapados por una ventana dejan de trabajar.
 - **Nombres del escritorio y barra de menús legibles** sobre fondos con rayas o muy claros: el velo se calcula para cada fondo.
 - **Aplicaciones y Emoji a su medida**: el panel mide lo que ocupan las apps, no repite iconos si ya se ven todos y ninguna fila sale a medias. En Notas, la elegida lleva un amarillo más suave.

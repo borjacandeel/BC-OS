@@ -246,58 +246,7 @@ Item {
 
     Component { id: wTiempo; WeatherCard { u: nc.s; onCityClicked: UiState.cityEdit = !UiState.cityEdit } }
     Component { id: wBaterias; BatteryRings { u: nc.s } }
-    Component {
-        id: wCalendario
-        Item {
-            id: cal
-            readonly property int first: (new Date(nc.now.getFullYear(), nc.now.getMonth(), 1).getDay() + 6) % 7
-            readonly property int days: new Date(nc.now.getFullYear(), nc.now.getMonth() + 1, 0).getDate()
-            MouseArea { anchors.fill: parent; onClicked: { UiState.closePopups(); Launcher.run("bc-shell", ["--app", "calendar"]) } }
-            Column {
-                x: px(17); y: px(14); width: px(120); spacing: px(2)
-                Text { text: { const s = nc.now.toLocaleDateString(Qt.locale(AppConfig.language), "dddd"); return s.charAt(0).toUpperCase() + s.slice(1) }
-                       color: Theme.systemRed; font.family: Theme.font; font.pixelSize: px(13); font.weight: Font.DemiBold }
-                Text { text: nc.now.getDate(); color: Theme.label; font.family: Theme.font; font.pixelSize: px(40); font.letterSpacing: Theme.track(px(40)) }
-                // Eventos de hoy que quedan (Calendario), como el widget de macOS; antes ponía siempre «Sin eventos hoy»
-                Text { visible: cal.today.length === 0; text: qsTr("Sin eventos hoy"); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(12) }
-                Repeater {
-                    model: cal.today.slice(0, 2)
-                    Item {
-                        required property var modelData
-                        width: px(120); height: px(30)
-                        Rectangle { y: px(2); width: px(3); height: parent.height - px(4); radius: width / 2; color: modelData.color || Theme.accent }
-                        Text { x: px(8); y: px(1); width: parent.width - x; elide: Text.ElideRight; text: modelData.title
-                               color: Theme.label; font.family: Theme.font; font.pixelSize: px(11); font.weight: Font.DemiBold }
-                        Text { x: px(8); y: px(15); text: modelData.time || qsTr("Todo el día"); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(10) }
-                    }
-                }
-            }
-            readonly property var today: {
-                const d = nc.now, day = Qt.formatDate(d, "yyyy-MM-dd"), hm = Qt.formatTime(d, "HH:mm")
-                let ev = []
-                try { ev = JSON.parse(Quick.readData("calendario") || "[]") } catch (e) {}
-                return ev.filter(e => e.date === day && (!e.time || e.time >= hm)).sort((a, b) => (a.time || "").localeCompare(b.time || ""))
-            }
-            Grid {
-                x: px(150); y: px(12); columns: 7
-                Repeater { model: Theme.weekInitials
-                           Text { required property string modelData; required property int index; width: px(25); height: px(18); horizontalAlignment: Text.AlignHCenter
-                                  text: modelData; color: index >= 5 ? Theme.labelSecondary : Theme.label; font.family: Theme.font; font.pixelSize: px(10); font.weight: Font.DemiBold } }
-                Repeater {
-                    model: 42
-                    Item {
-                        required property int index
-                        readonly property int day: index - cal.first + 1
-                        width: px(25); height: px(19.5)
-                        visible: index < cal.first + cal.days
-                        Rectangle { anchors.centerIn: parent; width: px(18); height: width; radius: width / 2; color: Theme.systemRed; visible: parent.day === nc.now.getDate() }
-                        Text { anchors.centerIn: parent; text: parent.day >= 1 ? parent.day : ""; font.family: Theme.font; font.pixelSize: px(11); font.weight: Font.DemiBold
-                               color: parent.day === nc.now.getDate() ? "white" : (index % 7 >= 5 ? Theme.labelSecondary : Theme.label) }
-                    }
-                }
-            }
-        }
-    }
+    Component { id: wCalendario; CalendarCard { u: nc.s; now: nc.now } }
     Component {
         id: wRecordatorios
         Item {

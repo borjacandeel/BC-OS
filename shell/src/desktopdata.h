@@ -157,6 +157,7 @@ public:
     Q_INVOKABLE bool setKeyboardLayout(const QString &code);   // es, us, gb, fr, de, it, pt, latam
     Q_INVOKABLE static QString keyboardLayout();
     // Datos JSON de las apps (Calendario…): ~/.local/share/bc/<nombre>.json (nombre: letras minúsculas y guiones)
+    Q_INVOKABLE static QStringList recentPhotos(int max = 60);   // de Imágenes (dos niveles), las más nuevas primero
     Q_INVOKABLE static QString readData(const QString &name);
     // Reloj ▸ Hora mundial: hora en una zona (IANA, «America/New_York») para el instante epochMs:
     // { h, m, s, dayDiff (−1 ayer, 0 hoy, 1 mañana respecto a la hora local), diffMin (minutos respecto a la local) }

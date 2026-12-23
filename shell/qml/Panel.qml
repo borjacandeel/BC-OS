@@ -1048,7 +1048,7 @@ LayerWindow {
                             visible: opacity > 0
                             opacity: lzGal.on ? 1 : 0
                             Behavior on opacity { NumberAnimation { duration: Theme.d(lzGal.on ? Theme.durPopover : 180) } }
-                            width: Math.min(pop.width - Theme.px(40), Theme.px(900)); height: Theme.px(230)
+                            width: Math.min(pop.width - Theme.px(40), Theme.px(1080)); height: Theme.px(230)
                             anchors.horizontalCenter: parent.horizontalCenter
                             y: pop.height - height - Theme.px(90)
                             readonly property var lay: { try { return JSON.parse(Settings.widgetLayout || "{}") } catch (e) { return {} } }
@@ -1064,11 +1064,12 @@ LayerWindow {
                                 Repeater {
                                     model: [ { k: "baterias", t: qsTr("Baterías"), i: "battery-level-80-symbolic" }, { k: "app", t: qsTr("Uso del equipo"), i: "power-profile-performance-symbolic" },
                                              { k: "recordatorios", t: qsTr("Recordatorios"), i: "view-list-symbolic" }, { k: "calendario", t: qsTr("Calendario"), i: "office-calendar" },
-                                             { k: "reloj", t: qsTr("Reloj"), i: "preferences-system-time" }, { k: "tiempo", t: qsTr("Tiempo"), i: "weather-few-clouds-symbolic" } ]
+                                             { k: "reloj", t: qsTr("Reloj"), i: "preferences-system-time" }, { k: "tiempo", t: qsTr("Tiempo"), i: "weather-few-clouds-symbolic" },
+                                             { k: "musica", t: qsTr("Música"), i: "folder-music-symbolic" }, { k: "fotos", t: qsTr("Fotos"), i: "folder-pictures-symbolic" } ]
                                     Item {
                                         required property var modelData
                                         readonly property bool on: gallery.act.indexOf(modelData.k) >= 0
-                                        width: (gallery.width - Theme.px(48) - 5 * Theme.px(14)) / 6; height: Theme.px(150)
+                                        width: (gallery.width - Theme.px(48) - 7 * Theme.px(14)) / 8; height: Theme.px(150)
                                         Rectangle { anchors.fill: parent; radius: Theme.px(18); color: Theme.fill; border.width: parent.on ? 2 : 1; border.color: parent.on ? Theme.selection : Theme.separator }
                                         Icon { anchors.horizontalCenter: parent.horizontalCenter; y: Theme.px(30); name: modelData.i; size: Theme.px(40); color: Theme.label }
                                         Text { anchors.horizontalCenter: parent.horizontalCenter; y: Theme.px(88); text: modelData.t; color: Theme.label; font.family: Theme.font; font.pixelSize: Theme.px(13); font.weight: Font.DemiBold }

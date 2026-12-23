@@ -10,7 +10,7 @@ Item {
     // macOS 27: sin panel de fondo, módulos de vidrio sueltos (pastillas de 140×64, círculos de 64, deslizadores de 292×64, cada 12)
     width: px(292) + (main ? 0 : px(24))
     height: col.height + (main ? px(2) : px(24))
-    Binding { target: Quick; property: "active"; value: cc.visible }
+    Binding { target: Quick; property: "active"; value: cc.visible || UiState.mediaWidget }
 
     // Controles editables (como «Editar controles» de macOS): qué módulos se muestran, guardado en Ajustes
     readonly property real tileTint: Theme.dark ? 0.16 : 0.34      // claro: más blanco, para que cada control se distinga sobre fondos vivos
@@ -119,14 +119,6 @@ Item {
         Badge { key: sp.key }
     }
     // ⏪ ⏩: dos triángulos seguidos, como los controles de reproducción de macOS
-    component Skip: Item {
-        id: sk
-        property bool back: false
-        width: px(23); height: px(16)
-        transform: Scale { origin.x: sk.width / 2; xScale: sk.back ? -1 : 1 }
-        Repeater { model: 2; Icon { required property int index; x: index * px(9.5); size: px(16); name: "media-playback-start-symbolic"; color: Theme.label } }
-    }
-
     component Module: Item {
         id: mod
         default property alias content: inner.data
@@ -220,16 +212,18 @@ Item {
                 rotation: cc.editing ? wob.r : 0
                 Glass { anchors.fill: parent; radius: px(30); tintBoost: cc.tileTint; shadow: false; glint: true }
                 Rectangle { x: px(14); y: px(14); width: px(40); height: width; radius: px(8); color: Theme.label; opacity: 0.13 }
-                Icon { visible: Quick.media.available; x: px(34) - width / 2; y: px(34) - height / 2; name: "audio-note-symbolic"; size: px(18); color: Theme.labelSecondary }
+                Image { id: ccArt; x: px(14); y: px(14); width: px(40); height: width; asynchronous: true; smooth: true
+                        source: Quick.media.art && Quick.media.art.indexOf("file://") === 0 ? "image://caratula/r" + px(8) + "@" + width + "x" + height + "/" + encodeURIComponent(decodeURIComponent(Quick.media.art.substring(7))) : "" }
+                Icon { visible: Quick.media.available && ccArt.implicitWidth < 2; x: px(34) - width / 2; y: px(34) - height / 2; name: "audio-note-symbolic"; size: px(18); color: Theme.labelSecondary }
                 Text { x: px(14); y: px(79) - height / 2; width: parent.width - px(28); elide: Text.ElideRight
                        text: Quick.media.available ? Quick.media.title : qsTr("Sin contenido"); color: Theme.label
                        font.family: Theme.font; font.pixelSize: px(13); font.weight: Font.DemiBold }
                 Item {
                     anchors.fill: parent; opacity: Quick.media.available ? 1 : 0.4
-                    Skip { back: true; x: px(29) - width / 2; y: px(112) - height / 2 }
+                    SkipGlyph { u: cc.px(100) / 100; back: true; x: px(29) - width / 2; y: px(112) - height / 2 }
                     Icon { x: px(71) - width / 2; y: px(112) - height / 2; size: px(26); color: Theme.label
                            name: Quick.media.playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic" }
-                    Skip { x: px(111) - width / 2; y: px(112) - height / 2 }
+                    SkipGlyph { u: cc.px(100) / 100; x: px(111) - width / 2; y: px(112) - height / 2 }
                     Repeater {
                         model: ["previous", "play-pause", "next"]
                         MouseArea { required property string modelData; required property int index; x: px(8) + index * px(42); y: px(94); width: px(42); height: px(36)

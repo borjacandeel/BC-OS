@@ -1263,6 +1263,17 @@
     </message>
 </context>
 <context>
+    <name>CalendarCard</name>
+    <message>
+        <source>Sin eventos hoy</source>
+        <translation>No events today</translation>
+    </message>
+    <message>
+        <source>Todo el día</source>
+        <translation>All day</translation>
+    </message>
+</context>
+<context>
     <name>ChooserApp</name>
     <message>
         <source>Guardar</source>
@@ -2000,6 +2011,30 @@
     <message>
         <source>Sin recordatorios</source>
         <translation>No Reminders</translation>
+    </message>
+    <message>
+        <source>Pequeño</source>
+        <translation>Small</translation>
+    </message>
+    <message>
+        <source>Mediano</source>
+        <translation>Medium</translation>
+    </message>
+    <message>
+        <source>Grande</source>
+        <translation>Large</translation>
+    </message>
+    <message>
+        <source>Nada en reproducción</source>
+        <translation>Nothing Playing</translation>
+    </message>
+    <message>
+        <source>Abre Música</source>
+        <translation>Open Music</translation>
+    </message>
+    <message>
+        <source>Guarda fotos en Imágenes</source>
+        <translation>Save photos to Pictures</translation>
     </message>
 </context>
 <context>
@@ -3688,6 +3723,13 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     </message>
 </context>
 <context>
+    <name>MprisRoot</name>
+    <message>
+        <source>Música</source>
+        <translation>Music</translation>
+    </message>
+</context>
+<context>
     <name>MusicApp</name>
     <message>
         <source>Música</source>
@@ -4097,14 +4139,6 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <translation>Edit Widgets</translation>
     </message>
     <message>
-        <source>Sin eventos hoy</source>
-        <translation>No events today</translation>
-    </message>
-    <message>
-        <source>Todo el día</source>
-        <translation>All day</translation>
-    </message>
-    <message>
         <source>Todo hecho</source>
         <translation>All done</translation>
     </message>
@@ -4280,6 +4314,14 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>BC OS</source>
         <translation>BC OS</translation>
+    </message>
+    <message>
+        <source>Música</source>
+        <translation>Music</translation>
+    </message>
+    <message>
+        <source>Fotos</source>
+        <translation>Photos</translation>
     </message>
 </context>
 <context>

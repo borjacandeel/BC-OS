@@ -390,11 +390,11 @@ void QuickTools::refreshMedia() {
         if (m != m_media) { m_media = m; emit mediaChanged(); }
         return;
     }
-    run("playerctl", {"metadata", "--format", "{{status}}\t{{title}}\t{{artist}}"}, [this](int code, const QString &o) {
+    run("playerctl", {"metadata", "--format", "{{status}}\t{{title}}\t{{artist}}\t{{mpris:artUrl}}"}, [this](int code, const QString &o) {
         QVariantMap m{{"available", false}, {"playing", false}, {"title", ""}, {"artist", ""}};
         if (code == 0) {
             const QStringList f = o.trimmed().split('\t');
-            if (f.size() >= 2 && !f[1].isEmpty()) m = {{"available", true}, {"playing", f[0] == "Playing"}, {"title", f[1]}, {"artist", f.value(2)}};
+            if (f.size() >= 2 && !f[1].isEmpty()) m = {{"available", true}, {"playing", f[0] == "Playing"}, {"title", f[1]}, {"artist", f.value(2)}, {"art", f.value(3)}};
         }
         if (m != m_media) { m_media = m; emit mediaChanged(); }
     });
@@ -758,6 +758,21 @@ bool QuickTools::setKeyboardLayout(const QString &code) {
 static QString dataFile(const QString &name) {
     static const QRegularExpression ok("^[a-z][a-z-]{0,30}$");
     return ok.match(name).hasMatch() ? QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/bc/" + name + ".json" : QString();
+}
+QStringList QuickTools::recentPhotos(int max) {
+    QList<QPair<qint64, QString>> l;
+    const auto scan = [&l](const QDir &d) {
+        for (const QFileInfo &f : d.entryInfoList({"*.jpg", "*.jpeg", "*.png", "*.webp"}, QDir::Files | QDir::Readable, QDir::Time).mid(0, 200))
+            if (f.size() > 20000) l.append({f.lastModified().toMSecsSinceEpoch(), f.filePath()});
+    };
+    const QDir top(QStandardPaths::writableLocation(QStandardPaths::PicturesLocation));
+    if (top.path() == QDir::homePath()) return {};
+    scan(top);
+    for (const QString &s : top.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Time).mid(0, 30)) scan(QDir(top.filePath(s)));
+    std::sort(l.begin(), l.end(), [](const auto &a, const auto &b) { return a.first > b.first; });
+    QStringList out;
+    for (const auto &p : l) { if (out.size() >= max) break; out.append(p.second); }
+    return out;
 }
 QString QuickTools::readData(const QString &name) {
     QFile f(dataFile(name));

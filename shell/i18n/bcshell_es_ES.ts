@@ -1263,6 +1263,17 @@
     </message>
 </context>
 <context>
+    <name>CalendarCard</name>
+    <message>
+        <source>Sin eventos hoy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Todo el día</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ChooserApp</name>
     <message>
         <source>Guardar</source>
@@ -1999,6 +2010,30 @@
     </message>
     <message>
         <source>Sin recordatorios</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pequeño</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mediano</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grande</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nada en reproducción</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Abre Música</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Guarda fotos en Imágenes</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3680,6 +3715,13 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
 </context>
 <context>
+    <name>MprisRoot</name>
+    <message>
+        <source>Música</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>MusicApp</name>
     <message>
         <source>Música</source>
@@ -4089,14 +4131,6 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Sin eventos hoy</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Todo el día</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Todo hecho</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4272,6 +4306,14 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     <message>
         <source>BC OS</source>
         <translation>BC OS</translation>
+    </message>
+    <message>
+        <source>Música</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fotos</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

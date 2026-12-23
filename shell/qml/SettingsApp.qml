@@ -740,7 +740,8 @@ AppWindow {
                 Row2 { label: qsTr("Volver a colocar los widgets en su columna"); value: ""
                        Rectangle { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; width: 110; height: 26; radius: 7; color: Theme.tileFill
                                    Text { anchors.centerIn: parent; text: qsTr("Colocar"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
-                                   MouseArea { anchors.fill: parent; onClicked: Settings.widgetLayout = "{}" } } }
+                                   MouseArea { anchors.fill: parent; onClicked: { let l = {}; try { l = JSON.parse(Settings.widgetLayout || "{}") } catch (e) {}
+                                                                                 for (const k of ["baterias", "app", "recordatorios", "tiempo", "calendario", "reloj", "musica", "fotos"]) delete l[k]; Settings.widgetLayout = JSON.stringify(l) } } } }
             }
             Hint { width: parent.width; text: qsTr("Otras apps pueden añadir su widget dejando un archivo JSON en ~/.local/share/bc/widgets/.") }
             Section { text: qsTr("Esquinas activas") }

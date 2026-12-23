@@ -94,10 +94,10 @@ Orden: primero ★ (1, 2, 5, 11, 19, 41, 51, 52, 54, 72), luego el resto. Antes/
 - [x] M55. Más contraste en la barra de menús
 - [x] M56. Dock claro menos gris y más cristal
 - [x] M57. Mismo tono en todos los widgets en oscuro
-- [~] M58. Elegir el tamaño de cada widget
-- [~] M59. Widget de Música
-- [~] M60. Widget de Fotos
-- [~] M61. Guías al colocar widgets
+- [x] M58. Elegir el tamaño de cada widget
+- [x] M59. Widget de Música
+- [x] M60. Widget de Fotos
+- [x] M61. Guías al colocar widgets
 
 **Estética · Ventanas**
 - [x] M62. Barras laterales claras menos grises
@@ -115,7 +115,7 @@ Orden: primero ★ (1, 2, 5, 11, 19, 41, 51, 52, 54, 72), luego el resto. Antes/
 - [x] M72. Música: álbumes con carátulas grandes ★
 - [x] M73. Música: pantalla «Reproduciendo»
 - [x] M74. Música: letras de canciones
-- [ ] M75. Archivos: carpetas que asoman su contenido
+- [~] M75. Archivos: carpetas que asoman su contenido
 - [x] M76. Notas: título «Eliminadas recientemente» cortado
 - [x] M77. Notas: selección amarilla más suave
 - [x] M78. Aplicaciones: no repetir iconos en sugerencias
