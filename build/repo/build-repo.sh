@@ -45,7 +45,7 @@ install -D -m755 "$O/usr/lib/bc/bc-paquetes" "$E2/usr/lib/bc/bc-paquetes"
 install -D -m755 "$O/usr/lib/bc/bc-actualizar-ventana" "$E2/usr/lib/bc/bc-actualizar-ventana"
 install -D -m755 "$O/usr/lib/bc/bc-pantalla-login" "$E2/usr/lib/bc/bc-pantalla-login"
 install -D -m755 "$O/usr/lib/bc/bc-instantanea" "$E2/usr/lib/bc/bc-instantanea"
-install -D -m644 "$O/usr/share/libalpm/hooks/00-bc-instantanea.hook" "$E2/usr/share/libalpm/hooks/00-bc-instantanea.hook"
+install -D -m644 -t "$E2/usr/share/libalpm/hooks" "$O"/usr/share/libalpm/hooks/*.hook
 install -D -m755 "$O/usr/lib/bc/sin-huella" "$E2/usr/lib/bc/sin-huella"
 install -D -m644 "$O/usr/lib/tmpfiles.d/bc-huella.conf" "$E2/usr/lib/tmpfiles.d/bc-huella.conf"
 install -D -m644 "$O/etc/pam.d/polkit-1" "$E2/etc/pam.d/polkit-1"
@@ -110,6 +110,26 @@ if [ "${BC_ARCH:-aarch64}" = aarch64 ]; then
     GHOSTTY_TAG="$GHOSTTY_TAG" BC_GHOSTTY_DESTDIR=/tmp/bcrepo/stage/ghostty bash "$HERE/build-ghostty.sh" "$R" || echo "AVISO: Ghostty no compiló; [bc] sigue sin él"
     bc_mount "$R"; trap 'bc_umount "$R"' EXIT
   fi
+fi
+
+# --- Módulos para el kernel de Arch Linux ARM (aarch64) --------------------------------------------
+# bc-efidrm (la pantalla de VirtualBox en Mac) y los de VirtualBox, para la versión que hay hoy en Arch Linux ARM: sin
+# ellos, al actualizar el kernel el equipo se quedaba sin escritorio. Los coloca bc-modulos. Si la pantalla no compila,
+# no se publica nada: los equipos siguen con su kernel hasta que haya módulos.
+if [ "${BC_ARCH:-aarch64}" = aarch64 ]; then
+  sh "pacman -S --needed --noconfirm --disable-sandbox linux-aarch64"
+  KV="$(ls "$R/usr/lib/modules" | grep aarch64-ARCH | sort -V | tail -1)"
+  bc_umount "$R"; trap - EXIT
+  bash "$HERE/build-efidrm.sh" "$R"
+  bash "$HERE/build-vbox-guest.sh" "$R" || echo "AVISO: Guest Additions de VirtualBox sin compilar para $KV"
+  bc_mount "$R"; trap 'bc_umount "$R"' EXIT
+  M="$R/usr/lib/modules/$KV/extra"
+  [ -f "$M/bc-efidrm.ko" ] || { echo "ERROR: falta bc-efidrm para $KV" >&2; exit 1; }
+  install -D -m644 -t "$E2/usr/lib/bc/modulos/$KV" "$M"/*.ko
+  for b in VBoxService VBoxClient VBoxDRMClient VBoxControl; do
+    if [ -f "$R/usr/bin/$b" ]; then install -D -m755 "$R/usr/bin/$b" "$E2/usr/lib/bc/vbox/$b"; fi
+  done
+  ls -R "$E2/usr/lib/bc/modulos"
 fi
 
 # --- PKGBUILDs --------------------------------------------------------------------------------

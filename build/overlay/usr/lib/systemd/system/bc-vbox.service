@@ -1,0 +1,12 @@
+[Unit]
+Description=Integración con VirtualBox (portapapeles, carpetas compartidas y tamaño de la ventana)
+After=systemd-modules-load.service systemd-udev-trigger.service vboxservice.service bc-pantalla-respaldo.service
+ConditionPathExists=/sys/bus/pci/devices
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/bc/vbox-invitado
+
+[Install]
+WantedBy=multi-user.target

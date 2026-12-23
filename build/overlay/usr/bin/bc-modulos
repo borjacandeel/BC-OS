@@ -1,0 +1,43 @@
+#!/bin/sh
+# Módulos propios de BC OS para el kernel de Arch Linux ARM: la pantalla de respaldo (bc-efidrm) y los de VirtualBox.
+# Sin bc-efidrm, VirtualBox en Mac se queda sin escritorio. Llegan hechos en el paquete, uno por versión del kernel.
+#   bc-modulos              pone en su sitio los del kernel instalado (también tras cada actualización, con un gancho)
+#   bc-modulos listo <v>    ¿están los de esa versión de paquete (p. ej. 7.4-3)? 0 = sí, o no hacen falta
+#   bc-modulos gancho       antes de cambiar de kernel: se detiene si este equipo se quedaría sin pantalla
+L="${BC_RAIZ:-}/usr/lib/modules"; S="${BC_RAIZ:-}/usr/lib/bc/modulos"
+[ "${BC_MAQUINA:-$(uname -m)}" = aarch64 ] || exit 0
+# 7.4-3 → 7.4.0-3-aarch64-ARCH   ·   7.4.1-1 → 7.4.1-1-aarch64-ARCH
+carpeta() { v="${1%-*}"; r="${1##*-}"; case "$v" in *.*.*) ;; *) v="$v.0" ;; esac; echo "$v-$r-aarch64-ARCH"; }
+# Solo dependen de ellos los equipos que ahora mismo usan la pantalla de respaldo
+necesita() { [ -n "${BC_NECESITA:-}" ] && return "$BC_NECESITA"; [ -d /sys/module/bc_efidrm ]; }
+listo() {
+  k="$(carpeta "$1")"
+  [ -f "$S/$k/bc-efidrm.ko" ] || [ -f "$L/$k/extra/bc-efidrm.ko" ] && return 0
+  pacman -Flq bc-escritorio 2>/dev/null | grep -q "usr/lib/bc/modulos/$k/bc-efidrm.ko"
+}
+case "${1:-}" in
+  listo) necesita || exit 0; listo "${2:?versión}" ;;
+  gancho)
+    necesita || exit 0
+    n="$(pacman -Si linux-aarch64 2>/dev/null | awk -F': *' '/^Version/ || /^Versi/ { print $2; exit }')"
+    [ -n "$n" ] && ! listo "$n" || exit 0
+    echo "BC OS aún no tiene la pantalla de este equipo para el kernel $n: se quedaría sin escritorio."
+    echo "Actualiza con «sudo bc-actualizar», que deja el kernel para cuando esté lista."; exit 1 ;;
+  "")
+    for d in "$S"/*/; do
+      k="$(basename "$d")"
+      [ -f "$L/$k/modules.order" ] || continue            # ese kernel no está instalado
+      cambia=
+      for m in "$d"*.ko; do
+        [ -f "$m" ] && ! cmp -s "$m" "$L/$k/extra/${m##*/}" && install -Dm644 "$m" "$L/$k/extra/${m##*/}" && cambia=1
+      done
+      grep -q "extra/bc-efidrm.ko" "$L/$k/modules.dep" 2>/dev/null || cambia=1
+      [ -z "$cambia" ] || { depmod ${BC_RAIZ:+-b "$BC_RAIZ"} "$k"; echo "Módulos de BC OS listos para el kernel $k"; }
+    done
+    # Restos de kernels que ya no están
+    for d in "$L"/*/extra; do
+      [ -d "$d" ] && [ ! -e "${d%/extra}/modules.order" ] || continue
+      rm -f "$d"/bc-efidrm.ko "$d"/vboxguest.ko "$d"/vboxsf.ko; rmdir "$d" 2>/dev/null
+    done; exit 0 ;;
+  *) echo "uso: bc-modulos [listo <versión>]" >&2; exit 2 ;;
+esac

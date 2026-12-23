@@ -14,7 +14,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] V14. Los USB no salen en Archivos al conectarlos ni en el escritorio: como en macOS (Ubicaciones con expulsar, unidad en el escritorio, desaparece al quitarlo)
 - [x] V5. Textos cortados en Ajustes, Spotlight y en todo el sistema: que no salga nada cortado (repaso con detector automático, castellano e inglés, varios anchos)
 - [ ] V6. Mínimo 60 fps estables; si el monitor da más Hz, a los suyos. Medir antes y después (escritorio, abrir/mover ventanas, Dock, Spotlight), por software y con GPU
-- [ ] V7. Guest Additions de VirtualBox funcionando en ARM64 y x86_64 (portapapeles, tamaño de la ventana, carpetas compartidas)
+- [~] V7. (hecho; falta comprobar en VirtualBox de verdad y ajuste de ventana en Mac, que no carga vmwgfx) Guest Additions de VirtualBox funcionando en ARM64 y x86_64 (portapapeles, tamaño de la ventana, carpetas compartidas)
 - [x] V8. Vista rápida como en macOS: un clic selecciona, espacio abre la previsualización (crece desde el icono y vuelve a él, flechas para cambiar de archivo, espacio/Esc cierra). En Archivos y en el escritorio. Mirar en internet cómo es
 - [ ] V9. Captura del creador en VirtualBox (sway, llvmpipe, «No 3D enabled»): Mousepad con esquinas rectas y sin 2 bibliotecas (gspell, libxfce4kbd); «40,1 MB disponibles» en Recientes (¿disco casi lleno o medida mala?)
 

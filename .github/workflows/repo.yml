@@ -8,6 +8,8 @@ on:
     branches: [main]
     paths: ['shell/**', 'core/**', 'build/overlay/**', 'build/overlay-dotfiles/**', 'build/plymouth/**', 'build/repo/**', 'assets/**', 'build/packages/**']
   workflow_dispatch:
+  schedule:
+    - cron: '23 */6 * * *'   # solo construye si Arch Linux ARM ha sacado un kernel para el que aún no hay módulos
 
 permissions:
   contents: write
@@ -17,18 +19,35 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  que:
+    name: Qué hay que construir
+    runs-on: ubuntu-24.04
+    outputs:
+      matriz: ${{ steps.m.outputs.matriz }}
+    steps:
+      - id: m
+        run: |
+          A='{"arch":"aarch64","runner":"ubuntu-24.04-arm"}'; X='{"arch":"x86_64","runner":"ubuntu-24.04"}'
+          if [ "$GITHUB_EVENT_NAME" != schedule ]; then echo "matriz=[$A,$X]" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # Kernel de hoy en Arch Linux ARM (7.4-3 → 7.4.0-3) frente a los módulos ya publicados en [bc]
+          V=""
+          for u in http://mirror.archlinuxarm.org http://de.mirror.archlinuxarm.org http://fl.us.mirror.archlinuxarm.org; do
+            V="$(curl -sfL -m 60 $u/aarch64/core/core.db | tar xzO --wildcards 'linux-aarch64-[0-9]*/desc' 2>/dev/null | sed -n '/%VERSION%/{n;p;}')"; [ -n "$V" ] && break
+          done
+          v="${V%-*}"; case "$v" in *.*.*) ;; *) v="$v.0" ;; esac; K="$v-${V##*-}-aarch64-ARCH"
+          curl -sfL -m 60 "https://github.com/$GITHUB_REPOSITORY/releases/download/repo-aarch64/bc.files" -o f || true
+          if [ -z "$V" ] || tar xzOf f 2>/dev/null | grep -q "usr/lib/bc/modulos/$K/bc-efidrm.ko"; then echo "nada que hacer ($K)"; echo 'matriz=[]' >> "$GITHUB_OUTPUT"
+          else echo "kernel nuevo: $K"; echo "matriz=[$A]" >> "$GITHUB_OUTPUT"; fi
   repo:
+    needs: que
+    if: needs.que.outputs.matriz != '[]'
     name: Paquetes y base de datos [bc] (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - arch: aarch64
-            runner: ubuntu-24.04-arm
-          - arch: x86_64
-            runner: ubuntu-24.04
+        include: ${{ fromJSON(needs.que.outputs.matriz) }}
     env:
       BC_ARCH: ${{ matrix.arch }}
       HAY_CLAVE: ${{ secrets.BC_REPO_GPG_KEY != '' }}
@@ -37,7 +56,7 @@ jobs:
       - name: Herramientas
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libarchive-tools curl ca-certificates xz-utils zstd
+          sudo apt-get install -y --no-install-recommends libarchive-tools xorriso curl ca-certificates xz-utils zstd
       - name: Compilar BC Core (Rust)
         run: cd core && cargo build --release --locked
       - name: Rootfs de Arch

@@ -1,0 +1,11 @@
+[Trigger]
+Type = Path
+Operation = Install
+Operation = Upgrade
+Target = usr/lib/bc/modulos/*
+Target = usr/lib/modules/*/modules.order
+
+[Action]
+Description = Módulos de BC OS (pantalla y VirtualBox) para el kernel...
+When = PostTransaction
+Exec = /usr/bin/bc-modulos

@@ -24,6 +24,7 @@ if ! pgrep -u "$(id -u)" -x sxhkd >/dev/null 2>&1; then
   ( while pgrep -u "$(id -u)" -x bspwm >/dev/null 2>&1; do sxhkd 2>"$HOME/.cache/sxhkd.log"; sleep 1; done ) >/dev/null 2>&1 &
 fi
 have bc-tecla-comando && { bc-tecla-comando >/dev/null 2>&1 & }   # VirtualBox en Mac se queda el ⌘ izquierdo
+have bc-vbox-sesion && { bc-vbox-sesion >/dev/null 2>&1 & }       # VirtualBox: portapapeles y arrastrar archivos
 have dunst && run_once dunst dunst                     # notificaciones
 have wmname && wmname LG3D                              # apps Java
 [ -x "$HOME/.config/bin/bc-xdisplay" ] || true

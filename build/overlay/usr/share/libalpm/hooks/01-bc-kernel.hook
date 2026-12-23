@@ -1,0 +1,10 @@
+[Trigger]
+Type = Package
+Operation = Upgrade
+Target = linux-aarch64
+
+[Action]
+Description = Comprobando que este equipo tendrá pantalla con el kernel nuevo...
+When = PreTransaction
+Exec = /usr/bin/bc-modulos gancho
+AbortOnFail

@@ -15,6 +15,7 @@ sh "$T/arm.run" --noexec --target "$T/x" >/dev/null
 mkdir -p "$T/ga"; tar -xjf "$T/x/VBoxGuestAdditions-arm64.tar.bz2" -C "$T/ga"
 install -Dm755 "$T/ga/sbin/VBoxService" "$R/usr/bin/VBoxService"
 for b in VBoxClient VBoxDRMClient VBoxControl; do [ -f "$T/ga/bin/$b" ] && install -Dm755 "$T/ga/bin/$b" "$R/usr/bin/$b"; done
+install -Dm755 "$T/ga/other/mount.vboxsf" "$R/usr/bin/mount.vboxsf"
 # Módulos del kernel (mainline trae vboxguest/vboxsf en algunas versiones; si no, se compilan los de Oracle)
 bc_binfmt; bc_mount "$R"
 KV="$(ls "$R/usr/lib/modules" | head -n1)"
@@ -28,7 +29,7 @@ if ! ls "$R/usr/lib/modules/$KV" -R 2>/dev/null | grep -q '^vboxguest\.ko'; then
   rm -rf "$R/tmp/vboxsrc"
   [ -n "${NEW// /}" ] && bc_chroot "$R" bash -c "pacman -Rns --noconfirm --disable-sandbox $NEW" || true
 fi
-# Servicios: VBoxService (hora, propiedades) y VBoxDRMClient (resolución de la ventana) solo dentro de VirtualBox
+# Servicio de invitado (hora, propiedades). Permisos, carpetas compartidas y tamaño de la ventana: bc-vbox.service
 cat > "$R/etc/systemd/system/vboxservice.service" <<U
 [Unit]
 Description=Servicio de invitado de VirtualBox
@@ -39,16 +40,5 @@ ExecStart=/usr/bin/VBoxService -f
 [Install]
 WantedBy=multi-user.target
 U
-cat > "$R/etc/systemd/system/vboxdrmclient.service" <<U
-[Unit]
-Description=Ajuste de resolución de VirtualBox
-ConditionVirtualization=oracle
-After=vboxservice.service
-[Service]
-ExecStart=/usr/bin/VBoxDRMClient
-Restart=on-failure
-[Install]
-WantedBy=multi-user.target
-U
-bc_chroot "$R" bash -c "systemctl enable vboxservice vboxdrmclient" || true
+bc_chroot "$R" bash -c "systemctl enable vboxservice" || true
 echo "Guest Additions de VirtualBox $V instaladas (ARM64)"

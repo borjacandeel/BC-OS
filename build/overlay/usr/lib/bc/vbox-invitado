@@ -1,0 +1,19 @@
+#!/bin/sh
+# Máquina virtual de VirtualBox (x86_64 y ARM64), al arrancar: módulos, carpetas compartidas accesibles para las
+# personas de este equipo, servicio de invitado y tamaño de la ventana. Lo usa bc-vbox.service.
+# Se reconoce por su dispositivo PCI (80ee): en Mac ARM no siempre hay DMI y systemd-detect-virt falla.
+grep -qs 0x80ee /sys/bus/pci/devices/*/vendor || exit 0
+PATH="$PATH:/usr/lib/bc/vbox"
+modprobe vboxguest 2>/dev/null; modprobe vboxsf 2>/dev/null
+[ -c /dev/vboxguest ] || { echo "sin el módulo vboxguest para $(uname -r)"; exit 0; }
+chmod 0666 /dev/vboxuser 2>/dev/null       # portapapeles: lo abre la sesión, sin ser root
+# VirtualBox monta las carpetas compartidas en /media/sf_* solo para el grupo «vboxsf»
+getent group vboxsf >/dev/null || groupadd -r vboxsf
+getent passwd | awk -F: '$3 >= 1000 && $3 < 60000 { print $1 }' | while read -r u; do
+  id -nG "$u" | grep -qw vboxsf || usermod -aG vboxsf "$u"
+done
+if command -v VBoxService >/dev/null && ! pgrep -x VBoxService >/dev/null; then VBoxService; fi
+# Avisa a la gráfica de cada cambio de tamaño de la ventana (solo con vmwgfx); bc-display lo aplica
+i=0; while [ $i -lt 40 ] && ! ls /dev/dri/card* >/dev/null 2>&1; do sleep 0.25; i=$((i + 1)); done
+if [ -d /sys/module/vmwgfx ] && command -v VBoxDRMClient >/dev/null && ! pgrep -x VBoxDRMClient >/dev/null; then VBoxDRMClient & fi
+exit 0

@@ -29,6 +29,15 @@ pacman -Syy --noconfirm
 # que la imagen puso a mano y ahora llega en un paquete nunca bloquea la actualización (solo rutas de BC, nunca otras)
 pacman -Fy >/dev/null 2>&1 || true
 for f in $(pacman -Flq bc-os bc-shell bc-core bc-escritorio yay 2>/dev/null | grep -v '/$'); do OV="$OV --overwrite /$f"; done
+# Máquinas virtuales ARM (VirtualBox en Mac): la pantalla la pone un módulo de BC OS hecho para cada kernel. Si el
+# kernel nuevo aún no lo tiene, se deja para la próxima vez; con él, el equipo arrancaría sin escritorio
+if [ "$(uname -m)" = aarch64 ] && command -v bc-modulos >/dev/null 2>&1; then
+  kn="$(LC_ALL=C pacman -Si linux-aarch64 2>/dev/null | awk -F': *' '/^Version/ { print $2; exit }')"
+  if [ -n "$kn" ] && ! bc-modulos listo "$kn"; then
+    echo "El kernel $kn se instalará más adelante, cuando BC OS tenga su pantalla lista."
+    OV="$OV --ignore linux-aarch64 --ignore linux-aarch64-headers"
+  fi
+fi
 if pacman -Qq bc-os >/dev/null 2>&1; then proteger pacman -Su --noconfirm $OV "$@"
 else proteger pacman -S --noconfirm --needed $OV bc-os "$@" && proteger pacman -Su --noconfirm "$@"; fi
 fi
@@ -77,6 +86,7 @@ fi
 # Bluetooth y el «dispatcher» de NetworkManager activos (si no, «Activation request for org.bluez failed»)
 systemctl enable bluetooth.service NetworkManager-dispatcher.service >/dev/null 2>&1 || true
 # Actualizaciones automáticas diarias (equipos instalados antes de que existieran)
+command -v bc-modulos >/dev/null 2>&1 && { bc-modulos || true; }
 systemctl enable bc-autoactualizar.timer >/dev/null 2>&1 || true
 # TRIM semanal (SSD)
 systemctl enable fstrim.timer >/dev/null 2>&1 || true

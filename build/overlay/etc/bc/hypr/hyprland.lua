@@ -293,7 +293,7 @@ hl.on("hyprland.start", function()
     -- Portales (diálogos Abrir/Guardar de BC): el servicio de usuario necesita la pantalla Wayland y el escritorio
     hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP XCURSOR_THEME XCURSOR_SIZE QT_QPA_PLATFORM")
     hl.exec_cmd("sh -c 'sleep 2; bc-render-apply'")   -- BC Adaptive Renderer: efectos del compositor según el nivel
-    hl.exec_cmd("sh -c 'command -v VBoxClient >/dev/null && systemd-detect-virt -q --vm && VBoxClient --clipboard'")
+    hl.exec_cmd("bc-vbox-sesion")
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
     hl.exec_cmd("bc-idle")   -- inactividad: apagar pantalla, bloquear y reposo (Ajustes ▸ Batería y energía)

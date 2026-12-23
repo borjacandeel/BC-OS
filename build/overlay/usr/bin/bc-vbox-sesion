@@ -1,0 +1,12 @@
+#!/bin/sh
+# Portapapeles compartido con el equipo anfitrión en VirtualBox (y arrastrar archivos en X11). Al iniciar cada sesión.
+grep -qs 0x80ee /sys/bus/pci/devices/*/vendor || exit 0
+PATH="$PATH:/usr/lib/bc/vbox"
+command -v VBoxClient >/dev/null || exit 0
+i=0; while [ $i -lt 30 ] && ! [ -w /dev/vboxuser ]; do sleep 1; i=$((i + 1)); done
+[ -w /dev/vboxuser ] || exit 0
+# Lo que quedó de una sesión anterior impedía volver a empezar
+pkill -u "$(id -u)" -x VBoxClient 2>/dev/null; rm -f "$HOME"/.vboxclient-*.pid
+VBoxClient --clipboard
+[ -n "$WAYLAND_DISPLAY" ] || { VBoxClient --draganddrop; VBoxClient --vmsvga-session; }
+exit 0

@@ -63,7 +63,7 @@ install -m755 "$HERE/repo/bc-actualizar" "$R/usr/bin/bc-actualizar"
 install -D -m755 "$HERE/overlay/usr/lib/bc/bc-actualizar-ventana" "$R/usr/lib/bc/bc-actualizar-ventana"
 install -D -m755 "$HERE/overlay/usr/lib/bc/bc-pantalla-login" "$R/usr/lib/bc/bc-pantalla-login"
 install -D -m755 "$HERE/overlay/usr/lib/bc/bc-instantanea" "$R/usr/lib/bc/bc-instantanea"
-install -D -m644 "$HERE/overlay/usr/share/libalpm/hooks/00-bc-instantanea.hook" "$R/usr/share/libalpm/hooks/00-bc-instantanea.hook"
+install -D -m644 -t "$R/usr/share/libalpm/hooks" "$HERE"/overlay/usr/share/libalpm/hooks/*.hook
 install -m755 "$HERE/overlay/usr/bin/bc-restaurar" "$HERE/overlay/usr/bin/bc-rendimiento" "$R/usr/bin/"
 sh "systemctl enable paccache.timer 2>/dev/null || true"
 # Diálogos Abrir/Guardar de BC para todas las apps (backend de xdg-desktop-portal: bc-shell --portal)

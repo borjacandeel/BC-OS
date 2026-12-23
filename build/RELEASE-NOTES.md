@@ -25,12 +25,14 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 - **Redimensionar**: el puntero ya no desaparece justo en el borde, y la Terminal se puede coger desde todos sus bordes.
 - **Aviso de actualizaciones**: al pulsarlo se abre la Terminal, pide la contraseña y actualiza.
 - **Máquinas virtuales**: tras reiniciar, la pantalla de inicio usa la resolución que elegiste.
+- **VirtualBox en Mac (ARM64): el kernel nuevo ya no deja el equipo sin pantalla.** Su pantalla depende de un módulo de BC OS que solo venía para el kernel de la imagen; ahora llega con cada actualización y, si para un kernel aún no lo hay, ese kernel espera.
+- **VirtualBox**: portapapeles compartido, carpetas compartidas accesibles para tu usuario y ajuste al tamaño de la ventana, en ARM64 y x86_64 y en los tres escritorios.
 - **Hyprland sin aceleración 3D** ya no devuelve al inicio de sesión: entra con sway y lo avisa.
 - **bspwm**: los atajos vuelven solos si su programa se cierra. En VirtualBox para Mac, un aviso explica que el ⌘ izquierdo se lo queda VirtualBox.
 - Mousepad ya no se queja de bibliotecas que faltan.
 
 **Sin probar todavía en equipos reales**
-- Los USB se han probado con un servicio de discos simulado; Hyprland, con fallos simulados.
+- Los USB se han probado con un servicio de discos simulado; Hyprland, con fallos simulados; el portapapeles y las carpetas de VirtualBox, sin una máquina de VirtualBox.
 
 <details>
 <summary>Cambios de la 0.9.32</summary>
