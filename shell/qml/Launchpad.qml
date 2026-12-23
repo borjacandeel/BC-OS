@@ -18,6 +18,7 @@ Item {
     readonly property int cols: list ? 1 : 7
     property var suggested: []
     readonly property bool showSuggested: !flat && Settings.appsSuggestions && suggested.length > 0
+                                          && items.length > cols * 4      // con todas a la vista, la fila solo repetiría iconos
     property int selected: -1             // elegida con el teclado (o la primera, al buscar)
     function openItem(it, origin) {
         if (!it) return
@@ -227,7 +228,7 @@ Item {
 
     Item {
         id: box
-        width: px(843); height: px(86) + px(11) + px(519)
+        width: px(843); height: px(86) + px(11) + px(519)      // el hueco es fijo (el buscador no se mueve); el panel mide lo que ocupan las apps
         anchors.horizontalCenter: parent.horizontalCenter
         y: Math.round(Math.max(px(20), Math.min(parent.height * 0.172, parent.height - height - px(90))))
         scale: lp.zoom
@@ -272,7 +273,9 @@ Item {
         // Panel con categorías y todas las apps
         Item {
             id: panel
-            y: search.height + px(11); width: parent.width; height: px(519)
+            readonly property real need: grid.startY + (lp.showSuggested ? px(130) : px(12)) + Math.ceil(lp.items.length / (lp.list ? 1 : lp.cols)) * grid.cellHeight + px(14)
+            y: search.height + px(11); width: parent.width; height: Math.max(px(200), Math.min(px(519), need))
+            Behavior on height { enabled: lp.visible; NumberAnimation { duration: Theme.d(220); easing: Theme.springSmooth } }
             Glass { anchors.fill: parent; radius: px(34); tintBoost: 0.2 }
             GridView {
                 id: grid

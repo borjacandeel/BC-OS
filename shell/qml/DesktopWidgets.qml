@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import BCShell
 
 // Widgets de escritorio Golden Gate (captura): columna pegada a la izquierda bajo la barra, mismo ancho,
@@ -12,10 +13,23 @@ Item {
     property bool apagado: false      // hay una ventana activa
     function px(v) { return Math.round(v * s) }
 
+    // Tapados del todo por una ventana: nadie los ve, así que no se leen datos ni se redibujan
+    function tapado(id) {
+        const p = layout[id] ? Qt.point(layout[id][0] * s, layout[id][1] * s) : defPos(id), small = smalls.indexOf(id) >= 0
+        const w = px(small ? Theme.widgetSmall : Theme.widgetW), h = px(heights[id] || Theme.widgetMediumH)
+        const ox = Screen.virtualX, oy = Screen.virtualY      // las ventanas vienen en coordenadas de todas las pantallas
+        for (const v of Sway.windows) {
+            if (v.minimized || (v.workspace !== undefined && ocultos[v.workspace])) continue
+            if (v.fullscreen || (v.rectW > 0 && v.decoX - ox <= p.x && v.decoY - oy <= p.y && v.decoX - ox + v.rectW >= p.x + w && v.decoY - oy + v.rectH >= p.y + h)) return true
+        }
+        return false
+    }
+    readonly property var ocultos: { const o = {}; for (const e of Sway.workspaces) if (!e.visible) o[e.name] = true; return o }
+    function vivo(id) { return root.visible && isOn(id) && !tapado(id) }
     Binding { target: Batteries; property: "active"; value: root.visible || UiState.notifCenterOpen }
-    Binding { target: Weather; property: "active"; value: (root.visible && root.isOn("tiempo")) || UiState.notifCenterOpen }
+    Binding { target: Weather; property: "active"; value: root.vivo("tiempo") || UiState.notifCenterOpen }
     // Solo si el widget «Uso del equipo» está puesto: antes leía todos los procesos cada 2 s aunque no se viera (tirones)
-    Binding { target: Monitor; property: "active"; value: root.visible && root.isOn("app") && WidgetHost.widgets.length === 0 }
+    Binding { target: Monitor; property: "active"; value: root.vivo("app") && WidgetHost.widgets.length === 0 }
 
     // Posiciones guardadas { id: [x, y] } relativas a 1080p
     property var layout: { try { return JSON.parse(Settings.widgetLayout || "{}") } catch (e) { return {} } }
@@ -31,7 +45,7 @@ Item {
         l._activos = a; Settings.widgetLayout = JSON.stringify(l)
     }
     // Widgets activos (Editar widgets…): orden de la columna. Por defecto, los de la captura de referencia.
-    readonly property var heights: ({ baterias: Theme.widgetLargeH, app: Theme.widgetMediumH, recordatorios: Theme.widgetMediumH, tiempo: 164,
+    readonly property var heights: ({ baterias: Math.max(Theme.widgetMediumH, Math.min(6, Batteries.devices.length) * Theme.batteryRowH), app: Theme.widgetMediumH, recordatorios: Theme.widgetMediumH, tiempo: 164,
                                       calendario: Theme.widgetSmall, reloj: Theme.widgetSmall })
     readonly property var smalls: ["calendario", "reloj"]
     // Sin baterías (máquina virtual, sobremesa) el widget de baterías no aparece: en su lugar, calendario y reloj
@@ -101,16 +115,16 @@ Item {
         color: Theme.label; font.family: Theme.font; font.pixelSize: root.px(Theme.widgetBodyPx)
         font.letterSpacing: Theme.letterSpacing; elide: Text.ElideRight
     }
-    // Mini batería (captura: 20×10 a la derecha de cada fila)
+    // Mini batería a la derecha de cada fila
     component MiniBattery: Item {
         property int percent: 0
-        width: root.px(21); height: root.px(10)
-        Rectangle { id: b; width: parent.width - root.px(2); height: parent.height; radius: root.px(2.5); color: "transparent"
-                    border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.55)
-                    Rectangle { x: root.px(2); y: root.px(2); height: parent.height - root.px(4); radius: 1
+        width: root.px(27); height: root.px(13)
+        Rectangle { id: b; width: parent.width - root.px(2); height: parent.height; radius: root.px(3.5); color: "transparent"
+                    border.width: 1; border.color: Qt.rgba(Theme.label.r, Theme.label.g, Theme.label.b, 0.5)
+                    Rectangle { x: root.px(2); y: root.px(2); height: parent.height - root.px(4); radius: root.px(2)
                                 width: Math.max(1, (parent.width - root.px(4)) * percent / 100)
                                 color: percent <= 15 ? "#FF453A" : Theme.label } }
-        Rectangle { anchors.left: b.right; anchors.verticalCenter: parent.verticalCenter; width: root.px(1.5); height: root.px(4); color: Qt.rgba(1, 1, 1, 0.55) }
+        Rectangle { anchors.left: b.right; anchors.verticalCenter: parent.verticalCenter; width: root.px(1.5); height: root.px(5); radius: width / 2; color: Qt.rgba(Theme.label.r, Theme.label.g, Theme.label.b, 0.5) }
     }
 
     // ---- 1. Baterías ------------------------------------------------------------------------
@@ -120,11 +134,11 @@ Item {
         readonly property var devs: Batteries.devices.length > 0 ? Batteries.devices
                                    : [{ name: qsTr("Este equipo"), percent: -1, kind: "laptop", charging: false }]
         Repeater {
-            model: 5
+            model: Math.min(6, batW.devs.length)      // tantas filas como aparatos: el widget mide lo que ocupan
             delegate: Item {
                 required property int index
-                readonly property var dev: index < batW.devs.length ? batW.devs[index] : null
-                y: root.px(Theme.batteryRowH * index); width: parent.width; height: root.px(Theme.batteryRowH)
+                readonly property var dev: batW.devs[index] || null
+                y: height * index; width: parent.width; height: batW.height / Math.min(6, batW.devs.length)
                 Icon {
                     visible: dev !== null
                     x: root.px(Theme.batteryIconX) - width / 2; anchors.verticalCenter: parent.verticalCenter; size: root.px(17); color: Theme.label
@@ -137,7 +151,7 @@ Item {
                         text: !dev ? "" : (dev.percent < 0 ? qsTr("Corriente") : dev.percent + " %"); font.weight: Font.Medium; font.pixelSize: root.px(Theme.widgetSmallPx) }
                 MiniBattery { id: mini; visible: dev !== null && dev.percent >= 0; percent: dev ? dev.percent : 0
                               anchors.right: parent.right; anchors.rightMargin: root.px(20); anchors.verticalCenter: parent.verticalCenter }
-                Rectangle { x: root.px(Theme.batteryTextX); anchors.bottom: parent.bottom; width: parent.width - x; height: 1; color: Theme.separator }
+                Rectangle { visible: index < Math.min(6, batW.devs.length) - 1; x: root.px(Theme.batteryTextX); anchors.bottom: parent.bottom; width: parent.width - x; height: 1; color: Theme.separator }
             }
         }
     }
@@ -171,7 +185,7 @@ Item {
                 }
                 Label { anchors.right: parent.right; text: modelData.right; font.weight: Font.DemiBold; font.pixelSize: root.px(Theme.widgetSmallPx) }
                 Rectangle {
-                    visible: modelData.hasValue; y: root.px(19); width: parent.width; height: root.px(4); radius: height / 2; color: Qt.rgba(1, 1, 1, 0.16)
+                    visible: modelData.hasValue; y: root.px(19); width: parent.width; height: root.px(4); radius: height / 2; color: Qt.rgba(Theme.label.r, Theme.label.g, Theme.label.b, 0.14)
                     Rectangle { width: parent.width * Math.max(0, Math.min(1, modelData.value)); height: parent.height; radius: parent.radius; color: Theme.label
                                 Behavior on width { NumberAnimation { duration: Theme.d(220) } } }
                 }
@@ -188,21 +202,22 @@ Item {
         property var keep: ({})
         readonly property var list: Reminders.items.filter(r => !r.done || keep[r.id])
         // Filas que caben (si no caben todas, se deja sitio para «y N más»)
-        readonly property real rowsSpace: height - root.px(90) - root.px(4) - (adding ? root.px(Theme.reminderRowH) : 0)
+        readonly property real rowsSpace: height - root.px(remW.topY) - root.px(6) - (adding ? root.px(Theme.reminderRowH) : 0)
+        readonly property int topY: 54           // cabecera en una línea: caben tres filas en el widget mediano
         readonly property int fitAll: Math.max(0, Math.floor(rowsSpace / root.px(Theme.reminderRowH)))
         readonly property int shown: list.length <= fitAll ? list.length
                                      : Math.max(0, Math.floor((rowsSpace - root.px(16)) / root.px(Theme.reminderRowH)))
-        Label { x: root.px(Theme.widgetPad); y: root.px(16); text: Reminders.pending; font.pixelSize: root.px(Theme.reminderCountPx); font.weight: Font.Bold }
-        Label { x: root.px(Theme.widgetPad); y: root.px(50); text: qsTr("Recordatorios"); font.pixelSize: root.px(Theme.widgetTitlePx - 1); font.weight: Font.Bold }
+        Label { id: remN; x: root.px(Theme.widgetPad); anchors.verticalCenter: listBtn.verticalCenter; text: Reminders.pending; font.pixelSize: root.px(Theme.reminderCountPx - 3); font.weight: Font.Bold }
+        Label { x: remN.x + remN.implicitWidth + root.px(9); anchors.verticalCenter: listBtn.verticalCenter; text: qsTr("Recordatorios"); font.pixelSize: root.px(Theme.widgetTitlePx); font.weight: Font.Bold }
         // Botón circular de lista: añadir un recordatorio
         Rectangle {
             id: listBtn
-            x: parent.width - root.px(Theme.widgetPad) - width; y: root.px(26)
-            width: root.px(34); height: width; radius: width / 2; color: lbMa.containsMouse ? Theme.fillHover : Theme.fill
+            x: parent.width - root.px(Theme.widgetPad - 4) - width; y: root.px(11)
+            width: root.px(30); height: width; radius: width / 2; color: lbMa.containsMouse ? Theme.fillHover : Theme.fill
             Icon { anchors.centerIn: parent; name: remW.adding ? "window-close-symbolic" : "view-list-symbolic"; size: root.px(16); color: Theme.label }
             MouseArea { id: lbMa; anchors.fill: parent; hoverEnabled: true; onClicked: { remW.adding = !remW.adding; if (remW.adding) input.forceActiveFocus() } }
         }
-        Rectangle { x: root.px(Theme.widgetPad); y: root.px(82); width: parent.width - 2 * root.px(Theme.widgetPad); height: 1; color: Theme.separator }
+        Rectangle { x: root.px(Theme.widgetPad); y: root.px(50); width: parent.width - 2 * root.px(Theme.widgetPad); height: 1; color: Theme.separator }
         Text {
             readonly property int more: remW.list.length - remW.shown
             visible: more > 0
@@ -210,7 +225,7 @@ Item {
             text: qsTr("y %1 más").arg(more); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: root.px(12)
         }
         Column {
-            x: root.px(Theme.widgetPad); y: root.px(90); width: parent.width - 2 * root.px(Theme.widgetPad)
+            x: root.px(Theme.widgetPad); y: root.px(remW.topY); width: parent.width - 2 * root.px(Theme.widgetPad)
             Item {
                 visible: remW.adding; width: parent.width; height: root.px(Theme.reminderRowH)
                 Rectangle { x: root.px(10) - width / 2 + root.px(0); anchors.verticalCenter: parent.verticalCenter; width: root.px(Theme.reminderCircle); height: width; radius: width / 2

@@ -221,7 +221,7 @@ Item {
         // Red
         BarItem {
             width: rightRow.cell
-            onClicked: UiState.openCenterPanel("wifi")
+            onClicked: { UiState.openCenterPanel("wifi"); if (SystemStatus.hasWifi) Quick.scanWifi() }
             Icon { anchors.centerIn: parent; size: Math.round(Theme.barIconPx * bar.s); color: bar.ink
                    name: Icons.networkIcon(SystemStatus.online, SystemStatus.wired, SystemStatus.signalBars(SystemStatus.signal)) }
         }

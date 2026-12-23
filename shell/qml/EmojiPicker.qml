@@ -98,7 +98,7 @@ Item {
     MouseArea { anchors.fill: parent; enabled: UiState.emojiOpen; onClicked: UiState.emojiOpen = false }
     Item {
         id: card
-        width: px(360); height: px(400)
+        width: px(360); height: px(48) + px(24) + Math.ceil(7 * grid.cell) + px(44)     // siete filas enteras: ninguna a medias al abrir
         anchors.horizontalCenter: parent.horizontalCenter; y: parent.height * 0.22
         scale: UiState.emojiOpen ? 1 : 0.96
         Behavior on scale { NumberAnimation { duration: Theme.d(170); easing: Theme.springSmooth } }
@@ -108,7 +108,7 @@ Item {
             id: field
             x: px(12); y: px(12); width: parent.width - px(24); height: px(30); radius: px(8)
             color: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.06)
-            Text { x: px(10); anchors.verticalCenter: parent.verticalCenter; text: "⌕"; color: Theme.labelSecondary; font.pixelSize: px(15) }
+            Icon { x: px(9); anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: px(14); color: Theme.labelSecondary }
             TextInput {
                 cursorDelegate: TextCursor {}
                 id: search
@@ -152,6 +152,7 @@ Item {
                         Item {
                             required property var modelData
                             width: grid.cell; height: grid.cell
+                            opacity: Theme.edge(grid, sec.y + px(24) + y, height)      // se desvanecen al salir, en vez de cortarse
                             Rectangle { anchors.fill: parent; anchors.margins: px(2); radius: px(8); color: Theme.accent; opacity: ema.containsMouse ? 0.35 : 0 }
                             Text { anchors.centerIn: parent; text: modelData[0]; font.pixelSize: px(24); color: Theme.label; font.family: Theme.emojiFont }
                             MouseArea { id: ema; anchors.fill: parent; hoverEnabled: true; onClicked: ep.pick(modelData[0]) }

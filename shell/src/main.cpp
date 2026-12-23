@@ -15,6 +15,7 @@
 #include <QMutex>
 #include "revision.h"
 #include "peek.h"
+#include "coverprovider.h"
 #include "volumes.h"
 #include "installer.h"
 #include "portal.h"
@@ -258,6 +259,7 @@ int main(int argc, char *argv[]) {
     engine.addImageProvider("redonda", new RoundProvider);
     engine.addImageProvider("mini", new MiniProvider);
     engine.addImageProvider("vista", new PeekProvider);
+    engine.addImageProvider("caratula", new CoverProvider);
     if (!appMode && !p.isSet(oShot) && !p.isSet(oCheck))
         QTimer::singleShot(60000, &app, [] { QThreadPool::globalInstance()->start([] { MiniProvider::prune(QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation)); }); });
     // Qt.quit() desde QML (cerrar la ventana de una app) debe terminar el proceso

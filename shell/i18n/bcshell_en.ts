@@ -1783,6 +1783,26 @@
         <source>Noche</source>
         <translation>Night</translation>
     </message>
+    <message>
+        <source>Obteniendo dirección…</source>
+        <translation>Getting address…</translation>
+    </message>
+    <message>
+        <source>Conectado</source>
+        <translation>Connected</translation>
+    </message>
+    <message>
+        <source>Copiado</source>
+        <translation>Copied</translation>
+    </message>
+    <message>
+        <source>Copiar %1</source>
+        <translation>Copy %1</translation>
+    </message>
+    <message>
+        <source>Ajustes de red…</source>
+        <translation>Network Settings…</translation>
+    </message>
 </context>
 <context>
     <name>DesktopIcons</name>
@@ -3728,6 +3748,18 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
             <numerusform>%n songs</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Varios artistas</source>
+        <translation>Various Artists</translation>
+    </message>
+    <message>
+        <source>Atrás</source>
+        <translation>Back</translation>
+    </message>
+    <message>
+        <source>Reproducir</source>
+        <translation>Play</translation>
+    </message>
 </context>
 <context>
     <name>NearbyCard</name>
@@ -3852,6 +3884,33 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>El envío se ha cortado</source>
         <translation>The transfer was interrupted</translation>
+    </message>
+</context>
+<context>
+    <name>NetInfo</name>
+    <message>
+        <source>Dirección IP</source>
+        <translation>IP Address</translation>
+    </message>
+    <message>
+        <source>Máscara de subred</source>
+        <translation>Subnet Mask</translation>
+    </message>
+    <message>
+        <source>Router</source>
+        <translation>Router</translation>
+    </message>
+    <message>
+        <source>DNS</source>
+        <translation>DNS</translation>
+    </message>
+    <message>
+        <source>IPv6</source>
+        <translation>IPv6</translation>
+    </message>
+    <message>
+        <source>Dirección física</source>
+        <translation>MAC Address</translation>
     </message>
 </context>
 <context>
@@ -4048,6 +4107,49 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Todo hecho</source>
         <translation>All done</translation>
+    </message>
+</context>
+<context>
+    <name>NowPlaying</name>
+    <message>
+        <source>Anterior</source>
+        <translation>Previous</translation>
+    </message>
+    <message>
+        <source>Pausa</source>
+        <translation>Pause</translation>
+    </message>
+    <message>
+        <source>Reproducir</source>
+        <translation>Play</translation>
+    </message>
+    <message>
+        <source>Siguiente</source>
+        <translation>Next</translation>
+    </message>
+    <message>
+        <source>Sin letra</source>
+        <translation>No Lyrics</translation>
+    </message>
+    <message>
+        <source>Pon junto a la canción un archivo .lrc con su mismo nombre.</source>
+        <translation>Put an .lrc file with the same name next to the song.</translation>
+    </message>
+    <message>
+        <source>A continuación</source>
+        <translation>Up Next</translation>
+    </message>
+    <message>
+        <source>No hay más canciones</source>
+        <translation>No More Songs</translation>
+    </message>
+    <message>
+        <source>Letra</source>
+        <translation>Lyrics</translation>
+    </message>
+    <message>
+        <source>Cerrar «Reproduciendo»</source>
+        <translation>Close Now Playing</translation>
     </message>
 </context>
 <context>
@@ -5795,6 +5897,10 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Limpiar</source>
         <translation>Clean Up</translation>
+    </message>
+    <message>
+        <source>Copiado</source>
+        <translation>Copied</translation>
     </message>
 </context>
 <context>

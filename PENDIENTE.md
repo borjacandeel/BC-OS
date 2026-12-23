@@ -16,6 +16,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] V14. Los USB no salen en Archivos al conectarlos ni en el escritorio: como en macOS (Ubicaciones con expulsar, unidad en el escritorio, desaparece al quitarlo)
 - [x] V5. Textos cortados en Ajustes, Spotlight y en todo el sistema: que no salga nada cortado (repaso con detector automático, castellano e inglés, varios anchos)
 - [x] V6. (medido por software en sway; con GPU falta equipo real) Mínimo 60 fps estables; si el monitor da más Hz, a los suyos. Medir antes y después (escritorio, abrir/mover ventanas, Dock, Spotlight), por software y con GPU
+- [x] V17. (creador, 2026-12-23) Al pulsar en Ethernet o Wi-Fi, que salga la IP.
 - [~] V7. (hecho; falta comprobar en VirtualBox de verdad y ajuste de ventana en Mac, que no carga vmwgfx) Guest Additions de VirtualBox funcionando en ARM64 y x86_64 (portapapeles, tamaño de la ventana, carpetas compartidas)
 - [x] V8. Vista rápida como en macOS: un clic selecciona, espacio abre la previsualización (crece desde el icono y vuelve a él, flechas para cambiar de archivo, espacio/Esc cierra). En Archivos y en el escritorio. Mirar en internet cómo es
 - [x] V9. Captura del creador en VirtualBox (sway, llvmpipe, «No 3D enabled»): Mousepad con esquinas rectas y sin 2 bibliotecas (gspell, libxfce4kbd); «40,1 MB disponibles» en Recientes (¿disco casi lleno o medida mala?)
@@ -44,8 +45,8 @@ Orden: primero ★ (1, 2, 5, 11, 19, 41, 51, 52, 54, 72), luego el resto. Antes/
 - [x] M16. Volumen directo con PipeWire, sin wpctl
 - [x] M17. Música por señales, no cada 3 s
 - [x] M18. Brillo sin lanzar brightnessctl
-- [ ] M19. Spotlight con índice (hoy recorre las carpetas en cada búsqueda) ★
-- [ ] M20. Pausar los widgets tapados por ventanas
+- [~] M19. Spotlight con índice (hoy recorre las carpetas en cada búsqueda) ★
+- [x] M20. Pausar los widgets tapados por ventanas
 
 **Rendimiento · Compilación**
 - [ ] M21. Activar LTO en el escritorio
@@ -86,13 +87,13 @@ Orden: primero ★ (1, 2, 5, 11, 19, 41, 51, 52, 54, 72), luego el resto. Antes/
 - [ ] M50. Limpiar cachés viejas automáticamente
 
 **Estética · Escritorio**
-- [ ] M51. Widget Baterías: sobra un tercio vacío ★
-- [ ] M52. Widget Recordatorios: enseña 1 de 3 habiendo sitio ★
-- [ ] M53. Iconos de batería del widget más grandes
-- [ ] M54. Nombres de iconos legibles sobre fondos con rayas ★
-- [ ] M55. Más contraste en la barra de menús
+- [x] M51. Widget Baterías: sobra un tercio vacío ★
+- [x] M52. Widget Recordatorios: enseña 1 de 3 habiendo sitio ★
+- [x] M53. Iconos de batería del widget más grandes
+- [x] M54. Nombres de iconos legibles sobre fondos con rayas ★
+- [x] M55. Más contraste en la barra de menús
 - [ ] M56. Dock claro menos gris y más cristal
-- [ ] M57. Mismo tono en todos los widgets en oscuro
+- [~] M57. Mismo tono en todos los widgets en oscuro
 - [ ] M58. Elegir el tamaño de cada widget
 - [ ] M59. Widget de Música
 - [ ] M60. Widget de Fotos
@@ -111,17 +112,17 @@ Orden: primero ★ (1, 2, 5, 11, 19, 41, 51, 52, 54, 72), luego el resto. Antes/
 - [ ] M71. Redimensionar con más suavidad
 
 **Estética · Apps**
-- [ ] M72. Música: álbumes con carátulas grandes ★
-- [ ] M73. Música: pantalla «Reproduciendo»
-- [ ] M74. Música: letras de canciones
+- [x] M72. Música: álbumes con carátulas grandes ★
+- [x] M73. Música: pantalla «Reproduciendo»
+- [x] M74. Música: letras de canciones
 - [ ] M75. Archivos: carpetas que asoman su contenido
-- [ ] M76. Notas: título «Eliminadas recientemente» cortado
-- [ ] M77. Notas: selección amarilla más suave
-- [ ] M78. Aplicaciones: no repetir iconos en sugerencias
-- [ ] M79. Aplicaciones: panel ajustado a su contenido
+- [x] M76. Notas: título «Eliminadas recientemente» cortado
+- [x] M77. Notas: selección amarilla más suave
+- [x] M78. Aplicaciones: no repetir iconos en sugerencias
+- [x] M79. Aplicaciones: panel ajustado a su contenido
 - [ ] M80. Tienda: icono propio (el actual recuerda al de Apple; icon-designer)
 - [ ] M81. Instalador: icono propio (icon-designer)
-- [ ] M82. Emoji: última fila cortada
+- [x] M82. Emoji: última fila cortada
 - [ ] M83. Calendario: rejilla más ligera
 - [ ] M84. Reloj: versión clara
 

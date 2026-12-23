@@ -205,6 +205,7 @@ void WidgetHost::refresh() {
 // ---------------------------------------------------------------------------------------------
 #include <QProcess>
 #include <QLocalSocket>
+#include <QNetworkInterface>
 #include <cstring>
 #include <QCoreApplication>
 #include "bclocale.h"
@@ -905,7 +906,7 @@ QVariantMap MusicPlayer::describe(const QString &path) {
     if (dash > 0) { artist = base.left(dash).trimmed(); title = base.mid(dash + 3).trimmed(); }
     const AudioTags t = AudioTags::read(path);
     return {{"path", path}, {"title", t.title.isEmpty() ? title : t.title}, {"artist", t.artist.isEmpty() ? artist : t.artist},
-            {"album", t.album.isEmpty() ? fi.dir().dirName() : t.album}};
+            {"album", t.album.isEmpty() ? fi.dir().dirName() : t.album}, {"track", t.track}};
 }
 void MusicPlayer::scan() {
     if (m_scanning) return;
@@ -937,7 +938,53 @@ void MusicPlayer::scan() {
         }, Qt::QueuedConnection);
     });
 }
-void MusicPlayer::play(int index) {
+void MusicPlayer::play(int index) { m_queue.clear(); start(index); }
+void MusicPlayer::playList(const QVariantList &indices, int first) {
+    m_queue.clear();
+    for (const QVariant &i : indices) if (const QString p = m_songs.value(i.toInt()).toMap().value("path").toString(); !p.isEmpty()) m_queue.append(p);
+    start(indices.value(first).toInt());
+}
+// Índice de la canción que está d puestos más allá en la lista en curso (-1: no hay)
+int MusicPlayer::step(int d) const {
+    if (m_queue.isEmpty()) return m_current + d >= 0 && m_current + d < m_songs.size() ? m_current + d : -1;
+    const qsizetype at = m_queue.indexOf(m_songs.value(m_current).toMap().value("path").toString());
+    if (at < 0 || at + d < 0 || at + d >= m_queue.size()) return -1;
+    for (int i = 0; i < m_songs.size(); ++i) if (m_songs[i].toMap().value("path").toString() == m_queue[at + d]) return i;
+    return -1;
+}
+QVariantList MusicPlayer::queue() const {
+    QVariantList out;
+    for (int d = 1; m_current >= 0 && d <= 30; ++d) { const int i = step(d); if (i < 0) break; out.append(i); }
+    return out;
+}
+QVariantList MusicPlayer::parseLyrics(const QString &text) {
+    static const QRegularExpression stamp("^\\[(\\d{1,3}):(\\d{1,2}(?:[.:]\\d{1,3})?)\\]"), meta("^\\[[a-zA-Z]+:.*\\]$");
+    QVariantList timed, plain;
+    for (QString l : QString(text).replace("\r\n", "\n").replace('\r', '\n').split('\n')) {
+        l = l.trimmed();
+        if (meta.match(l).hasMatch()) continue;
+        QList<double> at;
+        for (auto m = stamp.match(l); m.hasMatch(); m = stamp.match(l)) {
+            at.append(m.captured(1).toInt() * 60 + m.captured(2).replace(':', '.').toDouble());
+            l = l.mid(m.capturedLength()).trimmed();
+        }
+        for (double t : at) timed.append(QVariantMap{{"t", t}, {"text", l}});
+        if (at.isEmpty()) plain.append(QVariantMap{{"t", -1.0}, {"text", l}});
+    }
+    if (!timed.isEmpty()) {
+        std::stable_sort(timed.begin(), timed.end(), [](const QVariant &a, const QVariant &b) { return a.toMap().value("t").toDouble() < b.toMap().value("t").toDouble(); });
+        return timed;
+    }
+    while (!plain.isEmpty() && plain.last().toMap().value("text").toString().isEmpty()) plain.removeLast();
+    return plain;
+}
+QVariantList MusicPlayer::lyrics(const QString &path) const {
+    const QFileInfo fi(path);
+    QFile f(fi.dir().filePath(fi.completeBaseName() + ".lrc"));
+    if (f.size() < (1 << 20) && f.open(QIODevice::ReadOnly)) { const QVariantList l = parseLyrics(QString::fromUtf8(f.readAll())); if (!l.isEmpty()) return l; }
+    return path.isEmpty() ? QVariantList() : parseLyrics(AudioTags::lyrics(path));
+}
+void MusicPlayer::start(int index) {
     if (index < 0 || index >= m_songs.size() || !available()) return;
     if (m_mpv) { m_mpv->disconnect(); m_mpv->kill(); m_mpv->waitForFinished(500); m_mpv->deleteLater(); m_mpv = nullptr; }
     if (m_sock) { m_sock->deleteLater(); m_sock = nullptr; }
@@ -945,7 +992,7 @@ void MusicPlayer::play(int index) {
     m_mpv = new QProcess(this);
     connect(m_mpv, &QProcess::finished, this, [this](int code) {
         // Al terminar una canción (salida normal) pasa a la siguiente, como en Música
-        if (code == 0 && m_playing && m_current + 1 < m_songs.size()) play(m_current + 1);
+        if (const int n = step(1); code == 0 && m_playing && n >= 0) start(n);
         else { m_playing = false; emit stateChanged(); }
     });
     m_mpv->start("mpv", {"--no-video", "--really-quiet", "--input-ipc-server=" + m_sockPath, m_songs[index].toMap().value("path").toString()});
@@ -970,12 +1017,12 @@ void MusicPlayer::poll() {
 }
 void MusicPlayer::toggle() {
     if (m_current < 0) { if (!m_songs.isEmpty()) play(0); return; }
-    if (!m_mpv || m_mpv->state() == QProcess::NotRunning) { play(m_current); return; }
+    if (!m_mpv || m_mpv->state() == QProcess::NotRunning) { start(m_current); return; }
     send(R"({"command":["cycle","pause"]})");
     m_playing = !m_playing; emit stateChanged();
 }
-void MusicPlayer::next() { if (m_current + 1 < m_songs.size()) play(m_current + 1); }
-void MusicPlayer::previous() { if (m_pos > 3) seek(0); else if (m_current > 0) play(m_current - 1); }
+void MusicPlayer::next() { if (const int n = step(1); n >= 0) start(n); }
+void MusicPlayer::previous() { if (m_pos > 3) seek(0); else if (const int n = step(-1); n >= 0) start(n); }
 void MusicPlayer::seek(double s) { send(QString(R"({"command":["seek",%1,"absolute"]})").arg(qMax(0.0, s)).toUtf8()); }
 
 // ---------------------------------------------------------------------------------------------
@@ -1222,8 +1269,9 @@ qreal QuickTools::wallpaperLuma(const QString &path) {
 }
 
 // Franja superior del fondo (bajo la barra): 0 oscura, 1 clara, 2 mezclada (claros y oscuros alternos)
-static int wallpaperTopKind(const QString &path) {
-    static QHash<QString, int> cache;
+struct WallTop { int kind = 0; double veil = 0; };
+static WallTop wallpaperTop(const QString &path) {
+    static QHash<QString, WallTop> cache;
     const QString file = path.isEmpty() ? QStringLiteral(":/BCShell/assets/wallpaper-default.png") : path;
     const auto hit = cache.constFind(file);
     if (hit != cache.constEnd()) return *hit;
@@ -1231,24 +1279,28 @@ static int wallpaperTopKind(const QString &path) {
     const QSize sz = r.size();
     if (sz.isValid()) r.setScaledSize(QSize(256, qMax(1, 256 * sz.height() / qMax(1, sz.width()))));   // lectura reducida: rápido (y aún se ven las rayas finas)
     const QImage img = r.read();
-    int kind = 0;
+    int kind = 0; double veil = 0;
     if (!img.isNull()) {
         const int rows = qMax(1, img.height() / 20);   // ~5 % superior (bajo la barra)
-        double sum = 0; int n = 0, darkN = 0, brightN = 0;
+        double sum = 0; int n = 0, darkN = 0, brightN = 0; int hist[256] = {};
         for (int y = 0; y < rows; ++y)
             for (int x = 0; x < img.width(); ++x) {
                 const QColor c = img.pixelColor(x, y); const double l = 0.2126 * c.redF() + 0.7152 * c.greenF() + 0.0722 * c.blueF();
-                sum += l; ++n; darkN += l < 0.35; brightN += l > 0.6;
+                sum += l; ++n; darkN += l < 0.35; brightN += l > 0.6; ++hist[qBound(0, int(l * 255), 255)];
             }
         // Con una parte oscura el texto negro se pierde a trozos: entonces blanco, con un velo suave detrás
         if (sum / n > 0.6 && darkN * 50 < n) kind = 1;
         else if (brightN * 7 > n) kind = 2;
+        // Lo justo para que el blanco contraste 4,5:1 con el 95 % de lo que tiene debajo (gris 0,46); nada si ya se lee
+        if (kind != 1) { int seen = 0, v = 255; while (v > 0 && (seen += hist[v]) * 20 < n) --v; veil = qBound(0.0, 1.0 - 0.46 * 255.0 / qMax(1, v), 0.6); }
     }
-    cache.insert(file, kind);
-    return kind;
+    const WallTop t{kind, veil};
+    cache.insert(file, t);
+    return t;
 }
-bool QuickTools::wallpaperTopLight(const QString &path) { return wallpaperTopKind(path) == 1; }
-bool QuickTools::wallpaperTopMixed(const QString &path) { return wallpaperTopKind(path) == 2; }
+bool QuickTools::wallpaperTopLight(const QString &path) { return wallpaperTop(path).kind == 1; }
+bool QuickTools::wallpaperTopMixed(const QString &path) { return wallpaperTop(path).kind == 2; }
+double QuickTools::wallpaperBarVeil(const QString &path) { return wallpaperTop(path).veil; }
 bool QuickTools::hasGpu() { return !QDir("/dev/dri").entryList({"renderD*"}, QDir::System).isEmpty(); }
 
 static QString lockFlagPath() { const QString d = qEnvironmentVariable("XDG_RUNTIME_DIR"); return d.isEmpty() ? QString() : d + "/bc-bloqueado"; }
@@ -1269,6 +1321,53 @@ QVariantList QuickTools::snapshots() {
         int n = 0;
         if (f.open(QIODevice::ReadOnly)) n = QString::fromUtf8(f.readAll()).count('\n');
         out.append(QVariantMap{{"id", id}, {"fecha", t.isValid() ? QLocale().toString(t, QLocale::ShortFormat) : id}, {"paquetes", n}});
+    }
+    return out;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Red: la dirección IP y lo que la acompaña
+QString QuickTools::parseGateway(const QString &route, const QString &device) {
+    for (const QString &l : route.split('\n')) {
+        const QStringList c = l.simplified().split(' ');
+        if (c.size() < 4 || c[0] != device || c[1] != "00000000") continue;
+        bool ok = false;
+        const quint32 g = c[2].toUInt(&ok, 16);        // orden de bytes del procesador (little-endian en x86_64 y ARM64)
+        if (ok && g) return QStringLiteral("%1.%2.%3.%4").arg(g & 0xFF).arg((g >> 8) & 0xFF).arg((g >> 16) & 0xFF).arg(g >> 24);
+    }
+    return {};
+}
+QStringList QuickTools::parseResolv(const QString &conf) {
+    QStringList out;
+    for (const QString &l : conf.split('\n')) {
+        const QStringList c = l.simplified().split(' ');
+        if (c.size() > 1 && c[0] == "nameserver" && !c[1].startsWith("127.") && c[1] != "::1" && !out.contains(c[1])) out.append(c[1]);
+    }
+    return out;
+}
+QVariantList QuickTools::netInfo() {
+    const auto text = [](const QString &p) { QFile f(p); return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString(); };
+    if (const QByteArray demo = qgetenv("BC_RED_PRUEBA"); !demo.isEmpty()) return QJsonDocument::fromJson(demo).array().toVariantList();   // pruebas y capturas
+    const QString route = text("/proc/net/route");
+    QStringList dns = parseResolv(text("/etc/resolv.conf"));
+    if (dns.isEmpty()) dns = parseResolv(text("/run/systemd/resolve/resolv.conf"));      // el local (127.0.0.53) no dice nada: el de verdad
+    if (dns.isEmpty()) dns = parseResolv(text("/run/NetworkManager/no-stub-resolv.conf"));
+    QVariantList out;
+    for (const QNetworkInterface &i : QNetworkInterface::allInterfaces()) {
+        if (!(i.flags() & QNetworkInterface::IsUp) || !(i.flags() & QNetworkInterface::IsRunning) || (i.flags() & QNetworkInterface::IsLoopBack)) continue;
+        const QString sys = "/sys/class/net/" + i.name();
+        if (QFile::exists(sys + "/bridge") || i.name().startsWith("veth") || i.name().startsWith("docker") || i.name().startsWith("virbr")) continue;   // redes de contenedores
+        QString ip, mask, ip6;
+        for (const QNetworkAddressEntry &e : i.addressEntries()) {
+            const QHostAddress a = e.ip();
+            if (a.protocol() == QAbstractSocket::IPv4Protocol) { if (ip.isEmpty()) { ip = a.toString(); mask = e.netmask().toString(); } }
+            else if (ip6.isEmpty() && !a.isLinkLocal()) ip6 = a.toString().section('%', 0, 0);
+        }
+        if (ip.isEmpty() && ip6.isEmpty()) continue;
+        const bool wired = !QFile::exists(sys + "/wireless") && !QFile::exists(sys + "/phy80211");
+        const QString gw = parseGateway(route, i.name());
+        const QVariantMap m{{"device", i.name()}, {"wired", wired}, {"ip", ip}, {"mask", mask}, {"ip6", ip6}, {"mac", i.hardwareAddress()}, {"router", gw}, {"dns", dns.mid(0, 2).join(", ")}};
+        if (gw.isEmpty()) out.append(m); else out.prepend(m);                             // la que sale a Internet, primero
     }
     return out;
 }

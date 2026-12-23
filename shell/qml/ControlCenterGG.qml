@@ -243,7 +243,7 @@ Item {
             visible: cc.main && cc.has("red"); spacing: px(12)
             Pill { icon: "network-wired-symbolic"; label: qsTr("Red"); on: SystemStatus.online
                    status: SystemStatus.online ? (SystemStatus.wired ? qsTr("Ethernet") : SystemStatus.connection) : qsTr("Sin conexión")
-                   onToggled: Launcher.run("bc-shell", ["--app", "settings", "--open", "red"]); onExpand: toggled() }
+                   onToggled: { UiState.centerPanel = "wifi"; if (SystemStatus.hasWifi) Quick.scanWifi() } onExpand: toggled() }
             Round { icon: "view-grid-symbolic"; on: Sway.tiling; onClicked: Sway.toggleTiling() }
             Round { icon: "edit-paste-symbolic"; onClicked: UiState.toggleClipboard() }
         }
@@ -322,15 +322,60 @@ Item {
             visible: UiState.centerPanel !== ""
             width: parent.width; height: px(34)
             Text { anchors.verticalCenter: parent.verticalCenter; x: px(4); color: Theme.label; font.family: Theme.font; font.pixelSize: px(15); font.weight: Font.Bold
-                   text: ({ wifi: qsTr("Wi-Fi"), bluetooth: qsTr("Bluetooth"), focus: qsTr("Modos"), sound: qsTr("Sonido") })[UiState.centerPanel] || "" }
+                   text: ({ wifi: SystemStatus.hasWifi && !SystemStatus.wired ? qsTr("Wi-Fi") : qsTr("Red"), bluetooth: qsTr("Bluetooth"), focus: qsTr("Modos"), sound: qsTr("Sonido") })[UiState.centerPanel] || "" }
             Rectangle {
                 anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; width: px(26); height: width; radius: width / 2; color: Theme.fill
                 Icon { anchors.centerIn: parent; name: "go-previous-symbolic"; size: px(14); color: Theme.label }
                 MouseArea { anchors.fill: parent; onClicked: UiState.centerPanel = "" }
             }
         }
+        // La conexión en uso, con su dirección IP; un clic en un dato lo copia
         Module {
             visible: UiState.centerPanel === "wifi"
+            width: parent.width; height: netCol.height + px(12)
+            NetInfo { id: net; active: UiState.centerOpen && UiState.centerPanel === "wifi" }
+            Column {
+                id: netCol; x: px(6); y: px(6); width: parent.width - px(12)
+                Text { visible: net.list.length === 0; padding: px(10); text: SystemStatus.online ? qsTr("Obteniendo dirección…") : qsTr("Sin conexión"); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(12) }
+                Repeater {
+                    model: net.list
+                    delegate: Column {
+                        id: nd
+                        required property var modelData
+                        width: netCol.width
+                        Item {
+                            width: parent.width; height: px(40)
+                            Rectangle { x: px(6); anchors.verticalCenter: parent.verticalCenter; width: px(26); height: width; radius: width / 2; color: Theme.selection
+                                        Icon { anchors.centerIn: parent; size: px(14); color: "white"; name: nd.modelData.wired ? "network-wired-symbolic" : Icons.networkIcon(true, false, SystemStatus.signalBars(SystemStatus.signal)) } }
+                            Text { x: px(42); y: px(4); width: parent.width - px(50); elide: Text.ElideRight; color: Theme.label; font.family: Theme.font; font.pixelSize: px(13); font.weight: Font.DemiBold
+                                   text: nd.modelData.wired ? qsTr("Ethernet") : SystemStatus.connection || qsTr("Wi-Fi") }
+                            Text { x: px(42); y: px(21); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(11); text: qsTr("Conectado") }
+                        }
+                        Repeater {
+                            model: net.rows(nd.modelData)
+                            delegate: Rectangle {
+                                id: nr
+                                required property var modelData
+                                required property int index
+                                width: nd.width; height: px(28); radius: px(8); color: nma.containsMouse ? Theme.fillHover : "transparent"
+                                Text { id: nk; x: px(10); anchors.verticalCenter: parent.verticalCenter; text: nr.modelData.k; color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(12) }
+                                Text { anchors.right: parent.right; anchors.rightMargin: px(10); anchors.verticalCenter: parent.verticalCenter; width: parent.width - nk.implicitWidth - px(30); horizontalAlignment: Text.AlignRight; elide: Text.ElideMiddle
+                                       text: copied.running ? qsTr("Copiado") : nr.modelData.v; color: copied.running ? Theme.accent : Theme.label
+                                       font.family: Theme.font; font.pixelSize: px(nr.index === 0 ? 13 : 12); font.weight: nr.index === 0 ? Font.DemiBold : Font.Normal }
+                                Timer { id: copied; interval: 1200 }
+                                Accessible.role: Accessible.Button; Accessible.name: qsTr("Copiar %1").arg(nr.modelData.k + " " + nr.modelData.v)
+                                MouseArea { id: nma; anchors.fill: parent; hoverEnabled: true; onClicked: { Quick.copyText(nr.modelData.v); copied.restart() } }
+                            }
+                        }
+                    }
+                }
+                Rectangle { width: parent.width; height: px(30); radius: px(8); color: nsm.containsMouse ? Theme.fillHover : "transparent"
+                            Text { x: px(10); anchors.verticalCenter: parent.verticalCenter; text: qsTr("Ajustes de red…"); color: Theme.label; font.family: Theme.font; font.pixelSize: px(13) }
+                            MouseArea { id: nsm; anchors.fill: parent; hoverEnabled: true; onClicked: { UiState.closePopups(); Launcher.run("bc-shell", ["--app", "settings", "--open", "red"]) } } }
+            }
+        }
+        Module {
+            visible: UiState.centerPanel === "wifi" && SystemStatus.hasWifi
             width: parent.width; height: Math.min(px(320), wifiCol.height + px(12))
             clip: true
             Column {
@@ -360,8 +405,7 @@ Item {
                                name: Icons.networkIcon(true, false, SystemStatus.signalBars(modelData.signal)) }
                         Text { x: px(32); anchors.verticalCenter: parent.verticalCenter; text: modelData.ssid; color: Theme.label; font.family: Theme.font
                                font.pixelSize: px(13); font.weight: modelData.active ? Font.DemiBold : Font.Normal; width: parent.width - px(70); elide: Text.ElideRight }
-                        Text { anchors.right: parent.right; anchors.rightMargin: px(10); anchors.verticalCenter: parent.verticalCenter
-                               text: modelData.secure ? "🔒" : ""; font.pixelSize: px(11) }
+                        Icon { visible: modelData.secure; anchors.right: parent.right; anchors.rightMargin: px(10); anchors.verticalCenter: parent.verticalCenter; name: Icons.lock; size: px(13); color: Theme.labelSecondary }
                         MouseArea { id: wma; anchors.fill: parent; hoverEnabled: true
                                     onClicked: { if (modelData.active) return; if (modelData.secure) { pw.ssid = modelData.ssid; pw.visible = true; pwIn.forceActiveFocus() } else Quick.connectWifi(modelData.ssid) } }
                     }

@@ -28,6 +28,23 @@
 class TstShell : public QObject {
     Q_OBJECT
 private slots:
+    void direccionesDeRed() {
+        const QString route = "Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\n"
+                              "enp1s0\t0001A8C0\t00000000\t0001\t0\t0\t100\t00FFFFFF\nenp1s0\t00000000\t0101A8C0\t0003\t0\t0\t100\t00000000\n";
+        QCOMPARE(QuickTools::parseGateway(route, "enp1s0"), QString("192.168.1.1"));
+        QVERIFY(QuickTools::parseGateway(route, "wlan0").isEmpty());
+        QCOMPARE(QuickTools::parseResolv("# x\nnameserver 127.0.0.53\nnameserver 9.9.9.9\nnameserver 9.9.9.9\nsearch casa\n"), QStringList{"9.9.9.9"});
+    }
+    void letrasDeCanciones() {
+        const QVariantList l = MusicPlayer::parseLyrics("[ar:Los Pinares]\r\n[00:05.50][01:05]Vuelve\n[00:01]Uno\n");
+        QCOMPARE(l.size(), 3);
+        QCOMPARE(l[0].toMap().value("text").toString(), QString("Uno"));
+        QCOMPARE(l[1].toMap().value("t").toDouble(), 5.5);
+        QCOMPARE(l[2].toMap().value("t").toDouble(), 65.0);
+        QCOMPARE(MusicPlayer::parseLyrics("Uno\n\nDos\n").size(), 3);
+        QCOMPARE(MusicPlayer::parseLyrics("Uno")[0].toMap().value("t").toDouble(), -1.0);
+        QVERIFY(MusicPlayer::parseLyrics("").isEmpty());
+    }
     void ratonYBarras() {
         const QString raton = "I: Bus=0003\nN: Name=\"USB Optical Mouse\"\nH: Handlers=event3 mouse0 \n";
         const QString pad = "I: Bus=0018\nN: Name=\"ELAN Touchpad\"\nH: Handlers=event5 mouse1 \n";

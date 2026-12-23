@@ -40,11 +40,13 @@ LayerWindow {
         }
     }
 
-    // Velo suave bajo la barra de menús solo si el fondo alterna claros y oscuros: el texto blanco se lee entero
+    // Velo bajo la barra de menús, con la fuerza justa para que el texto blanco se lea sobre ese fondo (ninguno si ya se lee)
     Rectangle {
-        visible: !UiState.classic && Quick.wallpaperTopMixed(Settings.wallpaper)
+        id: barVeil
+        readonly property real v: Quick.wallpaperBarVeil(Settings.wallpaper)
+        visible: !UiState.classic && v > 0.02
         width: parent.width; height: Math.round(76 * Theme.s)
-        gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(0, 0, 0, 0.64) } GradientStop { position: 0.4; color: Qt.rgba(0, 0, 0, 0.46) } GradientStop { position: 1; color: "transparent" } }
+        gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(0, 0, 0, Math.min(0.68, barVeil.v * 1.12)) } GradientStop { position: 0.4; color: Qt.rgba(0, 0, 0, barVeil.v * 0.88) } GradientStop { position: 1; color: "transparent" } }
     }
 
     // Widgets (reloj, calendario, uso): columna derecha del fondo, bajo la barra superior

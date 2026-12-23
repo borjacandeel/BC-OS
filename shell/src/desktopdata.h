@@ -178,6 +178,11 @@ public:
     // ¿La franja superior del fondo es clara? (texto oscuro en la barra de menús, como macOS). "" = fondo por defecto
     Q_INVOKABLE static bool wallpaperTopLight(const QString &path);
     Q_INVOKABLE static bool wallpaperTopMixed(const QString &path);   // claros y oscuros alternos: texto blanco con velo
+    // Direcciones de cada conexión activa: [{device, wired, ip, mask, ip6, mac, router, dns}]; se lee del sistema, sin órdenes
+    Q_INVOKABLE static QVariantList netInfo();
+    static QString parseGateway(const QString &procRoute, const QString &device);   // de /proc/net/route
+    static QStringList parseResolv(const QString &resolvConf);
+    Q_INVOKABLE static double wallpaperBarVeil(const QString &path);   // velo bajo la barra de menús: de 0 (ya se lee) a 0,6
     Q_INVOKABLE qreal glassFloor(const QString &path, qreal x, qreal y, qreal w, qreal h, qreal sw, qreal sh, bool dark);   // tinte mínimo para leer encima
     Q_INVOKABLE qreal wallpaperLuma(const QString &path);   // luminancia media del fondo (0 negro … 1 blanco)
     // Color medio del fondo (algo saturado): tinte ambiental del cristal, como macOS
@@ -327,7 +332,7 @@ private:
 // Música: biblioteca de ~/Música y reproducción con mpv (controlado por su socket IPC JSON).
 class MusicPlayer : public QObject {
     Q_OBJECT
-    Q_PROPERTY(QVariantList songs READ songs NOTIFY libraryChanged)   // [{path, title, artist, album}]
+    Q_PROPERTY(QVariantList songs READ songs NOTIFY libraryChanged)   // [{path, title, artist, album, track}]
     Q_PROPERTY(int current READ current NOTIFY stateChanged)
     Q_PROPERTY(bool playing READ playing NOTIFY stateChanged)
     Q_PROPERTY(double position READ position NOTIFY progressChanged)
@@ -344,6 +349,12 @@ public:
     bool available() const;
     Q_INVOKABLE void scan();
     Q_INVOKABLE void play(int index);
+    Q_INVOKABLE void playList(const QVariantList &indices, int start);   // un disco o un artista: sigue por esa lista
+    // Letra: [{t, text}], con t en segundos (-1 si no va sincronizada). Del archivo .lrc que acompaña a la canción o de sus etiquetas
+    Q_INVOKABLE QVariantList lyrics(const QString &path) const;
+    static QVariantList parseLyrics(const QString &text);
+    Q_PROPERTY(QVariantList queue READ queue NOTIFY stateChanged)        // las que siguen (índices en songs)
+    QVariantList queue() const;
     Q_INVOKABLE void toggle();
     Q_INVOKABLE void next();
     Q_INVOKABLE void previous();
@@ -356,6 +367,9 @@ signals:
 private:
     void send(const QByteArray &json);
     void poll();
+    void start(int index);
+    int step(int d) const;
+    QStringList m_queue;                // rutas; vacía: toda la biblioteca
     QVariantList m_songs;
     int m_current = -1;
     bool m_playing = false, m_scanning = false;

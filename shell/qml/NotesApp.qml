@@ -16,6 +16,7 @@ AppWindow {
     property string query: ""
     readonly property var list: (folder === "notas" ? Notes.notes : Notes.deleted).filter(n => query === "" || (n.title + " " + n.snippet).toLowerCase().indexOf(query.toLowerCase()) >= 0)
     readonly property color amber: "#E5B000"
+    readonly property color picked: Theme.dark ? "#7A6118" : "#FFE08F"     // nota elegida: amarillo suave, texto con contraste de sobra
 
     // La primera línea se muestra como título (negrita grande), como en Notas de macOS
     function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") }
@@ -42,7 +43,7 @@ AppWindow {
 
     titlebarContent: [
         Row {
-            x: 230; anchors.verticalCenter: parent.verticalCenter; spacing: 6
+            x: win.sidebarWidth + 12; anchors.verticalCenter: parent.verticalCenter; spacing: 6
             Rectangle {
                 width: Theme.toolH; height: Theme.toolH; radius: height / 2; border.width: 1; border.color: Theme.toolRim; color: dm.containsMouse ? Theme.fillHover : Theme.toolFill; opacity: win.current !== "" ? 1 : 0.35
                 Icon { anchors.centerIn: parent; name: "user-trash-symbolic"; size: 16; color: Theme.textSecondary }
@@ -96,8 +97,8 @@ AppWindow {
                     width: parent.width; height: 32; radius: 8
                     color: win.folder === modelData.k ? Theme.tileFill : (fm.containsMouse ? Qt.rgba(0.5, 0.5, 0.5, 0.08) : "transparent")
                     Icon { x: 9; anchors.verticalCenter: parent.verticalCenter; name: modelData.i; size: 16; color: win.active ? win.amber : Theme.textSecondary }
-                    Text { x: 34; anchors.verticalCenter: parent.verticalCenter; text: modelData.t; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; width: parent.width - 58; elide: Text.ElideRight }
-                    Text { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData.n; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                    Text { x: 34; anchors.verticalCenter: parent.verticalCenter; text: modelData.t; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; width: parent.width - 34 - fc.implicitWidth - 16; elide: Text.ElideRight }
+                    Text { id: fc; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData.n; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                     MouseArea { id: fm; anchors.fill: parent; hoverEnabled: true; onClicked: { win.saveNow(); win.folder = modelData.k; win.current = ""; editor.text = ""; if (win.list.length) win.open(win.list[0].id) } }
                 }
             }
@@ -123,8 +124,8 @@ AppWindow {
             delegate: Rectangle {
                 required property var modelData
                 width: ListView.view.width; height: 62; radius: 8
-                color: modelData.id === win.current ? (win.active ? win.amber : Theme.tileFill) : "transparent"
-                readonly property color ink: modelData.id === win.current && win.active ? "#1D1D1F" : Theme.textPrimary
+                color: modelData.id === win.current ? (win.active ? win.picked : Theme.tileFill) : "transparent"
+                readonly property color ink: modelData.id === win.current && win.active ? (Theme.dark ? "white" : "#1D1D1F") : Theme.textPrimary
                 Column {
                     x: 12; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 24; spacing: 2
                     Text { text: modelData.title; color: parent.parent.ink; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold; width: parent.width; elide: Text.ElideRight }

@@ -1783,6 +1783,26 @@
         <source>Noche</source>
         <translation type="unfinished">Noche</translation>
     </message>
+    <message>
+        <source>Obteniendo dirección…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Conectado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copiado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copiar %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ajustes de red…</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>DesktopIcons</name>
@@ -3720,6 +3740,18 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
             <numerusform>%n canciones</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Varios artistas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Atrás</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reproducir</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>NearbyCard</name>
@@ -3843,6 +3875,33 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>El envío se ha cortado</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NetInfo</name>
+    <message>
+        <source>Dirección IP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Máscara de subred</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Router</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>DNS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>IPv6</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dirección física</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4039,6 +4098,49 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Todo hecho</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NowPlaying</name>
+    <message>
+        <source>Anterior</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pausa</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reproducir</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Siguiente</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sin letra</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pon junto a la canción un archivo .lrc con su mismo nombre.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A continuación</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No hay más canciones</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Letra</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cerrar «Reproduciendo»</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5786,6 +5888,10 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Limpiar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copiado</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

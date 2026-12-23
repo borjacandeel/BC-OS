@@ -7,6 +7,8 @@ Window {
     id: win
     default property alias content: contentArea.data
     property alias titlebarContent: tbSlot.data
+    property alias cover: coverSlot.data        // contenido a ventana completa
+    property bool covered: false                // con él a la vista, la barra solo deja el semáforo
     property int titlebarHeight: Theme.gg ? 52 : 44
     // Ancho de la barra lateral de borde a borde: el fundido bajo la barra de herramientas empieza a su derecha
     property real sidebarWidth: 0
@@ -209,7 +211,7 @@ Window {
                 font.pixelSize: Theme.gg ? 13 : 15
                 font.weight: Theme.gg ? Font.Bold : Font.DemiBold
             }
-            Item { id: tbSlot; anchors.fill: parent }
+            Item { id: tbSlot; anchors.fill: parent; opacity: win.covered ? 0 : 1; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.d(200) } } }
         }
 
         Rectangle {
@@ -231,6 +233,8 @@ Window {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
         }
+        // Vista que ocupa la ventana entera, bajo el semáforo (p. ej. «Reproduciendo» de Música)
+        Item { id: coverSlot; z: 1; anchors.fill: parent }
         // Materiales del marco (Golden Gate), por encima del contenido y sin coger el puntero:
         //  · borde interior luminoso de 1 px en modo oscuro (el canto del panel atrapa la luz)
         //  · brillo especular en el canto superior: más intenso en el centro y apagado hacia los lados; se

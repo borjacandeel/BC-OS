@@ -11,6 +11,8 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 - **El escritorio se maneja con el teclado**: flechas, Intro para renombrar, ⌘⌫ a la papelera y ⌘O para abrir.
 - Avisa si se quita una unidad sin expulsarla, o si no se puede expulsar porque algo la está usando.
 - **Aviso de disco casi lleno**, que abre Ajustes ▸ Almacenamiento; allí se vacía la Papelera y se borran los paquetes descargados viejos. La sesión de prueba de la ISO tiene más sitio (antes, 256 MB).
+- **La dirección IP, a un clic**: al pulsar en Ethernet o Wi-Fi (barra de menús o Centro de control) salen la IP, la máscara, el router, el DNS y la dirección física; un clic en un dato lo copia. También en Ajustes ▸ Red.
+- **Música con carátulas**: álbumes con portada grande (la del archivo o `cover.jpg`), página de cada disco con su orden de pistas, vista «Reproduciendo» a ventana completa y letra que avanza con la canción (archivo `.lrc` o la que lleve dentro).
 - Arrastrar archivos entre unidades distintas los copia, como en macOS.
 
 **Más rápido**
@@ -23,6 +25,11 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 - **Esquinas redondeadas también en los programas de otros** (Mousepad y demás apps GTK 3), también sin aceleración 3D.
 - **Nada cortado**: las listas se desvanecen al llegar al borde en lugar de partir el texto; Spotlight se aparta si la vista previa no cabe; los nombres largos de Aplicaciones y las opciones de Ajustes pasan a dos líneas.
 - **Menú de arranque nuevo**: negro, sobrio y a pantalla completa, en lugar del recuadro azul de 800×600.
+- **Widgets**: Baterías mide lo que ocupan tus aparatos (sobraba un tercio), Recordatorios enseña tres en vez de uno y los que quedan tapados por una ventana dejan de trabajar.
+- **Nombres del escritorio y barra de menús legibles** sobre fondos con rayas o muy claros: el velo se calcula para cada fondo.
+- **Aplicaciones y Emoji a su medida**: el panel mide lo que ocupan las apps, no repite iconos si ya se ven todos y ninguna fila sale a medias. En Notas, la elegida lleva un amarillo más suave.
+- La lista de Wi-Fi se busca también al abrirla desde la barra de menús (salía vacía).
+- Las listas ya no tapan la esquina redondeada de la ventana.
 - **Borde de las ventanas**: ya no deja ver el escritorio a través.
 - **Redimensionar**: el puntero ya no desaparece justo en el borde, y la Terminal se puede coger desde todos sus bordes.
 - **Liquid Glass más fiel y legible**: el cristal oscurece (o aclara) solo donde el fondo estorba al texto y conserva su color; el filo tiene luz direccional. Los widgets ya no se vuelven transparentes al abrir una ventana.

@@ -29,11 +29,14 @@ Item {
     }
     Rectangle { visible: root.selected; anchors.centerIn: main; width: main.implicitWidth + Math.round(root.pixelSize * 0.7); height: main.height + 2
                 radius: Math.round(root.pixelSize * 0.4); color: root.fill }
+    // Fondos con rayas o mucho contraste: una placa tenue detrás, que la sombra sola no basta
+    Rectangle { visible: root.busy && !root.selected && !root.plain; anchors.centerIn: main; width: main.implicitWidth + Math.round(root.pixelSize * 0.9); height: main.height + 2
+                radius: Math.round(root.pixelSize * 0.45); color: root.light ? Qt.rgba(1, 1, 1, 0.62) : Qt.rgba(0, 0, 0, 0.42) }
     // Sombra difusa sin capas ni desenfoque: dos copias tenues del texto con contorno
     Repeater {
         model: root.selected || root.light || root.plain ? 0 : 2
         Text { required property int index; anchors.horizontalCenter: parent.horizontalCenter; y: 1 + index; text: root.shown; font: main.font
-               horizontalAlignment: Text.AlignHCenter; color: Qt.rgba(0, 0, 0, root.busy ? 0.60 : 0.28); style: Text.Outline; styleColor: Qt.rgba(0, 0, 0, root.busy ? (index ? 0.35 : 0.55) : index ? 0.10 : 0.20) }
+               horizontalAlignment: Text.AlignHCenter; color: Qt.rgba(0, 0, 0, 0.28); style: Text.Outline; styleColor: Qt.rgba(0, 0, 0, index ? 0.10 : 0.20) }
     }
     Text { id: main; anchors.horizontalCenter: parent.horizontalCenter; text: root.shown; color: root.ink; horizontalAlignment: Text.AlignHCenter
            font.family: Theme.font; font.pixelSize: root.pixelSize; font.weight: root.plain ? Font.Normal : Font.DemiBold }

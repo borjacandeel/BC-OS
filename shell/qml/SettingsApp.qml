@@ -850,7 +850,8 @@ AppWindow {
                                    name: Icons.networkIcon(true, false, SystemStatus.signalBars(modelData.signal)) }
                             Label { x: 36; anchors.verticalCenter: parent.verticalCenter; text: modelData.ssid; font.weight: modelData.active ? Font.DemiBold : Font.Normal }
                             Hint { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
-                                   text: modelData.active ? qsTr("Conectado") : (modelData.secure ? "🔒" : "") }
+                                   text: modelData.active ? qsTr("Conectado") : "" }
+                            Icon { visible: modelData.secure && !modelData.active; anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; name: Icons.lock; size: 14; color: Theme.textSecondary }
                             MouseArea { id: wm; anchors.fill: parent; hoverEnabled: true
                                         onClicked: if (!modelData.active) { if (modelData.secure) { wpw.ssid = modelData.ssid; wpw.visible = true; wpwIn.forceActiveFocus() } else Quick.connectWifi(modelData.ssid) } }
                         }
@@ -1118,6 +1119,20 @@ AppWindow {
                 Row2 { label: qsTr("Conexión"); value: SystemStatus.connection !== "" ? SystemStatus.connection : "—" }
                 Row2 { label: qsTr("Tipo"); value: SystemStatus.wired ? qsTr("Ethernet") : (SystemStatus.hasWifi ? qsTr("Wi-Fi") : "—") }
                 Row2 { visible: SystemStatus.hasWifi; label: qsTr("Intensidad de señal"); value: SystemStatus.signal >= 0 ? SystemStatus.signal + " %" : "—" }
+            }
+            NetInfo { id: netInfo; active: win.visible && win.page === 2 }
+            Repeater {
+                model: netInfo.list
+                delegate: Column {
+                    id: ng
+                    required property var modelData
+                    width: parent.width; spacing: 10
+                    Section { text: ng.modelData.wired ? qsTr("Ethernet") : qsTr("Wi-Fi") }
+                    Group { Repeater { model: netInfo.rows(ng.modelData)
+                                       Row2 { id: nrow; required property var modelData; label: modelData.k; value: nc.running ? qsTr("Copiado") : modelData.v
+                                              Timer { id: nc; interval: 1200 }
+                                              MouseArea { anchors.fill: parent; onClicked: { Quick.copyText(nrow.modelData.v); nc.restart() } } } } }
+                }
             }
             Rectangle {
                 visible: SystemStatus.hasWifi

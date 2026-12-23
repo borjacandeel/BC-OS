@@ -12,11 +12,19 @@ Item {
     property bool upper: true
     x: flick ? flick.x : 0; y: flick ? flick.y : 0; width: flick ? flick.width : 0; height: flick ? flick.height : 0; z: 40
     Component.onCompleted: if (flick && parent !== flick.parent) parent = flick.parent
+    visible: flick !== null && flick.visible
+    // Si la lista llega a una esquina de la ventana, el fundido se aparta de ella: es rectangular y taparía la redondez
+    readonly property var gap: {
+        const w = Window.window; if (!flick || !w || w.sh === undefined || width <= 0 || !visible) return [0, 0, 0]
+        const sh = w.sh, a = flick.mapToItem(null, 0, 0), r = Theme.radiusWindow, H = w.height - sh
+        if (sh <= 0 || a.y + height < H - r + 2 || x + y + w.width < 0) return [0, 0, 0]
+        return [Math.max(0, r - (a.x - sh)), Math.max(0, r - (w.width - sh - a.x - width)), a.y + height > H - 1 ? 1 : 0]
+    }
     readonly property color none: Qt.rgba(color.r, color.g, color.b, 0)
     readonly property real above: flick ? flick.contentY - flick.originY : 0
     readonly property real below: flick ? flick.contentHeight + flick.originY - flick.contentY - flick.height : 0
     Rectangle { visible: e.upper && e.above > 1; width: parent.width; height: e.size; opacity: Math.min(1, e.above / e.size)
                 gradient: Gradient { GradientStop { position: 0; color: e.color } GradientStop { position: 0.25; color: Qt.rgba(e.color.r, e.color.g, e.color.b, 0.9) } GradientStop { position: 1; color: e.none } } }
-    Rectangle { visible: e.below > 1; anchors.bottom: parent.bottom; width: parent.width; height: e.size; opacity: Math.min(1, e.below / e.size)
+    Rectangle { visible: e.below > 1; anchors.bottom: parent.bottom; anchors.bottomMargin: e.gap[2]; x: e.gap[0]; width: parent.width - e.gap[0] - e.gap[1]; height: e.size; opacity: Math.min(1, e.below / e.size)
                 gradient: Gradient { GradientStop { position: 0; color: e.none } GradientStop { position: 0.75; color: Qt.rgba(e.color.r, e.color.g, e.color.b, 0.9) } GradientStop { position: 1; color: e.color } } }
 }
