@@ -77,6 +77,7 @@ public:
     static QVariantList parseTree(const QByteArray &json);
     static QString modeFilePath();
 signals:
+    void restoreAsked(int id);   // restaurar una ventana minimizada con el efecto genio
     void windowsChanged();
     void tilingChanged();
     void chromeChanged();

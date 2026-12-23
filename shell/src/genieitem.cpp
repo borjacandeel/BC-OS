@@ -1,5 +1,6 @@
 #include "genieitem.h"
 #include "geniemesh.h"
+#include "genieshape.h"
 #include <QPainter>
 #include <QUrl>
 #include <QtMath>
@@ -22,8 +23,6 @@ void GenieItem::setSource(const QString &s) {
     emit changed();
 }
 
-static inline qreal clamp01(qreal x) { return x < 0 ? 0 : (x > 1 ? 1 : x); }
-static inline qreal smoothstep(qreal t) { t = clamp01(t); return t * t * (3 - 2 * t); }
 
 // Mezcla de dos píxeles premultiplicados con peso w (0..256)
 static inline quint32 lerpPx(quint32 a, quint32 b, int w) {
@@ -39,14 +38,10 @@ static inline quint32 scalePx(quint32 a, int w) {   // multiplica por w/256 (cob
 }
 
 QRect GenieItem::box() const {
-    if (m_img.isNull() || m_from.width() < 2 || m_from.height() < 2 || m_p >= 0.999) return {};
-    const qreal H = m_from.height(), y0 = m_from.y();
-    const qreal dist = qMax<qreal>(1, m_target.y() - m_icon / 2 - y0);
-    const qreal slide = qPow(clamp01((m_p - 0.3) / 0.7), 1.35), h = H / dist;
-    const int top = qMax(0, int(qFloor(y0 + slide * (1 + h) * dist)));
-    const int bottom = int(qCeil(qMin(y0 + dist, y0 + (h + slide * (1 + h)) * dist)));
-    const int left = int(qFloor(qMin(m_from.x(), m_target.x() - m_icon / 2))) - 2;
-    const int right = int(qCeil(qMax(m_from.right(), m_target.x() + m_icon / 2))) + 2;
+    if (m_img.isNull() || m_from.width() < 2 || m_from.height() < 2) return {};
+    const GenieShape g(m_from, m_target, m_icon, m_p);
+    const int top = qMax(0, int(qFloor(g.top))), bottom = int(qCeil(g.bottom));
+    const int left = int(qFloor(qMin(g.x0, g.fx))) - 2, right = int(qCeil(qMax(g.x0 + g.w, g.fx + g.fw))) + 2;
     return bottom > top && right > left ? QRect(left, top, right - left, bottom - top) : QRect();
 }
 
@@ -57,25 +52,11 @@ void GenieItem::paint(QPainter *painter) {
     painter->fillRect(painter->hasClipping() ? painter->clipBoundingRect() : QRectF(0, 0, width(), height()), Qt::transparent);
     painter->restore();
     if (m_img.isNull() || m_from.width() < 2 || m_from.height() < 2) return;
-    const qreal p = m_p;
-    if (p >= 0.999) return;
+    const GenieShape g(m_from, m_target, m_icon, m_p);
     const qreal W = m_from.width(), H = m_from.height();
-    const qreal y0 = m_from.y();
-    const qreal y1 = m_target.y() - m_icon / 2;               // borde superior del icono
-    const qreal dist = qMax<qreal>(1, y1 - y0);
-    const qreal bend = clamp01(p / 0.42);                     // fase 1: curvatura del embudo
-    const qreal slide = qPow(clamp01((p - 0.3) / 0.7), 1.35); // fase 2: deslizamiento
-    const qreal h = H / dist;
-    const qreal cx0 = m_from.x() + W / 2;
-    auto halfW = [&](qreal t) { return W / 2 + (m_icon / 2 - W / 2) * bend * smoothstep(t); };
-    auto centerX = [&](qreal t) { return cx0 + (m_target.x() - cx0) * bend * smoothstep(t); };
-
-    // Zona que ocupa el efecto (de la ventana al icono)
-    const int top = qMax(0, int(qFloor(y0 + slide * (1 + h) * dist)));
-    const int bottom = int(qCeil(qMin(y0 + dist, y0 + (h + slide * (1 + h)) * dist)));
-    const int left = int(qFloor(qMin(m_from.x(), m_target.x() - m_icon / 2))) - 2;
-    const int right = int(qCeil(qMax(m_from.right(), m_target.x() + m_icon / 2))) + 2;
-    if (bottom <= top || right <= left) return;
+    const QRect zone = box();
+    if (zone.isEmpty()) return;
+    const int left = zone.x(), top = zone.y(), right = left + zone.width(), bottom = top + zone.height();
     const int fw = right - left, fh = bottom - top;
     if (m_frame.width() < fw || m_frame.height() < fh) m_frame = QImage(qMax(fw, m_frame.width()), qMax(fh, m_frame.height()), QImage::Format_ARGB32_Premultiplied);
     // La captura (a menudo ×2 en HiDPI) se reduce UNA vez al tamaño lógico de la ventana: 4 veces menos píxeles que
@@ -88,18 +69,15 @@ void GenieItem::paint(QPainter *painter) {
     }
     const QImage &src = m_small;
     const int iw = src.width(), ih = src.height();
-    const qreal fade = p > 0.96 ? (1 - p) * 25 : 1;
-    const int alpha = int(256 * clamp01(fade));
 
     for (int row = 0; row < fh; ++row) {
         quint32 *dst = reinterpret_cast<quint32 *>(m_frame.scanLine(row));
         std::memset(dst, 0, size_t(fw) * 4);
         const qreal Y = top + row + 0.5;
-        const qreal t = (Y - y0) / dist;                         // posición en el embudo
-        const qreal v = (t - slide * (1 + h)) / h;               // fila de la ventana (0..1)
-        if (v < 0 || v > 1 || t >= 1) continue;
-        const qreal hw = halfW(t), cx = centerX(t);
-        const qreal xl = cx - hw, xr = cx + hw;
+        const qreal v = (Y - g.top) / qMax<qreal>(1, g.bottom - g.top);   // fila de la ventana (0..1)
+        if (v < 0 || v > 1) continue;
+        qreal xl, xr;
+        g.sides(Y, xl, xr);
         if (xr - xl < 0.25) continue;
         // Fila de origen con interpolación vertical
         const qreal syf = qBound<qreal>(0, v * ih - 0.5, ih - 1);
@@ -130,7 +108,7 @@ void GenieItem::paint(QPainter *painter) {
                 }
                 c = (acc[0] / taps) | ((acc[1] / taps) << 8) | ((acc[2] / taps) << 16) | ((acc[3] / taps) << 24);
             }
-            const int w = int(256 * qMin<qreal>(1, cov)) * alpha / 256;
+            const int w = int(256 * qMin<qreal>(1, cov)) ;
             if (w < 256) c = scalePx(c, w);
             dst[x - left] = c;
         }

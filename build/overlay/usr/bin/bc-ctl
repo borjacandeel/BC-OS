@@ -1,6 +1,6 @@
 #!/bin/sh
 # Controla el panel de BC Shell por D-Bus (lo usan los atajos de sway). Uso: bc-ctl launcher|center|lock|tiling|style <mac|win>|welcome|power <acción>
-# Golden Gate: bc-ctl spotlight|assistant|mission|switcher|switcher-back|launchpad|notifications|minimize|zoom|appearance|desktop
+# Golden Gate: bc-ctl spotlight|assistant|mission|switcher|switcher-back|launchpad|notifications|minimize|restore|zoom|appearance|desktop
 case "$1" in
   launcher) m=ToggleLauncher; set -- ;;
   center)   m=ToggleControlCenter; set -- ;;
@@ -13,7 +13,7 @@ case "$1" in
   option)   [ -n "$3" ] || { echo "uso: bc-ctl option <clave> <valor>" >&2; exit 2; }; m=SetOption; k="$2"; v="$3"; set -- ss "$k" "$v" ;;
   power)    m=Power; a="$2"; set -- s "$a" ;;
   thumb)    [ -f "$2" ] || exit 2; m=Action; a="thumb:$2"; set -- s "$a" ;;   # miniatura flotante de una captura
-  spotlight|assistant|mission|switcher|switcher-back|launchpad|notifications|minimize|zoom|close|appearance|desktop|forcequit|emoji|screenshot|recording-on|recording-off|screensaver|screensaver-off|whatsnew) m=Action; a="$1"; set -- s "$a" ;;
+  spotlight|assistant|mission|switcher|switcher-back|launchpad|notifications|minimize|restore|zoom|close|appearance|desktop|forcequit|emoji|screenshot|recording-on|recording-off|screensaver|screensaver-off|whatsnew) m=Action; a="$1"; set -- s "$a" ;;
   *) echo "uso: bc-ctl launcher|center|lock|tiling|welcome|style <mac|win|minimal>|option <clave> <valor>|power <poweroff|reboot|suspend|logout>" >&2; exit 2 ;;
 esac
 exec busctl --user call org.bcos.Shell /org/bcos/Shell org.bcos.Shell "$m" "$@"

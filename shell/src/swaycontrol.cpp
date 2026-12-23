@@ -1,5 +1,6 @@
 #include "swaycontrol.h"
 #include <utility>
+#include <QMetaMethod>
 #include <QDir>
 #include <QFile>
 #include <QJsonArray>
@@ -309,15 +310,20 @@ QString SwayControl::geom(const QRectF &r) {
 void SwayControl::minimizeWindow(int id) { command(QString("[con_id=%1] move scratchpad").arg(id)); }
 void SwayControl::toggleFullscreen(int id) { command(QString("[con_id=%1] fullscreen toggle").arg(id)); }
 
+// Pulsar el icono de una app: primero sus ventanas a la vista; si solo quedan minimizadas, se restaura la última con el
+// genio (lo hace el panel, que escucha restoreAsked)
 bool SwayControl::focusApp(const QString &appId) {
+    int hidden = -1;
     for (const QVariant &v : m_windows) {
         const QVariantMap m = v.toMap();
         if (m.value("appId").toString() != appId) continue;
-        if (m.value("minimized").toBool()) command(QString("[con_id=%1] scratchpad show").arg(m.value("id").toInt()));
-        else focusWindow(m.value("id").toInt());
-        return true;
+        if (!m.value("minimized").toBool()) { focusWindow(m.value("id").toInt()); return true; }
+        hidden = m.value("id").toInt();
     }
-    return false;
+    if (hidden < 0) return false;
+    if (isSignalConnected(QMetaMethod::fromSignal(&SwayControl::restoreAsked))) emit restoreAsked(hidden);
+    else command(QString("[con_id=%1] scratchpad show").arg(hidden));
+    return true;
 }
 
 void SwayControl::toggleTiling() {

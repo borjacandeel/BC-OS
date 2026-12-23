@@ -110,12 +110,13 @@ LayerWindow {
         // que VirtualBox enseñaba fotogramas a medias (cortes). Se minimiza al instante, como «Reducir movimiento».
         if (!w) return
         if (UiState.classic || w.rectW <= 0) { Sway.minimizeWindow(w.id); return }
-        const fr = Sway.frameOf(w, UiState.sw)
+        const sc = screenOf(w), fr = Sway.frameOf(w, sc.width)
         if (Theme.reduced || !Render.genie) {      // sin genio, pero con su miniatura en el Dock (captura pequeña, una vez)
             Quick.capture("min-" + w.id, Sway.geom(fr), Math.min(1, 480 / fr.width))
             return
         }
-        geniePending = { id: w.id, rect: fr, back: false }
+        if (geniePending) { Sway.minimizeWindow(w.id); return }      // ya hay una en marcha
+        geniePending = { id: w.id, rect: fr, back: false, screen: sc, shadow: ownShadow(w, sc) }
         Quick.capture("genie-" + w.id, Sway.geom(fr))
     }
     // Abrir ventanas externas: aparecen con un fundido rápido (sway no escala ventanas; la opacidad sí)
@@ -137,10 +138,40 @@ LayerWindow {
             root.seenWins = now
         }
     }
-    // Destino del genio en la pantalla: el hueco de minimizadas del Dock (también con el Dock girado a un lado)
-    function dockTarget() {
-        const p = dockGG.mapToItem(null, dockGG.minimizeTarget.x, dockGG.minimizeTarget.y)
+    // Con varios monitores, el genio va en el de la ventana y hacia SU Dock. Las ventanas llegan en coordenadas del
+    // escritorio entero; la superficie y el Dock, en las de su pantalla.
+    function screenOf(w) {
+        const cx = w.decoX + w.rectW / 2, cy = w.decoY + w.rectH / 2, l = Qt.application.screens
+        for (let i = 0; i < l.length; ++i)
+            if (cx >= l[i].virtualX && cx < l[i].virtualX + l[i].width && cy >= l[i].virtualY && cy < l[i].virtualY + l[i].height) return l[i]
+        return UiState.scr
+    }
+    function onScreen(r, sc) { return Qt.rect(r.x - sc.virtualX, r.y - sc.virtualY, r.width, r.height) }
+    // ¿Lleva la sombra que dibujan las propias apps de BC? (32 px alrededor, AppWindow.qml)
+    function ownShadow(w, sc) { return Math.abs(w.rectW - Sway.frameOf(w, sc.width).width - 64) < 1 }
+    // Destino del genio: el hueco de esa ventana entre las minimizadas del Dock (también con el Dock girado a un lado)
+    function dockTarget(sc, id) {
+        if (sc && sc !== UiState.scr)
+            for (let i = 0; i < docks2.count; ++i) {
+                const o = docks2.objectAt(i)
+                if (o && o.modelData === sc) {
+                    const t = o.dockItem.targetFor(id), q = o.dockItem.mapToItem(null, t.x, t.y)
+                    return Qt.point(q.x + o.dock2.originX, q.y + o.dock2.originY)
+                }
+            }
+        const m = dockGG.targetFor(id), p = dockGG.mapToItem(null, m.x, m.y)
         return Qt.point(p.x + dockWin.originX, p.y + dockWin.originY + (dockWin.side ? UiState.topInset : 0))
+    }
+    function dockSide(sc) { return sc && sc !== UiState.scr ? 0 : dockWin.pos === "left" ? 1 : dockWin.pos === "right" ? 2 : 0 }
+    function runGenie(g, path) {
+        const r = onScreen(g.rect, g.screen), t = dockTarget(g.screen, g.id)
+        fxHide.stop()
+        genieWin.fxScreen = g.screen
+        fxBox(r, t, dockGG.bs)
+        genie.side = dockSide(g.screen); genie.shadow = !!g.shadow
+        UiState.genieId = g.id          // su miniatura no se ve en el Dock mientras vuela
+        genieWin.shown = true
+        genie.run("file://" + path, r, t, dockGG.bs, g.back)
     }
     function fadeIn(id) {
         if (Sway.hyprland) return   // Hyprland anima la apertura
@@ -168,17 +199,20 @@ LayerWindow {
         const w = Sway.windows.find(x => x.id === id)
         // Hyprland ya anima el cierre (encoger + desvanecer) en el compositor
         if (!w || Sway.hyprland || UiState.classic || Theme.reduced || !Render.genie || w.rectW <= 0 || w.minimized) { if (w) Sway.closeWindow(w.id); return }
-        closePending = { id: w.id, rect: Sway.frameOf(w, UiState.sw) }
+        const sc = screenOf(w)
+        closePending = { id: w.id, rect: Sway.frameOf(w, sc.width), screen: sc }
         Quick.capture("close-" + w.id, Sway.geom(closePending.rect))
     }
     function restoreGenie(id) {
         const shot = genieShots[id]
-        if (!shot || UiState.classic || Theme.reduced || !Render.genie) { Sway.command("[con_id=" + id + "] scratchpad show"); return }
-        geniePending = { id: id, rect: shot.rect, back: true }
-        fxBox(shot.rect, root.dockTarget(), dockGG.bs)
-        genieWin.shown = true
-        genie.run("file://" + shot.path, shot.rect, root.dockTarget(), dockGG.bs, true)
+        if (!shot || geniePending || UiState.classic || Theme.reduced || !Render.genie) { Sway.command("[con_id=" + id + "] scratchpad show"); return }
+        let sc = UiState.scr
+        const l = Qt.application.screens      // (Qt 6.4: no se puede recorrer con for…of)
+        for (let i = 0; i < l.length; ++i) if (l[i].name === shot.screen) sc = l[i]
+        geniePending = { id: id, rect: shot.rect, back: true, screen: sc, shadow: shot.shadow }
+        runGenie(geniePending, shot.path)
     }
+    Connections { target: Sway; function onRestoreAsked(id) { root.restoreGenie(id) } }
     Connections {
         target: Quick
         function onCaptured(tag, path, ok) {
@@ -186,10 +220,13 @@ LayerWindow {
                 const cp = root.closePending; root.closePending = null
                 if (!ok) { Sway.closeWindow(cp.id); return }
                 closeLater.wid = cp.id; closeLater.restart()
-                fxBox(cp.rect, null, 0)
+                const lr = onScreen(cp.rect, cp.screen)
+                fxHide.stop()
+                genieWin.fxScreen = cp.screen
+                fxBox(lr, null, 0)
                 genieWin.shown = true
                 closeShot.source = ""; closeShot.sourceSize = Qt.size(cp.rect.width, cp.rect.height); closeShot.source = "image://redonda/" + Theme.windowRadius + "/0/" + path
-                closeShot.x = cp.rect.x - genieWin.box.x; closeShot.y = cp.rect.y - genieWin.box.y; closeShot.width = cp.rect.width; closeShot.height = cp.rect.height
+                closeShot.x = lr.x - genieWin.box.x; closeShot.y = lr.y - genieWin.box.y; closeShot.width = lr.width; closeShot.height = lr.height
                 closeAnim.restart()
                 return
             }
@@ -203,28 +240,30 @@ LayerWindow {
             const g = root.geniePending
             // La ventana se oculta cuando el genio ya está encima (Genie.began), no antes
             if (!ok) { Sway.minimizeWindow(g.id); root.geniePending = null; return }
-            const s = Object.assign({}, root.genieShots); s[g.id] = { path: path, rect: g.rect }; root.genieShots = s
+            const s = Object.assign({}, root.genieShots); s[g.id] = { path: path, rect: g.rect, screen: g.screen.name, shadow: g.shadow }; root.genieShots = s
             const ms = Object.assign({}, UiState.minShots); ms[g.id] = "file://" + path; UiState.minShots = ms
-            fxBox(g.rect, root.dockTarget(), dockGG.bs)
-            genieWin.shown = true
-            genie.run("file://" + path, g.rect, root.dockTarget(), dockGG.bs, false)
+            runGenie(g, path)
         }
     }
     // Superficie del genio/cierre del tamaño justo (de la ventana al icono del Dock), no a pantalla completa: mucho menos
     // que dibujar y componer en cada fotograma (el genio iba a tirones en equipos con poca GPU)
     function fxBox(r, tgt, icon) {
-        const has = icon > 0
-        const x0 = Math.max(0, Math.floor(Math.min(r.x, has ? tgt.x - icon : r.x)) - 6)
-        const y0 = Math.max(0, Math.floor(r.y) - 6)
-        const x1 = Math.min(UiState.sw, Math.ceil(Math.max(r.x + r.width, has ? tgt.x + icon : 0)) + 6)
-        const y1 = Math.min(UiState.sh, Math.ceil(Math.max(r.y + r.height, has ? tgt.y + icon : 0)) + 6)
+        const has = icon > 0, m = 34, sc = genieWin.fxScreen      // margen: la sombra de la ventana al arrancar
+        const x0 = Math.max(0, Math.floor(Math.min(r.x, has ? tgt.x - icon : r.x)) - m)
+        const y0 = Math.max(0, Math.floor(Math.min(r.y, has ? tgt.y - icon : r.y)) - m)
+        const x1 = Math.min(sc.width, Math.ceil(Math.max(r.x + r.width, has ? tgt.x + icon : 0)) + m)
+        const y1 = Math.min(sc.height, Math.ceil(Math.max(r.y + r.height, has ? tgt.y + icon : 0)) + m)
         genieWin.box = Qt.rect(x0, y0, Math.max(8, x1 - x0), Math.max(8, y1 - y0))
         genie.offset = Qt.point(x0, y0)
     }
     // Cerrar con animación: la ventana real se cierra cuando la captura ya la tapa (sin parpadeo)
+    Timer { id: fxHide; onTriggered: if (!root.geniePending && !closeAnim.running) { genieWin.shown = false; genie.clear(); UiState.genieId = -1 } }
     Timer { id: closeLater; interval: 70; property int wid: -1; onTriggered: Sway.closeWindow(wid) }
     LayerWindow {
         id: genieWin
+        property var fxScreen: UiState.scr
+        screen: fxScreen
+        onFrameSwapped: genie.frameShown()
         layer: "overlay"; edges: ["top", "left"]; scope: "bc-genie"; passthrough: true; absolute: true
         property rect box: Qt.rect(0, 0, UiState.sw, UiState.sh)
         onBoxChanged: if (ready) Qt.callLater(apply)
@@ -239,16 +278,20 @@ LayerWindow {
             id: closeAnim
             NumberAnimation { target: closeShot; property: "scale"; from: 1; to: 0.92; duration: Theme.d(Theme.durWindowClose); easing: Theme.springSmooth }
             NumberAnimation { target: closeShot; property: "opacity"; from: 1; to: 0; duration: Theme.d(Theme.durWindowClose); easing: Theme.springSmooth }
-            onFinished: if (!genie.source) genieWin.shown = false
+            onFinished: if (!root.geniePending) genieWin.shown = false
         }
         Genie {
             id: genie
             onBegan: { const g = root.geniePending; if (g && !g.back) Sway.minimizeWindow(g.id) }
             onFinished: {
-                genieWin.shown = false
                 const g = root.geniePending
-                if (g && g.back) Sway.command("[con_id=" + g.id + "] scratchpad show")
                 root.geniePending = null
+                // Al restaurar, el último fotograma sigue un instante hasta que la ventana real está debajo; al minimizar
+                // coincide con la miniatura, que aparece ya en el Dock
+                if (g && g.back) Sway.command("[con_id=" + g.id + "] scratchpad show")
+                if (!g || !g.back) UiState.genieId = -1
+                fxHide.interval = g && g.back ? 120 : 40
+                fxHide.restart()
             }
         }
     }
@@ -303,6 +346,7 @@ LayerWindow {
             else if (name === "launchpad") UiState.toggleLaunchpad()
             else if (name === "notifications") UiState.toggleNotifCenter()
             else if (name === "minimize") root.minimizeGenie(Sway.focusedId)
+            else if (name === "restore") { const m = Sway.windows.filter(w => w.minimized); if (m.length) root.restoreGenie(m[m.length - 1].id) }
             else if (name === "zoom") root.zoomWindow(Sway.focusedId)
             else if (name === "close") root.closeAnimated(Sway.focusedId)
             else if (name === "forcequit") UiState.run("bc:forcequit")
@@ -657,8 +701,10 @@ LayerWindow {
 
     // Pantallas adicionales (conexión en caliente): barra de menús y Dock propios en cada monitor
     Instantiator {
+        id: docks2
         model: UiState.classic || UiState.win ? 0 : UiState.otherScreens.length
         delegate: QtObject {
+            readonly property DockGG dockItem: dk2
             required property int index
             readonly property var modelData: UiState.otherScreens[index]
             property LayerWindow bar2: LayerWindow {
@@ -1013,7 +1059,7 @@ LayerWindow {
                             x: dockWin.pos === "left" ? dockWin.thick - Theme.px(30)
                                : dockWin.pos === "right" ? pop.width - width - dockWin.thick + Theme.px(30)
                                : Math.min(pop.width - width - Theme.px(10), dockGG.minimizeTarget.x - width / 2)
-                            y: dockWin.side ? Math.max(Theme.px(10), Math.min(pop.height - height - Theme.px(10), root.dockTarget().y - UiState.topInset - height / 2))
+                            y: dockWin.side ? Math.max(Theme.px(10), Math.min(pop.height - height - Theme.px(10), dockGG.mapToItem(null, dockGG.minimizeTarget.x, dockGG.minimizeTarget.y).y - height / 2))
                                : pop.height - height - dockGG.plateH - Theme.px(28)
                             Glass { anchors.fill: parent; radius: Theme.px(18); tintBoost: 0.35; originY: UiState.topInset }
                             Text { x: Theme.px(16); y: Theme.px(12); text: qsTr("Descargas"); color: Theme.label; font.family: Theme.font; font.pixelSize: Theme.px(13); font.weight: Font.Bold }

@@ -129,7 +129,17 @@ Item {
     readonly property var minimized: Sway.windows.filter(w => w.minimized)
     readonly property int nRight: minimized.length + 2            // minimizadas + Descargas + Papelera
     readonly property real sep2: recents.length > 0 ? sepW : 0      // separador de la sección de recientes
-    readonly property real baseW: 2 * padX + (items.length + nRight) * (bs + gap) - gap + sepW + sep2
+    // Al minimizar o restaurar, el hueco se abre y se cierra con suavidad: «slack» es lo que falta (o sobra) de sitio
+    property real slack: 0
+    property int _nMin: 0
+    readonly property int nMin: minimized.length
+    onNMinChanged: {
+        const d = nMin - _nMin; _nMin = nMin
+        if (Theme.reduced || !visible) return
+        slackAnim.stop(); slack -= d * (bs + gap); slackAnim.start()
+    }
+    NumberAnimation { id: slackAnim; target: dock; property: "slack"; to: 0; duration: Theme.tSlow; easing: Theme.springSmooth }
+    readonly property real baseW: 2 * padX + (items.length + nRight) * (bs + gap) - gap + sepW + sep2 + slack
     readonly property real baseLeft: (width - baseW) / 2
 
     // Punto del menú contextual en coordenadas de pantalla (la superficie del Dock está pegada abajo):
@@ -157,11 +167,11 @@ Item {
         const t = Math.abs(hoverX - baseCenter) / range
         return t >= 1 ? bs : bs * (1 + Theme.dockMagnify * mag * Math.cos(t * Math.PI / 2))
     }
-    function sepBefore(i) { return (i >= items.length ? sepW : 0) + (recents.length > 0 && i >= recentStart ? sep2 : 0) }
+    function sepBefore(i) { return (i >= items.length ? sepW : 0) + (recents.length > 0 && i >= recentStart ? sep2 : 0) + (i >= items.length + nMin ? slack : 0) }
     function baseCenter(i) { return padX + i * (bs + gap) + bs / 2 + sepBefore(i) }
     // Anchos reales con ampliación: la placa crece hacia ambos lados manteniendo el centro bajo el puntero
     readonly property var sizes: { const a = []; const n = items.length + nRight; for (let i = 0; i < n; ++i) a.push(sizeAt(baseCenter(i))); return a }
-    readonly property real realW: { let w = 2 * padX + sepW + sep2 - gap; for (const v of sizes) w += v + gap; return w }
+    readonly property real realW: { let w = 2 * padX + sepW + sep2 + slack - gap; for (const v of sizes) w += v + gap; return w }
     function realX(i) { let x = padX; for (let k = 0; k < i; ++k) x += sizes[k] + gap; return x + sepBefore(i) }
 
     // ---- Ocultación automática ---------------------------------------------------------------
@@ -184,8 +194,16 @@ Item {
         : mag > 0 ? Qt.rect(Math.max(0, (width - baseW) / 2 - 2 * (maxIcon - bs)), height - plateH - px(Theme.dockBottom) - (maxIcon - bs) - px(30),
                             Math.min(width, baseW + 4 * (maxIcon - bs)), plateH + px(Theme.dockBottom) + maxIcon - bs + px(30))
                   : Qt.rect((width - realW) / 2, height - plateH - px(Theme.dockBottom), realW, plateH + px(Theme.dockBottom))
-    // Punto de destino del «genio» al minimizar (centro del primer hueco de minimizadas)
+    // Centro del primer hueco de minimizadas (popups)
     readonly property point minimizeTarget: Qt.point((width - baseW) / 2 + baseCenter(items.length + minimized.length), height - plateH / 2 - px(Theme.dockBottom))
+    // Centro de la miniatura de una ventana. Si aún no está, donde quedará: el Dock crece un hueco y se recentra
+    function targetFor(id) {
+        const y = height - padY - bs / 2 - px(Theme.dockBottom), n = items.length, w0 = baseW - slack
+        const i = minimized.findIndex(w => w.id === id)
+        const at = (k) => padX + k * (bs + gap) + bs / 2 + sepW + sep2
+        return i >= 0 ? Qt.point((width - w0) / 2 + at(n + i), y)
+                      : Qt.point((width - w0 - bs - gap) / 2 + at(n + minimized.length), y)
+    }
 
     Item {
         id: plateArea
@@ -265,6 +283,7 @@ Item {
                 kind: modelData.appId.indexOf("bc-") === 0 ? ({ "bc-files": "archivos", "bc-settings": "ajustes", "bc-monitor": "monitor", "bc-store": "tienda", "bc-notes": "notas", "bc-calculator": "calculadora", "bc-preview": "vista", "bc-music": "musica" })[modelData.appId] || "" : ""
                 icon: info.iconPath || ""; name: modelData.title; minimizedWindow: true
                 thumb: UiState.minShots[modelData.id] || ""
+                flying: UiState.genieId === modelData.id
                 appIdForAttention: modelData.appId
                 onActivated: UiState.run("bc:restore:" + modelData.id)
             }
@@ -305,6 +324,7 @@ Item {
         property bool trash: false
         property bool minimizedWindow: false
         property string thumb: ""
+        property bool flying: false        // en pleno genio: el hueco está, la miniatura aparece al llegar
         readonly property string iconUrl: icon !== "" ? Theme.app(icon) : Quick.iconPath("application-x-executable") !== "" ? Quick.mini(Quick.iconPath("application-x-executable")) : "qrc:/BCShell/apps/text-x-script.svg"
         property bool dragEnabled: false
         signal activated()
@@ -323,9 +343,9 @@ Item {
         x: dock.realX(cellIndex) + dragDx + shiftA
         // Las ventanas minimizadas entran creciendo (no aparecen de golpe)
         property real grow: minimizedWindow ? 0 : 1
-        Component.onCompleted: if (minimizedWindow) growIn.start()
+        Component.onCompleted: if (minimizedWindow) { if (flying) grow = 1; else growIn.start() }
         NumberAnimation { id: growIn; target: cell; property: "grow"; to: 1; duration: Theme.tBase; easing: Theme.springSnappy }
-        scale: grow; opacity: 0.4 + 0.6 * grow; transformOrigin: Item.Bottom
+        scale: grow; opacity: flying ? 0 : 0.4 + 0.6 * grow; transformOrigin: Item.Bottom
         width: sz; height: dock.plateH
         property real jump: 0
         property real dragDx: 0

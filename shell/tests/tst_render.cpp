@@ -5,6 +5,7 @@
 #include <QTemporaryDir>
 #include <QtTest>
 #include "../src/renderengine.h"
+#include "../src/genieshape.h"
 
 class TstRender : public QObject {
     Q_OBJECT
@@ -25,6 +26,30 @@ private slots:
         // offscreen: no hay GPU utilizable → software aunque se pida vulkan
         QCOMPARE(RenderEngine::instance()->backend(), QString("software"));
         QVERIFY(RenderEngine::instance()->software());
+    }
+    // Efecto genio: empieza siendo la ventana, acaba siendo la miniatura y a media animación el embudo ya toca el Dock
+    void genioEmpiezaEnLaVentanaYAcabaEnLaMiniatura() {
+        const QRectF win(300, 120, 900, 550);
+        const QPointF dock(980, 850);
+        const QRectF tile = GenieShape::tile(win, dock, 48);
+        QCOMPARE(tile.width(), 48.0); QCOMPARE(tile.center(), dock);
+        for (int side : {GenieShape::Down, GenieShape::Left, GenieShape::Right}) {
+            const QPointF t = side == GenieShape::Down ? dock : QPointF(side == GenieShape::Left ? 30 : 1410, 700);
+            const QRectF a = GenieShape::toDown(win, side), b = GenieShape::toDown(GenieShape::tile(win, t, 48), side);
+            qreal l, r;
+            const GenieShape s0(win, t, 48, 0, side), s1(win, t, 48, 1, side), m(win, t, 48, 0.52, side);
+            QCOMPARE(s0.top, a.top()); QCOMPARE(s0.bottom, a.bottom());
+            s0.sides(a.bottom(), l, r); QCOMPARE(l, a.left()); QCOMPARE(r, a.right());
+            QCOMPARE(s1.top, b.top()); QCOMPARE(s1.bottom, b.bottom());
+            s1.sides(b.top(), l, r); QCOMPARE(l, b.left()); QCOMPARE(r, b.right());
+            QCOMPARE(m.bottom, b.bottom()); QVERIFY(m.top < a.top() + (b.top() - a.top()) * 0.4);
+            qreal pt = -1e9, pb = -1e9;
+            for (int i = 0; i <= 50; ++i) {      // nunca se da la vuelta ni retrocede
+                const GenieShape s(win, t, 48, i / 50.0, side);
+                QVERIFY(s.bottom > s.top); QVERIFY(s.top >= pt - 1e-6 && s.bottom >= pb - 1e-6);
+                pt = s.top; pb = s.bottom;
+            }
+        }
     }
     void valoresSegurosSinNada() {
         auto *e = RenderEngine::instance(); e->reload();

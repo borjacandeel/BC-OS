@@ -48,7 +48,12 @@ disponible en el login como **«BC clásico»**.
 6. **Reloj de la barra en 12 h** («Dom 15 nov 12:19 a.m.») porque así sale en la captura.
 7. **Menús globales**: las apps BC tienen menús reales; en apps externas Edición envía las pulsaciones reales con
    `wtype` (no hay protocolo de menú global en Wayland que sway exponga).
-8. **Efecto genio** por franjas (28 tiras de la captura grim de la ventana) en lugar de shader.
+8. **Efecto genio:** malla de 144×20 en la GPU, sin shader; la forma está en `shell/src/genieshape.h` (común a GPU y software).
+   - Los lados se curvan (0–40 %) mientras el borde de abajo se estira hasta el Dock (0–52 %); el de arriba baja después (24–100 %). El último fotograma es la miniatura exacta.
+   - Arranca cuando el primer fotograma ha salido en pantalla (`frameSwapped`), no a los 70 ms: en gráficas lentas la ventana desaparecía antes y el efecto empezaba por la mitad. Cada paso tiene un tope de 34 ms: un atasco alarga la animación, no la corta.
+   - La duración (600 ms; restaurar, 520) no se recorta por el nivel gráfico. Apple no publica la suya: es estimada.
+   - Varios monitores: va en la pantalla de la ventana y hacia el Dock de esa pantalla. Con el Dock a un lado, el embudo es horizontal.
+   - `bc-ctl restore` restaura la última minimizada. Sin GPU (máquinas virtuales sin 3D) sigue el encogido sencillo.
 
 ## Estado por componente
 | # | Componente | Estado |

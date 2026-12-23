@@ -196,7 +196,7 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
   </tr>
 <tr>
     <td width="50%"><img src="docs/escritorio/capturas/59-vista-rapida-texto.jpg" alt="Vista rápida de un texto"><br><sub><b>Vista rápida</b>: Espacio sobre un archivo y se lee sin abrir ninguna app.</sub></td>
-    <td width="50%"></td>
+    <td width="50%"><img src="docs/escritorio/capturas/60-genio.jpg" alt="Efecto genio al minimizar"><br><sub><b>Efecto genio</b>: la ventana se curva, se estira hasta el Dock y acaba siendo su miniatura.</sub></td>
   </tr>
 </table>
 

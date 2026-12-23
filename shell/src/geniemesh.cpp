@@ -1,16 +1,17 @@
 #include "geniemesh.h"
+#include "genieshape.h"
 #include <QQuickWindow>
 #include <QSGGeometryNode>
-#include <QSGOpacityNode>
 #include <QSGTexture>
 #include <QSGTextureMaterial>
+#include <QPainter>
 #include <QUrl>
 #include <QtMath>
 #include <cmath>
 
 static inline qreal clamp01(qreal x) { return x < 0 ? 0 : (x > 1 ? 1 : x); }
-static inline qreal smoothstep(qreal t) { t = clamp01(t); return t * t * (3 - 2 * t); }
-static constexpr int kRows = 96;   // tiras: curva suave sin escalones, coste despreciable en la GPU
+static constexpr int kRows = 144;  // tiras: curva suave sin escalones, coste despreciable en la GPU
+static constexpr int kPad = 2;     // marco transparente de la textura (px)
 
 GenieMesh::GenieMesh(QQuickItem *parent) : QQuickItem(parent) { setFlag(ItemHasContents, true); }
 
@@ -20,7 +21,14 @@ void GenieMesh::setSource(const QString &s) {
     if (s.isEmpty()) m_img = QImage();
     else {
         const QUrl u(s);
-        m_img = rounded(QImage(u.isLocalFile() ? u.toLocalFile() : (s.startsWith("qrc:") ? s.mid(3) : s)), m_radius);
+        const QImage in = rounded(QImage(u.isLocalFile() ? u.toLocalFile() : (s.startsWith("qrc:") ? s.mid(3) : s)), m_radius);
+        m_img = QImage();
+        if (!in.isNull()) {
+            m_img = QImage(in.size() + QSize(2 * kPad, 2 * kPad), QImage::Format_ARGB32_Premultiplied);
+            m_img.fill(Qt::transparent);
+            QPainter q(&m_img);
+            q.drawImage(kPad, kPad, in);
+        }
     }
     m_newImage = true;
     update();
@@ -44,63 +52,73 @@ QImage GenieMesh::rounded(const QImage &src, qreal r) {
     return img;
 }
 
-// Misma geometría que GenieItem: fase 1 (p < 0,42) el embudo se curva hacia el icono; fase 2 la ventana se desliza
-// por él. Cada fila v de la ventana (0 arriba, 1 abajo) cae en la posición t del embudo; las que ya han entrado en el
-// icono (t ≥ 1) se pliegan sobre su borde superior.
-QVector<float> GenieMesh::strip(const QRectF &from, const QPointF &target, qreal icon, qreal p, int rows) {
+// Cada fila lleva kCols vértices: borde exterior transparente, la ventana en 20 columnas (con menos, el texto salía en
+// zigzag al inclinarse: cada tira son dos triángulos con distinta inclinación) y borde transparente a la derecha. El exterior cae
+// en el marco transparente de la textura: los lados curvos salen suavizados sin multimuestreo (las tiras de solo dos
+// vértices los dejaban en escalera).
+QVector<float> GenieMesh::strip(const QRectF &from, const QPointF &target, qreal icon, qreal p, int rows, int side, const QSizeF &tex) {
     QVector<float> out;
-    out.reserve((rows + 1) * 8);
-    const qreal W = from.width(), H = from.height(), y0 = from.y();
-    const qreal y1 = target.y() - icon / 2;
-    const qreal dist = qMax<qreal>(1, y1 - y0);
-    const qreal bend = clamp01(p / 0.42);
-    const qreal slide = qPow(clamp01((p - 0.3) / 0.7), 1.35);
-    const qreal h = H / dist;
-    const qreal cx0 = from.x() + W / 2;
+    out.reserve((rows + 1) * kCols * 4);
+    const GenieShape g(from, target, icon, p, side);
+    const qreal bu = tex.width() > 0 ? kPad / tex.width() : 0, bv = tex.height() > 0 ? kPad / tex.height() : 0;
+    const bool turned = side != GenieShape::Down;
+    const qreal bc = turned ? bv : bu, ba = turned ? bu : bv;   // marco a lo ancho y a lo largo del embudo
     for (int i = 0; i <= rows; ++i) {
-        const qreal v = qreal(i) / rows;
-        const qreal t = qMin<qreal>(1, slide * (1 + h) + v * h);
-        const qreal hw = W / 2 + (icon / 2 - W / 2) * bend * smoothstep(t);
-        const qreal cx = cx0 + (target.x() - cx0) * bend * smoothstep(t);
-        const float y = float(y0 + t * dist);
-        out << float(cx - hw) << y << 0.f << float(v) << float(cx + hw) << y << 1.f << float(v);
+        const qreal v = qreal(i) / rows, y = g.top + (g.bottom - g.top) * v;
+        qreal l, r;
+        g.sides(y, l, r);
+        const qreal e = qMin<qreal>(0.75, (r - l) / 4), a = ba + v * (1 - 2 * ba);
+        for (int k = 0; k < kCols; ++k) {
+            const qreal c = qreal(k - 1) / (kCols - 3);      // 0..1 entre los dos bordes de la ventana
+            const bool first = k == 0, last = k == kCols - 1;
+            const qreal x = first ? l - e : last ? r + e : l + e + (r - l - 2 * e) * c;
+            const qreal u = first ? bc * 0.5 : last ? 1 - bc * 0.5 : bc * 1.25 + (1 - bc * 2.5) * c;
+            const QPointF q = GenieShape::fromDown(x, y, side);
+            // (u, v) de la textura: con el Dock a la izquierda, lo que va delante es el borde izquierdo de la ventana
+            const qreal tu = !turned ? u : side == GenieShape::Left ? 1 - a : a, tv = turned ? u : a;
+            out << float(q.x()) << float(q.y()) << float(tu) << float(tv);
+        }
     }
     return out;
 }
 
 QSGNode *GenieMesh::updatePaintNode(QSGNode *old, UpdatePaintNodeData *) {
-    auto *root = static_cast<QSGOpacityNode *>(old);
-    if (m_img.isNull() || m_from.width() < 2 || m_from.height() < 2 || m_p >= 0.999 || !window()) {
-        delete root;
+    auto *node = static_cast<QSGGeometryNode *>(old);
+    if (m_img.isNull() || m_from.width() < 2 || m_from.height() < 2 || !window()) {
+        delete node;
         return nullptr;
     }
-    QSGGeometryNode *node;
-    if (!root) {
-        root = new QSGOpacityNode;
+    if (!node) {
         node = new QSGGeometryNode;
-        auto *g = new QSGGeometry(QSGGeometry::defaultAttributes_TexturedPoint2D(), 2 * (kRows + 1));
-        g->setDrawingMode(QSGGeometry::DrawTriangleStrip);
+        auto *g = new QSGGeometry(QSGGeometry::defaultAttributes_TexturedPoint2D(), kCols * (kRows + 1), 6 * (kCols - 1) * kRows);
+        g->setDrawingMode(QSGGeometry::DrawTriangles);
+        quint16 *ix = g->indexDataAsUShort();
+        for (int r = 0; r < kRows; ++r)
+            for (int c = 0; c < kCols - 1; ++c) {
+                const quint16 a = quint16(r * kCols + c), b = quint16(a + kCols);
+                *ix++ = a; *ix++ = quint16(a + 1); *ix++ = b;
+                *ix++ = b; *ix++ = quint16(a + 1); *ix++ = quint16(b + 1);
+            }
         node->setGeometry(g);
         node->setFlag(QSGNode::OwnsGeometry);
         auto *m = new QSGTextureMaterial;
+        m->setFlag(QSGMaterial::Blending);
         m->setFiltering(QSGTexture::Linear);
-        m->setMipmapFiltering(QSGTexture::None);
+        m->setMipmapFiltering(QSGTexture::Linear);   // al comprimirse en el embudo, sin punteado
         node->setMaterial(m);
         node->setFlag(QSGNode::OwnsMaterial);
-        root->appendChildNode(node);
         m_newImage = true;
-    } else node = static_cast<QSGGeometryNode *>(root->firstChild());
+    }
     auto *mat = static_cast<QSGTextureMaterial *>(node->material());
     if (m_newImage) {
         delete mat->texture();
-        mat->setTexture(window()->createTextureFromImage(m_img));
+        mat->setTexture(window()->createTextureFromImage(m_img, QQuickWindow::CreateTextureOptions(QQuickWindow::TextureHasAlphaChannel) | QQuickWindow::TextureHasMipmaps));
         m_newImage = false;
         node->markDirty(QSGNode::DirtyMaterial);
     }
-    const QVector<float> s = strip(m_from, m_target, m_icon, m_p, kRows);
+    const QVector<float> s = strip(m_from, m_target, m_icon, m_p, kRows, m_side, m_img.size());
     auto *v = node->geometry()->vertexDataAsTexturedPoint2D();
-    for (int i = 0; i < 2 * (kRows + 1); ++i) v[i].set(s[i * 4], s[i * 4 + 1], s[i * 4 + 2], s[i * 4 + 3]);
+    for (int i = 0; i < kCols * (kRows + 1); ++i) v[i].set(s[i * 4], s[i * 4 + 1], s[i * 4 + 2], s[i * 4 + 3]);
     node->markDirty(QSGNode::DirtyGeometry);
-    root->setOpacity(m_p > 0.96 ? clamp01((1 - m_p) * 25) : 1.0);
-    return root;
+    return node;
 }

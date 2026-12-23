@@ -46,7 +46,7 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 
 **Arreglos**
 - **Windows en otro disco**: si la placa no activa ese disco al arrancar (arranque rápido) y GRUB no lo ve, la entrada «Windows» ya no da error: BC OS le pide al firmware que lo abra y reinicia. También a mano: `sudo bc-ir-a-windows --reiniciar`.
-- **Minimizar**: efecto genio también en gráficas lentas (GT 710 y similares) y miniaturas del Dock sin borde del fondo, con las esquinas redondas.
+- **Efecto genio rehecho**: la ventana se curva, se estira hasta el Dock y acaba siendo su miniatura, con bordes suaves. Ya no se corta en gráficas lentas (GT 710 y similares), sale en el monitor de la ventana y funciona con el Dock a un lado. Al pulsar el icono de una app minimizada, vuelve con el mismo efecto.
 - **Vista rápida**: esquinas redondas limpias y un solo fondo para la barra y el contenido.
 - **Inicio de sesión con varias pantallas**: la hora y la contraseña salían en el centro del conjunto, a un lado de la principal. Ahora van en la principal, y un clic en otra las lleva a ella.
 - **Seguridad**: en las imágenes anteriores, parte de `/etc` y `/usr` no era de root, y una segunda cuenta del equipo habría podido cambiar el sistema. Corregido en la imagen; `sudo bc-actualizar` lo corrige en los equipos ya instalados.

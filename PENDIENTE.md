@@ -13,6 +13,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] V25. (foto) Novedades: icono de cámara en «Liquid Glass» y huecos desiguales
 - [x] V27. `bc-diagnostico` dejaba ver el número de serie del disco y del monitor (visto en el PC real, 2026-12-23): ocultos
 - [x] V26. Web y README al día con la ISO 0.9.33 y capturas nuevas de la Vista rápida y las novedades
+- [x] V28. (creador, 2026-12-23, PC real) La animación de minimizar no se parecía a la de macOS: genio rehecho (forma, ritmo, arranque sincronizado, varios monitores, Dock lateral, aterriza en su miniatura; el icono de una app minimizada también la restaura con genio). Probado en sway con OpenGL por software; falta verlo en la GT 710
 - [~] V18. (foto del creador, 2026-12-23, instalando la 0.9.32 en la GT 710) Icono del instalador con un cuadro blanco detrás en el Dock. No se reproduce por software ni por OpenGL (Qt 6.4 y 6.12, todos los tamaños); parece de la gráfica. En la 0.9.33 ese icono es otro y se carga ya convertido a imagen. Falta ver si pasa con algún icono en el PC ya instalado
 - [x] V19. (misma foto) Filo muy blanco en las ventanas oscuras sobre fondo claro: corregido en la 0.9.33, comprobado con antes/después. También el punto de «Requisitos» del instalador, a la altura de la primera línea
 - [~] V1. Ajustes: a veces se queda mal al abrir algo.
