@@ -2,6 +2,133 @@
 
 Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar algo y al terminarlo.
 
+## 100 mejoras de rendimiento y estética (creador, 2026-12-23: «todo»)
+Orden: primero ★ (1, 2, 5, 11, 19, 41, 51, 52, 54, 72), luego el resto. Antes/después al creador en cada parte. Medir antes y después.
+
+**Rendimiento · Abrir apps**
+- [ ] M1. Abrirlas desde un proceso ya cargado (hoy cada una arranca el suyo) ★
+- [ ] M2. Ajustes: crear cada panel al entrar, no todos al abrir ★
+- [ ] M3. Archivos: cargar solo la vista en uso
+- [ ] M4. Precargar Archivos y Ajustes en reposo
+- [ ] M5. Guardar las miniaturas en disco ★
+- [ ] M6. Reutilizar filas en las listas (hoy solo Aplicaciones)
+- [ ] M7. Cargar los iconos sin frenar la ventana
+- [ ] M8. Guardar los iconos SVG ya dibujados
+- [ ] M9. Reducir los recortes al dibujar
+- [ ] M10. Sacar el modelo de IA del programa principal
+
+**Rendimiento · Trabajo de fondo**
+- [ ] M11. Botones de ventanas externas en sway por eventos, no cada 0,6 s ★
+- [ ] M12. Posición de ventanas por eventos, no cada 1,5 s
+- [ ] M13. Estado del sistema por eventos, no cada 5 s
+- [ ] M14. Wi-Fi por D-Bus, sin nmcli
+- [ ] M15. Bluetooth por D-Bus, sin bluetoothctl
+- [ ] M16. Volumen directo con PipeWire, sin wpctl
+- [ ] M17. Música por señales, no cada 3 s
+- [ ] M18. Brillo sin lanzar brightnessctl
+- [ ] M19. Spotlight con índice (hoy recorre las carpetas en cada búsqueda) ★
+- [ ] M20. Pausar los widgets tapados por ventanas
+
+**Rendimiento · Compilación**
+- [ ] M21. Activar LTO en el escritorio
+- [ ] M22. Optimizarlo con perfiles de uso real (PGO)
+- [ ] M23. Versión para procesadores modernos, conservando la compatible
+- [ ] M24. Medir bc-daemon priorizando velocidad en vez de tamaño
+- [ ] M25. Aviso automático en la CI si algo se vuelve más lento
+
+**Rendimiento · Gráfica**
+- [ ] M26. GT 710: medir y probar a subir su frecuencia (necesita el PC) ★
+- [ ] M27. GT 710: perfil propio con menos desenfoque
+- [ ] M28. Elegir compositor con una prueba rápida, no por modelo
+- [ ] M29. Ajustar los niveles de calidad con datos reales (necesita el PC)
+- [ ] M30. Frecuencia variable (VRR) donde se pueda
+- [ ] M31. Vídeo y juegos a pantalla completa sin composición
+- [ ] M32. Comprobar el vídeo por hardware en Firefox (necesita el PC)
+- [ ] M33. Medir a 120 y 144 Hz en el portátil (necesita el portátil)
+
+**Rendimiento · Arranque y apagado**
+- [ ] M34. Medir el arranque real y quitar lo más lento ★
+- [ ] M35. Arranque inicial solo con los módulos del equipo
+- [ ] M36. SSH apagado de serie
+- [ ] M37. Bluetooth solo si hay adaptador
+- [ ] M38. Precargar el escritorio mientras se escribe la contraseña
+- [ ] M39. Medir y recortar el apagado
+- [ ] M40. Medir la vuelta del reposo (necesita el PC)
+
+**Rendimiento · Disco y memoria**
+- [ ] M41. Adelgazar la ISO (2,04 GB; límite de GitHub 2,15 GB) ★
+- [ ] M42. Quitar ClamAV de serie
+- [ ] M43. bspwm como paquete opcional
+- [ ] M44. Herramientas de compilación opcionales
+- [ ] M45. Fondos en AVIF o JPEG XL (42 MB)
+- [ ] M46. Instalador: copiar con todos los núcleos
+- [ ] M47. Medir la memoria tras 8 horas de uso
+- [ ] M48. Descargas de actualizaciones en paralelo
+- [ ] M49. Actualizaciones que bajen solo lo cambiado
+- [ ] M50. Limpiar cachés viejas automáticamente
+
+**Estética · Escritorio**
+- [ ] M51. Widget Baterías: sobra un tercio vacío ★
+- [ ] M52. Widget Recordatorios: enseña 1 de 3 habiendo sitio ★
+- [ ] M53. Iconos de batería del widget más grandes
+- [ ] M54. Nombres de iconos legibles sobre fondos con rayas ★
+- [ ] M55. Más contraste en la barra de menús
+- [ ] M56. Dock claro menos gris y más cristal
+- [ ] M57. Mismo tono en todos los widgets en oscuro
+- [ ] M58. Elegir el tamaño de cada widget
+- [ ] M59. Widget de Música
+- [ ] M60. Widget de Fotos
+- [ ] M61. Guías al colocar widgets
+
+**Estética · Ventanas**
+- [ ] M62. Barras laterales claras menos grises
+- [ ] M63. Que no se adivine el logo del fondo detrás
+- [ ] M64. Fundido inferior en las listas (hoy se corta la última fila)
+- [ ] M65. Menos tamaños de letra (unos 20)
+- [ ] M66. Menos radios de esquina (unos 20)
+- [ ] M67. Pasar las 96 duraciones sueltas al tema común
+- [ ] M68. Pasar los 66 colores sueltos al tema común
+- [ ] M69. Agrandar los textos de menos de 10 px
+- [ ] M70. Dibujos propios en carpetas y listas vacías
+- [ ] M71. Redimensionar con más suavidad
+
+**Estética · Apps**
+- [ ] M72. Música: álbumes con carátulas grandes ★
+- [ ] M73. Música: pantalla «Reproduciendo»
+- [ ] M74. Música: letras de canciones
+- [ ] M75. Archivos: carpetas que asoman su contenido
+- [ ] M76. Notas: título «Eliminadas recientemente» cortado
+- [ ] M77. Notas: selección amarilla más suave
+- [ ] M78. Aplicaciones: no repetir iconos en sugerencias
+- [ ] M79. Aplicaciones: panel ajustado a su contenido
+- [ ] M80. Tienda: icono propio (el actual recuerda al de Apple; icon-designer)
+- [ ] M81. Instalador: icono propio (icon-designer)
+- [ ] M82. Emoji: última fila cortada
+- [ ] M83. Calendario: rejilla más ligera
+- [ ] M84. Reloj: versión clara
+
+**Estética · Paneles**
+- [ ] M85. Centro de notificaciones: título ilegible sobre rayas
+- [ ] M86. Centro de control: más contraste en claro
+- [ ] M87. Spotlight: unir resultados y vista previa
+- [ ] M88. Botón «Editar controles» más integrado
+
+**Estética · Arranque y sesión**
+- [ ] M89. Bienvenida: quitar el escritorio fantasma de detrás
+- [ ] M90. Menú de arranque a la resolución de la pantalla
+- [ ] M91. Logo en el mismo sitio de GRUB al inicio de sesión
+- [ ] M92. Inicio de sesión con el fondo de escritorio del usuario
+- [ ] M93. Foto de usuario además de la inicial
+
+**Estética · Coherencia y accesibilidad**
+- [ ] M94. Apps Qt ajenas con el tema de BC
+- [ ] M95. Iconos de Flatpak con la misma forma
+- [ ] M96. Iconos tintados
+- [ ] M97. bspwm: iconos del escritorio más grandes
+- [ ] M98. bspwm: menús con la letra del sistema
+- [ ] M99. Marco de selección visible al usar el teclado
+- [ ] M100. Nombres en los botones para lectores de pantalla
+
 ## Reglas de oro
 - NO subagentes: trabajar de uno en uno y en secuencia (creador, 21:47). Prevalece sobre cualquier prompt.
 - Castellano siempre.
