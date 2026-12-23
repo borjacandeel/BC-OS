@@ -22,7 +22,7 @@ BC OS es un Linux ligero y en español para **ARM64** (sobre **Arch Linux ARM**)
   <br><sub>Escritorio Golden Gate: barra de menús, widgets de vidrio, iconos en el escritorio, aviso y Dock. Captura del shell en el anfitrión de desarrollo, con datos de ejemplo.</sub>
 </p>
 
-> **Estado honesto:** beta experimental. La **0.9.32-beta** sale para ARM64 y x86_64 (disco VDI e ISO live UEFI y BIOS) con **Hyprland** si hay cualquier GPU real y sway si no; la ISO x86_64 ya arranca en un PC real (BIOS, NVIDIA GT 710). Muchas piezas están compiladas y vistas en capturas, pero **pendientes de prueba real**. Ver [estado y pendientes](#estado-honesto-de-golden-gate).
+> **Estado honesto:** beta experimental. La **0.9.33-beta** sale para ARM64 y x86_64 (ISO live UEFI y BIOS) con **Hyprland** si hay cualquier GPU real y sway si no; ya está instalado y en uso en un PC real (UEFI, NVIDIA GT 710, con Windows 10 en otro disco). Muchas piezas están compiladas y vistas en capturas, pero **pendientes de prueba real**. Ver [estado y pendientes](#estado-honesto-de-golden-gate).
 
 ---
 
@@ -193,6 +193,10 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
   </tr>
   <tr>
     <td colspan="2" align="center"><img src="docs/escritorio/capturas/17-bienvenida-equipo.jpg" alt="Bienvenida: máquina virtual o equipo físico" width="70%"><br><sub><b>Primer arranque</b>: máquina virtual (ligero) o equipo físico (GPU, desenfoque real); se detecta solo.</sub></td>
+  </tr>
+<tr>
+    <td width="50%"><img src="docs/escritorio/capturas/59-vista-rapida-texto.jpg" alt="Vista rápida de un texto"><br><sub><b>Vista rápida</b>: Espacio sobre un archivo y se lee sin abrir ninguna app.</sub></td>
+    <td width="50%"></td>
   </tr>
 </table>
 
@@ -438,7 +442,12 @@ En el login solo aparecen **BC OS** y **Dotfiles**. La sesión por defecto tambi
 
 ## Descargar y probar
 
-Imágenes publicadas: [**Releases**](https://github.com/borjacandeel/BC-OS/releases) (prerelease). Desde 0.9.17 cada release incluye solo las **ISO live** (`BC-OS-<versión>-x86_64.iso` y `-ARM64.iso`, para grabar en USB o usar en una máquina virtual) y `SHA256SUMS`; hasta 0.9.16 también había discos `.vdi.zip`. Última: **0.9.32-beta** (ISO y VDI).
+Imágenes publicadas: [**Releases**](https://github.com/borjacandeel/BC-OS/releases) (prerelease). Desde 0.9.17 cada release incluye solo las **ISO live** (`BC-OS-<versión>-x86_64.iso` y `-ARM64.iso`, para grabar en USB o usar en una máquina virtual) y `SHA256SUMS`; hasta 0.9.16 también había discos `.vdi.zip`. Última: **0.9.33-beta** (solo ISO: 1,93 GB x86_64 y 1,38 GB ARM64). Sus sumas SHA-256:
+
+```text
+2861dbb8663f94a8eae6c6bfaa9f192fbd9bbe3a0f8f2c0c1dcbfed7d789a13a  BC-OS-0.9.33-beta-ARM64.iso
+979c85857641cc9488f8208e39474e274ed975a5596d3c6944b18e78eea9ec26  BC-OS-0.9.33-beta-x86_64.iso
+```
 
 **Instalar en un disco (como macOS):** arranca la **ISO live** → se abre **Instalar BC OS** → elige el disco, tu cuenta y la
 región → **Instalar** → **Reiniciar**. También desde Terminal: `sudo bc-install`.
@@ -480,8 +489,8 @@ También se prueba sin VirtualBox con QEMU (`qemu-system-aarch64 -M virt` + UEFI
 | `0.4.0-beta` / `0.4.1-beta` | publicadas (prerrelease) | Asistente de bienvenida, estilos, widgets, Modos, Flathub, fish, servicio de antivirus; resolución adaptable (`bc-display`), iconos Qogir, portapapeles (Súper+V). |
 | `0.5.0-beta` | prerrelease, en pruebas | Entorno **Dotfiles (bspwm)** elegible en el login. Verificado en QEMU; sin probar en VirtualBox. |
 | Actualización (`bc-actualizar`) | sin ISO nueva | Dock a la izquierda, abajo o a la derecha; Organizador visual (Stage Manager); Archivos en columnas como el Finder. Corregida la causa principal de los tirones (el escritorio se redibujaba entero en reposo); sin tirones en gráficas Intel (frecuencia mínima de la GPU, sombras ligeras, panel sin procesos en el hilo de dibujo), rebote del Dock al pedir atención, cursor de texto con parpadeo suave, transición en Ajustes, GRUB de BC OS al actualizar, `bc-diagnostico-fps`. |
-| `0.9.33-beta` | actualización (`sudo bc-actualizar`), sin imagen todavía | **Liquid Glass** más fiel y legible y diez fondos de cristal («Abismo», de serie); apps que abren entre 2 y 6 veces antes; animaciones a los Hz del monitor; discos USB en el escritorio; Vista rápida; esquinas y botones de ventana en Mousepad y apps Qt; menú de arranque nuevo; VirtualBox con portapapeles y carpetas compartidas. Sin probar en equipos reales |
-| `0.9.32-beta` | prerelease (ISO y VDI) · **última imagen** | **Instalar junto a Windows**: los demás discos quedan bloqueados en solo lectura, el instalador avisa de cuál tiene Windows y GRUB arranca Windows 10 y 11 (BIOS y UEFI). En PCs antiguos con BIOS, tabla MBR con partición activa. TRIM semanal en SSD y reloj compatible con Windows. |
+| `0.9.33-beta` | prerelease (ISO) y `sudo bc-actualizar` · **última imagen** | **Liquid Glass** más fiel y legible y diez fondos de cristal («Abismo», de serie); apps que abren entre 2 y 6 veces antes; animaciones a los Hz del monitor; discos USB en el escritorio; Vista rápida; esquinas y botones de ventana en Mousepad y apps Qt; menú de arranque nuevo; VirtualBox con portapapeles y carpetas compartidas. Con lo visto en el primer PC real: inicio de sesión en la pantalla principal si hay varias, efecto genio y miniaturas limpias en gráficas lentas, y Windows abierto por el firmware si GRUB no ve su disco (esto último, probado solo en QEMU) |
+| `0.9.32-beta` | prerelease (ISO y VDI) | **Instalar junto a Windows**: los demás discos quedan bloqueados en solo lectura, el instalador avisa de cuál tiene Windows y GRUB arranca Windows 10 y 11 (BIOS y UEFI). En PCs antiguos con BIOS, tabla MBR con partición activa. TRIM semanal en SSD y reloj compatible con Windows. |
 | `0.9.31-beta` | prerelease (ISO y VDI) | Ajustes del sistema al estilo CachyOS en ARM64 y x86_64: sonido en tiempo real, país del Wi-Fi, más memoria comprimida, copias y USB sin esperas, apagado más rápido; llegan también a equipos ya instalados. Instalador: arranque igual que la imagen en VirtualBox. |
 | `0.9.30-beta` | prerelease (ISO y VDI) | **Asistente**, **Envío cercano** (LocalSend), Vista previa con Texto en vivo, copiar al sujeto, borrador y Recuerdos, huella y autorización propias, **inglés completo**, ventana «Novedades»; Archivos, Calendario, Ajustes, Aplicaciones, Centros de control y de notificaciones, Dock y Terminal rehechos como macOS 27; dibujo 2,6 veces más barato por fotograma; el tema de GRUB ya se ve; música con etiquetas y muchos arreglos. |
 | `0.9.28-beta` | prerelease (ISO y VDI) | Esquinas de ventana limpias, redimensionar desde las esquinas, ampliar a pantalla completa sin hueco, minimizar animado sin 3D y «Como en un MacBook» con resolución Retina real y escala de macOS. |

@@ -58,7 +58,7 @@ printf 'default live.conf\ntimeout 5\nconsole-mode max\n' > "$G/loader/loader.co
 printf 'title   BC OS (live)\nlinux   /%s\ninitrd  /initramfs-live.img\noptions %s\n' "$KIMG" "$OPTS" > "$G/loader/entries/live.conf"
 printf 'title   BC OS (live, modo seguro)\nlinux   /%s\ninitrd  /initramfs-live.img\noptions %s\n' "$KIMG" "${OPTS/quiet splash/plymouth.enable=0}" > "$G/loader/entries/live-seguro.conf"
 # Copiar todo a la RAM: tarda más en arrancar pero luego va fluido aunque el USB sea 2.0 (necesita ~6 GB de RAM)
-printf 'title   BC OS (live, cargar en RAM: USB lento)\nlinux   /%s\ninitrd  /initramfs-live.img\noptions %s copytoram=y\n' "$KIMG" "$OPTS" > "$G/loader/entries/live-ram.conf"
+printf 'title   BC OS (live, cargar en RAM)\nlinux   /%s\ninitrd  /initramfs-live.img\noptions %s copytoram=y\n' "$KIMG" "$OPTS" > "$G/loader/entries/live-ram.conf"
 mkdir -p "$G/EFI/BOOT"; cp "$R/usr/lib/systemd/boot/efi/$EFI" "$G/EFI/BOOT/$EFIN"
 source "$HERE/lib/grub-efi.sh"
 bc_grub_efi "$R" "$G" live || echo "AVISO: la ISO arranca en UEFI con systemd-boot (sin GRUB)"
@@ -90,7 +90,7 @@ set timeout=5
 set default=0
 menuentry "BC OS (live)" { linux /boot/$KIMG $OPTS; initrd /boot/initramfs-live.img; }
 menuentry "BC OS (live, modo seguro)" { linux /boot/$KIMG ${OPTS/quiet splash/plymouth.enable=0}; initrd /boot/initramfs-live.img; }
-menuentry "BC OS (live, cargar en RAM: USB lento)" { linux /boot/$KIMG $OPTS copytoram=y; initrd /boot/initramfs-live.img; }
+menuentry "BC OS (live, cargar en RAM)" { linux /boot/$KIMG $OPTS copytoram=y; initrd /boot/initramfs-live.img; }
 G
 fi
 

@@ -3,6 +3,7 @@
 # Sube solo lo que falta o ha cambiado (compara el sha256 que da GitHub) y reintenta: un error suelto de sus servidores
 # ya no deja la versión a medias ni borra lo que ya estaba bien. Se puede repetir las veces que haga falta.
 set -euo pipefail
+shopt -s nullglob      # «solo ISO»: sin .zip, el patrón se quedaba tal cual y la publicación acababa en fallo
 V="$1"; D="$2"; TAG="v$V"; R="${GITHUB_REPOSITORY:-borjacandeel/BC-OS}"; ESPERA="${ESPERA:-20}"
 AQUI="$(cd "$(dirname "$0")" && pwd)"
 NOTAS="$(mktemp)"; trap 'rm -f "$NOTAS"' EXIT
@@ -24,6 +25,7 @@ crear() {
   fi
 }
 reintentar crear
-for f in "$D"/*.iso "$D"/*.zip "$D/SHA256SUMS"; do reintentar subir "$f"; done
+imagenes=("$D"/*.iso "$D"/*.zip); ((${#imagenes[@]})) || { echo "::error::no hay imágenes en $D"; exit 1; }
+for f in "${imagenes[@]}" "$D/SHA256SUMS"; do reintentar subir "$f"; done
 lista="$(publicados)"; echo "$lista"
-for f in "$D"/*.iso "$D"/*.zip; do grep -qF "$(basename "$f") sha256:" <<<"$lista" || { echo "::error::falta $(basename "$f")"; exit 1; }; done
+for f in "${imagenes[@]}"; do grep -qF "$(basename "$f") sha256:" <<<"$lista" || { echo "::error::falta $(basename "$f")"; exit 1; }; done
