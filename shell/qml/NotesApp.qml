@@ -104,7 +104,7 @@ AppWindow {
             }
         }
         Rectangle {
-            anchors.bottom: parent.bottom; anchors.bottomMargin: 12; x: 12; width: nf.implicitWidth + 30; height: 26; radius: 7
+            anchors.bottom: parent.bottom; anchors.bottomMargin: 12; x: 12; width: nf.implicitWidth + 30; height: 26; radius: 8
             color: nfm.containsMouse ? Theme.tileFill : "transparent"
             Text { id: nf; anchors.centerIn: parent; text: "⊕  " + qsTr("Nota nueva"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
             MouseArea { id: nfm; anchors.fill: parent; hoverEnabled: true; onClicked: win.newNote() }
@@ -125,7 +125,7 @@ AppWindow {
                 required property var modelData
                 width: ListView.view.width; height: 62; radius: 8
                 color: modelData.id === win.current ? (win.active ? win.picked : Theme.tileFill) : "transparent"
-                readonly property color ink: modelData.id === win.current && win.active ? (Theme.dark ? "white" : "#1D1D1F") : Theme.textPrimary
+                readonly property color ink: modelData.id === win.current && win.active ? (Theme.dark ? "white" : Theme.ink) : Theme.textPrimary
                 Column {
                     x: 12; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 24; spacing: 2
                     Text { text: modelData.title; color: parent.parent.ink; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold; width: parent.width; elide: Text.ElideRight }
@@ -138,8 +138,8 @@ AppWindow {
                 MouseArea { anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton
                             onClicked: (m) => { if (m.button === Qt.RightButton && win.folder === "eliminadas") Notes.restore(modelData.id); else win.open(modelData.id) } }
             }
-            Text { visible: win.list.length === 0; anchors.centerIn: parent; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 13
-                   text: win.folder === "notas" ? qsTr("No hay notas") : qsTr("No hay notas eliminadas") }
+            EmptyState { visible: win.list.length === 0; anchors.centerIn: parent; k: 0.8; icon: win.folder === "notas" ? "document-edit-symbolic" : "user-trash-symbolic"
+                   title: win.folder === "notas" ? qsTr("No hay notas") : qsTr("No hay notas eliminadas") }
         }
     }
 
@@ -149,7 +149,7 @@ AppWindow {
         OverlayScroll { flick: flick }
         // Con la barra de búsqueda abierta, la nota baja para no quedar debajo
         property real inset: find.visible ? 38 : 0
-        Behavior on inset { NumberAnimation { duration: Theme.d(180); easing.type: Easing.OutCubic } }
+        Behavior on inset { NumberAnimation { duration: Theme.tBase; easing.type: Easing.OutCubic } }
         x: notesList.x + notesList.width + 1; width: parent.width - x; height: parent.height
         contentHeight: editor.height + 60 + inset; clip: true; boundsBehavior: Flickable.DragAndOvershootBounds
         Text { visible: win.current !== ""; anchors.horizontalCenter: parent.horizontalCenter; y: 10 + flick.inset; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11
@@ -166,7 +166,7 @@ AppWindow {
             textFormat: TextEdit.RichText
             onTextChanged: if (!win.loading && activeFocus) { win.dirty = true; autosave.restart() }
         }
-        Text { visible: win.current === ""; anchors.centerIn: parent; text: qsTr("Ninguna nota seleccionada"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 14 }
+        EmptyState { visible: win.current === ""; x: (flick.width - width) / 2; y: (flick.height - height) / 2 - 20; icon: "document-edit-symbolic"; title: qsTr("Ninguna nota seleccionada") }
         // Resaltado amarillo de las coincidencias de la búsqueda (como macOS); la actual da un pequeño salto
         Repeater {
             model: find.matches
@@ -178,12 +178,12 @@ AppWindow {
                 x: editor.x + a.x - 2; y: editor.y + a.y - 1
                 width: (b.y === a.y ? b.x - a.x : editor.width - a.x) + 4; height: a.height + 2; radius: 4
                 z: -1
-                color: index === find.cur ? "#FFD60A" : Qt.rgba(1, 0.84, 0.04, 0.38)
+                color: index === find.cur ? Theme.yellow : Qt.rgba(1, 0.84, 0.04, 0.38)
                 scale: 1
                 SequentialAnimation on scale {
                     running: index === find.cur
-                    NumberAnimation { to: 1.35; duration: Theme.d(90); easing: Theme.springSmooth }
-                    NumberAnimation { to: 1.0; duration: Theme.d(160); easing: Theme.springSnappy }
+                    NumberAnimation { to: 1.35; duration: Theme.tPress; easing: Theme.springSmooth }
+                    NumberAnimation { to: 1.0; duration: Theme.tFast; easing: Theme.springSnappy }
                 }
             }
         }

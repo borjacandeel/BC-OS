@@ -30,7 +30,7 @@ Rectangle {
     color: dropHere ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.28) : selected ? Theme.accent : odd ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.055) : Qt.rgba(0, 0, 0, 0.04)) : "transparent"
     border.width: dropHere ? 1.5 : 0; border.color: Theme.accent
     Icon { visible: f.kind === "carpeta"; x: f.ind + 4; anchors.verticalCenter: parent.verticalCenter; name: "pan-end-symbolic"; size: 11; color: f.ink2; rotation: f.open ? 90 : 0
-           Behavior on rotation { enabled: f.seen === f.path; NumberAnimation { duration: Theme.d(160); easing: Theme.springSmooth } }
+           Behavior on rotation { enabled: f.seen === f.path; NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
            MouseArea { anchors.fill: parent; anchors.margins: -5; onClicked: f.toggle() } }
     FileGlyph { x: f.ind + 17; anchors.verticalCenter: parent.verticalCenter; kind: f.kind; path: f.path; width: 16; height: 16 }
     Text { x: f.ind + 37; anchors.verticalCenter: parent.verticalCenter; width: f.host.colW[0] - x - 8 - (f.tags.length ? 8 + f.tags.length * 6 : 0); text: f.name; elide: Text.ElideMiddle; color: f.ink; font.family: Theme.fontFamily; font.pixelSize: 13 }

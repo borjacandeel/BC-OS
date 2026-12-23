@@ -175,6 +175,20 @@ QtObject {
     property color controlBg: dark ? Qt.rgba(1, 1, 1, 0.08) : "#FFFFFF"
     property color trafficInactive: dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.18)
 
+    // Colores del sistema (los de macOS en oscuro, que también se usan sobre teselas negras). Texto y no «color»: los
+    // eventos del calendario y las etiquetas los guardan tal cual y los comparan
+    readonly property string blue: "#0A84FF"
+    readonly property string green: "#30D158"
+    readonly property string orange: "#FF9F0A"
+    readonly property string red: "#FF453A"
+    readonly property string yellow: "#FFD60A"
+    readonly property string gray: "#8E8E93"
+    readonly property string purple: "#BF5AF2"
+    readonly property string pink: "#FF375F"
+    readonly property string cyan: "#64D2FF"
+    readonly property string ink: "#1D1D1F"       // texto sobre superficies claras
+    readonly property string paper: "#F5F5F7"     // texto sobre superficies oscuras
+
     // ---- Liquid Glass --------------------------------------------------------------------
     // Material = fondo desenfocado (capa precalculada del fondo) + tinte + reflejo de borde + sombra.
     readonly property real glassBlur: 48                       // radio de desenfoque del fondo (px a 1080p)
@@ -199,6 +213,10 @@ QtObject {
                                           : Qt.tint(Qt.rgba(0.97, 0.97, 0.99, 1), Qt.rgba(ambient.r, ambient.g, ambient.b, 0.07))
     readonly property real glassTintMin: dark ? 0.10 : 0.25    // ultratransparente (claro: suelo más alto para que el texto oscuro se lea sobre fondos oscuros)
     readonly property real glassTintMax: dark ? 0.86 : 0.94    // totalmente tintado
+    // Icono de una app: con el estilo elegido en Ajustes ▸ Aspecto (tintado = con el color de énfasis)
+    readonly property bool iconTinted: typeof Settings !== "undefined" && Settings.iconStyle === "tintado"
+    readonly property color iconInk: Qt.hsla(Math.max(0, AppConfig.accent ? Qt.color(AppConfig.accent).hslHue : 0), Qt.color(AppConfig.accent).hslSaturation, Math.max(0.58, Math.min(0.74, Qt.color(AppConfig.accent).hslLightness * 1.12)), 1)
+    function app(path) { return !path ? "" : iconTinted ? Quick.mini(path, "" + AppConfig.accent) : Quick.mini(path) }
     readonly property string widgetStyle: typeof Settings !== "undefined" && Settings.widgetStyle !== undefined ? Settings.widgetStyle : ""
     readonly property real glassOpacity: (glassTintMin + (glassTintMax - glassTintMin) * tint) * (widgetStyle === "traslucido" ? 0.45 : 1) + (widgetStyle === "oscuro" && dark ? 0.2 : 0) + glassAdapt
     property color glassRim: dark ? Qt.rgba(1, 1, 1, 0.13) : Qt.rgba(1, 1, 1, 0.75)       // borde fino luminoso (captura)
@@ -213,6 +231,12 @@ QtObject {
     // Cifras tabulares (tnum de Inter) donde Qt lo permite (6.6+): columnas y contadores sin «bailar»
     function tabular(t) { if (t && t.font && t.font.features !== undefined) t.font.features = { "tnum": 1 } }
     function d(ms) { return reduced ? 0 : Math.round(ms * Render.animScale) }   // BC Adaptive Renderer: duraciones según el nivel
+    // Cinco tiempos para todo lo que no tiene uno propio más abajo: pulsar, rápido, normal, lento y muy lento
+    readonly property int tPress: d(90)
+    readonly property int tFast: d(140)
+    readonly property int tBase: d(210)
+    readonly property int tSlow: d(280)
+    readonly property int tSlower: d(420)
     readonly property int durMenuOpen: 100
     readonly property int durMenuClose: 150
     readonly property int durPopover: 300
@@ -262,43 +286,43 @@ QtObject {
     readonly property var springBouncy: Render.springBouncy
 
     // Cambio claro ↔ oscuro suave (como macOS): los colores del tema se funden en lugar de saltar
-    Behavior on midnight { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on white { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on silverLight { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on silverMid { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on silverDark { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on accentSelected { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on close { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on minimize { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on zoom { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on panelFill { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on panelFillSoft { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on sidebarFill { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on barFill { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on popupFill { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on windowFill { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on widgetFill { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on scrim { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on tileFill { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on hairline { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on textPrimary { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on textSecondary { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on label { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on labelSecondary { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on labelTertiary { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on separator { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on fill { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on fillHover { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on selection { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on barText { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on windowBg { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on windowBgInactive { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on sidebarBg { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on sidebarBgActive { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on controlBg { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on trafficInactive { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on glassTintColor { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on glassRim { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on glassRimLow { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
-    Behavior on shadow { enabled: colorFade; ColorAnimation { duration: 420; easing.type: Easing.InOutQuad } }
+    Behavior on midnight { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on white { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on silverLight { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on silverMid { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on silverDark { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on accentSelected { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on close { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on minimize { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on zoom { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on panelFill { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on panelFillSoft { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on sidebarFill { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on barFill { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on popupFill { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on windowFill { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on widgetFill { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on scrim { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on tileFill { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on hairline { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on textPrimary { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on textSecondary { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on label { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on labelSecondary { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on labelTertiary { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on separator { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on fill { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on fillHover { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on selection { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on barText { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on windowBg { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on windowBgInactive { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on sidebarBg { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on sidebarBgActive { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on controlBg { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on trafficInactive { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on glassTintColor { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on glassRim { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on glassRimLow { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    Behavior on shadow { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
 }

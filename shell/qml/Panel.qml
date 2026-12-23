@@ -55,7 +55,7 @@ LayerWindow {
     // y en Mission Control se funden (allí solo cuentan las ventanas)
     // También bajo el Centro de control y el de notificaciones: sin desenfoque real asomaban nítidos entre los módulos
     DesktopIcons { visible: !UiState.classic && !UiState.stageManager && opacity > 0
-                   opacity: UiState.missionOpen || UiState.centerOpen || UiState.notifCenterOpen ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.d(200); easing: Theme.springSmooth } } }
+                   opacity: UiState.missionOpen || UiState.centerOpen || UiState.notifCenterOpen ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } } }
     DesktopWidgets { visible: !UiState.classic && UiState.widgets && !UiState.stageManager && opacity > 0
                      // Como macOS: con una ventana activa encima, los widgets se apagan un poco (solo su contenido: el cristal sigue
                      // entero, si no el fondo se veía a través y no se leían);
@@ -66,7 +66,7 @@ LayerWindow {
                      onFocusNowChanged: if (focusNow !== focusSeen) { focusSeen = focusNow; UiState.desktopClicked = false }
                      opacity: UiState.missionOpen ? 0 : 1
                      apagado: !deskFocused
-                     Behavior on opacity { NumberAnimation { duration: Theme.d(320); easing: Theme.springSmooth } } }
+                     Behavior on opacity { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } } }
     Widgets {
         visible: UiState.classic && UiState.widgets && !UiState.minimal
         scale: root.u
@@ -489,7 +489,7 @@ LayerWindow {
         width: UiState.sw; height: UiState.sh
         shown: (root.newsOpen || newsOut.running) && !UiState.locked && !UiState.splashing && !UiState.welcomeOpen
         Loader { anchors.fill: parent; active: newsWin.shown; focus: true; sourceComponent: WhatsNew { focus: true; open: root.newsOpen; onCloseRequested: { Settings.seenVersion = Quick.systemVersion(); newsOut.restart(); root.newsOpen = false } } }
-        Timer { id: newsOut; interval: Math.max(1, Theme.d(220)) }
+        Timer { id: newsOut; interval: Math.max(1, Theme.tBase) }
     }
     // Asistente: conversación y avisos (viven con el panel) y resplandor alrededor de la pantalla mientras está abierto
     AssistantCore { id: assistant; onCloseRequested: UiState.closePopups(); onParty: confetti.fire() }
@@ -582,7 +582,7 @@ LayerWindow {
         Loader { id: nearLoad; property bool leaving: false; anchors.fill: parent; active: nearWin.shown; focus: true; sourceComponent: NearbyPanel {
             focus: true; files: root.nearbyFiles; open: root.nearbyOpen
             onCloseRequested: { nearLoad.leaving = true; root.nearbyOpen = false; Nearby.stopSearch(); nearOut.restart() } } }
-        Timer { id: nearOut; interval: Theme.d(220) + 20; onTriggered: { nearLoad.leaving = false; Nearby.clearSend() } }
+        Timer { id: nearOut; interval: Theme.tBase + 20; onTriggered: { nearLoad.leaving = false; Nearby.clearSend() } }
     }
     LayerWindow {
         id: nearCardWin
@@ -734,7 +734,7 @@ LayerWindow {
         width: Theme.px(190); height: UiState.sh - UiState.topInset
         exclusive: UiState.stageManager ? Theme.px(176) : 0
         shown: Sway.hyprland && !UiState.classic && !UiState.locked && !UiState.splashing && (UiState.stageManager || stageHold.running)
-        Timer { id: stageHold; interval: Math.max(1, Theme.d(260)) }
+        Timer { id: stageHold; interval: Math.max(1, Theme.tSlow) }
         Connections { target: UiState; function onStageManagerChanged() { if (!UiState.stageManager) stageHold.restart() } }
         StageStrip { anchors.fill: parent }
     }
@@ -779,8 +779,8 @@ LayerWindow {
         property real t: 0
         shown: path !== "" && !UiState.locked
         function show(p) { path = ""; path = p; slide.restart(); hideT.restart() }
-        NumberAnimation { id: slide; target: shotThumb; property: "t"; from: 0; to: 1; duration: Theme.d(240); easing: Theme.springSmooth }
-        NumberAnimation { id: slideOut; target: shotThumb; property: "t"; to: 0; duration: Theme.d(260); easing.type: Easing.InCubic; onFinished: shotThumb.path = "" }
+        NumberAnimation { id: slide; target: shotThumb; property: "t"; from: 0; to: 1; duration: Theme.tBase; easing: Theme.springSmooth }
+        NumberAnimation { id: slideOut; target: shotThumb; property: "t"; to: 0; duration: Theme.tSlow; easing.type: Easing.InCubic; onFinished: shotThumb.path = "" }
         Timer { id: hideT; interval: 5000; onTriggered: slideOut.start() }
         Item {
             x: 10 + (1 - shotThumb.t) * (shotThumb.width); y: 10; width: shotThumb.width - 20; height: shotThumb.height - 20
@@ -808,7 +808,7 @@ LayerWindow {
                 id: notifDrag; target: notifCard; yAxis.enabled: false; xAxis.minimum: 0; xAxis.maximum: notifCard.width
                 onActiveChanged: if (!active) { if (notifCard.x > notifCard.width * 0.3) Notifications.dismiss(); else notifBack.restart() }
             }
-            NumberAnimation on x { id: notifBack; running: false; to: 0; duration: Theme.dur(220); easing: Theme.springSmooth }
+            NumberAnimation on x { id: notifBack; running: false; to: 0; duration: Theme.tBase; easing: Theme.springSmooth }
             u: root.u
             title: Notifications.title
             body: Notifications.body
@@ -861,7 +861,7 @@ LayerWindow {
         width: UiState.sw; height: UiState.sh - margins[0] - margins[2]      // lo que le da el compositor (anclada a los cuatro bordes)
         // Al cerrar, la capa sigue visible un momento para que menús, Spotlight y paneles se desvanezcan
         shown: UiState.popupOpen || popHold.running
-        Timer { id: popHold; interval: Theme.reduced ? 1 : Math.max(1, Theme.d(260)) }   // lo que dura el fundido de salida (sigue la escala de animación)
+        Timer { id: popHold; interval: Theme.reduced ? 1 : Math.max(1, Theme.tSlow) }   // lo que dura el fundido de salida (sigue la escala de animación)
         Connections { target: UiState; function onPopupOpenChanged() { if (UiState.popupOpen) popHold.stop(); else popHold.restart() } }
         Loader {
             id: popLoader
@@ -873,7 +873,7 @@ LayerWindow {
                 readonly property real m: Math.round(14 * root.u)
 
                 Rectangle { anchors.fill: parent; color: "#000"; opacity: UiState.dim && UiState.classic ? 0.35 : 0
-                            Behavior on opacity { NumberAnimation { duration: Theme.dur(160) } } }
+                            Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
                 MouseArea { anchors.fill: parent; onClicked: UiState.closePopups() }
 
                 Lazy {
@@ -908,8 +908,8 @@ LayerWindow {
                             opacity: lzNC.on ? 1 : 0
                             visible: opacity > 0
                             // Como macOS: sale rápido y frena al final
-                            Behavior on shift { NumberAnimation { duration: Theme.d(260); easing: Theme.springSmooth } }
-                            Behavior on opacity { NumberAnimation { duration: Theme.d(180); easing: Theme.springSmooth } }
+                            Behavior on shift { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
+                            Behavior on opacity { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
                         }
                     }
                 }
@@ -937,7 +937,7 @@ LayerWindow {
                             x: pop.width - Theme.px(14) - width; y: Theme.px(10); visible: opacity > 0
                             opacity: lzAs.on ? 1 : 0; scale: lzAs.on || !Render.scaleAnimations ? 1 : 0.95; transformOrigin: Item.TopRight
                             Behavior on opacity { NumberAnimation { duration: Theme.d(lzAs.on ? 260 : 160); easing: Theme.springSmooth } }
-                            Behavior on scale { NumberAnimation { duration: Theme.d(320); easing: Theme.springSnappy } }
+                            Behavior on scale { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSnappy } }
                             onDone: UiState.closePopups()
                         }
                     }
@@ -984,7 +984,7 @@ LayerWindow {
                                         visible: fi.opener; anchors.centerIn: parent; width: Theme.px(40); height: width; radius: width / 2
                                         color: Theme.dark ? Qt.rgba(0.2, 0.2, 0.22, 0.85) : Qt.rgba(1, 1, 1, 0.9)
                                         border.width: 1; border.color: Theme.hairline
-                                        Text { anchors.centerIn: parent; text: "↗"; color: Theme.selection; font.family: Theme.font; font.pixelSize: Theme.px(18); font.weight: Font.DemiBold }
+                                        Text { anchors.centerIn: parent; text: "↗"; color: Theme.selection; font.family: Theme.font; font.pixelSize: Theme.px(17); font.weight: Font.DemiBold }
                                     }
                                     // Nombre en pastilla oscura a la izquierda del icono
                                     Rectangle {
@@ -1055,7 +1055,7 @@ LayerWindow {
                             readonly property var act: lay._activos || ["baterias", "app", "recordatorios"]
                             Glass { anchors.fill: parent; radius: Theme.px(24); tintBoost: 0.35; originY: UiState.topInset }
                             MouseArea { anchors.fill: parent }
-                            Text { x: Theme.px(24); y: Theme.px(16); text: qsTr("Widgets"); color: Theme.label; font.family: Theme.font; font.pixelSize: Theme.px(18); font.letterSpacing: Theme.track(Theme.px(18)); font.weight: Font.Bold }
+                            Text { x: Theme.px(24); y: Theme.px(16); text: qsTr("Widgets"); color: Theme.label; font.family: Theme.font; font.pixelSize: Theme.px(17); font.letterSpacing: Theme.track(Theme.px(18)); font.weight: Font.Bold }
                             Rectangle { anchors.right: parent.right; anchors.rightMargin: Theme.px(18); y: Theme.px(14); width: Theme.px(64); height: Theme.px(26); radius: height / 2; color: Theme.selection
                                         Text { anchors.centerIn: parent; text: qsTr("Listo"); color: "white"; font.family: Theme.font; font.pixelSize: Theme.px(12); font.weight: Font.Bold }
                                         MouseArea { anchors.fill: parent; onClicked: UiState.closePopups() } }
@@ -1167,12 +1167,12 @@ LayerWindow {
                             y: UiState.win ? pop.height - center.height * root.u - pop.m : pop.m + (Notifications.visible ? (80 + 10) * root.u : 0)
                             opacity: lzCCc.on ? 1 : 0
                             visible: opacity > 0
-                            Behavior on opacity { NumberAnimation { duration: Theme.dur(160); easing: Theme.springSmooth } }
+                            Behavior on opacity { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
                         }
         SlideIn { target: center; dy: -12; fade: false }
                     }
                 }
-                SlideIn { target: menu; dy: -6; duration: 150; fade: false }
+                SlideIn { target: menu; dy: -6; duration: Theme.tFast; fade: false }
                 MenuPopup {
                     id: menu
                     readonly property var all: UiState.menu === "system" ? AppMenus.systemItems
@@ -1233,7 +1233,7 @@ LayerWindow {
                             }
                             Connections { target: UiState; function onLauncherOpenChanged() { if (UiState.launcherOpen) launcher.reset() } }
                         }
-        SlideIn { target: launcherWrap; dy: -14; duration: 220 }
+        SlideIn { target: launcherWrap; dy: -14; duration: Theme.tBase }
                     }
                 }
                 Lazy {
@@ -1253,7 +1253,7 @@ LayerWindow {
                             }
                             Connections { target: UiState; function onClipboardOpenChanged() { if (UiState.clipboardOpen) clipboardPopup.reset() } }
                         }
-                        SlideIn { target: clipWrap; dy: -14; duration: 220 }
+                        SlideIn { target: clipWrap; dy: -14; duration: Theme.tBase }
                     }
                 }
                 Lazy {
@@ -1271,7 +1271,7 @@ LayerWindow {
                             Connections { target: UiState; function onStartOpenChanged() { if (UiState.startOpen) startMenu.reset() } }
                             Component.onCompleted: startMenu.reset()
                         }
-        SlideIn { target: startMenu; dy: 28; duration: 240 }
+        SlideIn { target: startMenu; dy: 28; duration: Theme.tBase }
                     }
                 }
                 Lazy { id: lzFQ; open: UiState.forceQuitOpen

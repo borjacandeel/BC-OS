@@ -57,7 +57,7 @@ Row {
     // Las dos flechas en una cápsula estrecha, como macOS
     Rectangle {
         anchors.verticalCenter: parent.verticalCenter
-        width: 15; height: 22; radius: 5
+        width: 15; height: 22; radius: 6
         color: Theme.lightUi ? "white" : Qt.rgba(1, 1, 1, 0.12)
         border.width: Theme.lightUi ? 0.5 : 0; border.color: Qt.rgba(0, 0, 0, 0.18)
         Rectangle { anchors.centerIn: parent; width: parent.width - 4; height: 0.5; color: Theme.hairline }

@@ -126,7 +126,7 @@ Window {
         visible: win.sh > 0
         anchors.fill: parent
         anchors.margins: win.lifting ? -4 : 0
-        Behavior on anchors.margins { NumberAnimation { duration: Theme.d(180); easing: Theme.springSmooth } }
+        Behavior on anchors.margins { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
         source: "qrc:/BCShell/assets/window-shadow.png"
         border { left: 64; right: 64; top: 64; bottom: 64 }
         opacity: win.lifting ? 1 : (win.active ? 0.85 : 0.5)
@@ -166,7 +166,7 @@ Window {
             width: parent.width
             height: win.titlebarHeight
             y: frame.fs && !frame.reveal ? -height - 2 : 0
-            Behavior on y { enabled: frame.fs; NumberAnimation { duration: Theme.d(260); easing: Theme.springSmooth } }
+            Behavior on y { enabled: frame.fs; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
             HoverHandler { id: tbHover; onHoveredChanged: if (frame.fs) { if (hovered) hideBar.stop(); else hideBar.restart() } }
             Rectangle { visible: frame.fs; anchors.fill: parent; color: Theme.gg ? frame.color : "transparent"; z: -1
                         Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.separator } }
@@ -190,9 +190,9 @@ Window {
                         width: d; height: d; radius: d / 2
                         // Como macOS: al pulsar se oscurece; los símbolos aparecen con un fundido al acercar el puntero
                         color: tlMa.pressed ? Qt.darker(modelData.c, 1.28) : (!Theme.gg || win.active || tlHover.containsMouse ? modelData.c : Theme.trafficInactive)
-                        Behavior on color { ColorAnimation { duration: Theme.dur(90) } }
+                        Behavior on color { ColorAnimation { duration: Theme.tPress } }
                         Text { anchors.centerIn: parent; opacity: Theme.gg && tlHover.containsMouse ? 1 : 0; visible: opacity > 0; text: modelData.g; color: Qt.rgba(0, 0, 0, tlMa.pressed ? 0.75 : 0.55)
-                               Behavior on opacity { NumberAnimation { duration: Theme.dur(120) } }
+                               Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                                font.pixelSize: parent.d - 2; font.weight: Font.Black }
                         MouseArea {
                             id: tlMa
@@ -211,7 +211,7 @@ Window {
                 font.pixelSize: Theme.gg ? 13 : 15
                 font.weight: Theme.gg ? Font.Bold : Font.DemiBold
             }
-            Item { id: tbSlot; anchors.fill: parent; opacity: win.covered ? 0 : 1; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.d(200) } } }
+            Item { id: tbSlot; anchors.fill: parent; opacity: win.covered ? 0 : 1; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } } }
         }
 
         Rectangle {

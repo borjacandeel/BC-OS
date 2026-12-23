@@ -29,7 +29,7 @@ Item {
 
     Image {
         anchors.fill: parent
-        source: Quick.mini(":/BCShell/apps/" + (root.kind === "papelera" && root.full ? "user-trash-full" : root.names[root.kind] || "system-file-manager") + ".svg")
+        source: (root.kind === "papelera" ? Quick.mini : Theme.app)(":/BCShell/apps/" + (root.kind === "papelera" && root.full ? "user-trash-full" : root.names[root.kind] || "system-file-manager") + ".svg")
         // Nitidez y rendimiento: el SVG se rasteriza al tamaño real en píxeles (× escala de pantalla) redondeado a
         // escalones de 16 px; al ampliar el Dock solo se rasteriza 2-3 veces (y queda en caché), nunca en cada fotograma.
         readonly property real dpr: Screen.devicePixelRatio > 0 ? Screen.devicePixelRatio : 1

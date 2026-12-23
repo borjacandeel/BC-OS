@@ -71,8 +71,8 @@ Item {
             color: Qt.rgba(1, 1, 1, pw.activeFocus ? 0.20 : 0.14)
             border.width: 1
             border.color: root.message !== "" ? "#FF6B63" : (pw.activeFocus ? Qt.rgba(1, 1, 1, 0.45) : Qt.rgba(1, 1, 1, 0.2))
-            Behavior on color { ColorAnimation { duration: Theme.dur(160) } }
-            Behavior on border.color { ColorAnimation { duration: Theme.dur(200) } }
+            Behavior on color { ColorAnimation { duration: Theme.tFast } }
+            Behavior on border.color { ColorAnimation { duration: Theme.tBase } }
 
             TextInput {
                 cursorDelegate: TextCursor {}
@@ -110,8 +110,8 @@ Item {
                 width: 30; height: 30; radius: 15
                 color: pw.text.length > 0 ? Qt.rgba(1, 1, 1, 0.9) : Qt.rgba(1, 1, 1, 0.18)
                 scale: goMa.pressed ? 0.9 : 1
-                Behavior on scale { NumberAnimation { duration: Theme.dur(90) } }
-                Behavior on color { ColorAnimation { duration: Theme.dur(140) } }
+                Behavior on scale { NumberAnimation { duration: Theme.tPress } }
+                Behavior on color { ColorAnimation { duration: Theme.tFast } }
                 Icon {
                     id: goIcon
                     anchors.centerIn: parent
@@ -140,18 +140,18 @@ Item {
             font.family: Theme.fontFamily
             font.pixelSize: 14
             opacity: root.message !== "" || root.showHint ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: Theme.dur(140) } }
+            Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
         }
     }
 
     // Sacudida de contraseña incorrecta como la de macOS: tres vaivenes amortiguados
     SequentialAnimation {
         id: shake
-        NumberAnimation { target: col; property: "shiftX"; to: -16; duration: Theme.dur(55); easing: Theme.springSmooth }
-        NumberAnimation { target: col; property: "shiftX"; to: 14; duration: Theme.dur(90); easing.type: Easing.InOutQuad }
-        NumberAnimation { target: col; property: "shiftX"; to: -10; duration: Theme.dur(85); easing.type: Easing.InOutQuad }
-        NumberAnimation { target: col; property: "shiftX"; to: 6; duration: Theme.dur(75); easing.type: Easing.InOutQuad }
-        NumberAnimation { target: col; property: "shiftX"; to: -3; duration: Theme.dur(65); easing.type: Easing.InOutQuad }
-        NumberAnimation { target: col; property: "shiftX"; to: 0; duration: Theme.dur(60); easing: Theme.springSmooth }
+        NumberAnimation { target: col; property: "shiftX"; to: -16; duration: Theme.tPress; easing: Theme.springSmooth }
+        NumberAnimation { target: col; property: "shiftX"; to: 14; duration: Theme.tPress; easing.type: Easing.InOutQuad }
+        NumberAnimation { target: col; property: "shiftX"; to: -10; duration: Theme.tPress; easing.type: Easing.InOutQuad }
+        NumberAnimation { target: col; property: "shiftX"; to: 6; duration: Theme.tPress; easing.type: Easing.InOutQuad }
+        NumberAnimation { target: col; property: "shiftX"; to: -3; duration: Theme.tPress; easing.type: Easing.InOutQuad }
+        NumberAnimation { target: col; property: "shiftX"; to: 0; duration: Theme.tPress; easing: Theme.springSmooth }
     }
 }

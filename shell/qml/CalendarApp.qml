@@ -24,10 +24,10 @@ AppWindow {
     property bool festivos: true
     property string editDate: ""
     readonly property var loc: Qt.locale(AppConfig.language)
-    readonly property var colors: ["#0A84FF", "#FF453A", "#30D158", "#FF9F0A", "#BF5AF2"]
+    readonly property var colors: [Theme.blue, Theme.red, Theme.green, Theme.orange, Theme.purple]
     readonly property var dowNames: [qsTr("lun"), qsTr("mar"), qsTr("mié"), qsTr("jue"), qsTr("vie"), qsTr("sáb"), qsTr("dom")]
     readonly property color lineColor: Theme.dark ? "#292929" : "#ECECEE"
-    readonly property color todayRed: Theme.dark ? "#FF453A" : "#FF3B30"
+    readonly property color todayRed: Theme.dark ? Theme.red : "#FF3B30"
 
     function two(n) { return ("0" + n).slice(-2) }
     function key(d) { return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()) }
@@ -43,8 +43,8 @@ AppWindow {
         let c = null
         try { c = JSON.parse(Quick.readData("calendarios") || "null") } catch (e) {}
         calendars = c && c.lista && c.lista.length ? c.lista : [
-            { id: "casa", name: qsTr("Casa"), color: "#0A84FF", on: true }, { id: "trabajo", name: qsTr("Trabajo"), color: "#63DA38", on: true },
-            { id: "estudio", name: qsTr("Estudio"), color: "#FF9F0A", on: true }, { id: "familia", name: qsTr("Familia"), color: "#BF5AF2", on: true } ]
+            { id: "casa", name: qsTr("Casa"), color: Theme.blue, on: true }, { id: "trabajo", name: qsTr("Trabajo"), color: "#63DA38", on: true },
+            { id: "estudio", name: qsTr("Estudio"), color: Theme.orange, on: true }, { id: "familia", name: qsTr("Familia"), color: Theme.purple, on: true } ]
         festivos = !c || c.festivos !== false
         curCal = calendars[0].id
     }
@@ -192,7 +192,7 @@ AppWindow {
                     HoverHandler { id: headH }
                     T { x: 16; anchors.verticalCenter: parent.verticalCenter; text: qsTr("En este equipo"); color: Theme.textSecondary; font.pixelSize: 11; font.weight: Font.DemiBold }
                     Icon { anchors.right: parent.right; anchors.rightMargin: 18; anchors.verticalCenter: parent.verticalCenter; name: "list-add-symbolic"; size: 14
-                           color: Theme.textSecondary; opacity: headH.hovered ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.dur(140) } }
+                           color: Theme.textSecondary; opacity: headH.hovered ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                            MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: { const id = win.addCal(); calRep.edit(id) } } }
                 }
                 Repeater {
@@ -209,13 +209,13 @@ AppWindow {
                         MouseArea { anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton
                                     onClicked: (m) => { win.curCal = cr.modelData.id; if (m.button === Qt.RightButton) calPop.edit(cr, cr.modelData.id) }
                                     onDoubleClicked: calPop.edit(cr, cr.modelData.id) }
-                        Check { x: 8; anchors.verticalCenter: parent.verticalCenter; tint: cr.modelData.color; on: cr.modelData.on; onToggled: win.setCal(cr.modelData.id, { on: !cr.modelData.on }) }
+                        Check { x: 8; anchors.verticalCenter: parent.verticalCenter; tint: cr.modelData.color; label: cr.modelData.name; on: cr.modelData.on; onToggled: win.setCal(cr.modelData.id, { on: !cr.modelData.on }) }
                     }
                 }
                 T { x: 16; height: 38; verticalAlignment: Text.AlignBottom; bottomPadding: 6; text: qsTr("Otros"); color: Theme.textSecondary; font.pixelSize: 11; font.weight: Font.DemiBold }
                 Item {
                     x: 10; width: calCol.width - 20; height: 32
-                    Check { x: 8; anchors.verticalCenter: parent.verticalCenter; tint: "#FF6961"; on: win.festivos; onToggled: { win.festivos = !win.festivos; win.saveCals() } }
+                    Check { x: 8; anchors.verticalCenter: parent.verticalCenter; tint: "#FF6961"; label: qsTr("Festivos"); on: win.festivos; onToggled: { win.festivos = !win.festivos; win.saveCals() } }
                     T { x: 32; width: parent.width - 42; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: qsTr("Festivos de España"); font.weight: Font.Medium }
                 }
             }
@@ -239,12 +239,14 @@ AppWindow {
         id: ck
         property color tint
         property bool on: true
+        property string label
         signal toggled()
-        width: 15; height: 15; radius: 4.5
+        width: 15; height: 15; radius: 4
         color: on ? tint : "transparent"; border.width: on ? 0 : 1.5; border.color: tint
-        Behavior on color { ColorAnimation { duration: Theme.dur(140) } }
+        Behavior on color { ColorAnimation { duration: Theme.tFast } }
         Icon { anchors.centerIn: parent; name: "object-select-symbolic"; size: 11; color: Qt.rgba(0, 0, 0, 0.75); visible: ck.on }
         MouseArea { anchors.fill: parent; anchors.margins: -5; onClicked: ck.toggled() }
+        KeyFocus { role: Accessible.CheckBox; on: ck.on; name: ck.label; onPress: ck.toggled() }
     }
 
     // ---- Contenido ---------------------------------------------------------------------------------------------
@@ -271,10 +273,10 @@ AppWindow {
         ParallelAnimation {
             id: slideIn
             property int dir: 1
-            NumberAnimation { target: body; property: "x"; from: 36 * slideIn.dir; to: 0; duration: Theme.dur(300); easing: Theme.springSmooth }
-            NumberAnimation { target: body; property: "opacity"; from: 0.25; to: 1; duration: Theme.dur(200) }
+            NumberAnimation { target: body; property: "x"; from: 36 * slideIn.dir; to: 0; duration: Theme.tSlow; easing: Theme.springSmooth }
+            NumberAnimation { target: body; property: "opacity"; from: 0.25; to: 1; duration: Theme.tBase }
         }
-        NumberAnimation { id: fadeIn; target: body; property: "opacity"; from: 0; to: 1; duration: Theme.dur(220) }
+        NumberAnimation { id: fadeIn; target: body; property: "opacity"; from: 0; to: 1; duration: Theme.tBase }
     }
 
     // Fondo del fin de semana; en la esquina inferior derecha sigue la curva de la ventana
@@ -540,7 +542,7 @@ AppWindow {
                 TextInput { id: calName; cursorDelegate: TextCursor {} anchors.fill: parent; anchors.leftMargin: 9; anchors.rightMargin: 9; verticalAlignment: TextInput.AlignVCenter; clip: true
                             color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; selectionColor: Theme.textSelection; onAccepted: calPop.hide() } }
             Row { spacing: 9
-                  Repeater { model: ["#FF453A", "#FF9F0A", "#FFD60A", "#63DA38", "#0A84FF", "#BF5AF2", "#A2845E"]
+                  Repeater { model: [Theme.red, Theme.orange, Theme.yellow, "#63DA38", Theme.blue, Theme.purple, "#A2845E"]
                              Rectangle { required property string modelData; width: 20; height: 20; radius: 10; color: modelData; border.width: calPop.cid !== "" && Qt.colorEqual(win.calOf(calPop.cid).color, modelData) ? 2.5 : 0; border.color: Theme.textPrimary
                                          MouseArea { anchors.fill: parent; onClicked: win.setCal(calPop.cid, { color: parent.modelData }) } } } }
             Btn { danger: true; text: qsTr("Eliminar calendario"); enabled: win.calendars.length > 1; onClicked: { const id = calPop.cid; calName.text = ""; calPop.hide(); win.removeCal(id) } }
@@ -556,9 +558,10 @@ AppWindow {
         width: Math.max(80, bbt.implicitWidth + 24); height: 26; radius: 13
         color: primary ? Theme.accent : (Theme.lightUi ? Qt.rgba(0, 0, 0, 0.06) : Qt.rgba(1, 1, 1, 0.12))
         opacity: enabled ? 1 : 0.45
-        Text { id: bbt; anchors.centerIn: parent; text: bb.text; color: bb.primary ? "white" : bb.danger ? "#FF453A" : Theme.textPrimary
+        Text { id: bbt; anchors.centerIn: parent; text: bb.text; color: bb.primary ? "white" : bb.danger ? Theme.red : Theme.textPrimary
                font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: bb.primary ? Font.DemiBold : Font.Normal }
         MouseArea { anchors.fill: parent; enabled: bb.enabled; onClicked: bb.clicked() }
+        KeyFocus { name: bb.text; onPress: bb.clicked() }
     }
     component Label: Text { color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12; width: 54; anchors.verticalCenter: parent ? parent.verticalCenter : undefined }
 
@@ -595,7 +598,7 @@ AppWindow {
                     anchors.verticalCenter: parent.verticalCenter; width: 32; height: 18; radius: 9
                     color: newPop.allDay ? Theme.tileFill : Theme.accent
                     Rectangle { x: newPop.allDay ? 2 : 16; y: 2; width: 14; height: 14; radius: 7; color: "white"
-                                Behavior on x { NumberAnimation { duration: Theme.dur(160); easing: Theme.springSmooth } } }
+                                Behavior on x { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } } }
                     MouseArea { anchors.fill: parent; onClicked: newPop.allDay = !newPop.allDay }
                 }
                 Stepper { visible: !newPop.allDay; fieldWidth: 34; value: newPop.hh; from: 0; to: 23; wrap: true; digits: 2; onEdited: (v) => newPop.hh = v }
@@ -615,7 +618,7 @@ AppWindow {
                 Label { text: qsTr("Calendario"); width: 62 }
                 Repeater {
                     model: win.calendars.slice(0, 7)
-                    Rectangle { required property var modelData; anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; radius: 5; color: modelData.color
+                    Rectangle { required property var modelData; anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; radius: 6; color: modelData.color
                                 border.width: newPop.cal === modelData.id ? 2 : 0; border.color: Theme.textPrimary
                                 MouseArea { anchors.fill: parent; anchors.margins: -3; onClicked: newPop.cal = modelData.id } }
                 }
@@ -665,7 +668,7 @@ AppWindow {
             Row {
                 spacing: 8; height: 24
                 Label { text: qsTr("Color") }
-                ColorWell { id: detWell; anchors.verticalCenter: parent.verticalCenter; value: win.detail ? win.detail.color : "#0A84FF"
+                ColorWell { id: detWell; anchors.verticalCenter: parent.verticalCenter; value: win.detail ? win.detail.color : Theme.blue
                             onPicked: (c) => { win.update(win.detail.id, { color: c.toString() }); win.detail = win.events.find(e => e.id === win.detail.id) } }
             }
             Btn { danger: true; text: qsTr("Eliminar evento"); onClicked: { const id = win.detail.id; win.detail = null; detPop.hide(); win.remove(id) } }

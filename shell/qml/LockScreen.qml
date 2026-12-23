@@ -79,6 +79,6 @@ Item {
         font.family: Theme.fontFamily
         font.pixelSize: 13
         opacity: root.panelIn
-        Behavior on opacity { NumberAnimation { duration: Theme.d(420) } }
+        Behavior on opacity { NumberAnimation { duration: Theme.tSlower } }
     }
 }

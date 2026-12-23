@@ -1261,6 +1261,10 @@
         <source>Eliminar evento</source>
         <translation>Delete Event</translation>
     </message>
+    <message>
+        <source>Festivos</source>
+        <translation>Holidays</translation>
+    </message>
 </context>
 <context>
     <name>CalendarCard</name>
@@ -2762,6 +2766,18 @@
         <source>Gris</source>
         <translation>Gray</translation>
     </message>
+    <message>
+        <source>Aquí aparecerá lo último que abras o cambies.</source>
+        <translation>What you open or change last will appear here.</translation>
+    </message>
+    <message>
+        <source>La papelera está vacía</source>
+        <translation>The Trash is empty</translation>
+    </message>
+    <message>
+        <source>Arrastra archivos aquí para guardarlos.</source>
+        <translation>Drag files here to keep them.</translation>
+    </message>
 </context>
 <context>
     <name>Fingerprints</name>
@@ -3392,6 +3408,29 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Elegir otro disco</source>
         <translation>Choose Another Disk</translation>
+    </message>
+</context>
+<context>
+    <name>KeyFocus</name>
+    <message>
+        <source>Añadir</source>
+        <translation>Add</translation>
+    </message>
+    <message>
+        <source>Anterior</source>
+        <translation>Previous</translation>
+    </message>
+    <message>
+        <source>Siguiente</source>
+        <translation>Next</translation>
+    </message>
+    <message>
+        <source>Buscar</source>
+        <translation>Search</translation>
+    </message>
+    <message>
+        <source>Cerrar</source>
+        <translation>Close</translation>
     </message>
 </context>
 <context>
@@ -4141,6 +4180,10 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Todo hecho</source>
         <translation>All done</translation>
+    </message>
+    <message>
+        <source>Cerrar</source>
+        <translation>Close</translation>
     </message>
 </context>
 <context>
@@ -5971,6 +6014,14 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Elige tu foto</source>
         <translation>Choose your photo</translation>
+    </message>
+    <message>
+        <source>Estilo de los iconos</source>
+        <translation>Icon style</translation>
+    </message>
+    <message>
+        <source>Los iconos toman el color de énfasis.</source>
+        <translation>Icons take on the accent color.</translation>
     </message>
 </context>
 <context>

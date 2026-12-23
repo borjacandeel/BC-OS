@@ -12,7 +12,7 @@ AppWindow {
     titlebarHeight: 52
     title: qsTr("Recordatorios")
     property string view: "all"      // all | done
-    readonly property color blue: "#0A84FF"
+    readonly property color blue: Theme.blue
     readonly property var items: Reminders.items.filter(r => view === "done" ? r.done : !r.done || held.indexOf(r.id) >= 0)
     // Al marcar uno se queda un momento con su círculo lleno antes de irse (como en macOS); si era el último, confeti
     property var held: []
@@ -113,7 +113,7 @@ AppWindow {
                     Text { x: 2; visible: !parent.text; text: qsTr("Nuevo recordatorio"); color: Theme.textSecondary; font: parent.font }
                 }
             }
-            Text { visible: win.items.length === 0 && win.view === "done"; anchors.centerIn: parent; text: qsTr("Sin recordatorios completados"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 14 }
+            EmptyState { visible: win.items.length === 0 && win.view === "done"; anchors.centerIn: parent; icon: "object-select-symbolic"; title: qsTr("Sin recordatorios completados") }
         }
     }
     Confetti { id: party; anchors.fill: parent; z: 50 }

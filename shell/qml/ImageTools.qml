@@ -70,7 +70,7 @@ Item {
         return best
     }
     Rectangle { anchors.fill: parent; color: "black"; opacity: t.mode === "text" && t.words.length > 0 ? 0.30 : t.mode === "subject" && t.subject ? 0.55 : 0; visible: opacity > 0.005
-                Behavior on opacity { NumberAnimation { duration: Theme.d(260); easing: Theme.springSmooth } } }
+                Behavior on opacity { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } } }
     Repeater {
         model: t.mode === "text" ? t.words : []
         Rectangle {
@@ -110,7 +110,7 @@ Item {
         visible: t.mode === "subject" && t.subject !== null
         anchors.fill: parent
         property real up: visible ? 1 : 0
-        Behavior on up { NumberAnimation { duration: Theme.d(420); easing: Theme.springBouncy } }
+        Behavior on up { NumberAnimation { duration: Theme.tSlower; easing: Theme.springBouncy } }
         Image { id: glow; anchors.fill: parent; source: t.subject ? "file://" + t.subject.glow : ""; smooth: true; opacity: 0.30 * lift.up; cache: false }
         Item {          // banda brillante que cruza la silueta
             id: band

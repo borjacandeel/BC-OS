@@ -11,9 +11,13 @@ class AppConfig : public QObject {
     Q_PROPERTY(QString demo READ demo CONSTANT)
     Q_PROPERTY(QString openArg READ openArg CONSTANT)
     Q_PROPERTY(QString accent READ accent NOTIFY accentChanged)
+    // Se está usando el teclado para moverse (Tab): los controles enseñan su marco. Un clic lo apaga
+    Q_PROPERTY(bool keyboardNav READ keyboardNav NOTIFY keyboardNavChanged)
     // Sesión «BC clásico» (escritorio anterior a Golden Gate), elegible en el login: BC_CLASSIC=1
     Q_PROPERTY(bool classic READ classic CONSTANT)
 public:
+    bool keyboardNav() const { return m_keyboardNav; }
+    bool eventFilter(QObject *o, QEvent *e) override;
     bool classic() const { return qEnvironmentVariableIntValue("BC_CLASSIC") == 1; }
     AppConfig(QString language, bool reducedMotion, QString fixedTime, QObject *parent = nullptr, bool splash = false);
     QString language() const { return m_language; }
@@ -31,9 +35,11 @@ public:
     Q_INVOKABLE void finish(const QStringList &lines, bool accepted);
 
 signals:
+    void keyboardNavChanged();
     void accentChanged();
 
 private:
+    bool m_keyboardNav = false;
     QString m_language;
     bool m_reducedMotion;
     QString m_fixedTime;

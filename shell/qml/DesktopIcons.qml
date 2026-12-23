@@ -253,8 +253,8 @@ Item {
             required property var modelData
             readonly property bool isOpen: desk.openStack === modelData.key
             x: desk.defaultPos(modelData.slot + desk.nv).x; y: desk.defaultPos(modelData.slot + desk.nv).y
-            Behavior on x { NumberAnimation { duration: Theme.d(320); easing: Theme.springSmooth } }
-            Behavior on y { NumberAnimation { duration: Theme.d(320); easing: Theme.springSmooth } }
+            Behavior on x { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
+            Behavior on y { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
             width: desk.cellW; height: desk.cellH
             Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: px(1); width: px(70); height: px(68); radius: px(8)
                         color: st.isOpen ? Qt.rgba(1, 1, 1, 0.16) : "transparent"; border.width: st.isOpen ? 1 : 0; border.color: Qt.rgba(1, 1, 1, 0.3) }
@@ -287,7 +287,7 @@ Item {
             opacity: modelData.mounted ? 1 : 0.55
             // Aparece creciendo, como al conectar un disco en macOS
             Component.onCompleted: volIn.start()
-            NumberAnimation { id: volIn; target: vo; property: "scale"; from: 0.5; to: 1; duration: Theme.d(320); easing: Theme.springSnappy }
+            NumberAnimation { id: volIn; target: vo; property: "scale"; from: 0.5; to: 1; duration: Theme.tSlow; easing: Theme.springSnappy }
             Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: px(1); width: px(70); height: px(68); radius: px(8)
                         color: vo.dropHere ? Qt.rgba(1, 1, 1, 0.28) : desk.isSel(vo.name) ? Qt.rgba(1, 1, 1, 0.16) : "transparent"
                         border.width: vo.dropHere || desk.isSel(vo.name) ? 1 : 0; border.color: Qt.rgba(1, 1, 1, vo.dropHere ? 0.7 : 0.3) }
@@ -338,13 +338,13 @@ Item {
             // Arrastrar rompe el enlace de x e y: se rehace al soltar (si no, «Arreglar» u «Ordenar por» no lo movían)
             function place() { x = Qt.binding(() => spot.x); y = Qt.binding(() => spot.y) }
             x: spot.x; y: spot.y
-            Behavior on x { enabled: (desk.auto || desk.snap) && !ima.drag.active && !flyAnim.running; NumberAnimation { duration: Theme.d(320); easing: Theme.springSmooth } }
-            Behavior on y { enabled: (desk.auto || desk.snap) && !ima.drag.active && !flyAnim.running; NumberAnimation { duration: Theme.d(320); easing: Theme.springSmooth } }
+            Behavior on x { enabled: (desk.auto || desk.snap) && !ima.drag.active && !flyAnim.running; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
+            Behavior on y { enabled: (desk.auto || desk.snap) && !ima.drag.active && !flyAnim.running; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
             visible: opacity > 0.01
             opacity: tucked ? 0 : 1
             scale: tucked ? 0.6 : 1
-            Behavior on opacity { enabled: !flyAnim.running; NumberAnimation { duration: Theme.d(220) } }
-            Behavior on scale { enabled: !flyAnim.running && !bumpAnim.running; NumberAnimation { duration: Theme.d(260); easing: Theme.springSmooth } }
+            Behavior on opacity { enabled: !flyAnim.running; NumberAnimation { duration: Theme.tBase } }
+            Behavior on scale { enabled: !flyAnim.running && !bumpAnim.running; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
             width: desk.cellW; height: desk.cellH
             readonly property string dropPath: kind === "carpeta" ? filePath : ""
             readonly property bool dropHere: desk.dropOn !== "" && desk.dropOn === name
@@ -355,10 +355,10 @@ Item {
             ParallelAnimation {
                 id: flyAnim
                 property real tx; property real ty
-                NumberAnimation { target: ic; property: "x"; to: flyAnim.tx; duration: Theme.d(240); easing.type: Easing.InOutCubic }
-                NumberAnimation { target: ic; property: "y"; to: flyAnim.ty; duration: Theme.d(240); easing.type: Easing.InOutCubic }
-                NumberAnimation { target: ic; property: "scale"; to: 0.2; duration: Theme.d(240); easing.type: Easing.InCubic }
-                NumberAnimation { target: ic; property: "opacity"; to: 0; duration: Theme.d(240); easing.type: Easing.InQuad }
+                NumberAnimation { target: ic; property: "x"; to: flyAnim.tx; duration: Theme.tBase; easing.type: Easing.InOutCubic }
+                NumberAnimation { target: ic; property: "y"; to: flyAnim.ty; duration: Theme.tBase; easing.type: Easing.InOutCubic }
+                NumberAnimation { target: ic; property: "scale"; to: 0.2; duration: Theme.tBase; easing.type: Easing.InCubic }
+                NumberAnimation { target: ic; property: "opacity"; to: 0; duration: Theme.tBase; easing.type: Easing.InQuad }
                 onFinished: if (ic.afterFly) ic.afterFly()
             }
             // Rebote de la carpeta que recibe el archivo
@@ -366,8 +366,8 @@ Item {
             function bump(done) { afterBump = done; bumpAnim.start() }
             SequentialAnimation {
                 id: bumpAnim
-                NumberAnimation { target: ic; property: "scale"; to: 1.14; duration: Theme.d(110); easing: Theme.springSmooth }
-                NumberAnimation { target: ic; property: "scale"; to: 1; duration: Theme.d(260); easing: Theme.springSnappy }
+                NumberAnimation { target: ic; property: "scale"; to: 1.14; duration: Theme.tFast; easing: Theme.springSmooth }
+                NumberAnimation { target: ic; property: "scale"; to: 1; duration: Theme.tSlow; easing: Theme.springSnappy }
                 onFinished: if (ic.afterBump) ic.afterBump()
             }
             Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: px(1); width: px(70); height: px(68); radius: px(8)

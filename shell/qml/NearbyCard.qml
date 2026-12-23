@@ -14,7 +14,7 @@ Item {
     function px(v) { return Theme.px(v) }
     Timer { running: nc.st === "hecho" || nc.st === "error"; interval: 9000; onTriggered: Nearby.dismiss() }
     Glass { anchors.fill: parent; radius: nc.px(Theme.cardRadius); tintBoost: 0.3 }
-    Rectangle { x: nc.px(14); y: nc.px(15); width: nc.px(38); height: width; radius: width / 2; color: nc.st === "hecho" && !nc.asking ? "#30D158" : "#0A84FF"
+    Rectangle { x: nc.px(14); y: nc.px(15); width: nc.px(38); height: width; radius: width / 2; color: nc.st === "hecho" && !nc.asking ? Theme.green : Theme.blue
                 Icon { anchors.centerIn: parent; name: nc.st === "hecho" && !nc.asking ? "object-select-symbolic" : "nearby-share-symbolic"; size: nc.px(Theme.cardRadius); color: "white" } }
     Column {
         x: nc.px(64); y: nc.px(15); width: parent.width - x - nc.px(16); spacing: 2
@@ -33,6 +33,7 @@ Item {
         height: nc.px(28); radius: height / 2; color: main ? (bm.pressed ? Qt.darker(Theme.accent, 1.15) : Theme.accent) : bm.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.45) : Qt.rgba(0.5, 0.5, 0.5, 0.26)
         Text { anchors.centerIn: parent; text: b.text; color: b.main ? "white" : Theme.label; font.family: Theme.font; font.pixelSize: nc.px(13); font.weight: Font.Medium }
         MouseArea { id: bm; anchors.fill: parent; onClicked: b.clicked() }
+        KeyFocus { name: b.text; onPress: b.clicked() }
     }
     Icon { visible: !nc.asking && nc.st === "recibiendo"; anchors.right: parent.right; anchors.rightMargin: nc.px(14); y: nc.px(55); name: "window-close-symbolic"; size: nc.px(15); color: Theme.labelSecondary; MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: Nearby.cancelReceive() } }
     Row {

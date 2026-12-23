@@ -1,6 +1,7 @@
 #include "../src/volumes.h"
 // Estado por avisos (sysbus.h) contra servicios simulados: NetworkManager, BlueZ y un reproductor MPRIS en un bus privado.
 // Se ejecuta con dbus-run-session; el bus «del sistema» es el mismo (DBUS_SYSTEM_BUS_ADDRESS se fija en main).
+#include <QPainter>
 #include <QDBusConnection>
 #include <QDBusMetaType>
 #include <QDBusVariant>
@@ -170,6 +171,25 @@ private slots:
         const QString g = t.path() + "/s.png"; QVERIFY(big.scaled(80, 45).save(g));
         QCOMPARE(MiniProvider::thumbnail(g, QSize(120, 104), t.path()).width(), 80);
         QVERIFY(MiniProvider::thumbnail(t.path() + "/no.png", QSize(64, 64), t.path()).isNull());
+    }
+    // Un icono ajeno sale con la silueta de BC (esquinas fuera, placa detrás) y el tintado usa solo el color pedido
+    void iconosConForma() {
+        QTemporaryDir t;
+        const QString dir = t.path() + "/icons/hicolor/256x256/apps";
+        QVERIFY(QDir().mkpath(dir));
+        QImage im(256, 256, QImage::Format_ARGB32_Premultiplied); im.fill(Qt::transparent);
+        { QPainter p(&im); p.setRenderHint(QPainter::Antialiasing); p.setBrush(QColor("#c02040")); p.setPen(Qt::NoPen); p.drawEllipse(40, 90, 170, 70); }
+        const QString f = dir + "/ajena.png"; QVERIFY(im.save(f));
+        QVERIFY(MiniProvider::foreign(f) && !MiniProvider::foreign("/usr/share/icons/MacOS-Like-Dark/apps/scalable/firefox.svg"));
+        const QImage a = MiniProvider::icon(f, QSize(128, 128), t.path(), "f");
+        QCOMPARE(a.size(), QSize(128, 128));
+        QCOMPARE(qAlpha(a.pixel(9, 9)), 0);                             // esquina, fuera de la silueta
+        QVERIFY(a.pixelColor(64, 20).lightness() > 220);                // placa clara
+        QVERIFY(a.pixelColor(64, 64).red() > 170 && a.pixelColor(64, 64).green() < 60);
+        const QImage b = MiniProvider::icon(f, QSize(128, 128), t.path(), "#0a84ff");
+        QVERIFY(b.pixelColor(64, 20).lightness() < 60);                 // tintado: placa oscura…
+        QVERIFY(b.pixelColor(64, 64).blue() > 200 && b.pixelColor(64, 64).red() < 110);   // …y el dibujo en azul
+        QCOMPARE(QDir(t.path() + "/bc/iconos").entryList({"*.png"}).size(), 2);           // uno por estilo
     }
     void procesoPreparado() {
         QCOMPARE(AppPool::parse({"bc-shell", "--app", "files"}), (QStringList{"files", QString()}));

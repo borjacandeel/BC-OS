@@ -15,8 +15,8 @@ Item {
     opacity: show ? 1 : 0
     visible: opacity > 0
     scale: show ? 1 : 0.96
-    Behavior on opacity { NumberAnimation { duration: Theme.d(180) } }
-    Behavior on scale { NumberAnimation { duration: Theme.d(220); easing: Theme.springSmooth } }
+    Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
+    Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
     Glass { anchors.fill: parent; radius: Theme.px(Theme.cardRadius); tintBoost: 0.45 }
     Column {
         x: Theme.px(Theme.cardRadius); width: parent.width - 2 * x; anchors.verticalCenter: parent.verticalCenter; spacing: Theme.px(8)
@@ -32,7 +32,7 @@ Item {
             Rectangle {
                 id: bar
                 property real shown: wp.demo ? 0.42 : wp.model ? wp.model.workProgress : 0
-                Behavior on shown { NumberAnimation { duration: Theme.d(260); easing: Theme.springSmooth } }
+                Behavior on shown { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
                 width: parent.width * shown; height: parent.height; radius: parent.radius; color: Theme.accent
             }
         }

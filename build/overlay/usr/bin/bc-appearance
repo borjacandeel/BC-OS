@@ -32,5 +32,38 @@ for v in 3.0 4.0; do
   if grep -q '^gtk-application-prefer-dark-theme' "$f"; then sed -i "s/^gtk-application-prefer-dark-theme=.*/gtk-application-prefer-dark-theme=$dark/" "$f"
   else printf 'gtk-application-prefer-dark-theme=%s\n' "$dark" >> "$f"; fi
 done
+# Apps Qt ajenas (qt6ct): paleta de BC con el color de énfasis, letra Inter, controles de bc.qss y diálogos del portal.
+# qt6ct vigila su archivo: las que estén abiertas cambian al momento. Si alguien tiene su propio qt6ct.conf, no se toca
+q="${XDG_CONFIG_HOME:-$HOME/.config}/qt6ct"
+if [ -f /usr/share/bc/qt/bc.qss ] && { [ ! -f "$q/qt6ct.conf" ] || grep -q 'colors/bc.conf' "$q/qt6ct.conf"; }; then
+  mkdir -p "$q/colors"
+  a=$(sed -n 's/^acento=//p' "${XDG_CONFIG_HOME:-$HOME/.config}/BC-OS/bc-shell.conf" 2>/dev/null | tr -d '"' | tail -n1)
+  case "$a" in '#'[0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]) ;; *) a='#0A84FF' ;; esac
+  # Orden de QPalette: texto, botón, claro, medio claro, oscuro, medio, texto, texto vivo, texto de botón, base, ventana,
+  # sombra, selección, texto seleccionado, enlace, visitado, fila alterna, —, globo, texto del globo, de relleno, énfasis
+  if [ "$m" = light ]; then t='#1D1D1F'; o='#A0A0A6'; r="#FFFFFF, #ECECEF, #F4F4F6, #A0A0A6, #D4D4D8"; b="#FFFFFF, #F2F2F4, #000000"; z="#F7F7F8, #000000, #FFFFFF"
+  else t='#F5F5F7'; o='#77777C'; r="#3A3A3C, #4A4A4E, #404044, #77777C, #48484C"; b="#1E1E1E, #262627, #000000"; z="#242425, #FFFFFF, #2C2C2E"; fi
+  pal() { printf '%s, %s, %s, #FFFFFF, %s, %s, %s, #FFFFFF, %s, #BF5AF2, %s, %s, %s, %s\n' "$1" "$r" "$1" "$1" "$b" "$2" "$a" "$z" "$t" "$o" "$a"; }
+  { echo '[ColorScheme]'; echo "active_colors=$(pal "$t" "$a")"; echo "disabled_colors=$(pal "$o" "$o")"; echo "inactive_colors=$(pal "$t" "$a")"; } > "$q/colors/bc.conf"
+  cat > "$q/qt6ct.conf.tmp" <<Q
+[Appearance]
+color_scheme_path=$q/colors/bc.conf
+custom_palette=true
+icon_theme=$([ "$m" = light ] && [ -d /usr/share/icons/MacOS-Like-Light ] && echo MacOS-Like-Light || echo MacOS-Like-Dark)
+standard_dialogs=xdgdesktopportal
+style=Fusion
+
+[Fonts]
+fixed="CaskaydiaCove Nerd Font Mono,10,-1,5,50,0,0,0,0,0"
+general="Inter,10,-1,5,50,0,0,0,0,0"
+
+[Interface]
+buttonbox_layout=1
+menus_have_icons=false
+stylesheets=/usr/share/bc/qt/bc.qss
+toolbutton_style=4
+Q
+  mv "$q/qt6ct.conf.tmp" "$q/qt6ct.conf"
+fi
 bc-wm-mode init >/dev/null 2>&1 || true
 exit 0

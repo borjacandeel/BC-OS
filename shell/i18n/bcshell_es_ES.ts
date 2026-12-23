@@ -1261,6 +1261,10 @@
         <source>Eliminar evento</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Festivos</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CalendarCard</name>
@@ -2762,6 +2766,18 @@
         <source>Gris</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Aquí aparecerá lo último que abras o cambies.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>La papelera está vacía</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Arrastra archivos aquí para guardarlos.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Fingerprints</name>
@@ -3383,6 +3399,29 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Elegir otro disco</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>KeyFocus</name>
+    <message>
+        <source>Añadir</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Anterior</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Siguiente</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buscar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cerrar</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4132,6 +4171,10 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Todo hecho</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cerrar</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5962,6 +6005,14 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Elige tu foto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Estilo de los iconos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Los iconos toman el color de énfasis.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

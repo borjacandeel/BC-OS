@@ -26,7 +26,7 @@ Rectangle {
         width: 109; height: 127; radius: Theme.radiusTile
         opacity: tile.available ? 1 : 0.5
         color: ta.containsMouse ? Qt.rgba(1, 1, 1, 0.11) : Theme.tileFill
-        Behavior on color { ColorAnimation { duration: Theme.dur(120) } }
+        Behavior on color { ColorAnimation { duration: Theme.tFast } }
         Icon { anchors.horizontalCenter: parent.horizontalCenter; y: 24; name: tile.iconPath; size: 38
                color: tile.active ? tile.iconColor : Theme.textSecondary }
         Text { anchors.horizontalCenter: parent.horizontalCenter; y: 68; text: tile.label
@@ -54,7 +54,7 @@ Rectangle {
         Text { x: 64; y: 2; text: row.available ? row.label : row.label + " · " + row.unavailableText; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 16 }
         Rectangle { id: track; x: 65; y: 33; width: 227; height: 5; radius: 2.5; color: Qt.rgba(1, 1, 1, 0.14)
             Rectangle { width: row.value * parent.width; height: parent.height; radius: 2.5; color: Theme.accent
-                        Behavior on width { NumberAnimation { duration: Theme.dur(90) } } }
+                        Behavior on width { NumberAnimation { duration: Theme.tPress } } }
             Rectangle { x: row.value * parent.width - 11; y: -8.5; width: 22; height: 22; radius: 11; color: "#e8eaf0"
                         border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.25) }
             MouseArea { x: -10; y: -14; width: parent.width + 20; height: 34; enabled: row.available

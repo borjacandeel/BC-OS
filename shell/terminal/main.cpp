@@ -312,7 +312,11 @@ private:
 };
 
 int main(int argc, char **argv) {
+    // El tema de Qt de la sesión (qt6ct) es para las apps ajenas: aquí se ignora, pero lo que se abra dentro lo hereda
+    const QByteArray platformTheme = qgetenv("QT_QPA_PLATFORMTHEME");
+    qunsetenv("QT_QPA_PLATFORMTHEME");
     QApplication app(argc, argv);
+    if (!platformTheme.isEmpty()) qputenv("QT_QPA_PLATFORMTHEME", platformTheme);
     app.setApplicationName(QStringLiteral("bc-terminal"));
     app.setDesktopFileName(QStringLiteral("bc-terminal"));   // app_id en sway: «bc-…» = sin marco del compositor
     if (QIcon::themeName().isEmpty()) QIcon::setThemeName(QStringLiteral("MacOS-Like-Dark"));

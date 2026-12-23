@@ -406,11 +406,12 @@ void QuickTools::mediaCommand(const QString &cmd) {
     run("playerctl", {cmd}, [this](int, const QString &) { refreshMedia(); });
 }
 
-QString QuickTools::mini(const QString &path) {
+QString QuickTools::mini(const QString &path, const QString &tint) {
     if (path.isEmpty()) return {};
     // La fecha va en la dirección: si el archivo cambia, la imagen también. Lo de dentro del programa cambia con él
     const qint64 when = path.startsWith(':') ? qint64(1) : QFileInfo(path).lastModified().toMSecsSinceEpoch();
-    return QStringLiteral("image://mini/%1/%2").arg(when, 0, 36).arg(QString::fromLatin1(path.toUtf8().toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals)));
+    return QStringLiteral("image://mini/%1/%2").arg(when, 0, 36).arg(QString::fromLatin1(path.toUtf8().toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals)))
+        + (tint.isEmpty() ? QString() : "/" + QString(tint).remove('#').toLower());
 }
 
 // Índice de nombres en un hilo propio de prioridad baja: buscar no recorre las carpetas

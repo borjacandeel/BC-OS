@@ -28,7 +28,7 @@ Rectangle {
         id: intro
         onFinished: UiState.splashing = false
         NumberAnimation { target: logo; property: "scale"; to: 1.0; duration: Theme.dur(700); easing: Theme.springSmooth }
-        PauseAnimation { duration: Theme.dur(350) }
+        PauseAnimation { duration: Theme.tSlower }
         NumberAnimation { target: root; property: "opacity"; to: 0; duration: Theme.dur(600); easing.type: Easing.InOutCubic }
     }
 }

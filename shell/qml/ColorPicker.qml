@@ -5,12 +5,12 @@ import BCShell
 // rápidos y el código hexadecimal. Va dentro de un Popover (ColorWell) o donde haga falta.
 Column {
     id: cp
-    property color value: "#0A84FF"
+    property color value: Theme.blue
     signal picked(color value)
     spacing: 10
     width: 212
     // Colores rápidos (fila de abajo del panel de macOS)
-    property var swatches: ["#FF453A", "#FF9F0A", "#FFD60A", "#30D158", "#64D2FF", "#0A84FF", "#5E5CE6", "#BF5AF2", "#FF375F", "#AC8E68", "#8E8E93", "#FFFFFF"]
+    property var swatches: [Theme.red, Theme.orange, Theme.yellow, Theme.green, Theme.cyan, Theme.blue, "#5E5CE6", Theme.purple, Theme.pink, "#AC8E68", Theme.gray, "#FFFFFF"]
 
     // Tono, saturación y brillo actuales (el brillo se conserva aunque el color se vuelva gris)
     property real h: 0.6
@@ -105,7 +105,7 @@ Column {
             model: cp.swatches
             Rectangle {
                 required property string modelData
-                width: 30; height: 18; radius: 5; color: modelData
+                width: 30; height: 18; radius: 6; color: modelData
                 border.width: cp.hex(cp.value) === modelData.toUpperCase() ? 2 : 0.5
                 border.color: cp.hex(cp.value) === modelData.toUpperCase() ? Theme.textPrimary : Qt.rgba(0, 0, 0, 0.2)
                 MouseArea { anchors.fill: parent; onClicked: { cp.value = parent.modelData; cp.picked(cp.value) } }

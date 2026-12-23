@@ -21,7 +21,7 @@ Item {
     visible: needed
     opacity: (active || hovered || always) ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: (sb.active || sb.hovered) ? 120 : 420; easing: Theme.springSmooth } }
-    Behavior on width { NumberAnimation { duration: 140; easing: Theme.springSmooth } }
+    Behavior on width { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
 
     // Declarada dentro de la vista: pasa a ser hermana suya (si no, se desplazaría con el contenido)
     Component.onCompleted: if (flick && parent !== flick.parent) parent = flick.parent
@@ -39,7 +39,7 @@ Item {
         radius: width / 2
         color: sb.always ? (Theme.dark ? Qt.rgba(0, 0, 0, 0.5) : Qt.rgba(0, 0, 0, 0.07)) : Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.04)
         opacity: sb.hovered || sb.always ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 140 } }
+        Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
     }
     Rectangle {
         id: thumb

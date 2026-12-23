@@ -96,7 +96,7 @@ AppWindow {
                 id: row
                 required property var modelData
                 required property int index
-                width: list.width; height: 22; radius: 5
+                width: list.width; height: 22; radius: 6
                 color: modelData.pid === win.selPid ? Theme.accent : (index % 2 ? Theme.tileFill : "transparent")
                 Row {
                     anchors.verticalCenter: parent.verticalCenter
@@ -139,8 +139,8 @@ AppWindow {
         Column {
             x: 16; anchors.verticalCenter: parent.verticalCenter; spacing: 6
             visible: win.tab === "cpu"
-            Stat { k: qsTr("Sistema:"); v: Processes.systemCpu.toFixed(2) + " %"; c: "#FF453A" }
-            Stat { k: qsTr("Usuario:"); v: Processes.userCpu.toFixed(2) + " %"; c: "#0A84FF" }
+            Stat { k: qsTr("Sistema:"); v: Processes.systemCpu.toFixed(2) + " %"; c: Theme.red }
+            Stat { k: qsTr("Usuario:"); v: Processes.userCpu.toFixed(2) + " %"; c: Theme.blue }
             Stat { k: qsTr("Inactivo:"); v: Math.max(0, 100 - Processes.userCpu - Processes.systemCpu).toFixed(2) + " %" }
         }
         Column {
@@ -160,8 +160,8 @@ AppWindow {
         Column {
             x: 16; anchors.verticalCenter: parent.verticalCenter; spacing: 6
             visible: win.tab === "net"
-            Stat { k: qsTr("Datos recibidos/s:"); v: Monitor.formatBytes(Monitor.netDown); c: "#0A84FF" }
-            Stat { k: qsTr("Datos enviados/s:"); v: Monitor.formatBytes(Monitor.netUp); c: "#FF453A" }
+            Stat { k: qsTr("Datos recibidos/s:"); v: Monitor.formatBytes(Monitor.netDown); c: Theme.blue }
+            Stat { k: qsTr("Datos enviados/s:"); v: Monitor.formatBytes(Monitor.netUp); c: Theme.red }
             Stat { k: qsTr("Activo desde hace:"); v: win.dur(Monitor.uptime) }
         }
         // Gráfica (carga de CPU / presión de memoria) en el centro, como en macOS
@@ -177,7 +177,7 @@ AppWindow {
                     Repeater {
                         model: Monitor.cpuHistory
                         Rectangle { required property real modelData; width: (parent.width - 39) / 40; height: Math.max(1, parent.height * modelData / 100)
-                                    anchors.bottom: parent.bottom; color: "#30D158" }
+                                    anchors.bottom: parent.bottom; color: Theme.green }
                     }
                 }
                 Rectangle {
@@ -185,7 +185,7 @@ AppWindow {
                     anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 2
                     readonly property real f: win.tab === "mem" ? (Monitor.memTotal > 0 ? Monitor.memUsed / Monitor.memTotal : 0) : (Monitor.diskTotal > 0 ? Monitor.diskUsed / Monitor.diskTotal : 0)
                     height: (parent.height - 4) * f
-                    color: f > 0.85 ? "#FF453A" : (f > 0.65 ? "#FFD60A" : "#30D158")
+                    color: f > 0.85 ? Theme.red : (f > 0.65 ? Theme.yellow : Theme.green)
                 }
             }
         }

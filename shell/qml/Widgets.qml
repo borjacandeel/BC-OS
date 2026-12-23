@@ -20,7 +20,7 @@ Column {
     Card {
         height: 110
         Text { anchors.horizontalCenter: parent.horizontalCenter; y: 12; text: w.now.toLocaleTimeString(w.loc, "HH:mm")
-               color: Theme.white; font.family: Theme.displayFor(52); font.pixelSize: 52; font.letterSpacing: Theme.track(52); font.weight: Font.Light }
+               color: Theme.white; font.family: Theme.displayFor(52); font.pixelSize: 48; font.letterSpacing: Theme.track(52); font.weight: Font.Light }
         Text { anchors.horizontalCenter: parent.horizontalCenter; y: 74; text: w.now.toLocaleDateString(w.loc, Theme.dfmt("dddd, d 'de' MMMM"))
                color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 14 }
     }
@@ -59,7 +59,7 @@ Column {
         Repeater {
             model: [{ n: qsTr("CPU"), f: Monitor.cpu / 100, c: Theme.accent },
                     { n: qsTr("Memoria"), f: Monitor.memTotal > 0 ? Monitor.memUsed / Monitor.memTotal : 0, c: "#34C759" },
-                    { n: qsTr("Disco"), f: Monitor.diskTotal > 0 ? Monitor.diskUsed / Monitor.diskTotal : 0, c: "#FF9F0A" }]
+                    { n: qsTr("Disco"), f: Monitor.diskTotal > 0 ? Monitor.diskUsed / Monitor.diskTotal : 0, c: Theme.orange }]
             delegate: Item {
                 required property var modelData
                 required property int index
@@ -67,7 +67,7 @@ Column {
                 Text { text: modelData.n; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
                 Rectangle { x: 70; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 70; height: 8; radius: 4; color: Qt.rgba(1, 1, 1, 0.12)
                             Rectangle { width: parent.width * Math.max(0, Math.min(1, modelData.f)); height: parent.height; radius: 4; color: modelData.c
-                                        Behavior on width { NumberAnimation { duration: Theme.dur(300) } } } }
+                                        Behavior on width { NumberAnimation { duration: Theme.tSlow } } } }
             }
         }
     }

@@ -34,7 +34,7 @@ Rectangle {
             id: logoBtn
             width: brandLogo.implicitWidth + 24
             height: bar.height
-            Rectangle { anchors.fill: parent; anchors.margins: 4; radius: 7; color: UiState.menu === "system" ? Qt.rgba(1, 1, 1, 0.18) : (logoMa.containsMouse ? Qt.rgba(1, 1, 1, 0.1) : "transparent") }
+            Rectangle { anchors.fill: parent; anchors.margins: 4; radius: 8; color: UiState.menu === "system" ? Qt.rgba(1, 1, 1, 0.18) : (logoMa.containsMouse ? Qt.rgba(1, 1, 1, 0.1) : "transparent") }
             Brand { id: brandLogo; logoHeight: 15; anchors.centerIn: parent }
             MouseArea { id: logoMa; anchors.fill: parent; hoverEnabled: true
                         onClicked: UiState.openMenu("system", leftRow.x + logoBtn.x) }
@@ -53,7 +53,7 @@ Rectangle {
                 required property int index
                 width: t.implicitWidth + 22
                 height: bar.height
-                Rectangle { anchors.fill: parent; anchors.margins: 4; radius: 7
+                Rectangle { anchors.fill: parent; anchors.margins: 4; radius: 8
                             color: UiState.menu === "m" + mi.index ? Qt.rgba(1, 1, 1, 0.18) : (ma.containsMouse ? Qt.rgba(1, 1, 1, 0.1) : "transparent") }
                 Text { id: t; anchors.centerIn: parent; text: mi.modelData.title; color: Theme.textPrimary
                        font.family: Theme.fontFamily; font.pixelSize: 15 }
@@ -82,7 +82,7 @@ Rectangle {
         Icon { name: Icons.batteryIcon(SystemStatus.batteryPercent, SystemStatus.batteryCharging); size: 26
                visible: SystemStatus.hasBattery; anchors.verticalCenter: parent.verticalCenter }
         Rectangle {
-            width: 36; height: 28; radius: 9
+            width: 36; height: 28; radius: 8
             anchors.verticalCenter: parent.verticalCenter
             color: ccArea.containsMouse ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.12)
             Icon { anchors.centerIn: parent; name: Icons.toggles; size: 20; }

@@ -6,7 +6,7 @@ import BCShell
 Item {
     id: root
     property string name
-    property color color: "#F5F5F7"
+    property color color: Theme.paper
     property real size: 24
     property bool filled: false
     width: size

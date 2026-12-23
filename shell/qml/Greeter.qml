@@ -123,7 +123,7 @@ Window {
                     width: 40; height: 40; radius: 20
                     color: pbm.containsMouse ? Qt.rgba(1, 1, 1, 0.26) : Qt.rgba(1, 1, 1, 0.14)
                     border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.18)
-                    Behavior on color { ColorAnimation { duration: Theme.dur(140) } }
+                    Behavior on color { ColorAnimation { duration: Theme.tFast } }
                     Icon { anchors.centerIn: parent; name: modelData.i; size: 18; color: Theme.white }
                     MouseArea { id: pbm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: dialog.open(modelData.a) }
                 }
@@ -181,9 +181,9 @@ Window {
     }
     SequentialAnimation {
         id: leave
-        NumberAnimation { target: win; property: "out"; to: 1; duration: Theme.dur(320); easing.type: Easing.InCubic }
-        NumberAnimation { target: fade; property: "opacity"; to: 1; duration: Theme.dur(380); easing.type: Easing.InOutCubic }
-        PauseAnimation { duration: Theme.dur(150) }
+        NumberAnimation { target: win; property: "out"; to: 1; duration: Theme.tSlow; easing.type: Easing.InCubic }
+        NumberAnimation { target: fade; property: "opacity"; to: 1; duration: Theme.tSlower; easing.type: Easing.InOutCubic }
+        PauseAnimation { duration: Theme.tFast }
         ScriptAction { script: Qt.quit() }
     }
 

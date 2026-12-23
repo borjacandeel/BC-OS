@@ -20,10 +20,10 @@ Item {
         id: m
         readonly property real calWeekdayY: 272
         readonly property real calWeekdaySize: 176
-        readonly property color calWeekdayColor: "#FF5F57"
+        readonly property color calWeekdayColor: Theme.iconTinted ? Theme.iconInk : "#FF5F57"
         readonly property real calDayY: 615
         readonly property real calDaySize: 508
-        readonly property color calDayColor: "#F5F5F7"
+        readonly property color calDayColor: Theme.iconTinted ? Theme.iconInk : Theme.paper
         readonly property real clockCX: 512
         readonly property real clockCY: 512
         readonly property real clockHourLen: 178
@@ -34,7 +34,7 @@ Item {
         readonly property real clockSecW: 9
         readonly property real clockSecTail: 64
         readonly property color clockHandColor: "#0B1220"
-        readonly property color clockSecColor: "#2F7BFF"
+        readonly property color clockSecColor: Theme.iconTinted ? "#1C1C1F" : "#2F7BFF"
     }
 
     // Hora (fija en las capturas); el reloj se mueve cada segundo solo si el icono es grande, si no cada minuto
@@ -50,7 +50,7 @@ Item {
         id: base
         anchors.fill: parent
         visible: li.live
-        source: li.key === "bc-calendar" ? "qrc:/BCShell/apps/bc-calendar-base.svg" : li.key === "bc-clock" ? "qrc:/BCShell/apps/bc-clock-base.svg" : ""
+        source: li.key === "bc-calendar" ? Theme.app(":/BCShell/apps/bc-calendar-base.svg") : li.key === "bc-clock" ? Theme.app(":/BCShell/apps/bc-clock-base.svg") : ""
         sourceSize: Qt.size(li.texPx, li.texPx); smooth: true; mipmap: true
     }
 
@@ -103,6 +103,6 @@ Item {
         visible: li.key === "bc-clock"
         x: li.u * m.clockCX - width / 2; y: li.u * m.clockCY - height / 2
         width: Math.max(2, li.u * 26); height: width; radius: width / 2; color: m.clockSecColor
-        Rectangle { anchors.centerIn: parent; width: li.u * 10; height: width; radius: width / 2; color: "#F5F5F7"; visible: li.width >= 48 }
+        Rectangle { anchors.centerIn: parent; width: li.u * 10; height: width; radius: width / 2; color: Theme.paper; visible: li.width >= 48 }
     }
 }

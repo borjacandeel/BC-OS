@@ -49,7 +49,7 @@ AppWindow {
         // «LCD» central con carátula, título y progreso
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter; anchors.horizontalCenterOffset: 60; anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(440, parent.width - side.width - 420); visible: width > 150; height: 38; radius: 7; color: Theme.tileFill; border.width: 1; border.color: Theme.hairline
+            width: Math.min(440, parent.width - side.width - 420); visible: width > 150; height: 38; radius: 8; color: Theme.tileFill; border.width: 1; border.color: Theme.hairline
             RoundGrad { visible: win.cur === null; x: 4; anchors.verticalCenter: parent.verticalCenter; width: 30; height: 30; radius: 4; from: "#FF6B81"; to: win.red
                         Text { anchors.centerIn: parent; text: "♪"; color: "white"; font.pixelSize: 16 } }
             CoverArt { visible: win.cur !== null; x: 4; anchors.verticalCenter: parent.verticalCenter; width: 30; height: 30; radius: 4; path: win.cur ? win.cur.path : ""; name: win.cur ? win.cur.album : ""
@@ -104,7 +104,7 @@ AppWindow {
     Item {
         x: side.width; width: parent.width - side.width; height: parent.height
         Text { visible: win.album === null; x: 24; y: 10; text: win.section === "songs" ? qsTr("Canciones") : (win.section === "albums" ? qsTr("Álbumes") : qsTr("Artistas"))
-               color: Theme.textPrimary; font.family: Theme.displayFor(24); font.pixelSize: 24; font.letterSpacing: Theme.track(24); font.weight: Font.Bold }
+               color: Theme.textPrimary; font.family: Theme.displayFor(24); font.pixelSize: 22; font.letterSpacing: Theme.track(24); font.weight: Font.Bold }
         // Canciones
         Item {
             visible: win.section === "songs"
@@ -125,7 +125,7 @@ AppWindow {
                     required property var modelData
                     required property int index
                     readonly property var cells: [modelData.title, modelData.artist, modelData.album]
-                    width: songs.width; height: 28; radius: 5
+                    width: songs.width; height: 28; radius: 6
                     color: modelData.i === Music.current ? Qt.rgba(0.98, 0.18, 0.28, 0.18) : (index % 2 ? Theme.tileFill : "transparent")
                     Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: modelData.i === Music.current ? (Music.playing ? "♪" : "‖") : ""; color: win.red; font.pixelSize: 12 }
                     Row {
@@ -136,11 +136,9 @@ AppWindow {
                     }
                     MouseArea { anchors.fill: parent; onDoubleClicked: Music.play(modelData.i) }
                 }
-                Column {
-                    visible: Music.songs.length === 0; anchors.centerIn: parent; spacing: 8
-                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: "♫"; color: win.red; font.pixelSize: 48; font.letterSpacing: Theme.track(48) }
-                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Tu biblioteca está vacía"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.Bold }
-                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Copia canciones en la carpeta Música y aparecerán aquí."); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                EmptyState {
+                    visible: Music.songs.length === 0; anchors.centerIn: parent
+                    icon: "folder-music-symbolic"; title: qsTr("Tu biblioteca está vacía"); note: qsTr("Copia canciones en la carpeta Música y aparecerán aquí.")
                 }
             }
         }
@@ -160,14 +158,14 @@ AppWindow {
                 readonly property real w: shelf.cellWidth - 20
                 width: shelf.cellWidth; height: shelf.cellHeight
                 CoverArt { id: ca; width: card.w; height: card.w; artist: win.section === "artists"; radius: artist ? card.w / 2 : 10; path: card.modelData.songs[0].path; name: card.modelData.name
-                           scale: cm.pressed ? 0.98 : 1; Behavior on scale { NumberAnimation { duration: Theme.d(120) } } }
+                           scale: cm.pressed ? 0.98 : 1; Behavior on scale { NumberAnimation { duration: Theme.tFast } } }
                 Rectangle { visible: !ca.artist; width: card.w; height: card.w; radius: 10; color: Qt.rgba(0, 0, 0, cm.pressed ? 0.25 : cm.containsMouse || pm.containsMouse ? 0.14 : 0); border.width: 1; border.color: Theme.hairline }
                 Text { y: card.w + 7; width: card.w; elide: Text.ElideRight; horizontalAlignment: ca.artist ? Text.AlignHCenter : Text.AlignLeft; text: card.modelData.name; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.DemiBold }
                 Text { y: card.w + 25; width: card.w; elide: Text.ElideRight; horizontalAlignment: ca.artist ? Text.AlignHCenter : Text.AlignLeft; text: card.modelData.sub; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                 MouseArea { id: cm; width: card.w; height: card.w + 40; hoverEnabled: true; onClicked: win.album = card.modelData }
                 // Reproducir sin abrirlo, al pasar por encima
                 Rectangle {
-                    visible: opacity > 0; opacity: cm.containsMouse || pm.containsMouse ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.d(150) } }
+                    visible: opacity > 0; opacity: cm.containsMouse || pm.containsMouse ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                     x: ca.artist ? (card.w - width) / 2 : 10; y: card.w - height - 10; width: 34; height: 34; radius: 17; color: Qt.rgba(0.1, 0.1, 0.12, 0.72)
                     Icon { anchors.centerIn: parent; name: "media-playback-start-symbolic"; size: 18; color: "white" }
                     MouseArea { id: pm; anchors.fill: parent; hoverEnabled: true; onClicked: win.playGroup(card.modelData, 0) }
@@ -216,11 +214,9 @@ AppWindow {
             }
             footer: Item { width: 1; height: 16 }
         }
-        Column {
-            visible: win.section !== "songs" && Music.songs.length === 0; anchors.centerIn: parent; spacing: 8
-            Text { anchors.horizontalCenter: parent.horizontalCenter; text: "♫"; color: win.red; font.pixelSize: 48; font.letterSpacing: Theme.track(48) }
-            Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Tu biblioteca está vacía"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.Bold }
-            Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Copia canciones en la carpeta Música y aparecerán aquí."); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
+        EmptyState {
+            visible: win.section !== "songs" && Music.songs.length === 0; anchors.centerIn: parent
+            icon: "folder-music-symbolic"; title: qsTr("Tu biblioteca está vacía"); note: qsTr("Copia canciones en la carpeta Música y aparecerán aquí.")
         }
     }
     Shortcut { sequence: "Space"; enabled: !search.activeFocus; onActivated: Music.toggle() }

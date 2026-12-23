@@ -18,7 +18,7 @@ Item {
     function mmss(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2) }
     visible: opacity > 0
     opacity: open ? 1 : 0
-    Behavior on opacity { NumberAnimation { duration: Theme.d(260); easing: Theme.springSmooth } }
+    Behavior on opacity { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
     MouseArea { anchors.fill: parent; hoverEnabled: true; onWheel: (w) => w.accepted = true }
 
     // Fondo: los colores de la portada, ya con las esquinas de la ventana. Dos imágenes que se turnan: la nueva entra con un
@@ -32,21 +32,21 @@ Item {
         id: pair; model: 2
         Image { required property int index
                 anchors.fill: parent; asynchronous: true; smooth: true; opacity: np.front === index && status === Image.Ready && implicitWidth > 1 ? 1 : 0; z: np.front === index ? 1 : 0; visible: opacity > 0
-                Behavior on opacity { NumberAnimation { duration: Theme.d(320) } }
+                Behavior on opacity { NumberAnimation { duration: Theme.tSlow } }
                 onStatusChanged: if (status === Image.Ready || status === Image.Error) np.front = index }
     }
 
     Item {
         id: left; z: 2
         width: np.sideOn ? np.width * 0.46 : np.width; height: np.height
-        Behavior on width { NumberAnimation { duration: Theme.d(320); easing: Theme.springSmooth } }
+        Behavior on width { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
         readonly property real art: Math.round(Math.min(width - 96, height - 250, 420))
         Column {
             anchors.centerIn: parent; anchors.verticalCenterOffset: 14; width: left.art; spacing: 0
-            transform: Translate { y: np.open ? 0 : 24; Behavior on y { NumberAnimation { duration: Theme.d(320); easing: Theme.springSmooth } } }
+            transform: Translate { y: np.open ? 0 : 24; Behavior on y { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } } }
             // En pausa la portada encoge un poco, como en Música
             CoverArt { id: cover; width: left.art; height: width; radius: 12; path: np.path; name: np.song ? np.song.album : ""
-                       scale: Music.playing ? 1 : 0.88; Behavior on scale { NumberAnimation { duration: Theme.d(380); easing: Theme.springSmooth } } }
+                       scale: Music.playing ? 1 : 0.88; Behavior on scale { NumberAnimation { duration: Theme.tSlower; easing: Theme.springSmooth } } }
             Item { width: 1; height: 18 }
             Text { width: parent.width; elide: Text.ElideRight; text: np.song ? np.song.title : ""; color: "white"; font.family: Theme.displayFor(20); font.pixelSize: 20; font.letterSpacing: Theme.track(20); font.weight: Font.Bold }
             Text { width: parent.width; elide: Text.ElideRight; text: np.song ? [np.song.artist, np.song.album].filter(x => x).join(" — ") : ""; color: Qt.rgba(1, 1, 1, 0.72); font.family: Theme.fontFamily; font.pixelSize: 14 }
@@ -66,7 +66,7 @@ Item {
                 Repeater {
                     model: [ { i: "media-skip-backward-symbolic", a: "prev", t: qsTr("Anterior") }, { i: Music.playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic", a: "toggle", t: Music.playing ? qsTr("Pausa") : qsTr("Reproducir") }, { i: "media-skip-forward-symbolic", a: "next", t: qsTr("Siguiente") } ]
                     Icon { required property var modelData; anchors.verticalCenter: parent.verticalCenter; name: modelData.i; color: "white"; size: modelData.a === "toggle" ? 40 : 28
-                           scale: ta.pressed ? 0.88 : 1; Behavior on scale { NumberAnimation { duration: Theme.d(120) } }
+                           scale: ta.pressed ? 0.88 : 1; Behavior on scale { NumberAnimation { duration: Theme.tFast } }
                            Accessible.role: Accessible.Button; Accessible.name: modelData.t
                            MouseArea { id: ta; anchors.fill: parent; anchors.margins: -8
                                        onClicked: parent.modelData.a === "toggle" ? Music.toggle() : (parent.modelData.a === "next" ? Music.next() : Music.previous()) } }
@@ -80,7 +80,7 @@ Item {
         z: 2
         x: np.width * 0.46; width: np.width - x - 40; y: 64; height: np.height - y - 64
         opacity: np.sideOn ? 1 : 0; visible: opacity > 0
-        Behavior on opacity { NumberAnimation { duration: Theme.d(260); easing: Theme.springSmooth } }
+        Behavior on opacity { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
         ListView {
             id: ly
             visible: np.side === "letra"; anchors.fill: parent; clip: true; spacing: np.timed ? 14 : 6; model: np.lines
@@ -95,7 +95,7 @@ Item {
                 required property int index
                 width: ly.width - 8; wrapMode: Text.Wrap; text: modelData.text || (np.timed ? "♪" : " "); color: "white"
                 opacity: !np.timed ? 0.92 : index === np.line ? 1 : 0.38
-                Behavior on opacity { NumberAnimation { duration: Theme.d(260) } }
+                Behavior on opacity { NumberAnimation { duration: Theme.tSlow } }
                 font.family: np.timed ? Theme.displayFor(26) : Theme.fontFamily; font.pixelSize: np.timed ? 26 : 16; font.letterSpacing: Theme.track(np.timed ? 26 : 16); font.weight: np.timed ? Font.Bold : Font.DemiBold
                 MouseArea { anchors.fill: parent; enabled: np.timed; onClicked: Music.seek(parent.modelData.t) }
             }
@@ -111,7 +111,7 @@ Item {
             delegate: Rectangle {
                 required property var modelData
                 width: qv.width; height: 48; radius: 8; color: qm.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
-                CoverArt { x: 6; anchors.verticalCenter: parent.verticalCenter; width: 36; height: 36; radius: 5; path: modelData.path; name: modelData.album }
+                CoverArt { x: 6; anchors.verticalCenter: parent.verticalCenter; width: 36; height: 36; radius: 6; path: modelData.path; name: modelData.album }
                 Text { x: 54; y: 7; width: parent.width - 62; elide: Text.ElideRight; text: modelData.title; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.DemiBold }
                 Text { x: 54; y: 25; width: parent.width - 62; elide: Text.ElideRight; text: modelData.artist; color: Qt.rgba(1, 1, 1, 0.66); font.family: Theme.fontFamily; font.pixelSize: 12 }
                 MouseArea { id: qm; anchors.fill: parent; hoverEnabled: true; onDoubleClicked: { const k = Music.queue.indexOf(parent.modelData.i); for (let n = 0; n <= k; ++n) Music.next() } }
@@ -127,7 +127,7 @@ Item {
                 required property var modelData
                 readonly property bool on: np.side === modelData.k
                 width: bt.implicitWidth + 24; height: 28; radius: 14; color: Qt.rgba(1, 1, 1, on ? 0.92 : bm.containsMouse ? 0.24 : 0.14)
-                Text { id: bt; anchors.centerIn: parent; text: parent.modelData.t; color: parent.on ? "#1D1D1F" : "white"; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.DemiBold }
+                Text { id: bt; anchors.centerIn: parent; text: parent.modelData.t; color: parent.on ? Theme.ink : "white"; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.DemiBold }
                 Accessible.role: Accessible.Button; Accessible.name: modelData.t
                 MouseArea { id: bm; anchors.fill: parent; hoverEnabled: true; onClicked: np.side = parent.on ? "" : parent.modelData.k }
             }

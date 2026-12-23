@@ -46,7 +46,7 @@ Item {
         property real t: 1
         visible: t < 1
         function play(px, py) { x = px; y = Math.max(dock.bs * 0.6, py); anim.restart() }   // dentro de la superficie del Dock
-        NumberAnimation { id: anim; target: poof; property: "t"; from: 0; to: 1; duration: Theme.d(300); easing: Theme.springSmooth }
+        NumberAnimation { id: anim; target: poof; property: "t"; from: 0; to: 1; duration: Theme.tSlow; easing: Theme.springSmooth }
         Repeater {
             model: 7
             Rectangle {
@@ -287,7 +287,7 @@ Item {
             onXChanged: pub(); onWidthChanged: pub()
             Component.onCompleted: pub()
             scale: UiState.trashHover ? 1.18 : 1
-            Behavior on scale { NumberAnimation { duration: Theme.d(140) } }
+            Behavior on scale { NumberAnimation { duration: Theme.tFast } }
             onActivated: dock.launch("papelera", qsTr("Papelera"))
             onContext: (p) => UiState.openContextMenu([{ label: qsTr("Abrir"), cmd: "bc:trash:open" }, { label: qsTr("Vaciar papelera…"), cmd: "bc:trash:empty" }], p)
         }
@@ -305,7 +305,7 @@ Item {
         property bool trash: false
         property bool minimizedWindow: false
         property string thumb: ""
-        readonly property string iconUrl: icon !== "" ? Quick.mini(icon) : Quick.iconPath("application-x-executable") !== "" ? Quick.mini(Quick.iconPath("application-x-executable")) : "qrc:/BCShell/apps/text-x-script.svg"
+        readonly property string iconUrl: icon !== "" ? Theme.app(icon) : Quick.iconPath("application-x-executable") !== "" ? Quick.mini(Quick.iconPath("application-x-executable")) : "qrc:/BCShell/apps/text-x-script.svg"
         property bool dragEnabled: false
         signal activated()
         signal context(point p)
@@ -319,12 +319,12 @@ Item {
             return 0
         }
         property real shiftA: shift
-        Behavior on shiftA { NumberAnimation { duration: Theme.d(200); easing: Theme.springSmooth } }
+        Behavior on shiftA { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
         x: dock.realX(cellIndex) + dragDx + shiftA
         // Las ventanas minimizadas entran creciendo (no aparecen de golpe)
         property real grow: minimizedWindow ? 0 : 1
         Component.onCompleted: if (minimizedWindow) growIn.start()
-        NumberAnimation { id: growIn; target: cell; property: "grow"; to: 1; duration: Theme.d(240); easing: Theme.springSnappy }
+        NumberAnimation { id: growIn; target: cell; property: "grow"; to: 1; duration: Theme.tBase; easing: Theme.springSnappy }
         scale: grow; opacity: 0.4 + 0.6 * grow; transformOrigin: Item.Bottom
         width: sz; height: dock.plateH
         property real jump: 0
@@ -338,8 +338,8 @@ Item {
         SequentialAnimation {
             id: attentionAnim
             loops: 3
-            NumberAnimation { target: cell; property: "jump"; to: dock.bs * 0.75; duration: Theme.d(260); easing.type: Easing.OutQuad }
-            NumberAnimation { target: cell; property: "jump"; to: 0; duration: Theme.d(260); easing.type: Easing.InQuad }
+            NumberAnimation { target: cell; property: "jump"; to: dock.bs * 0.75; duration: Theme.tSlow; easing.type: Easing.OutQuad }
+            NumberAnimation { target: cell; property: "jump"; to: 0; duration: Theme.tSlow; easing.type: Easing.InQuad }
         }
         Connections {
             target: Sway
@@ -463,7 +463,7 @@ Item {
             onClicked: (m) => { if (dragging) return; if (m.button === Qt.RightButton) cell.context(dock.menuPoint(cell)); else cell.activated() }
             onPressAndHold: (m) => { if (!dragging) cell.context(dock.menuPoint(cell)) }
         }
-        Behavior on dragDy { enabled: !ma.pressed; NumberAnimation { duration: Theme.d(180); easing: Theme.springSmooth } }
+        Behavior on dragDy { enabled: !ma.pressed; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
     }
 
     FileModel { id: trashModel; Component.onCompleted: openTrash() }

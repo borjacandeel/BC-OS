@@ -24,6 +24,7 @@ class AppSettings : public QObject {
     Q_PROPERTY(double glassTint READ glassTint WRITE setGlassTint NOTIFY changed)
     // Como macOS ▸ Aspecto: color de resaltado del texto ("" = automático, el de énfasis) y estilo de widgets/iconos
     Q_PROPERTY(QString highlight READ highlight WRITE setHighlight NOTIFY changed)
+    Q_PROPERTY(QString iconStyle READ iconStyle WRITE setIconStyle NOTIFY changed)   // «» o «tintado»
     Q_PROPERTY(QString widgetStyle READ widgetStyle WRITE setWidgetStyle NOTIFY changed)
     Q_PROPERTY(QString dockPosition READ dockPosition WRITE setDockPosition NOTIFY changed)   // bottom | left | right
     Q_PROPERTY(QString minimizeEffect READ minimizeEffect WRITE setMinimizeEffect NOTIFY changed)   // genio | escala
@@ -65,6 +66,8 @@ public:
     double glassTint() const { return m_glass; }
     QString highlight() const { return m_highlight; }
     void setHighlight(const QString &c);
+    QString iconStyle() const { return m_iconStyle; }
+    void setIconStyle(const QString &st);
     QString widgetStyle() const { return m_widgetStyle; }
     void setWidgetStyle(const QString &s);
     QString dockPosition() const { return m_dockPosition; }
@@ -166,7 +169,7 @@ private:
     QString m_language = "es_ES";
     QString m_style = "mac";
     bool m_widgets = true, m_welcomed = false;
-    QString m_wallpaper, m_accent = "#2F7BF5", m_highlight, m_widgetStyle, m_dockPosition = "bottom", m_minimizeEffect = "genio", m_launchpadFolders = "[]";
+    QString m_wallpaper, m_accent = "#2F7BF5", m_highlight, m_iconStyle, m_widgetStyle, m_dockPosition = "bottom", m_minimizeEffect = "genio", m_launchpadFolders = "[]";
     QString m_mode;
     QString m_appearance = "dark", m_widgetLayout, m_ccModules;
     double m_glass = 0.35;

@@ -59,7 +59,7 @@ Rectangle {
         Icon { name: Icons.volumeIcon(SystemStatus.volume, SystemStatus.muted); size: 20; visible: SystemStatus.audioAvailable; anchors.verticalCenter: parent.verticalCenter }
         Icon { name: Icons.batteryIcon(SystemStatus.batteryPercent, SystemStatus.batteryCharging); size: 24; visible: SystemStatus.hasBattery; anchors.verticalCenter: parent.verticalCenter }
         Rectangle {
-            width: 36; height: 28; radius: 9; anchors.verticalCenter: parent.verticalCenter
+            width: 36; height: 28; radius: 8; anchors.verticalCenter: parent.verticalCenter
             color: ccMa.containsMouse ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.12)
             Icon { anchors.centerIn: parent; name: Icons.toggles; size: 20 }
             MouseArea { id: ccMa; anchors.fill: parent; hoverEnabled: true; onClicked: UiState.toggleCenter() }

@@ -145,6 +145,7 @@ void AppSettings::reload() {
     // De serie a 0,4: cristal oscuro y difuminado como los widgets de macOS (0 = casi transparente, 1 = opaco)
     m_glass = qBound(0.0, s.value("cristal", 0.4).toDouble(), 1.0);
     m_highlight = s.value("resaltado", "").toString();
+    m_iconStyle = s.value("estiloIconos", "").toString();
     m_widgetStyle = s.value("estiloWidgets", "").toString();
     m_dockPosition = s.value("dockPosicion", "bottom").toString();
     if (m_dockPosition != "left" && m_dockPosition != "right") m_dockPosition = "bottom";
@@ -301,6 +302,11 @@ void AppSettings::setLaunchpadFolders(const QString &j) {
     if (j == m_launchpadFolders) return;
     m_launchpadFolders = j; store("carpetasApps", j);
 }
+void AppSettings::setIconStyle(const QString &st) {
+    const QString v = st == "tintado" ? st : QString();
+    if (v == m_iconStyle) return;
+    m_iconStyle = v; store("estiloIconos", v);
+}
 void AppSettings::setWidgetStyle(const QString &st) {
     const QString v = (st == "oscuro" || st == "traslucido" || st == "tintado") ? st : QString();
     if (v == m_widgetStyle) return;
@@ -385,8 +391,11 @@ void AppSettings::setAccent(const QString &c) {
     reload();   // otro proceso (panel o ajustes) pudo cambiarlo
     if (c == m_accent || !QColor::isValidColorName(c)) return;
     m_accent = c;
-    QSettings("BC-OS", "bc-shell").setValue("acento", c);
+    { QSettings q("BC-OS", "bc-shell"); q.setValue("acento", c); q.sync(); }
     notifyPanel("accent", c);
+    // Las apps Qt ajenas también toman el color de énfasis (qt6ct, lo escribe bc-appearance)
+    const QString exe = QStandardPaths::findExecutable("bc-appearance");
+    if (!exe.isEmpty()) QProcess::startDetached(exe, {m_appearance});
     emit changed();
 }
 

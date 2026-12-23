@@ -29,8 +29,10 @@ for f in electron-flags.conf chromium-flags.conf chrome-flags.conf; do
   c="${XDG_CONFIG_HOME:-$HOME/.config}/$f"
   [ -e "$c" ] || printf '%s\n' '--ozone-platform-hint=auto' '--enable-features=WaylandWindowDecorations' > "$c" 2>/dev/null
 done
-# Apps Qt de terceros: iconos (MacOS-Like), diálogos y paleta desde GTK, como el resto del sistema (BC Shell no lo usa)
-[ -f /usr/lib/qt6/plugins/platformthemes/libqgtk3.so ] && export QT_QPA_PLATFORMTHEME=gtk3
+# Apps Qt de terceros: paleta, letra y controles de BC con qt6ct (lo escribe bc-appearance); si no está, lo de GTK.
+# BC Shell no usa ninguno de los dos
+if [ -f /usr/lib/qt6/plugins/platformthemes/libqt6ct.so ]; then export QT_QPA_PLATFORMTHEME=qt6ct
+elif [ -f /usr/lib/qt6/plugins/platformthemes/libqgtk3.so ]; then export QT_QPA_PLATFORMTHEME=gtk3; fi
 # Pantallas HiDPI con escala fraccionaria (125 %, 150 %…): Qt usa la escala exacta en vez de redondearla, así el texto
 # y los iconos salen nítidos y del tamaño correcto (como el escalado de macOS); GTK, con su escala fraccionaria
 export QT_SCALE_FACTOR_ROUNDING_POLICY=PassThrough QT_ENABLE_HIGHDPI_SCALING=1

@@ -39,7 +39,7 @@ Column {
             Component.onCompleted: positionViewAtIndex(Math.max(0, fp.shown.indexOf(fp.family)), ListView.Center)
             delegate: Rectangle {
                 required property string modelData
-                width: lv.width; height: 26; radius: 5
+                width: lv.width; height: 26; radius: 6
                 readonly property bool on: modelData === fp.family
                 color: on ? Theme.accent : fh.containsMouse ? Theme.tileFill : "transparent"
                 Text { x: 8; width: parent.width - 16; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight

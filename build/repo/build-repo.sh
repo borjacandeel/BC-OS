@@ -2,10 +2,13 @@
 # Construye el repositorio de paquetes propio de BC OS ([bc]) a partir de este árbol:
 #   bc-shell      — BC Shell y bc-greeter (Qt 6)
 #   bc-core       — servicios de BC Core (Rust) y sus unidades de usuario
-#   bc-escritorio — sesión, scripts bc-*, configuración de sway, .desktop, iconos de apps, fondos y sonidos
+#   bc-escritorio — sesión, scripts bc-*, configuración de sway, .desktop, iconos de apps
+#   bc-fondos     — fondos de pantalla y sonidos (lo que más ocupa y casi nunca cambia)
 #   ghostty       — (solo aarch64) Ghostty compilado: Arch Linux ARM no lo trae; en x86_64 viene de [extra].
 #                   Tarda ~10 min, así que se reutiliza el de la release si es de la misma versión (BC_GHOSTTY_CACHE).
 #   bc-os         — metapaquete: depende de los tres y de los paquetes base de la imagen (build/packages/base.txt)
+# Solo se baja lo cambiado: cada paquete lleva la huella de su contenido (contenido.txt, en la release) y, si es la misma
+# que la del publicado (BC_REPO_CACHE), se reutiliza ese archivo con su versión: pacman no lo vuelve a descargar.
 # El repositorio se publica en GitHub Releases (etiqueta «repo») y el sistema se actualiza desde ahí (bc-actualizar).
 # Uso (root, rootfs de Arch de la arquitectura BC_ARCH con red): build-repo.sh <rootfs> <carpeta_salida> [versión]
 set -euo pipefail
@@ -36,11 +39,12 @@ for u in "$TOP"/core/dist/systemd/*.service; do ln -sf "/usr/lib/systemd/user/$(
 
 # --- bc-escritorio ----------------------------------------------------------------------------
 E2="$ST/bc-escritorio"; O="$HERE/overlay"
-install -d "$E2/usr/bin" "$E2/etc/bc/sway" "$E2/usr/share/applications" "$E2/usr/share/bc/wallpapers" "$E2/usr/share/sounds/bc" \
+install -d "$E2/usr/bin" "$E2/etc/bc/sway" "$E2/usr/share/applications" \
            "$E2/usr/share/icons/hicolor/scalable/apps"
 install -m755 "$O"/usr/bin/bc-* "$E2/usr/bin/"
 install -D -m644 "$HERE/VERSION" "$E2/usr/share/bc/version"      # versión de BC OS que se ve en Ajustes y en «Novedades»
 install -m755 "$HERE/repo/bc-actualizar" "$E2/usr/bin/bc-actualizar"
+install -D -m644 -t "$E2/usr/share/bc/qt" "$O"/usr/share/bc/qt/*       # controles de BC para apps Qt ajenas
 install -D -m755 "$O/usr/lib/bc/bc-paquetes" "$E2/usr/lib/bc/bc-paquetes"
 install -D -m755 "$O/usr/lib/bc/bc-actualizar-ventana" "$E2/usr/lib/bc/bc-actualizar-ventana"
 install -D -m755 "$O/usr/lib/bc/bc-pantalla-login" "$E2/usr/lib/bc/bc-pantalla-login"
@@ -60,9 +64,9 @@ install -D -m644 "$O/usr/lib/firefox/distribution/policies.json" "$E2/usr/lib/fi
 install -D -m644 "$O/usr/lib/firefox/defaults/pref/bc-autoconfig.js" "$E2/usr/lib/firefox/defaults/pref/bc-autoconfig.js"
 install -m644 "$O/usr/lib/firefox/bc.cfg" "$O/usr/lib/firefox/bc-firefox.css" "$E2/usr/lib/firefox/"
 install -m644 "$O"/usr/share/applications/bc-*.desktop "$E2/usr/share/applications/"
-install -m644 "$TOP"/assets/wallpapers/*.jpg "$E2/usr/share/bc/wallpapers/"
-install -Dm644 -t "$E2/usr/share/bc/wallpapers/mini" "$TOP"/assets/wallpapers/mini/*.jpg
-install -m644 "$TOP"/assets/sounds/*.wav "$E2/usr/share/sounds/bc/"
+install -Dm644 -t "$ST/bc-fondos/usr/share/bc/wallpapers" "$TOP"/assets/wallpapers/*.jpg
+install -Dm644 -t "$ST/bc-fondos/usr/share/bc/wallpapers/mini" "$TOP"/assets/wallpapers/mini/*.jpg
+install -Dm644 -t "$ST/bc-fondos/usr/share/sounds/bc" "$TOP"/assets/sounds/*.wav
 # También llegan con las actualizaciones: el arranque animado (Plymouth), las sesiones del login y su carpeta compartida
 install -d "$E2/usr/share/plymouth/themes/bcos" "$E2/usr/share/bc/sessions"
 # Tema de GRUB de BC OS (bc-grub lo copia a /boot/grub/themes)
@@ -155,23 +159,33 @@ P
 A="${BC_ARCH:-aarch64}"
 mk bc-shell "$A" "BC Shell: escritorio Golden Gate y apps de BC OS" "'qt6-declarative' 'layer-shell-qt' 'qtermwidget' 'libpulse' 'gtk3'"
 mk bc-core "$A" "BC Core: servicios del sistema de BC OS" ""
-mk bc-escritorio any "Sesión, configuración, fondos y sonidos de BC OS" "'bc-shell' 'sway' 'wlr-randr' 'jq' 'grim' 'slurp' 'wl-clipboard' 'wf-recorder' 'xdg-desktop-portal' 'xdg-desktop-portal-gtk'"
+mk bc-fondos any "Fondos de pantalla y sonidos de BC OS" ""
+mk bc-escritorio any "Sesión y configuración de BC OS" "'bc-shell' 'bc-fondos' 'sway' 'wlr-randr' 'jq' 'grim' 'slurp' 'wl-clipboard' 'wf-recorder' 'xdg-desktop-portal' 'xdg-desktop-portal-gtk'"
 mk yay "$A" "yay: asistente del AUR (binario oficial de Jguer/yay, GPL-3.0)" "'pacman' 'git'"
 # Ghostty: la terminal por defecto en equipos con GPU (bc-terminal); en aarch64 desde [bc], en x86_64 desde [extra]
 DOTF="$(bc_packages_dotfiles | tr ' ' '\n' | grep -v '^$' | sed "s/.*/'&'/" | tr '\n' ' ')"
 mk bc-dotfiles any "Entorno Dotfiles de BC OS (bspwm, polybar, picom y rofi). Se puede quitar" "'bc-escritorio' $DOTF"
 mk bc-os any "BC OS: metapaquete del sistema completo" "'bc-shell' 'bc-core' 'bc-escritorio' 'yay' 'ghostty' $BASE"
-PKGS="bc-shell bc-core bc-escritorio yay bc-dotfiles bc-os"
+PKGS="bc-shell bc-core bc-fondos bc-escritorio yay bc-dotfiles bc-os"
 if [ -d "$ST/ghostty/usr/bin" ]; then
   mk ghostty "$A" "Ghostty: terminal rápida por GPU (compilada para BC OS)" "'gtk4' 'libadwaita' 'gtk4-layer-shell'"
   sed -i "s/^pkgver=.*/pkgver=$GV/; s/^pkgrel=.*/pkgrel=1/; s/^options=.*/options=(!debug !lto)/" "$W/pkg/ghostty/PKGBUILD"
   PKGS="$PKGS ghostty"
 fi
 sh "id builder >/dev/null 2>&1 || useradd -m builder; chown -R builder /tmp/bcrepo/pkg"
+huella() {   # contenido del paquete (rutas, permisos, enlaces y datos) y su receta, sin la versión
+  { [ -d "$ST/$1" ] && ( cd "$ST/$1"; find . -printf '%p %y %m %l\n' | LC_ALL=C sort; find . -type f -print0 | LC_ALL=C sort -z | xargs -0r sha256sum )
+    grep -v '^pkgver=' "$W/pkg/$1/PKGBUILD"; } | sha256sum | cut -c1-64
+}
 for n in $PKGS; do
+  h="$(huella "$n")"; f="$(awk -v n="$n" -v h="$h" '$1 == n && $2 == h { print $3 }' "${BC_REPO_CACHE:-/nonexistent}/contenido.txt" 2>/dev/null | tail -1 || true)"
+  if [ -n "$f" ] && [ "$f" = "${f##*/}" ] && [ -f "$BC_REPO_CACHE/$f" ]; then
+    cp "$BC_REPO_CACHE/$f" "$OUT/"; echo "$n $h $f" >> "$OUT/contenido.txt"; echo "= $n sin cambios: se queda $f"; continue
+  fi
   sh "cd /tmp/bcrepo/pkg/$n && su builder -c 'PKGEXT=.pkg.tar.zst makepkg -f --nodeps --noconfirm'"
+  echo "$n $h $(basename "$(ls "$W/pkg/$n"/*.pkg.tar.zst | head -1)")" >> "$OUT/contenido.txt"
 done
-cp "$W"/pkg/*/*.pkg.tar.zst "$OUT/"
+find "$W/pkg" -name '*.pkg.tar.zst' -exec cp -t "$OUT/" {} +
 [ -z "$GPKG" ] || cp "$GPKG" "$OUT/"
 # Base de datos del repositorio (bc.db/bc.files como archivos normales: GitHub Releases no admite enlaces)
 cp -a "$OUT" "$W/out"

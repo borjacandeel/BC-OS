@@ -1,4 +1,5 @@
 #include "miniprovider.h"
+#include "iconshape.h"
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDateTime>
@@ -7,6 +8,7 @@
 #include <QFileInfo>
 #include <QImageReader>
 #include <QImageWriter>
+#include <QRegularExpression>
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QUrl>
@@ -52,17 +54,29 @@ QImage MiniProvider::thumbnail(const QString &path, const QSize &want, const QSt
     return fit(im);
 }
 
-QImage MiniProvider::icon(const QString &path, const QSize &want, const QString &root) {
+bool MiniProvider::foreign(const QString &path) {
+    return path.contains("/hicolor/") || path.contains("/pixmaps/") || path.contains("/swcatalog/icons/") || path.contains("/app-info/icons/")
+        || path.contains("/.local/share/icons/") || path.contains("/Qogir/scalable/apps/");
+}
+
+// look: «» tal cual · «f» con la silueta de BC · «#rrggbb» tintado (los ajenos, además, con la silueta)
+QImage MiniProvider::icon(const QString &path, const QSize &want, const QString &root, const QString &look) {
     const QFileInfo fi(path);
     const QSize sz = want.isEmpty() ? QSize(128, 128) : want;
     const QString file = root + "/bc/iconos/" + QString::fromLatin1(QCryptographicHash::hash(
-        QStringLiteral("%1|%2|%3x%4|1").arg(path.startsWith(':') ? path + QCoreApplication::applicationFilePath() : fi.canonicalFilePath()).arg((path.startsWith(':') ? QFileInfo(QCoreApplication::applicationFilePath()) : fi).lastModified().toMSecsSinceEpoch()).arg(sz.width()).arg(sz.height()).toUtf8(), QCryptographicHash::Sha1).toHex()) + ".png";
+        QStringLiteral("%1|%2|%3x%4|1%5").arg(path.startsWith(':') ? path + QCoreApplication::applicationFilePath() : fi.canonicalFilePath()).arg((path.startsWith(':') ? QFileInfo(QCoreApplication::applicationFilePath()) : fi).lastModified().toMSecsSinceEpoch()).arg(sz.width()).arg(sz.height()).arg(look.isEmpty() ? QString() : "|" + look + "|1").toUtf8(), QCryptographicHash::Sha1).toHex()) + ".png";
     QImage im;
     if (im.load(file, "png")) return im;
     QImageReader r(path);
     QSize s = r.size();
-    if (s.isValid()) { s.scale(sz, Qt::KeepAspectRatio); r.setScaledSize(s); }
+    const bool vector = path.endsWith(".svg", Qt::CaseInsensitive) || path.endsWith(".svgz", Qt::CaseInsensitive);
+    if (s.isValid() && (vector || look.isEmpty())) { s.scale(sz, Qt::KeepAspectRatio); r.setScaledSize(s); }
     im = r.read();
+    if (!im.isNull() && !look.isEmpty()) {
+        if (foreign(path)) im = IconShape::plate(im, qMin(sz.width(), sz.height()));
+        else if (!vector) im = im.scaled(sz, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+        if (look != "f") im = IconShape::tint(im, QColor(look));
+    }
     if (!im.isNull()) savePng(im, file);
     return im;
 }
@@ -71,7 +85,10 @@ QImage MiniProvider::requestImage(const QString &id, QSize *size, const QSize &r
     const QString path = QString::fromUtf8(QByteArray::fromBase64(id.section('/', 1, 1).toLatin1(), QByteArray::Base64UrlEncoding));
     if (path.isEmpty() || requested.width() > 4096 || requested.height() > 4096) return {};
     const QSize want = requested.width() > 0 && requested.height() > 0 ? requested : QSize();
-    const QImage im = path.endsWith(".svg", Qt::CaseInsensitive) || path.endsWith(".svgz", Qt::CaseInsensitive) ? icon(path, want, m_root) : thumbnail(path, want, m_root);
+    const QString color = id.section('/', 2, 2);
+    static const QRegularExpression hex("^[0-9a-f]{6}$");
+    const QString look = hex.match(color).hasMatch() ? "#" + color : foreign(path) ? QStringLiteral("f") : QString();
+    const QImage im = !look.isEmpty() || path.endsWith(".svg", Qt::CaseInsensitive) || path.endsWith(".svgz", Qt::CaseInsensitive) ? icon(path, want, m_root, look) : thumbnail(path, want, m_root);
     if (size) *size = im.size();
     return im;
 }

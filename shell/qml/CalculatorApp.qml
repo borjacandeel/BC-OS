@@ -65,7 +65,7 @@ AppWindow {
         anchors.right: parent.right; anchors.rightMargin: 18; y: 18
         width: parent.width - 36; horizontalAlignment: Text.AlignRight
         text: win.shown(win.display); color: Theme.textPrimary; font.family: Theme.fontFamily; font.weight: Font.Light
-        font.pixelSize: 52; font.letterSpacing: Theme.track(52); fontSizeMode: Text.HorizontalFit; minimumPixelSize: 20; height: 66; verticalAlignment: Text.AlignBottom
+        font.pixelSize: 48; font.letterSpacing: Theme.track(52); fontSizeMode: Text.HorizontalFit; minimumPixelSize: 20; height: 66; verticalAlignment: Text.AlignBottom
         Component.onCompleted: Theme.tabular(this)
     }
     Grid {
@@ -95,12 +95,12 @@ AppWindow {
                 readonly property var modelData: m
                 width: keys.k; height: keys.k; radius: height / 2
                 readonly property bool activeOp: modelData.s === 2 && win.op === modelData.k && win.fresh
-                color: modelData.s === 2 ? (activeOp ? "white" : (km.pressed ? "#FFC266" : "#FF9F0A"))
-                     : modelData.s === 1 ? (km.pressed ? "#8E8E93" : (Theme.dark ? "#5C5C60" : "#C7C7CC"))
-                     : (km.pressed ? "#8E8E93" : (Theme.dark ? "#3A3A3C" : "#F5F5F7"))
-                Behavior on color { ColorAnimation { duration: Theme.d(120) } }
+                color: modelData.s === 2 ? (activeOp ? "white" : (km.pressed ? "#FFC266" : Theme.orange))
+                     : modelData.s === 1 ? (km.pressed ? Theme.gray : (Theme.dark ? "#5C5C60" : "#C7C7CC"))
+                     : (km.pressed ? Theme.gray : (Theme.dark ? "#3A3A3C" : Theme.paper))
+                Behavior on color { ColorAnimation { duration: Theme.tFast } }
                 Text { x: key.wide ? keys.k / 2 - width / 2 : (key.width - width) / 2; anchors.verticalCenter: parent.verticalCenter; text: modelData.t; font.family: Theme.fontFamily; font.pixelSize: Math.round(keys.k * (modelData.s === 2 ? 0.46 : 0.39))
-                       color: parent.activeOp ? "#FF9F0A" : (modelData.s === 2 ? "white" : Theme.textPrimary); font.weight: Font.Medium }
+                       color: parent.activeOp ? Theme.orange : (modelData.s === 2 ? "white" : Theme.textPrimary); font.weight: Font.Medium }
                 MouseArea { id: km; anchors.fill: parent; onClicked: win.press(modelData.k) }
     }
     Item {

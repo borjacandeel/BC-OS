@@ -78,18 +78,20 @@ Item {
         color: strong ? Theme.accent : Theme.chip(chipM.containsMouse)
         Text { id: chipT; anchors.centerIn: parent; text: chip.text; color: chip.strong ? "white" : Theme.dark ? "#B8B8BC" : "#5A5A5E"; font.family: Theme.font; font.pixelSize: px(12); font.weight: chip.strong ? Font.DemiBold : Font.Medium }
         MouseArea { id: chipM; anchors.fill: parent; hoverEnabled: true; onClicked: chip.clicked() }
+        KeyFocus { name: chip.text; onPress: chip.clicked() }
     }
     component Cross: Rectangle {
         id: cr
         signal clicked()
         width: px(20); height: width; radius: width / 2; color: Theme.chip(crM.containsMouse); border.width: 1; border.color: Theme.toolRim
-        Icon { anchors.centerIn: parent; name: "window-close-symbolic"; size: Math.round(cr.width * 0.6); color: Theme.dark ? "white" : "#1D1D1F" }
+        Icon { anchors.centerIn: parent; name: "window-close-symbolic"; size: Math.round(cr.width * 0.6); color: Theme.dark ? "white" : Theme.ink }
         MouseArea { id: crM; anchors.fill: parent; anchors.margins: -px(3); hoverEnabled: true; onClicked: cr.clicked() }
+        KeyFocus { name: qsTr("Cerrar"); onPress: cr.clicked() }
     }
     // Quitar un widget (en edición)
     component Minus: Rectangle {
         property string key
-        visible: nc.editing; z: 6; x: -px(6); y: -px(6); width: px(22); height: width; radius: width / 2; color: Theme.dark ? "#5A5A5E" : "#8E8E93"
+        visible: nc.editing; z: 6; x: -px(6); y: -px(6); width: px(22); height: width; radius: width / 2; color: Theme.dark ? "#5A5A5E" : Theme.gray
         Rectangle { anchors.centerIn: parent; width: px(10); height: px(2); radius: 1; color: "white" }
         MouseArea { anchors.fill: parent; anchors.margins: -px(4); onClicked: nc.setWidget(parent.key, false) }
     }
@@ -115,7 +117,7 @@ Item {
             width: parent.width; height: px(50)
             // Fondos con rayas o detalle: placa tenue detrás del título
             Rectangle { visible: nc.busyBg; x: -px(9); y: px(32) - height / 2; width: ncT.implicitWidth + px(20); height: px(28); radius: height / 2; color: nc.lightBg ? Qt.rgba(1, 1, 1, 0.55) : Qt.rgba(0, 0, 0, 0.34) }
-            Text { id: ncT; x: px(1); y: px(32) - height / 2; text: qsTr("Centro de notificaciones"); color: nc.lightBg ? "#1D1D1F" : Theme.barText
+            Text { id: ncT; x: px(1); y: px(32) - height / 2; text: qsTr("Centro de notificaciones"); color: nc.lightBg ? Theme.ink : Theme.barText
                    font.family: Theme.font; font.pixelSize: px(17); font.weight: Font.DemiBold
                    style: nc.lightBg ? Text.Normal : nc.busyBg ? Text.Normal : Text.Raised; styleColor: Qt.rgba(0, 0, 0, 0.18) }
             Cross { visible: Notifications.history.length > 0; anchors.right: parent.right; y: px(32) - height / 2; onClicked: Notifications.clearHistory() }
@@ -224,7 +226,7 @@ Item {
                         Rectangle { id: ar; required property var modelData; width: addCol.width; height: px(34); radius: px(9); color: arM.containsMouse ? Theme.fillHover : "transparent"
                                     Icon { x: px(8); anchors.verticalCenter: parent.verticalCenter; name: ar.modelData.i; size: px(17); color: Theme.label }
                                     Text { x: px(34); anchors.verticalCenter: parent.verticalCenter; text: ar.modelData.t; color: Theme.label; font.family: Theme.font; font.pixelSize: px(13) }
-                                    Rectangle { visible: ar.modelData.k !== ""; anchors.right: parent.right; anchors.rightMargin: px(8); anchors.verticalCenter: parent.verticalCenter; width: px(20); height: width; radius: width / 2; color: "#30D158"
+                                    Rectangle { visible: ar.modelData.k !== ""; anchors.right: parent.right; anchors.rightMargin: px(8); anchors.verticalCenter: parent.verticalCenter; width: px(20); height: width; radius: width / 2; color: Theme.green
                                                 Icon { anchors.centerIn: parent; name: "list-add-symbolic"; size: px(13); color: "white" } }
                                     MouseArea { id: arM; anchors.fill: parent; hoverEnabled: true; onClicked: { if (ar.modelData.k !== "") nc.setWidget(ar.modelData.k, true); else { UiState.closePopups(); UiState.widgetGalleryOpen = true } } } }
                     }
@@ -253,7 +255,7 @@ Item {
             MouseArea { anchors.fill: parent; onClicked: { UiState.closePopups(); Launcher.run("bc-shell", ["--app", "reminders"]) } }
             Rectangle { x: px(17); y: px(16); width: px(30); height: width; radius: width / 2; color: Theme.accent
                         Icon { anchors.centerIn: parent; name: "view-list-symbolic"; size: px(15); color: "white" } }
-            Text { x: px(17); y: px(96); text: Reminders.pending; color: Theme.label; font.family: Theme.font; font.pixelSize: px(28); font.letterSpacing: Theme.track(px(28)); font.weight: Font.Bold }
+            Text { x: px(17); y: px(96); text: Reminders.pending; color: Theme.label; font.family: Theme.font; font.pixelSize: px(26); font.letterSpacing: Theme.track(px(28)); font.weight: Font.Bold }
             Text { x: px(17); y: px(132); text: qsTr("Recordatorios"); color: Theme.accentText; font.family: Theme.font; font.pixelSize: px(14); font.weight: Font.DemiBold }
             Column {
                 x: px(140); y: px(16); spacing: px(10)

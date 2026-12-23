@@ -97,7 +97,7 @@ Item {
                                 readonly property var info: Apps.infoFor(parent.modelData.appId)
                                 anchors.centerIn: parent; width: Math.min(px(18), parent.height * 0.7); height: width
                                 smooth: true; mipmap: true; sourceSize: Qt.size(64, 64); asynchronous: true
-                                source: Quick.mini(info.iconPath || Quick.iconPath("application-x-executable"))
+                                source: Theme.app(info.iconPath || Quick.iconPath("application-x-executable"))
                                 LiveIcon { anchors.fill: parent; appId: parent.parent.modelData.appId }      // día y hora de ahora
                             }
                         }
@@ -118,7 +118,7 @@ Item {
             DropArea { id: addDrop; anchors.fill: parent; keys: ["bc-window"]
                        onDropped: (d) => { let n = 1; for (const w of mc.spaces) n = Math.max(n, w.num + 1); Sway.moveToWorkspace(d.source.winId, String(n)) } }
             scale: addDrop.containsDrag ? 1.15 : 1
-            Behavior on scale { NumberAnimation { duration: Theme.d(160); easing: Theme.springSmooth } }
+            Behavior on scale { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
             MouseArea { id: addMa; anchors.fill: parent; hoverEnabled: true
                         onClicked: { let n = 1; for (const w of mc.spaces) n = Math.max(n, w.num + 1); Sway.switchWorkspace(String(n)); mc.close() } }
         }
@@ -192,7 +192,7 @@ Item {
                 width: px(44); height: width; opacity: mc.t; visible: wd.front && mc.t > 0.05 && status === Image.Ready
                 sourceSize: Qt.size(Math.ceil(px(44) * Screen.devicePixelRatio), Math.ceil(px(44) * Screen.devicePixelRatio))
                 smooth: true; mipmap: true; asynchronous: true
-                source: info.iconPath ? Quick.mini(info.iconPath) : (fallback !== "" ? Quick.mini(fallback) : "")
+                source: info.iconPath ? Theme.app(info.iconPath) : (fallback !== "" ? Quick.mini(fallback) : "")
                 LiveIcon { anchors.fill: parent; appId: modelData.appId }
             }
             Rectangle {

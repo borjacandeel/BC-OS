@@ -18,8 +18,8 @@ Item {
         border.width: 1
         border.color: Qt.rgba(1, 1, 1, 0.18)
         scale: area.pressed ? 0.94 : (area.containsMouse ? 1.06 : 1)
-        Behavior on scale { NumberAnimation { duration: Theme.dur(140); easing: Theme.springSmooth } }
-        Behavior on color { ColorAnimation { duration: Theme.dur(140) } }
+        Behavior on scale { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
+        Behavior on color { ColorAnimation { duration: Theme.tFast } }
         Icon { anchors.centerIn: parent; name: root.icon; size: 24 }
     }
     Text {
@@ -37,4 +37,5 @@ Item {
         hoverEnabled: true
         onClicked: root.clicked()
     }
+    KeyFocus { anchors.fill: disc; radius: disc.radius; name: root.label; onPress: root.clicked() }
 }

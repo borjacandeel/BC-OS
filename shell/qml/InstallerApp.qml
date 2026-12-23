@@ -146,6 +146,7 @@ AppWindow {
             Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: ch.label; color: ch.selected ? "white" : Theme.textPrimary
                    font.family: Theme.fontFamily; font.pixelSize: 13 }
             MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; onClicked: ch.picked() }
+            KeyFocus { role: Accessible.RadioButton; on: ch.selected; name: ch.label; onPress: ch.picked() }
         }
 
         // 0 Introducción
@@ -195,7 +196,7 @@ AppWindow {
                             Text { anchors.horizontalCenter: parent.horizontalCenter; color: sel ? Qt.rgba(1, 1, 1, 0.85) : Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11
                                    text: modelData.inUse ? qsTr("En uso (arranque)") : (modelData.tooSmall ? qsTr("Demasiado pequeño") : modelData.sizeText + " · " + modelData.name) }
                             Text { anchors.horizontalCenter: parent.horizontalCenter; visible: usable; font.family: Theme.fontFamily; font.pixelSize: 11
-                                   font.weight: modelData.windows ? Font.DemiBold : Font.Normal; color: sel ? "white" : (modelData.windows ? "#FF9F0A" : Theme.textSecondary)
+                                   font.weight: modelData.windows ? Font.DemiBold : Font.Normal; color: sel ? "white" : (modelData.windows ? Theme.orange : Theme.textSecondary)
                                    text: modelData.windows ? qsTr("Contiene Windows") : (modelData.hasData ? qsTr("Con datos") : qsTr("Vacío")) }
                         }
                         MouseArea { id: dm; anchors.fill: parent; hoverEnabled: true; enabled: parent.usable
@@ -212,7 +213,7 @@ AppWindow {
                 Rectangle { id: encSw; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
                             width: 38; height: 22; radius: 11; color: win.encrypt ? Theme.accent : (Theme.lightUi ? Qt.rgba(0, 0, 0, 0.12) : Qt.rgba(1, 1, 1, 0.22))
                             Rectangle { y: 2; x: win.encrypt ? parent.width - width - 2 : 2; width: 18; height: 18; radius: 9; color: "white"
-                                        Behavior on x { NumberAnimation { duration: Theme.dur(160); easing: Theme.springSmooth } } }
+                                        Behavior on x { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } } }
                             MouseArea { anchors.fill: parent; onClicked: win.encrypt = !win.encrypt } }
             }
         }
@@ -230,8 +231,8 @@ AppWindow {
                 Field { width: (content.width - 12) / 2; label: qsTr("Contraseña"); secret: true; text: win.pass; onTextChanged: win.pass = text }
                 Field { width: (content.width - 12) / 2; label: qsTr("Verificar"); secret: true; text: win.pass2; onTextChanged: win.pass2 = text } }
             Field { label: qsTr("Nombre del equipo"); placeholder: "bcos"; text: win.host; onTextChanged: win.host = text }
-            Body { visible: win.pass2 !== "" && win.pass !== win.pass2; color: "#FF453A"; text: qsTr("Las contraseñas no coinciden.") }
-            Body { visible: win.user !== "" && !/^[a-z_][a-z0-9_-]{0,31}$/.test(win.user); color: "#FF453A"
+            Body { visible: win.pass2 !== "" && win.pass !== win.pass2; color: Theme.red; text: qsTr("Las contraseñas no coinciden.") }
+            Body { visible: win.user !== "" && !/^[a-z_][a-z0-9_-]{0,31}$/.test(win.user); color: Theme.red
                    text: qsTr("El nombre de la cuenta solo admite minúsculas, números, «-» y «_».") }
         }
 
@@ -284,7 +285,7 @@ AppWindow {
                     }
                 }
             }
-            Body { visible: win.problem !== ""; color: "#FF453A"; text: win.problem }
+            Body { visible: win.problem !== ""; color: Theme.red; text: win.problem }
         }
 
         // 6 Instalación
@@ -300,7 +301,7 @@ AppWindow {
                 anchors.horizontalCenter: parent.horizontalCenter; width: Math.min(parent.width, 380); height: 6; radius: 3
                 color: Theme.lightUi ? Qt.rgba(0, 0, 0, 0.10) : Qt.rgba(1, 1, 1, 0.14)
                 Rectangle { width: parent.width * Installer.progress / 100; height: parent.height; radius: 3; color: Theme.accent
-                            Behavior on width { NumberAnimation { duration: Theme.dur(400); easing: Theme.springSmooth } } }
+                            Behavior on width { NumberAnimation { duration: Theme.tSlower; easing: Theme.springSmooth } } }
             }
             Body { horizontalAlignment: Text.AlignHCenter
                    text: Installer.finished ? [qsTr("Retira el medio de instalación y reinicia el equipo para empezar a usar BC OS.")].concat(Installer.notes).join("\n\n")
@@ -322,6 +323,7 @@ AppWindow {
             Text { id: bt; anchors.centerIn: parent; text: b.text; color: b.primary && b.enabled ? "white" : Theme.textPrimary
                    font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: b.primary ? Font.DemiBold : Font.Normal }
             MouseArea { anchors.fill: parent; enabled: b.enabled; onClicked: b.clicked() }
+            KeyFocus { name: b.text; onPress: b.clicked() }
         }
         Btn { visible: win.page > 0 && !win.installing; text: qsTr("Atrás"); onClicked: { win.problem = ""; win.page-- } }
         Btn { visible: !win.installing; primary: true; enabled: win.canContinue(); text: win.page === 5 ? qsTr("Instalar") : qsTr("Continuar"); onClicked: win.next() }
@@ -372,7 +374,7 @@ AppWindow {
                    text: qsTr("El disco %1 contiene Windows. Si sigues, Windows y todos sus archivos se borrarán para siempre.").arg(win.diskText) }
             Row { anchors.right: parent.right; anchors.rightMargin: 20; anchors.bottom: parent.bottom; anchors.bottomMargin: 20; spacing: 8
                 Rectangle { width: 130; height: 30; radius: 15; color: Theme.tileFill
-                    Text { anchors.centerIn: parent; text: qsTr("Borrar Windows"); color: "#FF453A"; font.family: Theme.fontFamily; font.pixelSize: 13 }
+                    Text { anchors.centerIn: parent; text: qsTr("Borrar Windows"); color: Theme.red; font.family: Theme.fontFamily; font.pixelSize: 13 }
                     MouseArea { anchors.fill: parent; onClicked: { windowsSheet.open = false; win.eraseWindows = true; win.install() } } }
                 Rectangle { width: 140; height: 30; radius: 15; color: Theme.accent
                     Text { anchors.centerIn: parent; text: qsTr("Elegir otro disco"); color: "white"; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.DemiBold }

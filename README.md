@@ -503,7 +503,7 @@ Detalle de cada versión en [`build/RELEASE-NOTES.md`](build/RELEASE-NOTES.md) y
 
 BC OS se actualiza desde su propio repositorio pacman, publicado en GitHub Releases
 ([`repo-aarch64`](https://github.com/borjacandeel/BC-OS/releases/tag/repo-aarch64) y [`repo-x86_64`](https://github.com/borjacandeel/BC-OS/releases/tag/repo-x86_64)) por `.github/workflows/repo.yml` en cada cambio:
-`bc-shell`, `bc-core`, `bc-escritorio` y el metapaquete `bc-os`. En el sistema: **Tienda ▸ Actualizaciones** o
+`bc-shell`, `bc-core`, `bc-escritorio`, `bc-fondos` y el metapaquete `bc-os`. En el sistema: **Tienda ▸ Actualizaciones** o
 `sudo bc-actualizar`. Detalles en [`build/repo/LEEME.md`](build/repo/LEEME.md).
 
 ## Descargas: ARM64 y x86_64, disco o ISO live
@@ -622,7 +622,7 @@ se ha revisado [CachyOS-Settings](https://github.com/CachyOS/CachyOS-Settings) y
 | País del Wi-Fi según la zona horaria (`iw`) | todos los canales y la potencia permitidos en tu país | sí | sí |
 | `zram` de hasta 8 GB y `zswap` apagado | más margen antes de quedarse sin memoria, sin comprimir dos veces | sí (lzo-rle) | sí (zstd) |
 | Escrituras antes y en tandas menores; tope de 16 MB en USB y 128 MB en discos lentos | menos tirones al copiar; expulsar un USB no se queda esperando | sí | sí |
-| Tope de 15 s por servicio al apagar (antes 90) | apagar y reiniciar sin esperas largas | sí | sí |
+| Tope de 10 s por servicio al apagar (antes 90) | apagar y reiniciar sin esperas largas | sí | sí |
 | Sonido Intel HDA sin ahorro con corriente | sin chasquidos ni principios cortados | sí | sí |
 | `split_lock_mitigate=0` | juegos y programas de Windows sin frenazos | no aplica | sí |
 | `scx_lavd` también al actualizar | antes solo se activaba en las imágenes nuevas | no: el núcleo de Arch ARM no trae `sched_ext` | sí |

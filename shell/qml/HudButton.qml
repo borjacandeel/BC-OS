@@ -19,4 +19,5 @@ Rectangle {
         Text { visible: b.text !== ""; anchors.verticalCenter: parent.verticalCenter; text: b.text; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium }
     }
     MouseArea { id: m; anchors.fill: parent; hoverEnabled: true; onClicked: b.clicked() }
+    KeyFocus { name: b.text; icon: b.icon; onPress: b.clicked() }
 }

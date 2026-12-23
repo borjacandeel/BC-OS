@@ -8,7 +8,7 @@ case "$op" in
   instalar) valid "$pkg" || { echo "Nombre de paquete no válido" >&2; exit 2; }; pacman -Sy --noconfirm >/dev/null 2>&1 || true   # catálogo al día: sin esto, con la lista vieja la descarga da 404
             exec pacman -S --noconfirm --needed -- "$pkg" ;;
   quitar)   valid "$pkg" || { echo "Nombre de paquete no válido" >&2; exit 2; }
-            case "$pkg" in bc-os|bc-shell|bc-core|bc-escritorio|base|linux|linux-aarch64|systemd|pacman|sudo|sway|greetd)
+            case "$pkg" in bc-os|bc-shell|bc-core|bc-escritorio|bc-fondos|base|linux|linux-aarch64|systemd|pacman|sudo|sway|greetd)
               echo "«$pkg» es parte del sistema y no se puede quitar desde la Tienda" >&2; exit 3 ;; esac
             exec pacman -Rns --noconfirm -- "$pkg" ;;
   restaurar) case "$pkg" in ""|*[!0-9-]*) echo "Instantánea no válida" >&2; exit 2 ;; esac; exec /usr/bin/bc-restaurar "$pkg" ;;

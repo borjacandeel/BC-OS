@@ -41,8 +41,7 @@ Rectangle {
                         onEntered: list.currentIndex = index
                         onClicked: { Clipboard.pick(modelData.id); card.closeRequested() } }
         }
-        Text { visible: Clipboard.items.length === 0; anchors.centerIn: parent; horizontalAlignment: Text.AlignHCenter; width: parent.width - 40
-               wrapMode: Text.WordWrap; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 15
-               text: Clipboard.available ? qsTr("Todavía no has copiado nada") : qsTr("El historial no está disponible (falta cliphist)") }
+        EmptyState { visible: Clipboard.items.length === 0; anchors.centerIn: parent; icon: "edit-paste-symbolic"
+               title: Clipboard.available ? qsTr("Todavía no has copiado nada") : qsTr("El historial no está disponible (falta cliphist)") }
     }
 }

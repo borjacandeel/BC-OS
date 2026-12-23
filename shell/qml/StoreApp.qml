@@ -58,7 +58,7 @@ AppWindow {
         { id: "gimp", name: "GIMP", desc: qsTr("Edición de imágenes profesional"), c: "#5C5543" },
         { id: "inkscape", name: "Inkscape", desc: qsTr("Dibujo vectorial"), c: "#000000" },
         { id: "vlc", name: "VLC", desc: qsTr("Reproduce cualquier vídeo y música"), c: "#FF8800" },
-        { id: "thunderbird", name: "Thunderbird", desc: qsTr("Correo, calendario y contactos"), c: "#0A84FF" },
+        { id: "thunderbird", name: "Thunderbird", desc: qsTr("Correo, calendario y contactos"), c: Theme.blue },
         { id: "krita", name: "Krita", desc: qsTr("Pintura digital"), c: "#3BABFF" },
         { id: "kdenlive", icon: "kdenlive", name: "Kdenlive", desc: qsTr("Edición de vídeo"), c: "#1D99F3" },
         { id: "audacity", icon: "audacity", name: "Audacity", desc: qsTr("Graba y edita audio"), c: "#0000CC" }
@@ -155,7 +155,7 @@ AppWindow {
         color: onBanner ? Qt.rgba(1, 1, 1, 0.92) : Theme.lightUi ? "#EEEEF0" : Qt.rgba(1, 1, 1, 0.12)
         opacity: Store.busy ? 0.5 : 1
         scale: gbM.pressed ? 0.94 : 1
-        Behavior on scale { NumberAnimation { duration: Theme.dur(90) } }
+        Behavior on scale { NumberAnimation { duration: Theme.tPress } }
         Text { id: gt; anchors.centerIn: parent; text: gb.installed ? qsTr("Quitar") : qsTr("Obtener"); color: gb.installed ? (gb.onBanner ? "#3C3C43" : Theme.textSecondary) : (gb.onBanner ? "#0A64D6" : Theme.accentText)
                font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold }
         MouseArea { id: gbM; anchors.fill: parent; enabled: !Store.busy; onClicked: win.ask(gb.installed ? "remove" : "install", gb.pkg) }
@@ -165,8 +165,8 @@ AppWindow {
         property string icon
         readonly property string iconFile: icon !== "" ? Quick.iconPath(icon) : ""
         property string letter
-        property color tint: "#0A84FF"
-        width: 56; height: 56; radius: 13
+        property color tint: Theme.blue
+        width: 56; height: 56; radius: 12
         gradient: at.iconFile !== "" ? null : grad
         Gradient { id: grad; GradientStop { position: 0; color: Qt.lighter(at.tint, 1.25) } GradientStop { position: 1; color: at.tint } }
         border.width: at.iconFile !== "" ? 0 : 1; border.color: Qt.rgba(1, 1, 1, 0.12)
@@ -199,13 +199,13 @@ AppWindow {
                     Column {
                         x: 24; anchors.verticalCenter: parent.verticalCenter; spacing: 6
                         Text { text: qsTr("APP DESTACADA"); color: Qt.rgba(1, 1, 1, 0.75); font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.Bold }
-                        Text { text: "LibreOffice"; color: "white"; font.family: Theme.displayFor(28); font.pixelSize: 28; font.letterSpacing: Theme.track(28); font.weight: Font.Bold }
+                        Text { text: "LibreOffice"; color: "white"; font.family: Theme.displayFor(28); font.pixelSize: 26; font.letterSpacing: Theme.track(28); font.weight: Font.Bold }
                         Text { text: qsTr("La suite ofimática libre, lista para tus documentos."); color: Qt.rgba(1, 1, 1, 0.85); font.family: Theme.fontFamily; font.pixelSize: 13 }
                         Item { width: 1; height: 4 }
                         GetButton { pkg: "libreoffice-fresh"; onBanner: true }
                     }
                 }
-                Text { text: qsTr("Imprescindibles"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 18; font.letterSpacing: Theme.track(18); font.weight: Font.Bold }
+                Text { text: qsTr("Imprescindibles"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 17; font.letterSpacing: Theme.track(18); font.weight: Font.Bold }
                 Grid {
                     id: featGrid
                     // Columnas según el ancho (cada ficha necesita ~280 px para que el nombre no se corte)
@@ -253,7 +253,7 @@ AppWindow {
             Timer { id: reloadGuard; interval: 1200; onTriggered: if (!Store.busy) list.reloading = false; else restart() }
             delegate: Item {
                 width: list.width; height: 72
-                AppTile { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 48; height: 48; radius: 11; letter: model.name.charAt(0).toUpperCase(); icon: model.name
+                AppTile { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 48; height: 48; radius: 12; letter: model.name.charAt(0).toUpperCase(); icon: model.name
                           tint: Qt.hsla((model.name.charCodeAt(0) * 53 % 360) / 360, 0.55, 0.45, 1) }
                 Column {
                     x: 72; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 72 - 110
@@ -267,8 +267,9 @@ AppWindow {
             Column {
                 visible: Store.count === 0; anchors.centerIn: parent; spacing: 12
                 Spinner { visible: Store.busy; size: 24; anchors.horizontalCenter: parent.horizontalCenter }
-                Text { anchors.horizontalCenter: parent.horizontalCenter; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 15
-                       text: Store.busy ? qsTr("Buscando…") : (win.section === "installed" ? qsTr("No hay software instalado") : qsTr("Sin resultados")) }
+                Text { visible: Store.busy; anchors.horizontalCenter: parent.horizontalCenter; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 15; text: qsTr("Buscando…") }
+                EmptyState { visible: !Store.busy; width: 340; icon: win.section === "installed" ? "browser-download-symbolic" : Icons.search
+                             title: win.section === "installed" ? qsTr("No hay software instalado") : qsTr("Sin resultados") }
             }
         }
         // Indicador de «deslizar para actualizar»: aparece al tirar y gira mientras se carga
@@ -312,7 +313,7 @@ AppWindow {
         z: 50
         visible: opacity > 0
         opacity: open ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.dur(140) } }
+        Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
         SheetScrim { anchors.fill: parent; anchors.topMargin: -win.titlebarHeight; level: 1 }
         MouseArea { anchors.fill: parent; onClicked: { pwDialog.open = false; win.pending = null } }
         Rectangle {
@@ -352,7 +353,7 @@ AppWindow {
     Rectangle {
         z: 40
         visible: opacity > 0; opacity: Store.busy ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.d(180) } }
+        Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
         anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 18
         width: 300; height: 52; radius: 14
         color: Theme.popupFill; border.width: 1; border.color: Theme.hairline

@@ -28,7 +28,7 @@ Item {
             width: s; height: Math.max(1.5, s * (index % 3 ? 1.6 : 1) * Math.abs(Math.cos(w * spin)))   // se ve de canto al voltear
             radius: index % 5 === 0 ? s / 2 : 1.5
             x: (side ? cf.width : 0) + vx * drag / 1.1 + 14 * Math.sin(w * 3 + index); y: cf.height + (vy * drag / 1.9 * 1.55) + cf.height * 0.30 * w * w * 0.9
-            color: ["#FF453A", "#FF9F0A", "#FFD60A", "#30D158", "#0A84FF", "#BF5AF2", "#FF6FB5"][index % 7]
+            color: [Theme.red, Theme.orange, Theme.yellow, Theme.green, Theme.blue, Theme.purple, "#FF6FB5"][index % 7]
             rotation: (Math.floor(cf.rnd(index, 6) * 4) - 2) * 18 + w * 60 * (index % 2 ? 1 : -1)
             opacity: Math.min(1, Math.max(0, (3.3 - cf.t) * 1.6)); antialiasing: true
         }

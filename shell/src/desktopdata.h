@@ -133,7 +133,7 @@ public:
     Q_INVOKABLE static QString calculate(const QString &expr);   // «2+2*3» → «8»; vacío si no es una operación
     Q_INVOKABLE void open(const QString &path);              // xdg-open
     // Dirección de la miniatura (fotos) o del dibujo guardado (SVG) de un archivo: la sirve MiniProvider
-    Q_INVOKABLE static QString mini(const QString &path);
+    Q_INVOKABLE static QString mini(const QString &path, const QString &tint = {});
     Q_INVOKABLE static QString iconPath(const QString &name); // ruta del icono del tema (vacía si no existe)
     // Emblema de un archivo (como Finder): "alias" si es un enlace, "lock" si no se puede modificar, "" si nada
     Q_INVOKABLE static bool folderHasItems(const QString &path);   // algo visible dentro (para el icono de carpeta)

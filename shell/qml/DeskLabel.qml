@@ -15,7 +15,7 @@ Item {
     property real pixelSize: 13
     implicitWidth: maxW
     implicitHeight: main.height
-    readonly property color ink: selected ? "white" : plain ? Theme.textPrimary : !light ? "white" : "#1D1D1F"
+    readonly property color ink: selected ? "white" : plain ? Theme.textPrimary : !light ? "white" : Theme.ink
     FontMetrics { id: fm; font: main.font }
     // Corte en dos líneas: por el último espacio o guion que quepa; si no hay, por la letra que ya no cabe
     readonly property string shown: {

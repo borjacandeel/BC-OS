@@ -19,7 +19,7 @@ Item {
         visible: opacity > 0
         opacity: tip.show && tip.text !== "" ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Theme.d(tip.show ? 140 : 90) } }
-        width: lbl.implicitWidth + 14; height: lbl.implicitHeight + 6; radius: 5
+        width: lbl.implicitWidth + 14; height: lbl.implicitHeight + 6; radius: 6
         x: Math.round((tip.width - width) / 2)
         y: tip.below ? tip.height + 6 : -height - 6
         color: Theme.dark ? Qt.rgba(0.17, 0.17, 0.19, 0.96) : Qt.rgba(0.97, 0.97, 0.98, 0.97)

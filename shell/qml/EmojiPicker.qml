@@ -8,7 +8,7 @@ Item {
     anchors.fill: parent
     visible: opacity > 0
     opacity: UiState.emojiOpen ? 1 : 0
-    Behavior on opacity { NumberAnimation { duration: Theme.d(150); easing: Theme.springSmooth } }
+    Behavior on opacity { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
     readonly property real s: Theme.s
     function px(v) { return Math.round(v * s) }
     property int cat: 0
@@ -101,7 +101,7 @@ Item {
         width: px(360); height: px(48) + px(24) + Math.ceil(7 * grid.cell) + px(44)     // siete filas enteras: ninguna a medias al abrir
         anchors.horizontalCenter: parent.horizontalCenter; y: parent.height * 0.22
         scale: UiState.emojiOpen ? 1 : 0.96
-        Behavior on scale { NumberAnimation { duration: Theme.d(170); easing: Theme.springSmooth } }
+        Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
         MouseArea { anchors.fill: parent }
         Glass { anchors.fill: parent; radius: px(Theme.menuRadius); tintBoost: 0.6 }
         Rectangle {
@@ -131,7 +131,7 @@ Item {
             readonly property real cell: width / 8
             readonly property int topIdx: Math.max(0, indexAt(px(4), contentY + 1))
             onTopIdxChanged: if (!ep.query && !jump.running) ep.cat = topIdx
-            NumberAnimation { id: jump; target: grid; property: "contentY"; duration: Theme.d(320); easing: Theme.springSmooth }
+            NumberAnimation { id: jump; target: grid; property: "contentY"; duration: Theme.tSlow; easing: Theme.springSmooth }
             function go(i) {
                 const it = itemAtIndex(i); if (!it) { positionViewAtIndex(i, ListView.Beginning); return }
                 jump.stop(); jump.from = contentY
@@ -154,7 +154,7 @@ Item {
                             width: grid.cell; height: grid.cell
                             opacity: Theme.edge(grid, sec.y + px(24) + y, height)      // se desvanecen al salir, en vez de cortarse
                             Rectangle { anchors.fill: parent; anchors.margins: px(2); radius: px(8); color: Theme.accent; opacity: ema.containsMouse ? 0.35 : 0 }
-                            Text { anchors.centerIn: parent; text: modelData[0]; font.pixelSize: px(24); color: Theme.label; font.family: Theme.emojiFont }
+                            Text { anchors.centerIn: parent; text: modelData[0]; font.pixelSize: px(22); color: Theme.label; font.family: Theme.emojiFont }
                             MouseArea { id: ema; anchors.fill: parent; hoverEnabled: true; onClicked: ep.pick(modelData[0]) }
                         }
                     }
@@ -190,7 +190,7 @@ Item {
                     required property var modelData
                     required property int index
                     width: px(34); height: px(28); radius: px(7)
-                    Behavior on color { ColorAnimation { duration: Theme.d(150) } }
+                    Behavior on color { ColorAnimation { duration: Theme.tFast } }
                     color: ep.cat === index && !ep.query ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.3) : "transparent"
                     Text { anchors.centerIn: parent; text: modelData.icon; font.pixelSize: px(16); font.family: Theme.emojiFont }
                     MouseArea { anchors.fill: parent; onClicked: { search.text = ""; ep.cat = index; grid.go(index) } }

@@ -45,7 +45,7 @@ AppWindow {
                     property string icon; property bool on: true; signal go()
                     width: 36; height: 36
                     Rectangle { anchors.fill: parent; anchors.margins: 3; radius: height / 2; color: nbM.pressed ? Theme.fillPressed : Theme.fillHover; opacity: nbM.containsMouse && nb.on ? 1 : 0
-                                Behavior on opacity { NumberAnimation { duration: Theme.dur(120) } } }
+                                Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
                     Icon { anchors.centerIn: parent; name: nb.icon; size: 20; color: Theme.textPrimary; opacity: nb.on ? 1 : 0.38 }
                     MouseArea { id: nbM; anchors.fill: parent; hoverEnabled: true; onClicked: if (nb.on) nb.go() }
                 }
@@ -57,7 +57,7 @@ AppWindow {
             Text { x: 85; anchors.verticalCenter: parent.verticalCenter; text: win.pageName; color: Theme.textPrimary
                    font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.Bold
                    opacity: win.page === 0 && pageFlick.contentY < 100 ? 0 : 1
-                   Behavior on opacity { NumberAnimation { duration: Theme.dur(160) } } }
+                   Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
         }
     ]
     readonly property var keys: ({ about: 5, acerca: 5, red: 2, sonido: 1, energia: 3, usuarios: 4, aspecto: 6, dock: 7, fondo: 8, notificaciones: 9, general: 0,
@@ -83,36 +83,36 @@ AppWindow {
     // Secciones de la barra lateral, en el orden de macOS. c: color del símbolo; g: glifo dibujado aquí
     readonly property string grey: "#A8A8AD"
     readonly property var pages: [
-        { idx: 10, name: qsTr("Wi-Fi"), icon: "network-wireless-signal-excellent-fill-symbolic", c: "#0A84FF" },
-        { idx: 11, name: qsTr("Bluetooth"), icon: "bluetooth-active-symbolic", c: "#0A84FF" },
-        { idx: 2, name: qsTr("Red"), icon: "preferences-locale-symbolic", c: "#0A84FF" },
-        { idx: 3, name: qsTr("Batería"), icon: "battery-level-100-fill-symbolic", c: "#30D158" },
+        { idx: 10, name: qsTr("Wi-Fi"), icon: "network-wireless-signal-excellent-fill-symbolic", c: Theme.blue },
+        { idx: 11, name: qsTr("Bluetooth"), icon: "bluetooth-active-symbolic", c: Theme.blue },
+        { idx: 2, name: qsTr("Red"), icon: "preferences-locale-symbolic", c: Theme.blue },
+        { idx: 3, name: qsTr("Batería"), icon: "battery-level-100-fill-symbolic", c: Theme.green },
         { sep: true },
         { idx: 0, name: qsTr("General"), icon: "emblem-system-symbolic", c: grey },
-        { idx: 15, name: qsTr("Accesibilidad"), icon: "preferences-accessibility-symbolic", c: "#0A84FF" },
+        { idx: 15, name: qsTr("Accesibilidad"), icon: "preferences-accessibility-symbolic", c: Theme.blue },
         { idx: 6, name: qsTr("Aspecto"), icon: "", g: "aspecto", c: "white" },
         { idx: 16, name: qsTr("Barra de menús"), icon: "control-center-symbolic", c: grey },
         { idx: 7, name: qsTr("Escritorio y Dock"), icon: "", g: "dock", c: "#F2F2F7" },
         { idx: 8, name: qsTr("Fondo de pantalla"), icon: "", g: "fondo", c: "#32D3E6" },
-        { idx: 12, name: qsTr("Pantallas"), icon: "brightness-high-symbolic", c: "#0A84FF" },
+        { idx: 12, name: qsTr("Pantallas"), icon: "brightness-high-symbolic", c: Theme.blue },
         { sep: true },
-        { idx: 9, name: qsTr("Notificaciones"), icon: "notification-fill-symbolic", c: "#FF453A" },
-        { idx: 1, name: qsTr("Sonido"), icon: "audio-volume-high-fill-symbolic", c: "#FF375F" },
+        { idx: 9, name: qsTr("Notificaciones"), icon: "notification-fill-symbolic", c: Theme.red },
+        { idx: 1, name: qsTr("Sonido"), icon: "audio-volume-high-fill-symbolic", c: Theme.pink },
         { sep: true },
         { idx: 13, name: qsTr("Teclado"), icon: "input-keyboard-symbolic", c: grey },
-        { idx: 23, name: qsTr("Huella y contraseña"), icon: "fingerprint-symbolic", c: "#FF375F" },
-        { idx: 4, name: qsTr("Usuarios"), icon: "system-users-symbolic", c: "#0A84FF" }
+        { idx: 23, name: qsTr("Huella y contraseña"), icon: "fingerprint-symbolic", c: Theme.pink },
+        { idx: 4, name: qsTr("Usuarios"), icon: "system-users-symbolic", c: Theme.blue }
     ]
     // Subpáginas de «General» (g0, g1…: a qué tarjeta de enlaces pertenecen)
     readonly property var subs: [
         { idx: 5, grp: 0, name: qsTr("Información"), icon: "about-computer-symbolic", c: grey },
         { idx: 17, grp: 0, name: qsTr("Actualización de software"), icon: "software-update-symbolic", c: grey },
         { idx: 18, grp: 0, name: qsTr("Almacenamiento"), icon: "drive-harddisk-symbolic", c: grey },
-        { idx: 24, grp: 0, name: qsTr("Envío cercano"), icon: "nearby-share-symbolic", c: "#0A84FF" },
-        { idx: 21, grp: 1, name: qsTr("Instantáneas del sistema"), icon: "snapshots-symbolic", c: "#30D158" },
-        { idx: 22, grp: 1, name: qsTr("Rendimiento"), icon: "power-profile-performance-symbolic", c: "#0A84FF" },
-        { idx: 14, grp: 2, name: qsTr("Fecha y hora"), icon: "", g: "reloj", c: "#0A84FF" },
-        { idx: 19, grp: 2, name: qsTr("Idioma y región"), icon: "preferences-locale-symbolic", c: "#0A84FF" },
+        { idx: 24, grp: 0, name: qsTr("Envío cercano"), icon: "nearby-share-symbolic", c: Theme.blue },
+        { idx: 21, grp: 1, name: qsTr("Instantáneas del sistema"), icon: "snapshots-symbolic", c: Theme.green },
+        { idx: 22, grp: 1, name: qsTr("Rendimiento"), icon: "power-profile-performance-symbolic", c: Theme.blue },
+        { idx: 14, grp: 2, name: qsTr("Fecha y hora"), icon: "", g: "reloj", c: Theme.blue },
+        { idx: 19, grp: 2, name: qsTr("Idioma y región"), icon: "preferences-locale-symbolic", c: Theme.blue },
         { idx: 20, grp: 2, name: qsTr("Inicio de sesión"), icon: "login-items-symbolic", c: grey }
     ]
     // Ajustes sueltos que encuentra el buscador, con la página donde están
@@ -180,30 +180,33 @@ AppWindow {
     component Switch: Rectangle {
         id: sw
         opacity: enabled ? 1 : 0.38   // deshabilitado: atenuado, como macOS
-        Behavior on opacity { NumberAnimation { duration: Theme.dur(160) } }
+        Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
         property bool on: false
         signal toggled(bool v)
         width: Theme.gg ? 38 : 46; height: Theme.gg ? 22 : 28; radius: height / 2
         color: on ? (Theme.gg ? Theme.accent : "#34C759") : (Theme.lightUi ? Qt.rgba(0, 0, 0, 0.12) : Qt.rgba(1, 1, 1, 0.22))
-        Behavior on color { ColorAnimation { duration: Theme.dur(160) } }
+        Behavior on color { ColorAnimation { duration: Theme.tFast } }
         // Tirador: al pulsar se estira hacia el centro, como el de macOS
         Rectangle { y: 2; x: sw.on ? sw.width - width - 2 : 2; width: (sw.height - 4) * (swM.pressed ? 1.3 : 1); height: sw.height - 4; radius: height / 2; color: "white"
                     border.width: Theme.lightUi ? 0.5 : 0; border.color: Qt.rgba(0, 0, 0, 0.15)
-                    Behavior on x { NumberAnimation { duration: Theme.dur(160); easing: Theme.springSmooth } }
-                    Behavior on width { NumberAnimation { duration: Theme.dur(120); easing: Theme.springSmooth } } }
+                    Behavior on x { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
+                    Behavior on width { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } } }
         // Brillo breve al activarse (como las casillas y conmutadores de macOS)
         Rectangle { anchors.fill: parent; anchors.margins: -3; radius: height / 2; color: "transparent"; border.width: 3
                     border.color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.45); opacity: 0
                     SequentialAnimation on opacity { id: glow; running: false
-                        NumberAnimation { to: 1; duration: Theme.d(90) } NumberAnimation { to: 0; duration: Theme.d(220); easing: Theme.springSmooth } } }
+                        NumberAnimation { to: 1; duration: Theme.tPress } NumberAnimation { to: 0; duration: Theme.tBase; easing: Theme.springSmooth } } }
         onOnChanged: if (on) glow.restart()
         MouseArea { id: swM; anchors.fill: parent; enabled: sw.enabled; onClicked: sw.toggled(!sw.on) }
+        // Nombre: el texto de su fila
+        readonly property string rowName: { for (let p = parent, i = 0; p && i < 3; p = p.parent, i++) if (typeof p.label === "string" && p.label) return p.label; return "" }
+        KeyFocus { role: Accessible.CheckBox; on: sw.on; name: sw.rowName; onPress: sw.toggled(!sw.on) }
     }
     // Deslizador como el de macOS 27: pista fina y tirador en cápsula blanca con sombra
     component GSlider: Item {
         id: gs
         opacity: enabled ? 1 : 0.38   // deshabilitado: atenuado, como macOS
-        Behavior on opacity { NumberAnimation { duration: Theme.dur(160) } }
+        Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
         property real value: 0
         property int dots: 0           // puntos de referencia bajo la pista, sin encajar (deslizador de Liquid Glass)
         property int ticks: 0          // marcas de graduación bajo la pista (como macOS); con marcas, el valor encaja en ellas
@@ -243,7 +246,7 @@ AppWindow {
         signal picked(int i)
         function open() { popMenu.show(pb, options, current, (i) => pb.picked(i)) }
         opacity: enabled ? 1 : 0.38
-        Behavior on opacity { NumberAnimation { duration: Theme.dur(160) } }
+        Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
         width: pbR.width + 28; height: 26
         Row { id: pbR; anchors.right: pbC.left; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter; spacing: 8
               Rectangle { visible: pb.dots.length > 0; anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; radius: 8; color: pb.dots[Math.max(0, pb.current)] || "transparent" }
@@ -255,6 +258,7 @@ AppWindow {
             Icon { anchors.horizontalCenter: parent.horizontalCenter; y: 1; name: "pan-up-symbolic"; size: 11; color: Theme.textPrimary }
             Icon { anchors.horizontalCenter: parent.horizontalCenter; y: 8; name: "pan-down-symbolic"; size: 11; color: Theme.textPrimary } }
         MouseArea { id: pbM; anchors.fill: parent; anchors.margins: -4; hoverEnabled: true; onPressed: pb.open() }
+        KeyFocus { radius: 8; role: Accessible.ComboBox; name: pb.options[pb.current] || pb.placeholder; onPress: pb.open() }
     }
     Item {
         id: popMenu
@@ -295,8 +299,9 @@ AppWindow {
         border.width: Theme.lightUi ? 0.5 : 0; border.color: Qt.rgba(0, 0, 0, 0.15)
         Text { id: sbT; anchors.centerIn: parent; text: sb.text; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
         scale: sbM.pressed ? 0.96 : 1
-        Behavior on scale { NumberAnimation { duration: Theme.dur(90) } }
+        Behavior on scale { NumberAnimation { duration: Theme.tPress } }
         MouseArea { id: sbM; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: sb.clicked() }
+        KeyFocus { name: sb.text; onPress: sb.clicked() }
     }
     // Tesela casi negra con el símbolo en color, como los iconos de Ajustes de macOS 27
     component SymTile: Rectangle {
@@ -351,6 +356,7 @@ AppWindow {
         Label { anchors.right: lrC.left; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; text: lr.note; color: Theme.textSecondary }
         Icon { id: lrC; anchors.right: parent.right; anchors.rightMargin: 7; anchors.verticalCenter: parent.verticalCenter; name: "pan-end-symbolic"; size: 15; color: Theme.textSecondary; opacity: 0.7 }
         MouseArea { id: lrM; anchors.fill: parent; onClicked: win.page = lr.m.idx }
+        KeyFocus { gap: -3; name: lr.m.name || ""; onPress: win.page = lr.m.idx }
     }
     component SwRow: Row2 {
         id: swr
@@ -442,8 +448,8 @@ AppWindow {
     ParallelAnimation {
         id: pageIn
         property int dir: 1
-        NumberAnimation { target: pageShift; property: "x"; from: 18 * pageIn.dir; to: 0; duration: Theme.d(240); easing: Theme.springSmooth }
-        NumberAnimation { target: pageFlick; property: "opacity"; from: 0.25; to: 1; duration: Theme.d(200); easing: Theme.springSmooth }
+        NumberAnimation { target: pageShift; property: "x"; from: 18 * pageIn.dir; to: 0; duration: Theme.tBase; easing: Theme.springSmooth }
+        NumberAnimation { target: pageFlick; property: "opacity"; from: 0.25; to: 1; duration: Theme.tBase; easing: Theme.springSmooth }
     }
     // Cada panel se crea la primera vez que se entra en él y después se conserva (antes se creaban los 25 al abrir)
     component Page: Loader {
@@ -511,7 +517,7 @@ AppWindow {
                                 required property var modelData
                                 readonly property bool sel: Settings.appearance === modelData.v
                                 width: 68; height: 66
-                                Rectangle { visible: ap.sel; x: -3; y: -3; width: 74; height: 52; radius: 11; color: Theme.accent }
+                                Rectangle { visible: ap.sel; x: -3; y: -3; width: 74; height: 52; radius: 12; color: Theme.accent }
                                 Desk { night: ap.modelData.v === "dark" }
                                 Item { visible: ap.modelData.v === "auto"; x: 34; width: 34; height: 46; clip: true; Desk { x: -34; night: true } }
                                 Text { anchors.horizontalCenter: parent.horizontalCenter; y: 50; text: ap.modelData.t; font.family: Theme.fontFamily; font.pixelSize: 11
@@ -533,7 +539,7 @@ AppWindow {
                                 source: win.page !== 6 ? "" : "image://redonda/12@284/50/" + (Settings.wallpaper !== "" ? Settings.wallpaper : ":/BCShell/assets/wallpaper-default.png") }
                         component Pill: Rectangle {
                             // Tinta del cristal: oscura si el cristal está tintado o el aspecto es claro (fondo claro detrás)
-                            readonly property color ink: Theme.dark ? "white" : "#1D1D1F"
+                            readonly property color ink: Theme.dark ? "white" : Theme.ink
                             y: 8; height: 36; radius: 18
                             color: Theme.dark ? Qt.rgba(0.10, 0.10, 0.15, 0.30 + 0.60 * Settings.glassTint) : Qt.rgba(1, 1, 1, 0.18 + 0.62 * Settings.glassTint)
                             border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(1, 1, 1, 0.7)
@@ -565,9 +571,9 @@ AppWindow {
             }
             Section { text: qsTr("Tema") }
             // Colores de énfasis de macOS; «o»: el tono que guardaban las versiones anteriores
-            readonly property var accents: [ { c: "#007AFF", o: "#0A84FF", n: qsTr("Azul") }, { c: "#953D96", o: "#BF5AF2", n: qsTr("Morado") }, { c: "#F74F9E", o: "#FF375F", n: qsTr("Rosa") },
-                                     { c: "#E0383E", o: "#FF453A", n: qsTr("Rojo") }, { c: "#F7821B", o: "#FF9F0A", n: qsTr("Naranja") }, { c: "#FFC726", o: "#FFD60A", n: qsTr("Amarillo") },
-                                     { c: "#62BA46", o: "#30D158", n: qsTr("Verde") }, { c: "#8C8C8C", o: "#8E8E93", n: qsTr("Grafito") } ]
+            readonly property var accents: [ { c: "#007AFF", o: Theme.blue, n: qsTr("Azul") }, { c: "#953D96", o: Theme.purple, n: qsTr("Morado") }, { c: "#F74F9E", o: Theme.pink, n: qsTr("Rosa") },
+                                     { c: "#E0383E", o: Theme.red, n: qsTr("Rojo") }, { c: "#F7821B", o: Theme.orange, n: qsTr("Naranja") }, { c: "#FFC726", o: Theme.yellow, n: qsTr("Amarillo") },
+                                     { c: "#62BA46", o: Theme.green, n: qsTr("Verde") }, { c: "#8C8C8C", o: Theme.gray, n: qsTr("Grafito") } ]
             function which(v) { const u = v.toUpperCase(); return accents.findIndex(a => a.c === u || a.o === u) }
             Group {
                 Item {
@@ -616,6 +622,33 @@ AppWindow {
                                 onPicked: (i) => Settings.highlight = i === 0 ? "" : pageCol6.accents[i - 1].c } }
             }
             Group {
+                // Estilo de los iconos: dos muestras con el icono de Archivos
+                Item {
+                    width: parent.width; height: 70
+                    Label { x: 10; y: 11; text: qsTr("Estilo de los iconos") }
+                    Row {
+                        anchors.right: parent.right; anchors.rightMargin: 10; y: 12; spacing: 16
+                        Repeater {
+                            model: [ { v: "", t: qsTr("Por omisión") }, { v: "tintado", t: qsTr("Tintado") } ]
+                            Item {
+                                id: is
+                                required property var modelData
+                                readonly property bool sel: Settings.iconStyle === modelData.v
+                                width: isT.implicitWidth; height: 52
+                                Rectangle { visible: is.sel; anchors.horizontalCenter: parent.horizontalCenter; y: -4; width: 38; height: 38; radius: 12; color: "transparent"; border.width: 3; border.color: Theme.accent }
+                                Image { anchors.horizontalCenter: parent.horizontalCenter; y: -2; width: 34; height: 34; sourceSize: Qt.size(96, 96); smooth: true; mipmap: true
+                                        source: Quick.mini(":/BCShell/apps/system-file-manager.svg", is.modelData.v === "" ? "" : "" + AppConfig.accent) }
+                                Text { id: isT; y: 36; text: is.modelData.t; font.family: Theme.fontFamily; font.pixelSize: 11
+                                       font.weight: is.sel ? Font.DemiBold : Font.Normal; color: is.sel ? Theme.textPrimary : Theme.textSecondary }
+                                MouseArea { anchors.fill: parent; anchors.margins: -4; onClicked: Settings.iconStyle = is.modelData.v }
+                                KeyFocus { radius: 8; role: Accessible.RadioButton; on: is.sel; name: is.modelData.t; onPress: Settings.iconStyle = is.modelData.v }
+                            }
+                        }
+                    }
+                }
+                Hint { visible: Settings.iconStyle === "tintado"; padding: 10; topPadding: 0; text: qsTr("Los iconos toman el color de énfasis.") }
+            }
+            Group {
                 // Estilo de los widgets: cuatro miniaturas, como «Estilo de los iconos y widgets»
                 Item {
                     width: parent.width; height: 70
@@ -623,7 +656,7 @@ AppWindow {
                     Row {
                         anchors.right: parent.right; anchors.rightMargin: 10; y: 12; spacing: 16
                         Repeater {
-                            model: [ { v: "", t: qsTr("Por omisión"), a: "#3E9BFF", b: "#1459D6", s: "#FFD60A", n: "white" }, { v: "oscuro", t: qsTr("Oscuro"), a: "#2C2C30", b: "#0E0E10", s: "#FFC21F", n: "#EDEDF0" },
+                            model: [ { v: "", t: qsTr("Por omisión"), a: "#3E9BFF", b: "#1459D6", s: Theme.yellow, n: "white" }, { v: "oscuro", t: qsTr("Oscuro"), a: "#2C2C30", b: "#0E0E10", s: "#FFC21F", n: "#EDEDF0" },
                                      { v: "traslucido", t: qsTr("Traslúcido"), a: "#5A5A60", b: "#2B2B2F", s: "#C9C9CE", n: "#F2F2F5" }, { v: "tintado", t: qsTr("Tintado"), a: "#1B1F2A", b: "#0B0D14", s: "", n: "" } ]
                             Item {
                                 id: ws
@@ -632,7 +665,7 @@ AppWindow {
                                 readonly property color sun: modelData.s || Qt.darker(Theme.accent, 1.5)
                                 readonly property color cloud: modelData.n || Theme.accent
                                 width: wsT.implicitWidth; height: 52
-                                Rectangle { visible: ws.sel; anchors.horizontalCenter: parent.horizontalCenter; y: -4; width: 38; height: 38; radius: 11; color: "transparent"; border.width: 3; border.color: Theme.accent }
+                                Rectangle { visible: ws.sel; anchors.horizontalCenter: parent.horizontalCenter; y: -4; width: 38; height: 38; radius: 12; color: "transparent"; border.width: 3; border.color: Theme.accent }
                                 RoundGrad { anchors.horizontalCenter: parent.horizontalCenter; width: 30; height: 30; radius: 8; from: ws.modelData.a; to: ws.modelData.b
                                     Rectangle { x: 14; y: 7; width: 9; height: 9; radius: 4.5; color: ws.sun }
                                     Rectangle { x: 6; y: 15; width: 18; height: 8; radius: 4; color: ws.cloud }
@@ -726,7 +759,7 @@ AppWindow {
                        Switch { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
                                 on: Settings.dockShowRecent; onToggled: (v) => Settings.dockShowRecent = v } }
                 Row2 { label: qsTr("Restablecer las apps del Dock"); value: ""
-                       Rectangle { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; width: 110; height: 26; radius: 7; color: Theme.tileFill
+                       Rectangle { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; width: 110; height: 26; radius: 8; color: Theme.tileFill
                                    Text { anchors.centerIn: parent; text: qsTr("Restablecer"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                                    MouseArea { anchors.fill: parent; onClicked: Settings.dockApps = [] } } }
             }
@@ -736,7 +769,7 @@ AppWindow {
                        Switch { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
                                 on: Settings.widgets; onToggled: (v) => Settings.widgets = v } }
                 Row2 { label: qsTr("Volver a colocar los widgets en su columna"); value: ""
-                       Rectangle { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; width: 110; height: 26; radius: 7; color: Theme.tileFill
+                       Rectangle { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; width: 110; height: 26; radius: 8; color: Theme.tileFill
                                    Text { anchors.centerIn: parent; text: qsTr("Colocar"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                                    MouseArea { anchors.fill: parent; onClicked: { let l = {}; try { l = JSON.parse(Settings.widgetLayout || "{}") } catch (e) {}
                                                                                  for (const k of ["baterias", "app", "recordatorios", "tiempo", "calendario", "reloj", "musica", "fotos"]) delete l[k]; Settings.widgetLayout = JSON.stringify(l) } } } }
@@ -806,7 +839,7 @@ AppWindow {
                                 Rectangle { anchors.fill: wimg; anchors.margins: -10; radius: 10 + (parent.sel ? 6 : 9); color: "transparent"; border.width: 10
                                             border.color: Theme.gg && !win.active ? Theme.windowBgInactive : Theme.windowFill }
                                 // Elegido: anillo del color de acento separado de la foto, como macOS
-                                Rectangle { anchors.fill: parent; radius: 11; color: "transparent"; border.width: 3; border.color: Theme.accent; visible: parent.sel }
+                                Rectangle { anchors.fill: parent; radius: 12; color: "transparent"; border.width: 3; border.color: Theme.accent; visible: parent.sel }
                                 MouseArea { anchors.fill: parent; onClicked: Settings.wallpaper = (modelData === "liquid-abismo.jpg" ? "" : parent.path) }
                             }
                         }
@@ -844,7 +877,7 @@ AppWindow {
                         model: Quick.networks
                         Rectangle {
                             required property var modelData
-                            width: wl.width; height: 36; radius: 7; color: wm.containsMouse ? Theme.fillHover : "transparent"
+                            width: wl.width; height: 36; radius: 8; color: wm.containsMouse ? Theme.fillHover : "transparent"
                             Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; size: 16; color: Theme.textPrimary
                                    name: Icons.networkIcon(true, false, SystemStatus.signalBars(modelData.signal)) }
                             Label { x: 36; anchors.verticalCenter: parent.verticalCenter; text: modelData.ssid; font.weight: modelData.active ? Font.DemiBold : Font.Normal }
@@ -891,7 +924,7 @@ AppWindow {
                         model: Quick.btDevices
                         Rectangle {
                             required property var modelData
-                            width: bl.width; height: 36; radius: 7; color: bm2.containsMouse ? Theme.fillHover : "transparent"
+                            width: bl.width; height: 36; radius: 8; color: bm2.containsMouse ? Theme.fillHover : "transparent"
                             Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: "bluetooth-active-symbolic"; size: 16; color: modelData.connected ? Theme.accent : Theme.textSecondary }
                             Label { x: 36; anchors.verticalCenter: parent.verticalCenter; text: modelData.name }
                             Rectangle { anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter
@@ -1388,8 +1421,8 @@ AppWindow {
                     Item {
                         width: 76; height: 76; anchors.horizontalCenter: parent.horizontalCenter; y: 16
                         Icon { anchors.fill: parent; name: "fingerprint-symbolic"; size: 76; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.15) }
-                        Item { anchors.bottom: parent.bottom; width: 76; clip: true; height: 76 * Fingerprints.done / Math.max(1, Fingerprints.stages); Behavior on height { NumberAnimation { duration: Theme.d(420); easing: Theme.springSmooth } }
-                               Icon { anchors.bottom: parent.bottom; width: 76; height: 76; name: "fingerprint-symbolic"; size: 76; color: "#FF375F" } }
+                        Item { anchors.bottom: parent.bottom; width: 76; clip: true; height: 76 * Fingerprints.done / Math.max(1, Fingerprints.stages); Behavior on height { NumberAnimation { duration: Theme.tSlower; easing: Theme.springSmooth } }
+                               Icon { anchors.bottom: parent.bottom; width: 76; height: 76; name: "fingerprint-symbolic"; size: 76; color: Theme.pink } }
                     }
                     Text { anchors.horizontalCenter: parent.horizontalCenter; y: 102; text: Fingerprints.nameOf(Fingerprints.enrolling); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold }
                     Text { anchors.horizontalCenter: parent.horizontalCenter; y: 121; text: Fingerprints.hint !== "" ? Fingerprints.hint : qsTr("Apoya el dedo en el lector"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
@@ -1441,10 +1474,10 @@ AppWindow {
             function rescan() { reT.n = 0; reT.restart() }
             Timer { id: reT; property int n: 0; interval: 1500; repeat: true; onTriggered: { Quick.scanStorage(); if (++n >= 4) stop() } }
             Connections { target: Quick; function onStorageScanned(m) { disk.sizes = m } }
-            readonly property var cats: [ { k: "documentos", t: qsTr("Documentos"), c: "#FF9F0A", i: "folder-documents-symbolic", p: "Documentos" }, { k: "descargas", t: qsTr("Descargas"), c: "#0A84FF", i: "folder-download-symbolic" },
-                                          { k: "imagenes", t: qsTr("Imágenes"), c: "#FFD60A", i: "folder-pictures-symbolic" }, { k: "musica", t: qsTr("Música"), c: "#FF375F", i: "folder-music-symbolic" },
-                                          { k: "videos", t: qsTr("Vídeos"), c: "#BF5AF2", i: "folder-videos-symbolic" }, { k: "papelera", t: qsTr("Papelera"), c: "#30D158", i: "user-trash-symbolic" },
-                                          { k: "paquetes", t: qsTr("Paquetes descargados"), c: "#64D2FF", i: "browser-download-symbolic" }, { k: "sistema", t: qsTr("BC OS, apps y otros datos"), c: "#8E8E93", i: "emblem-system-symbolic" } ]
+            readonly property var cats: [ { k: "documentos", t: qsTr("Documentos"), c: Theme.orange, i: "folder-documents-symbolic", p: "Documentos" }, { k: "descargas", t: qsTr("Descargas"), c: Theme.blue, i: "folder-download-symbolic" },
+                                          { k: "imagenes", t: qsTr("Imágenes"), c: Theme.yellow, i: "folder-pictures-symbolic" }, { k: "musica", t: qsTr("Música"), c: Theme.pink, i: "folder-music-symbolic" },
+                                          { k: "videos", t: qsTr("Vídeos"), c: Theme.purple, i: "folder-videos-symbolic" }, { k: "papelera", t: qsTr("Papelera"), c: Theme.green, i: "user-trash-symbolic" },
+                                          { k: "paquetes", t: qsTr("Paquetes descargados"), c: Theme.cyan, i: "browser-download-symbolic" }, { k: "sistema", t: qsTr("BC OS, apps y otros datos"), c: Theme.gray, i: "emblem-system-symbolic" } ]
             // Lo que no es de ninguna carpeta (sistema, apps y otros datos) es el resto de lo usado
             readonly property var list: { const s = sizes || {}; let sum = 0; for (const k in s) sum += s[k]
                 return cats.map(c => ({ k: c.k, t: c.t, c: c.c, i: c.i, b: c.k === "sistema" ? Math.max(0, Monitor.diskUsed - sum) : (s[c.k] || 0) })).filter(c => c.b > 0).sort((a, b) => b.b - a.b) }

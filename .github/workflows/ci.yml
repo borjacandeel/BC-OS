@@ -178,3 +178,18 @@ jobs:
         # Render por software y plataforma offscreen: no hace falta GPU ni servidor gráfico.
         # --no-tests=error evita un «verde» falso si CMake no registró ninguna prueba.
         run: QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software ctest --test-dir shell/build --output-on-failure --no-tests=error
+      # Aviso (nunca un fallo) si el escritorio gasta más CPU, tarda más por fotograma u ocupa más memoria que en los
+      # últimos commits de la rama principal. El historial viaja en la caché de Actions.
+      - name: Medidas anteriores
+        if: steps.shell.outputs.existe == 'true'
+        uses: actions/cache@v4
+        with:
+          path: medidas
+          key: medidas-${{ github.sha }}
+          restore-keys: medidas-
+      - name: ¿Va más lento?
+        if: steps.shell.outputs.existe == 'true'
+        run: |
+          mkdir -p medidas
+          timeout 600 bash tools/bench/render-bench.sh "$PWD/shell/build/bc-shell" medida.csv 3 || true
+          python3 tools/bench/comparar.py medida.csv medidas/historial.json "$GITHUB_SHA" || true

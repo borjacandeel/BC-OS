@@ -21,6 +21,8 @@ qt6-declarative
 qt6-wayland
 qt6-svg
 qtermwidget
+# Apps Qt de terceros con la paleta y los controles de BC (bc-appearance escribe su configuración)
+qt6ct
 inter-font
 ttf-cascadia-code-nerd
 ttf-dejavu

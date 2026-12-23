@@ -21,9 +21,13 @@ Rectangle {
         x: seg ? row.x + seg.x : 0; width: seg ? seg.width : 0; y: 3; height: parent.height - 6; radius: height / 2
         color: Theme.dark ? Qt.rgba(1, 1, 1, 0.13) : "white"
         border.width: Theme.dark ? 0 : 1; border.color: Qt.rgba(0, 0, 0, 0.06)
-        Behavior on x { enabled: s.visible; NumberAnimation { duration: Theme.dur(260); easing: Theme.springSmooth } }
-        Behavior on width { enabled: s.visible; NumberAnimation { duration: Theme.dur(260); easing: Theme.springSmooth } }
+        Behavior on x { enabled: s.visible; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
+        Behavior on width { enabled: s.visible; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
     }
+    // Un solo alto con Tab; las flechas cambian de segmento
+    KeyFocus { role: Accessible.PageTabList; onPress: {}
+               Keys.onLeftPressed: if (s.idx > 0) s.picked(s.options[s.idx - 1].k)
+               Keys.onRightPressed: if (s.idx < s.options.length - 1) s.picked(s.options[s.idx + 1].k) }
     Row {
         id: row; x: 3; height: parent.height
         Repeater {
@@ -39,6 +43,7 @@ Rectangle {
                        font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Medium; opacity: ma.pressed ? 0.6 : 1 }
                 Icon { visible: !!seg.modelData.icon; anchors.centerIn: parent; name: seg.modelData.icon || ""; size: 16; color: Theme.textPrimary; opacity: ma.pressed ? 0.6 : 1 }
                 MouseArea { id: ma; anchors.fill: parent; onClicked: s.picked(seg.modelData.k) }
+                KeyFocus { tab: false; role: Accessible.RadioButton; on: s.idx === seg.index; name: seg.modelData.t || ""; onPress: s.picked(seg.modelData.k) }
             }
         }
     }

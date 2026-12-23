@@ -25,11 +25,11 @@ Item {
         opacity: sf.on ? 1 : 0
         scale: sf.on ? 1 : 0.94
         Behavior on opacity { NumberAnimation { duration: Theme.d(sf.on ? 140 : 200); easing: Theme.springSmooth } }
-        Behavior on scale { NumberAnimation { duration: Theme.d(220); easing: Theme.springSmooth } }
-        Behavior on x { enabled: frame.opacity > 0.05; NumberAnimation { duration: Theme.d(220); easing: Theme.springSmooth } }
-        Behavior on y { enabled: frame.opacity > 0.05; NumberAnimation { duration: Theme.d(220); easing: Theme.springSmooth } }
-        Behavior on width { enabled: frame.opacity > 0.05; NumberAnimation { duration: Theme.d(220); easing: Theme.springSmooth } }
-        Behavior on height { enabled: frame.opacity > 0.05; NumberAnimation { duration: Theme.d(220); easing: Theme.springSmooth } }
+        Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
+        Behavior on x { enabled: frame.opacity > 0.05; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
+        Behavior on y { enabled: frame.opacity > 0.05; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
+        Behavior on width { enabled: frame.opacity > 0.05; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
+        Behavior on height { enabled: frame.opacity > 0.05; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
         // Brillo interior fino, como el resto del cristal
         Rectangle { anchors.fill: parent; anchors.margins: 1; radius: parent.radius - 1; color: "transparent"; border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.12) }
     }

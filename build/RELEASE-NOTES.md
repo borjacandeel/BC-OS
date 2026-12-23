@@ -17,9 +17,14 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 
 - **Inicio de sesión con tu fondo**, nítido como en la pantalla de bloqueo, y **con tu foto**: se elige en Ajustes ▸ Usuarios y sale también en el bloqueo y en Ajustes.
 - **Iconos propios para Tienda y para el instalador**, y las carpetas con algo dentro asoman sus papeles.
+- **Iconos tintados** con tu color de énfasis (Ajustes ▸ Aspecto ▸ Estilo de los iconos), y las apps de Flatpak y de terceros salen con la misma forma que las demás.
+- **Las apps Qt ajenas** (VLC, qBittorrent, KeePassXC…) toman los colores, la letra y los controles de BC, en claro y en oscuro.
+- **Todo con el teclado**: Tab recorre los botones e interruptores con un marco bien visible, y Espacio o Intro los pulsan. Los lectores de pantalla ya dicen sus nombres.
+- **Carpetas y listas vacías** con su dibujo y qué hacer, en vez de una línea de texto.
 - **`bc-diagnostico`**: un informe de arranque, apagado, gráfica, pantallas, vídeo y memoria, sin datos personales, para ver qué frena a un equipo.
 
 **Más rápido**
+- **Las actualizaciones bajan solo lo que cambia**: los fondos (48 MB) van en su propio paquete y lo que no cambia no se vuelve a descargar.
 - **Archivos abre las carpetas grandes un 30 % antes** (1 560 elementos: de 39 a 27 ms el primer fotograma) y todas las listas largas reutilizan sus filas.
 - **El escritorio ocupa menos** (de 24,6 a 20,3 MB) y se va leyendo del disco mientras escribes la contraseña.
 - **El compositor se elige midiendo la gráfica** (0,4 s, una sola vez), no por su modelo.

@@ -13,7 +13,7 @@ Item {
     readonly property real footH: px(66)
     width: px(384)
     height: headH + footH + Math.max(px(150), Math.min(px(maxH) - headH - footH, ap.core.log.count === 0 ? empty.height + px(10) : list.contentHeight + px(12)))
-    Behavior on height { enabled: ap.on; NumberAnimation { duration: Theme.d(260); easing: Theme.springSmooth } }
+    Behavior on height { enabled: ap.on; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
     function focusField() { field.forceActiveFocus() }
     Component.onCompleted: Qt.callLater(focusField)
 
@@ -66,7 +66,7 @@ Item {
             readonly property var d: JSON.parse(datos)
             width: list.width; height: yo ? bubble.height : col.height
             opacity: 0; Component.onCompleted: opacity = 1
-            Behavior on opacity { NumberAnimation { duration: Theme.d(220) } }
+            Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
             Rectangle {      // lo que pide el usuario
                 id: bubble; visible: msg.yo; anchors.right: parent.right; anchors.rightMargin: ap.px(16)
                 width: Math.min(ap.px(290), mine.implicitWidth + ap.px(26)); height: mine.height + ap.px(16); radius: Math.min(height / 2, ap.px(18)); color: Theme.accent
@@ -109,7 +109,7 @@ Item {
                     readonly property bool alive: ap.core.alerts.some(a => a.at === msg.d.fin)
                     Timer { interval: 250; repeat: true; running: cc.alive && ap.on; onTriggered: cc.queda = Math.max(0, (msg.d.fin - Date.now()) / 1000) }
                     readonly property int s: Math.ceil(queda - 0.05)
-                    Icon { x: ap.px(16); anchors.verticalCenter: parent.verticalCenter; name: "document-open-recent-symbolic"; size: ap.px(26); color: cc.alive ? "#FF9F0A" : Theme.labelTertiary }
+                    Icon { x: ap.px(16); anchors.verticalCenter: parent.verticalCenter; name: "document-open-recent-symbolic"; size: ap.px(26); color: cc.alive ? Theme.orange : Theme.labelTertiary }
                     TabularText { x: ap.px(54); anchors.verticalCenter: parent.verticalCenter; text: !cc.alive ? (cc.queda <= 0.5 ? qsTr("Terminado") : qsTr("Cancelado")) : (cc.s >= 3600 ? Math.floor(cc.s / 3600) + ":" + ap.core.two(Math.floor(cc.s % 3600 / 60)) : Math.floor(cc.s / 60)) + ":" + ap.core.two(cc.s % 60)
                                   color: Theme.label; font.family: Theme.font; font.pixelSize: ap.px(cc.alive ? 32 : 18); font.weight: Font.Medium }
                     Btn { visible: cc.alive; anchors.right: parent.right; anchors.rightMargin: ap.px(14); anchors.verticalCenter: parent.verticalCenter; icon: "window-close-symbolic"; onClicked: { ap.core.alerts = ap.core.alerts.filter(a => a.at !== msg.d.fin); ap.core.saveAlerts() } } } }

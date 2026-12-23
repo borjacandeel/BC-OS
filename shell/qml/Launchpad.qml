@@ -85,7 +85,7 @@ Item {
     function openFolderAt(i, origin) { folderOrigin = origin; openFolder = i; folderAnim.from = 0; folderAnim.to = 1; folderAnim.restart() }
     function closeFolder() { if (openFolder < 0) return; folderAnim.from = folderT; folderAnim.to = 0; folderAnim.restart() }
     property real folderT: 0
-    NumberAnimation { id: folderAnim; target: lp; property: "folderT"; duration: Theme.d(260); easing: Theme.springSmooth
+    NumberAnimation { id: folderAnim; target: lp; property: "folderT"; duration: Theme.tSlow; easing: Theme.springSmooth
                       onFinished: if (lp.folderT === 0) lp.openFolder = -1 }
     function renameFolder(i, name) {
         const list = folders.map(f => ({ name: f.name, apps: (f.apps || []).slice() }))
@@ -119,7 +119,7 @@ Item {
     onVisibleChanged: if (visible) { zoomOut.stop(); if (Render.software) zoom = 1; else { zoom = 0.94; zoomIn.restart() } }
     NumberAnimation { id: zoomIn; target: lp; property: "zoom"; to: 1; duration: Theme.d(Theme.durLaunchpad); easing: Theme.springSmooth }
     function leave() { more = false; zoomIn.stop(); if (!Render.software) zoomOut.restart() }
-    NumberAnimation { id: zoomOut; target: lp; property: "zoom"; to: 0.96; duration: Theme.d(200); easing: Theme.springSmooth }
+    NumberAnimation { id: zoomOut; target: lp; property: "zoom"; to: 0.96; duration: Theme.tBase; easing: Theme.springSmooth }
 
     // Una app (o carpeta) de la cuadrícula: icono de 60 y nombre; en lista, icono de 28, nombre y categoría
     component AppCell: Item {
@@ -156,8 +156,8 @@ Item {
             anchors.centerIn: ic; width: ic.width + px(12); height: width; radius: px(18)
             color: Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.10)
             opacity: cell.dropHere && !cell.isFolder ? 1 : 0; scale: cell.dropHere ? 1.12 : 0.9
-            Behavior on opacity { NumberAnimation { duration: Theme.d(160) } }
-            Behavior on scale { NumberAnimation { duration: Theme.d(200); easing: Theme.springSnappy } }
+            Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+            Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSnappy } }
         }
         Item {
             id: ic
@@ -172,7 +172,7 @@ Item {
                 // Los iconos traen su margen dentro: algo más grande para que el dibujo mida los 60
                 width: px(cell.row ? 32 : 68); height: width
                 sourceSize: Qt.size(width, height)
-                source: cell.app === null ? "" : (cell.app.iconPath ? Quick.mini(cell.app.iconPath)
+                source: cell.app === null ? "" : (cell.app.iconPath ? Theme.app(cell.app.iconPath)
                         : (Quick.iconPath("application-x-executable") !== "" ? Quick.mini(Quick.iconPath("application-x-executable")) : "qrc:/BCShell/apps/text-x-script.svg"))
             }
             LiveIcon { id: live; visible: live.live && !cell.isFolder; anchors.centerIn: parent; width: px(cell.row ? 32 : 68); height: width; appId: cell.app !== null ? cell.app.id : "" }
@@ -186,7 +186,7 @@ Item {
                     Repeater {
                         model: cell.isFolder ? cell.entry.apps.slice(0, 9) : []
                         Image { required property var modelData; width: Math.floor((ic.width - 2 * px(cell.row ? 3 : 6) - 2 * px(cell.row ? 1 : 2)) / 3); height: width; asynchronous: true
-                                sourceSize: Qt.size(width, height); source: modelData.iconPath ? Quick.mini(modelData.iconPath) : "" }
+                                sourceSize: Qt.size(width, height); source: modelData.iconPath ? Theme.app(modelData.iconPath) : "" }
                     }
                 }
             }
@@ -220,7 +220,7 @@ Item {
         Rectangle {
             visible: lp.editing && !cell.suggestion && cell.app !== null && cell.app.flatpak === true
             x: ic.x - px(6); y: ic.y - px(6); width: px(22); height: width; radius: width / 2
-            color: Theme.dark ? "#5A5A5E" : "#8E8E93"; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.25)
+            color: Theme.dark ? "#5A5A5E" : Theme.gray; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.25)
             Text { anchors.centerIn: parent; text: "✕"; color: "white"; font.pixelSize: px(11); font.weight: Font.Bold }
             MouseArea { anchors.fill: parent; anchors.margins: -px(4); onClicked: lp.removing = cell.app }
         }
@@ -275,7 +275,7 @@ Item {
             id: panel
             readonly property real need: grid.startY + (lp.showSuggested ? px(130) : px(12)) + Math.ceil(lp.items.length / (lp.list ? 1 : lp.cols)) * grid.cellHeight + px(14)
             y: search.height + px(11); width: parent.width; height: Math.max(px(200), Math.min(px(519), need))
-            Behavior on height { enabled: lp.visible; NumberAnimation { duration: Theme.d(220); easing: Theme.springSmooth } }
+            Behavior on height { enabled: lp.visible; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
             Glass { anchors.fill: parent; radius: px(34); tintBoost: 0.2 }
             GridView {
                 id: grid
@@ -415,7 +415,7 @@ Item {
                     Image {
                         id: fic; anchors.horizontalCenter: parent.horizontalCenter; y: px(6); width: px(62); height: width
                         sourceSize: Qt.size(width, height); asynchronous: true
-                        source: fc.modelData.iconPath ? Quick.mini(fc.modelData.iconPath) : Quick.mini(Quick.iconPath("application-x-executable"))
+                        source: fc.modelData.iconPath ? Theme.app(fc.modelData.iconPath) : Quick.mini(Quick.iconPath("application-x-executable"))
                         opacity: lp.dragApp !== null && lp.dragApp.id === fc.modelData.id ? 0.25 : 1
                         scale: fma.pressed ? 0.9 : (fma.containsMouse ? 1.04 : 1)
                         Behavior on scale { NumberAnimation { duration: Theme.d(Theme.durHover) } }
@@ -446,7 +446,7 @@ Item {
         visible: lp.dragApp !== null
         width: px(68); height: width; x: lp.dragPos.x - width / 2; y: lp.dragPos.y - height / 2
         sourceSize: Qt.size(128, 128); smooth: true; mipmap: true; opacity: 0.92
-        source: lp.dragApp && lp.dragApp.iconPath ? Quick.mini(lp.dragApp.iconPath) : ""
+        source: lp.dragApp && lp.dragApp.iconPath ? Theme.app(lp.dragApp.iconPath) : ""
     }
 
     // Confirmación al borrar (como macOS)

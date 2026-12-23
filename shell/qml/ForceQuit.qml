@@ -8,7 +8,7 @@ Item {
     anchors.fill: parent
     visible: opacity > 0
     opacity: UiState.forceQuitOpen ? 1 : 0
-    Behavior on opacity { NumberAnimation { duration: Theme.d(160); easing: Theme.springSmooth } }
+    Behavior on opacity { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
     readonly property real s: Theme.s
     function px(v) { return Math.round(v * s) }
     property var apps: []
@@ -39,7 +39,7 @@ Item {
         width: px(380); height: col.height + px(32)
         anchors.centerIn: parent
         scale: UiState.forceQuitOpen ? 1 : 0.96
-        Behavior on scale { NumberAnimation { duration: Theme.d(180); easing: Theme.springSmooth } }
+        Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
         focus: UiState.forceQuitOpen
         Keys.onEscapePressed: UiState.forceQuitOpen = false
         Keys.onUpPressed: fq.sel = Math.max(0, fq.sel - 1)
@@ -68,7 +68,7 @@ Item {
                         AppIcon { visible: modelData.kind !== ""; kind: modelData.kind; size: px(24); x: px(8); anchors.verticalCenter: parent.verticalCenter }
                         Image { visible: modelData.kind === ""; width: px(24); height: width; x: px(8); anchors.verticalCenter: parent.verticalCenter
                                 sourceSize: Qt.size(48, 48); smooth: true
-                                source: modelData.icon ? Quick.mini(modelData.icon) : "qrc:/BCShell/apps/text-x-script.svg"
+                                source: modelData.icon ? Theme.app(modelData.icon) : "qrc:/BCShell/apps/text-x-script.svg"
                                 LiveIcon { anchors.fill: parent; appId: modelData.appId } }
                         Text { x: px(40); anchors.verticalCenter: parent.verticalCenter; text: modelData.name
                                color: fq.sel === index ? "white" : Theme.label; font.family: Theme.font; font.pixelSize: px(13) }

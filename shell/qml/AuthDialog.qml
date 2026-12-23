@@ -23,7 +23,7 @@ Item {
         id: card
         property real t: 0
         property real dx: 0
-        NumberAnimation { id: inn; target: card; property: "t"; from: 0; to: 1; duration: Theme.d(260); easing: Theme.springSnappy }
+        NumberAnimation { id: inn; target: card; property: "t"; from: 0; to: 1; duration: Theme.tSlow; easing: Theme.springSnappy }
         SequentialAnimation { id: shake
             NumberAnimation { target: card; property: "dx"; to: -12; duration: 45 } NumberAnimation { target: card; property: "dx"; to: 10; duration: 80 }
             NumberAnimation { target: card; property: "dx"; to: -7; duration: 75 } NumberAnimation { target: card; property: "dx"; to: 4; duration: 65 } NumberAnimation { target: card; property: "dx"; to: 0; duration: 55 } }
@@ -41,13 +41,13 @@ Item {
                 width: parent.width; height: 66
                 Item {
                     width: 56; height: 56; anchors.horizontalCenter: parent.horizontalCenter
-                    Rectangle { anchors.fill: parent; radius: 28; color: d.ok ? "#30D158" : d.finger ? Qt.rgba(1, 0.22, 0.37, Theme.dark ? 0.18 : 0.12) : Theme.fill
-                                Behavior on color { ColorAnimation { duration: Theme.dur(220) } } }
+                    Rectangle { anchors.fill: parent; radius: 28; color: d.ok ? Theme.green : d.finger ? Qt.rgba(1, 0.22, 0.37, Theme.dark ? 0.18 : 0.12) : Theme.fill
+                                Behavior on color { ColorAnimation { duration: Theme.tBase } } }
                     Rectangle { visible: d.finger; anchors.centerIn: parent; width: 56 + 22 * pulse.v; height: width; radius: width / 2; color: "transparent"; border.width: 1.5; border.color: Qt.rgba(1, 0.22, 0.37, 0.55 * (1 - pulse.v)) }
                     QtObject { id: pulse; property real v: 0; NumberAnimation on v { running: d.finger && !Theme.reduced; from: 0; to: 1; duration: 1500; loops: Animation.Infinite; easing.type: Easing.OutCubic } }
-                    Icon { anchors.centerIn: parent; name: d.finger ? "fingerprint-symbolic" : "system-lock-screen-fill-symbolic"; size: d.finger ? 36 : 28; color: d.finger ? "#FF375F" : Theme.textPrimary; opacity: d.ok ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.d(140) } } }
+                    Icon { anchors.centerIn: parent; name: d.finger ? "fingerprint-symbolic" : "system-lock-screen-fill-symbolic"; size: d.finger ? 36 : 28; color: d.finger ? Theme.pink : Theme.textPrimary; opacity: d.ok ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
                     // Marca de verificación que se dibuja sola
-                    Canvas { id: tick; anchors.fill: parent; property real p: d.ok ? 1 : 0; visible: p > 0; Behavior on p { NumberAnimation { duration: Theme.d(300); easing.type: Easing.OutCubic } } onPChanged: requestPaint()
+                    Canvas { id: tick; anchors.fill: parent; property real p: d.ok ? 1 : 0; visible: p > 0; Behavior on p { NumberAnimation { duration: Theme.tSlow; easing.type: Easing.OutCubic } } onPChanged: requestPaint()
                              onPaint: { const c = getContext("2d"); c.clearRect(0, 0, 56, 56); c.strokeStyle = "white"; c.lineWidth = 4.5; c.lineCap = "round"; c.lineJoin = "round"; c.beginPath(); c.moveTo(17, 29.5)
                                         const a = Math.min(1, p / 0.4), b = Math.max(0, (p - 0.4) / 0.6); c.lineTo(17 + 8 * a, 29.5 + 8 * a); if (b > 0) c.lineTo(25 + 15 * b, 37.5 - 18 * b); c.stroke() } }
                 }
@@ -58,7 +58,7 @@ Item {
                    text: PolkitAgent.message; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 11 }
             Text { visible: !d.ok; topPadding: 6; bottomPadding: 12; width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
                    text: PolkitAgent.hint !== "" ? PolkitAgent.hint : d.finger ? qsTr("Pon el dedo en el lector de huellas") : qsTr("Introduce la contraseña de «%1» para permitirlo").arg(PolkitAgent.user)
-                   color: PolkitAgent.hint !== "" ? "#FF453A" : Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
+                   color: PolkitAgent.hint !== "" ? Theme.red : Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
             Rectangle {
                 visible: !d.finger && !d.ok; width: parent.width; height: 28; radius: 8; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : "white"
                 border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.12)
@@ -82,6 +82,7 @@ Item {
                 color: main ? (bm.pressed ? Qt.darker(Theme.accent, 1.15) : Theme.accent) : bm.pressed ? Theme.fillHover : Theme.fill
                 Text { anchors.centerIn: parent; text: bt.text; color: bt.main ? "white" : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Medium }
                 MouseArea { id: bm; anchors.fill: parent; onClicked: bt.clicked() }
+                KeyFocus { name: bt.text; onPress: bt.clicked() }
             }
             Column {
                 visible: d.finger; width: parent.width; spacing: 8

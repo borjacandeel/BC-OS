@@ -73,7 +73,7 @@ AppWindow {
     // ocultar/mostrar deslizándose (sideT 0–1) mientras el contenido se ensancha a la vez
     property real userSideW: 194
     property real sideT: sidebar ? 1 : 0
-    Behavior on sideT { enabled: !Theme.reduced; NumberAnimation { duration: 280; easing: Theme.springSmooth } }
+    Behavior on sideT { enabled: !Theme.reduced; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
     readonly property real sideW: Math.round(userSideW * sideT)
     readonly property var places: [
         { key: "home", name: qsTr("Inicio"), icon: Icons.home },
@@ -84,7 +84,7 @@ AppWindow {
         { key: "music", name: qsTr("Música"), icon: Icons.music }
     ]
     function tagLabel(t) { const n = ({ rojo: qsTr("Rojo"), naranja: qsTr("Naranja"), amarillo: qsTr("Amarillo"), verde: qsTr("Verde"), azul: qsTr("Azul"), morado: qsTr("Morado"), gris: qsTr("Gris") })[t]; return n || t.charAt(0).toUpperCase() + t.slice(1) }
-    readonly property var tagColors: ({ rojo: "#FF453A", naranja: "#FF9F0A", amarillo: "#FFD60A", verde: "#30D158", azul: "#0A84FF", morado: "#BF5AF2", gris: "#8E8E93" })
+    readonly property var tagColors: ({ rojo: Theme.red, naranja: Theme.orange, amarillo: Theme.yellow, verde: Theme.green, azul: Theme.blue, morado: Theme.purple, gris: Theme.gray })
     property string tagFilter: ""
     Connections { target: Files; function onPathChanged() { win.current = -1; win.picks = ({}); win.subSel = ""; win.expanded = ({}); const t = win.tabs.slice(); t[win.tab] = Files.path; win.tabs = t } }
     // --open [vista:]destino — vista: icons | list | columns | gallery (p. ej. «columns:/home/ana/Documentos»)
@@ -294,7 +294,7 @@ AppWindow {
                 property bool wide: search.activeFocus || search.text !== ""
                 width: wide ? Math.max(120, Math.min(220, win.width - 2 * win.sh - win.sideW - 430)) : Theme.toolH; height: Theme.toolH; radius: height / 2
                 color: slupa.containsMouse && !wide ? Theme.fillHover : Theme.toolFill; border.width: 1; border.color: Theme.toolRim; clip: true
-                Behavior on width { NumberAnimation { duration: Theme.d(260); easing: Theme.springSmooth } }
+                Behavior on width { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
                 Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 16; color: searchBox.wide ? Theme.textSecondary : Theme.textPrimary }
                 FieldInset { visible: searchBox.wide; radius: parent.radius; focused: search.activeFocus }   // hundido y anillo de foco, como macOS
                 TextInput {
@@ -398,7 +398,7 @@ AppWindow {
                 id: tabBar
                 readonly property bool on: win.tabs.length > 1 || win.tabStrip
                 property real t: on ? 1 : 0
-                Behavior on t { NumberAnimation { duration: Theme.d(260); easing: Theme.springSmooth } }
+                Behavior on t { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
                 visible: t > 0.01; clip: t < 1; opacity: t
                 width: parent.width; height: Math.round(36 * t)
                 Rectangle {
@@ -407,7 +407,7 @@ AppWindow {
                     readonly property real each: (width - 4) / Math.max(1, win.tabs.length)
                     Rectangle { visible: win.tabs.length > 1; x: 2 + win.tab * tabCap.each; y: 2; width: tabCap.each; height: 24; radius: 12
                                 color: Theme.dark ? Qt.rgba(1, 1, 1, 0.13) : "white"; border.width: Theme.dark ? 0 : 1; border.color: Qt.rgba(0, 0, 0, 0.06)
-                                Behavior on x { NumberAnimation { duration: Theme.d(260); easing: Theme.springSmooth } } }
+                                Behavior on x { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } } }
                     Repeater {
                         model: win.tabs
                         Item {
@@ -437,7 +437,7 @@ AppWindow {
                 id: scope
                 // Accesorio de la barra: baja al empezar a buscar y se recoge al vaciar el campo
                 property real t: Files.filter !== "" ? 1 : 0
-                Behavior on t { NumberAnimation { duration: Theme.d(220); easing: Theme.springSmooth } }
+                Behavior on t { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
                 visible: t > 0.01; opacity: t; clip: t < 1
                 y: tabBar.height; x: 12; height: Math.round(32 * t); spacing: 8
                 Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Buscar en:"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
@@ -471,8 +471,8 @@ AppWindow {
                 ParallelAnimation {
                     id: areaZoom
                     property real from: 0.955
-                    NumberAnimation { target: area; property: "z0"; from: areaZoom.from; to: 1; duration: 260; easing: Theme.springSmooth }
-                    NumberAnimation { target: area; property: "opacity"; from: 0.25; to: 1; duration: 200; easing: Theme.springSmooth }
+                    NumberAnimation { target: area; property: "z0"; from: areaZoom.from; to: 1; duration: Theme.tSlow; easing: Theme.springSmooth }
+                    NumberAnimation { target: area; property: "opacity"; from: 0.25; to: 1; duration: Theme.tBase; easing: Theme.springSmooth }
                 }
                 transform: Scale { origin.x: area.width / 2; origin.y: area.height / 3; xScale: area.z0; yScale: area.z0 }
 
@@ -625,7 +625,7 @@ AppWindow {
                     function toEnd() { colScroll.to = Math.max(0, contentWidth - width); colScroll.restart() }
                     onContentWidthChanged: toEnd()
                     onWidthChanged: contentX = Math.max(0, contentWidth - width)
-                    NumberAnimation { id: colScroll; target: colFlick; property: "contentX"; duration: Theme.d(260); easing: Theme.springSmooth }
+                    NumberAnimation { id: colScroll; target: colFlick; property: "contentX"; duration: Theme.tSlow; easing: Theme.springSmooth }
                 Row {
                     id: colRow
                     height: colFlick.height
@@ -649,7 +649,7 @@ AppWindow {
                                     required property string kind
                                     required property bool isDir
                                     readonly property bool onPath: (Files.path + "/").indexOf(filePath + "/") === 0
-                                    width: ListView.view.width; height: 22; radius: 5; color: onPath ? Theme.tileFill : "transparent"
+                                    width: ListView.view.width; height: 22; radius: 6; color: onPath ? Theme.tileFill : "transparent"
                                     FileGlyph { x: 4; anchors.verticalCenter: parent.verticalCenter; kind: parent.kind; path: parent.filePath; width: 16; height: 14 }
                                     Text { x: 26; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 44; text: parent.name; elide: Text.ElideMiddle; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                                     Text { visible: parent.isDir; anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; text: "›"; color: Theme.textSecondary; font.pixelSize: 14 }
@@ -670,7 +670,7 @@ AppWindow {
                                 required property string name
                                 required property string kind
                                 required property bool isDir
-                                width: ListView.view.width; height: 22; radius: 5; color: win.current === index ? Theme.accent : "transparent"
+                                width: ListView.view.width; height: 22; radius: 6; color: win.current === index ? Theme.accent : "transparent"
                                 FileGlyph { x: 4; anchors.verticalCenter: parent.verticalCenter; kind: parent.kind; path: parent.name; width: 16; height: 14 }
                                 Text { x: 26; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 44; text: parent.name; elide: Text.ElideMiddle; color: win.current === parent.index ? "white" : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                                 Text { visible: parent.isDir; anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; text: "›"; color: Theme.textSecondary; font.pixelSize: 14 }
@@ -705,8 +705,8 @@ AppWindow {
                         }
                         ParallelAnimation {
                             id: galIn
-                            NumberAnimation { target: galPrev; property: "opacity"; from: 0.35; to: 1; duration: 220; easing: Theme.springSmooth }
-                            NumberAnimation { target: galPrev; property: "dx"; to: 0; duration: 260; easing: Theme.springSmooth }
+                            NumberAnimation { target: galPrev; property: "opacity"; from: 0.35; to: 1; duration: Theme.tBase; easing: Theme.springSmooth }
+                            NumberAnimation { target: galPrev; property: "dx"; to: 0; duration: Theme.tSlow; easing: Theme.springSmooth }
                         }
                     }
                     // Tira de miniaturas: la seleccionada se centra deslizándose y crece un poco, con anillo de resalte
@@ -716,7 +716,7 @@ AppWindow {
                         orientation: ListView.Horizontal; spacing: 8; clip: true; model: win.live === "gallery" ? Files : null; reuseItems: true
                         currentIndex: win.current
                         preferredHighlightBegin: width / 2 - 38; preferredHighlightEnd: width / 2 + 38
-                        highlightRangeMode: ListView.ApplyRange; highlightMoveDuration: Theme.d(280); highlightFollowsCurrentItem: true
+                        highlightRangeMode: ListView.ApplyRange; highlightMoveDuration: Theme.tSlow; highlightFollowsCurrentItem: true
                         delegate: Rectangle {
                             required property int index
                             required property string kind
@@ -724,7 +724,7 @@ AppWindow {
                             readonly property bool on: win.current === index
                             y: 8; width: 72; height: 72; radius: 8; color: Theme.tileFill
                             scale: on ? 1.1 : 1
-                            Behavior on scale { NumberAnimation { duration: Theme.d(180); easing: Theme.springSmooth } }
+                            Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
                             border.width: on ? 2.5 : 0; border.color: Theme.accent
                             Image { anchors.fill: parent; anchors.margins: 4; visible: parent.kind === "imagen"; source: visible ? Quick.mini(parent.filePath) : ""
                                     sourceSize: Qt.size(128, 128); fillMode: Image.PreserveAspectCrop; asynchronous: true }
@@ -749,8 +749,8 @@ AppWindow {
                     }
                     Column {
                         id: recentCol; width: recentView.width; spacing: 6
-                        Text { visible: win.recentList.length === 0; topPadding: 40; width: parent.width; horizontalAlignment: Text.AlignHCenter
-                               text: qsTr("No hay archivos recientes"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 15 }
+                        Item { visible: win.recentList.length === 0; width: parent.width; height: Math.max(200, recentView.height - 40)
+                               EmptyState { anchors.centerIn: parent; icon: "document-open-recent-symbolic"; title: qsTr("No hay archivos recientes"); note: qsTr("Aquí aparecerá lo último que abras o cambies.") } }
                         Repeater {
                             model: recentView.groups
                             Column {
@@ -797,19 +797,24 @@ AppWindow {
                     delegate: Rectangle {
                         required property var modelData
                         required property int index
-                        width: ListView.view.width; height: 28; radius: 5; color: rh.containsMouse ? Theme.tileFill : "transparent"
+                        width: ListView.view.width; height: 28; radius: 6; color: rh.containsMouse ? Theme.tileFill : "transparent"
                         Icon { x: 8; anchors.verticalCenter: parent.verticalCenter; name: modelData.dir ? "folder-symbolic" : "document-open-symbolic"; size: 14; color: Theme.textSecondary }
                         Text { x: 30; anchors.verticalCenter: parent.verticalCenter; text: modelData.name; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12; width: parent.width * 0.5; elide: Text.ElideMiddle }
                         Text { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData.parent; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; width: parent.width * 0.4; horizontalAlignment: Text.AlignRight; elide: Text.ElideLeft }
                         MouseArea { id: rh; anchors.fill: parent; hoverEnabled: true; onDoubleClicked: modelData.dir ? Files.open(modelData.path) : Quick.open(modelData.path) }
                     }
                 }
-                Column {
+                EmptyState {
+                    id: hollow
+                    readonly property bool sifted: Files.filter !== "" || win.tagFilter !== ""
+                    readonly property string dir: Files.path
                     visible: Files.count === 0 && !win.searchAll && !win.recents
-                    anchors.centerIn: parent; spacing: 6
-                    Text { anchors.horizontalCenter: parent.horizontalCenter
-                           text: !Files.available ? qsTr("La carpeta no existe o no se puede leer") : (Files.filter !== "" || win.tagFilter !== "" ? qsTr("Sin resultados") : qsTr("Carpeta vacía"))
-                           color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 15 }
+                    anchors.centerIn: parent
+                    icon: !Files.available ? "dialog-warning-symbolic" : win.tagFilter !== "" ? "tag-symbolic" : hollow.sifted ? Icons.search : Files.inTrash ? "user-trash-symbolic"
+                        : hollow.dir === Files.placePath("downloads") ? "folder-download-symbolic" : hollow.dir === Files.placePath("music") ? "folder-music-symbolic"
+                        : hollow.dir === Files.placePath("videos") ? "folder-videos-symbolic" : hollow.dir === Files.placePath("pictures") ? "folder-pictures-symbolic" : "folder-symbolic"
+                    title: !Files.available ? qsTr("La carpeta no existe o no se puede leer") : hollow.sifted ? qsTr("Sin resultados") : Files.inTrash ? qsTr("La papelera está vacía") : qsTr("Carpeta vacía")
+                    note: !Files.available || hollow.sifted || Files.inTrash ? "" : qsTr("Arrastra archivos aquí para guardarlos.")
                 }
                 MouseArea {
                     z: -1; anchors.fill: parent; acceptedButtons: Qt.RightButton | Qt.LeftButton
@@ -936,9 +941,9 @@ AppWindow {
             // Insignia de copia (⌥): círculo verde con «+» arriba a la derecha
             Rectangle {
                 x: parent.width - 14; y: -6; width: 20; height: 20; radius: 10
-                color: "#30D158"; border.width: 1.5; border.color: "white"
+                color: Theme.green; border.width: 1.5; border.color: "white"
                 scale: win.dragCopy && !win.dropTrash ? 1 : 0
-                Behavior on scale { NumberAnimation { duration: Theme.d(140); easing: Theme.springSnappy } }
+                Behavior on scale { NumberAnimation { duration: Theme.tFast; easing: Theme.springSnappy } }
                 Rectangle { anchors.centerIn: parent; width: 10; height: 2; radius: 1; color: "white" }
                 Rectangle { anchors.centerIn: parent; width: 2; height: 10; radius: 1; color: "white" }
             }
@@ -946,17 +951,17 @@ AppWindow {
         ParallelAnimation {
             id: fly
             property real tx; property real ty; property Item target
-            NumberAnimation { target: proxy; property: "x"; to: fly.tx - 32; duration: Theme.d(240); easing.type: Easing.InOutCubic }
-            NumberAnimation { target: proxy; property: "y"; to: fly.ty - 30; duration: Theme.d(240); easing.type: Easing.InOutCubic }
-            NumberAnimation { target: proxy; property: "scale"; to: 0.2; duration: Theme.d(240); easing.type: Easing.InCubic }
-            NumberAnimation { target: proxy; property: "opacity"; to: 0; duration: Theme.d(240); easing.type: Easing.InQuad }
+            NumberAnimation { target: proxy; property: "x"; to: fly.tx - 32; duration: Theme.tBase; easing.type: Easing.InOutCubic }
+            NumberAnimation { target: proxy; property: "y"; to: fly.ty - 30; duration: Theme.tBase; easing.type: Easing.InOutCubic }
+            NumberAnimation { target: proxy; property: "scale"; to: 0.2; duration: Theme.tBase; easing.type: Easing.InCubic }
+            NumberAnimation { target: proxy; property: "opacity"; to: 0; duration: Theme.tBase; easing.type: Easing.InQuad }
             onFinished: { fx.finishDrop(); proxy.x = Qt.binding(() => win.dragPos.x - 32); proxy.y = Qt.binding(() => win.dragPos.y - 30) }
         }
         ParallelAnimation {
             id: back
-            NumberAnimation { target: proxy; property: "x"; to: win.drag ? win.drag.from.x - 32 : 0; duration: Theme.d(280); easing: Theme.springSmooth }
-            NumberAnimation { target: proxy; property: "y"; to: win.drag ? win.drag.from.y - 30 : 0; duration: Theme.d(280); easing: Theme.springSmooth }
-            NumberAnimation { target: proxy; property: "opacity"; to: 0.2; duration: Theme.d(280) }
+            NumberAnimation { target: proxy; property: "x"; to: win.drag ? win.drag.from.x - 32 : 0; duration: Theme.tSlow; easing: Theme.springSmooth }
+            NumberAnimation { target: proxy; property: "y"; to: win.drag ? win.drag.from.y - 30 : 0; duration: Theme.tSlow; easing: Theme.springSmooth }
+            NumberAnimation { target: proxy; property: "opacity"; to: 0.2; duration: Theme.tSlow }
             onFinished: { win.drag = null; win.dropItem = null; win.dragCopy = false; proxy.opacity = 0.85
                           proxy.x = Qt.binding(() => win.dragPos.x - 32); proxy.y = Qt.binding(() => win.dragPos.y - 30) }
         }
@@ -971,8 +976,8 @@ AppWindow {
                 win.current = -1; win.picks = ({})
                 win.movedPath = ""
             }
-            NumberAnimation { target: bump.target; property: "scale"; to: 1.12; duration: Theme.d(110); easing: Theme.springSmooth }
-            NumberAnimation { target: bump.target; property: "scale"; to: 1; duration: Theme.d(260); easing: Theme.springSnappy }
+            NumberAnimation { target: bump.target; property: "scale"; to: 1.12; duration: Theme.tFast; easing: Theme.springSmooth }
+            NumberAnimation { target: bump.target; property: "scale"; to: 1; duration: Theme.tSlow; easing: Theme.springSnappy }
         }
 
         // Progreso de vaciar la Papelera
@@ -1025,7 +1030,7 @@ AppWindow {
                             required property string modelData
                             width: 22; height: 22; radius: 11; color: win.tagColors[modelData]
                             scale: tgm.containsMouse ? 1.18 : 1
-                            Behavior on scale { NumberAnimation { duration: Theme.dur(120); easing: Theme.springSmooth } }
+                            Behavior on scale { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
                             MouseArea { id: tgm; anchors.fill: parent; hoverEnabled: true
                                         onContainsMouseChanged: tagMenu.hover = containsMouse ? parent.modelData : (tagMenu.hover === parent.modelData ? "" : tagMenu.hover)
                                         onClicked: { fx.tagSel(parent.modelData); tagMenu.hide() } }

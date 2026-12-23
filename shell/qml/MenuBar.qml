@@ -10,7 +10,7 @@ Item {
     property date now: new Date()
     readonly property var loc: Qt.locale(AppConfig.language)
     // Como macOS: texto oscuro si el fondo bajo la barra es claro, blanco si es oscuro (no depende del modo claro/oscuro)
-    readonly property color ink: Quick.wallpaperTopLight(Settings.wallpaper) ? "#1D1D1F" : Theme.barText
+    readonly property color ink: Quick.wallpaperTopLight(Settings.wallpaper) ? Theme.ink : Theme.barText
 
     Timer {
         // Reloj: se actualiza al cambiar el minuto (antes cada segundo: 60 redibujados por minuto sin cambiar nada)
@@ -134,7 +134,7 @@ Item {
             visible: SystemStatus.micActive || SystemStatus.camActive
             width: Math.round(14 * bar.s)
             Rectangle { anchors.centerIn: parent; width: Math.round(7 * bar.s); height: width; radius: width / 2
-                        color: SystemStatus.camActive ? "#30D158" : "#FF9F0A" }
+                        color: SystemStatus.camActive ? Theme.green : Theme.orange }
         }
         // Concentración (luna) — visible cuando hay un modo activo o «No molestar»
         BarItem {
@@ -190,7 +190,7 @@ Item {
                             x: inset; y: inset; height: parent.height - 2 * inset
                             width: Math.max(Math.round(2 * bar.s), (parent.width - 2 * inset) * batItem.pct / 100)
                             radius: Math.max(1, parent.radius - inset + 0.5)
-                            color: batItem.low ? "#FF453A" : bar.ink
+                            color: batItem.low ? Theme.red : bar.ink
                         }
                         Canvas {   // rayo de carga, con un fino recorte del color del fondo para que se lea sobre el relleno
                             visible: SystemStatus.batteryCharging

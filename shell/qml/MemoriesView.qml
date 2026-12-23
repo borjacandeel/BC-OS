@@ -11,7 +11,7 @@ Item {
     property bool playing: true
     visible: opacity > 0.01
     opacity: up ? 1 : 0
-    Behavior on opacity { NumberAnimation { duration: Theme.d(220); easing: Theme.springSmooth } }
+    Behavior on opacity { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
     function open(dir) { up = true; now = null; if (list === null) lab.findMemories(dir) }
     function close() { if (now) now = null; else up = false }
     function play(m) { now = m; at = 0; playing = true; a.show(0); a.opacity = 1; b.opacity = 0; front = a; bar.restart() }
@@ -43,7 +43,7 @@ Item {
                         Item {
                             anchors.fill: parent; clip: true
                             Image { anchors.fill: parent; source: "file://" + card.modelData.paths[0]; sourceSize: Qt.size(640, 640); fillMode: Image.PreserveAspectCrop; asynchronous: true; autoTransform: true
-                                    scale: cm.containsMouse ? 1.05 : 1; Behavior on scale { NumberAnimation { duration: Theme.d(420); easing: Theme.springSmooth } } }
+                                    scale: cm.containsMouse ? 1.05 : 1; Behavior on scale { NumberAnimation { duration: Theme.tSlower; easing: Theme.springSmooth } } }
                             Rectangle { anchors.fill: parent; gradient: Gradient { GradientStop { position: 0.45; color: "transparent" } GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.72) } } }
                         }
                         // Esquinas redondeadas sin máscara: marco del color del fondo
@@ -84,7 +84,7 @@ Item {
         Slide { id: a }
         Slide { id: b }
         // La entrante se funde por encima; la saliente se apaga cuando ya no se ve
-        Behavior on opacity { NumberAnimation { duration: 200 } }
+        Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
         SequentialAnimation { id: fade; property Item old: b
             NumberAnimation { target: mv.front; property: "opacity"; from: 0; to: 1; duration: Theme.d(900); easing.type: Easing.InOutSine }
             ScriptAction { script: if (fade.old && fade.old !== mv.front) fade.old.opacity = 0 } }
@@ -93,7 +93,7 @@ Item {
             z: 4; x: 32; anchors.bottom: ctl.top; anchors.bottomMargin: 14
             opacity: mv.at === 0 ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.d(500) } }
             Text { text: mv.now ? mv.now.title : ""; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 40; font.weight: Font.Bold }
-            Text { text: mv.now ? mv.now.subtitle : ""; color: Qt.rgba(1, 1, 1, 0.85); font.family: Theme.fontFamily; font.pixelSize: 18; font.weight: Font.Medium }
+            Text { text: mv.now ? mv.now.subtitle : ""; color: Qt.rgba(1, 1, 1, 0.85); font.family: Theme.fontFamily; font.pixelSize: 17; font.weight: Font.Medium }
         }
         Rectangle { z: 2; width: parent.width; height: 70; gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(0, 0, 0, 0.42) } GradientStop { position: 1; color: "transparent" } } }
         // Esquinas redondeadas sin máscara: marco del color del fondo por encima de la foto

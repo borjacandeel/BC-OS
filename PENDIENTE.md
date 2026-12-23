@@ -52,8 +52,8 @@ Orden: primero ★ (1, 2, 5, 11, 19, 41, 51, 52, 54, 72), luego el resto. Antes/
 - [x] M21. Activar LTO en el escritorio — programa de 24,6 a 20,3 MB; misma velocidad
 - [-] M22. Optimizarlo con perfiles de uso real (PGO) — descartado con medidas: el dibujo ya no depende del código compilado
 - [-] M23. Versión para procesadores modernos, conservando la compatible — medido: ninguna mejora; se queda una sola versión
-- [ ] M24. Medir bc-daemon priorizando velocidad en vez de tamaño
-- [ ] M25. Aviso automático en la CI si algo se vuelve más lento
+- [-] M24. Medir bc-daemon priorizando velocidad en vez de tamaño — medido (2026-12-23): arrancan en <10 ms en los dos casos; con «velocidad» ocupan un 30 % más en disco (15,3 → 19,9 MB) y un 12 % más de memoria (4,3 → 4,8 MB). Se queda «tamaño»
+- [x] M25. Aviso automático en la CI si algo se vuelve más lento — `tools/bench/comparar.py` en la CI: aviso, nunca fallo, frente a la mediana de los 10 últimos commits
 
 **Rendimiento · Gráfica**
 - [-] M26. GT 710: medir y probar a subir su frecuencia (necesita el PC) ★ — preparado: `bc-diagnostico` recoge los datos
@@ -83,7 +83,7 @@ Orden: primero ★ (1, 2, 5, 11, 19, 41, 51, 52, 54, 72), luego el resto. Antes/
 - [x] M46. Instalador: copiar con todos los núcleos — copia idéntica comprobada; falta medir en un equipo real
 - [~] M47. Medir la memoria tras 8 horas de uso — `bc-diagnostico` da la memoria por programa; falta el informe tras 8 h
 - [x] M48. Descargas de actualizaciones en paralelo (6 a la vez)
-- [ ] M49. Actualizaciones que bajen solo lo cambiado
+- [x] M49. Actualizaciones que bajen solo lo cambiado — paquete `bc-fondos` aparte (48 MB) y los paquetes sin cambios se reutilizan con su versión; falta verlo en un equipo
 - [x] M50. Limpiar cachés viejas automáticamente (paquetes, semanal; miniaturas y cristal, a diario)
 
 **Estética · Escritorio**
@@ -103,13 +103,13 @@ Orden: primero ★ (1, 2, 5, 11, 19, 41, 51, 52, 54, 72), luego el resto. Antes/
 - [x] M62. Barras laterales claras menos grises
 - [x] M63. Que no se adivine el logo del fondo detrás
 - [x] M64. Fundido inferior en las listas (hoy se corta la última fila)
-- [ ] M65. Menos tamaños de letra (unos 20)
-- [ ] M66. Menos radios de esquina (unos 20)
-- [ ] M67. Pasar las 96 duraciones sueltas al tema común
-- [ ] M68. Pasar los 66 colores sueltos al tema común
+- [x] M65. Menos tamaños de letra (unos 20) — de 24 a 18
+- [x] M66. Menos radios de esquina (unos 20) — de 23 a 13 en los no circulares
+- [x] M67. Pasar las 96 duraciones sueltas al tema común — cinco tiempos en Theme (`tPress`…`tSlower`)
+- [x] M68. Pasar los 66 colores sueltos al tema común — colores del sistema en Theme (`blue`, `red`…)
 - [x] M69. Agrandar los textos de menos de 10 px
-- [ ] M70. Dibujos propios en carpetas y listas vacías
-- [ ] M71. Redimensionar con más suavidad
+- [x] M70. Dibujos propios en carpetas y listas vacías — `EmptyState.qml` en Archivos, Papelera, Notas, Música, Tienda, Recordatorios, Vista previa, Abrir/Guardar y portapapeles
+- [~] M71. Redimensionar con más suavidad — medido: 1,4-4,2 ms por fotograma en siete apps (caben 16,7); queda un tirón suelto de ~150 ms por localizar
 
 **Estética · Apps**
 - [x] M72. Música: álbumes con carátulas grandes ★
@@ -140,13 +140,13 @@ Orden: primero ★ (1, 2, 5, 11, 19, 41, 51, 52, 54, 72), luego el resto. Antes/
 - [x] M93. Foto de usuario además de la inicial — Ajustes ▸ Usuarios ▸ Cambiar foto
 
 **Estética · Coherencia y accesibilidad**
-- [ ] M94. Apps Qt ajenas con el tema de BC
-- [ ] M95. Iconos de Flatpak con la misma forma
-- [ ] M96. Iconos tintados
+- [x] M94. Apps Qt ajenas con el tema de BC — qt6ct con paleta, letra y controles de BC (`/usr/share/bc/qt/bc.qss`), claro y oscuro; falta verlo en un equipo
+- [x] M95. Iconos de Flatpak con la misma forma — `src/iconshape.cpp`: placa con la silueta de BC para los iconos que no son del tema
+- [x] M96. Iconos tintados — Ajustes ▸ Aspecto ▸ Estilo de los iconos ▸ Tintado
 - [x] M97. bspwm: iconos del escritorio más grandes — 64 px a la escala de la pantalla (salían a 48)
 - [x] M98. bspwm: menús con la letra del sistema — Inter
-- [ ] M99. Marco de selección visible al usar el teclado
-- [ ] M100. Nombres en los botones para lectores de pantalla
+- [x] M99. Marco de selección visible al usar el teclado — `KeyFocus.qml`: Tab, Espacio e Intro en los controles compartidos
+- [x] M100. Nombres en los botones para lectores de pantalla — nombre, tipo y estado en los controles compartidos; los dibujos sueltos de cada app aún no lo llevan todos
 
 ## Reglas de oro
 - NO subagentes: trabajar de uno en uno y en secuencia (creador, 21:47). Prevalece sobre cualquier prompt.

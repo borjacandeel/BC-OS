@@ -58,8 +58,8 @@ Item {
     readonly property real goalX: full ? 0 : moved ? userX : (width - goalW) / 2
     readonly property real goalY: full ? 0 : moved ? userY : topInset + (height - topInset - goalH) / 2
     // Al pasar a otro archivo la ventana cambia de tamaño con suavidad; al arrastrar, al instante
-    Behavior on goalW { enabled: ql.t > 0.99 && !dragging; NumberAnimation { duration: Theme.d(220); easing: Theme.springSmooth } }
-    Behavior on goalH { enabled: ql.t > 0.99 && !dragging; NumberAnimation { duration: Theme.d(220); easing: Theme.springSmooth } }
+    Behavior on goalW { enabled: ql.t > 0.99 && !dragging; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
+    Behavior on goalH { enabled: ql.t > 0.99 && !dragging; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
     property bool dragging: false
 
     property real t: 0
@@ -100,7 +100,7 @@ Item {
                 readonly property real bw: Math.max(1, body.width - 2 * m); readonly property real bh: Math.max(1, body.height - m)
                 width: ql.rot % 180 ? bh : bw; height: ql.rot % 180 ? bw : bh
                 rotation: ql.rot
-                Behavior on rotation { NumberAnimation { duration: Theme.d(260); easing: Theme.springSmooth } }
+                Behavior on rotation { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
                 fillMode: ql.t > 0.97 && ql.info.w > 0 && ql.info.w < width - 1 && ql.info.h < height - 1 && !ql.sized ? Image.Pad : Image.PreserveAspectFit
                 asynchronous: true; smooth: true; cache: true
                 sourceSize: Qt.size(Math.min(2400, ql.width), Math.min(2400, ql.height))

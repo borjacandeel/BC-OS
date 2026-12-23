@@ -113,7 +113,7 @@ AppWindow {
                 required property string name
                 width: ListView.view.width; height: kind === "imagen" ? 120 : 0; visible: kind === "imagen"
                 opacity: Theme.edge(ListView.view, y, height)
-                Rectangle { anchors.centerIn: th; width: th.paintedWidth + 8; height: th.paintedHeight + 8; radius: 5; color: "transparent"
+                Rectangle { anchors.centerIn: th; width: th.paintedWidth + 8; height: th.paintedHeight + 8; radius: 6; color: "transparent"
                             border.width: 3; border.color: win.index === index ? Theme.accent : "transparent" }
                 Image { id: th; anchors.horizontalCenter: parent.horizontalCenter; y: 6; width: parent.width - 40; height: 92; fillMode: Image.PreserveAspectFit
                         source: kind === "imagen" ? Quick.mini(filePath) : ""; sourceSize: Qt.size(240, 184); asynchronous: true }
@@ -149,7 +149,7 @@ AppWindow {
                 anchors.centerIn: parent
                 width: implicitWidth * frame.s; height: implicitHeight * frame.s
                 rotation: win.rot
-                Behavior on rotation { NumberAnimation { duration: Theme.d(220); easing: Theme.springSmooth } }
+                Behavior on rotation { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
                 visible: win.info && win.info.kind === "imagen"
                 source: visible ? "file://" + (win.editedPath !== "" ? win.editedPath : win.info.path) : ""
                 asynchronous: win.editedPath === ""; smooth: true; mipmap: true; autoTransform: true
@@ -165,7 +165,7 @@ AppWindow {
             visible: win.info && (win.info.kind === "texto" || win.info.kind === "codigo")
             anchors.centerIn: parent; width: Math.min(parent.width - 60, 760); height: parent.height - 40; color: Theme.dark ? "#2A2A2C" : "#FFFFFD"; radius: 4
             // Hoja de papel iluminada: sombra en dos capas (contacto y difusa) y un leve degradado de luz de arriba abajo
-            Rectangle { z: -1; anchors.fill: parent; anchors.margins: -1; anchors.topMargin: 1; anchors.bottomMargin: -2; radius: 5; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.45 : 0.14) }
+            Rectangle { z: -1; anchors.fill: parent; anchors.margins: -1; anchors.topMargin: 1; anchors.bottomMargin: -2; radius: 6; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.45 : 0.14) }
             Rectangle { z: -2; anchors.fill: parent; anchors.margins: -6; anchors.topMargin: 0; anchors.bottomMargin: -12; radius: 10; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.22 : 0.06) }
             Rectangle { anchors.fill: parent; radius: 4
                         gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(1, 1, 1, Theme.dark ? 0.04 : 0) }
@@ -174,7 +174,7 @@ AppWindow {
                 Text { id: tx; width: parent.width; wrapMode: Text.Wrap; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 12
                        text: parent.parent.visible && win.info ? Files.textPreview(win.info.path, 100000) : "" } }
         }
-        Text { visible: win.index < 0; anchors.centerIn: parent; text: qsTr("No hay imágenes en esta carpeta"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 14 }
+        EmptyState { visible: win.index < 0; anchors.centerIn: parent; icon: "folder-pictures-symbolic"; title: qsTr("No hay imágenes en esta carpeta") }
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; enabled: img.visible
                     onClicked: (m) => ctx.at(this, m.x, m.y, [ { label: qsTr("Copiar imagen"), cmd: "copy" }, { label: qsTr("Elevar al sujeto"), cmd: "subject" },
                         { label: qsTr("Mostrar texto"), cmd: "text", disabled: !tools.canRead }, { label: qsTr("Borrador"), cmd: "erase" }, { sep: true }, { label: qsTr("Girar"), cmd: "rot" }, { label: qsTr("Información"), cmd: "info" } ],
@@ -200,7 +200,7 @@ AppWindow {
         id: hud
         readonly property bool up: tools.mode !== "" || tools.message !== "" || tools.steps.length > 0
         visible: opacity > 0.01 && !memories.up; opacity: up ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.d(180); easing: Theme.springSmooth } }
+        Behavior on opacity { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
         x: view.x + (view.width - width) / 2; anchors.bottom: parent.bottom; anchors.bottomMargin: 14
         width: hudRow.width + 12; height: 40; radius: 20; color: Qt.rgba(0.11, 0.11, 0.13, 0.88); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.14)
         Row {
@@ -246,8 +246,8 @@ AppWindow {
         visible: opacity > 0.01; z: 10
         opacity: shown ? 1 : 0
         scale: shown ? 1 : 0.96
-        Behavior on opacity { NumberAnimation { duration: Theme.d(160); easing: Theme.springSmooth } }
-        Behavior on scale { NumberAnimation { duration: Theme.d(180); easing: Theme.springSmooth } }
+        Behavior on opacity { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
+        Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
         x: parent.width - width - 16; y: 12; width: 270; height: hudBar.height + infoCol.height + 22
         Rectangle { anchors.fill: parent; anchors.topMargin: 6; anchors.margins: -2; radius: 12; color: Qt.rgba(0, 0, 0, 0.25); z: -1 }
         Rectangle {

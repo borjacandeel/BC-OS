@@ -7,12 +7,12 @@ Item {
     property bool open: true
     signal closeRequested()
     readonly property var items: [
-        { i: "camera-photo-symbolic", c: "#0A84FF", t: qsTr("Liquid Glass"), d: qsTr("Diez fondos nuevos con el logo de BC en cristal, y paneles que se leen mejor sobre cualquier imagen.") },
-        { i: "power-profile-performance-symbolic", c: "#FF9F0A", t: qsTr("Más rápido y fluido"), d: qsTr("Las apps se abren entre 2 y 6 veces antes y las animaciones siguen los Hz de tu pantalla.") },
+        { i: "camera-photo-symbolic", c: Theme.blue, t: qsTr("Liquid Glass"), d: qsTr("Diez fondos nuevos con el logo de BC en cristal, y paneles que se leen mejor sobre cualquier imagen.") },
+        { i: "power-profile-performance-symbolic", c: Theme.orange, t: qsTr("Más rápido y fluido"), d: qsTr("Las apps se abren entre 2 y 6 veces antes y las animaciones siguen los Hz de tu pantalla.") },
         { i: "drive-removable-media-symbolic", c: "#34C759", t: qsTr("Discos USB"), d: qsTr("Salen solos en el escritorio y en Archivos, con botón de expulsar.") },
-        { i: "view-reveal-symbolic", c: "#BF5AF2", t: qsTr("Vista rápida"), d: qsTr("Elige un archivo y pulsa Espacio: imágenes, PDF, vídeo, audio, texto y carpetas.") },
+        { i: "view-reveal-symbolic", c: Theme.purple, t: qsTr("Vista rápida"), d: qsTr("Elige un archivo y pulsa Espacio: imágenes, PDF, vídeo, audio, texto y carpetas.") },
         { i: "window-duplicate-symbolic", c: "#30B0C7", t: qsTr("Ventanas redondeadas en todas las apps"), d: qsTr("También Mousepad y las de Qt, que ya se minimizan y amplían como las de BC OS.") },
-        { i: "live-text-symbolic", c: "#FF375F", t: qsTr("Nada cortado"), d: qsTr("Textos completos en Ajustes, Spotlight y Aplicaciones, y bordes de ventana más fáciles de coger.") }]
+        { i: "live-text-symbolic", c: Theme.pink, t: qsTr("Nada cortado"), d: qsTr("Textos completos en Ajustes, Spotlight y Aplicaciones, y bordes de ventana más fáciles de coger.") }]
     Component.onCompleted: { card.t = 1; forceActiveFocus() }
     onOpenChanged: if (!open) card.t = 0
     Keys.onEscapePressed: closeRequested()
@@ -31,7 +31,7 @@ Item {
         Column {
             id: body
             y: 30; width: parent.width; spacing: 0
-            Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: qsTr("Novedades de BC OS"); color: Theme.textPrimary; font.family: Theme.displayFor(28); font.pixelSize: 28; font.weight: Font.Bold; font.letterSpacing: Theme.track(28) }
+            Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: qsTr("Novedades de BC OS"); color: Theme.textPrimary; font.family: Theme.displayFor(28); font.pixelSize: 26; font.weight: Font.Bold; font.letterSpacing: Theme.track(28) }
             Text { width: parent.width; topPadding: 4; bottomPadding: 20; horizontalAlignment: Text.AlignHCenter; text: qsTr("Versión %1").arg(Quick.systemVersion()); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 13 }
             Repeater {
                 model: wn.items
@@ -42,7 +42,7 @@ Item {
                     // Entran escalonadas
                     opacity: Math.max(0, Math.min(1, inT * 1.0)); property real inT: 0
                     transform: Translate { y: (1 - inT) * 10 }
-                    SequentialAnimation on inT { PauseAnimation { duration: Theme.d(140 + index * 60) } NumberAnimation { to: 1; duration: Theme.d(320); easing: Theme.springSmooth } }
+                    SequentialAnimation on inT { PauseAnimation { duration: Theme.d(140 + index * 60) } NumberAnimation { to: 1; duration: Theme.tSlow; easing: Theme.springSmooth } }
                     Icon { x: 48; y: 9; name: modelData.i; size: 32; color: modelData.c }
                     Text { x: 100; y: 5; width: parent.width - 140; elide: Text.ElideRight; text: modelData.t; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 14; font.weight: Font.DemiBold }
                     Text { x: 100; y: 23; width: parent.width - 140; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight; text: modelData.d; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }

@@ -57,7 +57,7 @@ Item {
     }
     function addEvent(title, date, time) {
         let ev = [], cals = null; try { ev = JSON.parse(Quick.readData("calendario") || "[]") } catch (e) {} try { cals = JSON.parse(Quick.readData("calendarios") || "null") } catch (e) {}
-        const c = cals && cals.lista && cals.lista.length ? cals.lista[0] : { id: "casa", color: "#0A84FF" }
+        const c = cals && cals.lista && cals.lista.length ? cals.lista[0] : { id: "casa", color: Theme.blue }
         ev.push({ id: Date.now(), date: date, title: title, time: time, dur: 60, days: 1, color: c.color, cal: c.id })
         ev.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)); return Quick.writeData("calendario", JSON.stringify(ev))
     }
@@ -109,18 +109,18 @@ Item {
             if (r.titulo === "") return say(qsTr("¿Qué quieres que te recuerde? Por ejemplo: «recuérdame a las 18:00 llamar a casa»."))
             Reminders.add(r.titulo)
             if (r.fecha && r.fecha > h) alertAt(r.fecha.getTime() + (AppConfig.fixedTime !== "" ? Date.now() - h.getTime() : 0), r.titulo, false)
-            return say(r.fecha ? qsTr("Vale, te lo recuerdo %1 a las %2.").arg(dayName(r.fecha)).arg(hm(r.fecha)) : qsTr("Añadido a Recordatorios."), "filas", { app: "reminders", rows: [{ color: "#FF9F0A", title: r.titulo, sub: r.fecha ? cap(dayName(r.fecha)) + " · " + hm(r.fecha) : qsTr("Recordatorios") }] })
-        case "recordatorios": { const l = Reminders.items.filter(i => !i.done); return l.length === 0 ? say(qsTr("No tienes nada pendiente.")) : say(l.length === 1 ? qsTr("Tienes 1 recordatorio pendiente:") : qsTr("Tienes %1 recordatorios pendientes:").arg(l.length), "filas", { app: "reminders", rows: l.slice(0, 6).map(i => ({ color: "#FF9F0A", title: i.title, sub: "" })) }) }
+            return say(r.fecha ? qsTr("Vale, te lo recuerdo %1 a las %2.").arg(dayName(r.fecha)).arg(hm(r.fecha)) : qsTr("Añadido a Recordatorios."), "filas", { app: "reminders", rows: [{ color: Theme.orange, title: r.titulo, sub: r.fecha ? cap(dayName(r.fecha)) + " · " + hm(r.fecha) : qsTr("Recordatorios") }] })
+        case "recordatorios": { const l = Reminders.items.filter(i => !i.done); return l.length === 0 ? say(qsTr("No tienes nada pendiente.")) : say(l.length === 1 ? qsTr("Tienes 1 recordatorio pendiente:") : qsTr("Tienes %1 recordatorios pendientes:").arg(l.length), "filas", { app: "reminders", rows: l.slice(0, 6).map(i => ({ color: Theme.orange, title: i.title, sub: "" })) }) }
         case "evento": {
             if (r.titulo === "") return say(qsTr("¿Cómo se llama el evento? Por ejemplo: «crea un evento mañana a las 17:00 Dentista»."))
             const time = r.hora ? two(r.fecha.getHours()) + ":" + two(r.fecha.getMinutes()) : ""
             if (!addEvent(r.titulo, key(r.fecha), time)) return say(qsTr("No he podido guardarlo en el Calendario."))
-            return say(qsTr("Lo he puesto en el Calendario."), "filas", { app: "calendar", rows: [{ color: "#0A84FF", title: r.titulo, sub: cap(dayName(r.fecha)) + (time ? " · " + time : " · " + qsTr("todo el día")) }] }) }
+            return say(qsTr("Lo he puesto en el Calendario."), "filas", { app: "calendar", rows: [{ color: Theme.blue, title: r.titulo, sub: cap(dayName(r.fecha)) + (time ? " · " + time : " · " + qsTr("todo el día")) }] }) }
         case "agenda": {
             let l = events(r.desde, r.dias); if (r.uno) { const t = key(h) + two(h.getHours()) + ":" + two(h.getMinutes()); l = l.filter(e => e.date + (e.time || "24") >= t).slice(0, 1) }
             const w = r.uno ? "" : r.dias === 7 ? qsTr("esta semana") : dayName(r.desde)
             return l.length === 0 ? say(r.uno ? qsTr("No tienes próximos eventos.") : qsTr("No tienes nada %1.").arg(w)) : say(r.uno ? qsTr("Lo próximo es:") : l.length === 1 ? qsTr("Tienes 1 evento %1:").arg(w) : qsTr("Tienes %1 eventos %2:").arg(l.length).arg(w), "filas", { app: "calendar", rows: eventRows(l.slice(0, 6)) }) }
-        case "nota": { if (r.texto === "") return say(qsTr("¿Qué apunto? Por ejemplo: «apunta que el código es 42».")); Notes.reload(); const id = Notes.create(); Notes.save(id, r.texto); return say(qsTr("Apuntado en Notas."), "filas", { app: "notes", rows: [{ color: "#FFD60A", title: r.texto, sub: qsTr("Notas") }] }) }
+        case "nota": { if (r.texto === "") return say(qsTr("¿Qué apunto? Por ejemplo: «apunta que el código es 42».")); Notes.reload(); const id = Notes.create(); Notes.save(id, r.texto); return say(qsTr("Apuntado en Notas."), "filas", { app: "notes", rows: [{ color: Theme.yellow, title: r.texto, sub: qsTr("Notas") }] }) }
         case "tiempo": {
             if (Weather.city === "") return say(qsTr("Aún no sé de qué ciudad. Elígela en el widget de Tiempo del escritorio."))
             Weather.active = true; if (!Weather.ready) { Weather.refresh(true); return say(qsTr("No tengo datos del tiempo todavía. Prueba en unos segundos.")) }

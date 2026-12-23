@@ -40,7 +40,7 @@ Item {
     component Badge: Rectangle {
         property string key
         visible: cc.editing && key !== ""
-        x: -px(5); y: -px(5); width: px(20); height: width; radius: width / 2; color: Theme.dark ? "#5A5A5E" : "#8E8E93"; z: 5
+        x: -px(5); y: -px(5); width: px(20); height: width; radius: width / 2; color: Theme.dark ? "#5A5A5E" : Theme.gray; z: 5
         Rectangle { anchors.centerIn: parent; width: px(9); height: px(2); radius: 1; color: "white" }
         MouseArea { anchors.fill: parent; anchors.margins: -px(4); onClicked: cc.toggleModule(parent.key) }
     }
@@ -65,6 +65,7 @@ Item {
                  Text { visible: text !== ""; text: pl.status; color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(11); lineHeight: 0.95; width: parent.width
                         wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight } }
         MouseArea { x: px(54); width: parent.width - px(54); height: parent.height; enabled: pl.available && !cc.editing; onClicked: pl.expand() }
+        KeyFocus { radius: height / 2; enabled: pl.available && !cc.editing; role: Accessible.CheckBox; on: pl.on; name: pl.label + (pl.status ? ", " + pl.status : ""); onPress: pl.toggled() }
         Badge { key: pl.key }
     }
     // Botón redondo de 64: activo, relleno blanco con el símbolo negro
@@ -79,6 +80,7 @@ Item {
                     Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durHover) } } }
         Icon { anchors.centerIn: parent; name: rd.icon; size: px(24); color: rd.on ? "#000000" : Theme.label }
         MouseArea { id: rma; anchors.fill: parent; hoverEnabled: true; enabled: !cc.editing; onClicked: rd.clicked() }
+        KeyFocus { radius: height / 2; enabled: !cc.editing; name: rd.tip; icon: rd.icon; onPress: rd.clicked() }
         Badge { key: rd.key }
     }
     // Deslizador de 292×64: título arriba, barra fina de 4 sin tirador entre los símbolos y, si procede, botón redondo a la derecha
@@ -103,7 +105,7 @@ Item {
                 // Al arrastrar la barra engorda un poco, como en macOS 27
                 Rectangle { anchors.verticalCenter: parent.verticalCenter; width: sp.available ? Math.max(sp.value > 0 ? height : 0, sp.value * parent.width) : 0
                             height: trkMa.pressed ? px(7) : px(4); radius: height / 2; color: Theme.label
-                            Behavior on height { NumberAnimation { duration: Theme.d(160); easing: Theme.springSmooth } } }
+                            Behavior on height { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } } }
                 MouseArea { id: trkMa; anchors.fill: parent; anchors.margins: -px(12); enabled: sp.available && !cc.editing
                             function upd(m) { sp.moved(Math.max(0, Math.min(1, (m.x - px(12)) / (width - px(24))))) }
                             onPressed: (m) => upd(m); onPositionChanged: (m) => { if (pressed) upd(m) } 
@@ -130,7 +132,7 @@ Item {
         rotation: cc.editing && key !== "" ? wob.r : 0
         Rectangle {
             visible: cc.editing && mod.key !== ""
-            x: -px(6); y: -px(6); width: px(20); height: width; radius: width / 2; color: Theme.dark ? "#5A5A5E" : "#8E8E93"
+            x: -px(6); y: -px(6); width: px(20); height: width; radius: width / 2; color: Theme.dark ? "#5A5A5E" : Theme.gray
             Rectangle { anchors.centerIn: parent; width: px(9); height: px(2); radius: 1; color: "white" }
             MouseArea { anchors.fill: parent; anchors.margins: -px(4); onClicked: cc.toggleModule(mod.key) }
         }
@@ -292,7 +294,7 @@ Item {
                         Text { x: px(32); anchors.verticalCenter: parent.verticalCenter; width: parent.width - px(70); elide: Text.ElideRight
                                text: modelData.t; color: Theme.label; font.family: Theme.font; font.pixelSize: px(13) }
                         Rectangle { anchors.right: parent.right; anchors.rightMargin: px(8); anchors.verticalCenter: parent.verticalCenter
-                                    width: px(20); height: width; radius: width / 2; color: "#30D158"
+                                    width: px(20); height: width; radius: width / 2; color: Theme.green
                                     Text { anchors.centerIn: parent; text: "+"; color: "white"; font.pixelSize: px(15); font.weight: Font.Bold } }
                         MouseArea { id: ama; anchors.fill: parent; hoverEnabled: true; onClicked: cc.toggleModule(modelData.k) }
                     }

@@ -4,10 +4,10 @@ import BCShell
 // Pozo de color de macOS (NSColorWell): muestra el color y, al pulsarlo, abre el selector en un popover con flecha.
 Rectangle {
     id: well
-    property color value: "#0A84FF"
+    property color value: Theme.blue
     signal picked(color value)
     function openPicker() { pop.show(well) }
-    width: 44; height: 24; radius: 7
+    width: 44; height: 24; radius: 8
     color: Theme.lightUi ? "white" : Qt.rgba(1, 1, 1, 0.12)
     border.width: pop.open ? 2 : 0.5
     border.color: pop.open ? Theme.accent : Qt.rgba(0, 0, 0, 0.2)

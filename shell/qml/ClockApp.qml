@@ -107,7 +107,7 @@ AppWindow {
         property bool night: false
         property real size: 120
         width: size; height: size
-        Rectangle { anchors.fill: parent; radius: width / 2; color: dial.night ? "#1C1C1E" : "#F5F5F7"
+        Rectangle { anchors.fill: parent; radius: width / 2; color: dial.night ? "#1C1C1E" : Theme.paper
                     border.width: 1; border.color: dial.night ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.10) }
         Repeater {
             model: 12
@@ -135,10 +135,10 @@ AppWindow {
             anchors.fill: parent
             rotation: dial.s * 6
             Rectangle { x: parent.width / 2 - width / 2; y: parent.height * 0.08; width: Math.max(1, dial.size * 0.012); height: parent.height * 0.52; radius: width / 2
-                        color: "#FF9F0A"; antialiasing: true }
+                        color: Theme.orange; antialiasing: true }
         }
-        Rectangle { anchors.centerIn: parent; width: dial.size * 0.07; height: width; radius: width / 2; color: "#FF9F0A"
-                    border.width: dial.size * 0.015; border.color: dial.night ? "#1C1C1E" : "#F5F5F7" }
+        Rectangle { anchors.centerIn: parent; width: dial.size * 0.07; height: width; radius: width / 2; color: Theme.orange
+                    border.width: dial.size * 0.015; border.color: dial.night ? "#1C1C1E" : Theme.paper }
     }
 
     // ---- Hora mundial ---------------------------------------------------------------------------
@@ -174,7 +174,7 @@ AppWindow {
                 model: win.catalog.filter(c => !win.cities.some(x => x.z === c.z))
                 delegate: Rectangle {
                     required property var modelData
-                    width: cityList.width; height: 26; radius: 5; color: chm.containsMouse ? Theme.accent : "transparent"
+                    width: cityList.width; height: 26; radius: 6; color: chm.containsMouse ? Theme.accent : "transparent"
                     Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: modelData.n; color: chm.containsMouse ? "white" : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
                     MouseArea { id: chm; anchors.fill: parent; hoverEnabled: true; onClicked: { win.addCity(modelData); cityPop.hide() } }
                 }
@@ -191,11 +191,12 @@ AppWindow {
         width: 86; height: 86; radius: 43
         color: filled ? Qt.rgba(tint.r, tint.g, tint.b, Theme.dark ? 0.28 : 0.18) : (Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06))
         scale: rbm.pressed ? 0.94 : 1
-        Behavior on scale { NumberAnimation { duration: Theme.dur(110); easing: Theme.springSmooth } }
+        Behavior on scale { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
         opacity: enabled ? 1 : 0.4
         Text { anchors.centerIn: parent; width: parent.width - 14; horizontalAlignment: Text.AlignHCenter; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 10
                text: rb.text; color: rb.filled ? rb.tint : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.DemiBold }
         MouseArea { id: rbm; anchors.fill: parent; enabled: rb.enabled; onClicked: rb.clicked() }
+        KeyFocus { name: rb.text; onPress: rb.clicked() }
     }
 
     // ---- Cronómetro -----------------------------------------------------------------------------
@@ -210,7 +211,7 @@ AppWindow {
         Row {
             anchors.horizontalCenter: parent.horizontalCenter; y: 170; spacing: parent.width * 0.3
             RoundBtn { text: win.swRunning ? qsTr("Vuelta") : qsTr("Restablecer"); enabled: win.swRunning || win.swMs > 0; onClicked: win.swLap() }
-            RoundBtn { text: win.swRunning ? qsTr("Detener") : qsTr("Iniciar"); filled: true; tint: win.swRunning ? "#FF453A" : "#30D158"; onClicked: win.swToggle() }
+            RoundBtn { text: win.swRunning ? qsTr("Detener") : qsTr("Iniciar"); filled: true; tint: win.swRunning ? Theme.red : Theme.green; onClicked: win.swToggle() }
         }
         ListView {
             id: lapList
@@ -224,7 +225,7 @@ AppWindow {
                 required property real modelData
                 required property int index
                 width: lapList.width; height: 38
-                readonly property color ink: index > 0 && modelData === lapList.best ? "#30D158" : index > 0 && modelData === lapList.worst ? "#FF453A" : Theme.textPrimary
+                readonly property color ink: index > 0 && modelData === lapList.best ? Theme.green : index > 0 && modelData === lapList.worst ? Theme.red : Theme.textPrimary
                 Rectangle { anchors.top: parent.top; width: parent.width; height: 1; color: Theme.hairline }
                 Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Vuelta %1").arg(win.laps.length + 1 - index); color: parent.ink; font.family: Theme.fontFamily; font.pixelSize: 14 }
                 Text { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: win.fmt(modelData, true); color: parent.ink; font.family: Theme.fontFamily; font.pixelSize: 14 }
@@ -260,15 +261,15 @@ AppWindow {
                     Rectangle {
                         required property int modelData
                         width: 64; height: 64; radius: 32; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.05)
-                        border.width: win.tH === 0 && win.tM === modelData && win.tS === 0 ? 2 : 0; border.color: "#FF9F0A"
+                        border.width: win.tH === 0 && win.tM === modelData && win.tS === 0 ? 2 : 0; border.color: Theme.orange
                         Column { anchors.centerIn: parent
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 18; font.letterSpacing: Theme.track(18); font.weight: Font.DemiBold }
+                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 17; font.letterSpacing: Theme.track(18); font.weight: Font.DemiBold }
                             Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("min"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 10 } }
                         MouseArea { anchors.fill: parent; onClicked: { win.tH = 0; win.tM = modelData; win.tS = 0 } }
                     }
                 }
             }
-            RoundBtn { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Iniciar"); filled: true; tint: "#30D158"
+            RoundBtn { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Iniciar"); filled: true; tint: Theme.green
                        enabled: win.tH + win.tM + win.tS > 0; onClicked: win.tStart() }
         }
         // En marcha: anillo que se vacía
@@ -285,14 +286,14 @@ AppWindow {
                 onPaint: {
                     const c = getContext("2d"), r = width / 2 - 8; c.reset(); c.lineWidth = 9; c.lineCap = "round"
                     c.strokeStyle = track; c.beginPath(); c.arc(width / 2, height / 2, r, 0, 2 * Math.PI); c.stroke()
-                    c.strokeStyle = "#FF9F0A"; c.beginPath(); c.arc(width / 2, height / 2, r, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * frac); c.stroke()
+                    c.strokeStyle = Theme.orange; c.beginPath(); c.arc(width / 2, height / 2, r, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * frac); c.stroke()
                 }
                 TabularText { anchors.centerIn: parent; text: win.hms(win.tLeft); color: Theme.textPrimary; font.family: Theme.displayFor(ring.width * 0.2); font.pixelSize: ring.width * 0.2; font.weight: Font.Light }
             }
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter; y: ring.y + ring.height + 20; spacing: ring.width * 0.5
                 RoundBtn { text: qsTr("Cancelar"); onClicked: win.tCancel() }
-                RoundBtn { text: win.tEnd > 0 ? qsTr("Pausa") : qsTr("Reanudar"); filled: true; tint: win.tEnd > 0 ? "#FF9F0A" : "#30D158"; onClicked: win.tPause() }
+                RoundBtn { text: win.tEnd > 0 ? qsTr("Pausa") : qsTr("Reanudar"); filled: true; tint: win.tEnd > 0 ? Theme.orange : Theme.green; onClicked: win.tPause() }
             }
         }
     }

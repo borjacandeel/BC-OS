@@ -28,7 +28,7 @@ pacman -Syy --noconfirm
 # Todos los archivos que traen los paquetes de BC (lista del repositorio [bc]) se pueden sobrescribir: así un archivo
 # que la imagen puso a mano y ahora llega en un paquete nunca bloquea la actualización (solo rutas de BC, nunca otras)
 pacman -Fy >/dev/null 2>&1 || true
-for f in $(pacman -Flq bc-os bc-shell bc-core bc-escritorio yay 2>/dev/null | grep -v '/$'); do OV="$OV --overwrite /$f"; done
+for f in $(pacman -Flq bc-os bc-shell bc-core bc-fondos bc-escritorio yay 2>/dev/null | grep -v '/$'); do OV="$OV --overwrite /$f"; done
 # Máquinas virtuales ARM (VirtualBox en Mac): la pantalla la pone un módulo de BC OS hecho para cada kernel. Si el
 # kernel nuevo aún no lo tiene, se deja para la próxima vez; con él, el equipo arrancaría sin escritorio
 if [ "$(uname -m)" = aarch64 ] && command -v bc-modulos >/dev/null 2>&1; then

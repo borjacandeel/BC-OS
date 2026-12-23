@@ -205,3 +205,18 @@ Fuentes: `CachyOS/CachyOS-Settings` (323f895) y la guía `fernbacher/cachyos-opt
 - **Foto de usuario**: `/var/lib/bc-greeter/foto-<momento>-<usuario>.png`, ya recortada en círculo (`Settings.setUserPhoto`, `Avatar.qml`).
 - **Logo al 38 % de la altura** en GRUB, Plymouth, entrada (`Splash.qml`) y salida del login. Las filas de GRUB miden 30 px: con 24 se cortaban las letras con rabo.
 - **bspwm y la escala**: GTK 3 y Firefox no leen `Xft.dpi` de `xrdb`, solo XSETTINGS: `bc-xdisplay` lanza `xsettingsd` con `Xft/DPI`. El tamaño de los iconos de pcmanfm se lee de `libfm.conf`, no de `pcmanfm.conf`; los nombres tienen siempre 100 px de ancho.
+
+## Tema común, teclado, iconos y actualizaciones (2026-12-23)
+- **Tema**: tiempos sueltos → `Theme.tPress/tFast/tBase/tSlow/tSlower` (90/140/210/280/420 ms, ya con «Reducir movimiento» y el
+  nivel gráfico); colores del sistema → `Theme.blue`, `red`… (cadenas, porque el calendario y las etiquetas los guardan tal cual).
+- **`KeyFocus.qml`**: se pone dentro de cualquier control dibujado a mano; da foco con Tab, pulsa con Espacio o Intro, dibuja el
+  marco solo si se está usando el teclado (`AppConfig.keyboardNav`; un clic lo apaga) y pone nombre, tipo y estado accesibles.
+- **`EmptyState.qml`**: el aviso único de lista o carpeta vacía.
+- **Iconos** (`src/iconshape.cpp`, en caché como los demás): los que no son del tema van en la silueta de BC (superelipse de
+  448/512, exponente 4,8, medida en los propios iconos); si ya traen placa cuadrada, se recorta. Tintado: el color de cada punto
+  depende de lo que se separa del fondo de su fila, así vale para placas claras, oscuras y en degradado. `Theme.app(ruta)`
+  devuelve el icono de una app con el estilo elegido; `Quick.mini(ruta)`, el original.
+- **Apps Qt ajenas**: `qt6ct` (paquete base). `bc-appearance` escribe su paleta, letra y hoja de estilo; si alguien tiene su
+  propio `qt6ct.conf`, no se toca. BC Shell y la Terminal lo ignoran.
+- **Repositorio [bc]**: `bc-fondos` aparte y `contenido.txt` con la huella de cada paquete; ver `build/repo/LEEME.md`.
+- **CI**: `tools/bench/comparar.py` avisa si algo gasta más CPU, tiempo por fotograma o memoria que en los últimos commits.

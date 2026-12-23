@@ -104,7 +104,7 @@ Item {
         Behavior on height { enabled: !Theme.reduced; NumberAnimation { duration: Theme.d(Theme.durPopover); easing: Theme.springSmooth } }
         Glass { anchors.fill: parent; radius: root.px(Theme.widgetRadius); tintBoost: Theme.dark ? 0.42 : 0.18; soft: false }   // oscuro: tinte firme, el mismo tono en todos caiga lo que caiga detrás
         Item { id: inner; anchors.fill: parent; opacity: root.apagado ? 0.78 : 1
-               Behavior on opacity { NumberAnimation { duration: Theme.d(320); easing: Theme.springSmooth } } }
+               Behavior on opacity { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } } }
         // Arrastrar desde cualquier zona sin controles (como en macOS: se coge el widget entero)
         MouseArea {
             id: grab
@@ -181,7 +181,7 @@ Item {
                     border.width: 1; border.color: Qt.rgba(Theme.label.r, Theme.label.g, Theme.label.b, 0.5)
                     Rectangle { x: root.px(2); y: root.px(2); height: parent.height - root.px(4); radius: root.px(2)
                                 width: Math.max(1, (parent.width - root.px(4)) * percent / 100)
-                                color: percent <= 15 ? "#FF453A" : Theme.label } }
+                                color: percent <= 15 ? Theme.red : Theme.label } }
         Rectangle { anchors.left: b.right; anchors.verticalCenter: parent.verticalCenter; width: root.px(1.5); height: root.px(5); radius: width / 2; color: Qt.rgba(Theme.label.r, Theme.label.g, Theme.label.b, 0.5) }
     }
 
@@ -247,7 +247,7 @@ Item {
                 Rectangle {
                     visible: modelData.hasValue; y: root.px(19); width: parent.width; height: root.px(4); radius: height / 2; color: Qt.rgba(Theme.label.r, Theme.label.g, Theme.label.b, 0.14)
                     Rectangle { width: parent.width * Math.max(0, Math.min(1, modelData.value)); height: parent.height; radius: parent.radius; color: Theme.label
-                                Behavior on width { NumberAnimation { duration: Theme.d(220) } } }
+                                Behavior on width { NumberAnimation { duration: Theme.tBase } } }
                 }
             }
         }
@@ -432,7 +432,7 @@ Item {
         Image { anchors.fill: parent; asynchronous: true; smooth: true
                 source: phoW.now === "" || width < 20 ? "" : "image://caratula/r" + root.px(Theme.widgetRadius) + "@" + root.px(phoW.baseW) + "x" + root.px(phoW.baseH) + "/" + encodeURIComponent(phoW.now)
                 opacity: status === Image.Ready ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: Theme.d(400) } } }
+                Behavior on opacity { NumberAnimation { duration: Theme.tSlower } } }
         Rectangle { anchors.fill: parent; radius: root.px(Theme.widgetRadius); color: "transparent"; border.width: 1; border.color: Theme.glassRim; visible: phoW.now !== "" }
         Column { visible: phoW.now === ""; anchors.centerIn: parent; spacing: root.px(6); width: parent.width - root.px(28)
                  Icon { anchors.horizontalCenter: parent.horizontalCenter; name: "folder-pictures-symbolic"; size: root.px(34); color: Theme.labelSecondary }

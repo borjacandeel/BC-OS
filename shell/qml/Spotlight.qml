@@ -12,7 +12,7 @@ Item {
     readonly property bool wide: results.some(r => r.kind === "file" || r.kind === "app")
     readonly property int listW: px(560)
     width: listW + (wide ? px(300) : 0)
-    Behavior on width { enabled: sp.visible; NumberAnimation { duration: Theme.d(220); easing: Theme.springSmooth } }
+    Behavior on width { enabled: sp.visible; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
     // Como en macOS 27: la lista de resultados tiene un alto máximo y se desplaza por dentro
     readonly property real listH: Math.max(wide ? px(250) : 0, Math.min(list.contentHeight, px(420)))
     height: barH + (results.length ? px(12) + listH + px(16) : 0)
@@ -83,7 +83,7 @@ Item {
     onVisibleChanged: { if (visible) Quick.warmFiles(); if (visible && !Theme.reduced) glowAnim.restart(); else { glowAnim.stop(); glow = 0 } }
     SequentialAnimation {
         id: glowAnim
-        NumberAnimation { target: sp; property: "glow"; from: 0; to: 1; duration: 260; easing: Theme.springSmooth }
+        NumberAnimation { target: sp; property: "glow"; from: 0; to: 1; duration: Theme.tSlow; easing: Theme.springSmooth }
         NumberAnimation { target: sp; property: "glow"; to: 0; duration: 900; easing.type: Easing.InOutQuad }
     }
     Repeater {
@@ -110,7 +110,7 @@ Item {
         id: pv
         visible: opacity > 0.01
         opacity: sp.canPreview && sp.results.length > 0 ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.d(160); easing: Theme.springSmooth } }
+        Behavior on opacity { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
         x: sp.listW - px(8); y: sp.barH + px(12)
         width: sp.width - x; height: sp.listH + px(16); clip: true
         Rectangle { x: 0; y: px(18); width: 1; height: parent.height - px(36); color: Theme.separator }
@@ -134,7 +134,7 @@ Item {
             Image {
                 visible: !sp.isImage && !sp.isText && sp.cur !== null && sp.cur.kind === "app"
                 anchors.centerIn: parent; width: px(128); height: width; smooth: true; mipmap: true
-                source: visible ? Quick.mini(sp.cur.iconPath || Quick.iconPath("application-x-executable")) : ""
+                source: visible ? Theme.app(sp.cur.iconPath || Quick.iconPath("application-x-executable")) : ""
                 sourceSize: Qt.size(256, 256)
             }
             Icon {
@@ -166,7 +166,7 @@ Item {
         x: px(58); width: parent.width - px(80); height: sp.barH
         verticalAlignment: TextInput.AlignVCenter
         color: Theme.label; selectionColor: Theme.selection
-        font.family: Theme.font; font.pixelSize: px(24); font.letterSpacing: Theme.track(px(24)); font.weight: Font.Normal
+        font.family: Theme.font; font.pixelSize: px(22); font.letterSpacing: Theme.track(px(24)); font.weight: Font.Normal
         focus: true
         onTextChanged: { sp.refreshSoon(); fileDelay.restart() }
         Keys.onEscapePressed: sp.done()
@@ -197,7 +197,7 @@ Item {
     ListView {
         id: list
         y: sp.barH + px(20); x: px(8); width: sp.listW - px(20); height: sp.listH
-        clip: true; boundsBehavior: Flickable.StopAtBounds; highlightMoveDuration: Theme.dur(120)
+        clip: true; boundsBehavior: Flickable.StopAtBounds; highlightMoveDuration: Theme.tFast
         interactive: contentHeight > height
         model: sp.results.slice(0, 14)
         delegate: Rectangle {
@@ -210,7 +210,7 @@ Item {
             // macOS 27: la fila elegida se aclara (no se pinta en azul); título arriba y detalle gris debajo
             color: index === sp.selected && !header ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.07)) : "transparent"
             Image { visible: modelData.kind === "app"; x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width
-                    source: Quick.mini(modelData.iconPath || Quick.iconPath("application-x-executable")); sourceSize: Qt.size(96, 96); smooth: true; mipmap: true }
+                    source: Theme.app(modelData.iconPath || Quick.iconPath("application-x-executable")); sourceSize: Qt.size(96, 96); smooth: true; mipmap: true }
             LiveIcon { visible: live && modelData.kind === "app"; x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width; appId: modelData.id || "" }
             readonly property bool pic: modelData.kind === "file" && /\.(jpe?g|png|webp|gif|bmp|svg)$/i.test(modelData.title)
             Image { id: th; visible: parent.pic && status === Image.Ready; x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width; fillMode: Image.PreserveAspectFit

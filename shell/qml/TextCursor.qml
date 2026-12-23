@@ -17,7 +17,7 @@ Rectangle {
     antialiasing: true
     property bool on: true
     opacity: on ? 1 : 0
-    Behavior on opacity { enabled: !Theme.reduced; NumberAnimation { duration: 140; easing.type: Easing.InOutQuad } }
+    Behavior on opacity { enabled: !Theme.reduced; NumberAnimation { duration: Theme.tFast; easing.type: Easing.InOutQuad } }
     function wake() { on = true; blink.restart() }
     Timer {
         id: blink

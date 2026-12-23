@@ -35,7 +35,7 @@ Rectangle {
                 anchors.leftMargin: 48; anchors.rightMargin: 14
                 anchors.verticalCenter: parent.verticalCenter
                 color: Theme.white; selectionColor: Theme.textSelection
-                font.family: Theme.fontFamily; font.pixelSize: 19; font.letterSpacing: Theme.track(19)
+                font.family: Theme.fontFamily; font.pixelSize: 20; font.letterSpacing: Theme.track(19)
                 focus: true
                 onTextChanged: card.refresh()
                 Keys.onEscapePressed: card.closeRequested()
@@ -61,15 +61,15 @@ Rectangle {
                 Image {
                     visible: modelData.iconPath !== ""
                     x: 10; anchors.verticalCenter: parent.verticalCenter; width: 34; height: 34
-                    source: modelData.iconPath !== "" ? Quick.mini(modelData.iconPath) : ""
+                    source: modelData.iconPath !== "" ? Theme.app(modelData.iconPath) : ""
                     sourceSize: Qt.size(68, 68); fillMode: Image.PreserveAspectFit; asynchronous: true
                 }
                 Rectangle {
                     visible: modelData.iconPath === ""
-                    x: 10; anchors.verticalCenter: parent.verticalCenter; width: 34; height: 34; radius: 9
+                    x: 10; anchors.verticalCenter: parent.verticalCenter; width: 34; height: 34; radius: 8
                     color: Qt.hsla((modelData.name.charCodeAt(0) * 37 % 360) / 360, 0.45, 0.42, 1)
                     Text { anchors.centerIn: parent; text: modelData.name.charAt(0).toUpperCase(); color: Theme.white
-                           font.family: Theme.fontFamily; font.pixelSize: 18; font.letterSpacing: Theme.track(18); font.weight: Font.DemiBold }
+                           font.family: Theme.fontFamily; font.pixelSize: 17; font.letterSpacing: Theme.track(18); font.weight: Font.DemiBold }
                 }
                 Text { x: 58; y: modelData.comment !== "" ? 8 : 16; text: modelData.name; color: Theme.white
                        font.family: Theme.fontFamily; font.pixelSize: 16; font.weight: Font.Medium }

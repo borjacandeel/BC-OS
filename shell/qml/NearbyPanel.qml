@@ -73,29 +73,29 @@ Item {
                     visible: index < 6
                     width: 96; height: 92; x: radar.cx - Math.cos(ang) * 172 - 48; y: radar.cy - Math.sin(ang) * 158 - 34
                     opacity: np.sending && !me ? 0.35 : 1
-                    Behavior on opacity { NumberAnimation { duration: Theme.d(200) } }
+                    Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
                     scale: 0; Component.onCompleted: scale = 1
-                    Behavior on scale { NumberAnimation { duration: Theme.d(420); easing: Theme.springBouncy } }
+                    Behavior on scale { NumberAnimation { duration: Theme.tSlower; easing: Theme.springBouncy } }
                     Item {
                         id: bub; width: 58; height: 58; anchors.horizontalCenter: parent.horizontalCenter
-                        Rectangle { anchors.fill: parent; anchors.margins: 4; radius: 25; color: dv.s === "hecho" ? "#30D158" : dm.pressed ? Theme.fillHover : Theme.dark ? "#48484C" : "#D9DADF"; Behavior on color { ColorAnimation { duration: Theme.dur(200) } }
+                        Rectangle { anchors.fill: parent; anchors.margins: 4; radius: 24; color: dv.s === "hecho" ? Theme.green : dm.pressed ? Theme.fillHover : Theme.dark ? "#48484C" : "#D9DADF"; Behavior on color { ColorAnimation { duration: Theme.tBase } }
                                     Icon { anchors.centerIn: parent; size: 26; color: dv.s === "hecho" ? "white" : Theme.textPrimary
                                            name: dv.s === "hecho" ? "object-select-symbolic" : dv.modelData.type === "mobile" ? "phone-fill-symbolic" : dv.modelData.type === "laptop" ? "laptop-fill-symbolic" : "computer-symbolic" } }
                         Canvas {
                             id: ring; anchors.fill: parent; visible: dv.s === "enviando" || dv.s === "esperando" || dv.s === "hecho"
                             property real p: dv.s === "hecho" ? 1 : dv.prog; property real spin: 0
-                            Behavior on p { NumberAnimation { duration: Theme.d(180) } }
+                            Behavior on p { NumberAnimation { duration: Theme.tBase } }
                             NumberAnimation on spin { running: dv.s === "esperando"; from: 0; to: Math.PI * 2; duration: 1100; loops: Animation.Infinite }
                             onPChanged: requestPaint(); onSpinChanged: requestPaint(); onVisibleChanged: requestPaint()
                             onPaint: { const c = getContext("2d"); c.clearRect(0, 0, width, height); c.lineWidth = 3; c.lineCap = "round"; const m = width / 2, r = m - 1.6
                                        c.strokeStyle = Theme.dark ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.10)"; c.beginPath(); c.arc(m, m, r, 0, Math.PI * 2); c.stroke()
-                                       c.strokeStyle = dv.s === "hecho" ? "#30D158" : Theme.accent; c.beginPath()
+                                       c.strokeStyle = dv.s === "hecho" ? Theme.green : Theme.accent; c.beginPath()
                                        if (dv.s === "esperando") c.arc(m, m, r, spin, spin + 1.3); else c.arc(m, m, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.004, p)); c.stroke() }
                         }
                     }
                     Text { y: 60; width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: dv.modelData.name; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.Medium }
                     Text { y: 75; width: parent.width + 30; x: -15; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; font.family: Theme.fontFamily; font.pixelSize: 10
-                           color: dv.s === "rechazado" || dv.s === "error" ? "#FF453A" : Theme.textSecondary
+                           color: dv.s === "rechazado" || dv.s === "error" ? Theme.red : Theme.textSecondary
                            text: dv.s === "esperando" ? qsTr("Esperando…") : dv.s === "enviando" ? qsTr("Enviando… %1 %").arg(Math.round(dv.prog * 100)) : dv.s === "hecho" ? qsTr("Enviado") : dv.s === "rechazado" || dv.s === "error" ? Nearby.outgoing.message : "" }
                     MouseArea { id: dm; anchors.fill: parent; enabled: !np.sending && np.st !== "hecho"; onClicked: Nearby.send(dv.modelData.id, np.files) }
                 }
