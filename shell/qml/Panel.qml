@@ -515,6 +515,46 @@ LayerWindow {
     Connections { target: Settings; function onChanged() { root.nearbyApply() } }
     Connections { target: Shell; function onNearbyRequested(paths) { root.nearbyFiles = paths; Nearby.clearSend(); root.nearbyOpen = true; Nearby.startSearch() } }
     Connections { target: Nearby; function onOfferChanged() { if (Nearby.offer.name) Sounds.play("notify") } }
+    // Vista rápida (Espacio) de Archivos y del escritorio: por encima de todas las ventanas. Solo recibe el ratón su
+    // tarjeta; el teclado se queda en quien la abrió, así las flechas siguen cambiando de archivo
+    property string quickApp: ""          // app que la abrió («» = escritorio)
+    property int quickWin: 0
+    function quickLook(app, paths, index, rect, full) {
+        if (!paths.length) { quick.open = false; return }
+        const w = app === "" ? null : Sway.windows.find(v => v.focused), sc = quickLookWin.screen
+        const ox = (w ? w.decoX : 0) - (w && sc ? sc.virtualX : 0), oy = (w ? w.decoY : 0) - (w && sc ? sc.virtualY : 0)
+        quick.from = rect.width > 0 ? Qt.rect(rect.x + ox, rect.y + oy, rect.width, rect.height) : Qt.rect(quickLookWin.width / 2 - 24, quickLookWin.height / 2 - 24, 48, 48)
+        quickApp = app; UiState.quickDesk = app === ""; quickWin = w ? w.id : 0
+        quick.paths = paths; quick.index = index; quick.open = true; if (full) quick.full = true
+    }
+    function quickKey(k) {
+        if (k === "cerrar") { if (quick.full) quick.full = false; else quick.open = false } else if (k === "completa") quick.full = !quick.full
+        else quick.step(k === "siguiente" ? 1 : -1)
+    }
+    Connections {
+        target: Shell
+        function onQuickLookRequested(app, paths, index, x, y, w, h, full) { root.quickLook(app, paths, index, Qt.rect(x, y, w, h), full) }
+        function onQuickLookKey(k) { root.quickKey(k) }
+    }
+    Connections {      // al pasar a otra ventana (o al cerrar la suya) se cierra, como al cambiar de app en macOS
+        target: Sway
+        function onWindowsChanged() { if (quick.open && Sway.available && !Sway.windows.some(v => v.focused && v.id === root.quickWin) && (root.quickWin !== 0 || Sway.windows.some(v => v.focused))) quick.open = false }
+    }
+    Connections { target: UiState; function onLockedChanged() { if (UiState.locked) quick.open = false } function onQuickLook(p, i, r, f) { root.quickLook("", p, i, r, f) } function onQuickKey(k) { root.quickKey(k) } }
+    LayerWindow {
+        id: quickLookWin
+        layer: "overlay"; edges: ["top", "bottom", "left", "right"]; scope: "bc-vista-rapida"
+        width: UiState.sw; height: UiState.sh
+        shown: quick.busy && !UiState.locked
+        inputRect: quick.full ? Qt.rect(0, 0, 0, 0) : quick.cardRect
+        QuickLookCard {
+            id: quick
+            anchors.fill: parent; topInset: UiState.barH
+            onCloseRequested: open = false
+            onOpened: (p) => { open = false; Quick.open(p) }
+            onOpenChanged: { UiState.quickOpen = open; if (!open && root.quickApp !== "") Shell.invokeApp(root.quickApp.replace(/^bc-/, ""), "quickLookClosed") }
+        }
+    }
     LayerWindow {
         id: nearWin
         layer: "overlay"; edges: ["top", "bottom", "left", "right"]; scope: "bc-envio"; keyboard: "exclusive"

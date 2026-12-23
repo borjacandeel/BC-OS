@@ -1914,6 +1914,10 @@
         <source>Expulsar «%1»</source>
         <translation>Eject “%1”</translation>
     </message>
+    <message>
+        <source>Vista rápida</source>
+        <translation>Quick Look</translation>
+    </message>
 </context>
 <context>
     <name>DesktopWidgets</name>
@@ -2482,10 +2486,6 @@
     <message>
         <source>, %1 disponibles</source>
         <translation>, %1 available</translation>
-    </message>
-    <message>
-        <source>Abrir con…</source>
-        <translation>Open With…</translation>
     </message>
     <message>
         <source>Etiquetar</source>
@@ -4405,6 +4405,37 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Carpeta</source>
         <translation>Folder</translation>
+    </message>
+</context>
+<context>
+    <name>QuickLookCard</name>
+    <message>
+        <source>%1 de %2</source>
+        <translation>%1 of %2</translation>
+    </message>
+    <message>
+        <source>1 ítem</source>
+        <translation>1 item</translation>
+    </message>
+    <message>
+        <source>%1 ítems</source>
+        <translation>%1 items</translation>
+    </message>
+    <message>
+        <source>más de %1</source>
+        <translation>more than %1</translation>
+    </message>
+    <message>
+        <source>Modificado: %1</source>
+        <translation>Modified: %1</translation>
+    </message>
+    <message>
+        <source>Girar</source>
+        <translation>Rotate</translation>
+    </message>
+    <message>
+        <source>Abrir</source>
+        <translation>Open</translation>
     </message>
 </context>
 <context>

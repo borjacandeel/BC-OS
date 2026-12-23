@@ -11,6 +11,7 @@
 #include <QFile>
 #include <QMutex>
 #include "revision.h"
+#include "peek.h"
 #include "volumes.h"
 #include "installer.h"
 #include "portal.h"
@@ -191,6 +192,8 @@ int main(int argc, char *argv[]) {
     std::unique_ptr<UpdateChecker> updates;
     WidgetHost widgetHost;
     QuickTools quickTools;
+    Peek peek;
+    qmlRegisterSingletonInstance("BCShell", 1, 0, "Peek", &peek);
     Volumes volumes;
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Volumes", &volumes);
     if (!appMode) { swayPtr = std::make_unique<SwayControl>(); if (!(p.isSet(oShot) || p.isSet(oCheck))) updates = std::make_unique<UpdateChecker>(); }
@@ -235,6 +238,7 @@ int main(int argc, char *argv[]) {
     engine.addImageProvider("glass", new GlassProvider);
     engine.addImageProvider("redonda", new RoundProvider);
     engine.addImageProvider("mini", new MiniProvider);
+    engine.addImageProvider("vista", new PeekProvider);
     if (!appMode && !p.isSet(oShot) && !p.isSet(oCheck))
         QTimer::singleShot(60000, &app, [] { QThreadPool::globalInstance()->start([] { MiniProvider::prune(QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation)); }); });
     // Qt.quit() desde QML (cerrar la ventana de una app) debe terminar el proceso

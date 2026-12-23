@@ -1914,6 +1914,10 @@
         <source>Expulsar «%1»</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Vista rápida</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>DesktopWidgets</name>
@@ -2481,10 +2485,6 @@
     </message>
     <message>
         <source>, %1 disponibles</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Abrir con…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4396,6 +4396,37 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Carpeta</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>QuickLookCard</name>
+    <message>
+        <source>%1 de %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 ítem</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 ítems</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>más de %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Modificado: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Girar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Abrir</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

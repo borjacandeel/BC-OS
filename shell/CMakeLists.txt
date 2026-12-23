@@ -19,7 +19,7 @@ add_library(bcrender STATIC src/renderengine.h src/renderengine.cpp)
 target_link_libraries(bcrender PUBLIC Qt6::Core Qt6::Gui Qt6::Quick Qt6::DBus)
 
 qt_add_executable(bc-shell src/main.cpp src/burstmouse.h src/miniprovider.h src/miniprovider.cpp src/launcher.h src/launcher.cpp src/espera.h src/espera.cpp src/filebrowser.h src/filebrowser.cpp
-    src/pamauth.h src/pamauth.cpp src/systemstatus.h src/systemstatus.cpp src/sysbus.h src/sysbus.cpp src/volumes.h src/volumes.cpp src/pulse.h src/pulse.cpp
+    src/pamauth.h src/pamauth.cpp src/systemstatus.h src/systemstatus.cpp src/sysbus.h src/sysbus.cpp src/volumes.h src/volumes.cpp src/peek.h src/peek.cpp src/pulse.h src/pulse.cpp
     src/notifications.h src/notifications.cpp src/sysmonitor.h src/sysmonitor.cpp src/appindex.h src/appindex.cpp src/packagestore.h src/packagestore.cpp
     src/swaycontrol.h src/swaycontrol.cpp src/sessionlist.h src/sessionlist.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/updatechecker.h src/updatechecker.cpp src/layerhelper.h src/layerhelper.cpp src/shellcontrol.h src/shellcontrol.cpp src/imagelab.h src/imagelab.cpp src/tinynet.h src/tinynet.cpp src/polkitagent.h src/polkitagent.cpp src/fingerprints.h src/fingerprints.cpp src/nearbyshare.h src/nearbyshare.cpp src/audiotags.h src/audiotags.cpp src/glassprovider.h src/glassprovider.cpp src/genieitem.h src/genieitem.cpp src/geniemesh.h src/geniemesh.cpp src/desktopdata.h src/desktopdata.cpp src/installer.h src/installer.cpp src/portal.h src/portal.cpp src/weather.h src/weather.cpp)
 
@@ -27,7 +27,7 @@ set(BC_QML_FILES
     qml/Panel.qml qml/Taskbar.qml qml/StartMenu.qml qml/Widgets.qml qml/Welcome.qml qml/SlideIn.qml qml/WindowChrome.qml qml/Osd.qml qml/ClipboardPopup.qml qml/LayerWindow.qml qml/UiState.qml qml/AppMenus.qml qml/MenuPopup.qml qml/OverlayScroll.qml qml/ForceQuit.qml qml/EmojiPicker.qml qml/Lazy.qml qml/ScreenshotPanel.qml qml/FilesApp.qml
     qml/Theme.qml qml/Icons.qml qml/IconCache.qml qml/Icon.qml qml/Wallpaper.qml
     qml/TopBar.qml qml/Dock.qml qml/AppIcon.qml
-    qml/FileGlyph.qml qml/EjectGlyph.qml qml/ControlCenter.qml qml/NotificationCard.qml qml/NotifIcon.qml qml/Brand.qml
+    qml/FileGlyph.qml qml/EjectGlyph.qml qml/QuickLookCard.qml qml/ControlCenter.qml qml/NotificationCard.qml qml/NotifIcon.qml qml/Brand.qml
     qml/LoginPanel.qml qml/Spinner.qml qml/WorkProgress.qml qml/SheetScrim.qml qml/RoundGrad.qml qml/Tip.qml qml/Glint.qml qml/EyeDropper.qml qml/PowerButton.qml qml/PowerDialog.qml qml/BigClock.qml qml/LockScreen.qml
     qml/Splash.qml qml/AppWindow.qml qml/Preparado.qml qml/MonitorApp.qml qml/SettingsApp.qml qml/LauncherPanel.qml qml/StoreApp.qml
     qml/Glass.qml qml/MenuBar.qml qml/DesktopWidgets.qml qml/DockGG.qml qml/ControlCenterGG.qml

@@ -18,7 +18,7 @@ Item {
     readonly property bool busyWall: Quick.wallpaperTopMixed(Settings.wallpaper)
     property var selected: ({})
     function isSel(n) { return selected[n] === true }
-    function select(n, add) { const m = add ? Object.assign({}, selected) : {}; if (add && m[n]) delete m[n]; else m[n] = true; selected = m }
+    function select(n, add) { const m = add ? Object.assign({}, selected) : {}; if (add && m[n]) delete m[n]; else m[n] = true; selected = m; keys.forceActiveFocus() }
 
     FileModel { id: fm; Component.onCompleted: place("desktop") }
     // Sin sondeo: FileModel vigila la carpeta con inotify
@@ -159,6 +159,45 @@ Item {
         }
     }
     property int renaming: -1
+    // Teclado con el escritorio activo, como en el Finder: Espacio, vista rápida; flechas, elegir; Intro, renombrar;
+    // ⌘⌫, a la papelera; ⌘O o ⌘↓, abrir
+    function chosen() { const l = []; for (let i = 0; i < icons.count; ++i) { const it = icons.itemAt(i); if (it && isSel(it.name)) l.push(it) } return l }
+    function peek(full) {
+        const l = chosen()
+        if (!l.length) return
+        const p = l[0].mapToItem(null, (l[0].width - iconS) / 2, iconY)
+        UiState.quickLook(l.map(it => it.filePath), 0, Qt.rect(p.x, p.y, iconS, iconS), full)
+    }
+    onSelectedChanged: if (UiState.quickOpen && UiState.quickDesk) { const l = chosen(); if (l.length === 1) peek(false); else if (!l.length) UiState.quickKey("cerrar") }
+    function moveSel(dx, dy) {
+        const l = chosen(); let best = null, bd = 1e12
+        if (!l.length) { for (let i = 0; i < icons.count; ++i) { const it = icons.itemAt(i); if (it && it.visible && (!best || it.y < best.y || (it.y === best.y && it.x > best.x))) best = it } }
+        else for (let i = 0; i < icons.count; ++i) {
+            const it = icons.itemAt(i)
+            if (!it || it === l[0] || !it.visible) continue
+            const along = (it.x - l[0].x) * dx + (it.y - l[0].y) * dy, side = Math.abs((it.x - l[0].x) * dy) + Math.abs((it.y - l[0].y) * dx)
+            if (along > px(20) && along + side * 2.5 < bd) { bd = along + side * 2.5; best = it }
+        }
+        if (best) select(best.name, false)
+    }
+    Item {
+        id: keys
+        Keys.onPressed: (e) => {
+            const cmd = e.modifiers & (Qt.MetaModifier | Qt.ControlModifier), l = desk.chosen(), many = UiState.quickOpen && l.length > 1
+            e.accepted = true
+            if (e.key === Qt.Key_Space) { if (UiState.quickOpen) UiState.quickKey("cerrar"); else desk.peek(!!(e.modifiers & Qt.AltModifier)) }
+            else if (e.key === Qt.Key_Y && cmd) { if (UiState.quickOpen) UiState.quickKey("cerrar"); else desk.peek(false) }
+            else if (e.key === Qt.Key_Escape) { if (UiState.quickOpen) UiState.quickKey("cerrar"); else desk.selected = ({}) }
+            else if ((e.key === Qt.Key_Down || e.key === Qt.Key_O) && cmd) l.forEach(it => Quick.open(it.filePath))
+            else if (e.key === Qt.Key_Right) { if (many) UiState.quickKey("siguiente"); else desk.moveSel(1, 0) }
+            else if (e.key === Qt.Key_Left) { if (many) UiState.quickKey("anterior"); else desk.moveSel(-1, 0) }
+            else if (e.key === Qt.Key_Down) desk.moveSel(0, 1)
+            else if (e.key === Qt.Key_Up) desk.moveSel(0, -1)
+            else if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_F2) && l.length === 1) { desk.renaming = l[0].index; UiState.desktopKeyboard = true }
+            else if (e.key === Qt.Key_Delete || (e.key === Qt.Key_Backspace && cmd)) { let ok = false; for (const f of l.map(it => it.filePath)) ok = fm.trashFile(f) || ok; if (ok) Sounds.play("trash"); fm.reload() }
+            else e.accepted = false
+        }
+    }
     // Arrastrar un icono sobre una carpeta del escritorio: la carpeta se resalta y, al soltar, el icono vuela dentro
     property string dropOn: ""
     // Mover, copiar o tirar a la papelera; la carpeta se recarga (y con ella los iconos: el que voló vuelve a su
@@ -179,7 +218,7 @@ Item {
         }
         return null
     }
-    onRenamingChanged: if (renaming < 0) UiState.desktopKeyboard = false
+    onRenamingChanged: if (renaming < 0) { UiState.desktopKeyboard = false; keys.forceActiveFocus() }
     property var info: null
     Timer { id: pasteReload; interval: 900; onTriggered: fm.reload() }
     // Panel «Obtener información» (como el del Finder): vidrio con nombre, tipo, tamaño, fechas y ubicación
@@ -392,7 +431,7 @@ Item {
                 onClicked: (m) => {
                     if (m.button !== Qt.RightButton) return
                     UiState.openContextMenu([
-                        { label: qsTr("Abrir"), cmd: "bc:open:" + ic.filePath },
+                        { label: qsTr("Abrir"), cmd: "bc:open:" + ic.filePath }, { label: qsTr("Vista rápida"), cmd: "bc:desktopPeek" },
                         { label: qsTr("Mover a la papelera"), cmd: "bc:desktopTrash:" + ic.index }, { sep: true },
                         { label: qsTr("Obtener información"), cmd: "bc:desktopInfo:" + ic.filePath },
                         { label: qsTr("Renombrar"), cmd: "bc:desktopRename:" + ic.index },
@@ -409,6 +448,7 @@ Item {
         function onCommand(kind, arg) {
             if (kind !== "bc") return
             if (arg === "desktopNewFolder") { let n = qsTr("carpeta sin título"), i = 2; while (!fm.newFolder(n) && i < 50) n = qsTr("carpeta sin título %1").arg(i++); fm.reload() }
+            else if (arg === "desktopPeek") desk.peek(false)
             else if (arg.indexOf("volOpen:") === 0) Volumes.open(arg.substring(8))
             else if (arg.indexOf("volEject:") === 0) Volumes.eject(arg.substring(9))
             else if (arg === "desktopStacks") desk.setStacks(!desk.stacks)

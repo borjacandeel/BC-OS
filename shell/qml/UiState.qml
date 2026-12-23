@@ -31,6 +31,10 @@ QtObject {
     property var minShots: ({})          // id de ventana minimizada → captura (miniatura en el Dock)
     property rect trashRect: Qt.rect(0, 0, 0, 0)   // Papelera del Dock en coordenadas de pantalla (soltar archivos)
     property bool trashHover: false
+    property bool quickOpen: false     // Vista rápida abierta
+    property bool quickDesk: false     // la abrió el escritorio
+    signal quickLook(var paths, int index, rect from, bool full)
+    signal quickKey(string key)
     property bool desktopKeyboard: false // el escritorio pide teclado (renombrar un icono)
     signal command(string kind, string arg)
     readonly property real u: Math.max(0.6, Math.min(1.25, Math.min(sw / 1586, sh / 992)))

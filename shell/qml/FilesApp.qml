@@ -93,7 +93,7 @@ AppWindow {
         if (a === "trash") Files.openTrash(); else if (a === "recientes") { recents = true; recentList = Quick.recentFiles() } else if (a !== "") Files.open(a)
         if (AppConfig.demo === "vista-rapida" || AppConfig.demo === "seleccion") qlDemo.start()
     }
-    Timer { id: qlDemo; interval: 700; onTriggered: { win.current = Math.min(AppConfig.demo === "seleccion" ? 1 : 4, Files.count - 1); ql.open = AppConfig.demo === "vista-rapida" } }
+    Timer { id: qlDemo; interval: 700; onTriggered: { win.current = Math.min(AppConfig.demo === "seleccion" ? 1 : 4, Files.count - 1); if (AppConfig.demo === "vista-rapida") ql.show(false) } }
 
     // Unidades externas: al expulsar (o quitar) la que se está viendo, la ventana vuelve a la carpeta de inicio
     property string onVolume: ""
@@ -966,41 +966,36 @@ AppWindow {
         WorkProgress { z: 80; width: 300; height: 64; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 40 }
 
         // ---- Vista rápida (Espacio) -----------------------------------------------------------
-        Item {
+        // La dibuja el panel, por encima de todas las ventanas; sin panel (bspwm, pruebas), dentro de esta ventana
+        QtObject {
             id: ql
             property bool open: false
-            anchors.fill: parent; z: 70
-            visible: opacity > 0
-            opacity: open ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durQuickLook * 0.6) } }
-            // Zoom de expansión desde el icono del archivo (como macOS); si no está a la vista, desde el centro
-            property point from: Qt.point(width / 2, height / 2)
-            function originOf() {
-                let it = null
-                if (win.current >= 0 && grid.visible) it = grid.itemAtIndex(win.current)
-                else if (win.current >= 0 && list.visible) it = list.itemAtIndex(win.current)
-                if (!it) return Qt.point(width / 2, height / 2)
-                return it.mapToItem(ql, it.width / 2, Math.min(it.height / 2, 36))
+            property bool here: false
+            readonly property var chosen: win.nPicked > 1 && win.subSel === "" ? Object.keys(win.picks) : win.sel ? [win.sel.path] : []
+            // Icono del archivo elegido, en coordenadas de la ventana (vacío si no está a la vista)
+            function origin() {
+                let it = null, r = null
+                if (win.current >= 0 && win.view === "icons") { it = grid.itemAtIndex(win.current); if (it) r = it.mapToItem(null, (it.width - 58) / 2, 8, 58, 58) }
+                else if (win.current >= 0 && win.view === "list") { it = list.itemAtIndex(win.current); if (it) r = it.mapToItem(null, 22, 0, 20, 20) }
+                else if (win.current >= 0 && win.view === "gallery") { it = strip.itemAtIndex(win.current); if (it) r = it.mapToItem(null, 0, 0, it.width, it.height) }
+                return r ? Qt.rect(r.x, r.y, r.width, r.height) : Qt.rect(0, 0, 0, 0)
             }
-            onOpenChanged: if (open) from = originOf()
-            Rectangle { anchors.fill: parent; color: Qt.rgba(0, 0, 0, 0.25) }
-            MouseArea { anchors.fill: parent; onClicked: ql.open = false }
-            Rectangle {
-                id: qlCard
-                anchors.centerIn: parent; width: parent.width * 0.72; height: parent.height * 0.82; radius: Theme.windowRadius
-                color: Theme.popupFill; border.width: 1; border.color: Theme.hairline
-                property real t: ql.open ? 1 : 0
-                Behavior on t { NumberAnimation { duration: Theme.d(Theme.durQuickLook * 1.4); easing: Theme.springSmooth } }
-                scale: 0.08 + 0.92 * t
-                transform: Translate { x: (ql.from.x - ql.width / 2) * (1 - qlCard.t); y: (ql.from.y - ql.height / 2) * (1 - qlCard.t) }
-                MouseArea { anchors.fill: parent }
-                Text { x: 16; y: 12; text: win.sel ? win.sel.name : ""; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold; width: parent.width - 120; elide: Text.ElideMiddle }
-                Rectangle { anchors.right: parent.right; anchors.rightMargin: 12; y: 8; width: 84; height: 24; radius: 12; color: Theme.tileFill
-                            Text { anchors.centerIn: parent; text: qsTr("Abrir con…"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 11 }
-                            MouseArea { anchors.fill: parent; onClicked: { ql.open = false; Files.activate(win.current) } } }
-                Preview { x: 16; y: 44; width: parent.width - 32; height: parent.height - 60; info: ql.open ? win.sel : null; big: true }
+            function show(full) {
+                if (!chosen.length) return
+                const i = Math.max(0, win.sel ? chosen.indexOf(win.sel.path) : 0)
+                here = !Notifications.quickLook(chosen, i, origin(), full === true)
+                if (here) { const o = origin(), p = fx.mapToItem(null, 0, 0); inner.from = o.width > 0 ? Qt.rect(o.x - p.x, o.y - p.y, o.width, o.height) : Qt.rect(fx.width / 2 - 24, fx.height / 2 - 24, 48, 48)
+                            inner.paths = chosen; inner.index = i }
+                open = true
+                if (here && full) inner.full = true
             }
+            function hide() { if (open && !here) Notifications.quickLookKey("cerrar"); else open = false }
+            function toggle() { if (open) hide(); else show(false) }
+            function key(k) { if (here) { if (k === "siguiente") inner.step(1); else inner.step(-1) } else Notifications.quickLookKey(k) }
+            onChosenChanged: if (open && chosen.length === 1) show(false); else if (open && !chosen.length) hide()
         }
+        QuickLookCard { id: inner; anchors.fill: parent; z: 70; visible: busy; topInset: win.titlebarHeight; open: ql.open && ql.here
+                        onCloseRequested: ql.open = false; onOpened: (p) => { ql.open = false; Quick.open(p) } }
 
         // ---- Etiquetas: popover con flecha hacia el botón de la barra (como el del Finder) ------------
         Popover {
@@ -1057,7 +1052,8 @@ AppWindow {
                 else if (a.indexOf("sort-") === 0) win.sortBy(a.substring(5))
                 else if (a === "emptyTrash") { if (Files.emptyTrash()) Sounds.play("trash") }
                 else if (a === "newTab") win.newTab()
-                else if (a === "quickLook") ql.open = win.current >= 0
+                else if (a === "quickLook") ql.toggle()
+                else if (a === "quickLookClosed") ql.open = false
                 else if (a === "back") Files.back()
                 else if (a === "forward") Files.forward()
                 else if (a === "up") Files.up()
@@ -1082,16 +1078,17 @@ AppWindow {
         Shortcut { sequence: "Ctrl+C"; enabled: fx.activeFocus; onActivated: fx.act("copy") }
         Shortcut { sequence: "Ctrl+V"; enabled: fx.activeFocus; onActivated: fx.act("paste") }
         Shortcut { sequence: "Ctrl+D"; enabled: fx.activeFocus; onActivated: fx.act("dup") }
+        Shortcut { sequence: "Ctrl+Y"; enabled: fx.activeFocus; onActivated: ql.toggle() }
         Shortcut { sequence: "Ctrl+I"; enabled: fx.activeFocus; onActivated: fx.act("info") }
         Keys.onDeletePressed: if (!Files.inTrash) win.trashSel()
-        Keys.onSpacePressed: ql.open = !ql.open && win.current >= 0
-        Keys.onEscapePressed: { ql.open = false; tagMenu.open = false; info = null }
+        Keys.onSpacePressed: (e) => { if (e.modifiers & Qt.AltModifier) ql.show(true); else ql.toggle() }
+        Keys.onEscapePressed: { ql.hide(); tagMenu.open = false; info = null }
         Keys.onReturnPressed: if (win.current >= 0) Files.activate(win.current)
         // Flechas: en la lista ⌃⌄ mueven y ‹ › pliegan y despliegan; en iconos, por filas y columnas
         function step(d) { if (Files.count) win.current = Math.max(0, Math.min(Files.count - 1, win.current < 0 ? 0 : win.current + d)) }
         readonly property int perRow: win.view === "icons" ? Math.max(1, Math.floor(grid.width / grid.cellWidth)) : 1
-        Keys.onRightPressed: { if (win.view === "list" && win.sel && win.sel.isDir) { if (!win.expanded[win.sel.path]) win.toggleExpand(win.sel.path) } else if (win.view !== "list") step(1) }
-        Keys.onLeftPressed: { if (win.view === "list" && win.sel && win.expanded[win.sel.path]) win.toggleExpand(win.sel.path); else if (win.view !== "list") step(-1) }
+        Keys.onRightPressed: { if (ql.open && ql.chosen.length > 1) ql.key("siguiente"); else if (win.view === "list" && win.sel && win.sel.isDir) { if (!win.expanded[win.sel.path]) win.toggleExpand(win.sel.path) } else if (win.view !== "list") step(1) }
+        Keys.onLeftPressed: { if (ql.open && ql.chosen.length > 1) ql.key("anterior"); else if (win.view === "list" && win.sel && win.expanded[win.sel.path]) win.toggleExpand(win.sel.path); else if (win.view !== "list") step(-1) }
         Keys.onDownPressed: step(perRow)
         Keys.onUpPressed: step(-perRow)
         // Escribir las primeras letras elige el elemento (como el Finder)
@@ -1137,7 +1134,7 @@ AppWindow {
         function act(a) {
             const paths = win.selPaths()
             if (a === "open") { if (win.subSel !== "") Quick.open(win.subSel); else Files.activate(win.current) }
-            else if (a === "ql") ql.open = true
+            else if (a === "ql") ql.show(false)
             else if (a === "rename") openName("rename")
             else if (a === "tab") { const i = win.sel; win.newTab(); if (i && i.isDir) Files.open(i.path) }
             else if (a === "tags") tagMenu.show(tagBtn)

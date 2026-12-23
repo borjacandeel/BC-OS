@@ -1,6 +1,7 @@
 #pragma once
 #include <QDir>
 #include <QObject>
+#include <QRectF>
 #include <QVariantMap>
 
 // Servicio D-Bus org.bcos.Shell del panel: lo usan los atajos de sway (busctl) y los menús de las apps.
@@ -23,6 +24,9 @@ public slots:
     void ShowOsd(const QString &kind) { if (kind == "volume" || kind == "brightness") emit osdRequested(kind); }
     void SetStyle(const QString &style) { emit styleChanged(style); }
     void SetOption(const QString &key, const QString &value);   // valida clave y valor antes de emitir
+    // Vista rápida: la dibuja el panel, por encima de todas las ventanas. rect = icono dentro de la ventana de la app
+    void QuickLook(const QString &app, const QStringList &paths, int index, double x, double y, double w, double h, bool full) { emit quickLookRequested(app, paths, index, x, y, w, h, full); }
+    void QuickLookKey(const QString &key) { emit quickLookKey(key); }          // cerrar | siguiente | anterior | completa
     void SendNearby(const QStringList &paths) { emit nearbyRequested(paths); }   // Archivos ▸ Compartir ▸ Enviar a un equipo cercano
     // Golden Gate: spotlight, mission, switcher, switcher-back, launchpad, notifications, minimize, appearance
 public:
@@ -41,6 +45,8 @@ public slots:
 signals:
     void actionRequested(const QString &name);
     void nearbyRequested(const QStringList &paths);
+    void quickLookRequested(const QString &app, const QStringList &paths, int index, double x, double y, double w, double h, bool full);
+    void quickLookKey(const QString &key);
     void launcherToggled();
     void controlCenterToggled();
     void lockRequested();
@@ -77,6 +83,8 @@ public:
     explicit NotificationClient(QObject *parent = nullptr) : QObject(parent) {}
     Q_INVOKABLE void push(const QString &app, const QString &title, const QString &body, const QString &icon, int timeoutMs = 5000);
     Q_INVOKABLE void sendNearby(const QStringList &paths);       // el panel hace el envío
+    Q_INVOKABLE bool quickLook(const QStringList &paths, int index, const QRectF &rect, bool full = false);   // false: no hay panel
+    Q_INVOKABLE void quickLookKey(const QString &key);
 };
 
 // Control de la ventana propia de una app (minimizar a scratchpad / pantalla completa) vía swaymsg.

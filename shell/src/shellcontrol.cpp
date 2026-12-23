@@ -4,6 +4,7 @@
 #include <QFileInfo>
 #include <QRegularExpression>
 #include <QDBusConnection>
+#include <QDBusConnectionInterface>
 #include <QDBusMessage>
 #include <QDBusPendingCall>
 #include <QDebug>
@@ -68,6 +69,18 @@ void WindowControl::setGeometry(int x, int y, int w, int h) {
     swayForSelf(QString("resize set %1 %2, move absolute position %3 %4").arg(w).arg(h).arg(x).arg(y));
 }
 
+bool NotificationClient::quickLook(const QStringList &paths, int index, const QRectF &r, bool full) {
+    auto *bi = QDBusConnection::sessionBus().interface();
+    if (!bi || !bi->isServiceRegistered("org.bcos.Shell")) return false;
+    QDBusMessage m = QDBusMessage::createMethodCall("org.bcos.Shell", "/org/bcos/Shell", "org.bcos.Shell", "QuickLook");
+    m << QCoreApplication::applicationName() << paths << index << r.x() << r.y() << r.width() << r.height() << full;
+    QDBusConnection::sessionBus().asyncCall(m);
+    return true;
+}
+void NotificationClient::quickLookKey(const QString &key) {
+    QDBusMessage m = QDBusMessage::createMethodCall("org.bcos.Shell", "/org/bcos/Shell", "org.bcos.Shell", "QuickLookKey");
+    m << key; QDBusConnection::sessionBus().asyncCall(m);
+}
 void NotificationClient::sendNearby(const QStringList &paths) {
     QDBusMessage m = QDBusMessage::createMethodCall("org.bcos.Shell", "/org/bcos/Shell", "org.bcos.Shell", "SendNearby");
     m << paths; QDBusConnection::sessionBus().asyncCall(m);
