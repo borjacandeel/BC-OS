@@ -33,7 +33,7 @@ Orden: primero ★ (1, 2, 5, 11, 19, 41, 51, 52, 54, 72), luego el resto. Antes/
 - [x] M6. Reutilizar filas en las listas (hoy solo Aplicaciones)
 - [x] M7. Cargar los iconos sin frenar la ventana — primer fotograma de una carpeta con 1 560 elementos: 39 → 27 ms
 - [x] M8. Guardar los iconos SVG ya dibujados
-- [ ] M9. Reducir los recortes al dibujar
+- [-] M9. Reducir los recortes al dibujar — medido (2026-12-23): quitando TODOS (13-33 por ventana) el coste por fotograma no cambia (Ajustes 1,6 → 1,6 ms; Calendario 2,6 → 2,5; Archivos 1,9 → 1,9), por software; se quedan
 - [x] M10. Sacar el modelo de IA del programa principal — pasa a `/usr/share/bc/modelos`
 
 **Rendimiento · Trabajo de fondo**
@@ -109,7 +109,7 @@ Orden: primero ★ (1, 2, 5, 11, 19, 41, 51, 52, 54, 72), luego el resto. Antes/
 - [x] M68. Pasar los 66 colores sueltos al tema común — colores del sistema en Theme (`blue`, `red`…)
 - [x] M69. Agrandar los textos de menos de 10 px
 - [x] M70. Dibujos propios en carpetas y listas vacías — `EmptyState.qml` en Archivos, Papelera, Notas, Música, Tienda, Recordatorios, Vista previa, Abrir/Guardar y portapapeles
-- [~] M71. Redimensionar con más suavidad — medido: 1,4-4,2 ms por fotograma en siete apps (caben 16,7); queda un tirón suelto de ~150 ms por localizar
+- [x] M71. Redimensionar con más suavidad — medido: 1,3-2,6 ms por fotograma (caben 16,7) y ningún hueco de más de 41 ms; los «tirones» de 150 ms eran del propio banco (temporizadores de Qt), corregido. Falta verlo con gráfica real
 
 **Estética · Apps**
 - [x] M72. Música: álbumes con carátulas grandes ★

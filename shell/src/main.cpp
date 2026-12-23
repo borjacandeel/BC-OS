@@ -471,7 +471,8 @@ int main(int argc, char *argv[]) {
             if (ln.startsWith('#')) continue;
             const int ms = ln.section(' ', 0, 0).toInt();
             const QString code = ln.section(' ', 1);
-            QTimer::singleShot(ms, &app, [&app, &win, code, out, mtx, clock] {
+            // Preciso: por encima de 2 s, Qt agrupa los temporizadores normales (hasta un 5 %) y parecían tirones
+            QTimer::singleShot(ms, Qt::PreciseTimer, &app, [&app, &win, code, out, mtx, clock] {
                 if (code.trimmed() == QLatin1String("fin")) { QMutexLocker l(mtx); out->flush(); app.exit(0); return; }
                 { QMutexLocker l(mtx); out->write(QStringLiteral("%1,#,%2\n").arg(clock->nsecsElapsed() / 1e6, 0, 'f', 2).arg(QString(code).replace(',', ';')).toUtf8()); }
                 QQmlExpression ex(QQmlEngine::contextForObject(win), win, code);
