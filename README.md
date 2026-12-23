@@ -18,7 +18,7 @@ Sistema operativo Linux (ARM64 y x86_64) creado por <b>Borja Candel</b>, en espa
 BC OS es un Linux ligero y en español para **ARM64** (sobre **Arch Linux ARM**) y **x86_64** (sobre **Arch Linux**), con compositor **Hyprland** (con aceleración 3D) o **sway** (sin ella) y un escritorio propio, **BC Shell** (Qt 6 / QML). Desde la serie 0.6 su escritorio por defecto es **«Golden Gate»**: una réplica del aspecto y del comportamiento de macOS 27 Golden Gate, hecha con código y recursos propios o libres (no usa recursos de Apple). Se prueba en máquinas virtuales (VirtualBox en Mac Apple Silicon o PC, QEMU) y se adapta a equipos físicos con GPU.
 
 <p align="center">
-  <img src="docs/escritorio/capturas/1-escritorio.jpg" alt="Escritorio Golden Gate de BC OS: barra de menús transparente, widgets de vidrio a la izquierda, fondo «Carámbanos» con el logo BC y Dock de vidrio" width="880">
+  <img src="docs/escritorio/capturas/1-escritorio.jpg" alt="Escritorio Golden Gate de BC OS: barra de menús transparente, widgets de vidrio a la izquierda, fondo «Abismo» con el logo BC y Dock de vidrio" width="880">
   <br><sub>Escritorio Golden Gate: barra de menús, widgets de vidrio, iconos en el escritorio, aviso y Dock. Captura del shell en el anfitrión de desarrollo, con datos de ejemplo.</sub>
 </p>
 
@@ -36,7 +36,7 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
 - **Huella y autorización** propias para instalar y cambiar ajustes del sistema (lector de huellas o contraseña).
 - **Español e inglés completos**: textos, fechas, números y nombres de apps.
 - **Barra de menús transparente**: logo BC, app activa en negrita, menús globales (Archivo, Edición, Visualización, Ventana, Ayuda), iconos de estado y reloj.
-- **Widgets de vidrio** a la izquierda: baterías, uso del equipo (o widget de otra app) y recordatorios; arrastrables.
+- **Widgets de vidrio**: baterías, uso del equipo, recordatorios, tiempo, calendario, reloj, notas, Música y Fotos, en dos tamaños; se arrastran con guías que los alinean.
 - **Dock de vidrio**: ampliación, punto de app abierta, rebote, apps **recientes**, **pila** de Descargas, **Papelera** (vacía/llena), minimizadas y ocultación automática.
 - **Liquid Glass** con **deslizador** de intensidad (sin shaders; ver limitaciones).
 - Modo **claro / oscuro** en caliente (shell, apps BC, GTK y sway).
@@ -49,7 +49,13 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
 - **Calendario** con día, semana, mes y año, calendarios por colores y festivos de España.
 - **Ajustes del Sistema** como macOS 27: General con subpáginas, Almacenamiento, Accesibilidad, Barra de menús, Aspecto, Escritorio y Dock, Pantallas…
 - **«Novedades»** tras cada actualización y confeti al completar el último recordatorio.
-- **Bloqueo e inicio de sesión** estilo Golden Gate.
+- **Bloqueo e inicio de sesión** estilo Golden Gate, con tu fondo nítido y tu foto (Ajustes ▸ Usuarios).
+- **Discos USB, tarjetas y CD** en el escritorio y en Archivos, con expulsar; **Vista rápida** con Espacio, como la de macOS.
+- **Música** con carátulas, vista «Reproduciendo» y letra que avanza con la canción.
+- **La IP a un clic** en Ethernet o Wi-Fi (barra de menús, Centro de control y Ajustes ▸ Red).
+- **Iconos tintados** con el color de énfasis, y las apps de Flatpak con la misma forma que las demás.
+- **Todo con el teclado**: Tab recorre los controles con un marco visible; nombres para lectores de pantalla.
+- **Apps Qt ajenas** (VLC, qBittorrent, KeePassXC…) con los colores, la letra y los controles de BC.
 - **Sonidos propios** (aviso, papelera, bloqueo, volumen, captura, error).
 - **Esquinas redondeadas en todas las ventanas**, también sin 3D (swayfx con OpenGL ES por software; se desactiva en Ajustes ▸ General).
 - **Iconos tipo macOS en todo el sistema** (tema MacOS-Like): apps, carpetas especiales azules, tipos de archivo, y también en apps Qt y GTK de terceros.
@@ -176,6 +182,14 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
   <tr>
     <td width="50%"><img src="docs/escritorio/capturas/52-novedades.jpg" alt="Novedades"><br><sub><b>Novedades</b>: qué trae la versión, una vez tras actualizar.</sub></td>
     <td width="50%"><img src="docs/escritorio/capturas/53-ingles.jpg" alt="BC OS en inglés"><br><sub><b>En inglés</b>: todo el escritorio y sus apps.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/escritorio/capturas/55-widgets.jpg" alt="Widgets en el escritorio"><br><sub><b>Widgets</b>: Música, Fotos, calendario, baterías y uso del equipo, en dos tamaños.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/56-iconos-tintados.jpg" alt="Iconos tintados"><br><sub><b>Iconos tintados</b>: con el color de énfasis (Ajustes ▸ Aspecto).</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/escritorio/capturas/57-red-ip.jpg" alt="Panel de red con la IP"><br><sub><b>Red</b>: la IP a un clic; pulsar un dato lo copia.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/58-reproduciendo.jpg" alt="Música, Reproduciendo"><br><sub><b>Música ▸ Reproduciendo</b>: carátula y letra que avanza con la canción.</sub></td>
   </tr>
   <tr>
     <td colspan="2" align="center"><img src="docs/escritorio/capturas/17-bienvenida-equipo.jpg" alt="Bienvenida: máquina virtual o equipo físico" width="70%"><br><sub><b>Primer arranque</b>: máquina virtual (ligero) o equipo físico (GPU, desenfoque real); se detecta solo.</sub></td>
