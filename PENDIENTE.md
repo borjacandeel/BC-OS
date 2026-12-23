@@ -5,8 +5,13 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 ## Fallos vistos por el creador en la máquina virtual (2026-12-23) — PRIMERO
 - [x] V15. (creador, 2026-12-23; con Hyprland falta verlo en equipo real) El Dock no parece Liquid Glass y los widgets transparentan demasiado: hay cosas que no se leen
 - [x] V16. (creador, 2026-12-23; «Abismo», por defecto en todo y para siempre) Diez fondos nuevos de estilo Liquid Glass con el logo BC, cinco oscuros y cinco claros, en alta resolución
-- [x] V20. (foto del creador, 2026-12-23, primer arranque en el PC) El inicio de sesión salía en el cuarto izquierdo de la pantalla: `cage` estira la ventana por todas las salidas conectadas. Reproducido con 1024×768 + 1920×1080 y corregido (`Greeter.qml`, `bc-pantalla-login`). **Falta saber** si ese PC tiene otro monitor o es una salida fantasma de la GT 710
+- [x] V20. (foto del creador, 2026-12-23, primer arranque en el PC) El inicio de sesión salía en el cuarto izquierdo de la pantalla: `cage` estira la ventana por todas las salidas conectadas. Reproducido con 1024×768 + 1920×1080 y corregido (`Greeter.qml`, `bc-pantalla-login`). El registro del PC lo confirma: dos salidas, HDMI-A-1 y DVI-I-1 (falta saber si en la DVI hay un monitor)
 - [x] V21. (misma foto) El cursor tapaba la primera letra de «Introduce la contraseña»; también en la autorización y el Asistente
+- [~] V22. (foto, 2026-12-23) «Windows 10» en GRUB: «no such device». GRUB no ve el disco de Windows (sospecha: arranque rápido de la placa). Hecho: si no lo ve, la entrada arranca `bc-ir-a-windows` y lo abre el firmware (BootNext). Probado en QEMU con el disco visible y sin él; **falta** el PC real
+- [~] V23. (foto) Minimizar: miniatura con marco azul (captura con el margen de la sombra) y sin efecto genio en la GT 710 (nivel «Eficiente»). Corregido; **falta** ver la fluidez del genio en el PC real
+- [x] V24. (foto) Vista rápida: esquinas cuadradas asomando; el contenido y la barra tapaban las redondas
+- [x] V25. (foto) Novedades: icono de cámara en «Liquid Glass» y huecos desiguales
+- [ ] V26. Web y README: capturas nuevas de la Vista rápida, las novedades y el inicio de sesión con dos pantallas, junto con la ISO 0.9.33
 - [~] V18. (foto del creador, 2026-12-23, instalando la 0.9.32 en la GT 710) Icono del instalador con un cuadro blanco detrás en el Dock. No se reproduce por software ni por OpenGL (Qt 6.4 y 6.12, todos los tamaños); parece de la gráfica. En la 0.9.33 ese icono es otro y se carga ya convertido a imagen. Falta ver si pasa con algún icono en el PC ya instalado
 - [x] V19. (misma foto) Filo muy blanco en las ventanas oscuras sobre fondo claro: corregido en la 0.9.33, comprobado con antes/después. También el punto de «Requisitos» del instalador, a la altura de la primera línea
 - [~] V1. Ajustes: a veces se queda mal al abrir algo.

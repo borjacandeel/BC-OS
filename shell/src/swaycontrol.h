@@ -4,6 +4,7 @@
 #include <QHash>
 #include <QLocalSocket>
 #include <QObject>
+#include <QRectF>
 #include <QProcess>
 #include <QRect>
 #include <QElapsedTimer>
@@ -45,6 +46,10 @@ public:
     Q_INVOKABLE void focusWindow(int id);
     Q_INVOKABLE void closeWindow(int id);
     Q_INVOKABLE void minimizeWindow(int id);
+    // Marco visible de una ventana: las de BC llevan alrededor un margen transparente para su sombra y, sin quitarlo, las
+    // capturas (genio, miniaturas del Dock) salían con un borde del fondo de pantalla
+    Q_INVOKABLE QRectF frameOf(const QVariantMap &w, qreal screenWidth) const;
+    Q_INVOKABLE static QString geom(const QRectF &r);      // «x,y ANCHOxALTO», como lo pide grim
     Q_INVOKABLE void toggleFullscreen(int id);
     Q_INVOKABLE bool hasApp(const QString &appId) const { return m_appIds.contains(appId); }
     // Enfoca (o restaura si está minimizada) la primera ventana de la app; devuelve false si no hay ninguna.

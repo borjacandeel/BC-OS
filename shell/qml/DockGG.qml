@@ -361,10 +361,11 @@ Item {
             opacity: ma.dragging && dock.dragOut ? 0.45 : 1
             // Ventana minimizada: su miniatura real (captura) y el icono de la app pequeño en la esquina, como macOS
             Image { id: thumbImg; readonly property bool on: cell.minimizedWindow && status === Image.Ready
-                    visible: on; anchors.fill: parent; source: cell.minimizedWindow ? cell.thumb : ""; fillMode: Image.PreserveAspectFit
+                    visible: on; anchors.fill: parent; source: cell.minimizedWindow && cell.thumb !== "" ? "image://redonda/encaja/7/" + cell.thumb.substring(7) : ""; fillMode: Image.PreserveAspectFit
                     smooth: true; mipmap: true; asynchronous: true; cache: false      // la misma ruta se vuelve a escribir al minimizar otra vez
-                    sourceSize.width: Math.round(dock.maxIcon * 2 * Screen.devicePixelRatio) }
-            Rectangle { visible: thumbImg.on; anchors.centerIn: parent; width: thumbImg.paintedWidth; height: thumbImg.paintedHeight
+                    readonly property int res: Math.round(dock.maxIcon * 2 * Screen.devicePixelRatio)
+                    sourceSize: Qt.size(res, res) }
+            Rectangle { visible: thumbImg.on; anchors.centerIn: parent; width: thumbImg.paintedWidth; height: thumbImg.paintedHeight; radius: Math.max(width, height) * 0.07
                         color: "transparent"; border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.18) }
             // Progreso de descarga sobre el icono (Tienda instalando)
             Rectangle {

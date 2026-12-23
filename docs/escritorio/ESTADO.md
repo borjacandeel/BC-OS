@@ -232,3 +232,12 @@ posición de cada pantalla y dibuja la hora, la contraseña y los botones en una
 que VGA y, si no, la más grande); las demás llevan el fondo. `bc-pantalla-login` aplica la resolución guardada a esa misma y la
 pone en 0,0. Prueba: sway sin pantalla real con dos salidas y la ventana a pantalla completa global (cage 0.1.5 no admite cambiar
 el modo de una salida virtual).
+
+## Windows que GRUB no ve, y capturas de ventanas (2026-12-23)
+- Con arranque rápido la placa solo conecta el disco del que arranca: `search --fs-uuid` falla en GRUB aunque Linux sí lea el disco. GRUB
+  no puede escribir BootNext, así que la entrada lleva un `else` que arranca BC OS con `systemd.unit=bc-ir-a-windows.target`: busca la
+  entrada de Windows del firmware por PARTUUID (o la crea con `efibootmgr -C`, sin tocar el orden), pone BootNext y reinicia. Si falla,
+  `OnFailure=graphical.target`. Si BC OS está cifrado, pide antes su contraseña.
+- `Sway.frameOf()` quita el margen transparente de las ventanas de BC (32 px; 18 la Terminal) antes de llamar a grim; las esquinas se
+  recortan con alfa en `GenieMesh::rounded` y en `image://redonda/encaja/…` (Dock).
+- El genio pasa a estar activo en el nivel «Eficiente» (malla en la GPU, capa del tamaño justo). Sigue apagado en «Mínimo» y sin GPU.

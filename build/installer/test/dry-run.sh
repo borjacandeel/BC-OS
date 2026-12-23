@@ -112,6 +112,17 @@ menu 0 "$WB" >"$T/g"; tiene "$T/g" 'menuentry "Windows 10"' "BIOS: Windows 10 en
 tiene "$T/g" "chainloader +1" "BIOS: sector de arranque"; no_tiene "$T/g" "systemd-boot" "BIOS: sin systemd-boot (solo UEFI)"
 [[ "$(grep -c '^menuentry' "$T/g")" == 3 && "$(grep '^menuentry' "$T/g" | sed -n 2p)" == *Windows* ]] && ok "BC OS primero, Windows segundo" || mal "orden del menú"
 menu 1 "$WU" >"$T/g"; tiene "$T/g" 'menuentry "Windows 11"' "UEFI: Windows 11 en el menú"; tiene "$T/g" "chainloader /EFI/Microsoft/Boot/bootmgfw.efi" "UEFI: bootmgfw.efi"
+tiene "$T/g" "systemd.unit=bc-ir-a-windows.target" "UEFI: si GRUB no ve el disco de Windows, lo abre el firmware"
+[[ "$(grep -c "bc-ir-a-windows" "$T/g")" == 1 ]] && ok "solo la entrada de Windows lleva ese desvío" || mal "solo la entrada de Windows lleva ese desvío"
+command -v grub-script-check >/dev/null && { grub-script-check "$T/g" && ok "grub.cfg válido (UEFI)" || mal "grub.cfg válido (UEFI)"; }
+# bc-ir-a-windows con órdenes de mentira: usa la entrada de ESA partición; si falta, la crea sin tocar el orden
+mkdir -p "$T/fb"; printf '#!/bin/sh\nprintf "uefi\\tAB12-CD34\\tWindows 10\\t/dev/sdz1\\t/dev/sdz\\n"\n' >"$T/fb/bc-windows"
+printf '#!/bin/sh\ncase "$*" in *PART_ENTRY_UUID*) echo aaaa-bbbb;; *PART_ENTRY_NUMBER*) echo 1;; esac\n' >"$T/fb/blkid"; printf '#!/bin/sh\necho sdz\n' >"$T/fb/lsblk"
+printf '#!/bin/sh\necho "$*" >>"%s/efi.log"\n[ "$1" = -v ] && cat "%s/efi"\nexit 0\n' "$T" "$T" >"$T/fb/efibootmgr"; chmod +x "$T"/fb/*
+irw() { : >"$T/efi.log"; BC_PRUEBA=1 BC_ESPERA=0 PATH="$T/fb:$PATH" sh "$OV/usr/bin/bc-ir-a-windows" >/dev/null 2>&1; }
+printf 'Boot0001* Windows Boot Manager\tHD(1,GPT,cccc)/\\EFI\\Microsoft\\Boot\\bootmgfw.efi\nBoot000A* Windows Boot Manager\tHD(1,GPT,AAAA-BBBB)/\\EFI\\Microsoft\\Boot\\bootmgfw.efi\n' >"$T/efi"
+irw && tiene "$T/efi.log" "-n 000A" "bc-ir-a-windows elige la entrada de su partición"; no_tiene "$T/efi.log" "-C" "sin crear otra si ya existe"
+printf 'Boot0002* BC OS\n' >"$T/efi"; irw && mal "sin Windows en el firmware tiene que avisar" || ok "sin Windows en el firmware avisa y no reinicia"; tiene "$T/efi.log" "-C -d /dev/sdz -p 1" "si falta la entrada, la crea sin cambiar el orden"
 menu 1 "$WB" >"$T/g"; no_tiene "$T/g" "Windows" "UEFI: no se ofrece un Windows de BIOS (no arrancaría)"
 menu 1 "" >"$T/g"; no_tiene "$T/g" "Windows" "sin Windows, sin entrada"; tiene "$T/g" "set timeout=5" "sin Windows, 5 s"
 # Letras del tema: cada nombre de theme.txt tiene que existir dentro de un .pf2 (si no, GRUB se cuelga en pantallas bajas)

@@ -1,0 +1,36 @@
+#!/bin/sh
+# bc-ir-a-windows — el próximo arranque, solo ese, abre Windows a través del firmware (UEFI, variable BootNext).
+#   sudo bc-ir-a-windows              → lo deja preparado
+#   sudo bc-ir-a-windows --reiniciar  → y reinicia
+# Hace falta en placas con arranque rápido: solo activan el disco desde el que arrancan, así que GRUB no ve el de
+# Windows. El firmware sí lo activa cuando es él quien abre la entrada. No escribe nada en los discos.
+# Lo llama también el menú de GRUB (bc-ir-a-windows.target) cuando no encuentra ese disco.
+set -u
+export LC_ALL=C
+[ "$(id -u)" = 0 ] || [ -n "${BC_PRUEBA:-}" ] || exec sudo "$0" "$@"
+[ -d /sys/firmware/efi ] || [ -n "${BC_PRUEBA:-}" ] || { echo "Este equipo no arranca en modo UEFI." >&2; exit 1; }
+RUTA='\EFI\Microsoft\Boot\bootmgfw.efi'
+# Número de la entrada de Windows del firmware: la de esa partición (<PARTUUID>) o, sin él, la primera que haya
+entrada() { efibootmgr -v 2>/dev/null | grep -iE '^Boot[0-9A-F]{4}' | grep -i 'bootmgfw\.efi' | grep -iF -- "${1:-boot}" | sed -n '1s/^Boot\([0-9A-Fa-f]\{4\}\).*/\1/p'; }
+
+# Los discos pueden tardar unos segundos en aparecer al arrancar
+parte="" i=0
+while :; do
+  parte="$(bc-windows 2>/dev/null | awk -F '\t' '$1=="uefi"{print $4; exit}')"
+  [ -z "$parte" ] && [ "$i" -lt "${BC_ESPERA:-10}" ] || break
+  i=$((i + 1)); sleep 1
+done
+n=""
+if [ -n "$parte" ]; then
+  uuid="$(blkid -p -o value -s PART_ENTRY_UUID "$parte" 2>/dev/null)"
+  [ -z "$uuid" ] || n="$(entrada "$uuid")"
+  if [ -z "$n" ]; then      # el firmware no la tiene: se crea, sin cambiar el orden de arranque
+    disco="/dev/$(lsblk -dnro PKNAME "$parte" | head -n1)"; num="$(blkid -p -o value -s PART_ENTRY_NUMBER "$parte" 2>/dev/null)"
+    efibootmgr -q -C -d "$disco" -p "${num:-1}" -L "Windows Boot Manager" -l "$RUTA" >/dev/null 2>&1 && n="$(entrada "$uuid")"
+  fi
+fi
+[ -n "$n" ] || n="$(entrada)"
+[ -n "$n" ] || { echo "No se ha encontrado ningún Windows que arranque en modo UEFI." >&2; exit 1; }
+efibootmgr -q -n "$n" || { echo "La placa no ha aceptado el cambio: elige Windows en su menú de arranque." >&2; exit 1; }
+echo "El próximo arranque abre Windows. Después se vuelve a BC OS como siempre."
+[ "${1:-}" != --reiniciar ] || systemctl reboot

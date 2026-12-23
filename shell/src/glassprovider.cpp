@@ -436,6 +436,24 @@ QImage RoundProvider::requestImage(const QString &id, QSize *size, const QSize &
         if (size) *size = want;
         return out;
     }
+    if (id.startsWith("encaja/")) {       // imagen entera, sin recortar, con las esquinas redondas
+        QImage src(id.section('/', 2));
+        if (src.isNull()) return {};
+        const QSize box = requested.width() > 0 && requested.height() > 0 ? requested : src.size();
+        const QSize want = src.size().scaled(box, Qt::KeepAspectRatio).expandedTo(QSize(1, 1));
+        src = src.scaled(want, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        QImage out(want, QImage::Format_ARGB32_Premultiplied);
+        out.fill(Qt::transparent);
+        QPainter p(&out);
+        p.setRenderHint(QPainter::Antialiasing);
+        p.setPen(Qt::NoPen);
+        p.setBrush(QBrush(src));
+        const double r = qMax(want.width(), want.height()) * qBound(0, id.section('/', 1, 1).toInt(), 50) / 100.0;
+        p.drawRoundedRect(QRectF(QPointF(0, 0), want), r, r);
+        p.end();
+        if (size) *size = want;
+        return out;
+    }
     const int align = qBound(0, id.section('/', 1, 1).toInt(), 100);
     QImageReader rd(id.section('/', 2));
     rd.setAutoTransform(true);

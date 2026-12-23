@@ -1,0 +1,12 @@
+[Unit]
+Description=Abrir Windows a través del firmware
+Documentation=file:///usr/bin/bc-ir-a-windows
+After=local-fs.target
+# Si no se puede, el equipo sigue arrancando en BC OS
+OnFailure=graphical.target
+OnFailureJobMode=isolate
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bc-ir-a-windows --reiniciar
+TimeoutStartSec=60

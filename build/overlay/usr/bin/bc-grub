@@ -23,10 +23,13 @@ windows() {
       continue
     fi
     [ "$(printf '%s\n' "$WIN" | cut -f1,3 | grep -cxF "$m$(printf '\t')$nombre")" -gt 1 ] && nombre="$nombre (${parte#/dev/})"
-    printf 'menuentry "%s" {\n  search --no-floppy --fs-uuid --set=root %s\n' "$nombre" "$uuid"
-    if [ "$m" = uefi ]; then printf '  chainloader /EFI/Microsoft/Boot/bootmgfw.efi\n}\n'
+    if [ "$m" = uefi ]; then
+      # Con el arranque rápido de la placa GRUB puede no ver ese disco («no such device», visto en un equipo real):
+      # entonces arranca BC OS lo justo para que el firmware abra Windows en el siguiente arranque (bc-ir-a-windows)
+      printf 'menuentry "%s" {\n  if search --no-floppy --fs-uuid --set=win %s; then\n    set root=$win\n    chainloader /EFI/Microsoft/Boot/bootmgfw.efi\n' "$nombre" "$uuid"
+      printf '  else\n    echo "Abriendo %s..."\n    linux %s %s systemd.unit=bc-ir-a-windows.target\n    initrd %s\n  fi\n}\n' "$nombre" "$nucleo" "$opciones" "$initrd"
     # BIOS: sector de arranque de su partición, con su disco presentado como el primero (como si arrancase la placa)
-    else printf '  drivemap -s (hd0) $root\n  chainloader +1\n}\n'; fi
+    else printf 'menuentry "%s" {\n  search --no-floppy --fs-uuid --set=root %s\n  drivemap -s (hd0) $root\n  chainloader +1\n}\n' "$nombre" "$uuid"; fi
   done
 }
 

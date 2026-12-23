@@ -7,7 +7,7 @@ Item {
     property bool open: true
     signal closeRequested()
     readonly property var items: [
-        { i: "camera-photo-symbolic", c: Theme.blue, t: qsTr("Liquid Glass"), d: qsTr("Diez fondos nuevos con el logo de BC en cristal, y paneles que se leen mejor sobre cualquier imagen.") },
+        { i: "appearance-symbolic", c: Theme.blue, t: qsTr("Liquid Glass"), d: qsTr("Diez fondos nuevos con el logo de BC en cristal, y paneles que se leen mejor sobre cualquier imagen.") },
         { i: "power-profile-performance-symbolic", c: Theme.orange, t: qsTr("Más rápido y fluido"), d: qsTr("Las apps se abren entre 2 y 6 veces antes y las animaciones siguen los Hz de tu pantalla.") },
         { i: "drive-removable-media-symbolic", c: "#34C759", t: qsTr("Discos USB"), d: qsTr("Salen solos en el escritorio y en Archivos, con botón de expulsar.") },
         { i: "view-reveal-symbolic", c: Theme.purple, t: qsTr("Vista rápida"), d: qsTr("Elige un archivo y pulsa Espacio: imágenes, PDF, vídeo, audio, texto y carpetas.") },
@@ -38,14 +38,14 @@ Item {
                 Item {
                     required property var modelData
                     required property int index
-                    width: body.width; height: 60
+                    width: body.width; height: desc.y + desc.height + 14   // mismo hueco entre todas, tengan una línea o dos
                     // Entran escalonadas
                     opacity: Math.max(0, Math.min(1, inT * 1.0)); property real inT: 0
                     transform: Translate { y: (1 - inT) * 10 }
                     SequentialAnimation on inT { PauseAnimation { duration: Theme.d(140 + index * 60) } NumberAnimation { to: 1; duration: Theme.tSlow; easing: Theme.springSmooth } }
-                    Icon { x: 48; y: 9; name: modelData.i; size: 32; color: modelData.c }
+                    Icon { x: 48; y: Math.round((desc.y + desc.height + 5 - height) / 2); name: modelData.i; size: 32; color: modelData.c }
                     Text { x: 100; y: 5; width: parent.width - 140; elide: Text.ElideRight; text: modelData.t; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 14; font.weight: Font.DemiBold }
-                    Text { x: 100; y: 23; width: parent.width - 140; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight; text: modelData.d; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                    Text { id: desc; x: 100; y: 23; width: parent.width - 140; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight; text: modelData.d; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                 }
             }
             Item { width: 1; height: 16 }

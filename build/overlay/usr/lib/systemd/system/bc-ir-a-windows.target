@@ -1,0 +1,6 @@
+# Lo pide el menú de GRUB (systemd.unit=bc-ir-a-windows.target) cuando no ve el disco de Windows
+[Unit]
+Description=Abrir Windows
+Requires=bc-ir-a-windows.service
+After=bc-ir-a-windows.service
+AllowIsolate=yes

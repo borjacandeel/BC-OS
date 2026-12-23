@@ -1,4 +1,5 @@
 #include "genieitem.h"
+#include "geniemesh.h"
 #include <QPainter>
 #include <QUrl>
 #include <QtMath>
@@ -15,7 +16,7 @@ void GenieItem::setSource(const QString &s) {
     else {
         const QUrl u(s);
         QImage img(u.isLocalFile() ? u.toLocalFile() : (s.startsWith("qrc:") ? s.mid(3) : s));
-        m_img = img.convertToFormat(QImage::Format_ARGB32_Premultiplied);
+        m_img = GenieMesh::rounded(img, m_radius);
     }
     update();
     emit changed();

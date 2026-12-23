@@ -45,6 +45,9 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 - Los botones de las ventanas de otros programas siguen a su ventana 25 veces antes.
 
 **Arreglos**
+- **Windows en otro disco**: si la placa no activa ese disco al arrancar (arranque rápido) y GRUB no lo ve, la entrada «Windows» ya no da error: BC OS le pide al firmware que lo abra y reinicia. También a mano: `sudo bc-ir-a-windows --reiniciar`.
+- **Minimizar**: efecto genio también en gráficas lentas (GT 710 y similares) y miniaturas del Dock sin borde del fondo, con las esquinas redondas.
+- **Vista rápida**: esquinas redondas limpias y un solo fondo para la barra y el contenido.
 - **Inicio de sesión con varias pantallas**: la hora y la contraseña salían en el centro del conjunto, a un lado de la principal. Ahora van en la principal, y un clic en otra las lleva a ella.
 - **Seguridad**: en las imágenes anteriores, parte de `/etc` y `/usr` no era de root, y una segunda cuenta del equipo habría podido cambiar el sistema. Corregido en la imagen; `sudo bc-actualizar` lo corrige en los equipos ya instalados.
 - **Esquinas redondeadas también en los programas de otros** (Mousepad y demás apps GTK 3), también sin aceleración 3D.

@@ -122,7 +122,10 @@ void SwayControl::fresh(const QJSValue &cb) {
 void SwayControl::runFresh() {
     if (m_dirty) return;      // hay otra petición en camino, más reciente
     const QList<QJSValue> l = std::exchange(m_fresh, {});
-    for (QJSValue cb : l) cb.call();
+    for (QJSValue cb : l) {
+        const QJSValue r = cb.call();
+        if (r.isError()) qWarning("Sway.fresh: %s", qPrintable(r.toString()));   // si no, el fallo se perdía en silencio
+    }
 }
 
 void SwayControl::refresh() {
@@ -292,6 +295,17 @@ void SwayControl::command(const QString &cmd) {
 
 void SwayControl::focusWindow(int id) { command(QString("[con_id=%1] focus").arg(id)); }
 void SwayControl::closeWindow(int id) { command(QString("[con_id=%1] kill").arg(id)); }
+QRectF SwayControl::frameOf(const QVariantMap &w, qreal screenWidth) const {
+    const QString app = w.value("appId").toString();
+    const qreal W = w.value("rectW").toDouble(), H = w.value("rectH").toDouble();
+    // 32 px (AppWindow.qml, «sh») y 18 la Terminal (kShadow); ninguno en Hyprland ni con la ventana ampliada
+    const qreal m = !app.startsWith("bc-") || m_hypr || w.value("fullscreen").toBool() ? 0
+                  : app == "bc-terminal" ? 18 : !tiling() && W >= screenWidth ? 0 : 32;
+    return QRectF(w.value("decoX").toDouble() + m, w.value("decoY").toDouble() + m, qMax(1.0, W - 2 * m), qMax(1.0, H - 2 * m));
+}
+QString SwayControl::geom(const QRectF &r) {
+    return QStringLiteral("%1,%2 %3x%4").arg(qRound(r.x())).arg(qRound(r.y())).arg(qRound(r.width())).arg(qRound(r.height()));
+}
 void SwayControl::minimizeWindow(int id) { command(QString("[con_id=%1] move scratchpad").arg(id)); }
 void SwayControl::toggleFullscreen(int id) { command(QString("[con_id=%1] fullscreen toggle").arg(id)); }
 

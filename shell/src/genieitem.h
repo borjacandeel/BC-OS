@@ -13,6 +13,7 @@ class GenieItem : public QQuickPaintedItem {
     Q_PROPERTY(QRectF from READ from WRITE setFrom NOTIFY changed)
     Q_PROPERTY(QPointF target READ target WRITE setTarget NOTIFY changed)
     Q_PROPERTY(qreal iconSize READ iconSize WRITE setIconSize NOTIFY changed)
+    Q_PROPERTY(qreal radius READ radius WRITE setRadius NOTIFY changed)
     Q_PROPERTY(qreal progress READ progress WRITE setProgress NOTIFY changed)
 public:
     explicit GenieItem(QQuickItem *parent = nullptr);
@@ -24,6 +25,9 @@ public:
     void setTarget(const QPointF &p) { m_target = p; update(); emit changed(); }
     qreal iconSize() const { return m_icon; }
     void setIconSize(qreal s) { m_icon = s; update(); emit changed(); }
+    // Esquinas de la ventana: la captura es rectangular y en ellas se veía el fondo de pantalla
+    qreal radius() const { return m_radius; }
+    void setRadius(qreal r) { m_radius = r; emit changed(); }
     qreal progress() const { return m_p; }
     // Solo se repinta la zona que ocupa el efecto (la de este fotograma y la del anterior), no toda la pantalla
     void setProgress(qreal p) { m_p = p; const QRect b = box(); update(b.united(m_lastBox).adjusted(-2, -2, 2, 2)); m_lastBox = b; emit changed(); }
@@ -41,4 +45,5 @@ private:
     QRectF m_from;
     QPointF m_target;
     qreal m_icon = 48, m_p = 0;
+    qreal m_radius = 0;
 };

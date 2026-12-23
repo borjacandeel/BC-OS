@@ -527,7 +527,8 @@ pub fn parametros(n: Nivel, compositor: &str, gpu_real: bool) -> Parametros {
         Nivel::Ultra => (true, true, 32, true, 2, 1.0, true, 512, 8, (10, 3)),
         Nivel::Alto => (true, true, 30, true, 2, 1.0, true, 384, 6, (6, 2)),
         Nivel::Equilibrado => (true, false, 26, true, 1, 1.0, true, 256, 4, (5, 2)),
-        Nivel::Eficiente => (false, false, 22, true, 1, 0.85, false, 160, 2, (4, 1)),
+        // El genio va en la GPU (una malla de 200 vértices en una capa del tamaño justo): también en gráficas lentas
+        Nivel::Eficiente => (false, false, 22, true, 1, 0.85, true, 160, 2, (4, 1)),
         Nivel::Minimo => (false, false, 18, false, 0, 0.7, false, 96, 1, (0, 0)),
     };
     Parametros {
@@ -816,7 +817,9 @@ mod tests {
             .ram(8000)
             .render()
             .gpu("card0", "0x10de", "nouveau", true);
-        assert_eq!(m.eval().0, Nivel::Eficiente);
+        let (n, _, j) = m.eval();
+        assert_eq!(n, Nivel::Eficiente);
+        assert!(j.contains("\"genio\":true") && j.contains("\"vidrio_lente\":false"));
         let p = sondear(&m.0);
         // Forzar «Ultra» en Ajustes con nouveau se queda en «Equilibrado»
         assert_eq!(

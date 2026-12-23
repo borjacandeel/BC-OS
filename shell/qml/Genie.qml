@@ -17,8 +17,8 @@ Item {
     signal finished()
 
     function run(src, rect, dockPoint, icon, back) {
-        source = ""; source = src
-        from = rect; target = dockPoint; iconSize = icon; reverse = back
+        source = ""; from = rect; source = src
+        target = dockPoint; iconSize = icon; reverse = back
         p = back ? 1 : 0
         anim.from = back ? 1 : 0; anim.to = back ? 0 : 1
         // Por software, algo más corto (menos fotogramas que dibujar) y con curva suave
@@ -63,7 +63,8 @@ Item {
     Image {
         id: scaled
         visible: g.scaleMode && g.source !== ""
-        source: g.scaleMode ? g.source : ""
+        sourceSize: Qt.size(g.from.width, g.from.height)
+        source: g.scaleMode && g.source.indexOf("file://") === 0 ? "image://redonda/" + Theme.windowRadius + "/0/" + g.source.substring(7) : ""
         cache: false; smooth: true; mipmap: true; asynchronous: false
         // Tamaño final: el lado mayor de la ventana cabe en el icono (proporciones de la ventana intactas)
         readonly property real k1: g.iconSize / Math.max(1, Math.max(g.from.width, g.from.height))
@@ -74,7 +75,7 @@ Item {
         opacity: 1 - g.clamp((g.p - 0.75) / 0.25) * 0.85
     }
     GenieMesh {
-        anchors.fill: parent
+        anchors.fill: parent; radius: Theme.windowRadius
         visible: g.source !== "" && !Render.software && !g.scaleMode
         source: Render.software || g.scaleMode ? "" : g.source
         from: Qt.rect(g.from.x - g.offset.x, g.from.y - g.offset.y, g.from.width, g.from.height)
@@ -83,7 +84,7 @@ Item {
         progress: g.p
     }
     GenieItem {
-        anchors.fill: parent
+        anchors.fill: parent; radius: Theme.windowRadius
         visible: g.source !== "" && Render.software && !g.scaleMode
         source: Render.software && !g.scaleMode ? g.source : ""
         from: Qt.rect(g.from.x - g.offset.x, g.from.y - g.offset.y, g.from.width, g.from.height)

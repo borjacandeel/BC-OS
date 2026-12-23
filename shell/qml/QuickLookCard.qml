@@ -82,7 +82,9 @@ Item {
         radius: ql.full ? 0 : ql.mix(6, Theme.windowRadius)
         // Funde con el icono al nacer y al volver, como el Finder
         opacity: Math.min(1, ql.t * 3.2); visible: ql.t > 0.001
-        color: ql.full ? "black" : Theme.windowBg; clip: true
+        // El contenido y la barra no pintan su propio fondo: eran rectángulos y tapaban las esquinas redondas de la ventana
+        readonly property color paper: ql.grid ? Theme.windowBg : ql.kind === "texto" || ql.kind === "codigo" ? (Theme.dark ? "#1E1E1E" : "white") : ql.kind === "pdf" ? (Theme.dark ? "#2A2A2C" : "#E4E4E6") : Theme.windowBg
+        color: ql.full && ql.media ? "black" : ready ? paper : Theme.windowBg; clip: true
         readonly property bool ready: ql.t > 0.97       // durante el zoom solo viaja lo imprescindible: va a la velocidad de la pantalla
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onWheel: (w) => w.accepted = true }
 
@@ -120,7 +122,7 @@ Item {
 
             // Texto y código: se desplaza y se puede seleccionar
             Rectangle {
-                visible: (ql.kind === "texto" || ql.kind === "codigo") && card.ready; anchors.fill: parent; color: Theme.dark ? "#1E1E1E" : "white"
+                visible: (ql.kind === "texto" || ql.kind === "codigo") && card.ready; anchors.fill: parent; color: "transparent"
                 Flickable {
                     id: tf
                     anchors.fill: parent; anchors.margins: 4; clip: true; contentHeight: te.height; boundsBehavior: Flickable.DragAndOvershootBounds
@@ -133,7 +135,7 @@ Item {
 
             // PDF: todas las páginas, dibujadas según se ven
             Rectangle {
-                visible: ql.kind === "pdf" && card.ready; anchors.fill: parent; color: Theme.dark ? "#2A2A2C" : "#E4E4E6"
+                visible: ql.kind === "pdf" && card.ready; anchors.fill: parent; color: "transparent"
                 ListView {
                     id: pages
                     OverlayScroll { flick: pages }
@@ -197,7 +199,7 @@ Item {
         // ---- Barra: cerrar, ampliar, nombre y acciones ----
         Rectangle {
             id: bar
-            width: parent.width; height: ql.barH; color: ql.full ? Qt.rgba(0, 0, 0, 0.55) : Theme.windowBg; opacity: Math.max(0, (ql.t - 0.7) / 0.3); visible: opacity > 0
+            width: parent.width; height: ql.barH; color: ql.full ? Qt.rgba(0, 0, 0, 0.55) : "transparent"; opacity: Math.max(0, (ql.t - 0.7) / 0.3); visible: opacity > 0
             MouseArea {
                 anchors.fill: parent; enabled: !ql.full
                 property point p

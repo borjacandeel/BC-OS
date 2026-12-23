@@ -14,6 +14,7 @@ class GenieMesh : public QQuickItem {
     Q_PROPERTY(QRectF from READ from WRITE setFrom NOTIFY changed)
     Q_PROPERTY(QPointF target READ target WRITE setTarget NOTIFY changed)
     Q_PROPERTY(qreal iconSize READ iconSize WRITE setIconSize NOTIFY changed)
+    Q_PROPERTY(qreal radius READ radius WRITE setRadius NOTIFY changed)
     Q_PROPERTY(qreal progress READ progress WRITE setProgress NOTIFY changed)
 public:
     explicit GenieMesh(QQuickItem *parent = nullptr);
@@ -25,10 +26,15 @@ public:
     void setTarget(const QPointF &p) { m_target = p; update(); emit changed(); }
     qreal iconSize() const { return m_icon; }
     void setIconSize(qreal s) { m_icon = s; update(); emit changed(); }
+    // Esquinas de la ventana: la captura es rectangular y en ellas se veía el fondo de pantalla
+    qreal radius() const { return m_radius; }
+    void setRadius(qreal r) { m_radius = r; emit changed(); }
     qreal progress() const { return m_p; }
     void setProgress(qreal p) { m_p = p; update(); emit changed(); }
     // Vértices del embudo para un progreso dado (x, y, u, v por vértice; tira de 2·(filas+1)). Público para pruebas.
     static QVector<float> strip(const QRectF &from, const QPointF &target, qreal icon, qreal p, int rows);
+    // Imagen con las esquinas recortadas con alfa (solo toca esos píxeles)
+    static QImage rounded(const QImage &src, qreal r);
 signals:
     void changed();
 protected:
@@ -40,4 +46,5 @@ private:
     QRectF m_from;
     QPointF m_target;
     qreal m_icon = 48, m_p = 0;
+    qreal m_radius = 0;
 };

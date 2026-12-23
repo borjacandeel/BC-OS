@@ -6,6 +6,7 @@
 #include <QSGTextureMaterial>
 #include <QUrl>
 #include <QtMath>
+#include <cmath>
 
 static inline qreal clamp01(qreal x) { return x < 0 ? 0 : (x > 1 ? 1 : x); }
 static inline qreal smoothstep(qreal t) { t = clamp01(t); return t * t * (3 - 2 * t); }
@@ -19,11 +20,28 @@ void GenieMesh::setSource(const QString &s) {
     if (s.isEmpty()) m_img = QImage();
     else {
         const QUrl u(s);
-        m_img = QImage(u.isLocalFile() ? u.toLocalFile() : (s.startsWith("qrc:") ? s.mid(3) : s));
+        m_img = rounded(QImage(u.isLocalFile() ? u.toLocalFile() : (s.startsWith("qrc:") ? s.mid(3) : s)), m_radius);
     }
     m_newImage = true;
     update();
     emit changed();
+}
+
+QImage GenieMesh::rounded(const QImage &src, qreal r) {
+    if (src.isNull()) return src;
+    QImage img = src.convertToFormat(QImage::Format_ARGB32_Premultiplied);
+    const int w = img.width(), h = img.height(), n = qMin(qCeil(r), qMin(w, h) / 2);
+    for (int y = 0; y < n; ++y) {
+        auto *a = reinterpret_cast<QRgb *>(img.scanLine(y)), *b = reinterpret_cast<QRgb *>(img.scanLine(h - 1 - y));
+        for (int x = 0; x < n; ++x) {
+            const qreal k = clamp01(r + 0.5 - std::hypot(r - x - 0.5, r - y - 0.5));   // parte del píxel dentro del arco
+            if (k >= 1) continue;
+            const int c = qRound(k * 256);
+            for (QRgb *p : {a + x, a + w - 1 - x, b + x, b + w - 1 - x})
+                *p = qRgba(qRed(*p) * c >> 8, qGreen(*p) * c >> 8, qBlue(*p) * c >> 8, qAlpha(*p) * c >> 8);
+        }
+    }
+    return img;
 }
 
 // Misma geometría que GenieItem: fase 1 (p < 0,42) el embudo se curva hacia el icono; fase 2 la ventana se desliza

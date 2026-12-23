@@ -110,12 +110,13 @@ LayerWindow {
         // que VirtualBox enseñaba fotogramas a medias (cortes). Se minimiza al instante, como «Reducir movimiento».
         if (!w) return
         if (UiState.classic || w.rectW <= 0) { Sway.minimizeWindow(w.id); return }
+        const fr = Sway.frameOf(w, UiState.sw)
         if (Theme.reduced || !Render.genie) {      // sin genio, pero con su miniatura en el Dock (captura pequeña, una vez)
-            Quick.capture("min-" + w.id, w.decoX + "," + w.decoY + " " + w.rectW + "x" + w.rectH, Math.min(1, 480 / w.rectW))
+            Quick.capture("min-" + w.id, Sway.geom(fr), Math.min(1, 480 / fr.width))
             return
         }
-        geniePending = { id: w.id, rect: Qt.rect(w.decoX, w.decoY, w.rectW, w.rectH), back: false }
-        Quick.capture("genie-" + w.id, w.decoX + "," + w.decoY + " " + w.rectW + "x" + w.rectH)
+        geniePending = { id: w.id, rect: fr, back: false }
+        Quick.capture("genie-" + w.id, Sway.geom(fr))
     }
     // Abrir ventanas externas: aparecen con un fundido rápido (sway no escala ventanas; la opacidad sí)
     property var seenWins: null
@@ -167,8 +168,8 @@ LayerWindow {
         const w = Sway.windows.find(x => x.id === id)
         // Hyprland ya anima el cierre (encoger + desvanecer) en el compositor
         if (!w || Sway.hyprland || UiState.classic || Theme.reduced || !Render.genie || w.rectW <= 0 || w.minimized) { if (w) Sway.closeWindow(w.id); return }
-        closePending = { id: w.id, rect: Qt.rect(w.decoX, w.decoY, w.rectW, w.rectH) }
-        Quick.capture("close-" + w.id, w.decoX + "," + w.decoY + " " + w.rectW + "x" + w.rectH)
+        closePending = { id: w.id, rect: Sway.frameOf(w, UiState.sw) }
+        Quick.capture("close-" + w.id, Sway.geom(closePending.rect))
     }
     function restoreGenie(id) {
         const shot = genieShots[id]
@@ -187,7 +188,7 @@ LayerWindow {
                 closeLater.wid = cp.id; closeLater.restart()
                 fxBox(cp.rect, null, 0)
                 genieWin.shown = true
-                closeShot.source = ""; closeShot.source = "file://" + path
+                closeShot.source = ""; closeShot.sourceSize = Qt.size(cp.rect.width, cp.rect.height); closeShot.source = "image://redonda/" + Theme.windowRadius + "/0/" + path
                 closeShot.x = cp.rect.x - genieWin.box.x; closeShot.y = cp.rect.y - genieWin.box.y; closeShot.width = cp.rect.width; closeShot.height = cp.rect.height
                 closeAnim.restart()
                 return

@@ -24,7 +24,7 @@ Item {
         if (!app || ws.length === 0) return
         const w = ws[0], tag = "stage-" + app.replace(/[^A-Za-z0-9_.-]/g, "_")
         const p = Object.assign({}, pending); p[tag] = ws.map(x => x.id); pending = p
-        Quick.capture(tag, w.decoX + "," + w.decoY + " " + w.rectW + "x" + w.rectH)
+        Quick.capture(tag, Sway.geom(Sway.frameOf(w, UiState.sw)))
         order = [app].concat(order.filter(a => a !== app)).slice(0, 6)
     }
     Connections {

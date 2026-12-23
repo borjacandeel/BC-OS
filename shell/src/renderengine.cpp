@@ -110,7 +110,7 @@ static QJsonObject localParams(int n, bool gpuReal) {
     struct P { bool lente, aberr; int blur; bool transl; int sombras; double anim; bool genio; int tex, capas, cbs, cbp; };
     static const P t[5] = {
         {false, false, 18, false, 0, 0.70, false, 96, 1, 0, 0},     // mínimo
-        {false, false, 22, true, 1, 0.85, false, 160, 2, 4, 1},     // eficiente
+        {false, false, 22, true, 1, 0.85, true, 160, 2, 4, 1},     // eficiente
         {true, false, 26, true, 1, 1.0, true, 256, 4, 5, 2},        // equilibrado
         {true, true, 30, true, 2, 1.0, true, 384, 6, 6, 2},         // alto
         {true, true, 32, true, 2, 1.0, true, 512, 8, 10, 3},        // ultra
