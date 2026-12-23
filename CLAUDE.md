@@ -19,6 +19,7 @@ son solo referencia: **no se suben** ni se usan sus datos personales en el repos
 - **Compositor:** Hyprland (`/etc/bc/hypr/hyprland.lua`) con aceleración 3D; sway o swayfx sin ella (VirtualBox).
 - **Terminal:** la propia de BC (`shell/terminal/`, QTermWidget); Ghostty va en el repositorio [bc] como alternativa.
 - **Repositorio [bc]:** GitHub Releases firmado (`repo.yml`, `build/repo/`); los equipos se actualizan con `bc-actualizar`.
+- **Fondo por defecto, para siempre:** «Abismo» (`assets/wallpapers/liquid-abismo.jpg`) en BC OS, web, README y todas las capturas.
 - **Imágenes (ISO y VDI):** `image.yml`, solo cuando el creador lo pida. Si hay una en marcha y hace falta otra, cancelar la anterior.
 - **Al acabar cada parte:** enviar al creador el antes y el después, y documentar el cambio en README, `build/RELEASE-NOTES.md`
   y la web (repositorio `borjacandeel.github.io`), con capturas nuevas.

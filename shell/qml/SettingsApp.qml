@@ -774,7 +774,8 @@ AppWindow {
         Page { idx: 8; sourceComponent: Column {
             spacing: 10
             Repeater {
-                model: [{ t: qsTr("Invierno 2026"), l: ["invierno-carambanos.jpg", "invierno-monumental.jpg", "invierno-aurora.jpg", "invierno-copo.jpg", "invierno-ventisca.jpg", "invierno-solsticio.jpg", "invierno-cordillera.jpg", "invierno-pinar.jpg", "invierno-hielo-negro.jpg", "invierno-cascada-helada.jpg", "invierno-orbita-polar.jpg", "invierno-portal.jpg", "invierno-tejido.jpg", "invierno-veintiseis.jpg", "invierno-espejo.jpg", "invierno-prisma.jpg", "invierno-cinta.jpg", "invierno-nevada.jpg", "invierno-fuego-y-hielo.jpg", "invierno-medianoche.jpg"] },
+                model: [{ t: qsTr("Liquid Glass"), l: ["liquid-abismo.jpg", "liquid-marea.jpg", "liquid-obsidiana.jpg", "liquid-alba.jpg", "liquid-brasa.jpg", "liquid-escarcha.jpg", "liquid-aurora.jpg", "liquid-rocio.jpg", "liquid-eclipse.jpg", "liquid-duna.jpg"] },
+                        { t: qsTr("Invierno 2026"), l: ["invierno-carambanos.jpg", "invierno-monumental.jpg", "invierno-aurora.jpg", "invierno-copo.jpg", "invierno-ventisca.jpg", "invierno-solsticio.jpg", "invierno-cordillera.jpg", "invierno-pinar.jpg", "invierno-hielo-negro.jpg", "invierno-cascada-helada.jpg", "invierno-orbita-polar.jpg", "invierno-portal.jpg", "invierno-tejido.jpg", "invierno-veintiseis.jpg", "invierno-espejo.jpg", "invierno-prisma.jpg", "invierno-cinta.jpg", "invierno-nevada.jpg", "invierno-fuego-y-hielo.jpg", "invierno-medianoche.jpg"] },
                         { t: qsTr("Más fondos"), l: ["dunas-claro.jpg", "bosque-niebla.jpg", "pinar-alba.jpg", "lago-claro.jpg", "nieve.jpg", "salvia.jpg",
                               "bosque-noche.jpg", "aurora-boreal.jpg", "lago-noche.jpg", "bruma-verde.jpg", "luna.jpg",
                               "ondas.jpg", "aurora.jpg", "atardecer.jpg", "rubi.jpg", "bosque.jpg", "carbon.jpg", "noche.jpg", "medianoche.jpg",
@@ -794,7 +795,7 @@ AppWindow {
                             Rectangle {
                                 required property string modelData
                                 readonly property string path: "/usr/share/bc/wallpapers/" + modelData
-                                readonly property bool sel: Settings.wallpaper === path || (Settings.wallpaper === "" && modelData === "dunas-claro.jpg")
+                                readonly property bool sel: Settings.wallpaper === path || (Settings.wallpaper === "" && modelData === "liquid-abismo.jpg")
                                 width: wallGrid.cellW; height: Math.round(width * 9 / 16); clip: true; color: "transparent"
                                 Image { id: wimg; anchors.fill: parent; anchors.margins: parent.sel ? 5 : 0   // Miniatura precalculada (400 px); si falta, el fondo entero
                                         property bool full: false
@@ -807,7 +808,7 @@ AppWindow {
                                             border.color: Theme.gg && !win.active ? Theme.windowBgInactive : Theme.windowFill }
                                 // Elegido: anillo del color de acento separado de la foto, como macOS
                                 Rectangle { anchors.fill: parent; radius: 11; color: "transparent"; border.width: 3; border.color: Theme.accent; visible: parent.sel }
-                                MouseArea { anchors.fill: parent; onClicked: Settings.wallpaper = (modelData === "dunas-claro.jpg" ? "" : parent.path) }
+                                MouseArea { anchors.fill: parent; onClicked: Settings.wallpaper = (modelData === "liquid-abismo.jpg" ? "" : parent.path) }
                             }
                         }
                     }

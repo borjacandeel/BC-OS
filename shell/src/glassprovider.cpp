@@ -22,7 +22,7 @@ QString GlassProvider::wallpaperPath() {
         const QString p = QString::fromUtf8(f.readLine()).trimmed();
         if (!p.isEmpty() && QFileInfo(p).isFile()) return p;
     }
-    for (const QString &p : {QStringLiteral("/usr/share/bc/wallpapers/dunas-claro.jpg")})
+    for (const QString &p : {QStringLiteral("/usr/share/bc/wallpapers/liquid-abismo.jpg")})
         if (QFileInfo(p).isFile()) return p;
     return QStringLiteral(":/BCShell/assets/wallpaper-default.png");
 }

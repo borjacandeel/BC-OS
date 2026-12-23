@@ -17,7 +17,7 @@ Item {
     AnimatedWallpaper {
         anchors.fill: parent
         running: ss.active
-        source: Settings.wallpaper !== "" ? "file://" + Settings.wallpaper : "file:///usr/share/bc/wallpapers/dunas-claro.jpg"
+        source: Settings.wallpaper !== "" ? "file://" + Settings.wallpaper : "file:///usr/share/bc/wallpapers/liquid-abismo.jpg"
     }
     Rectangle {
         anchors.fill: parent

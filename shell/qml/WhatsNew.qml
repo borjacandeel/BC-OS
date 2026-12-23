@@ -7,12 +7,12 @@ Item {
     property bool open: true
     signal closeRequested()
     readonly property var items: [
-        { i: "power-profile-performance-symbolic", c: "#FF9F0A", t: qsTr("Más ligero y fluido"), d: qsTr("Dibuja casi tres veces más rápido sin gráfica. Sonido con prioridad y memoria y discos mejor ajustados.") },
-        { i: "assistant-symbolic", c: "#0A84FF", t: qsTr("Asistente"), d: qsTr("Pide recordatorios, temporizadores, cuentas, ajustes o archivos. Súper+Alt+Espacio.") },
-        { i: "nearby-share-symbolic", c: "#30B0C7", t: qsTr("Envío cercano"), d: qsTr("Manda archivos a otros equipos de tu red y al móvil con LocalSend. Cifrado y sin internet.") },
-        { i: "subject-lift-symbolic", c: "#BF5AF2", t: qsTr("Fotos más listas"), d: qsTr("Copia el texto de una imagen, recorta a quien sale en ella, borra lo que sobra y revive recuerdos.") },
-        { i: "fingerprint-symbolic", c: "#FF375F", t: qsTr("Huella"), d: qsTr("Autoriza con el dedo si tu equipo tiene lector, con una ventana propia de BC OS.") },
-        { i: "folder-fill-symbolic", c: "#0A84FF", t: qsTr("Archivos, Calendario y Ajustes rehechos"), d: qsTr("Pestañas, varias vistas, calendarios propios y muchos ajustes nuevos.") }]
+        { i: "camera-photo-symbolic", c: "#0A84FF", t: qsTr("Liquid Glass"), d: qsTr("Diez fondos nuevos con el logo de BC en cristal, y paneles que se leen mejor sobre cualquier imagen.") },
+        { i: "power-profile-performance-symbolic", c: "#FF9F0A", t: qsTr("Más rápido y fluido"), d: qsTr("Las apps se abren entre 2 y 6 veces antes y las animaciones siguen los Hz de tu pantalla.") },
+        { i: "drive-removable-media-symbolic", c: "#34C759", t: qsTr("Discos USB"), d: qsTr("Salen solos en el escritorio y en Archivos, con botón de expulsar.") },
+        { i: "view-reveal-symbolic", c: "#BF5AF2", t: qsTr("Vista rápida"), d: qsTr("Elige un archivo y pulsa Espacio: imágenes, PDF, vídeo, audio, texto y carpetas.") },
+        { i: "window-duplicate-symbolic", c: "#30B0C7", t: qsTr("Ventanas redondeadas en todas las apps"), d: qsTr("También Mousepad y las de Qt, que ya se minimizan y amplían como las de BC OS.") },
+        { i: "live-text-symbolic", c: "#FF375F", t: qsTr("Nada cortado"), d: qsTr("Textos completos en Ajustes, Spotlight y Aplicaciones, y bordes de ventana más fáciles de coger.") }]
     Component.onCompleted: { card.t = 1; forceActiveFocus() }
     onOpenChanged: if (!open) card.t = 0
     Keys.onEscapePressed: closeRequested()

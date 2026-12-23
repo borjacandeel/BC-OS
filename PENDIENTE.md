@@ -4,7 +4,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 
 ## Fallos vistos por el creador en la máquina virtual (2026-12-23) — PRIMERO
 - [x] V15. (creador, 2026-12-23; con Hyprland falta verlo en equipo real) El Dock no parece Liquid Glass y los widgets transparentan demasiado: hay cosas que no se leen
-- [~] V16. (creador, 2026-12-23) Diez fondos nuevos de estilo Liquid Glass con el logo BC, cinco oscuros y cinco claros, en alta resolución
+- [x] V16. (creador, 2026-12-23; «Abismo», por defecto en todo y para siempre) Diez fondos nuevos de estilo Liquid Glass con el logo BC, cinco oscuros y cinco claros, en alta resolución
 - [~] V1. Ajustes: a veces se queda mal al abrir algo.
 - [x] V2. Redimensionar ventanas: el puntero desaparecía justo en el borde (al tema le faltaban ew-resize/ns-resize) y la Terminal tapaba medio borde.
 - [x] V3. Aviso de actualizaciones: al pulsarlo, abrir la Terminal con la orden de actualizar y que pida la contraseña.

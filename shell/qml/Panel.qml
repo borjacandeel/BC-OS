@@ -24,7 +24,7 @@ LayerWindow {
 
     // Bajo sway el fondo lo pinta swaybg con la misma imagen (sin parpadeos); aquí solo en modo ventana (pruebas).
     Wallpaper { id: wall; anchors.fill: parent; visible: !Layer.supported
-                source: Settings.wallpaper !== "" ? "file://" + Settings.wallpaper : "file:///usr/share/bc/wallpapers/dunas-claro.jpg" }
+                source: Settings.wallpaper !== "" ? "file://" + Settings.wallpaper : "file:///usr/share/bc/wallpapers/liquid-abismo.jpg" }
     Loader {
         id: brand
         scale: root.u
@@ -431,7 +431,7 @@ LayerWindow {
             else if (key === "mode") UiState.mode = value === "-" ? "" : value
             else if (key === "accent") AppConfig.setAccent(value)
             else if (key === "wallpaper") {
-                const p = value === "-" ? "/usr/share/bc/wallpapers/dunas-claro.jpg" : value
+                const p = value === "-" ? "/usr/share/bc/wallpapers/liquid-abismo.jpg" : value
                 if (/^[^"\\$;,\n'`]+$/.test(p)) Sway.command("output * bg \"" + p + "\" fill #04111F")
             }
         }

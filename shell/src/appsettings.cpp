@@ -85,7 +85,8 @@ void AppSettings::dynamicWallpaper() {
     static const QList<QPair<QString, QString>> pares{
         {"bosque-niebla", "bosque-noche"}, {"pinar-alba", "luna"}, {"lago-claro", "lago-noche"},
         {"nieve", "aurora-boreal"}, {"salvia", "bruma-verde"}, {"dunas", "dunas-noche"},
-        {"invierno-nevada", "invierno-medianoche"}};
+        {"invierno-nevada", "invierno-medianoche"}, {"liquid-alba", "liquid-eclipse"}, {"liquid-escarcha", "liquid-obsidiana"},
+        {"liquid-rocio", "liquid-aurora"}, {"liquid-duna", "liquid-brasa"}};   // «Abismo», el de serie, no cambia nunca
     const QFileInfo fi(m_wallpaper);
     if (fi.suffix() != "jpg") return;
     const bool dark = darkNow();

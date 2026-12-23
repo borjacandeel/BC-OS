@@ -14,10 +14,11 @@ Item {
     signal finished()
     readonly property string wallDir: "/usr/share/bc/wallpapers/"
     readonly property var wallpapers: [
-        { f: "dunas-claro.jpg", n: qsTr("Dunas") }, { f: "invierno-carambanos.jpg", n: qsTr("Carámbanos") }, { f: "invierno-nevada.jpg", n: qsTr("Nevada") },
+        { f: "liquid-abismo.jpg", n: qsTr("Abismo") }, { f: "liquid-marea.jpg", n: qsTr("Marea") }, { f: "liquid-alba.jpg", n: qsTr("Alba") }, { f: "liquid-obsidiana.jpg", n: qsTr("Obsidiana") },
+        { f: "dunas-claro.jpg", n: qsTr("Dunas") }, { f: "invierno-carambanos.jpg", n: qsTr("Carámbanos") },
         { f: "invierno-cordillera.jpg", n: qsTr("Cordillera") }, { f: "bosque-niebla.jpg", n: qsTr("Bosque en la niebla") }, { f: "pinar-alba.jpg", n: qsTr("Pinar al alba") },
-        { f: "lago-claro.jpg", n: qsTr("Lago") }, { f: "dunas-noche.jpg", n: qsTr("Dunas de noche") }, { f: "bosque-noche.jpg", n: qsTr("Bosque de noche") },
-        { f: "aurora-boreal.jpg", n: qsTr("Aurora boreal") }, { f: "luna.jpg", n: qsTr("Luna") }, { f: "eclipse.jpg", n: qsTr("Eclipse") }]
+        { f: "lago-claro.jpg", n: qsTr("Lago") }, { f: "bosque-noche.jpg", n: qsTr("Bosque de noche") },
+        { f: "aurora-boreal.jpg", n: qsTr("Aurora boreal") }]
     // Solo los colores base de BC OS (los del semáforo y los de las tarjetas del Monitor)
     readonly property var accents: [Theme.gg ? "#0A84FF" : "#2F7BF5", "#34C759", "#FF9F0A", "#FF5F57", "#8E9BB2"]
 
@@ -276,7 +277,7 @@ Item {
                     model: root.wallpapers
                     delegate: Column {
                         required property var modelData
-                        readonly property bool sel: Settings.wallpaper === root.wallDir + modelData.f || (Settings.wallpaper === "" && modelData.f === "dunas-claro.jpg")
+                        readonly property bool sel: Settings.wallpaper === root.wallDir + modelData.f || (Settings.wallpaper === "" && modelData.f === "liquid-abismo.jpg")
                         spacing: 5
                         Rectangle {
                             width: 132; height: 80; radius: 10; color: "transparent"

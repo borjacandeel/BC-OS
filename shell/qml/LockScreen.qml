@@ -30,7 +30,7 @@ Item {
                 scale: root.active || Render.software ? 1 : 1.04     // sin GPU no se escala la imagen entera (coste por fotograma)
                 Behavior on scale { NumberAnimation { duration: Theme.d(root.active ? 520 : Theme.durUnlock); easing: Theme.springSmooth } }
                 source: !Theme.gg ? "qrc:/BCShell/assets/wallpaper-login.png"
-                      : Settings.wallpaper !== "" ? "file://" + Settings.wallpaper : "file:///usr/share/bc/wallpapers/dunas-claro.jpg" }
+                      : Settings.wallpaper !== "" ? "file://" + Settings.wallpaper : "file:///usr/share/bc/wallpapers/liquid-abismo.jpg" }
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {

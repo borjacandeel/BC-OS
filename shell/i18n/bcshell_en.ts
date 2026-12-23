@@ -6328,24 +6328,12 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <translation>Lake</translation>
     </message>
     <message>
-        <source>Dunas de noche</source>
-        <translation>Dunes at Night</translation>
-    </message>
-    <message>
         <source>Bosque de noche</source>
         <translation>Forest at Night</translation>
     </message>
     <message>
         <source>Aurora boreal</source>
         <translation>Northern Lights</translation>
-    </message>
-    <message>
-        <source>Luna</source>
-        <translation>Moon</translation>
-    </message>
-    <message>
-        <source>Eclipse</source>
-        <translation>Eclipse</translation>
     </message>
     <message>
         <source>¿Dónde está instalado BC OS?</source>
@@ -6444,56 +6432,28 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <translation>Icicles</translation>
     </message>
     <message>
-        <source>Nevada</source>
-        <translation>Snowfall</translation>
-    </message>
-    <message>
         <source>Cordillera</source>
         <translation>Mountain Range</translation>
+    </message>
+    <message>
+        <source>Abismo</source>
+        <translation>Abyss</translation>
+    </message>
+    <message>
+        <source>Marea</source>
+        <translation>Tide</translation>
+    </message>
+    <message>
+        <source>Alba</source>
+        <translation>Dawn</translation>
+    </message>
+    <message>
+        <source>Obsidiana</source>
+        <translation>Obsidian</translation>
     </message>
 </context>
 <context>
     <name>WhatsNew</name>
-    <message>
-        <source>Asistente</source>
-        <translation>Assistant</translation>
-    </message>
-    <message>
-        <source>Pide recordatorios, temporizadores, cuentas, ajustes o archivos. Súper+Alt+Espacio.</source>
-        <translation>Ask for reminders, timers, sums, settings or files (in Spanish for now). Super+Alt+Space.</translation>
-    </message>
-    <message>
-        <source>Envío cercano</source>
-        <translation>Nearby Sharing</translation>
-    </message>
-    <message>
-        <source>Manda archivos a otros equipos de tu red y al móvil con LocalSend. Cifrado y sin internet.</source>
-        <translation>Send files to other computers on your network and to your phone with LocalSend. Encrypted, no internet.</translation>
-    </message>
-    <message>
-        <source>Fotos más listas</source>
-        <translation>Smarter Photos</translation>
-    </message>
-    <message>
-        <source>Copia el texto de una imagen, recorta a quien sale en ella, borra lo que sobra y revive recuerdos.</source>
-        <translation>Copy the text in an image, cut out its subject, erase what doesn’t belong and relive memories.</translation>
-    </message>
-    <message>
-        <source>Huella</source>
-        <translation>Fingerprint</translation>
-    </message>
-    <message>
-        <source>Autoriza con el dedo si tu equipo tiene lector, con una ventana propia de BC OS.</source>
-        <translation>Authorize with your finger if your computer has a reader, in BC OS’s own window.</translation>
-    </message>
-    <message>
-        <source>Archivos, Calendario y Ajustes rehechos</source>
-        <translation>Redesigned Files, Calendar and Settings</translation>
-    </message>
-    <message>
-        <source>Pestañas, varias vistas, calendarios propios y muchos ajustes nuevos.</source>
-        <translation>Tabs, several views, your own calendars and many new settings.</translation>
-    </message>
     <message>
         <source>Novedades de BC OS</source>
         <translation>What’s New in BC OS</translation>
@@ -6507,12 +6467,52 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <translation>Continue</translation>
     </message>
     <message>
-        <source>Más ligero y fluido</source>
-        <translation>Lighter and smoother</translation>
+        <source>Liquid Glass</source>
+        <translation>Liquid Glass</translation>
     </message>
     <message>
-        <source>Dibuja casi tres veces más rápido sin gráfica. Sonido con prioridad y memoria y discos mejor ajustados.</source>
-        <translation>Draws almost three times faster without a graphics card. Prioritised audio and better-tuned memory and disks.</translation>
+        <source>Más rápido y fluido</source>
+        <translation>Faster and smoother</translation>
+    </message>
+    <message>
+        <source>Las apps se abren entre 2 y 6 veces antes y las animaciones siguen los Hz de tu pantalla.</source>
+        <translation>Apps open 2 to 6 times sooner and animations match your display's refresh rate.</translation>
+    </message>
+    <message>
+        <source>Discos USB</source>
+        <translation>USB drives</translation>
+    </message>
+    <message>
+        <source>Salen solos en el escritorio y en Archivos, con botón de expulsar.</source>
+        <translation>They show up on the desktop and in Files, with an eject button.</translation>
+    </message>
+    <message>
+        <source>Vista rápida</source>
+        <translation>Quick Look</translation>
+    </message>
+    <message>
+        <source>Elige un archivo y pulsa Espacio: imágenes, PDF, vídeo, audio, texto y carpetas.</source>
+        <translation>Select a file and press Space: images, PDFs, video, audio, text and folders.</translation>
+    </message>
+    <message>
+        <source>Ventanas redondeadas en todas las apps</source>
+        <translation>Rounded windows in every app</translation>
+    </message>
+    <message>
+        <source>También Mousepad y las de Qt, que ya se minimizan y amplían como las de BC OS.</source>
+        <translation>Mousepad and Qt apps too, which now minimize and zoom like BC OS apps.</translation>
+    </message>
+    <message>
+        <source>Nada cortado</source>
+        <translation>Nothing cut off</translation>
+    </message>
+    <message>
+        <source>Textos completos en Ajustes, Spotlight y Aplicaciones, y bordes de ventana más fáciles de coger.</source>
+        <translation>Full text in Settings, Spotlight and Applications, and window edges that are easier to grab.</translation>
+    </message>
+    <message>
+        <source>Diez fondos nuevos con el logo de BC en cristal, y paneles que se leen mejor sobre cualquier imagen.</source>
+        <translation>Ten new wallpapers with the BC logo in glass, and panels that are easier to read over any picture.</translation>
     </message>
 </context>
 <context>

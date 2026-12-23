@@ -8,7 +8,7 @@
 Sistema operativo Linux (ARM64 y x86_64) creado por <b>Borja Candel</b>, en español por defecto.</p>
 
 <p align="center">
-  <img alt="Versión" src="https://img.shields.io/badge/versi%C3%B3n-0.9.32--beta%20(prerelease)-2F7BFF">
+  <img alt="Versión" src="https://img.shields.io/badge/versi%C3%B3n-0.9.33--beta%20(prerelease)-2F7BFF">
   <img alt="Arquitectura" src="https://img.shields.io/badge/arquitectura-ARM64%20%7C%20x86__64-04111F">
   <img alt="Base" src="https://img.shields.io/badge/base-Arch%20Linux%20%2F%20ARM-1793D1">
   <img alt="Idioma" src="https://img.shields.io/badge/idioma-espa%C3%B1ol%20(es__ES)-C60B1E">
@@ -186,13 +186,33 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
 
 ### Fondos de pantalla
 
-Fondo por defecto (nuevo): **Dunas**, desierto claro de día renderizado como terreno 3D (crestas, sol bajo y bruma;
-`tools/wallpapers/dunas_claro.py`). La barra de menús pasa sola a texto oscuro sobre él.
+Fondo por defecto (desde la 0.9.33): **Abismo**, de la colección «Liquid Glass». Sale en el escritorio, el bloqueo, el inicio de sesión, bspwm y todas las capturas de este documento.
 
-<img src="docs/escritorio/fondos/dunas-claro.jpg" alt="Fondo por defecto Dunas" width="100%">
+<img src="docs/escritorio/fondos/liquid-abismo.jpg" alt="Fondo por defecto Abismo" width="100%">
+
+Colección «Liquid Glass» (nueva en 0.9.33): 10 fondos, cinco oscuros y cinco claros, con el logo BC tallado en cristal que refracta lo de detrás.
+Van en 4K; `tools/wallpapers/liquid_glass.py` los dibuja a cualquier tamaño (6016×3384 por defecto). Los que forman pareja cambian solos con el aspecto claro u oscuro; «Abismo» no cambia.
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/escritorio/fondos/liquid-marea.jpg" alt="Fondo Marea"><br><sub><b>Marea</b> · claro</sub></td>
+    <td width="33%"><img src="docs/escritorio/fondos/liquid-obsidiana.jpg" alt="Fondo Obsidiana"><br><sub><b>Obsidiana</b> · oscuro</sub></td>
+    <td width="33%"><img src="docs/escritorio/fondos/liquid-alba.jpg" alt="Fondo Alba"><br><sub><b>Alba</b> · claro</sub></td>
+  </tr>
+  <tr>
+    <td width="33%"><img src="docs/escritorio/fondos/liquid-brasa.jpg" alt="Fondo Brasa"><br><sub><b>Brasa</b> · oscuro</sub></td>
+    <td width="33%"><img src="docs/escritorio/fondos/liquid-escarcha.jpg" alt="Fondo Escarcha"><br><sub><b>Escarcha</b> · claro</sub></td>
+    <td width="33%"><img src="docs/escritorio/fondos/liquid-aurora.jpg" alt="Fondo Aurora de cristal"><br><sub><b>Aurora de cristal</b> · oscuro</sub></td>
+  </tr>
+  <tr>
+    <td width="33%"><img src="docs/escritorio/fondos/liquid-rocio.jpg" alt="Fondo Rocío"><br><sub><b>Rocío</b> · claro</sub></td>
+    <td width="33%"><img src="docs/escritorio/fondos/liquid-eclipse.jpg" alt="Fondo Eclipse de cristal"><br><sub><b>Eclipse de cristal</b> · oscuro</sub></td>
+    <td width="33%"><img src="docs/escritorio/fondos/liquid-duna.jpg" alt="Fondo Duna"><br><sub><b>Duna</b> · claro</sub></td>
+  </tr>
+</table>
 
 Colección «Invierno 2026» (nueva en 0.9.30): 20 fondos de hielo, seda y luz en 4K, con el logo BC hecho del mismo material.
-Se eligen en **Ajustes ▸ Fondo de pantalla ▸ Invierno 2026**; las capturas de este documento usan «Carámbanos».
+Se eligen en **Ajustes ▸ Fondo de pantalla ▸ Invierno 2026**.
 
 <table>
   <tr>
@@ -446,7 +466,8 @@ También se prueba sin VirtualBox con QEMU (`qemu-system-aarch64 -M virt` + UEFI
 | `0.4.0-beta` / `0.4.1-beta` | publicadas (prerrelease) | Asistente de bienvenida, estilos, widgets, Modos, Flathub, fish, servicio de antivirus; resolución adaptable (`bc-display`), iconos Qogir, portapapeles (Súper+V). |
 | `0.5.0-beta` | prerrelease, en pruebas | Entorno **Dotfiles (bspwm)** elegible en el login. Verificado en QEMU; sin probar en VirtualBox. |
 | Actualización (`bc-actualizar`) | sin ISO nueva | Dock a la izquierda, abajo o a la derecha; Organizador visual (Stage Manager); Archivos en columnas como el Finder. Corregida la causa principal de los tirones (el escritorio se redibujaba entero en reposo); sin tirones en gráficas Intel (frecuencia mínima de la GPU, sombras ligeras, panel sin procesos en el hilo de dibujo), rebote del Dock al pedir atención, cursor de texto con parpadeo suave, transición en Ajustes, GRUB de BC OS al actualizar, `bc-diagnostico-fps`. |
-| `0.9.32-beta` | prerelease (ISO y VDI) · **última** | **Instalar junto a Windows**: los demás discos quedan bloqueados en solo lectura, el instalador avisa de cuál tiene Windows y GRUB arranca Windows 10 y 11 (BIOS y UEFI). En PCs antiguos con BIOS, tabla MBR con partición activa. TRIM semanal en SSD y reloj compatible con Windows. |
+| `0.9.33-beta` | actualización (`sudo bc-actualizar`), sin imagen todavía | **Liquid Glass** más fiel y legible y diez fondos de cristal («Abismo», de serie); apps que abren entre 2 y 6 veces antes; animaciones a los Hz del monitor; discos USB en el escritorio; Vista rápida; esquinas y botones de ventana en Mousepad y apps Qt; menú de arranque nuevo; VirtualBox con portapapeles y carpetas compartidas. Sin probar en equipos reales |
+| `0.9.32-beta` | prerelease (ISO y VDI) · **última imagen** | **Instalar junto a Windows**: los demás discos quedan bloqueados en solo lectura, el instalador avisa de cuál tiene Windows y GRUB arranca Windows 10 y 11 (BIOS y UEFI). En PCs antiguos con BIOS, tabla MBR con partición activa. TRIM semanal en SSD y reloj compatible con Windows. |
 | `0.9.31-beta` | prerelease (ISO y VDI) | Ajustes del sistema al estilo CachyOS en ARM64 y x86_64: sonido en tiempo real, país del Wi-Fi, más memoria comprimida, copias y USB sin esperas, apagado más rápido; llegan también a equipos ya instalados. Instalador: arranque igual que la imagen en VirtualBox. |
 | `0.9.30-beta` | prerelease (ISO y VDI) | **Asistente**, **Envío cercano** (LocalSend), Vista previa con Texto en vivo, copiar al sujeto, borrador y Recuerdos, huella y autorización propias, **inglés completo**, ventana «Novedades»; Archivos, Calendario, Ajustes, Aplicaciones, Centros de control y de notificaciones, Dock y Terminal rehechos como macOS 27; dibujo 2,6 veces más barato por fotograma; el tema de GRUB ya se ve; música con etiquetas y muchos arreglos. |
 | `0.9.28-beta` | prerelease (ISO y VDI) | Esquinas de ventana limpias, redimensionar desde las esquinas, ampliar a pantalla completa sin hueco, minimizar animado sin 3D y «Como en un MacBook» con resolución Retina real y escala de macOS. |

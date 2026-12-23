@@ -6320,23 +6320,11 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Dunas de noche</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Bosque de noche</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Aurora boreal</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Luna</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Eclipse</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -6436,56 +6424,28 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Nevada</source>
+        <source>Cordillera</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Cordillera</source>
+        <source>Abismo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Marea</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Alba</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Obsidiana</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>WhatsNew</name>
-    <message>
-        <source>Asistente</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Pide recordatorios, temporizadores, cuentas, ajustes o archivos. Súper+Alt+Espacio.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Envío cercano</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Manda archivos a otros equipos de tu red y al móvil con LocalSend. Cifrado y sin internet.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Fotos más listas</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Copia el texto de una imagen, recorta a quien sale en ella, borra lo que sobra y revive recuerdos.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Huella</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Autoriza con el dedo si tu equipo tiene lector, con una ventana propia de BC OS.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Archivos, Calendario y Ajustes rehechos</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Pestañas, varias vistas, calendarios propios y muchos ajustes nuevos.</source>
-        <translation type="unfinished"></translation>
-    </message>
     <message>
         <source>Novedades de BC OS</source>
         <translation type="unfinished"></translation>
@@ -6499,11 +6459,51 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <translation type="unfinished">Continuar</translation>
     </message>
     <message>
-        <source>Más ligero y fluido</source>
+        <source>Liquid Glass</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Dibuja casi tres veces más rápido sin gráfica. Sonido con prioridad y memoria y discos mejor ajustados.</source>
+        <source>Más rápido y fluido</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Las apps se abren entre 2 y 6 veces antes y las animaciones siguen los Hz de tu pantalla.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Discos USB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Salen solos en el escritorio y en Archivos, con botón de expulsar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vista rápida</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Elige un archivo y pulsa Espacio: imágenes, PDF, vídeo, audio, texto y carpetas.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ventanas redondeadas en todas las apps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>También Mousepad y las de Qt, que ya se minimizan y amplían como las de BC OS.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nada cortado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Textos completos en Ajustes, Spotlight y Aplicaciones, y bordes de ventana más fáciles de coger.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Diez fondos nuevos con el logo de BC en cristal, y paneles que se leen mejor sobre cualquier imagen.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

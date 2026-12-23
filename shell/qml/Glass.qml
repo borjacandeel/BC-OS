@@ -47,7 +47,9 @@ Item {
     property real shade: 0              // campo de búsqueda: oscurecido por arriba (macOS 27 en modo oscuro)
     readonly property real tintAlpha: Settings.reduceTransparency ? 0.97 : Math.max(0, Math.min(0.97,
         // Con el desenfoque del compositor, el tinte que haga falta para leer encima de lo que hay ahí
-        Quick.realBlur ? Math.max(Theme.dark ? 0.40 : 0.5, g.floor, 0.75 * (Theme.glassOpacity + g.tintBoost)) : Theme.glassOpacity + g.tintBoost))
+        Quick.realBlur ? Math.max(Theme.dark ? 0.40 : 0.5, g.floor, 0.75 * (Theme.glassOpacity + g.tintBoost)) 
+        // Pintado aquí: el cristal claro ya aclara lo de detrás por píxel; con menos blanco encima conserva su color
+        : (Theme.dark || g.bare ? 1 : 0.55) * Theme.glassOpacity + g.tintBoost))
     readonly property real floor: Quick.realBlur && !g.bare && typeof Quick.glassFloor === "function" && g.width > 2 && g.height > 2
         ? Quick.glassFloor(g.wallpaperNow, g.gp.x, g.gp.y, g.width, g.height, g.scrW, g.scrH, Theme.dark) : 0
     readonly property int shadowLayers: g.shadow && !g.leftOnly ? Math.min(2, Render.shadows) : 0
