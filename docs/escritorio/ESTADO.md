@@ -5,6 +5,7 @@ Golden Gate, sobre la misma base (Arch Linux ARM aarch64, sway, BC Shell Qt6/QML
 disponible en el login como **«BC clásico»**.
 
 ## Arquitectura
+- **Marco de las apps Qt (`shell/esquinas/bc-decoracion.cpp`):** complemento de decoración de Qt Wayland. El contenido es un rectángulo de la app, así que la curva de abajo cabe en una franja de 11 px del color de la ventana. API privada: `bc-session` lo activa solo con la misma versión menor de Qt (`/usr/lib/bc/qt-decoracion`). sway no atiende `set_minimized`/`set_maximized`: el semáforo de las apps Qt y GTK 3 llama a `bc-ctl minimize|zoom`. `Sway.fresh(cb)` pide la posición real de las ventanas antes de usarla (sway no avisa al arrastrarlas).
 - **`build/vbox-parche.sh`:** adapta `vboxsf` de Oracle al kernel 7.4 (`mnt_idmap` «const», sin `PageWriteback`). Comprobado compilando en cruzado contra `linux-aarch64-headers` 7.4-3.
 - **Fluidez por software (V6):** `ScreenClock` (`renderengine.cpp`) es el reloj de animaciones de Qt cuando dibuja la CPU: sigue los Hz del monitor y baja a la mitad (nunca de 60) si el equipo no llega. El fondo de Mission Control es una imagen sin transparencia y su fundido acaba a la mitad del gesto. Los `MouseArea` de una tarjeta con `DragHandler` van los primeros, nunca con `z: -1`: el gesto se queda el clic.
 - **Compositor**: sway (sin cambios). swayfx opcional con GPU (`bc.gpu=1`): radio 20, desenfoque real de capas.

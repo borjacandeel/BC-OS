@@ -2,7 +2,7 @@
 // redondeadas, como las de macOS, también sin aceleración 3D.
 // GTK 3 redondea la barra de título pero no puede recortar el contenido: abajo quedaban en ángulo recto (Mousepad…).
 // Aquí se dibuja la ventana como siempre y después se borran las esquinas; cuesta cuatro trazos por repintado.
-// Con Hyprland no hace nada: el compositor ya redondea todas las ventanas.
+// Con Hyprland las redondea el compositor; aquí solo se atiende el botón de minimizar.
 #include <gtk/gtk.h>
 #include <gmodule.h>
 #include <string.h>
@@ -71,12 +71,40 @@ static gboolean dibujar(GtkWidget *w, cairo_t *cr) {
     return r;
 }
 
+// Semáforo de las apps GTK 3: sway no atiende sus peticiones de minimizar ni maximizar (y Hyprland, la de minimizar), así
+// que se le piden al panel de BC. Solo se mira el clic en esos dos botones y el doble clic en la barra de título.
+static void pedir(const char *que) {
+    char *orden[] = {"bc-ctl", (char *)que, NULL};
+    g_spawn_async(NULL, orden, NULL, G_SPAWN_SEARCH_PATH | G_SPAWN_STDOUT_TO_DEV_NULL | G_SPAWN_STDERR_TO_DEV_NULL, NULL, NULL, NULL, NULL);
+}
+
+static gboolean al_pulsar(GSignalInvocationHint *h, guint n, const GValue *v, gpointer data) {
+    (void)h; (void)n; (void)data;
+    GtkWidget *b = g_value_get_object(v);
+    GtkStyleContext *c = gtk_widget_get_style_context(b);
+    if (!gtk_style_context_has_class(c, "titlebutton")) return TRUE;
+    if (gtk_style_context_has_class(c, "minimize")) pedir("minimize");
+    else if (gtk_style_context_has_class(c, "maximize") && !g_getenv("HYPRLAND_INSTANCE_SIGNATURE")) pedir("zoom");
+    return TRUE;
+}
+
 G_MODULE_EXPORT void gtk_module_init(gint *argc, gchar ***argv) {
     (void)argc; (void)argv;
     const char *n = g_get_prgname();
     // Firefox y Thunderbird dibujan su propia ventana (bc-firefox.css)
-    if (g_getenv("HYPRLAND_INSTANCE_SIGNATURE") || (n && (strstr(n, "firefox") || strstr(n, "thunderbird")))) return;
+    if (n && (strstr(n, "firefox") || strstr(n, "thunderbird"))) return;
     if (!gdk_screen_get_default()) return;
+    g_type_class_ref(GTK_TYPE_BUTTON);
+    g_signal_add_emission_hook(g_signal_lookup("clicked", GTK_TYPE_BUTTON), 0, al_pulsar, NULL, NULL);
+    // Fallo del tema MacTahoe: una regla pensada para otra app deja transparente el papel del editor de Mousepad (texto
+    // claro sobre blanco, ilegible en el aspecto oscuro)
+    GtkCssProvider *f = gtk_css_provider_new();
+    gtk_css_provider_load_from_data(f,
+        "window.background.csd > box.vertical > notebook > stack > scrolledwindow.frame > textview > text"
+        " { background-color: @theme_base_color; border-radius: 0; }", -1, NULL);
+    gtk_style_context_add_provider_for_screen(gdk_screen_get_default(), GTK_STYLE_PROVIDER(f), GTK_STYLE_PROVIDER_PRIORITY_USER - 1);
+    g_object_unref(f);
+    if (g_getenv("HYPRLAND_INSTANCE_SIGNATURE")) return;      // el compositor ya redondea
     // Las clases derivadas copian esta función al crearse: hay que ponerla antes de que exista ninguna ventana
     GtkWidgetClass *k = GTK_WIDGET_CLASS(g_type_class_ref(GTK_TYPE_WINDOW));
     dibujar_gtk = k->draw;

@@ -1,4 +1,5 @@
 #pragma once
+#include <QJSValue>
 #include <QFileSystemWatcher>
 #include <QHash>
 #include <QLocalSocket>
@@ -51,6 +52,8 @@ public:
     Q_INVOKABLE void toggleTiling();
     Q_INVOKABLE void setTiling(bool on);
     Q_INVOKABLE void refresh();
+    // Llama a «cb» con la lista de ventanas recién pedida: sway no avisa cuando se arrastra o redimensiona una con el ratón
+    Q_INVOKABLE void fresh(const QJSValue &cb);
 
     Q_PROPERTY(bool hyprland READ hyprland CONSTANT)
     // Mosaico al arrastrar (Hyprland, como macOS): mientras se arrastra una ventana flotante con el puntero en un borde,
@@ -79,6 +82,8 @@ signals:
     void attention(const QString &appId);
 
 private:
+    void runFresh();
+    QList<QJSValue> m_fresh;
     void readMode();
     void refreshHypr();
     void snapPress();

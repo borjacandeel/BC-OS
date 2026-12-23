@@ -1,4 +1,5 @@
 #include "swaycontrol.h"
+#include <utility>
 #include <QDir>
 #include <QFile>
 #include <QJsonArray>
@@ -113,6 +114,17 @@ void SwayControl::doneRefresh() {
     m_busy = false;
     if (m_dirty) { m_dirty = false; m_debounce.start(); }
 }
+void SwayControl::fresh(const QJSValue &cb) {
+    m_fresh << cb;
+    if (m_available) refresh(); else runFresh();
+}
+
+void SwayControl::runFresh() {
+    if (m_dirty) return;      // hay otra petición en camino, más reciente
+    const QList<QJSValue> l = std::exchange(m_fresh, {});
+    for (QJSValue cb : l) cb.call();
+}
+
 void SwayControl::refresh() {
     m_slow.stop();
     if (m_busy) { m_dirty = true; return; }
@@ -122,6 +134,7 @@ void SwayControl::refresh() {
     query("get_tree", [this](const QByteArray &tree) {
         doneRefresh();
         applyTree(tree);
+        runFresh();
     });
     query("get_workspaces", [this](const QByteArray &j) {
         if (j.isEmpty()) return;
@@ -553,6 +566,7 @@ void SwayControl::refreshHypr() {
             }
             if (!m_chrome.isEmpty()) { m_chrome.clear(); emit chromeChanged(); }
         }
+        runFresh();
     });
     // Monitores primero (escritorio visible de cada pantalla) y luego escritorios
     hyprQuery("j/monitors", [this](bool okM, const QByteArray &monsJson) {

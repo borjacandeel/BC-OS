@@ -86,7 +86,20 @@ LayerWindow {
     // ---- Minimizar al Dock con efecto genio ----------------------------------------------------
     property var genieShots: ({})       // id de ventana → { path, rect }
     property var geniePending: null
-    function minimizeGenie(id) {
+    // Botón verde de las apps que no son de BC: sway no atiende la petición de maximizar de las ventanas, así que lo hace
+    // el panel. Ocupa la pantalla bajo la barra de menús; otra vez, vuelve a su tamaño y sitio
+    property var zoomBack: ({})
+    function zoomWindow(id) { Sway.fresh(() => zoomNow(id)) }
+    function zoomNow(id) {
+        const w = Sway.windows.find(x => x.id === id)
+        if (!w || w.rectW <= 0 || Sway.tiling) return
+        const o = zoomBack[id], top = UiState.barH, full = w.rectW >= UiState.sw - 2 && w.rectH >= UiState.sh - top - 2
+        let r = Qt.rect(0, top, UiState.sw, UiState.sh - top)
+        if (o && full) { r = o; delete zoomBack[id] } else zoomBack[id] = Qt.rect(w.decoX, w.decoY, w.rectW, w.rectH)
+        Sway.command("[con_id=" + id + "] resize set " + Math.round(r.width) + " " + Math.round(r.height) + ", move absolute position " + Math.round(r.x) + " " + Math.round(r.y))
+    }
+    function minimizeGenie(id) { Sway.fresh(() => minimizeNow(id)) }
+    function minimizeNow(id) {
         if (id === undefined || id < 0 || isNaN(id)) id = Sway.focusedId
         const w = Sway.windows.find(x => x.id === id)
         // Sin GPU (máquinas virtuales) sin genio: capturar la ventana y dibujar una capa a pantalla completa cuesta tanto
@@ -144,7 +157,8 @@ LayerWindow {
     }
     // Cerrar con la animación de macOS: la ventana se encoge un poco y se desvanece (captura con grim)
     property var closePending: null
-    function closeAnimated(id) {
+    function closeAnimated(id) { Sway.fresh(() => closeNow(id)) }
+    function closeNow(id) {
         if (id === undefined || id < 0 || isNaN(id)) id = Sway.focusedId
         const w = Sway.windows.find(x => x.id === id)
         // Hyprland ya anima el cierre (encoger + desvanecer) en el compositor
@@ -284,6 +298,7 @@ LayerWindow {
             else if (name === "launchpad") UiState.toggleLaunchpad()
             else if (name === "notifications") UiState.toggleNotifCenter()
             else if (name === "minimize") root.minimizeGenie(Sway.focusedId)
+            else if (name === "zoom") root.zoomWindow(Sway.focusedId)
             else if (name === "close") root.closeAnimated(Sway.focusedId)
             else if (name === "forcequit") UiState.run("bc:forcequit")
             else if (name === "emoji") UiState.run("bc:emoji")

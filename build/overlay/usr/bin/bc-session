@@ -12,8 +12,13 @@ LOG="$HOME/bc-session.log"
 export XCURSOR_THEME=McMojave-cursors XCURSOR_SIZE=24
 # Firefox con sus propias decoraciones (pestañas en la barra, esquinas redondeadas y semáforo), como Safari
 export MOZ_GTK_TITLEBAR_DECORATION=client
-# Apps Qt de terceros: barra propia redondeada con los botones según GNOME (semáforo a la izquierda)
+# Apps Qt de terceros: marco de BC (semáforo y las cuatro esquinas redondeadas). Usa la interfaz privada de Qt, así que
+# solo con la versión para la que se compiló; tras una actualización de Qt aún sin paquete nuevo, el de Qt («adwaita»)
 export QT_WAYLAND_DECORATION=adwaita
+if [ -f /usr/lib/qt6/plugins/wayland-decoration-client/libbc-decoracion.so ]; then
+  qtv="$(readlink -f /usr/lib/libQt6Core.so.6)"; qtv="${qtv##*.so.}"; qtc="$(cat /usr/lib/bc/qt-decoracion 2>/dev/null)"
+  [ -n "$qtc" ] && [ "${qtv%.*}" = "${qtc%.*}" ] && export QT_WAYLAND_DECORATION=bc
+fi
 # Apps GTK 3 (Mousepad…): que dibujen también ellas su barra de título, y las cuatro esquinas redondeadas (bc-esquinas)
 export GTK_CSD=1
 for m in /usr/lib/gtk-3.0/modules/libbc-esquinas.so; do [ -e "$m" ] && export GTK_MODULES="${GTK_MODULES:+$GTK_MODULES:}bc-esquinas"; done

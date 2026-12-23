@@ -6,7 +6,7 @@ name: Repositorio [bc]
 on:
   push:
     branches: [main]
-    paths: ['shell/**', 'core/**', 'build/overlay/**', 'build/overlay-dotfiles/**', 'build/plymouth/**', 'build/repo/**', 'assets/**', 'build/packages/**']
+    paths: ['shell/**', 'core/**', 'build/overlay/**', 'build/overlay-dotfiles/**', 'build/plymouth/**', 'build/repo/**', 'assets/**', 'build/packages/**', 'build/build-vbox-guest.sh', 'build/vbox-parche.sh']
   workflow_dispatch:
   schedule:
     - cron: '23 */6 * * *'   # solo construye si Arch Linux ARM ha sacado un kernel para el que aún no hay módulos

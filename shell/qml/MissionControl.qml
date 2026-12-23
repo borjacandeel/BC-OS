@@ -24,15 +24,14 @@ Item {
     readonly property var spaces: Sway.workspaces.filter(w => w.name !== "__i3_scratch" && (outName === "" || w.output === outName))
     readonly property var current: (outName === "" ? spaces.find(w => w.focused) : spaces.find(w => w.visible)) || null
 
-    onOpenChanged: {
-        if (open) {
-            wins = Sway.windows.filter(w => !w.minimized && current && w.workspace === current.name && w.rectW > 0
-                                            && (UiState.missionApp === "" || w.appId === UiState.missionApp))
-            shot = ""
-            Quick.capture(tag, outName === "" ? "" : origin.x + "," + origin.y + " " + Math.round(width) + "x" + Math.round(height))
-            t = 0
-            inAnim.restart()
-        } else if (t > 0) outAnim.restart()
+    onOpenChanged: if (open) Sway.fresh(() => { if (mc.open) mc.start() }); else if (t > 0) outAnim.restart()
+    function start() {
+        wins = Sway.windows.filter(w => !w.minimized && current && w.workspace === current.name && w.rectW > 0
+                                        && (UiState.missionApp === "" || w.appId === UiState.missionApp))
+        shot = ""
+        Quick.capture(tag, outName === "" ? "" : origin.x + "," + origin.y + " " + Math.round(width) + "x" + Math.round(height))
+        t = 0
+        inAnim.restart()
     }
     Connections { target: Quick; function onCaptured(tag, path, ok) { if (tag === mc.tag && ok) { mc.shot = ""; mc.shot = "file://" + path } } }
     NumberAnimation { id: inAnim; target: mc; property: "t"; to: 1; duration: Theme.d(Theme.durMissionControl); easing: Theme.springSmooth }
