@@ -24,14 +24,28 @@ Item {
     readonly property var spaces: Sway.workspaces.filter(w => w.name !== "__i3_scratch" && (outName === "" || w.output === outName))
     readonly property var current: (outName === "" ? spaces.find(w => w.focused) : spaces.find(w => w.visible)) || null
 
-    onOpenChanged: if (open) Sway.fresh(() => { if (mc.open) mc.start() }); else { waiting.stop(); if (t > 0) outAnim.restart(); else closed() }
+    onOpenChanged: if (open) Sway.fresh(() => { if (mc.open) mc.start() }); else { waiting.stop(); if (t > 0) outAnim.restart(); else done() }
     // La ventana que se ve: las de BC llevan alrededor su sombra (32 px) cuando no la hace el compositor, y sin quitarla
     // cada miniatura arrastraba una franja del escritorio
-    function framed(w) { const f = Sway.frameOf(w, UiState.sw); return Object.assign({}, w, { decoX: f.x, decoY: f.y, rectW: f.width, rectH: f.height }) }
+    // (inX, inY: dónde empieza dentro de su propia captura, que no lleva la barra de título que dibuja sway)
+    function framed(w) { const f = Sway.frameOf(w, UiState.sw)
+                         return Object.assign({}, w, { decoX: f.x, decoY: f.y, rectW: f.width, rectH: f.height, inX: f.x - w.decoX, inY: f.y - w.decoY - (w.decoH || 0) }) }
+    // Las ventanas tapadas por otra, o que se salen de la pantalla, se capturan aparte: en la captura de la pantalla no
+    // están enteras y su miniatura enseñaba lo que tienen encima. Las demás salen todas de una sola captura
+    property var own: ({})                     // id → ruta de su captura ("" mientras llega; sin entrada: la de la pantalla)
+    function hidden(i) {
+        const w = wins[i], x = w.decoX - origin.x, y = w.decoY - origin.y
+        if (x < 0 || y < 0 || x + w.rectW > width || y + w.rectH > height) return true
+        return wins.some((o, j) => j > i && o.decoX < w.decoX + w.rectW && w.decoX < o.decoX + o.rectW && o.decoY < w.decoY + w.rectH && w.decoY < o.decoY + o.rectH)
+    }
     function start() {
         wins = Sway.windows.filter(w => !w.minimized && current && w.workspace === current.name && w.rectW > 0
                                         && (UiState.missionApp === "" || w.appId === UiState.missionApp)).map(framed)
         shot = ""
+        const alone = {}
+        wins.forEach((w, i) => { if (w.handle && hidden(i)) alone[w.id] = "" })
+        own = alone
+        for (const id in alone) Quick.captureWindow("mw-" + id, wins.find(w => String(w.id) === id).handle)
         Quick.capture(tag, outName === "" ? "" : origin.x + "," + origin.y + " " + Math.round(width) + "x" + Math.round(height))
         t = 0; ready = 0; begun = false
         if (wins.length) waiting.restart(); else begin()
@@ -43,10 +57,26 @@ Item {
     onReadyChanged: if (waiting.running && ready >= wins.length) begin()
     function begin() { waiting.stop(); begun = true; inAnim.restart() }
     Timer { id: waiting; interval: 400; onTriggered: mc.begin() }
-    Connections { target: Quick; function onCaptured(tag, path, ok) { if (tag === mc.tag && ok) { mc.shot = ""; mc.shot = "file://" + path } } }
+    Connections {
+        target: Quick
+        function onCaptured(tag, path, ok) {
+            if (tag === mc.tag && ok) { mc.shot = ""; mc.shot = "file://" + path }
+            else if (tag.startsWith("mw-") && mc.own[tag.substring(3)] !== undefined) {
+                const o = Object.assign({}, mc.own)
+                if (ok) o[tag.substring(3)] = path; else delete o[tag.substring(3)]   // sin ella, la de la pantalla
+                mc.own = o
+            }
+        }
+    }
     NumberAnimation { id: inAnim; target: mc; property: "t"; to: 1; duration: Theme.d(Theme.durMissionControl); easing: Theme.springSmooth }
-    NumberAnimation { id: outAnim; target: mc; property: "t"; to: 0; duration: Theme.d(Theme.durMissionControl * 0.8); easing: Theme.springSmooth; onFinished: mc.closed() }
+    NumberAnimation { id: outAnim; target: mc; property: "t"; to: 0; duration: Theme.d(Theme.durMissionControl * 0.8); easing: Theme.springSmooth; onFinished: mc.done() }
 
+    // Las capturas (unos megas en memoria) no se quedan al cerrar
+    function done() {
+        if (shot !== "") Quick.forgetShot(shot.substring(7))
+        for (const id in own) if (own[id] !== "") Quick.forgetShot(own[id])
+        shot = ""; own = ({}); closed()
+    }
     function close(focusId) {
         if (focusId !== undefined && focusId >= 0) Sway.focusWindow(focusId)
         UiState.missionOpen = false
@@ -56,8 +86,9 @@ Item {
     readonly property bool solid: back.painted && back.opacity === 1 && width > 0
     onSolidChanged: if (Window.window) Layer.setOpaque(Window.window, solid ? Qt.rect(0, 0, width, height) : Qt.rect(0, 0, 0, 0))
     Glass { id: back; anchors.fill: parent; radius: 0; shadow: false; rim: false; tintBoost: 0.15 - Theme.glassAdapt; vignette: true
-            // Por software, el fundido a pantalla completa es lo más caro: al abrir acaba a la mitad; al cerrar solo cuenta el final
-            opacity: Render.software ? Math.min(1, mc.t * (outAnim.running ? 8 : 2)) : mc.t }
+            // Por software, el fundido a pantalla completa es lo más caro: al abrir acaba a la mitad; al cerrar
+            // solo cuenta el final, y termina antes que el gesto (los últimos fotogramas, casi parados, ya no lo pagan)
+            opacity: !Render.software ? mc.t : outAnim.running ? Math.max(0, Math.min(1, (mc.t - 0.03) / 0.09)) : Math.min(1, mc.t * 2) }
     // Con desenfoque real no hay imagen propia: el oscurecido y la viñeta van aparte
     Rectangle { anchors.fill: parent; color: "black"; opacity: 0.25 * mc.t; visible: Quick.realBlur && mc.t > 0 }
     // Profundidad atmosférica: viñeta suave (bordes más oscuros, centro despejado) con cuatro degradados baratos
@@ -192,12 +223,22 @@ Item {
                        text: modelData.title || AppMenus.nameFor(modelData.appId); color: Theme.labelSecondary
                        font.family: Theme.font; font.pixelSize: px(13); opacity: mc.t }
             }
+            // La captura de una ventana sola no trae la barra de título que dibuja sway
+            Rectangle {
+                readonly property real k: wd.width / Math.max(1, wd.a.width)
+                visible: !!foto.alone && modelData.decoH > 0 && foto.status === Image.Ready
+                width: parent.width; height: (modelData.decoH + Theme.windowRadius) * k; radius: Theme.windowRadius * k; color: Theme.windowBg
+                Text { anchors.horizontalCenter: parent.horizontalCenter; y: (modelData.decoH * parent.k - height) / 2; width: parent.width * 0.7; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
+                       text: modelData.title; color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: Math.max(1, 13 * parent.k); font.weight: Font.Bold }
+            }
             Image {
                 id: foto
+                readonly property var alone: mc.own[modelData.id]
                 onStatusChanged: if (status === Image.Ready) mc.ready++
                 anchors.fill: parent; smooth: true; cache: false; asynchronous: true   // leer la captura no frena el gesto
                 // Solo la ventana, con sus esquinas redondas
-                source: mc.shot === "" ? "" : "image://redonda/trozo/" + Theme.windowRadius + "/" + [wd.a.x, wd.a.y, wd.a.width, wd.a.height].map(Math.round).join("_") + "/" + mc.shot.substring(7)
+                function part(x, y, path) { return "image://redonda/trozo/" + Theme.windowRadius + "/" + [x, y, wd.a.width, wd.a.height].map(Math.round).join("_") + "/" + path }
+                source: alone !== undefined ? (alone === "" ? "" : part(modelData.inX, modelData.inY, alone)) : mc.shot === "" ? "" : part(wd.a.x, wd.a.y, mc.shot.substring(7))
             }
             // Icono de la app bajo cada ventana, como Mission Control de macOS
             Image {

@@ -10,6 +10,7 @@ ListView {
     property string family: Theme.fontMono
     property int size: 12
     property color ink: Theme.textPrimary
+    property bool spacePages: true             // Espacio baja una página (en Vista rápida no: la cierra)
     readonly property var lines: text === "" ? [] : text.replace(/\r\n?/g, "\n").split("\n")
     // Selección: desde «a» hasta «b», en [renglón, columna]
     property var a: [0, 0]
@@ -86,7 +87,7 @@ ListView {
         const page = lt.height * 0.9, end = Math.max(originY, originY + contentHeight - height)
         if (e.matches(StandardKey.Copy)) copy()
         else if (e.matches(StandardKey.SelectAll)) selectAll()
-        else if (e.key === Qt.Key_PageDown || e.key === Qt.Key_Space) contentY = Math.min(end, contentY + page)
+        else if (e.key === Qt.Key_PageDown || (spacePages && e.key === Qt.Key_Space)) contentY = Math.min(end, contentY + page)
         else if (e.key === Qt.Key_PageUp) contentY = Math.max(originY, contentY - page)
         else if (e.key === Qt.Key_Home) positionViewAtBeginning()
         else if (e.key === Qt.Key_End) positionViewAtEnd()

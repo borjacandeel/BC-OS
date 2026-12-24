@@ -1,3 +1,5 @@
+#include <memory>
+#include <functional>
 #include <dirent.h>
 #include <algorithm>
 #include <QTimeZone>
@@ -522,6 +524,13 @@ void QuickTools::capture(const QString &tag, const QString &geom, double scale) 
     if (!geom.isEmpty()) a << "-g" << geom;
     a << path;
     run("grim", a, [this, tag, path](int code, const QString &) { emit captured(tag, path, code == 0); });
+}
+void QuickTools::captureWindow(const QString &tag, const QString &handle) {
+    static const QRegularExpression h(R"(^[0-9A-Za-z-]{1,64}$)"), t(R"(^[a-z0-9-]{1,32}$)");
+    if (!t.match(tag).hasMatch() || !h.match(handle).hasMatch()) { emit captured(tag, QString(), false); return; }
+    QDir().mkpath(captureDir());
+    const QString path = captureDir() + "/" + tag + ".ppm";
+    run("grim", {"-t", "ppm", "-s", "1", "-T", handle, path}, [this, tag, path](int code, const QString &) { emit captured(tag, path, code == 0); });
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1445,23 +1454,41 @@ void QuickTools::copyFiles(const QStringList &paths) {
 void QuickTools::pasteFilesInto(const QString &dir) {
     if (!QFileInfo(dir).isDir() || QStandardPaths::findExecutable("wl-paste").isEmpty()) return;
     auto *p = new QProcess(this);
-    connect(p, &QProcess::finished, this, [p, dir](int code) {
+    connect(p, &QProcess::finished, this, [this, p, dir](int code) {
         p->deleteLater();
         if (code != 0) return;
-        for (const QString &line : QString::fromUtf8(p->readAllStandardOutput()).split(QRegularExpression("[\r\n]+"), Qt::SkipEmptyParts)) {
-            const QUrl u(line.trimmed());
-            if (!u.isLocalFile()) continue;
-            const QFileInfo src(u.toLocalFile());
-            if (!src.exists()) continue;
-            // Nombre libre como el Finder: «archivo copia», «archivo copia 2»…
-            const QString base = src.completeBaseName(), ext = src.suffix().isEmpty() || src.isDir() ? QString() : "." + src.suffix();
-            const QString stem = src.isDir() ? src.fileName() : base;
-            QString dst = dir + "/" + src.fileName();
-            for (int n = 1; QFileInfo::exists(dst); ++n) dst = dir + "/" + stem + (n == 1 ? QObject::tr(" copia") : QObject::tr(" copia %1").arg(n)) + ext;
-            QProcess::startDetached("cp", {"-a", "--", src.absoluteFilePath(), dst});
-        }
+        QStringList from;
+        for (const QString &line : QString::fromUtf8(p->readAllStandardOutput()).split(QRegularExpression("[\r\n]+"), Qt::SkipEmptyParts))
+            if (const QUrl u(line.trimmed()); u.isLocalFile() && (QFileInfo::exists(u.toLocalFile()) || QFileInfo(u.toLocalFile()).isSymLink())) from << QFileInfo(u.toLocalFile()).absoluteFilePath();
+        copyInto(from, dir);
     });
     p->start("wl-paste", {"--no-newline", "--type", "text/uri-list"});
+}
+// Copia uno tras otro en segundo plano (el nombre libre se busca justo antes de cada copia)
+void QuickTools::copyInto(const QStringList &from, const QString &dir) {
+    struct Job { QStringList left, made; bool ok = true; };
+    auto job = std::make_shared<Job>(Job{from, {}, true});
+    auto next = std::make_shared<std::function<void()>>();
+    const std::weak_ptr<std::function<void()>> again = next;      // sin que se retenga a sí misma
+    const QPointer<QuickTools> me(this);
+    *next = [me, job, dir, again] {
+        const auto self = again.lock();
+        if (job->left.isEmpty()) { if (me && !(job->made.isEmpty() && job->ok)) emit me->pasted(dir, job->made, job->ok); return; }
+        const QFileInfo src(job->left.takeFirst());
+        // Nombre libre como el Finder: «archivo copia», «archivo copia 2»…
+        const QString ext = src.suffix().isEmpty() || src.completeBaseName().isEmpty() || src.isDir() ? QString() : "." + src.suffix();
+        const QString stem = ext.isEmpty() ? src.fileName() : src.completeBaseName();
+        QString dst = dir + "/" + src.fileName();
+        for (int n = 1; QFileInfo::exists(dst) || QFileInfo(dst).isSymLink(); ++n) dst = dir + "/" + stem + (n == 1 ? QObject::tr(" copia") : QObject::tr(" copia %1").arg(n)) + ext;
+        // Sin dueño a propósito: si se cierra la ventana, la copia en marcha acaba
+        auto *cp = new QProcess;
+        cp->setProcessChannelMode(QProcess::ForwardedChannels);
+        const auto done = [job, dst, cp, self](bool ok) { cp->deleteLater(); if (ok) job->made << dst; else job->ok = false; (*self)(); };
+        QObject::connect(cp, &QProcess::finished, cp, [done](int code, QProcess::ExitStatus st) { done(code == 0 && st == QProcess::NormalExit); });
+        QObject::connect(cp, &QProcess::errorOccurred, cp, [done](QProcess::ProcessError er) { if (er == QProcess::FailedToStart) done(false); });
+        cp->start("cp", {"-a", "--", src.absoluteFilePath(), dst});
+    };
+    (*next)();
 }
 QVariantMap QuickTools::fileInfo(const QString &path) const {
     const QFileInfo fi(path);

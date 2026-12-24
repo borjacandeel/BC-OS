@@ -33,10 +33,12 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 - **Los widgets se quedan siempre igual de nítidos**, también con una ventana activa: ya no se apagan al pulsar en otra app.
 - **Actualizar con el disco casi lleno**: `bc-actualizar` libera sitio antes de empezar y, si no llega, lo dice claro en vez de fallar a medias («Failure writing output to destination»).
 - **Máquinas virtuales**: al ampliar el disco en VirtualBox, BC OS usa solo el espacio nuevo al arrancar. En equipos reales no se toca ninguna partición.
-- **Mission Control más limpio** en equipos sin aceleración y máquinas virtuales: cada miniatura es solo la ventana, con sus esquinas redondas, y ya no salen tarjetas negras al abrirlo.
+- **Mission Control más limpio** en equipos sin aceleración y máquinas virtuales: cada miniatura es solo la ventana, con sus esquinas redondas, y ya no salen tarjetas negras al abrirlo. Las que están tapadas por otras o se salen de la pantalla se ven enteras.
+- **Archivos**: ⌘Z deshace también lo pegado; al llevar algo junto al borde de una carpeta, esta avanza sola; arrastrar deprisa un archivo ya no mueve la carpeta; y dentro de un USB la ruta empieza en la unidad.
+- **Textos largos en Vista rápida**: se abren al instante.
 - **Cambiar de fondo**: el nuevo entra con un fundido (con aceleración gráfica).
 - **Textos largos en Vista previa**: se abren al instante, y ya se puede seleccionar (arrastrar, doble y triple clic, ⌘A) y copiar.
-- **Cambiar el tamaño de las ventanas** cuesta bastante menos en todas las apps con barra lateral, y más aún en Calendario y Tienda.
+- **Cambiar el tamaño de las ventanas** es más fluido en todas las apps y ya no da tirones en Tienda ni en Ajustes.
 - **Vista previa**: pellizca para ampliar justo donde están los dedos (o Ctrl y la rueda).
 - **Bloq Mayús** se avisa en los campos de contraseña, y lo que eliges en un menú parpadea antes de cerrarse.
 - Las apps sin icono propio salen con una baldosa del mismo estilo que las demás.

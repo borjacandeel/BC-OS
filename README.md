@@ -47,7 +47,7 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
 - **Mission Control** con escritorios («+», arrastrar ventanas entre escritorios) y **selector de apps**.
 - Minimizar al Dock con **efecto genio**, en todos los equipos (también sin 3D).
 - **Control Center** (Wi-Fi, Bluetooth, red, Concentración, mosaico, aspecto, captura, bloqueo, portapapeles, brillo, sonido, reproducción) y **Centro de notificaciones** (historial, tiempo, baterías y calendario).
-- **Archivos** como el Finder: barra lateral de borde a borde, vistas de iconos/lista/columnas/galería, agrupar, compartir, Vista rápida, etiquetas, pestañas, barra de ruta y búsqueda; renombrar en su sitio o varios a la vez, deshacer con ⌘Z, «Ir a la carpeta» (⇧⌘G), ocultos (⇧⌘.) y carpetas que se abren al mantener algo encima.
+- **Archivos** como el Finder: barra lateral de borde a borde, vistas de iconos/lista/columnas/galería, agrupar, compartir, Vista rápida, etiquetas, pestañas, barra de ruta y búsqueda; renombrar en su sitio o varios a la vez, deshacer con ⌘Z (también lo pegado), «Ir a la carpeta» (⇧⌘G), ocultos (⇧⌘.) y carpetas que se abren al mantener algo encima.
 - **Calendario** con día, semana, mes y año, calendarios por colores y festivos de España.
 - **Ajustes del Sistema** como macOS 27: General con subpáginas, Almacenamiento, Accesibilidad, Barra de menús, Aspecto, Escritorio y Dock, Pantallas…
 - **«Novedades»** tras cada actualización y confeti al completar el último recordatorio.
@@ -166,7 +166,7 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
     <td width="50%"><img src="docs/escritorio/capturas/44-archivos-galeria.jpg" alt="Galería de Archivos"><br><sub><b>Galería</b>: la miniatura seleccionada se centra y crece; la vista previa entra con un fundido.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/escritorio/capturas/45-mission-control.jpg" alt="Mission Control"><br><sub><b>Mission Control</b>: ventanas abiertas y escritorios arriba.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/45-mission-control.jpg" alt="Mission Control"><br><sub><b>Mission Control</b>: cada ventana entera, aunque otra la tape, y los escritorios arriba.</sub></td>
     <td width="50%"><img src="docs/escritorio/capturas/54-calendario-semana.jpg" alt="Calendario, semana"><br><sub><b>Calendario</b>: semana con eventos a la vez, todo el día y la hora actual.</sub></td>
   </tr>
   <tr>
@@ -203,6 +203,9 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
   <tr>
     <td width="50%"><img src="docs/escritorio/capturas/61-renombrar-varios.jpg" alt="Renombrar varios archivos a la vez"><br><sub><b>Renombrar varios</b>: reemplazar, añadir texto o numerar, con el resultado a la vista.</sub></td>
     <td width="50%"><img src="docs/escritorio/capturas/62-noche-volumen-apps.jpg" alt="Turno de noche y volumen por app"><br><sub><b>Turno de noche y volumen por app</b>: colores cálidos al anochecer, y cada app con su volumen.</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/escritorio/capturas/63-unidades-externas.jpg" alt="Unidades externas en el escritorio" width="70%"><br><sub><b>Unidades externas</b>: al conectar un USB sale en el escritorio y en Archivos ▸ Ubicaciones, con su botón de expulsar.</sub></td>
   </tr>
 </table>
 

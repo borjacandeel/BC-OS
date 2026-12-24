@@ -1,3 +1,4 @@
+#include <QElapsedTimer>
 #include <QScreen>
 #include <QAnimationDriver>
 #include <cmath>
@@ -21,6 +22,9 @@
 #include <QSGRendererInterface>
 #include <QStandardPaths>
 #include <QThread>
+
+// Reloj común para saber cuándo se dibujó cada ventana por última vez
+static const QElapsedTimer s_clock = [] { QElapsedTimer t; t.start(); return t; }();
 
 static const char *kService = "org.bcos.Hardware";
 static const char *kPath = "/org/bcos/Hardware";
@@ -331,6 +335,7 @@ void RenderEngine::watch(QQuickWindow *w) {
     const bool frameLog = qEnvironmentVariableIsSet("BC_FRAME_LOG") || (!rt0.isEmpty() && QFileInfo::exists(rt0 + QStringLiteral("/bc-frame-log")));
     if (QGuiApplication::platformName().startsWith(QLatin1String("wayland")) && (s_exposeFilter || frameLog))
         w->installEventFilter(this);
+    if (software()) connect(w, &QQuickWindow::frameSwapped, w, [w] { w->setProperty("_bcSwapAt", s_clock.elapsed()); });
     // BC_FRAME_LOG=1 (o el archivo $XDG_RUNTIME_DIR/bc-frame-log, que pone bc-diagnostico-fps): cada segundo, cuántos
     // fotogramas ha dibujado cada superficie (diagnóstico de redibujados). Con el archivo, se escribe en
     // $XDG_RUNTIME_DIR/bc-fotogramas.log con la hora.
@@ -388,10 +393,17 @@ bool RenderEngine::eventFilter(QObject *o, QEvent *e) {
         w->setProperty("_bcExposedSize", sz);
         w->setProperty("_bcExposeCount", w->property("_bcExposeCount").toInt() + 1);
         if (s_exposeFilter && was && now && prevSize.toSize() == sz) return true;   // repetido: nada que redibujar
-        // Cambio de tamaño por software: Qt dibuja en el acto con cada «expose» y otra vez al recolocarse los elementos.
-        // Al arrastrar un borde eran hasta 118 dibujados por segundo de la ventana entera en una pantalla de 60 Hz. Se pide
-        // un único dibujado, al ritmo de la pantalla, con el último tamaño recibido.
-        if (s_exposeFilter && was && now && software()) { w->update(); return true; }
+        // Tamaño nuevo: se dibuja en el acto (lo hace Qt con este «expose»). Esperar al aviso de pantalla daba parones de
+        // 100–140 ms: sway no pide otro tamaño ni repinta nada hasta recibir la ventana con el que ya ha pedido, y si en
+        // la espera llega otro, da el primero por perdido y aguarda su plazo entero.
+        if (was && now) w->setProperty("_bcResizedAt", s_clock.elapsed());
+    } else if (e->type() == QEvent::UpdateRequest && s_exposeFilter && software()) {
+        // …y el segundo dibujado de cada tamaño (al recolocarse los elementos) se junta con el siguiente: eran hasta 118
+        // por segundo de la ventana entera en una pantalla de 60 Hz
+        auto *w = static_cast<QQuickWindow *>(o);
+        const qint64 t = s_clock.elapsed();
+        const QVariant r = w->property("_bcResizedAt");
+        if (r.isValid() && t - r.toLongLong() < 100 && t - w->property("_bcSwapAt").toLongLong() < 9) { w->requestUpdate(); return true; }
     }
     return QObject::eventFilter(o, e);
 }

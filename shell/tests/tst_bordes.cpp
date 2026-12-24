@@ -2,6 +2,7 @@
 #include <QImage>
 #include <QtTest>
 #include "../src/roundview.h"
+#include "../src/shadowframe.h"
 
 class TstBordes : public QObject {
     Q_OBJECT
@@ -22,6 +23,17 @@ private slots:
         QVERIFY2(qAbs(area - (s.width() * s.height() - corner * (left ? 2 : 1))) < 1.5, qPrintable(QString::number(area)));
     }
     void sinRadio() { const auto l = RoundView::pieces({100, 50}, 0, 2, true); QCOMPARE(l.size(), 1); QCOMPARE(l[0].r, QRectF(0, 0, 100, 50)); }
+    // El marco de la sombra: sin rendijas ni solapes, y lo que se deja fuera (el centro) es transparente en la imagen
+    void marco() {
+        const QImage i(QStringLiteral(BC_SRC "/assets/window-shadow.png"));
+        for (const QSizeF s : {QSizeF(900, 600), QSizeF(130, 700), QSizeF(90, 60)}) {
+            const auto l = ShadowFrame::pieces(s, i.size()); QVERIFY(!l.isEmpty());
+            for (int a = 0; a < l.size(); ++a) { QVERIFY(QRectF(QPointF(), s).contains(l[a].to)); for (int b = 0; b < a; ++b) { const QRectF x = l[a].to & l[b].to; QVERIFY(x.width() * x.height() < 1e-6); } }
+        }
+        QImage left = i.convertToFormat(QImage::Format_ARGB32);
+        for (const auto &p : ShadowFrame::pieces(i.size(), i.size())) { QCOMPARE(p.to, p.from); for (int y = int(p.from.top()); y < p.from.bottom(); ++y) for (int x = int(p.from.left()); x < p.from.right(); ++x) left.setPixel(x, y, 0); }
+        for (int y = 0; y < left.height(); ++y) for (int x = 0; x < left.width(); ++x) QCOMPARE(qAlpha(left.pixel(x, y)), 0);
+    }
     // La sombra llega por debajo del marco (32 px hacia dentro) en los cuatro lados: había 1 px sin sombra a la derecha y abajo
     void sombra() {
         const QImage i(QStringLiteral(BC_SRC "/assets/window-shadow.png")); QVERIFY(!i.isNull());

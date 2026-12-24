@@ -91,13 +91,20 @@ AppWindow {
             OverlayScroll { flick: list }
             EdgeFade { flick: list }
             x: 10; y: 28; width: parent.width - 20; height: parent.height - 28; clip: true
-            model: Processes.list; reuseItems: true; boundsBehavior: Flickable.DragAndOvershootBounds
+            // Los huecos se quedan y cambian sus datos: con la lista como modelo, cada refresco rehacía todas las filas
+            // (un tirón cada dos segundos) y la devolvía arriba si se había desplazado
+            readonly property var rows: Processes.list
+            onRowsChanged: fill()
+            Component.onCompleted: fill()
+            function fill() { const n = rows.length; if (slots.count > n) slots.remove(n, slots.count - n); while (slots.count < n) slots.append({}) }
+            ListModel { id: slots }
+            model: slots; reuseItems: true; boundsBehavior: Flickable.DragAndOvershootBounds
             delegate: Rectangle {
                 id: row
-                required property var modelData
                 required property int index
+                readonly property var modelData: list.rows[index] || null
                 width: list.width; height: 22; radius: 6
-                color: modelData.pid === win.selPid ? Theme.accent : (index % 2 ? Theme.tileFill : "transparent")
+                color: modelData && modelData.pid === win.selPid ? Theme.accent : (index % 2 ? Theme.tileFill : "transparent")
                 Row {
                     anchors.verticalCenter: parent.verticalCenter
                     Repeater {
@@ -105,10 +112,10 @@ AppWindow {
                         Text {
                             required property var modelData
                             width: hdr.width * modelData.w; leftPadding: 8; elide: Text.ElideRight
-                            text: win.cell(row.modelData, modelData.k)
+                            text: row.modelData ? win.cell(row.modelData, modelData.k) : ""
                             horizontalAlignment: modelData.k === "name" || modelData.k === "user" ? Text.AlignLeft : Text.AlignRight
                             rightPadding: 12
-                            color: row.modelData.pid === win.selPid ? "white" : (modelData.k === "name" ? Theme.textPrimary : Theme.textSecondary)
+                            color: row.modelData && row.modelData.pid === win.selPid ? "white" : (modelData.k === "name" ? Theme.textPrimary : Theme.textSecondary)
                             font.family: Theme.fontFamily; font.pixelSize: 12
                             Component.onCompleted: if (modelData.k !== "name" && modelData.k !== "user") Theme.tabular(this)
                         }

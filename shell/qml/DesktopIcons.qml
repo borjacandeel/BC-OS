@@ -221,7 +221,7 @@ Item {
     }
     onRenamingChanged: if (renaming < 0) { UiState.desktopKeyboard = false; keys.forceActiveFocus() }
     property var info: null
-    Timer { id: pasteReload; interval: 900; onTriggered: fm.reload() }
+    Connections { target: Quick; function onPasted(dir, made, ok) { if (dir === fm.path) fm.pasted(made, ok) } }
     // Panel «Obtener información» (como el del Finder): vidrio con nombre, tipo, tamaño, fechas y ubicación
     Item {
         visible: desk.info !== null && desk.info.name !== undefined
@@ -460,7 +460,7 @@ Item {
             else if (arg.indexOf("desktopTrash:") === 0) { if (fm.trashAt(parseInt(arg.substring(13)))) Sounds.play("trash"); fm.reload() }
             else if (arg.indexOf("open:") === 0) Quick.open(arg.substring(5))
             else if (arg.indexOf("desktopCopy:") === 0) Quick.copyFiles([arg.substring(12)])
-            else if (arg === "desktopPaste") { Quick.pasteFilesInto(fm.path); pasteReload.restart() }
+            else if (arg === "desktopPaste") Quick.pasteFilesInto(fm.path)
             else if (arg.indexOf("desktopRename:") === 0) { desk.renaming = parseInt(arg.substring(14)); UiState.desktopKeyboard = true }
             else if (arg.indexOf("desktopInfo:") === 0) { desk.info = Quick.fileInfo(arg.substring(12)) }
             else if (arg === "toggleWidgets") Settings.widgets = !Settings.widgets

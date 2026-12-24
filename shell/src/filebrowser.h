@@ -55,6 +55,7 @@ public:
     QString undoLabel() const;
     Q_INVOKABLE void group(bool begin);                    // varias operaciones seguidas se deshacen juntas
     Q_INVOKABLE bool undo();
+    Q_INVOKABLE void pasted(const QStringList &made, bool ok);      // lo pegado (lo copia Quick) también se puede deshacer
     Q_INVOKABLE QString createFolder(const QString &name);  // ruta de la carpeta creada ("" si no se pudo)
     Q_INVOKABLE bool goTo(const QString &text);            // «Ir a la carpeta»: ruta con ~ o relativa; si es un archivo, abre su carpeta
     Q_INVOKABLE QString expand(const QString &text) const;

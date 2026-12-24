@@ -27,7 +27,7 @@ Item {
         property real t: 0
         Behavior on t { NumberAnimation { duration: Theme.d(np.open ? 280 : 200); easing: np.open ? Theme.springSnappy : Theme.springSmooth } }
         width: 460; height: 430; anchors.horizontalCenter: parent.horizontalCenter; y: Math.round((parent.height - height) * 0.42 + (1 - t) * 14); opacity: t
-        BorderImage { anchors.fill: parent; anchors.margins: -32; source: "qrc:/BCShell/assets/window-shadow.png"; border { left: 72; top: 72; right: 72; bottom: 72 } }
+        ShadowFrame { anchors.fill: parent; anchors.margins: -32 }
         Rectangle { anchors.fill: parent; anchors.margins: -1; radius: Theme.dialogRadius + 1; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.5 : 0.14) }
         Rectangle { anchors.fill: parent; radius: Theme.dialogRadius; color: Theme.popupFill; border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0.6) }
         MouseArea { anchors.fill: parent }

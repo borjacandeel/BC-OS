@@ -298,4 +298,15 @@ el modo de una salida virtual).
 
 - Se recortan con `Sway.frameOf` (sin los 32 px de sombra que dibujan las apps de BC cuando no la hace el compositor) y `image://redonda/trozo/<radio>/<x>_<y>_<ancho>_<alto>/<captura>`, que devuelve la ventana a su tamaño con las esquinas redondas; lo que queda fuera de la pantalla es transparente.
 - La animación espera a que estén cargadas todas las miniaturas (400 ms como mucho). Antes salía en el acto y durante la captura se veían rectángulos negros.
-- Límite: la captura es de la pantalla, así que una ventana tapada enseña lo que tiene encima.
+- Las ventanas tapadas o que se salen de la pantalla se capturan aparte: `grim -T <foreign_toplevel_identifier>` (sway ≥ 1.11, grim ≥ 1.5; ~6 ms por ventana). La captura incluye los 32 px de sombra de las apps de BC. Si falla o no hay identificador, se usa el recorte de la pantalla. Al cerrar se borran.
+
+## Cambiar el tamaño de las ventanas, y Archivos (2026-12-24)
+
+- `ShadowFrame` (`src/shadowframe`) pinta la sombra de la ventana sin su centro transparente. Con `BorderImage` se componía ~1 millón de píxeles invisibles por fotograma (≈40 % del coste). El resultado es igual al de antes (diferencia máxima de 2 sobre 255).
+- Sway espera hasta 200 ms a que la app responda con el número exacto de cada `configure`. Por eso cada cambio de tamaño se dibuja en el acto y, si Qt pide otro dibujo en los 9 ms siguientes, se junta con el próximo (`renderengine.cpp`). Limitar los dibujos por tiempo provocaba parones de 100–140 ms.
+- Monitor reutiliza las filas de la lista en vez de rehacerla cada 2 s; ya no pierde el desplazamiento.
+- Pegar: `QuickTools::copyInto` copia uno tras otro con `cp -a` sin dueño (acaba aunque se cierre la ventana) y avisa con `pasted`; `FileBrowser::pasted` lo apunta para deshacer.
+- Arrastrar junto a un borde (40 px, tras 220 ms) desplaza la vista. El icono de origen puede desaparecer al reciclarse, así que `DragTracker` pasa a seguir el puntero.
+- Con ratón, un archivo arrastrado deprisa se lo quedaba la vista y se desplazaba: `preventStealing` salvo con el dedo.
+- Vista rápida usa `LongText`: solo compone los renglones visibles.
+- Comprobado con el sway 1.12 y el grim 1.5 de Arch; Hyprland y un equipo real, no.

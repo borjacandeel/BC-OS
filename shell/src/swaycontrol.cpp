@@ -33,6 +33,7 @@ void walk(const QJsonObject &n, bool inScratch, QVariantList &out, const QString
                                {"decoX", rect.value("x").toInt()}, {"decoY", rect.value("y").toInt() - deco.value("height").toInt()},
                                {"decoW", deco.value("width").toInt()}, {"decoH", deco.value("height").toInt()},
                                {"workspace", ws}, {"output", outName},
+                               {"handle", n.value("foreign_toplevel_identifier").toString()},   // sway ≥ 1.11: para capturar solo esta ventana
                                {"rectW", rect.value("width").toInt()}, {"rectH", rect.value("height").toInt() + deco.value("height").toInt()}});
         return;
     }

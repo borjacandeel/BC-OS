@@ -30,7 +30,7 @@ Item {
         width: 268; height: col.height + 36
         x: Math.round((parent.width - width) / 2 + dx); y: Math.round((parent.height - height) * 0.36 + (1 - t) * 10); opacity: t
         // La misma sombra de 9 trozos que las ventanas: suave y sin coste
-        BorderImage { anchors.fill: parent; anchors.margins: -32; source: "qrc:/BCShell/assets/window-shadow.png"; border { left: 72; top: 72; right: 72; bottom: 72 } }
+        ShadowFrame { anchors.fill: parent; anchors.margins: -32 }
         Rectangle { anchors.fill: parent; anchors.margins: -1; radius: Theme.dialogRadius + 1; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.55 : 0.16) }
         Rectangle { anchors.fill: parent; radius: Theme.dialogRadius; color: Theme.gg ? Theme.popupFill : Theme.windowFill; border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.08) }
         Column {

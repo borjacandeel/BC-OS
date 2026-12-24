@@ -26,7 +26,7 @@ Item {
     RoundGrad { anchors.fill: parent; radius: ca.radius; visible: !ca.real
                 from: Qt.hsla(ca.hue, 0.55, 0.55, 1); to: Qt.hsla(ca.hue, 0.6, 0.32, 1)
                 Text { anchors.centerIn: parent; text: ca.artist ? ca.name.charAt(0).toUpperCase() : "♪"; color: "white"
-                       font.family: Theme.fontFamily; font.pixelSize: Math.max(10, ca.width * 0.36); font.weight: Font.Bold } }
+                       font.family: Theme.fontFamily; font.pixelSize: Math.max(10, (ca.hold && ca.px > 0 ? ca.px : ca.width) * 0.36); font.weight: Font.Bold } }
     Image { id: art; anchors.fill: parent; asynchronous: true; smooth: !ca.hold; visible: ca.real
             sourceSize: Qt.size(ca.px, ca.px)
             source: ca.url(ca.px) }

@@ -63,12 +63,10 @@ Item {
     readonly property bool scaleMode: Settings.minimizeEffect === "escala"
     readonly property real pe: p * p * (3 - 2 * p)      // avance suavizado (escala)
     // Sombra de la ventana: al arrancar se desvanece en vez de desaparecer de golpe
-    BorderImage {
+    ShadowFrame {
         visible: g.shadow && g.source !== "" && opacity > 0
         x: g.from.x - g.offset.x - 32; y: g.from.y - g.offset.y - 32
         width: g.from.width + 64; height: g.from.height + 64
-        source: "qrc:/BCShell/assets/window-shadow.png"
-        border { left: 64; right: 64; top: 64; bottom: 64 }
         opacity: 0.85 * g.clamp(1 - g.p / 0.12)
     }
     // Con GPU, malla deformada en la GPU; por software, fila a fila en C++

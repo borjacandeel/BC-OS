@@ -153,7 +153,8 @@ public:
     Q_INVOKABLE QString systemVersion() const;
     Q_INVOKABLE void checkUpdates();
     Q_INVOKABLE void scanStorage();                            // → storageScanned({documentos, descargas, …}) en bytes
-    Q_INVOKABLE void pasteFilesInto(const QString &dir);
+    void copyInto(const QStringList &from, const QString &dir);
+    Q_INVOKABLE void pasteFilesInto(const QString &dir);          // al terminar: pasted(carpeta, copias hechas, sin fallos)
     Q_INVOKABLE QVariantMap fileInfo(const QString &path) const;   // nombre, tipo, tamaño, fechas, ruta              // la recordada por bc-display o «auto»
     Q_INVOKABLE void setRefreshRate(const QString &hz);        // «60», «144»… o «auto» (la más alta)
     Q_INVOKABLE QString savedRefreshRate() const;
@@ -223,6 +224,8 @@ public:
     Q_INVOKABLE static QVariantList snapshots();
     // Captura con grim de la pantalla (geom vacía) o de una región «x,y wxh» → señal captured(tag, ruta)
     Q_INVOKABLE void capture(const QString &tag, const QString &geom, double scale = 1);
+    // Una ventana sola, entera aunque otra la tape o se salga de la pantalla (sway ≥ 1.11 y grim ≥ 1.5; si no, ok = falso)
+    Q_INVOKABLE void captureWindow(const QString &tag, const QString &handle);
     // Miniaturas de ventanas minimizadas (Dock): las apps de BC dejan la suya con el nombre de su proceso
     static QString captureDir();
     Q_INVOKABLE QString minShotPath() const;                      // dónde guarda esta app su miniatura
@@ -246,6 +249,7 @@ signals:
     void displayModesChanged();
     void updatesChecked(const QStringList &lines, bool ok);
     void windowPosChanged();
+    void pasted(const QString &dir, const QStringList &made, bool ok);
     void captured(const QString &tag, const QString &path, bool ok);
 private:
     void run(const QString &prog, const QStringList &args, std::function<void(int, const QString &)> done, int timeoutMs = 20000);

@@ -123,14 +123,14 @@ Item {
             // Texto y código: se desplaza y se puede seleccionar
             Rectangle {
                 visible: (ql.kind === "texto" || ql.kind === "codigo") && card.ready; anchors.fill: parent; color: "transparent"
-                Flickable {
+                // Solo compone los renglones que se ven: un texto largo se abre al instante y no frena al cambiar de tamaño
+                LongText {
                     id: tf
-                    anchors.fill: parent; anchors.margins: 4; clip: true; contentHeight: te.height; boundsBehavior: Flickable.DragAndOvershootBounds
-                    OverlayScroll { flick: tf }
-                    TextEdit { id: te; x: 14; y: 8; width: tf.width - 28; readOnly: true; selectByMouse: true; textFormat: TextEdit.PlainText; wrapMode: TextEdit.Wrap
-                               bottomPadding: 16; text: parent.parent.visible ? ql.info.text || "" : ""; color: Theme.textPrimary; selectionColor: Theme.textSelection; selectedTextColor: Theme.label
-                               font.family: ql.kind === "codigo" ? Theme.fontMono : Theme.fontFamily; font.pixelSize: ql.kind === "codigo" ? 12 : 13 }
+                    anchors.fill: parent; anchors.margins: 4; anchors.leftMargin: 18; anchors.rightMargin: 18; topMargin: 8; bottomMargin: 16
+                    text: parent.visible ? ql.info.text || "" : ""
+                    family: ql.kind === "codigo" ? Theme.fontMono : Theme.fontFamily; size: ql.kind === "codigo" ? 12 : 13; spacePages: false
                 }
+                OverlayScroll { flick: tf; edge: -14 }
             }
 
             // PDF: todas las páginas, dibujadas según se ven

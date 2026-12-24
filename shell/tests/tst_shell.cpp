@@ -162,6 +162,14 @@ private slots:
         QVERIFY(!b.renameMany(p, {"x", "x", "y"})); QVERIFY(!b.renameMany(p, {"dentro", "y", "z"})); QVERIFY(has("1.txt"));
         const QString made = b.createFolder("nueva"); QVERIFY(QFileInfo(made).isDir());
         QVERIFY(b.undo()); QVERIFY(!QFileInfo::exists(made));
+        // Pegar varios: con nombre libre, avisa al terminar y se deshace de una vez
+        QuickTools quick; QSignalSpy pasted(&quick, &QuickTools::pasted);
+        quick.copyInto({d.filePath("a/1.txt"), d.filePath("a/dentro"), d.filePath("a/no-existe")}, d.filePath("a"));
+        QVERIFY(pasted.wait(5000)); QCOMPARE(pasted.count(), 1);
+        const QStringList copies = pasted[0][1].toStringList();
+        QCOMPARE(copies, (QStringList{d.filePath("a/1 copia.txt"), d.filePath("a/dentro copia")})); QCOMPARE(pasted[0][2].toBool(), false);
+        b.pasted(copies, true); QVERIFY(has("1 copia.txt") && has("dentro copia"));
+        QVERIFY(b.undo()); QVERIFY(!has("1 copia.txt") && !has("dentro copia") && has("1.txt") && has("dentro"));
         QCOMPARE(b.complete(d.filePath("a/DEN")), QStringList{d.filePath("a/dentro")});
         QVERIFY(b.goTo("dentro")); QCOMPARE(b.path(), d.filePath("a/dentro"));
         QVERIFY(b.goTo(d.filePath("a/1.txt"))); QCOMPARE(b.path(), d.filePath("a"));   // un archivo: su carpeta

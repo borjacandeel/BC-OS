@@ -25,7 +25,7 @@ target_link_libraries(bccommon PUBLIC Qt6::Core Qt6::Gui)
 add_library(bcrender STATIC src/renderengine.h src/renderengine.cpp)
 target_link_libraries(bcrender PUBLIC Qt6::Core Qt6::Gui Qt6::Quick Qt6::DBus)
 
-qt_add_executable(bc-shell src/main.cpp src/burstmouse.h src/dragtrack.h src/nightlight.h src/nightlight.cpp src/roundview.h src/roundview.cpp src/capslock.h src/miniprovider.h src/miniprovider.cpp src/iconshape.cpp src/launcher.h src/launcher.cpp src/espera.h src/espera.cpp src/filebrowser.h src/filebrowser.cpp
+qt_add_executable(bc-shell src/main.cpp src/burstmouse.h src/dragtrack.h src/nightlight.h src/nightlight.cpp src/roundview.h src/roundview.cpp src/shadowframe.h src/shadowframe.cpp src/capslock.h src/miniprovider.h src/miniprovider.cpp src/iconshape.cpp src/launcher.h src/launcher.cpp src/espera.h src/espera.cpp src/filebrowser.h src/filebrowser.cpp
     src/pamauth.h src/pamauth.cpp src/systemstatus.h src/systemstatus.cpp src/sysbus.h src/sysbus.cpp src/mpris.h src/mpris.cpp src/volumes.h src/volumes.cpp src/peek.h src/peek.cpp src/pulse.h src/pulse.cpp
     src/notifications.h src/notifications.cpp src/sysmonitor.h src/sysmonitor.cpp src/appindex.h src/appindex.cpp src/packagestore.h src/packagestore.cpp
     src/swaycontrol.h src/swaycontrol.cpp src/sessionlist.h src/sessionlist.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/updatechecker.h src/updatechecker.cpp src/layerhelper.h src/layerhelper.cpp src/shellcontrol.h src/shellcontrol.cpp src/imagelab.h src/imagelab.cpp src/tinynet.h src/tinynet.cpp src/polkitagent.h src/polkitagent.cpp src/fingerprints.h src/fingerprints.cpp src/nearbyshare.h src/nearbyshare.cpp src/audiotags.h src/audiotags.cpp src/coverprovider.h src/coverprovider.cpp src/glassprovider.h src/glassprovider.cpp src/genieitem.h src/minimonth.h src/genieitem.cpp src/geniemesh.h src/geniemesh.cpp src/fileindex.h src/fileindex.cpp src/desktopdata.h src/desktopdata.cpp src/installer.h src/installer.cpp src/portal.h src/portal.cpp src/weather.h src/weather.cpp)
@@ -226,7 +226,7 @@ endif()
 qt_add_executable(tst_render tests/tst_render.cpp)
 target_link_libraries(tst_render PRIVATE bcrender Qt6::Test)
 add_test(NAME motor_render COMMAND tst_render)
-qt_add_executable(tst_bordes tests/tst_bordes.cpp src/roundview.h src/roundview.cpp)
+qt_add_executable(tst_bordes tests/tst_bordes.cpp src/roundview.h src/roundview.cpp src/shadowframe.h src/shadowframe.cpp)
 target_link_libraries(tst_bordes PRIVATE Qt6::Core Qt6::Gui Qt6::Quick Qt6::Test)
 target_compile_definitions(tst_bordes PRIVATE BC_SRC="${CMAKE_CURRENT_SOURCE_DIR}")
 add_test(NAME bordes_limpios COMMAND tst_bordes)

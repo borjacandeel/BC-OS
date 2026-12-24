@@ -117,13 +117,15 @@ AppWindow {
         tabs = tabs.map(p => inside(p) ? home : p)
         if (inside(Files.path)) Files.open(home)
     }
+    function volumeIcon(kind) { return kind === "red" ? "folder-remote-symbolic" : kind === "cd" ? "drive-removable-media-symbolic" : "drive-removable-media-usb-symbolic" }
     function ejectVolume(v) { leaveVolume(v.path); Volumes.eject(v.id) }
     Connections {
         target: Volumes
         function onOpened(id, path) { Files.open(path) }
-        function onChanged() { if (win.onVolume !== "" && !Volumes.list.some(v => v.path === win.onVolume)) { const p = win.onVolume; win.onVolume = ""; win.leaveVolume(p) } }
+        function onChanged() { if (win.onVolume !== "" && !Volumes.list.some(v => v.path === win.onVolume)) { const p = win.onVolume; win.onVolume = ""; win.leaveVolume(p) } else win.findVolume() }
     }
-    Connections { target: Files; function onPathChanged() { const v = Volumes.list.find(v => v.path !== "" && (Files.path === v.path || Files.path.startsWith(v.path + "/"))); win.onVolume = v ? v.path : "" } }
+    function findVolume() { const v = Volumes.list.find(v => v.path !== "" && (Files.path === v.path || Files.path.startsWith(v.path + "/"))); win.onVolume = v ? v.path : "" }
+    Connections { target: Files; function onPathChanged() { win.findVolume() } }
 
     function newTab() { const t = tabs.slice(); t.push(Files.path); tabs = t; tab = t.length - 1 }
     function closeTab(i) { if (tabs.length < 2) { win.closeRequested(); return } const t = tabs.slice(); t.splice(i, 1); tabs = t; tab = Math.min(tab, t.length - 1); Files.open(tabs[tab]) }
@@ -154,6 +156,7 @@ AppWindow {
         dragCopy = (mods & (Qt.AltModifier | Qt.ControlModifier)) !== 0
         const t = fx.dropTargetAt(p.x, p.y)
         dropPath = t ? t.path : ""; dropTrash = !!t && !!t.trash; dropHere = !!t && !!t.here
+        nearEdge(p)
         dropItem = t ? t.item : null          // la última: al cambiar decide si la carpeta se abrirá
     }
     // Carpetas con resorte: al mantener lo arrastrado sobre una carpeta (o un lugar de la barra lateral) parpadea dos
@@ -180,6 +183,17 @@ AppWindow {
         Files.open(p)
         Qt.callLater(() => { if (win.drag) win.dragTo(win.dragPos, win.dragCopy ? Qt.AltModifier : 0) })
     }
+    // Lo pegado queda elegido, como en el Finder
+    Connections {
+        target: Quick
+        function onPasted(dir, made, ok) {
+            Files.pasted(made, ok)
+            if (dir !== Files.path) return
+            const n = {}; let first = -1
+            for (let i = 0; i < Files.count; ++i) { const p = Files.infoAt(i).path; if (made.indexOf(p) >= 0) { n[p] = true; if (first < 0) first = i } }
+            if (first >= 0) { win.multi = true; win.picks = n; win.current = first; win.multi = false }
+        }
+    }
     Connections {
         target: DragTracker
         enabled: win.handoff
@@ -187,8 +201,38 @@ AppWindow {
         function onDropped(x, y, m) { if (win.drag) win.dragTo(fx.mapFromItem(null, x, y), m); win.handoff = false; win.endDrag() }
         function onCancelled() { win.handoff = false; win.dropItem = null; win.endDrag() }
     }
+    // Al llevar lo arrastrado junto al borde de arriba o de abajo, el contenido sigue pasando (como en el Finder), más
+    // deprisa cuanto más cerca. Al salir de la vista el icono de origen desaparece: el puntero lo sigue DragTracker.
+    property Item edgeView: null
+    property real edgeStep: 0
+    function edgeLimits(f) { const top = f.originY - f.topMargin; return [top, Math.max(top, f.originY + f.contentHeight + f.bottomMargin - f.height)] }
+    function nearEdge(p) {
+        const f = fx.scrollerAt(p.x, p.y), zone = 40
+        let v = 0
+        if (f) {
+            const y = f.mapFromItem(fx, p.x, p.y).y, lim = edgeLimits(f)
+            if (y < zone && f.contentY > lim[0]) v = -(zone - Math.max(0, y)) / zone
+            else if (y > f.height - zone && f.contentY < lim[1]) v = (zone - Math.max(0, f.height - y)) / zone
+        }
+        edgeView = v !== 0 ? f : null; edgeStep = v
+    }
+    Timer {
+        // Un instante de espera: al pasar de largo por el borde no se mueve nada
+        id: edgeWait; interval: 220; running: win.drag !== null && win.edgeStep !== 0 && !fly.running && !back.running
+    }
+    Timer {
+        interval: 16; repeat: true; running: win.drag !== null && win.edgeStep !== 0 && !edgeWait.running && !fly.running && !back.running
+        onTriggered: {
+            const f = win.edgeView, lim = win.edgeLimits(f), y = Math.max(lim[0], Math.min(lim[1], f.contentY + win.edgeStep * 14))
+            if (y === f.contentY) { win.edgeStep = 0; return }
+            if (!win.handoff) { win.handoff = true; DragTracker.follow(win) }
+            f.contentY = y
+            win.dragTo(win.dragPos, win.dragCopy ? Qt.AltModifier : 0)
+        }
+    }
     function endDrag() {
         if (!drag || handoff) return
+        edgeStep = 0
         spring.stop(); blink = false
         if (dropItem && dropHere) fx.dropInside()
         else if (dropItem) fx.flyTo(dropItem); else fx.flyBack()
@@ -416,7 +460,7 @@ AppWindow {
                 Repeater {
                     model: Volumes.list
                     Place { required property var modelData
-                            icon: modelData.kind === "red" ? "folder-remote-symbolic" : modelData.kind === "cd" ? "drive-removable-media-symbolic" : "drive-removable-media-usb-symbolic"
+                            icon: win.volumeIcon(modelData.kind)
                             label: modelData.name; ejectable: modelData.canEject; dropPath: modelData.path
                             on: modelData.path !== "" && !win.recents && !Files.inTrash && (Files.path === modelData.path || Files.path.startsWith(modelData.path + "/"))
                             onHit: { win.recents = false; win.tagFilter = ""; Files.setTagFilter(""); Volumes.open(modelData.id) }
@@ -561,8 +605,9 @@ AppWindow {
                             id: cma
                             anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton
                             property point press
-                            preventStealing: win.drag !== null
-                            onPressed: (m) => press = Qt.point(m.x, m.y)
+                            property bool finger: false      // con ratón, mover un elemento lo arrastra a él (deprisa, la vista se lo quedaba y se desplazaba)
+                            preventStealing: !finger || win.drag !== null
+                            onPressed: (m) => { finger = m.source === Qt.MouseEventSynthesizedByQt; press = Qt.point(m.x, m.y) }
                             onPositionChanged: (m) => {
                                 if (!(m.buttons & Qt.LeftButton)) return
                                 if (!win.drag && Math.hypot(m.x - press.x, m.y - press.y) > 6) { if (!cell.on) win.pick(cell.index, 0); win.beginDrag(cell.filePath, cell.name, cell.kind, cma, press.x, press.y) }
@@ -639,8 +684,9 @@ AppWindow {
                                 onToggle: win.toggleExpand(lr.filePath)
                                 MouseArea { id: lma; anchors.fill: parent; z: -1; acceptedButtons: Qt.LeftButton | Qt.RightButton
                                             property point press
-                                            preventStealing: win.drag !== null
-                                            onPressed: (m) => press = Qt.point(m.x, m.y)
+                                            property bool finger: false      // con ratón, mover un elemento lo arrastra a él (deprisa, la vista se lo quedaba y se desplazaba)
+                            preventStealing: !finger || win.drag !== null
+                                            onPressed: (m) => { finger = m.source === Qt.MouseEventSynthesizedByQt; press = Qt.point(m.x, m.y) }
                                             onPositionChanged: (m) => {
                                                 if (!(m.buttons & Qt.LeftButton)) return
                                                 if (!win.drag && Math.hypot(m.x - press.x, m.y - press.y) > 6) { if (!lr.on) win.pick(lr.index, 0); win.beginDrag(lr.filePath, lr.name, lr.kind, lma, press.x, press.y) }
@@ -890,8 +936,11 @@ AppWindow {
                     readonly property var parts: {
                         if (win.recents) return [{ name: qsTr("Recientes"), path: "", icon: "document-open-recent-symbolic" }]
                         if (Files.inTrash) return [{ name: qsTr("Papelera"), path: "", icon: Icons.trash }]
-                        const out = [{ name: "BC OS", path: "/", icon: "drive-harddisk-symbolic" }]; let acc = ""
-                        for (const p of Files.path.split("/")) if (p !== "") { acc += "/" + p; out.push({ name: p === "home" && acc === "/home" ? qsTr("Usuarios") : p, path: acc, icon: "" }) }
+                        // Dentro de una unidad externa, la ruta empieza en ella (como en el Finder)
+                        const v = win.onVolume !== "" ? Volumes.list.find(x => x.path === win.onVolume) : undefined
+                        const out = v ? [{ name: v.name, path: v.path, icon: win.volumeIcon(v.kind) }] : [{ name: "BC OS", path: "/", icon: "drive-harddisk-symbolic" }]
+                        let acc = v ? v.path : ""
+                        for (const p of Files.path.substring(acc.length).split("/")) if (p !== "") { acc += "/" + p; out.push({ name: p === "home" && acc === "/home" ? qsTr("Usuarios") : p, path: acc, icon: "" }) }
                         if (win.nPicked === 1 && win.sel) out.push({ name: win.sel.name, path: "", icon: "", kind: win.sel.kind, file: win.sel.path })
                         return out
                     }
@@ -934,6 +983,11 @@ AppWindow {
 
 
         // ---- Arrastrar: destino bajo el puntero, icono que sigue al puntero y vuelo al soltar ----------
+        function scrollerAt(x, y) {
+            if (side.visible && x < side.width) return sideFlick
+            const f = grid.visible ? grid : list.visible ? list : null
+            return f && area.contains(area.mapFromItem(fx, x, y)) ? f : null
+        }
         function dropTargetAt(x, y) {
             const d = win.drag
             const ok = (it) => it && it.dropPath !== undefined && (it.dropPath !== "" || it.isTrash)

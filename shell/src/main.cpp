@@ -55,6 +55,7 @@
 #include "weather.h"
 #include "nightlight.h"
 #include "roundview.h"
+#include "shadowframe.h"
 #include "renderengine.h"
 #include "burstmouse.h"
 #include "espera.h"
@@ -215,6 +216,7 @@ int main(int argc, char *argv[]) {
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Quick", &quickTools);
     qmlRegisterType<CapsLock>("BCShell", 1, 0, "CapsLock");
     qmlRegisterType<RoundView>("BCShell", 1, 0, "RoundView");
+    qmlRegisterType<ShadowFrame>("BCShell", 1, 0, "ShadowFrame");
     DragTracker dragTracker;
     qmlRegisterSingletonInstance("BCShell", 1, 0, "DragTracker", &dragTracker);
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Render", RenderEngine::instance());   // también en las apps (Archivos: búsqueda, abrir)

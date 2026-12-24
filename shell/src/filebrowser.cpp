@@ -309,6 +309,16 @@ void note(const QString &label, const Step &st) {
 
 QString FileBrowser::undoLabel() const { return s_done.isEmpty() ? QString() : s_done.last().label; }
 void FileBrowser::group(bool begin) { s_group = begin ? s_group + 1 : qMax(0, s_group - 1); if (begin && s_group == 1) s_open = false; }
+void FileBrowser::pasted(const QStringList &made, bool ok) {
+    if (!made.isEmpty()) {
+        group(true);
+        for (const QString &p : made) note(tr("Copiar"), {QString(), p, QString()});
+        group(false);
+        emit undoChanged();
+    }
+    reload();
+    if (!ok) emit operationFailed(tr("No se pudo copiar"));
+}
 bool FileBrowser::undo() {
     if (s_done.isEmpty()) return false;
     const Done d = s_done.takeLast();
