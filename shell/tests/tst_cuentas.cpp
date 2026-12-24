@@ -74,7 +74,7 @@ private slots:
         a.remove(id, "2026-11-30", "futuros"); QCOMPARE(titles(a.range("2026-11-24", "2027-02-01")).size(), 0); a.undo(); QCOMPARE(a.range("2026-11-30", "2026-11-30").size(), 1);
         // «Todos» desde una repetición mueve la serie entera
         a.change(id, "2026-11-16", {{"date", "2026-11-17"}}, "todos"); QCOMPARE(titles(a.range("2026-11-10", "2026-11-24")), (QStringList{"11-10 10:00 Clase", "11-17 10:00 Clase", "11-24 10:00 Clase"}));
-        a.remove(id, "2026-11-17", "todos"); QCOMPARE(a.range("2026-01-01", "2027-12-31").size(), 0);
+        a.remove(id, "2026-11-17", "todos"); QCOMPARE(titles(a.range("2026-01-01", "2027-12-31")).size(), 0);
         // Con «veces», los futuros se llevan las que quedan
         const QString b = a.add({{"title", "Cinco"}, {"date", "2026-12-01"}, {"rrule", "FREQ=DAILY;COUNT=5"}}); a.change(b, "2026-12-03", {{"title", "Tres"}}, "futuros");
         QCOMPARE(titles(a.range("2026-12-01", "2026-12-31")), (QStringList{"12-01 Cinco", "12-02 Cinco", "12-03 Tres", "12-04 Tres", "12-05 Tres"}));
