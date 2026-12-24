@@ -14,10 +14,21 @@ Item {
     property var all: []
     property string cat: ""
     readonly property var apps: cat === "" ? all : all.filter(a => a.category === cat)
-    readonly property bool list: Settings.appsAsList
+    // Categoría, lista o cuadrícula, sugerencias y pasar a buscar: lo pedido (pick, Ajustes, el buscador) cambia al momento;
+    // lo que se ve (cat, list, sug, q), a mitad de un fundido. Mientras se escribe, cada icono va a su nuevo sitio
+    property string pick: ""
+    property bool list: false
+    property bool sug: true
+    property string q: ""
+    property bool applying: false             // todo a la vez: la cuadrícula cambia una sola vez
+    function apply() { applying = true; cat = pick; list = Settings.appsAsList; sug = Settings.appsSuggestions; q = field.text; all = Apps.search(q); applying = false; grid.home() }
+    function change() { if (visible) gridSw.run(0); else apply() }
+    function settle() { if (gridSw.leaving) { gridSw.end(); apply() } }        // Intro o flechas a mitad: ya
+    Swap { id: gridSw; target: grid; onSwap: lp.apply() }
+    Keyed { id: kg; list: lp.items; key: "key"; view: grid; hold: lp.applying; scope: () => lp.cat + "|" + lp.list + "|" + lp.flat }
     readonly property int cols: list ? 1 : 7
     property var suggested: []
-    readonly property bool showSuggested: !flat && Settings.appsSuggestions && suggested.length > 0
+    readonly property bool showSuggested: !flat && sug && suggested.length > 0
                                           && items.length > cols * 4      // con todas a la vista, la fila solo repetiría iconos
     property int selected: -1             // elegida con el teclado (o la primera, al buscar)
     function openItem(it, origin) {
@@ -26,6 +37,7 @@ Item {
         else launch(it.app.id, it.app.name)
     }
     function move(d) {
+        settle()
         if (!items.length) return
         selected = selected < 0 ? 0 : Math.max(0, Math.min(items.length - 1, selected + d))
         if (selected < cols) grid.home(); else { grid.fresh = false; grid.positionViewAtIndex(selected, GridView.Contain) }
@@ -39,21 +51,21 @@ Item {
                                   { k: "creatividad", t: qsTr("Creatividad") }, { k: "juegos", t: qsTr("Juegos") } ]
     function catName(k) { const c = cats.find(c => c.k === k); return c ? c.t : "" }
     readonly property var folders: { try { const f = JSON.parse(Settings.launchpadFolders || "[]"); return Array.isArray(f) ? f : [] } catch (e) { return [] } }
-    readonly property bool flat: field.text !== "" || cat !== ""
+    readonly property bool flat: q !== "" || cat !== ""
     readonly property var byId: { const m = {}; for (const a of all) m[a.id] = a; return m }
     readonly property var items: {
-        if (flat) return apps.map(a => ({ kind: "app", app: a, name: a.name }))
+        if (flat) return apps.map(a => ({ kind: "app", key: a.id, app: a, name: a.name }))
         const inF = {}, out = []
         folders.forEach((f, i) => {
             const fa = (f.apps || []).map(id => byId[id]).filter(a => a !== undefined)
             for (const a of fa) inF[a.id] = true
-            if (fa.length) out.push({ kind: "folder", index: i, name: f.name || qsTr("Carpeta"), apps: fa })
+            if (fa.length) out.push({ kind: "folder", key: "carpeta:" + fa[0].id, index: i, name: f.name || qsTr("Carpeta"), apps: fa })
         })
-        for (const a of all) if (!inF[a.id]) out.push({ kind: "app", app: a, name: a.name })
+        for (const a of all) if (!inF[a.id]) out.push({ kind: "app", key: a.id, app: a, name: a.name })
         return out.sort((x, y) => x.name.localeCompare(y.name))
     }
     // Una carpeta con una sola app desaparece (la app vuelve a la cuadrícula), como en macOS
-    function saveFolders(list) { Settings.launchpadFolders = JSON.stringify(list.filter(f => (f.apps || []).length > 1)) }
+    function saveFolders(list) { grid.swapping = true; Settings.launchpadFolders = JSON.stringify(list.filter(f => (f.apps || []).length > 1)) }
     function withoutApp(list, id) { return list.map(f => ({ name: f.name, apps: (f.apps || []).filter(x => x !== id) })) }
     // Arrastre
     property var dragApp: null            // app que se arrastra
@@ -95,7 +107,7 @@ Item {
     function demoSearch(t) { field.text = t }     // capturas
     signal launch(string id, string name)
     signal done()
-    function reset() { editing = false; removing = null; openFolder = -1; folderT = 0; dragApp = null; field.text = ""; cat = ""; more = false; selected = -1; all = Apps.search(""); suggested = Apps.suggestions(7); grid.home(); chipsFlick.contentX = 0; field.forceActiveFocus() }
+    function reset() { editing = false; removing = null; openFolder = -1; folderT = 0; dragApp = null; gridSw.end(); q = ""; field.text = ""; cat = pick = ""; list = Settings.appsAsList; sug = Settings.appsSuggestions; more = false; selected = -1; all = Apps.search(""); suggested = Apps.suggestions(7); grid.home(); chipsFlick.contentX = 0; field.forceActiveFocus() }
     property bool more: false              // menú «···»
     // Mantener pulsado un icono: los iconos tiemblan y las apps Flatpak muestran ✕ para borrarlas (como las de la App
     // Store en macOS). Clic fuera o Esc: termina.
@@ -106,6 +118,7 @@ Item {
         removing = null
         const id = a.id.replace(/\.desktop$/, "")
         Launcher.run("flatpak", ["uninstall", "-y", "--noninteractive", id])
+        grid.swapping = true
         all = all.filter(x => x.id !== a.id)
         reloadSoon.restart()
     }
@@ -130,7 +143,7 @@ Item {
         readonly property bool row: lp.list && !suggestion
         readonly property bool isFolder: entry !== null && entry.kind === "folder"
         readonly property var app: entry !== null && !isFolder ? entry.app : null
-        readonly property bool current: !suggestion && lp.selected === pos
+        readonly property bool current: !suggestion && pos >= 0 && lp.selected === pos
         readonly property bool shaking: lp.editing && !Theme.reduced && !dropHere && !suggestion && !row
         // Destino del arrastre: el puntero está sobre el icono (no sobre el hueco)
         readonly property bool dropHere: lp.dragApp !== null && !suggestion && entry !== null && !(app !== null && app.id === lp.dragApp.id)
@@ -142,10 +155,12 @@ Item {
             NumberAnimation { to: cell.pos % 2 ? 1.6 : -1.6; duration: 110; easing.type: Easing.InOutSine }
             NumberAnimation { to: cell.pos % 2 ? -1.6 : 1.6; duration: 110; easing.type: Easing.InOutSine }
         }
-        onShakingChanged: if (!shaking) rotation = 0
+        onShakingChanged: if (!shaking) calm.restart(); else calm.stop()
+        NumberAnimation { id: calm; target: cell; property: "rotation"; to: 0; duration: Theme.tPress }
         // Elegida con el teclado
         Rectangle {
-            visible: cell.current
+            opacity: cell.current ? 1 : 0; visible: opacity > 0
+            Behavior on opacity { NumberAnimation { duration: Theme.tPress } }
             x: cell.row ? 0 : Math.round((cell.width - width) / 2); y: cell.row ? 0 : -px(5)
             width: cell.row ? cell.width : px(100); height: cell.row ? cell.height : px(97); radius: px(cell.row ? 8 : 16)
             color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.09)
@@ -167,6 +182,7 @@ Item {
             opacity: lp.dragApp !== null && cell.app !== null && cell.app.id === lp.dragApp.id ? 0.25 : (am.pressed && !lp.editing ? 0.6 : 1)
             scale: cell.dropHere ? (cell.isFolder ? 1.14 : 0.86) : 1
             Behavior on scale { NumberAnimation { duration: Theme.d(Theme.durHover); easing: Theme.springSmooth } }
+            Behavior on opacity { NumberAnimation { duration: Theme.tPress } }
             // Al tamaño exacto en pantalla: sin reescalar en cada fotograma del desplazamiento
             Image {
                 visible: !cell.isFolder && !live.active; anchors.centerIn: parent; asynchronous: true
@@ -220,7 +236,10 @@ Item {
             onPressAndHold: if (lp.dragApp === null && !cell.suggestion && !cell.row) lp.editing = true
         }
         // ✕ para borrar (solo apps Flatpak)
-        Loader { active: lp.editing && !cell.suggestion && cell.app !== null && cell.app.flatpak === true; x: ic.x - px(6); y: ic.y - px(6); sourceComponent: Rectangle {
+        Loader { id: cross; readonly property bool on: lp.editing && !cell.suggestion && cell.app !== null && cell.app.flatpak === true
+                 property real t: on && status === Loader.Ready ? 1 : 0
+                 Behavior on t { NumberAnimation { duration: Theme.tBase; easing: cross.on ? Theme.springSnappy : Theme.springSmooth } }
+                 active: on || t > 0; enabled: on; opacity: Math.min(1, t); scale: 0.4 + 0.6 * t; x: ic.x - px(6); y: ic.y - px(6); sourceComponent: Rectangle {
             width: px(22); height: width; radius: width / 2
             color: Theme.dark ? "#5A5A5E" : Theme.gray; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.25)
             Text { anchors.centerIn: parent; text: "✕"; color: "white"; font.pixelSize: px(11); font.weight: Font.Bold }
@@ -250,9 +269,11 @@ Item {
                 cursorDelegate: TextCursor { glow: true }
                 id: field; x: px(73); width: parent.width - px(150); anchors.verticalCenter: parent.verticalCenter; clip: false
                 color: Theme.label; font.family: Theme.font; font.pixelSize: px(22); font.letterSpacing: Theme.track(px(22)); focus: true; selectionColor: Theme.selection; selectedTextColor: color
-                onTextChanged: { lp.all = Apps.search(text); lp.selected = text !== "" ? 0 : -1; grid.home() }
+                onTextChanged: { lp.selected = text !== "" ? 0 : -1
+                                 if ((text !== "") !== (lp.q !== "")) lp.change(); else if (!gridSw.leaving) { lp.q = text; lp.all = Apps.search(text) }
+                                 grid.home() }
                 Keys.onEscapePressed: { if (lp.more) lp.more = false; else if (lp.openFolder >= 0) lp.closeFolder(); else if (lp.removing) lp.removing = null; else if (lp.editing) lp.editing = false; else if (text !== "") text = ""; else lp.done() }
-                Keys.onReturnPressed: { const i = Math.max(0, lp.selected); if (lp.items.length && (lp.selected >= 0 || lp.flat)) lp.openItem(lp.items[i], Qt.point(lp.width / 2, lp.height / 2)) }
+                Keys.onReturnPressed: { lp.settle(); const i = Math.max(0, lp.selected); if (lp.items.length && (lp.selected >= 0 || lp.flat)) lp.openItem(lp.items[i], Qt.point(lp.width / 2, lp.height / 2)) }
                 Keys.onDownPressed: lp.move(lp.selected < 0 ? 0 : lp.cols)
                 Keys.onUpPressed: lp.move(-lp.cols)
                 // ← → mueven la elección solo cuando ya se está en la cuadrícula (si no, el cursor del texto)
@@ -264,7 +285,7 @@ Item {
             Item {
                 id: dots
                 x: px(456); width: px(32); height: px(32); anchors.verticalCenter: parent.verticalCenter
-                Rectangle { anchors.fill: parent; radius: width / 2; visible: dm.containsMouse || lp.more; color: Theme.fill }
+                Rectangle { anchors.fill: parent; radius: width / 2; opacity: dm.containsMouse || lp.more ? 1 : 0; color: Theme.fill; Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durHover) } } }
                 Row { anchors.centerIn: parent; spacing: px(4)
                       Repeater { model: 3; Rectangle { width: px(4); height: width; radius: width / 2; color: Theme.labelSecondary } } }
                 MouseArea { id: dm; anchors.fill: parent; hoverEnabled: true; onClicked: lp.more = !lp.more }
@@ -277,7 +298,7 @@ Item {
             id: panel
             readonly property real need: grid.startY + (lp.showSuggested ? px(130) : px(12)) + Math.ceil(lp.items.length / (lp.list ? 1 : lp.cols)) * grid.cellHeight + px(14)
             y: search.height + px(11); width: parent.width; height: Math.max(px(200), Math.min(px(519), need))
-            Behavior on height { enabled: lp.visible; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
+            Behavior on height { enabled: lp.visible; NumberAnimation { id: panelH; duration: Theme.tBase; easing: Theme.springSmooth } }
             Glass { anchors.fill: parent; radius: px(34); tintBoost: 0.2 }
             GridView {
                 id: grid
@@ -285,15 +306,21 @@ Item {
                 x: px(19); y: startY; width: parent.width - px(38); height: parent.height - startY - 1
                 clip: true; boundsBehavior: Flickable.StopAtBounds
                 cellWidth: lp.list ? width - px(10) : Math.floor(px(787.5) / 7); cellHeight: px(lp.list ? 40 : 102)
-                cacheBuffer: Math.max(0, px(320)); reuseItems: true
+                cacheBuffer: Math.max(0, px(320)); reuseItems: !lp.flat && !swapping
+                // Con reutilización Qt no anima (ni quita de la vista) lo que se va: fuera al buscar, agrupar o borrar
+                property bool swapping: false
                 // Al abrir, siempre arriba del todo (la cabecera cambia de alto cuando llegan las sugerencias)
                 property bool fresh: true
                 function home() { fresh = true; contentY = originY; Qt.callLater(() => { if (fresh) contentY = originY }) }
                 onOriginYChanged: if (fresh) contentY = originY
                 onHeightChanged: if (fresh) contentY = originY
-                onMovementStarted: fresh = false
+                onMovementStarted: { fresh = false; swapping = false }
                 interactive: lp.dragApp === null
-                model: lp.items
+                model: kg.model
+                add: Transition { enabled: !kg.quiet; NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.tSlow; easing.type: Easing.OutQuad } }
+                remove: Transition { enabled: !kg.quiet; NumberAnimation { property: "opacity"; to: 0; duration: Theme.tPress } }
+                move: Transition { enabled: !kg.quiet; NumberAnimation { properties: "x,y"; duration: Theme.tSlow; easing: Theme.springSmooth } NumberAnimation { property: "opacity"; to: 1; duration: Theme.tFast } }
+                displaced: Transition { enabled: !kg.quiet; NumberAnimation { properties: "x,y"; duration: Theme.tSlow; easing: Theme.springSmooth } NumberAnimation { property: "opacity"; to: 1; duration: Theme.tFast } }
                 header: Item {
                     width: grid.width; height: lp.showSuggested ? px(130) : px(12)
                     Row {
@@ -305,8 +332,9 @@ Item {
                     Rectangle { visible: lp.showSuggested; x: px(1); y: px(111); width: px(787); height: 1; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.14) }
                 }
                 footer: Item { width: 1; height: px(14) }
-                delegate: AppCell { required property var modelData; required property int index
-                                    width: grid.cellWidth; height: grid.cellHeight; pos: index; entry: modelData }
+                delegate: AppCell { required property string k; required property int index
+                                    GridView.onReused: opacity = 1
+                                    width: grid.cellWidth; height: grid.cellHeight; pos: index; entry: kg.map[k] || null }
                 // Al arrastrar una app hacia un borde, la cuadrícula se desplaza sola
                 Timer {
                     interval: 16; repeat: true; running: lp.dragApp !== null && lp.openFolder < 0
@@ -317,31 +345,38 @@ Item {
                     }
                 }
             }
-            OverlayScroll { flick: grid; always: true; insetTop: px(44); insetBottom: px(47); edge: -px(17) }
+            OverlayScroll { flick: grid; always: !panelH.running; insetTop: px(44); insetBottom: px(47); edge: -px(17) }
             // Categorías: pulsar filtra; volver a pulsar, las muestra todas
             Flickable {
                 id: chipsFlick
                 x: px(20); y: px(20); width: parent.width - px(22); height: px(27)
                 contentWidth: chips.width + px(20); clip: true; boundsBehavior: Flickable.StopAtBounds; flickableDirection: Flickable.HorizontalFlick
                 Row {
-                    id: chips; spacing: px(8)
+                    id: chips
                     Repeater {
                         model: lp.cats
-                        Rectangle {
+                        Item {
+                          required property var modelData
+                          // Al buscar, las categorías sin resultados se pliegan
+                          property real t: chip.on || lp.all.some(a => a.category === modelData.k) ? 1 : 0
+                          Behavior on t { enabled: lp.visible; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
+                          visible: t > 0; opacity: Math.max(0, 2 * t - 1); width: Math.round((chip.width + px(8)) * t); height: px(27)
+                          Rectangle {
                             id: chip
-                            required property var modelData
-                            readonly property bool on: lp.cat === modelData.k
-                            visible: on || lp.all.some(a => a.category === modelData.k)
-                            width: visible ? ct.implicitWidth + px(20) : 0; height: px(26); radius: px(9)
+                            readonly property var modelData: parent.modelData
+                            readonly property bool on: lp.pick === modelData.k
+                            width: ct.implicitWidth + px(20); height: px(26); radius: px(9)
                             // La que asoma por el borde se desvanece (como macOS)
-                            readonly property real over: x + width - chipsFlick.contentX - chipsFlick.width + px(8)
+                            readonly property real over: parent.x + width - chipsFlick.contentX - chipsFlick.width + px(8)
                             opacity: over > 0 ? Math.max(0.25, 1 - over / Math.max(1, width)) : 1
                             color: on ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(0, 0, 0, 0.16))
                                       : (Theme.dark ? Qt.rgba(1, 1, 1, cm.containsMouse ? 0.17 : 0.09) : Qt.rgba(0, 0, 0, cm.containsMouse ? 0.09 : 0.05))
+                            Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
                             Text { id: ct; anchors.centerIn: parent; text: chip.modelData.t; color: Theme.label; opacity: chip.on ? 1 : 0.82
                                    font.family: Theme.font; font.pixelSize: px(14); font.weight: Font.Medium; font.letterSpacing: Theme.letterSpacing }
                             MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true
-                                        onClicked: { lp.cat = chip.on ? "" : chip.modelData.k; lp.selected = -1; grid.home(); field.forceActiveFocus() } }
+                                        onClicked: { lp.pick = chip.on ? "" : chip.modelData.k; lp.selected = -1; lp.change(); field.forceActiveFocus() } }
+                          }
                         }
                     }
                 }
@@ -351,7 +386,8 @@ Item {
                                        chipsFlick.contentX = Math.max(0, Math.min(Math.max(0, chipsFlick.contentWidth - chipsFlick.width), chipsFlick.contentX - d / 2)) }
                 }
             }
-            Text { visible: lp.items.length === 0; anchors.centerIn: grid; text: field.text !== "" ? qsTr("Ningún resultado para «%1»").arg(field.text) : qsTr("Sin resultados")
+            Text { opacity: lp.items.length === 0 ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
+                   anchors.centerIn: grid; text: lp.q !== "" ? qsTr("Ningún resultado para «%1»").arg(lp.q) : qsTr("Sin resultados")
                    color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(15) }
         }
         // Menú de «···»
@@ -365,7 +401,7 @@ Item {
                      { label: qsTr("Mostrar sugerencias"), cmd: "sugerencias", checked: Settings.appsSuggestions } ]
             onActivated: (c) => { lp.more = false
                                   if (c === "sugerencias") Settings.appsSuggestions = !Settings.appsSuggestions; else Settings.appsAsList = c === "lista"
-                                  Qt.callLater(grid.home); field.forceActiveFocus() }
+                                  lp.change(); field.forceActiveFocus() }
         }
     }
 
@@ -445,15 +481,25 @@ Item {
 
     // Icono que sigue al puntero mientras se arrastra
     Image {
-        visible: lp.dragApp !== null
+        id: ghost
+        readonly property bool on: lp.dragApp !== null
+        opacity: on ? 0.92 : 0; visible: opacity > 0; scale: on ? 1 : 0.75
+        Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+        Behavior on scale { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
         width: px(68); height: width; x: lp.dragPos.x - width / 2; y: lp.dragPos.y - height / 2
-        sourceSize: Qt.size(128, 128); smooth: true; mipmap: true; opacity: 0.92
-        source: lp.dragApp && lp.dragApp.iconPath ? Theme.app(lp.dragApp.iconPath) : ""
+        sourceSize: Qt.size(128, 128); smooth: true; mipmap: true
+        Binding on source { when: ghost.on; value: lp.dragApp && lp.dragApp.iconPath ? Theme.app(lp.dragApp.iconPath) : ""; restoreMode: Binding.RestoreNone }
     }
 
     // Confirmación al borrar (como macOS)
     Rectangle {
-        visible: lp.removing !== null
+        id: ask
+        readonly property bool on: lp.removing !== null
+        property string app
+        Binding on app { when: ask.on; value: lp.removing ? lp.removing.name : ""; restoreMode: Binding.RestoreNone }
+        opacity: on ? 1 : 0; visible: opacity > 0; scale: on ? 1 : 0.95
+        Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+        Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
         anchors.centerIn: parent
         width: px(300); height: dcol.height + px(32); radius: px(18)
         color: Theme.popupFill; border.width: 1; border.color: Theme.hairline
@@ -462,17 +508,13 @@ Item {
             id: dcol; x: px(16); y: px(16); width: parent.width - px(32); spacing: px(12)
             Text { width: parent.width; wrapMode: Text.Wrap; horizontalAlignment: Text.AlignHCenter; color: Theme.label
                    font.family: Theme.font; font.pixelSize: px(14); font.weight: Font.Bold
-                   text: lp.removing ? qsTr("¿Eliminar «%1»?").arg(lp.removing.name) : "" }
+                   text: qsTr("¿Eliminar «%1»?").arg(ask.app) }
             Text { width: parent.width; wrapMode: Text.Wrap; horizontalAlignment: Text.AlignHCenter; color: Theme.labelSecondary
                    font.family: Theme.font; font.pixelSize: px(12); text: qsTr("Se borrará la app y sus datos.") }
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter; spacing: px(10)
-                Rectangle { width: px(120); height: px(30); radius: px(15); color: Theme.fill
-                            Text { anchors.centerIn: parent; text: qsTr("Cancelar"); color: Theme.label; font.family: Theme.font; font.pixelSize: px(13) }
-                            MouseArea { anchors.fill: parent; onClicked: lp.removing = null } }
-                Rectangle { width: px(120); height: px(30); radius: px(15); color: "#FF3B30"
-                            Text { anchors.centerIn: parent; text: qsTr("Eliminar"); color: "white"; font.family: Theme.font; font.pixelSize: px(13); font.weight: Font.DemiBold }
-                            MouseArea { anchors.fill: parent; onClicked: lp.removeApp(lp.removing) } }
+                PushBtn { width: 120; text: qsTr("Cancelar"); onClicked: lp.removing = null }
+                PushBtn { width: 120; danger: true; text: qsTr("Eliminar"); onClicked: lp.removeApp(lp.removing) }
             }
         }
     }
