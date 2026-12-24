@@ -14,6 +14,7 @@ Item {
     property int dir: 0
     property bool waiting: false
     readonly property bool running: leave.running || enter.running || waiting
+    readonly property bool leaving: leave.running       // aún se ve lo de antes
     signal swap()
     visible: false; width: 0; height: 0
     Translate { id: tr }
@@ -28,6 +29,7 @@ Item {
         enter.stop()
         if (!leave.running) leave.start()
     }
+    function now(d) { if (target) { leave.stop(); enter.stop(); dir = d || 0; target.opacity = 0; change() } }     // cambia ya; solo entra lo nuevo
     function change() { swap(); if (busy) { target.opacity = 0; waiting = true } else come() }
     function come() {
         waiting = false

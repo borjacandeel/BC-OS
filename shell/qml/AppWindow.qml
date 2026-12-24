@@ -219,10 +219,10 @@ Window {
 
         Rectangle {
             visible: Theme.gg && win.edgeFade
-            z: 1; x: frame.fs ? 0 : win.sidebarWidth; y: titlebar.y + titlebar.height; width: parent.width - x - 1; height: 14   // −1: sin tapar el filo derecho
+            z: 1; x: frame.fs ? 0 : win.sidebarWidth; y: titlebar.y + titlebar.height; width: parent.width - x - 1; height: 8   // −1: sin tapar el filo derecho; 8: lo que queda quieto debajo empieza ahí
             opacity: frame.fs && !frame.reveal ? 0 : 1
             // Línea finísima bajo la barra, solo sobre el contenido (macOS 27)
-            Rectangle { width: parent.width; height: 1; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.05) : "#E5E5E5" }
+            Line { width: parent.width; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.05) : "#E5E5E5" }
             gradient: Gradient {
                 GradientStop { position: 0.0; color: Qt.rgba(frame.color.r, frame.color.g, frame.color.b, 0.85) }
                 GradientStop { position: 1.0; color: Qt.rgba(frame.color.r, frame.color.g, frame.color.b, 0) }
