@@ -20,25 +20,18 @@ Item {
     visible: opacity > 0
     opacity: open ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durSheet * 0.6) } }
-    component Btn: Rectangle {
-        id: b
-        property string text
-        property bool primary: false
-        signal clicked()
-        width: Math.max(92, bt.implicitWidth + 30); height: 28; radius: 14
-        color: primary && enabled ? (bm.pressed ? Theme.accentSelected : Theme.accent) : bm.pressed ? Theme.fillHover : Theme.tileFill
-        opacity: enabled ? 1 : 0.45
-        Text { id: bt; anchors.centerIn: parent; text: b.text; color: b.primary && b.enabled ? "white" : Theme.textPrimary
-               font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: b.primary ? Font.DemiBold : Font.Normal }
-        MouseArea { id: bm; anchors.fill: parent; onClicked: b.clicked() }
-        KeyFocus { name: b.text; onPress: b.clicked() }
-    }
+    component Btn: PushBtn {}
     // Lo que el campo no se queda (Intro, Esc) no llega a la ventana de detrás
     Keys.onPressed: (e) => e.accepted = true
     SheetScrim { anchors.fill: parent; anchors.topMargin: -s.topInset; level: 0.4 }
     MouseArea { anchors.fill: parent; hoverEnabled: true; onWheel: (w) => w.accepted = true; onClicked: s.rejected() }
     Rectangle {
-        width: Math.min(s.sheetW, s.width - 24); height: body.y + body.height + 64; radius: Theme.sheetRadius
+        id: sheet
+        // Si aparece o se va una línea con la hoja puesta, crece o encoge en vez de saltar
+        readonly property real full: body.y + body.height + 64
+        property real tall: full
+        Behavior on tall { enabled: s.opacity === 1; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
+        width: Math.min(s.sheetW, s.width - 24); height: Math.round(tall); clip: Math.abs(tall - full) > 0.5; radius: Theme.sheetRadius
         anchors.horizontalCenter: parent.horizontalCenter
         y: s.open ? 20 : -40
         Behavior on y { NumberAnimation { duration: Theme.d(Theme.durSheet); easing: Theme.springSmooth } }

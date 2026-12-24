@@ -20,16 +20,17 @@ AppWindow {
     function ask(action, name) {
         pending = { action: action, name: name }
         if (Store.flathub || Store.passwordless || password !== "") run()
-        else { pwDialog.open = true; pwInput.text = ""; pwInput.forceActiveFocus() }
+        else { pw.text = ""; pwDialog.open = true; pw.input.forceActiveFocus() }
     }
     function run() {
         const p = pending
         pending = null
+        working = true
         if (p.action === "install") Store.install(p.name, password)
         else if (p.action === "remove") Store.remove(p.name, password)
         else Store.updateAll(password)
     }
-    Component.onCompleted: if (AppConfig.openArg === "updates") go("updates")
+    Component.onCompleted: if (AppConfig.openArg === "updates") { section = drawn = "updates" }
     // Acciones de los menús globales (Archivo ▸ Buscar, Visualización ▸ …, Tienda ▸ Actualizar)
     Connections {
         target: AppActions
@@ -43,6 +44,8 @@ AppWindow {
     }
     Connections {
         target: Store
+        function onBusyChanged() { if (!Store.busy) { win.working = false; Qt.callLater(win.settled) } }
+        function onStampChanged() { live.restart() }
         function onFinished(ok, action) {
             if (!ok) win.password = ""
             win.reload()
@@ -52,7 +55,16 @@ AppWindow {
 
     // ---- Interfaz tipo App Store (Golden Gate): barra lateral de borde a borde + contenido ----------
     property string section: "discover"     // discover | cat:<clave> | installed | updates | search
-    property string catTitle: ""
+    // Lo que se ve: cambia cuando la página anterior ya se ha apagado
+    property string drawn: "discover"
+    property string asked: ""               // lo buscado (el título no cambia mientras se escribe otra cosa)
+    property bool loading: false            // esperando la lista de una página recién abierta
+    property bool working: false            // instalando, quitando o actualizando (leer la lista también ocupa la Tienda)
+    readonly property bool listed: drawn !== "discover" && drawn !== "updates"
+    readonly property var order: ["search", "discover"].concat(categories.map(c => "cat:" + c.k), ["installed", "updates"])
+    Swap { id: pageSw; target: page; vertical: true; shift: 14; onSwap: { win.drawn = win.section; list.contentY = list.originY; win.load(true) } }
+    Timer { id: live; interval: 600 }       // tras instalar o quitar: los botones cambian con un fundido (al desplazar la lista, no)
+    function settled() { if (!Store.busy) loading = false }
     readonly property var featured: [
         { id: "firefox", name: "Firefox", desc: qsTr("Navegador web rápido y privado"), c: "#FF7139" },
         { id: "libreoffice-fresh", icon: "libreoffice-main", name: "LibreOffice", desc: qsTr("Documentos, hojas de cálculo y presentaciones"), c: "#18A303" },
@@ -73,10 +85,18 @@ AppWindow {
         { k: "utils", t: qsTr("Utilidades"), q: "utility", i: "accessories-calculator" }
     ]
     function go(s) {
+        const from = order.indexOf(section), same = s === section && (s !== "search" || field.text === asked)
         section = s
-        if (s === "installed") Store.listInstalled()
-        else if (s.indexOf("cat:") === 0) { const c = categories.find(x => x.k === s.substring(4)); catTitle = c.t; Store.search(c.q) }
-        else if (s === "search") Store.search(field.text)
+        if (same) { if (!pageSw.leaving) load(false) }
+        else pageSw.run(Math.sign(order.indexOf(s) - from))
+    }
+    function load(fresh) {
+        if (!listed) { loading = false; return }
+        if (fresh) loading = true
+        if (drawn === "installed") Store.listInstalled()
+        else if (drawn === "search") { asked = field.text; Store.search(asked) }
+        else Store.search(categories.find(x => "cat:" + x.k === drawn).q)
+        if (!Store.busy) loading = false
     }
 
     Rectangle {
@@ -89,11 +109,11 @@ AppWindow {
             y: win.titlebarHeight + 6; x: 10; width: parent.width - 20; spacing: 2
             Rectangle {
                 width: parent.width; height: 28; radius: 14; color: Theme.tileFill
-                Icon { x: 8; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 14; color: Theme.textSecondary }
-                FieldInset { radius: parent.radius; focused: false }   // hundido y anillo de foco, como macOS
+                Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 14; color: Theme.textSecondary }
+                FieldInset { radius: parent.radius; focused: field.activeFocus }   // hundido y anillo de foco, como macOS
                 TextInput {
                     cursorDelegate: TextCursor {}
-                    id: field; x: 28; width: parent.width - 34; anchors.verticalCenter: parent.verticalCenter
+                    id: field; x: 32; width: parent.width - 44; anchors.verticalCenter: parent.verticalCenter
                     color: Theme.textPrimary; selectionColor: Theme.textSelection; font.family: Theme.fontFamily; font.pixelSize: 13; clip: true
                     onAccepted: if (text !== "") win.go("search")
                     Text { x: 2; visible: !parent.text; text: qsTr("Buscar"); color: Theme.textSecondary; font: parent.font }
@@ -105,14 +125,14 @@ AppWindow {
                 property string sec
                 property string icon
                 property string label
-                property color tint: Theme.accent
                 width: parent ? parent.width : 200; height: 32; radius: 8
                 readonly property bool on: win.section === sec
-                color: on ? Theme.tileFill : (sm.containsMouse ? Qt.rgba(0.5, 0.5, 0.5, 0.08) : "transparent")
-                Icon { x: 9; anchors.verticalCenter: parent.verticalCenter; name: si.icon; size: 16; color: win.active ? si.tint : Theme.textSecondary }
-                Text { x: 34; anchors.verticalCenter: parent.verticalCenter; text: si.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13
-                       font.weight: si.on ? Font.DemiBold : Font.Normal }
-                MouseArea { id: sm; anchors.fill: parent; hoverEnabled: true; onClicked: win.go(si.sec) }
+                color: on ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.13) : Qt.rgba(0, 0, 0, 0.08)) : sm.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.14) : Theme.clear
+                Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: si.icon; size: 18; color: win.active ? Theme.accentText : Theme.textSecondary }
+                Text { x: 36; width: parent.width - 44; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: si.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
+                MouseArea { id: sm; anchors.fill: parent; onClicked: win.go(si.sec) }
+                KeyFocus { name: si.label; onPress: win.go(si.sec) }
             }
             SideItem { sec: "discover"; icon: "starred-fill-symbolic"; label: qsTr("Descubrir") }
             Text { leftPadding: 8; topPadding: 10; bottomPadding: 4; text: qsTr("Categorías"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.Bold }
@@ -128,23 +148,16 @@ AppWindow {
             SideItem { sec: "updates"; icon: "view-refresh-symbolic"; label: qsTr("Actualizaciones") }
         }
         // Origen del software
-        Row {
-            visible: Store.flatpakAvailable
-            anchors.bottom: parent.bottom; anchors.bottomMargin: 14; x: 12; spacing: 6
-            Repeater {
-                model: [qsTr("Arch"), qsTr("Flathub")]
-                Rectangle {
-                    required property var modelData
-                    required property int index
-                    width: srcT.implicitWidth + 20; height: 24; radius: 12
-                    color: (index === 1) === Store.flathub ? Theme.accent : Theme.tileFill
-                    Text { id: srcT; anchors.centerIn: parent; text: modelData; color: (index === 1) === Store.flathub ? "white" : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
-                    MouseArea { anchors.fill: parent; onClicked: { Store.flathub = index === 1; win.go(win.section === "discover" ? "discover" : win.section) } }
-                }
-            }
+        Segmented {
+            visible: Store.flatpakAvailable; equal: true; minSeg: 97
+            anchors.bottom: parent.bottom; anchors.bottomMargin: 12; x: 10
+            options: [ { k: false, t: qsTr("Arch") }, { k: true, t: qsTr("Flathub") } ]
+            current: Store.flathub
+            onPicked: (k) => { if (Store.flathub === k) return; Store.flathub = k; if (win.section !== "discover" && win.section !== "updates") pageSw.run(k ? 1 : -1) }
         }
     }
 
+    component Word: Text { anchors.centerIn: parent; visible: opacity > 0; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold }
     // Botón «Obtener» de App Store: cápsula gris con texto del color de resalte
     component GetButton: Rectangle {
         id: gb
@@ -152,14 +165,19 @@ AppWindow {
         property bool onBanner: false      // sobre el banner de color: cápsula blanca (como App Store)
         // Instalada o no según la base de datos local (se vuelve a mirar tras cada instalación)
         property bool installed: Store.stamp >= 0 && pkg !== "" && Store.isInstalled(pkg)
-        width: Math.max(72, gt.implicitWidth + 28); height: 26; radius: 13
-        color: onBanner ? Qt.rgba(1, 1, 1, 0.92) : Theme.lightUi ? "#EEEEF0" : Qt.rgba(1, 1, 1, 0.12)
-        opacity: Store.busy ? 0.5 : 1
+        property real t: installed ? 1 : 0          // de «Obtener» a «Quitar»: uno se funde en el otro y la cápsula cambia de ancho
+        Behavior on t { enabled: live.running; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
+        width: Math.round(Math.max(72, g0.implicitWidth + 28) * (1 - t) + Math.max(72, g1.implicitWidth + 28) * t); height: 26; radius: 13
+        color: onBanner ? Qt.rgba(1, 1, 1, 0.92) : Theme.lightUi ? (gbM.containsMouse ? "#E2E2E5" : "#EEEEF0") : Qt.rgba(1, 1, 1, gbM.containsMouse ? 0.18 : 0.12)
+        Behavior on color { ColorAnimation { duration: Theme.tFast } }
+        opacity: win.working ? 0.5 : 1
+        Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
         scale: gbM.pressed ? 0.94 : 1
         Behavior on scale { NumberAnimation { duration: Theme.tPress } }
-        Text { id: gt; anchors.centerIn: parent; text: gb.installed ? qsTr("Quitar") : qsTr("Obtener"); color: gb.installed ? (gb.onBanner ? "#3C3C43" : Theme.textSecondary) : (gb.onBanner ? "#0A64D6" : Theme.accentText)
-               font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold }
-        MouseArea { id: gbM; anchors.fill: parent; enabled: !Store.busy; onClicked: win.ask(gb.installed ? "remove" : "install", gb.pkg) }
+        Word { id: g0; opacity: 1 - gb.t; text: qsTr("Obtener"); color: gb.onBanner ? "#0A64D6" : Theme.accentText }
+        Word { id: g1; opacity: gb.t; text: qsTr("Quitar"); color: gb.onBanner ? "#3C3C43" : Theme.textSecondary }
+        MouseArea { id: gbM; anchors.fill: parent; enabled: !win.working; hoverEnabled: true; onClicked: win.ask(gb.installed ? "remove" : "install", gb.pkg) }
+        KeyFocus { name: gb.installed ? g1.text : g0.text; onPress: if (!win.working) win.ask(gb.installed ? "remove" : "install", gb.pkg) }
     }
     component AppTile: Rectangle {
         id: at
@@ -180,9 +198,11 @@ AppWindow {
     Item {
         id: content
         x: side.width; width: parent.width - side.width; height: parent.height
+        Item {
+        id: page; anchors.fill: parent
         // ---- Descubrir ----
         Flickable {
-            visible: win.section === "discover"
+            visible: win.drawn === "discover"
             id: discFlick
             OverlayScroll { flick: discFlick }
             EdgeFade { flick: discFlick; visible: discFlick.visible }
@@ -193,14 +213,15 @@ AppWindow {
                 // Destacado (banner)
                 Item {
                     width: parent.width; height: 190
-                    RoundGrad { id: banner; visible: photo.status !== Image.Ready; anchors.fill: parent; radius: 14; horizontal: true; from: "#2C1F6B"; to: "#0A4FA8" }
-                    Image { id: photo; anchors.fill: parent; asynchronous: true; smooth: !banner.hold
+                    RoundGrad { id: banner; visible: photo.opacity < 1; anchors.fill: parent; radius: 14; horizontal: true; from: "#2C1F6B"; to: "#0A4FA8" }
+                    Image { id: photo; opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
+                            anchors.fill: parent; asynchronous: true; smooth: !banner.hold
                             // Foto y degradado en una sola imagen (dos capas grandes escaladas costaban el doble). Redondeada en origen (sin «clip», que dejaba las esquinas de la foto fuera de la curva); solo la parte baja
                             sourceSize: Qt.size(banner.px.width, 190); // En Retina el recurso incluido (1280 px) se quedaba corto: el fondo a resolución completa
                             property bool falta: false; onStatusChanged: if (status === Image.Error) falta = true
                             source: banner.px.width < 1 ? "" : "image://redonda/14@" + banner.px.width + "~2C1F6B~0A4FA8~55~150/100/" + (Screen.devicePixelRatio > 1.2 && !falta ? "/usr/share/bc/wallpapers/liquid-abismo.jpg" : ":/BCShell/assets/wallpaper-default.png") }
                     Column {
-                        x: 24; anchors.verticalCenter: parent.verticalCenter; spacing: 6
+                        x: 24; y: Math.round((parent.height - height) / 2); spacing: 6
                         Text { text: qsTr("APP DESTACADA"); color: Qt.rgba(1, 1, 1, 0.75); font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.Bold }
                         Text { text: "LibreOffice"; color: "white"; font.family: Theme.displayFor(28); font.pixelSize: 26; font.letterSpacing: Theme.track(28); font.weight: Font.Bold }
                         Text { text: qsTr("La suite ofimática libre, lista para tus documentos."); color: Qt.rgba(1, 1, 1, 0.85); font.family: Theme.fontFamily; font.pixelSize: 13 }
@@ -217,6 +238,7 @@ AppWindow {
                         model: win.featured
                         Item {
                             required property var modelData
+                            required property int index
                             width: (disc.width - 18 * (featGrid.columns - 1)) / featGrid.columns; height: 76
                             AppTile { anchors.verticalCenter: parent.verticalCenter; letter: modelData.name.charAt(0); tint: modelData.c; icon: modelData.icon || modelData.id }
                             Column {
@@ -225,7 +247,7 @@ AppWindow {
                                 Text { text: modelData.desc; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; width: Math.min(Math.ceil(implicitWidth), parent.width); elide: Text.ElideRight; maximumLineCount: 2; wrapMode: Text.Wrap }
                             }
                             GetButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; pkg: modelData.id }
-                            Rectangle { x: 68; anchors.bottom: parent.bottom; width: parent.width - 68; height: 1; color: Theme.hairline }
+                            Line { x: 68; y: parent.height - 1; width: parent.width - 68; visible: index < win.featured.length - ((win.featured.length - 1) % featGrid.columns + 1) }
                         }
                     }
                 }
@@ -233,16 +255,21 @@ AppWindow {
         }
         // ---- Listas (búsqueda, categoría, instaladas) ----
         Text {
-            visible: win.section !== "discover" && win.section !== "updates"
-            x: 28; y: 18; color: Theme.textPrimary; font.family: Theme.displayFor(26); font.pixelSize: 26; font.letterSpacing: Theme.track(26); font.weight: Font.Bold
-            text: win.section === "installed" ? qsTr("Instaladas") : (win.section === "search" ? qsTr("Resultados de «%1»").arg(field.text) : win.catTitle)
+            visible: win.listed
+            x: 28; y: 18; width: parent.width - 56; elide: Text.ElideRight; color: Theme.textPrimary; font.family: Theme.displayFor(26); font.pixelSize: 26; font.letterSpacing: Theme.track(26); font.weight: Font.Bold
+            text: win.drawn === "installed" ? qsTr("Instaladas") : win.drawn === "search" ? qsTr("Resultados de «%1»").arg(win.asked) : (win.categories.find(c => "cat:" + c.k === win.drawn) || { t: "" }).t
         }
         ListView {
             id: list
             OverlayScroll { flick: list }
             EdgeFade { flick: list; visible: list.visible }
-            visible: win.section !== "discover" && win.section !== "updates"
-            x: 18; y: 64; width: parent.width - 36; height: parent.height - 64 - 12
+            visible: win.listed
+            opacity: win.loading ? 0 : 1
+            Behavior on opacity { enabled: !win.loading; NumberAnimation { duration: Theme.tBase } }
+            add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.tSlow; easing.type: Easing.OutQuad } }
+            remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.tPress } }
+            displaced: Transition { NumberAnimation { properties: "x,y"; duration: Theme.tSlow; easing: Theme.springSmooth } NumberAnimation { property: "opacity"; to: 1; duration: Theme.tFast } }
+            x: 18; y: 64; width: parent.width - 36; height: parent.height - 64; bottomMargin: 12
             clip: true; model: Store; reuseItems: true; boundsBehavior: Flickable.DragAndOvershootBounds
             // Deslizar para actualizar: tirar de la lista hacia abajo más de 70 pt y soltar vuelve a cargarla
             property bool armed: false
@@ -256,24 +283,34 @@ AppWindow {
             Timer { id: reloadGuard; interval: 1200; onTriggered: if (!Store.busy) list.reloading = false; else restart() }
             delegate: Item {
                 width: list.width; height: 72
+                ListView.onReused: opacity = 1
                 AppTile { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 48; height: 48; radius: 12; letter: model.name.charAt(0).toUpperCase(); icon: model.name
                           tint: Qt.hsla((model.name.charCodeAt(0) * 53 % 360) / 360, 0.55, 0.45, 1) }
                 Column {
                     x: 72; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 72 - 110
                     Text { text: model.name; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.DemiBold; width: parent.width; elide: Text.ElideRight }
-                    Text { text: model.desc; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12; width: parent.width; elide: Text.ElideRight }
+                    Text { visible: text !== ""; text: model.desc; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12; width: parent.width; elide: Text.ElideRight }
                     Text { text: model.version + (model.repo !== "" ? " · " + model.repo : ""); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
                 }
                 GetButton { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; pkg: model.id; installed: model.installed || (Store.stamp >= 0 && Store.isInstalled(model.id)) }
-                Rectangle { x: 72; anchors.bottom: parent.bottom; width: parent.width - 72; height: 1; color: Theme.hairline }
+                Line { x: 72; y: parent.height - 1; width: parent.width - 82; visible: index < list.count - 1 }
             }
+        }
+        // Mientras llega la lista (si tarda) y cuando no hay nada
+        Item {
+            anchors.fill: list; visible: win.listed
             Column {
-                visible: Store.count === 0; anchors.centerIn: parent; spacing: 12
-                Spinner { visible: Store.busy; size: 24; anchors.horizontalCenter: parent.horizontalCenter }
-                Text { visible: Store.busy; anchors.horizontalCenter: parent.horizontalCenter; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 15; text: qsTr("Buscando…") }
-                EmptyState { visible: !Store.busy; width: 340; icon: win.section === "installed" ? "browser-download-symbolic" : Icons.search
-                             title: win.section === "installed" ? qsTr("No hay software instalado") : qsTr("Sin resultados") }
+                anchors.centerIn: parent; spacing: 12
+                property bool late: false
+                Timer { interval: 220; running: win.loading; onTriggered: parent.late = true }
+                opacity: win.loading && late ? 1 : 0; visible: opacity > 0
+                Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
+                onVisibleChanged: if (!visible) late = false
+                Spinner { size: 24; anchors.horizontalCenter: parent.horizontalCenter }
+                Text { anchors.horizontalCenter: parent.horizontalCenter; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 15; text: qsTr("Buscando…") }
             }
+            EmptyState { anchors.centerIn: parent; visible: Store.count === 0 && !win.loading && !Store.busy; icon: win.drawn === "installed" ? "browser-download-symbolic" : Icons.search
+                         title: win.drawn === "installed" ? qsTr("No hay software instalado") : qsTr("Sin resultados") }
         }
         // Indicador de «deslizar para actualizar»: aparece al tirar y gira mientras se carga
         Spinner {
@@ -287,19 +324,17 @@ AppWindow {
         }
         // ---- Actualizaciones ----
         Column {
-            visible: win.section === "updates"
+            visible: win.drawn === "updates"
             x: 28; y: 18; width: parent.width - 56; spacing: 14
             Text { text: qsTr("Actualizaciones"); color: Theme.textPrimary; font.family: Theme.displayFor(26); font.pixelSize: 26; font.letterSpacing: Theme.track(26); font.weight: Font.Bold }
             Text { width: parent.width; wrapMode: Text.Wrap; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 13
                    text: qsTr("Actualiza BC OS y todas las apps instaladas desde los repositorios de BC OS y de Arch Linux.") }
+            PushBtn { primary: true; height: 30; text: qsTr("Actualizar todo"); enabled: !Store.busy; onClicked: win.ask("update", "") }
             Rectangle {
-                width: ut.implicitWidth + 32; height: 30; radius: 15; color: Theme.accent; opacity: Store.busy ? 0.5 : 1
-                Text { id: ut; anchors.centerIn: parent; text: qsTr("Actualizar todo"); color: "white"; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold }
-                MouseArea { anchors.fill: parent; enabled: !Store.busy; onClicked: win.ask("update", "") }
-            }
-            Rectangle {
-                visible: Store.log !== ""
-                width: parent.width; height: 220; radius: 10; color: Theme.dark ? Qt.rgba(0, 0, 0, 0.35) : "#F2F2F4"; clip: true
+                property real t: Store.log !== "" ? 1 : 0
+                Behavior on t { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
+                visible: t > 0; opacity: t
+                width: parent.width; height: Math.round(220 * t); radius: 10; color: Theme.dark ? Qt.rgba(0, 0, 0, 0.35) : "#F2F2F4"; clip: true
                 Flickable {
                     id: lf; anchors.fill: parent; anchors.margins: 10; contentHeight: logText.height; clip: true
                     onContentHeightChanged: contentY = Math.max(0, contentHeight - height)
@@ -307,58 +342,29 @@ AppWindow {
                 }
             }
         }
+        }
     }
 
-    Item {
+    FileSheet {
         id: pwDialog
-        property bool open: false
-        anchors.fill: parent
-        z: 50
-        visible: opacity > 0
-        opacity: open ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
-        SheetScrim { anchors.fill: parent; anchors.topMargin: -win.titlebarHeight; level: 1 }
-        MouseArea { anchors.fill: parent; onClicked: { pwDialog.open = false; win.pending = null } }
-        Rectangle {
-            width: 380; height: 170; radius: Theme.sheetRadius; anchors.centerIn: parent
-            color: Theme.popupFill; border.width: 1; border.color: Theme.hairline
-            MouseArea { anchors.fill: parent }
-            Text { x: 22; y: 18; text: qsTr("Se necesita tu contraseña"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 17; font.weight: Font.DemiBold }
-            Text { x: 22; y: 44; width: parent.width - 44; wrapMode: Text.WordWrap
-                   text: qsTr("Para instalar o quitar software hace falta permiso de administrador."); color: Theme.textSecondary
-                   font.family: Theme.fontFamily; font.pixelSize: 13 }
-            Rectangle {
-                x: 22; y: 84; width: parent.width - 44; height: 32; radius: 8; color: Theme.tileFill
-                TextInput {
-                    cursorDelegate: TextCursor {}
-                    id: pwInput
-                    anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 10; verticalAlignment: TextInput.AlignVCenter
-                    echoMode: TextInput.Password; passwordCharacter: "•"
-                    color: Theme.textPrimary; selectionColor: Theme.textSelection
-                    font.family: Theme.fontFamily; font.pixelSize: 16
-                    onAccepted: { if (text !== "") { win.password = text; pwDialog.open = false; win.run() } }
-                    Keys.onEscapePressed: { pwDialog.open = false; win.pending = null }
-                }
-                CapsMark { input: pwInput; anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter }
-            }
-            Row {
-                anchors.right: parent.right; anchors.rightMargin: 22; anchors.bottom: parent.bottom; anchors.bottomMargin: 14; spacing: 10
-                Rectangle { width: 92; height: 28; radius: 14; color: Theme.tileFill
-                    Text { anchors.centerIn: parent; text: qsTr("Cancelar"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 14 }
-                    MouseArea { anchors.fill: parent; onClicked: { pwDialog.open = false; win.pending = null } } }
-                Rectangle { width: 92; height: 28; radius: 14; color: Theme.accent
-                    Text { anchors.centerIn: parent; text: qsTr("Aceptar"); color: Theme.white; font.family: Theme.fontFamily; font.pixelSize: 14; font.weight: Font.DemiBold }
-                    MouseArea { anchors.fill: parent; onClicked: pwInput.accepted() } }
-            }
-        }
+        anchors.fill: parent; z: 50; topInset: win.titlebarHeight
+        title: qsTr("Se necesita tu contraseña")
+        okEnabled: pw.text !== ""
+        onRejected: { open = false; win.pending = null }
+        onAccepted: if (pw.text !== "") { win.password = pw.text; open = false; win.run() }
+        Text { width: parent.width; wrapMode: Text.WordWrap; text: qsTr("Para instalar o quitar software hace falta permiso de administrador."); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 13 }
+        SheetField { id: pw; caps: true; input.echoMode: TextInput.Password; input.passwordCharacter: "•"; onAccepted: pwDialog.accepted(); onRejected: pwDialog.rejected() }
     }
 
     // Instalando o quitando: cápsula abajo con barra indeterminada de franjas animadas (como macOS)
     Rectangle {
         z: 40
-        visible: opacity > 0; opacity: Store.busy ? 1 : 0
+        id: workPill
+        readonly property bool up: Store.busy && win.working
+        visible: opacity > 0; opacity: up ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
-        anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 18
+        transform: Translate { y: workPill.up ? 0 : 16; Behavior on y { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } } }
+        anchors.horizontalCenter: parent.horizontalCenter; anchors.horizontalCenterOffset: 110; anchors.bottom: parent.bottom; anchors.bottomMargin: 18
         width: 300; height: 52; radius: 14
         color: Theme.popupFill; border.width: 1; border.color: Theme.hairline
         Text { x: 16; y: 8; text: qsTr("Instalando o quitando software…"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
@@ -367,7 +373,7 @@ AppWindow {
             x: 16; y: 30; width: parent.width - 32; height: 8; radius: 4; clip: true
             color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.55)
             property real shift: 0
-            NumberAnimation on shift { running: Store.busy; from: 0; to: 16; duration: 700; loops: Animation.Infinite }
+            NumberAnimation on shift { running: workPill.visible; from: 0; to: 16; duration: 700; loops: Animation.Infinite }
             Repeater {
                 model: Math.ceil(stripes.width / 16) + 3
                 Rectangle { required property int index

@@ -56,6 +56,7 @@ signals:
 
 private:
     int m_stamp = 0;
+    void setRows(const QList<Pkg> &rows);
     void runRead(const QStringList &args, std::function<void(const QString &)> done);
     void runPrivileged(const QStringList &pacmanArgs, const QString &password, const QString &action);
     void runPolkit(const QStringList &args, const QString &action);
