@@ -102,3 +102,11 @@ tesseract-data-spa
 tesseract-data-eng
 # Lector de huellas (Ajustes ▸ Huella y contraseña; ventana de autorización)
 fprintd
+# Impresoras: CUPS a demanda, búsqueda en la red (Avahi) y por USB sin controladores (ipp-usb)
+cups
+cups-filters
+avahi
+nss-mdns
+ipp-usb
+# VPN: OpenVPN en NetworkManager (WireGuard ya va incluido)
+networkmanager-openvpn

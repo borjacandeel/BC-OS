@@ -6,8 +6,10 @@
 // Lienzo 32×32 (tamaño nominal Xcursor 24). Sin filtros ni transform: cada fotograma lleva sus
 // coordenadas finales. Escribe icons/mcmojave/espera/espera-NN.svg y icons/mcmojave/progreso/progreso-NN.svg.
 //   node scripts/authoring/cursor-espera.mjs
+// Al importarlo no escribe nada: cursores.mjs (BC-cursors, SPEC §7.13) reutiliza el anillo.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { f } from '../lib/geom.mjs';
 import { ROOT } from '../lib/spec.mjs';
 
@@ -33,7 +35,7 @@ const annulus = (cx, cy, ro, ri) =>
  * head = ángulo de la cabeza del cometa. La cola (210°) se construye con arcos superpuestos que
  * empiezan todos en la cabeza: la opacidad se acumula hacia la cabeza sin costuras.
  */
-function spinner(cx, cy, s, head) {
+export function spinner(cx, cy, s, head) {
   const ro = 12.75 * s, ri = 5.75 * s;            // contorno oscuro
   const to = 12 * s, ti = 6.5 * s;                 // pista
   const rc = (to + ti) / 2, w = to - ti;          // eje y grosor del cometa
@@ -59,16 +61,18 @@ const ARROW_SVG =
   `<path d="${ARROW}" fill="#151515" stroke="#FDFDFD" stroke-width="2" stroke-linejoin="round"/>` +
   `<path d="${ARROW}" fill="#151515"/>`;
 
-const svg = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">${body}</svg>\n`;
+export const svg = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">${body}</svg>\n`;
 
-const DIR_W = path.join(ROOT, 'mcmojave', 'espera');
-const DIR_P = path.join(ROOT, 'mcmojave', 'progreso');
-fs.mkdirSync(DIR_W, { recursive: true });
-fs.mkdirSync(DIR_P, { recursive: true });
-for (let i = 0; i < FRAMES; i++) {
-  const n = String(i + 1).padStart(2, '0');
-  const head = i * STEP;
-  fs.writeFileSync(path.join(DIR_W, `espera-${n}.svg`), svg(spinner(16, 16, 1, head)));
-  fs.writeFileSync(path.join(DIR_P, `progreso-${n}.svg`), svg(ARROW_SVG + spinner(23, 23, 0.55, head)));
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const DIR_W = path.join(ROOT, 'mcmojave', 'espera');
+  const DIR_P = path.join(ROOT, 'mcmojave', 'progreso');
+  fs.mkdirSync(DIR_W, { recursive: true });
+  fs.mkdirSync(DIR_P, { recursive: true });
+  for (let i = 0; i < FRAMES; i++) {
+    const n = String(i + 1).padStart(2, '0');
+    const head = i * STEP;
+    fs.writeFileSync(path.join(DIR_W, `espera-${n}.svg`), svg(spinner(16, 16, 1, head)));
+    fs.writeFileSync(path.join(DIR_P, `progreso-${n}.svg`), svg(ARROW_SVG + spinner(23, 23, 0.55, head)));
+  }
+  console.log(`escritos ${FRAMES} fotogramas en mcmojave/espera y mcmojave/progreso`);
 }
-console.log(`escritos ${FRAMES} fotogramas en mcmojave/espera y mcmojave/progreso`);

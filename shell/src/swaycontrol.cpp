@@ -1,3 +1,4 @@
+#include "pointer.h"
 #include "swaycontrol.h"
 #include <utility>
 #include <QMetaMethod>
@@ -392,8 +393,8 @@ void SwayControl::hyprConnect() {
     m_hyprEvents.connectToServer(path);
     m_cursorAnim.setInterval(55);
     connect(&m_cursorAnim, &QTimer::timeout, this, [this] {
-        const int base = qMax(16, qEnvironmentVariableIntValue("XCURSOR_SIZE") ? qEnvironmentVariableIntValue("XCURSOR_SIZE") : 24);
-        const QString theme = qEnvironmentVariable("XCURSOR_THEME", "McMojave-cursors");
+        // Tema y tamaño elegidos en Ajustes ▸ Accesibilidad ▸ Puntero (se leen al empezar a agitar)
+        const int base = m_cursorBase; const QString theme = m_cursorTheme;
         const bool grow = m_lastShake.isValid() && m_lastShake.elapsed() < 700;
         // Pocos pasos (Hyprland recarga el tema en cada cambio de tamaño): 24 → 48 → 72 → 96 y vuelta en 4
         const int target = grow ? base * 4 : base;
@@ -447,6 +448,7 @@ void SwayControl::hyprCascade(const QString &addr) {
 void SwayControl::shakeCursor() {
     if (!m_shakeEnabled || !m_hypr) return;
     m_lastShake.start();
+    if (!m_cursorAnim.isActive()) m_cursorTheme = Pointer::current(&m_cursorBase);
     if (!m_cursorAnim.isActive()) m_cursorAnim.start();
 }
 

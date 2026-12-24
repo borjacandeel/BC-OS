@@ -519,6 +519,18 @@
         <source>Ir a la carpeta…</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Imprimir…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>VPN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Impresoras</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AssistantCore</name>
@@ -1849,6 +1861,10 @@
         <source>Silenciar %1</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Conectando…</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>DesktopIcons</name>
@@ -2848,6 +2864,10 @@
         <source>%1 de %2 seleccionados</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Imprimir…</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Fingerprints</name>
@@ -3287,7 +3307,7 @@ Antes de seguir, guarda una copia de lo que tengas en el disco: la instalación 
     <message>
         <source>BC OS es software libre. El código propio de BC OS se distribuye bajo la licencia GNU GPL versión 3 o posterior: puedes usarlo, estudiarlo, compartirlo y modificarlo, siempre que mantengas esas mismas libertades para los demás.
 
-Incluye programas de Arch Linux y de otros proyectos, cada uno con su licencia (GPL, LGPL, MIT, BSD, Apache y otras); las encontrarás en /usr/share/licenses. Los iconos MacOS-Like, el tema MacTahoe y el cursor McMojave son GPL-3.0.
+Incluye programas de Arch Linux y de otros proyectos, cada uno con su licencia (GPL, LGPL, MIT, BSD, Apache y otras); las encontrarás en /usr/share/licenses. Los iconos MacOS-Like y el tema MacTahoe son GPL-3.0.
 
 BC OS se ofrece TAL CUAL, SIN NINGUNA GARANTÍA, en la medida permitida por la ley. Esta es una versión beta: úsala bajo tu responsabilidad y guarda copia de tus datos.
 
@@ -4141,6 +4161,14 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <source>Diccionario · Wikcionario</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Nota</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Imprimir</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>NotifIcon</name>
@@ -4638,6 +4666,207 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Modificado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Imprimir</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PrintSheet</name>
+    <message>
+        <source>Imprimir</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Guardar como PDF…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Carta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Legal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Guardar como PDF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Página anterior</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 de %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Página siguiente</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Impresora</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir impresora…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ninguna</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lista</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Estado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copias</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Páginas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Todas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Algunas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cuáles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blanco y negro</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Doble cara</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tamaño del papel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enviando a la impresora…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No hay ninguna impresora. Puedes guardarlo como PDF o añadir una en Ajustes ▸ Impresoras.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Printers</name>
+    <message>
+        <source>Papel atascado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sin papel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tapa abierta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sin tinta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sin conexión</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apagada</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Falta el controlador</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Queda poca tinta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Queda poco papel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>En pausa</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Imprimiendo…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lista</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Detenido</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>En espera</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se pudo buscar impresoras</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se pudo añadir «%1»</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dirección no válida</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se pudo preparar el documento</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n documentos</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No se pudo imprimir</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Documento</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se pudo guardar el PDF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Página de prueba</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No hay controlador para «%1». Instala «gutenprint» o «hplip» desde la Tienda y vuelve a añadirla.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -6231,6 +6460,265 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <source>Silenciar %1</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>VPN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Impresoras</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cortafuegos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tamaño del puntero</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Color del puntero</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>WireGuard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>OpenVPN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bloquear todas las conexiones entrantes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Modo oculto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Puertos permitidos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir impresora</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Impresora predeterminada</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nivel de tinta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cola de impresión</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Negro</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blanco</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gris</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Color del contorno</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Color del relleno</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Volver al puntero normal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Activado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Conéctate a la red del trabajo o navega con un proveedor de VPN. Solo hace falta el archivo que te den: .conf (WireGuard) u .ovpn (OpenVPN).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Conectando…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No conectar al iniciar sesión</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Conectar al iniciar sesión</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Usuario y contraseña…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eliminar…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>¿Eliminar «%1»?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Entrar en «%1»</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Usuario</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir con un archivo…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Archivo de la VPN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mientras está conectada, aparece un símbolo en la barra de menús. Las contraseñas se guardan en el equipo y solo las lee el sistema.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Decide qué puede entrar en este equipo desde la red. Lo que tú abres (webs, descargas, juegos) funciona siempre.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Este equipo tiene reglas propias en /etc/nftables.conf: BC OS no las cambia.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Modo oculto (no responde a quien busque equipos en la red)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Permitir conexiones a</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>solo desde tu red</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Impresoras y equipos de la red local</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quitar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir puerto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Los cambios piden la contraseña de administrador. Un rango se escribe con guion: 5000-5010.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>El servicio de impresión no está en marcha. Actualiza el sistema con «sudo bc-actualizar» y reinicia.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No hay impresoras</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Las de tu red y las USB se añaden con un clic.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n documento(s) en cola</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Predeterminada</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Modelo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Documento</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>¿Eliminar esta impresora?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Usar como predeterminada</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Página de prueba</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reanudar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pausar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir impresora…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Impresoras cercanas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>USB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buscando impresoras…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se ha encontrado ninguna</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buscar otra vez</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dirección IP o nombre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Con Ctrl+P se imprime desde Archivos, Vista previa y Notas. Casi todas las impresoras de los últimos diez años funcionan sin instalar nada.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Spotlight</name>
@@ -6583,6 +7071,45 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Algún programa la está usando. Cierra sus archivos y vuelve a intentarlo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Vpn</name>
+    <message>
+        <source>No se pudo leer el archivo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>El archivo no es de WireGuard ni de OpenVPN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Falta el complemento de OpenVPN (networkmanager-openvpn)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hace falta un administrador</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Usuario o contraseña incorrectos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>El servidor no responde</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>El archivo tiene algún dato que no es válido</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se pudo conectar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se pudo guardar la contraseña</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

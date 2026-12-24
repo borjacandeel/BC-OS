@@ -2259,5 +2259,347 @@
       "assistant"
     ],
     "category": "apps"
+  },
+  "network-vpn": {
+    "es": "VPN",
+    "tags": [
+      "vpn",
+      "red privada",
+      "túnel",
+      "globo",
+      "candado",
+      "network",
+      "private"
+    ],
+    "category": "status"
+  },
+  "firewall": {
+    "es": "Cortafuegos",
+    "tags": [
+      "cortafuegos",
+      "escudo",
+      "llama",
+      "fuego",
+      "seguridad",
+      "red",
+      "firewall"
+    ],
+    "category": "status"
+  },
+  "hourglass": {
+    "es": "Tiempo de uso",
+    "tags": [
+      "tiempo de uso",
+      "reloj de arena",
+      "límite",
+      "espera",
+      "hourglass"
+    ],
+    "category": "status"
+  },
+  "security-warning": {
+    "es": "Aviso de seguridad",
+    "tags": [
+      "seguridad",
+      "escudo",
+      "aviso",
+      "riesgo",
+      "security",
+      "warning"
+    ],
+    "category": "status"
+  },
+  "security-ok": {
+    "es": "Seguridad correcta",
+    "tags": [
+      "seguridad",
+      "escudo",
+      "protegido",
+      "correcto",
+      "security",
+      "ok"
+    ],
+    "category": "status"
+  },
+  "verification-code": {
+    "es": "Código de verificación",
+    "tags": [
+      "código",
+      "verificación",
+      "dos pasos",
+      "contraseñas",
+      "cuenta atrás",
+      "2fa",
+      "otp"
+    ],
+    "category": "status"
+  },
+  "mail-unread": {
+    "es": "Mensaje sin leer",
+    "tags": [
+      "correo",
+      "mensaje",
+      "sobre",
+      "sin leer",
+      "mail",
+      "unread",
+      "email"
+    ],
+    "category": "status"
+  },
+  "contact": {
+    "es": "Contacto",
+    "tags": [
+      "contacto",
+      "persona",
+      "perfil",
+      "cuenta",
+      "contact",
+      "person"
+    ],
+    "category": "status"
+  },
+  "heart": {
+    "es": "Me gusta",
+    "tags": [
+      "corazón",
+      "favorito",
+      "me gusta",
+      "fotos",
+      "heart",
+      "favorite"
+    ],
+    "category": "actions"
+  },
+  "flag": {
+    "es": "Marcar",
+    "tags": [
+      "bandera",
+      "marcar",
+      "indicador",
+      "seguimiento",
+      "flag"
+    ],
+    "category": "actions"
+  },
+  "crop": {
+    "es": "Recortar",
+    "tags": [
+      "recortar",
+      "encuadrar",
+      "foto",
+      "crop"
+    ],
+    "category": "actions"
+  },
+  "rotate-left": {
+    "es": "Girar a la izquierda",
+    "tags": [
+      "girar",
+      "rotar",
+      "izquierda",
+      "foto",
+      "rotate",
+      "left"
+    ],
+    "category": "actions"
+  },
+  "photo-adjust": {
+    "es": "Ajustes de la foto",
+    "tags": [
+      "ajustar",
+      "deslizadores",
+      "luz",
+      "color",
+      "foto",
+      "adjust",
+      "sliders"
+    ],
+    "category": "actions"
+  },
+  "photo-filters": {
+    "es": "Filtros de la foto",
+    "tags": [
+      "filtros",
+      "círculos",
+      "color",
+      "foto",
+      "filters"
+    ],
+    "category": "actions"
+  },
+  "flip-horizontal": {
+    "es": "Voltear en horizontal",
+    "tags": [
+      "voltear",
+      "espejo",
+      "horizontal",
+      "foto",
+      "flip",
+      "mirror"
+    ],
+    "category": "actions"
+  },
+  "mail-reply": {
+    "es": "Responder",
+    "tags": [
+      "responder",
+      "correo",
+      "flecha",
+      "mail",
+      "reply"
+    ],
+    "category": "actions"
+  },
+  "mail-reply-all": {
+    "es": "Responder a todos",
+    "tags": [
+      "responder a todos",
+      "correo",
+      "flecha",
+      "mail",
+      "reply all"
+    ],
+    "category": "actions"
+  },
+  "mail-forward": {
+    "es": "Reenviar",
+    "tags": [
+      "reenviar",
+      "correo",
+      "flecha",
+      "mail",
+      "forward"
+    ],
+    "category": "actions"
+  },
+  "mail-attachment": {
+    "es": "Adjunto",
+    "tags": [
+      "adjunto",
+      "adjuntar",
+      "clip",
+      "correo",
+      "mail",
+      "attachment"
+    ],
+    "category": "actions"
+  },
+  "mail-archive": {
+    "es": "Archivar",
+    "tags": [
+      "archivar",
+      "archivo",
+      "caja",
+      "correo",
+      "mail",
+      "archive"
+    ],
+    "category": "actions"
+  },
+  "mail-spam": {
+    "es": "Correo no deseado",
+    "tags": [
+      "no deseado",
+      "basura",
+      "sobre",
+      "correo",
+      "spam",
+      "junk"
+    ],
+    "category": "actions"
+  },
+  "compose": {
+    "es": "Redactar",
+    "tags": [
+      "redactar",
+      "escribir",
+      "nuevo mensaje",
+      "lápiz",
+      "compose",
+      "write"
+    ],
+    "category": "actions"
+  },
+  "camera-timer": {
+    "es": "Temporizador",
+    "tags": [
+      "temporizador",
+      "cronómetro",
+      "cámara",
+      "cuenta atrás",
+      "timer"
+    ],
+    "category": "actions"
+  },
+  "record": {
+    "es": "Grabar",
+    "tags": [
+      "grabar",
+      "vídeo",
+      "cámara",
+      "obturador",
+      "record"
+    ],
+    "category": "actions"
+  },
+  "photo-album": {
+    "es": "Álbum de fotos",
+    "tags": [
+      "álbum",
+      "fotos",
+      "colección",
+      "album",
+      "photos"
+    ],
+    "category": "places"
+  },
+  "mail-inbox": {
+    "es": "Bandeja de entrada",
+    "tags": [
+      "bandeja",
+      "entrada",
+      "recibidos",
+      "correo",
+      "mail",
+      "inbox"
+    ],
+    "category": "places"
+  },
+  "mail-drafts": {
+    "es": "Borradores",
+    "tags": [
+      "borradores",
+      "hoja",
+      "lápiz",
+      "correo",
+      "mail",
+      "drafts"
+    ],
+    "category": "places"
+  },
+  "mail-sent": {
+    "es": "Enviados",
+    "tags": [
+      "enviados",
+      "enviar",
+      "avión de papel",
+      "correo",
+      "mail",
+      "sent",
+      "send"
+    ],
+    "category": "places"
+  },
+  "camera-video": {
+    "es": "Cámara de vídeo",
+    "tags": [
+      "vídeo",
+      "cámara",
+      "videollamada",
+      "camera",
+      "video"
+    ],
+    "category": "devices"
   }
 }

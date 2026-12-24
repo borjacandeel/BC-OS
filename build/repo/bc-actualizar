@@ -105,12 +105,10 @@ if [ "$(stat -c %u /etc 2>/dev/null)" = 1001 ] || [ "$(stat -c %u /usr/share/ico
 fi
 # greetd ocupa la consola 1: un agetty ahí fallaba cada 10 s (equipos ya instalados)
 systemctl is-enabled -q greetd 2>/dev/null && [ ! -e /etc/systemd/system/getty@tty1.service.d/autologin.conf ] && systemctl mask getty@tty1.service >/dev/null 2>&1 || true
-# Cortafuegos de BC OS sin tocar por el usuario: abre el Envío cercano solo a la red local
-if grep -q 'tcp dport 22 ct state new limit rate 10/minute accept' /etc/nftables.conf 2>/dev/null && ! grep -q 53317 /etc/nftables.conf; then
-  cp -p /etc/nftables.conf /etc/nftables.conf.antes
-  sed -i 's|^    tcp dport 22 ct state new limit rate 10/minute accept|    # Envío cercano (LocalSend): solo desde redes locales\n    ip saddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16 } tcp dport 53317-53320 accept\n    ip saddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16 } udp dport 53317 accept\n&|' /etc/nftables.conf
-  if nft -c -f /etc/nftables.conf 2>/dev/null; then systemctl reload-or-restart nftables >/dev/null 2>&1 || true; else mv /etc/nftables.conf.antes /etc/nftables.conf; fi
-fi
+# Impresoras (CUPS a demanda, Avahi y nombres «.local») y cortafuegos: las reglas de BC OS se rehacen con lo elegido en Ajustes;
+# si las ha escrito el usuario, no se tocan
+[ -x /usr/lib/bc/bc-impresion ] && { /usr/lib/bc/bc-impresion || true; }
+[ -x /usr/lib/bc/bc-cortafuegos ] && { /usr/lib/bc/bc-cortafuegos regenerar >/dev/null 2>&1 || true; }
 # Bluetooth y el «dispatcher» de NetworkManager activos (si no, «Activation request for org.bluez failed»)
 systemctl enable bluetooth.service NetworkManager-dispatcher.service >/dev/null 2>&1 || true
 # Actualizaciones automáticas diarias (equipos instalados antes de que existieran)
@@ -136,13 +134,16 @@ done <<'VIEJOS'
 c6a24e40660fea194d4d2fbc58b99abf /etc/udev/rules.d/60-bcos-ioscheduler.rules
 a7679fd20171c0cd392c6b6791b0126b /etc/systemd/zram-generator.conf
 VIEJOS
-# Puntero de redimensionar: al tema le faltaban los nombres que piden las apps de hoy (ew-resize, ns-resize…) y en el
-# borde exacto de una ventana el puntero desaparecía
-cur=/usr/share/icons/McMojave-cursors/cursors
-if [ -f "$cur/size_hor" ]; then
-  for p in ew-resize:size_hor ns-resize:size_ver nw-resize:size_fdiag se-resize:size_fdiag ne-resize:size_bdiag sw-resize:size_bdiag; do
-    ln -sfn "${p#*:}" "$cur/${p%%:*}" 2>/dev/null || true
+# Punteros propios de BC OS (redondeados): sustituyen a McMojave donde el usuario no haya puesto otro
+if [ -d /usr/share/icons/BC-cursors/cursors ]; then
+  for f in /etc/gtk-3.0/settings.ini /etc/gtk-4.0/settings.ini /usr/share/icons/default/index.theme; do
+    grep -q McMojave-cursors "$f" 2>/dev/null && sed -i 's/McMojave-cursors/BC-cursors/' "$f" || true
   done
+  # También en las apps GTK, que lo leen de dconf
+  d=/etc/dconf/db/local.d/00-bcos
+  if [ -f "$d" ] && ! grep -q '^cursor-theme' "$d"; then
+    sed -i "/^\\[org\\/gnome\\/desktop\\/interface\\]/a cursor-theme='BC-cursors'\\ncursor-size=24" "$d"; dconf update 2>/dev/null || true
+  fi
 fi
 gtk-update-icon-cache -q -f /usr/share/icons/hicolor 2>/dev/null || true
 gtk-update-icon-cache -q -f /usr/share/icons/BC 2>/dev/null || true

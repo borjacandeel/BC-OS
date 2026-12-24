@@ -1194,6 +1194,7 @@ AppWindow {
                 else if (a === "newTab") win.newTab()
                 else if (a === "quickLook") ql.toggle()
                 else if (a === "quickLookClosed") ql.open = false
+                else if (a === "print") fx.act("print")
                 else if (a === "back") Files.back()
                 else if (a === "forward") Files.forward()
                 else if (a === "up") Files.up()
@@ -1219,6 +1220,7 @@ AppWindow {
         Shortcut { sequence: "Ctrl+V"; enabled: fx.activeFocus; onActivated: fx.act("paste") }
         Shortcut { sequence: "Ctrl+D"; enabled: fx.activeFocus; onActivated: fx.act("dup") }
         Shortcut { sequence: "Ctrl+Y"; enabled: fx.activeFocus; onActivated: ql.toggle() }
+        Shortcut { sequence: "Ctrl+P"; enabled: fx.activeFocus && win.nPicked > 0; onActivated: fx.act("print") }
         Shortcut { sequence: "Ctrl+I"; enabled: fx.activeFocus; onActivated: fx.act("info") }
         Keys.onDeletePressed: if (!Files.inTrash) win.trashSel()
         Keys.onSpacePressed: (e) => { if (e.modifiers & Qt.AltModifier) ql.show(true); else ql.toggle() }
@@ -1268,9 +1270,9 @@ AppWindow {
                 { label: qsTr("Obtener información"), cmd: "info", disabled: !one }, { label: one ? qsTr("Renombrar") : qsTr("Renombrar %1 ítems…").arg(n), cmd: "rename" },
                 { label: one ? qsTr("Comprimir «%1»").arg(name) : qsTr("Comprimir %1 ítems").arg(n), cmd: "zip" }],
                 one && /\.(zip|tar|tgz|gz|xz|zst|bz2|7z|rar)$/i.test(name) ? [{ label: qsTr("Descomprimir"), cmd: "unzip" }] : [], [
-                { label: qsTr("Duplicar"), cmd: "dup" }, { label: qsTr("Vista rápida"), cmd: "ql", disabled: !one }, { sep: true },
+                { label: qsTr("Duplicar"), cmd: "dup" }, { label: qsTr("Vista rápida"), cmd: "ql", disabled: !one }].concat(win.selPaths().some(p => Printers.canPrint(p)) ? [{ label: qsTr("Imprimir…"), cmd: "print" }] : [], [{ sep: true },
                 { label: qsTr("Copiar"), cmd: "copy" }, paste, { label: qsTr("Compartir"), items: shareItems().slice(0, 1).concat([{ label: qsTr("Copiar la ruta"), cmd: "copyPath" }]) }, { sep: true },
-                { label: qsTr("Etiquetas…"), cmd: "tags" }])
+                { label: qsTr("Etiquetas…"), cmd: "tags" }]))
             return [{ label: qsTr("Nueva carpeta"), cmd: "new" }, paste, { sep: true }, order, { label: qsTr("Usar grupos"), cmd: "sort-grupos", checked: Files.groups }, { sep: true },
                     { label: qsTr("Visualización"), items: [["icons", qsTr("Como iconos")], ["list", qsTr("Como lista")], ["columns", qsTr("Como columnas")], ["gallery", qsTr("Como galería")]].map(v => ({ label: v[1], cmd: "view-" + v[0], checked: win.view === v[0] })) },
                     { label: win.previewPane ? qsTr("Ocultar vista previa") : qsTr("Mostrar vista previa"), cmd: "preview" },
@@ -1298,6 +1300,7 @@ AppWindow {
             else if (a === "unzip") Files.extract(paths[0])
             else if (a === "info") { if (paths.length === 1) info = Quick.fileInfo(paths[0]) }
             else if (a === "nearby") win.sendNearby(paths)
+            else if (a === "print") printSheet.files(paths)
             else if (a === "restore") Files.restoreAt(win.current)
             else if (a === "delete") Files.deleteAt(win.current)
             else if (a === "empty") { if (Files.emptyTrash()) Sounds.play("trash") }
@@ -1375,6 +1378,7 @@ AppWindow {
             onAccepted: { const p = path, n = nameInput.text.trim(); close(); if (Files.renamePath(p, n)) win.current = Files.rowOf(p.substring(0, p.lastIndexOf("/") + 1) + n) }
             SheetField { id: nameInput; onAccepted: nameDialog.accepted(); onRejected: nameDialog.rejected() }
         }
+        PrintSheet { id: printSheet; topInset: win.titlebarHeight; onClosed: fx.forceActiveFocus() }
         Loader {
             id: manyLoader; anchors.fill: parent; z: 60; active: false
             sourceComponent: RenameSheet {

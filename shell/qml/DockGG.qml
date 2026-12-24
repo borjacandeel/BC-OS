@@ -38,6 +38,7 @@ Item {
     property int dragFrom: -1
     property int dragTo: -1
     property bool dragOut: false
+    onDragOutChanged: Pointer.show(dragOut ? "desaparecer" : "")      // la nubecita junto a la flecha: al soltar, desaparece
     property point poofAt: Qt.point(0, 0)
     // Nube de humo «poof» de macOS al sacar un icono del Dock: bocanadas que crecen y se desvanecen
     Item {

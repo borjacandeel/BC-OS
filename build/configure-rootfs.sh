@@ -166,12 +166,10 @@ cp -a "$HERE/../icons/dist/theme/BC" "$R/usr/share/icons/BC"
 # Qogir (vinceliuice, GPL-3.0): iconos de aplicaciones y archivos; la interfaz del shell usa el pack BC
 rm -rf "$R/usr/share/icons/Qogir"; cp -a "$HERE/../icons/qogir/Qogir" "$R/usr/share/icons/Qogir"
 mkdir -p "$R/usr/share/licenses/qogir-icon-theme"; cp "$HERE/../icons/qogir/COPYING" "$HERE/../icons/qogir/AUTHORS" "$R/usr/share/licenses/qogir-icon-theme/"
-# Iconos por defecto: MacOS-Like-Dark (GPL-3.0; se construye en el anfitrión) con Qogir de respaldo; cursor McMojave (GPL-3.0)
+# Iconos por defecto: MacOS-Like-Dark (GPL-3.0; se construye en el anfitrión) con Qogir de respaldo
 bash "$HERE/build-icons-maclike.sh" "$R" || echo "AVISO: no se pudo construir MacOS-Like; se queda Qogir"
-rm -rf "$R/usr/share/icons/McMojave-cursors"; cp -a "$HERE/../icons/mcmojave/McMojave-cursors" "$R/usr/share/icons/McMojave-cursors"
-# Tamaños grandes (72 y 96 px) para «agitar el ratón para localizarlo»: el puntero crece un momento
-python3 -I "$HERE/../icons/mcmojave/tamanos-grandes.py" "$R/usr/share/icons/McMojave-cursors/cursors" || true
-mkdir -p "$R/usr/share/licenses/mcmojave-cursors"; cp "$HERE/../icons/mcmojave/LICENSE" "$R/usr/share/licenses/mcmojave-cursors/"
+# Punteros propios de BC OS (redondeados, como los de macOS 27; icons/cursores)
+rm -rf "$R/usr/share/icons/BC-cursors"; cp -a "$HERE/../icons/cursores/BC-cursors" "$R/usr/share/icons/BC-cursors"
 ICONS=MacOS-Like-Dark; [ -d "$R/usr/share/icons/MacOS-Like-Dark" ] || ICONS=Qogir
 mkdir -p "$R/etc/gtk-3.0" "$R/etc/gtk-4.0"
 # Tema GTK estilo macOS para las apps externas: MacTahoe (vinceliuice, MIT), versiones ya compiladas del repositorio
@@ -185,16 +183,16 @@ done
 [ -d "$R/usr/share/themes/MacTahoe-Dark" ] && GTKTHEME=MacTahoe-Dark && \
   curl -fsSL "https://raw.githubusercontent.com/vinceliuice/MacTahoe-gtk-theme/$GTKSHA/COPYING" -o "$R/usr/share/themes/MacTahoe-Dark/COPYING" || true
 # Interfaz con Inter (métricas próximas a SF Pro, como el escritorio Golden Gate); monoespaciada: CaskaydiaCove
-printf '[Settings]\ngtk-theme-name=%s\ngtk-icon-theme-name=%s\ngtk-cursor-theme-name=McMojave-cursors\ngtk-cursor-theme-size=24\ngtk-font-name=Inter 10\ngtk-application-prefer-dark-theme=1\ngtk-decoration-layout=close,minimize,maximize:\n' "$GTKTHEME" "$ICONS" | tee "$R/etc/gtk-3.0/settings.ini" > "$R/etc/gtk-4.0/settings.ini"
+printf '[Settings]\ngtk-theme-name=%s\ngtk-icon-theme-name=%s\ngtk-cursor-theme-name=BC-cursors\ngtk-cursor-theme-size=24\ngtk-font-name=Inter 10\ngtk-application-prefer-dark-theme=1\ngtk-decoration-layout=close,minimize,maximize:\n' "$GTKTHEME" "$ICONS" | tee "$R/etc/gtk-3.0/settings.ini" > "$R/etc/gtk-4.0/settings.ini"
 # Botones de ventana a la izquierda como en macOS también en apps GTK4/libadwaita (Ghostty en Hyprland, etc.)
 install -d "$R/etc/dconf/db/local.d" "$R/etc/dconf/profile"
-printf "[org/gnome/desktop/wm/preferences]\nbutton-layout='close,minimize,maximize:'\n\n[org/gnome/desktop/interface]\nfont-name='Inter 10'\nmonospace-font-name='DejaVu Sans Mono 11'\ncolor-scheme='prefer-dark'\n" > "$R/etc/dconf/db/local.d/00-bcos"
+printf "[org/gnome/desktop/wm/preferences]\nbutton-layout='close,minimize,maximize:'\n\n[org/gnome/desktop/interface]\nfont-name='Inter 10'\nmonospace-font-name='DejaVu Sans Mono 11'\ncolor-scheme='prefer-dark'\ncursor-theme='BC-cursors'\ncursor-size=24\n" > "$R/etc/dconf/db/local.d/00-bcos"
 printf 'user-db:user\nsystem-db:local\n' > "$R/etc/dconf/profile/user"
 sh "command -v dconf >/dev/null && dconf update" || true
 
 install -D -m644 /dev/stdin "$R/usr/share/icons/default/index.theme" <<'CUR'
 [Icon Theme]
-Inherits=McMojave-cursors
+Inherits=BC-cursors
 CUR
 
 # Reducción de tamaño solo en ARM64 (máquinas virtuales; BC_KEEP_FIRMWARE=1 conserva todo el firmware): se quitan los
@@ -261,6 +259,9 @@ sh "systemctl enable NetworkManager NetworkManager-dispatcher systemd-timesyncd 
 sh "systemctl disable sshd 2>/dev/null || true"
 install -D -m644 "$HERE/overlay/etc/ssh/sshd_config.d/10-bcos.conf" "$R/etc/ssh/sshd_config.d/10-bcos.conf"
 install -D -m644 "$HERE/overlay/etc/nftables.conf" "$R/etc/nftables.conf"
+# Impresoras, VPN y cortafuegos
+bash "$HERE/lib/extras.sh" "$HERE/overlay" "$R"
+sh "/usr/lib/bc/bc-impresion" || true
 
 # Bases de datos de todos los repositorios (también [bc]): sin ellas «pacman -S» y la Tienda fallan en el sistema
 sh "pacman -Sy --noconfirm --disable-sandbox" || echo "AVISO: no se pudieron descargar las bases de pacman (¿[bc] publicado?)"

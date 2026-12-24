@@ -1,0 +1,62 @@
+#!/bin/bash
+# Cortafuegos de BC OS (Ajustes ▸ Red ▸ Cortafuegos), con pkexec: escribe /etc/bc/cortafuegos.conf y las reglas de nftables.
+#   aplicar <activo 0|1> <bloquear todo 0|1> <oculto 0|1> "<servicios>" "<puertos>"   ·   regenerar (con lo ya elegido)
+# Solo toca su propia tabla («inet filter»): las de otros programas (máquinas virtuales, contenedores) siguen igual.
+set -euo pipefail
+conf="${BC_RAIZ:-}/etc/bc/cortafuegos.conf"; reglas="${BC_RAIZ:-}/etc/nftables.conf"
+bit() { [ "$1" = 1 ] && echo 1 || echo 0; }
+case "${1:-}" in
+  aplicar) activo=$(bit "${2:-1}"); bloquear=$(bit "${3:-0}"); oculto=$(bit "${4:-0}"); servicios="${5:-}"; puertos="${6:-}" ;;
+  regenerar)
+    activo=1; bloquear=0; oculto=0; servicios="ssh envio red"; puertos=""
+    if [ -f "$conf" ]; then
+      while IFS='=' read -r k v; do case "$k" in activo) activo=$(bit "$v") ;; bloquear) bloquear=$(bit "$v") ;; oculto) oculto=$(bit "$v") ;; servicios) servicios="$v" ;; puertos) puertos="$v" ;; esac; done < "$conf"
+    fi ;;
+  *) echo "uso: bc-cortafuegos aplicar <0|1> <0|1> <0|1> \"<servicios>\" \"<puertos>\" | regenerar" >&2; exit 2 ;;
+esac
+if [ -f "$reglas" ] && ! grep -q 'BC OS: cortafuegos' "$reglas" && ! grep -q 'tcp dport 22 ct state new limit rate 10/minute accept' "$reglas"; then
+  echo "Las reglas de $reglas las ha escrito otra persona: no se tocan" >&2; exit 3
+fi
+local4='{ 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16 }'
+ok=""; dentro=""
+for s in $servicios; do case "$s" in ssh|envio|red) ok="$ok $s" ;; esac; done
+servicios="${ok# }"; ok=""
+for p in $puertos; do
+  [[ "$p" =~ ^([0-9]{1,5})(-([0-9]{1,5}))?/(tcp|udp)$ ]] || continue
+  a=$((10#${BASH_REMATCH[1]})); b="${BASH_REMATCH[3]:-$a}"; b=$((10#$b)); [ "$a" -ge 1 ] && [ "$b" -le 65535 ] && [ "$a" -le "$b" ] || continue
+  ok="$ok $p"; [ "$a" = "$b" ] && r="$a" || r="$a-$b"
+  dentro+="    ${BASH_REMATCH[4]} dport $r accept"$'\n'
+done
+puertos="${ok# }"
+if [ "$bloquear" = 1 ]; then dentro=""
+else
+  for s in $servicios; do case "$s" in
+    ssh)   dentro+="    # Inicio de sesión remoto (solo si se activa en Ajustes ▸ General ▸ Envío cercano)"$'\n'"    tcp dport 22 ct state new limit rate 10/minute accept"$'\n' ;;
+    envio) dentro+="    # Envío cercano (LocalSend): solo desde redes locales; el puerto está cerrado mientras no se active"$'\n'"    ip saddr $local4 tcp dport 53317-53320 accept"$'\n'"    ip saddr $local4 udp dport 53317 accept"$'\n' ;;
+    red)   dentro+="    # Impresoras y equipos de la red local (mDNS)"$'\n'"    udp dport 5353 ip daddr 224.0.0.251 accept"$'\n'"    udp dport 5353 ip6 daddr ff02::fb accept"$'\n' ;;
+  esac; done
+fi
+# Sin respuesta a «ping»; los avisos de red que hacen falta para navegar (ICMPv6, tamaño de paquete) siempre pasan
+if [ "$oculto" = 1 ]; then ping=$'    icmp type { destination-unreachable, time-exceeded, parameter-problem } accept\n    icmpv6 type echo-request drop\n    meta l4proto ipv6-icmp accept\n'
+else ping=$'    ip protocol icmp accept\n    meta l4proto ipv6-icmp accept\n'; fi
+politica=drop; [ "$activo" = 1 ] || politica=accept
+tmp="$(mktemp "$reglas.XXXXXX")"; trap 'rm -f "$tmp"' EXIT
+cat > "$tmp" <<R
+#!/usr/bin/nft -f
+# BC OS: cortafuegos. Lo escribe Ajustes ▸ Red ▸ Cortafuegos (bc-cortafuegos); los cambios a mano se pierden.
+table inet filter
+delete table inet filter
+table inet filter {
+  chain input {
+    type filter hook input priority 0; policy $politica;
+$([ "$activo" = 1 ] && printf '    ct state established,related accept\n    ct state invalid drop\n    iif lo accept\n%s    udp dport 68 accept\n    udp dport 546 accept\n%s' "$ping" "$dentro")
+  }
+  chain forward { type filter hook forward priority 0; policy drop; }
+  chain output { type filter hook output priority 0; policy accept; }
+}
+R
+nft -c -f "$tmp"
+chmod 644 "$tmp"; mv -f "$tmp" "$reglas"; trap - EXIT
+mkdir -p "$(dirname "$conf")"
+printf 'activo=%s\nbloquear=%s\noculto=%s\nservicios=%s\npuertos=%s\n' "$activo" "$bloquear" "$oculto" "$servicios" "$puertos" > "$conf"; chmod 644 "$conf"
+[ -n "${BC_RAIZ:-}" ] || { systemctl enable nftables >/dev/null 2>&1 || true; nft -f "$reglas"; }

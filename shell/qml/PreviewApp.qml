@@ -41,7 +41,7 @@ AppWindow {
     titlebarContent: [
         Column {
             x: win.showSidebar ? 196 : 92; anchors.verticalCenter: parent.verticalCenter
-            Text { text: win.info ? win.info.name : qsTr("Vista previa"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold; width: Math.min(300, win.width - parent.x - 470); elide: Text.ElideMiddle }
+            Text { text: win.info ? win.info.name : qsTr("Vista previa"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold; width: Math.min(300, win.width - parent.x - 504); elide: Text.ElideMiddle }
             Text { text: win.info ? win.info.size + (img.status === Image.Ready ? " · " + img.sourceSize.width + "×" + img.sourceSize.height : "") : ""; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
         },
         // Botones agrupados en cápsulas de vidrio, como la barra de herramientas de macOS 27 (misma medida que Archivos)
@@ -53,7 +53,7 @@ AppWindow {
                            { i: "view-restore-symbolic", a: "fit", t: qsTr("Ajustar / tamaño real") } ],
                          [ { i: "subject-lift-symbolic", a: "subject", t: qsTr("Elevar al sujeto") }, { i: "document-edit-symbolic", a: "erase", t: qsTr("Borrador") },
                            { i: "memories-symbolic", a: "memories", t: qsTr("Recuerdos") } ],
-                         [ { i: "view-refresh-symbolic", a: "rot", t: qsTr("Girar") }, { i: "dialog-information-symbolic", a: "info", t: qsTr("Información") } ] ]
+                         [ { i: "view-refresh-symbolic", a: "rot", t: qsTr("Girar") }, { i: "printer-symbolic", a: "print", t: qsTr("Imprimir") }, { i: "dialog-information-symbolic", a: "info", t: qsTr("Información") } ] ]
                 Rectangle {
                     required property var modelData
                     width: modelData.length * 34 + 8; height: 34; radius: 17; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.05)
@@ -101,6 +101,7 @@ AppWindow {
         else if (a === "subject" || a === "erase" || a === "text") { if (win.info && win.info.kind === "imagen" && !tools.busy) tools.setMode(a) }
         else if (a === "memories") { if (memories.up) memories.close(); else { tools.setMode(""); memories.open(folder.placePath("pictures")) } }
         else if (a === "info") infoPop.shown = !infoPop.shown
+        else if (a === "print") { if (win.info) printSheet.files([win.editedPath !== "" ? win.editedPath : win.info.path]) }
     }
 
     // Miniaturas
@@ -330,5 +331,8 @@ AppWindow {
     Shortcut { sequence: "Ctrl+S"; onActivated: tools.saveEdited() }
     PopMenu { id: ctx }
     Shortcut { sequence: "Ctrl+I"; onActivated: win.act("info") }
-    Connections { target: AppActions; function onActionInvoked(a) { if (a === "close") win.closeRequested() } }
+    Shortcut { sequence: "Ctrl+P"; onActivated: win.act("print") }
+    PrintSheet { id: printSheet; topInset: win.titlebarHeight }
+    Timer { running: AppConfig.demo === "imprimir"; interval: 600; onTriggered: win.act("print") }     // capturas
+    Connections { target: AppActions; function onActionInvoked(a) { if (a === "close") win.closeRequested(); else if (a === "print") win.act("print") } }
 }

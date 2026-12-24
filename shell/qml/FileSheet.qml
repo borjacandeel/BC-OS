@@ -12,8 +12,11 @@ Item {
     property real sheetW: 380
     property real topInset: 0           // alto de la barra de título, para que el velo la cubra
     default property alias content: body.data
+    property string extraText: ""       // botón opcional a la izquierda («Guardar como PDF…»)
+    property bool extraEnabled: true
     signal accepted()
     signal rejected()
+    signal extraClicked()
     visible: opacity > 0
     opacity: open ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durSheet * 0.6) } }
@@ -44,6 +47,7 @@ Item {
         MouseArea { anchors.fill: parent }
         Text { id: head; x: 20; y: 20; width: parent.width - 40; elide: Text.ElideRight; text: s.title; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 14; font.weight: Font.Bold }
         Column { id: body; x: 20; y: 50; width: parent.width - 40; spacing: 10 }
+        Btn { visible: s.extraText !== ""; x: 20; anchors.bottom: parent.bottom; anchors.bottomMargin: 18; text: s.extraText; enabled: s.extraEnabled; onClicked: s.extraClicked() }
         Row {
             anchors.right: parent.right; anchors.rightMargin: 20; anchors.bottom: parent.bottom; anchors.bottomMargin: 18; spacing: 8
             Btn { text: qsTr("Cancelar"); onClicked: s.rejected() }

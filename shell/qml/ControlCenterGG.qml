@@ -374,6 +374,21 @@ Item {
                         }
                     }
                 }
+                // VPN guardadas: un clic conecta o desconecta
+                Repeater {
+                    model: Vpn.list
+                    delegate: Rectangle {
+                        id: vd
+                        required property var modelData
+                        width: netCol.width; height: px(40); radius: px(8); color: vma.containsMouse ? Theme.fillHover : "transparent"
+                        Rectangle { x: px(6); anchors.verticalCenter: parent.verticalCenter; width: px(26); height: width; radius: width / 2; color: vd.modelData.active ? Theme.selection : Theme.fill
+                                    Icon { anchors.centerIn: parent; size: px(14); color: vd.modelData.active ? "white" : Theme.label; name: "network-vpn-symbolic" } }
+                        Text { x: px(42); y: px(4); width: parent.width - px(50); elide: Text.ElideRight; color: Theme.label; font.family: Theme.font; font.pixelSize: px(13); font.weight: Font.DemiBold; text: vd.modelData.name }
+                        Text { x: px(42); y: px(21); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(11); text: "VPN · " + (vd.modelData.busy ? qsTr("Conectando…") : vd.modelData.active ? qsTr("Conectado") : qsTr("Sin conexión")) }
+                        Accessible.role: Accessible.Button; Accessible.name: "VPN " + vd.modelData.name
+                        MouseArea { id: vma; anchors.fill: parent; hoverEnabled: true; onClicked: if (!vd.modelData.busy) Vpn.toggle(vd.modelData.uuid, !vd.modelData.active) }
+                    }
+                }
                 Rectangle { width: parent.width; height: px(30); radius: px(8); color: nsm.containsMouse ? Theme.fillHover : "transparent"
                             Text { x: px(10); anchors.verticalCenter: parent.verticalCenter; text: qsTr("Ajustes de red…"); color: Theme.label; font.family: Theme.font; font.pixelSize: px(13) }
                             MouseArea { id: nsm; anchors.fill: parent; hoverEnabled: true; onClicked: { UiState.closePopups(); Launcher.run("bc-shell", ["--app", "settings", "--open", "red"]) } } }

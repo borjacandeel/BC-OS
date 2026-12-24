@@ -36,6 +36,12 @@ AppWindow {
     property int noteSize: letra.size || 14
     function setLetra(f, z) { noteFamily = f; noteSize = z; Quick.writeData("notas-letra", JSON.stringify({ family: f, size: z })); if (current !== "") open(current) }
     function newNote() { folder = "notas"; open(Notes.create()); editor.forceActiveFocus() }
+    function printNote() {
+        if (current === "") return
+        saveNow()
+        const n = list.find(x => x.id === current)
+        printSheet.text(n ? n.title : qsTr("Nota"), editor.getText(0, editor.length).replace(/\u2029/g, "\n").replace(/\u00a0/g, ""))
+    }
     Timer { id: autosave; interval: 700; onTriggered: win.saveNow() }
     Component.onCompleted: { if (Notes.notes.length) open(Notes.notes[0].id); if (AppConfig.demo === "buscar") { find.open = true; findIn.text = "macOS" }
                              if (AppConfig.demo === "letra") Qt.callLater(() => fontPop.show(aaBtn)) }
@@ -57,6 +63,12 @@ AppWindow {
                 width: Theme.toolH; height: Theme.toolH; radius: height / 2; border.width: 1; border.color: Theme.toolRim; color: nm.containsMouse ? Theme.fillHover : Theme.toolFill
                 Icon { anchors.centerIn: parent; name: "document-edit-symbolic"; size: 16; color: Theme.textSecondary }
                 MouseArea { id: nm; anchors.fill: parent; hoverEnabled: true; onClicked: win.newNote() }
+            }
+            Rectangle {
+                width: Theme.toolH; height: Theme.toolH; radius: height / 2; border.width: 1; border.color: Theme.toolRim; color: prm.containsMouse ? Theme.fillHover : Theme.toolFill; opacity: win.current !== "" ? 1 : 0.3
+                Icon { anchors.centerIn: parent; name: "printer-symbolic"; size: 16; color: Theme.textSecondary }
+                MouseArea { id: prm; anchors.fill: parent; hoverEnabled: true; onClicked: win.printNote() }
+                Tip { text: qsTr("Imprimir") }
             }
             // «Aa»: tipo de letra y tamaño en un popover
             Rectangle {
@@ -236,6 +248,8 @@ AppWindow {
     Shortcut { sequence: "Ctrl+F"; onActivated: { find.open = true; findIn.forceActiveFocus(); findIn.selectAll() } }
 
     Shortcut { sequence: "Ctrl+N"; onActivated: win.newNote() }
+    Shortcut { sequence: "Ctrl+P"; onActivated: win.printNote() }
+    PrintSheet { id: printSheet; topInset: win.titlebarHeight; onClosed: editor.forceActiveFocus() }
     // Consultar (Ctrl+Súper+D o Edición ▸ Consultar): definición flotante de la palabra, como el diccionario de macOS.
     // Palabra seleccionada o la que está bajo el cursor; definición del Wikcionario en español
     Shortcut { sequence: "Ctrl+Meta+D"; onActivated: win.lookUp() }
@@ -313,6 +327,7 @@ AppWindow {
         function onActionInvoked(a) {
             if (a === "close") win.closeRequested()
             else if (a === "newNote") win.newNote()
+            else if (a === "print") win.printNote()
             else if (a === "selectAll") editor.selectAll()
             else if (a === "lookUp") win.lookUp()
             else if (a === "copy") editor.copy()

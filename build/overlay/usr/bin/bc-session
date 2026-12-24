@@ -9,7 +9,11 @@
 if [ "$1" = "--classic" ]; then export BC_CLASSIC=1; shift; fi
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}/bc"
 LOG="$HOME/bc-session.log"
-export XCURSOR_THEME=McMojave-cursors XCURSOR_SIZE=24
+# Puntero: el de BC OS o el elegido en Ajustes ▸ Accesibilidad ▸ Puntero (~/.config/bc/puntero: «tema tamaño»)
+export XCURSOR_THEME=BC-cursors XCURSOR_SIZE=24
+if read -r pt ps _ < "$CFG/puntero" 2>/dev/null; then
+  case "$pt$ps" in *[!A-Za-z0-9-]*|'') ;; *) case "$ps" in ''|*[!0-9]*) ;; *) XCURSOR_THEME=$pt XCURSOR_SIZE=$ps ;; esac ;; esac
+fi
 # Firefox con sus propias decoraciones (pestañas en la barra, esquinas redondeadas y semáforo), como Safari
 export MOZ_GTK_TITLEBAR_DECORATION=client
 # Apps Qt de terceros: marco de BC (semáforo y las cuatro esquinas redondeadas). Usa la interfaz privada de Qt, así que
@@ -127,7 +131,7 @@ avisar() {
 [ -x /usr/bin/bc-appearance ] && bc-appearance "$(cat "$CFG/appearance" 2>/dev/null || echo dark)" >> "$LOG" 2>&1
 
 sway_software() {
-  # Cursor por hardware (plano de cursor): fluido y con el tema McMojave también en VirtualBox. Si en algún equipo
+  # Cursor por hardware (plano de cursor): fluido y con el puntero de BC OS también en VirtualBox. Si en algún equipo
   # no se ve el puntero, «software» en ~/.config/bc/cursor lo vuelve a dibujar por software.
   [ "$(cat "$CFG/cursor" 2>/dev/null)" = software ] && export WLR_NO_HARDWARE_CURSORS=1
   export QT_QUICK_BACKEND=software

@@ -55,6 +55,9 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
 - **Discos USB, tarjetas y CD** en el escritorio y en Archivos, con expulsar; **Vista rápida** con Espacio, como la de macOS.
 - **Música** con carátulas, vista «Reproduciendo» y letra que avanza con la canción.
 - **La IP a un clic** en Ethernet o Wi-Fi (barra de menús, Centro de control y Ajustes ▸ Red).
+- **Impresoras**: las de la red y las USB se añaden con un clic y sin controladores; hoja de imprimir con vista previa (Ctrl+P en Archivos, Vista previa y Notas) y «Guardar como PDF».
+- **VPN** (WireGuard y OpenVPN) y **cortafuegos** en Ajustes ▸ Red, con la VPN a un clic en la barra de menús.
+- **Punteros propios** de puntas redondeadas, con tamaño y colores a tu gusto (Ajustes ▸ Accesibilidad ▸ Puntero).
 - **Iconos tintados** con el color de énfasis, y las apps de Flatpak con la misma forma que las demás.
 - **Todo con el teclado**: Tab recorre los controles con un marco visible; nombres para lectores de pantalla.
 - **Apps Qt ajenas** (VLC, qBittorrent, KeePassXC…) con los colores, la letra y los controles de BC.
@@ -69,7 +72,7 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
 - **Controles de macOS**: popovers con flecha, selector de color de rueda, selector de tipografías y campos con flechas ▲▼.
 - **Reloj**: hora mundial, cronómetro con vueltas y temporizador; **iconos vivos** de Calendario (día) y Reloj (hora) en el Dock, Aplicaciones y Spotlight.
 - **Tipografía como la de macOS**: interletrado según el tamaño e Inter Display en los títulos grandes; cursor de espera propio.
-- Además: tema GTK MacTahoe para apps externas, fuente Inter, cursor McMojave, terminal **Ghostty** por GPU en equipos con gráfica (la Terminal de BC sin ella; se elige en Ajustes ▸ General ▸ Terminal), también en los equipos ya instalados con `bc-actualizar` y arranque con barra blanca.
+- Además: tema GTK MacTahoe para apps externas, fuente Inter, punteros propios redondeados como los de macOS 27, terminal **Ghostty** por GPU en equipos con gráfica (la Terminal de BC sin ella; se elige en Ajustes ▸ General ▸ Terminal), también en los equipos ya instalados con `bc-actualizar` y arranque con barra blanca.
 
 ### Capturas
 
@@ -206,6 +209,13 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
   </tr>
   <tr>
     <td colspan="2" align="center"><img src="docs/escritorio/capturas/63-unidades-externas.jpg" alt="Unidades externas en el escritorio" width="70%"><br><sub><b>Unidades externas</b>: al conectar un USB sale en el escritorio y en Archivos ▸ Ubicaciones, con su botón de expulsar.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/escritorio/capturas/64-imprimir.jpg" alt="Hoja de imprimir y Ajustes de impresoras"><br><sub><b>Imprimir</b>: vista previa, copias, páginas, doble cara y papel; o guardar como PDF.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/65-vpn-cortafuegos.jpg" alt="VPN y cortafuegos"><br><sub><b>VPN y cortafuegos</b>: la VPN a un clic en la barra de menús; qué puede entrar en el equipo, en Ajustes.</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/escritorio/capturas/66-puntero.jpg" alt="Punteros propios en Ajustes, Accesibilidad" width="70%"><br><sub><b>Puntero</b>: dibujado desde cero, más redondeado; tamaño y colores en Ajustes ▸ Accesibilidad.</sub></td>
   </tr>
 </table>
 
@@ -694,7 +704,7 @@ Hyprland, esquinas, sombras y desenfoque real detrás de las ventanas.
 | Shell | **BC Shell**: Qt 6 / QML; proceso «panel» con superficies `layer-shell` (barra, Dock, widgets, Spotlight, Mission Control…) + apps BC (`bc-shell --app …`) |
 | Login | greetd + pantalla propia; sesiones BC OS y Dotfiles (bspwm) |
 | Control | D-Bus `org.bcos.Shell` · `bc-ctl` (`spotlight`, `mission`, `switcher`…) · `bc-session` · `bc-appearance` |
-| Aspecto | Tokens únicos en `shell/qml/Theme.qml` · Inter · MacTahoe (GTK) · MacOS-Like (iconos) · McMojave (cursor) |
+| Aspecto | Tokens únicos en `shell/qml/Theme.qml` · Inter · MacTahoe (GTK) · MacOS-Like (iconos) · BC-cursors (punteros propios) |
 | Servicios | **BC Core**: Rust + D-Bus (`bc-daemon`, settings, update, security, hardware, performance) |
 | Sistema | PipeWire · NetworkManager · zram · nftables · arranque UEFI con systemd-boot |
 | Imagen | GPT: ESP FAT32 + ext4, construida en CI ARM64 nativo |
@@ -731,7 +741,7 @@ BC OS **no copia recursos de Apple** (iconos, fondos, sonidos, fuentes ni códig
 | Recurso | Autor | Licencia |
 |---|---|---|
 | Iconos **MacOS-Like** (tema por defecto, sobre MacTahoe) | Scrimas | GPL-3.0 |
-| Cursores **McMojave** | vinceliuice | GPL-3.0 |
+| Punteros **BC-cursors** | BC OS | GPL-3.0 |
 | Tema GTK **MacTahoe** (claro/oscuro) | vinceliuice | MIT |
 | Fuente **Inter** (interfaz) | Proyecto Inter | OFL-1.1 |
 | Fuente **JetBrains Mono** (consola de GRUB) | JetBrains | OFL-1.1 |

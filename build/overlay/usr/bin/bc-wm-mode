@@ -23,6 +23,8 @@ OUT="${XDG_RUNTIME_DIR:?sin XDG_RUNTIME_DIR}/bc-sway.conf"
 { cat /etc/bc/sway/config; [ -f /etc/bc/sway/keyboard.conf ] && cat /etc/bc/sway/keyboard.conf
   # Distribución de teclado elegida en Ajustes del Sistema ▸ Teclado (solo letras: es, us, gb, fr, de, it, pt, latam)
   kl=$(cat "$D/keyboard-layout" 2>/dev/null); case "$kl" in es|us|gb|fr|de|it|pt|latam) printf 'input type:keyboard xkb_layout %s\n' "$kl" ;; esac
+  # Puntero elegido en Ajustes ▸ Accesibilidad (tema y tamaño)
+  if read -r pt ps _ < "$D/puntero" 2>/dev/null; then case "$pt" in ''|*[!A-Za-z0-9-]*) ;; *) case "$ps" in ''|*[!0-9]*) ;; *) printf 'seat * xcursor_theme %s %s\n' "$pt" "$ps" ;; esac ;; esac; fi
   # Sin 3D (llvmpipe) solo esquinas redondeadas: sin sombras ni desenfoque, que costarían demasiada CPU
   if [ "$BC_FX" = ligero ] && [ -f /etc/bc/sway/efectos.conf ]; then
     grep -vE '^(layer_effects|shadow|blur)' /etc/bc/sway/efectos.conf; printf 'shadows disable\nblur disable\n'

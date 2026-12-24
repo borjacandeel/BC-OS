@@ -87,7 +87,10 @@ install -D -m644 "$O/etc/systemd/system/bc-gpu-freq.service" "$E2/usr/lib/system
 install -D -m644 "$O/etc/systemd/system/bc-planificador.service" "$E2/usr/lib/systemd/system/bc-planificador.service"
 # Ajustes de memoria, disco, apagado y registro: antes solo iban en la imagen y los equipos ya instalados no los recibían
 bash "$HERE/lib/ajustes.sh" "$O" "$E2"
+bash "$HERE/lib/extras.sh" "$O" "$E2"      # impresoras, cortafuegos…
 install -D -m644 "$O/etc/pacman.d/hooks/bc-hyprland-tiempo-real.hook" "$E2/usr/share/libalpm/hooks/bc-hyprland-tiempo-real.hook"
+# Punteros propios de BC OS (redondeados, como los de macOS 27)
+install -d "$E2/usr/share/icons"; cp -a "$TOP/icons/cursores/BC-cursors" "$E2/usr/share/icons/BC-cursors"
 # Tema de iconos propio de BC OS (emblemas, dispositivos, apps)
 [ -d "$TOP/icons/dist/theme/BC" ] && { install -d "$E2/usr/share/icons"; cp -a "$TOP/icons/dist/theme/BC" "$E2/usr/share/icons/BC"; }
 install -D -m644 "$O/usr/lib/tmpfiles.d/bc-greeter.conf" "$E2/usr/lib/tmpfiles.d/bc-greeter.conf"

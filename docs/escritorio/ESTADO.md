@@ -144,7 +144,7 @@ disponible en el login como **«BC clásico»**.
 - Iconos de app: tema MacOS-Like (GPL-3.0), squircle, sin capas de vidrio dinámicas ni modo tintado.
 
 ## Recursos de terceros
-- Iconos MacOS-Like (Scrimas, GPL-3.0), sobre MacTahoe (vinceliuice, GPL-3.0). Cursores McMojave (vinceliuice, GPL-3.0).
+- Iconos MacOS-Like (Scrimas, GPL-3.0), sobre MacTahoe (vinceliuice, GPL-3.0). Punteros propios BC-cursors (`icons/cursores/`, `construir.py`); se generan de SVG y se pueden recolorear.
 - Inter (OFL-1.1). CaskaydiaCove Nerd Font (OFL-1.1). Fondo «Ondas» y sonidos: propios (`assets/`).
 
 ## Volver a la sesión anterior
@@ -310,3 +310,19 @@ el modo de una salida virtual).
 - Con ratón, un archivo arrastrado deprisa se lo quedaba la vista y se desplazaba: `preventStealing` salvo con el dedo.
 - Vista rápida usa `LongText`: solo compone los renglones visibles.
 - Comprobado con el sway 1.12 y el grim 1.5 de Arch; Hyprland y un equipo real, no.
+
+## Punteros propios (2026-12-24)
+
+- `icons/cursores/*.svg` (dibujos), `puntos.json` (punto activo) y `construir.py` → `icons/cursores/BC-cursors/`: 42 punteros, 138 nombres, de 24 a 96 px. Sustituyen a McMojave en sway, Hyprland, inicio de sesión, bspwm, GTK y los equipos ya instalados.
+- `Pointer` (`src/pointer`): tamaño y colores. Con colores propios recolorea los SVG y crea un tema en `~/.local/share/icons/BC-puntero-…` (<1 s). `~/.config/bc/puntero` guarda «tema tamaño» para la sesión siguiente. En apps de terceros abiertas, el cambio llega al reabrirlas.
+- Comprobado con el sway 1.12 de Arch y un ratón virtual; Hyprland, no.
+
+## Impresoras, VPN y cortafuegos (2026-12-24)
+
+- **Órdenes externas:** `src/proc.h` (`Proc::run`): asíncronas, con tiempo límite y siempre en inglés (`LC_ALL`) para leer su salida.
+- **Impresoras:** estado y cola por IPP directo al zócalo de CUPS (`src/ipp`), sin enlazar con libcups; el resto con `lpinfo`, `lpadmin`, `lp`. Se añade como «everywhere» (sin controlador) y, si la impresora no lo entiende, con el mejor de `lpinfo -m`. A4 va en una segunda orden: CUPS lo ignora mientras crea la impresora.
+- **Nombres `.local`:** hacen falta `nss-mdns` y `mdns_minimal` en `/etc/nsswitch.conf`; sin eso CUPS ve la impresora y no conecta. Lo deja listo `bc-impresion` (imagen y `bc-actualizar`). Avahi lleva mDNS y systemd-resolved lo tiene apagado, para no pisarse.
+- **VPN:** `nmcli`. La contraseña entra por la entrada estándar (`nmcli connection edit`), nunca como argumento. Para saber si hay una conectada se mira el espejo de NetworkManager que ya había; `nmcli` solo se lanza si cambia algo de las VPN.
+- **Cortafuegos:** `bc-cortafuegos` (pkexec) escribe `/etc/nftables.conf` desde `/etc/bc/cortafuegos.conf`, solo en su propia tabla; si las reglas no son de BC OS no las toca.
+- `build/lib/extras.sh`: lista única de estas piezas para la imagen y el paquete.
+- Comprobado: impresora IPP simulada (buscar, añadir, imprimir, pausar, cancelar y quitar), NetworkManager real aislado (importar WireGuard y OpenVPN, contraseña, fallo de conexión) y reglas en una red aislada. Sin comprobar: impresora física y túnel VPN conectado a un servidor de verdad.

@@ -86,7 +86,8 @@ QtObject {
                 { label: qsTr("Nueva carpeta"), key: "Ctrl+Mayús+N", cmd: "app:newFolder" },
                 { label: qsTr("Nueva pestaña"), key: "Ctrl+T", cmd: "app:newTab" }, sep,
                 { label: qsTr("Abrir"), key: "Ctrl+O", cmd: "app:open" },
-                { label: qsTr("Vista rápida"), key: "Espacio", cmd: "app:quickLook" }, sep,
+                { label: qsTr("Vista rápida"), key: "Espacio", cmd: "app:quickLook" },
+                { label: qsTr("Imprimir…"), key: "Ctrl+P", cmd: "app:print" }, sep,
                 { label: qsTr("Etiquetas"), items: [
                     { label: qsTr("Rojo"), cmd: "app:tag:rojo" }, { label: qsTr("Naranja"), cmd: "app:tag:naranja" },
                     { label: qsTr("Amarillo"), cmd: "app:tag:amarillo" }, { label: qsTr("Verde"), cmd: "app:tag:verde" },
@@ -126,13 +127,13 @@ QtObject {
             windowMenu(), helpMenu() ]
         if (appId === "bc-settings") return [
             editMenu(false),
-            viewMenu([ { label: qsTr("Wi-Fi"), cmd: "app:page10" }, { label: qsTr("Bluetooth"), cmd: "app:page11" }, { label: qsTr("Red"), cmd: "app:page2" },
+            viewMenu([ { label: qsTr("Wi-Fi"), cmd: "app:page10" }, { label: qsTr("Bluetooth"), cmd: "app:page11" }, { label: qsTr("Red"), cmd: "app:page2" }, { label: qsTr("VPN"), cmd: "app:page25" },
                        { label: qsTr("Batería"), cmd: "app:page3" }, sep,
                        { label: qsTr("General"), cmd: "app:page0" }, { label: qsTr("Accesibilidad"), cmd: "app:page15" }, { label: qsTr("Aspecto"), cmd: "app:page6" },
                        { label: qsTr("Barra de menús"), cmd: "app:page16" }, { label: qsTr("Escritorio y Dock"), cmd: "app:page7" },
                        { label: qsTr("Fondo de pantalla"), cmd: "app:page8" }, { label: qsTr("Pantallas"), cmd: "app:page12" }, sep,
                        { label: qsTr("Notificaciones"), cmd: "app:page9" }, { label: qsTr("Sonido"), cmd: "app:page1" }, sep,
-                       { label: qsTr("Teclado"), cmd: "app:page13" }, { label: qsTr("Usuarios"), cmd: "app:page4" } ]),
+                       { label: qsTr("Teclado"), cmd: "app:page13" }, { label: qsTr("Impresoras"), cmd: "app:page27" }, { label: qsTr("Usuarios"), cmd: "app:page4" } ]),
             windowMenu(), helpMenu() ]
         if (appId === "bc-monitor") return [
             { title: qsTr("Archivo"), items: [ { label: qsTr("Cerrar ventana"), key: "Ctrl+W", cmd: "app:close" } ] },

@@ -519,6 +519,18 @@
         <source>Ir a la carpeta…</source>
         <translation>Go to Folder…</translation>
     </message>
+    <message>
+        <source>Imprimir…</source>
+        <translation>Print…</translation>
+    </message>
+    <message>
+        <source>VPN</source>
+        <translation>VPN</translation>
+    </message>
+    <message>
+        <source>Impresoras</source>
+        <translation>Printers</translation>
+    </message>
 </context>
 <context>
     <name>AssistantCore</name>
@@ -1849,6 +1861,10 @@
         <source>Silenciar %1</source>
         <translation>Mute %1</translation>
     </message>
+    <message>
+        <source>Conectando…</source>
+        <translation>Connecting…</translation>
+    </message>
 </context>
 <context>
     <name>DesktopIcons</name>
@@ -2848,6 +2864,10 @@
         <source>%1 de %2 seleccionados</source>
         <translation>%1 of %2 selected</translation>
     </message>
+    <message>
+        <source>Imprimir…</source>
+        <translation>Print…</translation>
+    </message>
 </context>
 <context>
     <name>Fingerprints</name>
@@ -3289,14 +3309,14 @@ Before you continue, back up anything you have on the disk: the installation era
     <message>
         <source>BC OS es software libre. El código propio de BC OS se distribuye bajo la licencia GNU GPL versión 3 o posterior: puedes usarlo, estudiarlo, compartirlo y modificarlo, siempre que mantengas esas mismas libertades para los demás.
 
-Incluye programas de Arch Linux y de otros proyectos, cada uno con su licencia (GPL, LGPL, MIT, BSD, Apache y otras); las encontrarás en /usr/share/licenses. Los iconos MacOS-Like, el tema MacTahoe y el cursor McMojave son GPL-3.0.
+Incluye programas de Arch Linux y de otros proyectos, cada uno con su licencia (GPL, LGPL, MIT, BSD, Apache y otras); las encontrarás en /usr/share/licenses. Los iconos MacOS-Like y el tema MacTahoe son GPL-3.0.
 
 BC OS se ofrece TAL CUAL, SIN NINGUNA GARANTÍA, en la medida permitida por la ley. Esta es una versión beta: úsala bajo tu responsabilidad y guarda copia de tus datos.
 
 BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escritorio de BC OS.</source>
         <translation>BC OS is free software. BC OS’s own code is distributed under the GNU GPL license, version 3 or later: you may use, study, share and modify it, as long as you keep those same freedoms for others.
 
-It includes programs from Arch Linux and other projects, each with its own license (GPL, LGPL, MIT, BSD, Apache and others); you will find them in /usr/share/licenses. The MacOS-Like icons, the MacTahoe theme and the McMojave cursor are GPL-3.0.
+It includes programs from Arch Linux and other projects, each with its own license (GPL, LGPL, MIT, BSD, Apache and others); you will find them in /usr/share/licenses. The MacOS-Like icons and the MacTahoe theme are GPL-3.0.
 
 BC OS is provided AS IS, WITHOUT ANY WARRANTY, to the extent permitted by law. This is a beta version: use it at your own risk and keep a backup of your data.
 
@@ -4149,6 +4169,14 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <source>Diccionario · Wikcionario</source>
         <translation>Dictionary · Spanish Wiktionary</translation>
     </message>
+    <message>
+        <source>Nota</source>
+        <translation>Note</translation>
+    </message>
+    <message>
+        <source>Imprimir</source>
+        <translation>Print</translation>
+    </message>
 </context>
 <context>
     <name>NotifIcon</name>
@@ -4647,6 +4675,204 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Modificado</source>
         <translation>Modified</translation>
+    </message>
+    <message>
+        <source>Imprimir</source>
+        <translation>Print</translation>
+    </message>
+</context>
+<context>
+    <name>PrintSheet</name>
+    <message>
+        <source>Imprimir</source>
+        <translation>Print</translation>
+    </message>
+    <message>
+        <source>Guardar como PDF…</source>
+        <translation>Save as PDF…</translation>
+    </message>
+    <message>
+        <source>Carta</source>
+        <translation>Letter</translation>
+    </message>
+    <message>
+        <source>Legal</source>
+        <translation>Legal</translation>
+    </message>
+    <message>
+        <source>Guardar como PDF</source>
+        <translation>Save as PDF</translation>
+    </message>
+    <message>
+        <source>Página anterior</source>
+        <translation>Previous page</translation>
+    </message>
+    <message>
+        <source>%1 de %2</source>
+        <translation>%1 of %2</translation>
+    </message>
+    <message>
+        <source>Página siguiente</source>
+        <translation>Next page</translation>
+    </message>
+    <message>
+        <source>Impresora</source>
+        <translation>Printer</translation>
+    </message>
+    <message>
+        <source>Añadir impresora…</source>
+        <translation>Add Printer…</translation>
+    </message>
+    <message>
+        <source>Ninguna</source>
+        <translation>None</translation>
+    </message>
+    <message>
+        <source>Lista</source>
+        <translation>List</translation>
+    </message>
+    <message>
+        <source>Estado</source>
+        <translation>Status</translation>
+    </message>
+    <message>
+        <source>Copias</source>
+        <translation>Copies</translation>
+    </message>
+    <message>
+        <source>Páginas</source>
+        <translation>Pages</translation>
+    </message>
+    <message>
+        <source>Todas</source>
+        <translation>All</translation>
+    </message>
+    <message>
+        <source>Algunas</source>
+        <translation>Some</translation>
+    </message>
+    <message>
+        <source>Cuáles</source>
+        <translation>Which</translation>
+    </message>
+    <message>
+        <source>Blanco y negro</source>
+        <translation>Black &amp; White</translation>
+    </message>
+    <message>
+        <source>Doble cara</source>
+        <translation>Double-sided</translation>
+    </message>
+    <message>
+        <source>Tamaño del papel</source>
+        <translation>Paper size</translation>
+    </message>
+    <message>
+        <source>Enviando a la impresora…</source>
+        <translation>Sending to printer…</translation>
+    </message>
+    <message>
+        <source>No hay ninguna impresora. Puedes guardarlo como PDF o añadir una en Ajustes ▸ Impresoras.</source>
+        <translation>There are no printers. You can save it as a PDF or add one in Settings ▸ Printers.</translation>
+    </message>
+</context>
+<context>
+    <name>Printers</name>
+    <message>
+        <source>Papel atascado</source>
+        <translation>Paper jam</translation>
+    </message>
+    <message>
+        <source>Sin papel</source>
+        <translation>Out of paper</translation>
+    </message>
+    <message>
+        <source>Tapa abierta</source>
+        <translation>Cover open</translation>
+    </message>
+    <message>
+        <source>Sin tinta</source>
+        <translation>Out of ink</translation>
+    </message>
+    <message>
+        <source>Sin conexión</source>
+        <translation>Not connected</translation>
+    </message>
+    <message>
+        <source>Apagada</source>
+        <translation>Off</translation>
+    </message>
+    <message>
+        <source>Falta el controlador</source>
+        <translation>Driver missing</translation>
+    </message>
+    <message>
+        <source>Queda poca tinta</source>
+        <translation>Ink low</translation>
+    </message>
+    <message>
+        <source>Queda poco papel</source>
+        <translation>Paper low</translation>
+    </message>
+    <message>
+        <source>En pausa</source>
+        <translation>Paused</translation>
+    </message>
+    <message>
+        <source>Imprimiendo…</source>
+        <translation>Printing…</translation>
+    </message>
+    <message>
+        <source>Lista</source>
+        <translation>List</translation>
+    </message>
+    <message>
+        <source>Detenido</source>
+        <translation>Stopped</translation>
+    </message>
+    <message>
+        <source>En espera</source>
+        <translation>Waiting</translation>
+    </message>
+    <message>
+        <source>No se pudo buscar impresoras</source>
+        <translation>Couldn't look for printers</translation>
+    </message>
+    <message>
+        <source>No se pudo añadir «%1»</source>
+        <translation>Couldn't add “%1”</translation>
+    </message>
+    <message>
+        <source>Dirección no válida</source>
+        <translation>Invalid address</translation>
+    </message>
+    <message>
+        <source>No se pudo preparar el documento</source>
+        <translation>Couldn't prepare the document</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n documentos</source>
+        <translation><numerusform>%n document</numerusform><numerusform>%n documents</numerusform></translation>
+    </message>
+    <message>
+        <source>No se pudo imprimir</source>
+        <translation>Couldn't print</translation>
+    </message>
+    <message>
+        <source>Documento</source>
+        <translation>Document</translation>
+    </message>
+    <message>
+        <source>No se pudo guardar el PDF</source>
+        <translation>Couldn't save the PDF</translation>
+    </message>
+    <message>
+        <source>Página de prueba</source>
+        <translation>Test Page</translation>
+    </message>
+    <message>
+        <source>No hay controlador para «%1». Instala «gutenprint» o «hplip» desde la Tienda y vuelve a añadirla.</source>
+        <translation>There is no driver for “%1”. Install “gutenprint” or “hplip” from the Store and add it again.</translation>
     </message>
 </context>
 <context>
@@ -6239,6 +6465,262 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <source>Silenciar %1</source>
         <translation>Mute %1</translation>
     </message>
+    <message>
+        <source>VPN</source>
+        <translation>VPN</translation>
+    </message>
+    <message>
+        <source>Impresoras</source>
+        <translation>Printers</translation>
+    </message>
+    <message>
+        <source>Cortafuegos</source>
+        <translation>Firewall</translation>
+    </message>
+    <message>
+        <source>Tamaño del puntero</source>
+        <translation>Pointer size</translation>
+    </message>
+    <message>
+        <source>Color del puntero</source>
+        <translation>Pointer colour</translation>
+    </message>
+    <message>
+        <source>WireGuard</source>
+        <translation>WireGuard</translation>
+    </message>
+    <message>
+        <source>OpenVPN</source>
+        <translation>OpenVPN</translation>
+    </message>
+    <message>
+        <source>Bloquear todas las conexiones entrantes</source>
+        <translation>Block all incoming connections</translation>
+    </message>
+    <message>
+        <source>Modo oculto</source>
+        <translation>Stealth mode</translation>
+    </message>
+    <message>
+        <source>Puertos permitidos</source>
+        <translation>Allowed ports</translation>
+    </message>
+    <message>
+        <source>Añadir impresora</source>
+        <translation>Add Printer</translation>
+    </message>
+    <message>
+        <source>Impresora predeterminada</source>
+        <translation>Default printer</translation>
+    </message>
+    <message>
+        <source>Nivel de tinta</source>
+        <translation>Ink level</translation>
+    </message>
+    <message>
+        <source>Cola de impresión</source>
+        <translation>Print queue</translation>
+    </message>
+    <message>
+        <source>Negro</source>
+        <translation>Black</translation>
+    </message>
+    <message>
+        <source>Blanco</source>
+        <translation>White</translation>
+    </message>
+    <message>
+        <source>Gris</source>
+        <translation>Gray</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>Normal</translation>
+    </message>
+    <message>
+        <source>Color del contorno</source>
+        <translation>Outline colour</translation>
+    </message>
+    <message>
+        <source>Color del relleno</source>
+        <translation>Fill colour</translation>
+    </message>
+    <message>
+        <source>Volver al puntero normal</source>
+        <translation>Reset pointer</translation>
+    </message>
+    <message>
+        <source>Activado</source>
+        <translation>On</translation>
+    </message>
+    <message>
+        <source>Conéctate a la red del trabajo o navega con un proveedor de VPN. Solo hace falta el archivo que te den: .conf (WireGuard) u .ovpn (OpenVPN).</source>
+        <translation>Connect to your work network or browse with a VPN provider. All you need is the file they give you: .conf (WireGuard) or .ovpn (OpenVPN).</translation>
+    </message>
+    <message>
+        <source>Conectando…</source>
+        <translation>Connecting…</translation>
+    </message>
+    <message>
+        <source>No conectar al iniciar sesión</source>
+        <translation>Don't connect at login</translation>
+    </message>
+    <message>
+        <source>Conectar al iniciar sesión</source>
+        <translation>Connect at login</translation>
+    </message>
+    <message>
+        <source>Usuario y contraseña…</source>
+        <translation>User name and password…</translation>
+    </message>
+    <message>
+        <source>Eliminar…</source>
+        <translation>Remove…</translation>
+    </message>
+    <message>
+        <source>¿Eliminar «%1»?</source>
+        <translation>Delete “%1”?</translation>
+    </message>
+    <message>
+        <source>Entrar en «%1»</source>
+        <translation>Sign in to “%1”</translation>
+    </message>
+    <message>
+        <source>Usuario</source>
+        <translation>User</translation>
+    </message>
+    <message>
+        <source>Añadir con un archivo…</source>
+        <translation>Add from file…</translation>
+    </message>
+    <message>
+        <source>Archivo de la VPN</source>
+        <translation>VPN file</translation>
+    </message>
+    <message>
+        <source>Mientras está conectada, aparece un símbolo en la barra de menús. Las contraseñas se guardan en el equipo y solo las lee el sistema.</source>
+        <translation>While connected, a symbol appears in the menu bar. Passwords are stored on this computer and only the system can read them.</translation>
+    </message>
+    <message>
+        <source>Decide qué puede entrar en este equipo desde la red. Lo que tú abres (webs, descargas, juegos) funciona siempre.</source>
+        <translation>Decide what can reach this computer from the network. What you open (websites, downloads, games) always works.</translation>
+    </message>
+    <message>
+        <source>Este equipo tiene reglas propias en /etc/nftables.conf: BC OS no las cambia.</source>
+        <translation>This computer has its own rules in /etc/nftables.conf: BC OS leaves them alone.</translation>
+    </message>
+    <message>
+        <source>Modo oculto (no responde a quien busque equipos en la red)</source>
+        <translation>Stealth mode (doesn't answer anyone looking for devices on the network)</translation>
+    </message>
+    <message>
+        <source>Permitir conexiones a</source>
+        <translation>Allow connections to</translation>
+    </message>
+    <message>
+        <source>solo desde tu red</source>
+        <translation>only from your network</translation>
+    </message>
+    <message>
+        <source>Impresoras y equipos de la red local</source>
+        <translation>Printers and devices on the local network</translation>
+    </message>
+    <message>
+        <source>Quitar</source>
+        <translation>Remove</translation>
+    </message>
+    <message>
+        <source>Añadir puerto</source>
+        <translation>Add port</translation>
+    </message>
+    <message>
+        <source>Añadir</source>
+        <translation>Add</translation>
+    </message>
+    <message>
+        <source>Los cambios piden la contraseña de administrador. Un rango se escribe con guion: 5000-5010.</source>
+        <translation>Changes ask for the administrator password. Write a range with a hyphen: 5000-5010.</translation>
+    </message>
+    <message>
+        <source>El servicio de impresión no está en marcha. Actualiza el sistema con «sudo bc-actualizar» y reinicia.</source>
+        <translation>The printing service is not running. Update the system with “sudo bc-actualizar” and restart.</translation>
+    </message>
+    <message>
+        <source>No hay impresoras</source>
+        <translation>No Printers</translation>
+    </message>
+    <message>
+        <source>Las de tu red y las USB se añaden con un clic.</source>
+        <translation>Network and USB printers are added with one click.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n documento(s) en cola</source>
+        <translation><numerusform>%n document in queue</numerusform><numerusform>%n documents in queue</numerusform></translation>
+    </message>
+    <message>
+        <source>Predeterminada</source>
+        <translation>Default</translation>
+    </message>
+    <message>
+        <source>Modelo</source>
+        <translation>Model</translation>
+    </message>
+    <message>
+        <source>Documento</source>
+        <translation>Document</translation>
+    </message>
+    <message>
+        <source>¿Eliminar esta impresora?</source>
+        <translation>Remove this printer?</translation>
+    </message>
+    <message>
+        <source>Usar como predeterminada</source>
+        <translation>Use as Default</translation>
+    </message>
+    <message>
+        <source>Página de prueba</source>
+        <translation>Test Page</translation>
+    </message>
+    <message>
+        <source>Reanudar</source>
+        <translation>Resume</translation>
+    </message>
+    <message>
+        <source>Pausar</source>
+        <translation>Pause</translation>
+    </message>
+    <message>
+        <source>Añadir impresora…</source>
+        <translation>Add Printer…</translation>
+    </message>
+    <message>
+        <source>Impresoras cercanas</source>
+        <translation>Nearby printers</translation>
+    </message>
+    <message>
+        <source>USB</source>
+        <translation>USB</translation>
+    </message>
+    <message>
+        <source>Buscando impresoras…</source>
+        <translation>Looking for printers…</translation>
+    </message>
+    <message>
+        <source>No se ha encontrado ninguna</source>
+        <translation>None found</translation>
+    </message>
+    <message>
+        <source>Buscar otra vez</source>
+        <translation>Search Again</translation>
+    </message>
+    <message>
+        <source>Dirección IP o nombre</source>
+        <translation>IP address or name</translation>
+    </message>
+    <message>
+        <source>Con Ctrl+P se imprime desde Archivos, Vista previa y Notas. Casi todas las impresoras de los últimos diez años funcionan sin instalar nada.</source>
+        <translation>Press Ctrl+P to print from Files, Preview and Notes. Almost every printer from the last ten years works without installing anything.</translation>
+    </message>
 </context>
 <context>
     <name>Spotlight</name>
@@ -6592,6 +7074,45 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Algún programa la está usando. Cierra sus archivos y vuelve a intentarlo.</source>
         <translation>An app is using it. Close its files and try again.</translation>
+    </message>
+</context>
+<context>
+    <name>Vpn</name>
+    <message>
+        <source>No se pudo leer el archivo</source>
+        <translation>Couldn't read the file</translation>
+    </message>
+    <message>
+        <source>El archivo no es de WireGuard ni de OpenVPN</source>
+        <translation>The file is not a WireGuard or OpenVPN file</translation>
+    </message>
+    <message>
+        <source>Falta el complemento de OpenVPN (networkmanager-openvpn)</source>
+        <translation>The OpenVPN plug-in is missing (networkmanager-openvpn)</translation>
+    </message>
+    <message>
+        <source>Hace falta un administrador</source>
+        <translation>An administrator is required</translation>
+    </message>
+    <message>
+        <source>Usuario o contraseña incorrectos</source>
+        <translation>Wrong user name or password</translation>
+    </message>
+    <message>
+        <source>El servidor no responde</source>
+        <translation>The server is not responding</translation>
+    </message>
+    <message>
+        <source>El archivo tiene algún dato que no es válido</source>
+        <translation>The file contains invalid data</translation>
+    </message>
+    <message>
+        <source>No se pudo conectar</source>
+        <translation>Couldn’t connect</translation>
+    </message>
+    <message>
+        <source>No se pudo guardar la contraseña</source>
+        <translation>Couldn't save the password</translation>
     </message>
 </context>
 <context>

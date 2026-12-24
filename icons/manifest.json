@@ -51,14 +51,14 @@
       "label": "Acciones",
       "context": "Actions",
       "lote": "A",
-      "count": 59
+      "count": 75
     },
     {
       "id": "status",
       "label": "Barra de menús y estado",
       "context": "Status",
       "lote": "A",
-      "count": 56
+      "count": 64
     },
     {
       "id": "dialogs",
@@ -79,7 +79,7 @@
       "label": "Lugares y carpetas",
       "context": "Places",
       "lote": "C",
-      "count": 27
+      "count": 31
     },
     {
       "id": "mimetypes",
@@ -93,7 +93,7 @@
       "label": "Dispositivos",
       "context": "Devices",
       "lote": "C",
-      "count": 28
+      "count": 29
     },
     {
       "id": "emblems",
@@ -180,6 +180,32 @@
       "file": "dist/svg/browser-download-symbolic.svg"
     },
     {
+      "name": "camera-timer",
+      "label": "Temporizador",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "camera-timer-symbolic"
+      },
+      "tags": [
+        "temporizador",
+        "cronómetro",
+        "cámara",
+        "cuenta atrás",
+        "timer"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/camera-timer-symbolic.svg"
+    },
+    {
       "name": "color-select",
       "label": "Cuentagotas",
       "category": "actions",
@@ -203,6 +229,61 @@
         48
       ],
       "file": "dist/svg/color-select-symbolic.svg"
+    },
+    {
+      "name": "compose",
+      "label": "Redactar",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "compose-symbolic"
+      },
+      "tags": [
+        "redactar",
+        "escribir",
+        "nuevo mensaje",
+        "lápiz",
+        "compose",
+        "write"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "hints": [
+        16
+      ],
+      "file": "dist/svg/compose-symbolic.svg"
+    },
+    {
+      "name": "crop",
+      "label": "Recortar",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "crop-symbolic"
+      },
+      "tags": [
+        "recortar",
+        "encuadrar",
+        "foto",
+        "crop"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/crop-symbolic.svg"
     },
     {
       "name": "document-edit",
@@ -624,6 +705,60 @@
       "file": "dist/svg/emblem-shared-symbolic.svg"
     },
     {
+      "name": "flag",
+      "label": "Marcar",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "fill": "flag-fill-symbolic",
+        "regular": "flag-symbolic"
+      },
+      "tags": [
+        "bandera",
+        "marcar",
+        "indicador",
+        "seguimiento",
+        "flag"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/flag-symbolic.svg"
+    },
+    {
+      "name": "flip-horizontal",
+      "label": "Voltear en horizontal",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "flip-horizontal-symbolic"
+      },
+      "tags": [
+        "voltear",
+        "espejo",
+        "horizontal",
+        "foto",
+        "flip",
+        "mirror"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/flip-horizontal-symbolic.svg"
+    },
+    {
       "name": "folder-new",
       "label": "Nueva carpeta",
       "category": "actions",
@@ -646,6 +781,34 @@
         48
       ],
       "file": "dist/svg/folder-new-symbolic.svg"
+    },
+    {
+      "name": "heart",
+      "label": "Me gusta",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "fill": "heart-fill-symbolic",
+        "regular": "heart-symbolic"
+      },
+      "tags": [
+        "corazón",
+        "favorito",
+        "me gusta",
+        "fotos",
+        "heart",
+        "favorite"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/heart-symbolic.svg"
     },
     {
       "name": "list-add",
@@ -748,6 +911,165 @@
         48
       ],
       "file": "dist/svg/login-items-symbolic.svg"
+    },
+    {
+      "name": "mail-archive",
+      "label": "Archivar",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "mail-archive-symbolic"
+      },
+      "tags": [
+        "archivar",
+        "archivo",
+        "caja",
+        "correo",
+        "mail",
+        "archive"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/mail-archive-symbolic.svg"
+    },
+    {
+      "name": "mail-attachment",
+      "label": "Adjunto",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "mail-attachment-symbolic"
+      },
+      "tags": [
+        "adjunto",
+        "adjuntar",
+        "clip",
+        "correo",
+        "mail",
+        "attachment"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/mail-attachment-symbolic.svg"
+    },
+    {
+      "name": "mail-forward",
+      "label": "Reenviar",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "mail-forward-symbolic"
+      },
+      "tags": [
+        "reenviar",
+        "correo",
+        "flecha",
+        "mail",
+        "forward"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/mail-forward-symbolic.svg"
+    },
+    {
+      "name": "mail-reply",
+      "label": "Responder",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "mail-reply-symbolic"
+      },
+      "tags": [
+        "responder",
+        "correo",
+        "flecha",
+        "mail",
+        "reply"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/mail-reply-symbolic.svg"
+    },
+    {
+      "name": "mail-reply-all",
+      "label": "Responder a todos",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "mail-reply-all-symbolic"
+      },
+      "tags": [
+        "responder a todos",
+        "correo",
+        "flecha",
+        "mail",
+        "reply all"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/mail-reply-all-symbolic.svg"
+    },
+    {
+      "name": "mail-spam",
+      "label": "Correo no deseado",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "mail-spam-symbolic"
+      },
+      "tags": [
+        "no deseado",
+        "basura",
+        "sobre",
+        "correo",
+        "spam",
+        "junk"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/mail-spam-symbolic.svg"
     },
     {
       "name": "media-playback-pause",
@@ -897,6 +1219,63 @@
       "file": "dist/svg/object-select-symbolic.svg"
     },
     {
+      "name": "photo-adjust",
+      "label": "Ajustes de la foto",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "photo-adjust-symbolic"
+      },
+      "tags": [
+        "ajustar",
+        "deslizadores",
+        "luz",
+        "color",
+        "foto",
+        "adjust",
+        "sliders"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/photo-adjust-symbolic.svg"
+    },
+    {
+      "name": "photo-filters",
+      "label": "Filtros de la foto",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "photo-filters-symbolic"
+      },
+      "tags": [
+        "filtros",
+        "círculos",
+        "color",
+        "foto",
+        "filters"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "hints": [
+        16
+      ],
+      "file": "dist/svg/photo-filters-symbolic.svg"
+    },
+    {
       "name": "preferences-accessibility",
       "label": "Accesibilidad",
       "category": "actions",
@@ -1001,6 +1380,59 @@
         48
       ],
       "file": "dist/svg/process-stop-symbolic.svg"
+    },
+    {
+      "name": "record",
+      "label": "Grabar",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "record-symbolic"
+      },
+      "tags": [
+        "grabar",
+        "vídeo",
+        "cámara",
+        "obturador",
+        "record"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/record-symbolic.svg"
+    },
+    {
+      "name": "rotate-left",
+      "label": "Girar a la izquierda",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "rotate-left-symbolic"
+      },
+      "tags": [
+        "girar",
+        "rotar",
+        "izquierda",
+        "foto",
+        "rotate",
+        "left"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/rotate-left-symbolic.svg"
     },
     {
       "name": "share",
@@ -2757,6 +3189,7 @@
       "kind": "symbolic",
       "viewBox": "0 0 24 24",
       "variants": {
+        "fill": "camera-photo-fill-symbolic",
         "regular": "camera-photo-symbolic"
       },
       "tags": [
@@ -2773,6 +3206,32 @@
         48
       ],
       "file": "dist/svg/camera-photo-symbolic.svg"
+    },
+    {
+      "name": "camera-video",
+      "label": "Cámara de vídeo",
+      "category": "devices",
+      "context": "Devices",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "camera-video-symbolic"
+      },
+      "tags": [
+        "vídeo",
+        "cámara",
+        "videollamada",
+        "camera",
+        "video"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/camera-video-symbolic.svg"
     },
     {
       "name": "computer",
@@ -5222,6 +5681,91 @@
       "file": "dist/svg/folder-videos-symbolic.svg"
     },
     {
+      "name": "mail-drafts",
+      "label": "Borradores",
+      "category": "places",
+      "context": "Places",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "mail-drafts-symbolic"
+      },
+      "tags": [
+        "borradores",
+        "hoja",
+        "lápiz",
+        "correo",
+        "mail",
+        "drafts"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "hints": [
+        16
+      ],
+      "file": "dist/svg/mail-drafts-symbolic.svg"
+    },
+    {
+      "name": "mail-inbox",
+      "label": "Bandeja de entrada",
+      "category": "places",
+      "context": "Places",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "mail-inbox-symbolic"
+      },
+      "tags": [
+        "bandeja",
+        "entrada",
+        "recibidos",
+        "correo",
+        "mail",
+        "inbox"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/mail-inbox-symbolic.svg"
+    },
+    {
+      "name": "mail-sent",
+      "label": "Enviados",
+      "category": "places",
+      "context": "Places",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "mail-sent-symbolic"
+      },
+      "tags": [
+        "enviados",
+        "enviar",
+        "avión de papel",
+        "correo",
+        "mail",
+        "sent",
+        "send"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/mail-sent-symbolic.svg"
+    },
+    {
       "name": "memories",
       "label": "Recuerdos",
       "category": "places",
@@ -5274,6 +5818,32 @@
         48
       ],
       "file": "dist/svg/network-server-symbolic.svg"
+    },
+    {
+      "name": "photo-album",
+      "label": "Álbum de fotos",
+      "category": "places",
+      "context": "Places",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "photo-album-symbolic"
+      },
+      "tags": [
+        "álbum",
+        "fotos",
+        "colección",
+        "album",
+        "photos"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/photo-album-symbolic.svg"
     },
     {
       "name": "sidebar-calendar",
@@ -6066,6 +6636,33 @@
       "file": "dist/svg/brightness-low-symbolic.svg"
     },
     {
+      "name": "contact",
+      "label": "Contacto",
+      "category": "status",
+      "context": "Status",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "contact-symbolic"
+      },
+      "tags": [
+        "contacto",
+        "persona",
+        "perfil",
+        "cuenta",
+        "contact",
+        "person"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/contact-symbolic.svg"
+    },
+    {
       "name": "control-center",
       "label": "Centro de control",
       "category": "status",
@@ -6173,6 +6770,37 @@
       "file": "dist/svg/fingerprint-symbolic.svg"
     },
     {
+      "name": "firewall",
+      "label": "Cortafuegos",
+      "category": "status",
+      "context": "Status",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "firewall-symbolic"
+      },
+      "tags": [
+        "cortafuegos",
+        "escudo",
+        "llama",
+        "fuego",
+        "seguridad",
+        "red",
+        "firewall"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "hints": [
+        16
+      ],
+      "file": "dist/svg/firewall-symbolic.svg"
+    },
+    {
       "name": "focus-moon",
       "label": "Concentración",
       "category": "status",
@@ -6198,6 +6826,60 @@
         48
       ],
       "file": "dist/svg/focus-moon-symbolic.svg"
+    },
+    {
+      "name": "hourglass",
+      "label": "Tiempo de uso",
+      "category": "status",
+      "context": "Status",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "hourglass-symbolic"
+      },
+      "tags": [
+        "tiempo de uso",
+        "reloj de arena",
+        "límite",
+        "espera",
+        "hourglass"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/hourglass-symbolic.svg"
+    },
+    {
+      "name": "mail-unread",
+      "label": "Mensaje sin leer",
+      "category": "status",
+      "context": "Status",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "mail-unread-symbolic"
+      },
+      "tags": [
+        "correo",
+        "mensaje",
+        "sobre",
+        "sin leer",
+        "mail",
+        "unread",
+        "email"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/mail-unread-symbolic.svg"
     },
     {
       "name": "media-now-playing",
@@ -6274,6 +6956,34 @@
         48
       ],
       "file": "dist/svg/microphone-sensitivity-muted-symbolic.svg"
+    },
+    {
+      "name": "network-vpn",
+      "label": "VPN",
+      "category": "status",
+      "context": "Status",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "network-vpn-symbolic"
+      },
+      "tags": [
+        "vpn",
+        "red privada",
+        "túnel",
+        "globo",
+        "candado",
+        "network",
+        "private"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/network-vpn-symbolic.svg"
     },
     {
       "name": "network-wired",
@@ -6599,6 +7309,88 @@
         48
       ],
       "file": "dist/svg/preferences-system-power-symbolic.svg"
+    },
+    {
+      "name": "security-ok",
+      "label": "Seguridad correcta",
+      "category": "status",
+      "context": "Status",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "security-ok-symbolic"
+      },
+      "tags": [
+        "seguridad",
+        "escudo",
+        "protegido",
+        "correcto",
+        "security",
+        "ok"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/security-ok-symbolic.svg"
+    },
+    {
+      "name": "security-warning",
+      "label": "Aviso de seguridad",
+      "category": "status",
+      "context": "Status",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "security-warning-symbolic"
+      },
+      "tags": [
+        "seguridad",
+        "escudo",
+        "aviso",
+        "riesgo",
+        "security",
+        "warning"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/security-warning-symbolic.svg"
+    },
+    {
+      "name": "verification-code",
+      "label": "Código de verificación",
+      "category": "status",
+      "context": "Status",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "verification-code-symbolic"
+      },
+      "tags": [
+        "código",
+        "verificación",
+        "dos pasos",
+        "contraseñas",
+        "cuenta atrás",
+        "2fa",
+        "otp"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/verification-code-symbolic.svg"
     },
     {
       "name": "waveform",

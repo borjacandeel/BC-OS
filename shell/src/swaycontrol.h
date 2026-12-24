@@ -100,7 +100,7 @@ private:
     void shakeCursor();
     QTimer m_cursorAnim;
     QElapsedTimer m_lastShake;
-    int m_cursorSize = 0;
+    int m_cursorSize = 0; int m_cursorBase = 24; QString m_cursorTheme;
     QTimer m_snapTimer;
     QElapsedTimer m_snapClock;
     bool m_snapBtn = false, m_snapBusy = false, m_snapDragging = false;

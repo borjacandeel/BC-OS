@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { svgPathBbox } from 'svg-path-bbox';
-import { ROOT, KINDS, CATEGORIES, STROKE, NAME_RE, ALLOWED_COLORS, DOCK_OWN, DOCK_VOLUME, DOCK, DOCK_COLORS, CURSOR, CURSOR_COLORS } from './lib/spec.mjs';
+import { ROOT, KINDS, CATEGORIES, STROKE, NAME_RE, ALLOWED_COLORS, DOCK_OWN, DOCK_VOLUME, DOCK, DOCK_COLORS, CURSOR, CURSOR_COLORS, CURSORES, CURSORES_COLORS, CURSORES_ANILLO } from './lib/spec.mjs';
 import { listSources, rootAttrs, readJSON } from './lib/util.mjs';
 
 const argv = process.argv.slice(2);
@@ -161,7 +161,7 @@ for (const s of sources) {
   }
   for (const [k, v] of fam) if (v.length > 2 && !v.every((n) => /^(papel|plata)$/.test(n))) { errors++; console.error(`ERROR  familia de color ${k}: ${v.length} apps (${v.join(', ')}); máximo 2`); }
 }
-// SPEC §7.8 y §7.9: iconos propios del Dock MacOS-Like (shell/assets/apps) y cursor de espera.
+// SPEC §7.8, §7.9 y §7.13: iconos propios del Dock MacOS-Like (shell/assets/apps), cursor de espera y BC-cursors.
 // Fuera de src/ (no entran en el build ni en el tema BC), pero con las mismas reglas de limpieza.
 if (i0 < 0) {
   const checkLoose = (f, { viewBox, colors, body }) => {
@@ -214,6 +214,39 @@ if (i0 < 0) {
     for (const fr of frames) {
       if (!new RegExp(`^${d}-\\d{2}\\.svg$`).test(fr)) err(path.join(dir, fr), `nombre de fotograma inválido (${d}-NN.svg)`);
       checkLoose(path.join(dir, fr), { viewBox: CURSOR.viewBox, colors: CURSOR_COLORS }); n++;
+    }
+  }
+  // SPEC §7.13: BC-cursors (icons/cursores): lista completa, colores separables, todo redondo y nada cortado.
+  {
+    const dir = path.join(ROOT, CURSORES.dir), { negro, blanco, sombra } = CURSORES.colores;
+    const list = (d) => (fs.existsSync(d) ? fs.readdirSync(d).filter((x) => x.endsWith('.svg')).map((x) => x.slice(0, -4)).sort() : []);
+    const frames = Array.from({ length: CURSORES.frames }, (_, i) => `progreso-${String(i + 1).padStart(2, '0')}`);
+    for (const x of list(dir)) if (!CURSORES.nombres.includes(x)) err(path.join(dir, x + '.svg'), 'puntero fuera de la lista (CURSORES.nombres en spec.mjs)');
+    for (const x of list(path.join(dir, 'progreso'))) if (!frames.includes(x)) err(path.join(dir, 'progreso', x + '.svg'), 'fotograma de más o mal nombrado (progreso-NN.svg)');
+    for (const name of [...CURSORES.nombres, ...frames.map((x) => 'progreso/' + x)]) {
+      const f = path.join(dir, name + '.svg'), anillo = name.startsWith('progreso/');
+      n++; checkLoose(f, { viewBox: CURSORES.viewBox, colors: CURSORES_COLORS });
+      if (!fs.existsSync(f)) continue;
+      const svg = fs.readFileSync(f, 'utf8'), els = elements(svg);
+      for (const m of svg.matchAll(/(?:fill|stroke)="(#[0-9a-fA-F]{3,8})"/g)) if (!CURSORES_COLORS.has(m[1]) && !(anillo && CURSORES_ANILLO.has(m[1]))) err(f, `color ${m[1]} fuera de los de BC-cursors (SPEC §7.13)`);
+      if (!svg.includes(`"${blanco}"`) || (!svg.includes(`"${negro}"`) && name !== 'not-allowed')) err(f, `faltan ${negro} o ${blanco} exactos (el tema debe poder recolorearse)`);
+      for (const [, , op] of CURSORES.sombra) if (!svg.includes(` opacity="${String(op).slice(1)}"`)) err(f, `falta la capa de sombra de opacidad ${op}`);
+      for (const e of els) {
+        const a = e.attrs, tinta = [a.fill, a.stroke], w = a.stroke && a.stroke !== 'none' ? num(a['stroke-width']) : 0;
+        if ('opacity' in a && (tinta.includes(negro) || tinta.includes(blanco)) && !anillo) err(f, `${negro} y ${blanco} no llevan opacidad: la sombra es ${sombra}`);
+        if (w && e.tag === 'path' && !anillo) {
+          if (a['stroke-linejoin'] !== 'round') err(f, 'trazo sin stroke-linejoin="round"');
+          if (a.fill === 'none' && a['stroke-linecap'] !== 'round') err(f, 'trazo abierto sin stroke-linecap="round"');
+        }
+        const bb = bboxOfElement(e.tag, a);
+        if (bb && (Math.min(bb[0], bb[1]) - w / 2 < 0 || Math.max(bb[2], bb[3]) + w / 2 > CURSORES.size)) err(f, `<${e.tag}> con su trazo se corta en el borde del lienzo: ${bb.map((v, k) => +(v + (k < 2 ? -w : w) / 2).toFixed(2)).join(', ')}`);
+      }
+    }
+    const fp = path.join(dir, 'puntos.json'), puntos = readJSON(fp, null), claves = [...CURSORES.nombres, 'progreso'];
+    if (!puntos) err(fp, 'no existe o no es JSON válido');
+    else {
+      for (const k of claves) if (!Array.isArray(puntos[k]) || puntos[k].length !== 2 || puntos[k].some((v) => !(v >= 0 && v < CURSORES.size))) err(fp, `punto caliente de «${k}» ausente o fuera del lienzo`);
+      for (const k of Object.keys(puntos)) if (!claves.includes(k)) err(fp, `«${k}» no tiene puntero`);
     }
   }
   console.log(`lint (Dock MacOS-Like y cursores): ${n} archivos`);

@@ -89,3 +89,35 @@ export const DOCK_COLORS = new Set(['#414144', '#232326', '#1C1C1E',
 // #151515 y #FDFDFD son el negro y el blanco de la flecha de McMojave (para que no salte al cambiar).
 export const CURSOR = { viewBox: '0 0 32 32', size: 32, dirs: ['espera', 'progreso'] };
 export const CURSOR_COLORS = new Set(['#151515', '#FDFDFD']);
+
+// SPEC §7.13: BC-cursors, tema de punteros propio (icons/cursores), scripts/authoring/cursores.mjs.
+// Medidas en unidades del lienzo de 32 (nominal Xcursor 24, imagen = nominal × 4/3).
+export const CURSORES = {
+  dir: 'cursores', viewBox: '0 0 32 32', size: 32, frames: 24,
+  nombres: ['default', 'right_ptr', 'center_ptr', 'alias', 'copy', 'context-menu', 'help', 'no-drop', 'not-allowed', 'desaparecer',
+    'pointer', 'openhand', 'dnd-move', 'dnd-no-drop', 'text', 'vertical-text', 'crosshair', 'captura', 'camara', 'cell',
+    'size_hor', 'size_ver', 'size_bdiag', 'size_fdiag', 'col-resize', 'row-resize', 'w-only', 'e-only', 'n-only', 's-only',
+    'fleur', 'all-scroll', 'zoom-in', 'zoom-out', 'color-picker', 'pencil', 'up-arrow', 'down-arrow', 'left-arrow', 'right-arrow'],
+  contorno: 1.4,                 // blanco alrededor de toda figura negra e insignia
+  radio: 1.2,                    // esquinas del negro (el blanco sale con radio + contorno = 2.6)
+  sombra: [[1.5, 0.9, 0.05], [1.1, 0.5, 0.07], [0.8, 0.2, 0.09], [0.5, 0, 0.12]], // [bajada, crecida, opacidad]
+  // negro y blanco son SOLO relleno y contorno (en las manos, al revés): así el tema se puede recolorear.
+  // Sombra, halo de las manos y glifos de insignia usan tonos propios para no cambiar con ellos.
+  colores: { negro: '#000000', blanco: '#FFFFFF', sombra: '#04111F', claro: '#F5F5F7', verde: '#1FA84F', azul: '#2F7BFF', gris: '#5E6A80', rojo: '#E8453C' },
+  flecha: { punta: [4.2, 4], ala: 17.68, largo: 20.05, cola: 1.75, axila: 1.68, fin: 1.4 },
+  doble: { largo: 9.7, ala: 5.4, rAla: 0.85, asta: 1, axila: 1.5, barra: 2, barraLargo: 7, conBarra: { largo: 10.6, ala: 5 }, cruz: { largo: 10.3, ala: 4.6 } },
+  mano: {
+    contorno: 1.3, halo: 0.6, haloOp: 0.85, costura: 1.1,
+    x: [13.5, 17, 20, 23], r: [1.5, 1.05, 1.05, 1], rPulgar: 1.5,
+    palma: [[12, 14.6, 0.5], [24, 14.6, 0.5], [24, 19.2, 4], [21.4, 22.6, 1.2], [21.4, 24, 0.9], [15, 24, 0.9], [15, 21.6, 0.5], [12, 18.6, 0.5]],
+    abierta: [[13.3, 17.5, 11.6, 8.6, 1.35], [16.7, 17, 15.7, 6.8, 1.3], [19.9, 17, 19.9, 7.3, 1.25], [22.75, 18, 23.9, 10.2, 1.15]], // base x y, punta x y, radio
+    costuras: [[15.5, 17.2, 19.6], [18.5, 17.2, 19.6], [21.5, 17.2, 19.6]],
+  },
+  insignia: { x: 22, y: 22, r: 4.7, medio: 22.5 },
+  lupa: { x: 14, y: 14, r: 6.4, aro: 1.9, mango: 3.4 },
+  fino: 1.1,                     // contorno de los punteros de línea fina (text, vertical-text, crosshair)
+  texto: { c: 16.5, t: 1.2, alto: 8, curva: 2, remate: 3.2, raya: [3, 1.9] },
+};
+// Únicos colores admitidos en icons/cursores; el anillo de progreso añade los suyos (SPEC §7.9).
+export const CURSORES_COLORS = new Set(Object.values(CURSORES.colores));
+export const CURSORES_ANILLO = new Set(['#E4E9F2', '#67D3FF', '#1F63D6']);

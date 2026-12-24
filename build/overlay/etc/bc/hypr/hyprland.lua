@@ -11,8 +11,10 @@ local function leer(ruta) local f = io.open(ruta, "r"); if not f then return nil
 local home = os.getenv("HOME") or "/root"
 local teclado = leer(home .. "/.config/bc/keyboard-layout") or "es"
 
-hl.env("XCURSOR_THEME", "McMojave-cursors")
-hl.env("XCURSOR_SIZE", "24")
+-- Puntero: el de BC OS o el elegido en Ajustes ▸ Accesibilidad ▸ Puntero («tema tamaño»)
+local pTema, pTam = (leer(home .. "/.config/bc/puntero") or ""):match("^([%w%-]+) (%d+)$")
+hl.env("XCURSOR_THEME", pTema or "BC-cursors")
+hl.env("XCURSOR_SIZE", pTam or "24")
 hl.env("QT_QPA_PLATFORM", "wayland")
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 hl.env("XDG_CURRENT_DESKTOP", "BC")

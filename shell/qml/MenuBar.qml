@@ -218,6 +218,14 @@ Item {
                 }
             }
         }
+        // VPN conectada
+        BarItem {
+            visible: Vpn.active
+            width: rightRow.cell
+            Component.onCompleted: Vpn.watch()
+            onClicked: UiState.openCenterPanel("wifi")
+            Icon { anchors.centerIn: parent; size: Math.round(Theme.barIconPx * bar.s); color: bar.ink; name: "network-vpn-symbolic" }
+        }
         // Red
         BarItem {
             width: rightRow.cell

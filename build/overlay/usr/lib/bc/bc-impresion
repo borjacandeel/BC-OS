@@ -1,0 +1,12 @@
+#!/bin/sh
+# Deja listo el sistema para imprimir: CUPS a demanda, Avahi (busca impresoras) y nombres «.local». Se puede repetir.
+[ -f /usr/lib/systemd/system/cups.socket ] || exit 0
+systemctl enable cups.socket cups.path avahi-daemon.service >/dev/null 2>&1 || true
+# «impresora.local»: sin esto CUPS encuentra la impresora pero no sabe conectar con ella
+n=/etc/nsswitch.conf
+if [ -f "$n" ] && [ -e /usr/lib/libnss_mdns_minimal.so.2 ] && ! grep -q '^hosts:.*mdns' "$n"; then
+  sed -i -E '/^hosts:/ s/[[:space:]](resolve|dns)([[:space:]]|$)/ mdns_minimal [NOTFOUND=return] \1\2/' "$n"
+fi
+[ -d /run/systemd/system ] || exit 0          # al crear la imagen no hay nada en marcha
+systemctl try-restart systemd-resolved.service >/dev/null 2>&1 || true
+systemctl start avahi-daemon.service cups.socket cups.path >/dev/null 2>&1 || true

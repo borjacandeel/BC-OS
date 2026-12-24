@@ -1,6 +1,6 @@
 # SPEC — Pack de iconos BC OS (macOS minimal)
 
-Fuente de verdad del pack. Versión 0.8.0 (añade §7.12, Tienda, Instalador y carpeta con contenido; 0.7.0: §3.11, símbolos de imagen, envío y asistente, y §7.11, app Asistente; 0.6.0: §3.10, Ajustes ▸ General; 0.5.0: §3.9, Centro de control y Ajustes; 0.4.0: §3.7, símbolos de barra lateral a 16 px, §3.8, Tiempo y Baterías, y §7.10, volumen común del Dock; 0.3.0: §7.8, iconos propios del Dock MacOS-Like, y §7.9, cursor de espera; 0.2.0: §7.7, capas de vidrio «Golden Gate»). La parte ejecutable vive en `icons/scripts/lib/spec.mjs` (constantes) y `icons/scripts/lint.mjs` (reglas): si algo de aquí cambia, cambia también allí. Todo icono nuevo debe pasar `npm run lint` sin errores ni avisos.
+Fuente de verdad del pack. Versión 0.10.0 (añade §3.12, seguridad, fotos, correo y cámara; 0.9.0: §7.13, BC-cursors; 0.8.0: §7.12, Tienda, Instalador y carpeta con contenido; 0.7.0: §3.11, símbolos de imagen, envío y asistente, y §7.11, app Asistente; 0.6.0: §3.10, Ajustes ▸ General; 0.5.0: §3.9, Centro de control y Ajustes; 0.4.0: §3.7, símbolos de barra lateral a 16 px, §3.8, Tiempo y Baterías, y §7.10, volumen común del Dock; 0.3.0: §7.8, iconos propios del Dock MacOS-Like, y §7.9, cursor de espera; 0.2.0: §7.7, capas de vidrio «Golden Gate»). La parte ejecutable vive en `icons/scripts/lib/spec.mjs` (constantes) y `icons/scripts/lint.mjs` (reglas): si algo de aquí cambia, cambia también allí. Todo icono nuevo debe pasar `npm run lint` sin errores ni avisos.
 
 Originalidad: se capta la sensación de macOS (proporciones, suavidad, luz) sin copiar glifos de SF Symbols ni iconos de apps de Apple. Cada path es propio. Sin logo ni nombres de Apple.
 
@@ -125,6 +125,23 @@ Barras de herramientas, menús y ventanas emergentes, de 16 a 32 px. Trazos prin
 - `fingerprint`: tres arcos concéntricos (r 2.25, 5.25 y 8.25, centro (12,12)) con seis colas de distinto largo, algo curvadas. `@16`: dos arcos (r 4.5 y 9) y una línea central.
 - `assistant`: núcleo macizo r 3.25, órbita r 8.5 abierta arriba a la derecha (de 82° a 368°) y destello de cuatro puntas r 4 en la abertura. Es la versión de trazo de `bc-assistant` (§7.11).
 - `waveform`: cinco barras separadas 4.5, de alturas 4.5, 13.5, 7.5, 18 y 6 (dos picos, como dos sílabas). `media-now-playing` tiene un solo pico central.
+
+### 3.12 Seguridad, fotos, correo y cámara (0.10.0)
+Trazos principales en la rejilla de §3.7. Con una sola línea vertical, el símbolo se centra en x=11.25.
+- **Escudo** (`security-ok`, `security-warning`, `firewall`): el mismo en los tres, 15×19 centrado en 11.25, con pico suave arriba. Solo cambia el signo.
+- `network-vpn`: globo r 7.5 en (9.75, 9.75) abierto abajo a la derecha y candado macizo de 7.5×6.
+- `firewall`: el escudo común con una llama maciza de 8.5×12 y una sola lengua a la izquierda. `@16`: llama de 7.5×10.5, con la punta en un píxel entero y al menos 1 px de aire hasta el escudo. Sin ladrillos.
+- `hourglass`: tapas de 13.5, cuello de 2.5 y arena maciza abajo. `verification-code`: aro r 9 con el cuarto ya gastado al .3 y tres puntos r 1.3 (las cifras).
+- **Sobre** (`mail-unread`, `mail-spam`): 19.5×13.5 rx 3 y solapa curva. En `mail-spam` se abre abajo a la derecha para un aspa de 6.
+- **Flechas de correo:** asta en y=9.75 que baja con radio 6.75 hasta y=18.75, sin volver (así no se confunden con `edit-undo` y `edit-redo`). `mail-reply-all` añade un chevron a 5.25. `mail-forward` es el espejo.
+- `mail-inbox`: bandeja con hueco y una hoja que entra. `mail-drafts`: hoja de `document-new` con lápiz. `mail-sent`: avión de papel simétrico respecto a la diagonal. `mail-archive`: caja con tapa. `mail-attachment`: clip vertical de cuatro líneas separadas 3 y 4.5.
+- `compose`: cuadro de 15 abierto arriba a la derecha y lápiz de 3.4 de ancho; `document-edit` es el lápiz solo. En `@16`, el lápiz de `compose` y `mail-drafts` va macizo.
+- `heart` y `flag`, con `-fill` de la misma silueta.
+- `photo-adjust`: tres deslizadores verticales de tirador macizo r 2.75; `preferences-system` tiene dos, horizontales y de aro. `photo-filters`: tres círculos r 6; en `@16`, r 5.25 y solo se tocan.
+- `crop`: dos escuadras de 15. `rotate-left`: foto vertical y arco antihorario. `flip-horizontal`: triángulos en espejo, el reflejado macizo, y eje discontinuo.
+- `photo-album`: dos fotos rectas, sin girar (`memories` va girada y lleva triángulo). `camera-video`: cuerpo de 13.5×10.5 y objetivo en cuña. `camera-photo-fill`: la silueta de `camera-photo` con la lente en hueco (§3.8).
+- `camera-timer`: cronómetro r 7.5 con corona. `record`: disco r 5.25 dentro de un aro r 9.
+- No hay `time-machine`: el reloj con flecha hacia atrás es `document-revert`, y las copias, `snapshots`. Tampoco se usan nombres de Apple.
 
 ## 4. Iconos color (48x48): diálogos, lugares, MIME, dispositivos
 
@@ -280,6 +297,22 @@ Tienda e Instalador se escriben con `node scripts/authoring/dock-install.mjs`: u
 - `gnome-software` (Tienda), teal `#5BE0C8`→`#16A085`: bolsa de papel blanca, más ancha en la base (boca 444, base 508, y 396–824), borde trasero visible, cordón de 34 por ojales de r 27 y flecha hacia abajo hundida (trazo 58, pared `#16A085` oscurecida, fondo aclarado y filo blanco +6). Prohibido: letra «A», palos o útiles cruzados y cuatro cuadros en la bolsa (marcas ajenas). Para que no parezca un candado: base más ancha que la boca y ojales siempre; `@16` sin flecha y asa a .7.
 - `bc-installer` (Instalador), azul `#5CB0FF`→`#1B6FF0`: disco interno plateado abierto, visto desde arriba (tapa y 508–730, frente hasta 838, piloto `#30D158`), con plato metálico de dos surcos, brazo lector en cuña y flecha blanca de bloque (y 172–618) cuya punta entra en el plato. `@32`: caja, hueco `#1B2742` y flecha. `@16`: frente, ranura y flecha.
 - `folder-full` (solo Dock y escritorio, `shell/assets/apps`): sale de la misma función que `folder.svg` en `scripts/authoring/dock-volume.mjs`, así que respaldo, frontal y sombras son idénticos. Entre el respaldo y el frontal van dos hojas de esquinas .45: la trasera a 5° (`#EDF3F8`→`#C9D6E2`) y la delantera a -4° (`#FFFFFF`→`#D5E0EA`), con un filo `#0B3A5C` de .08 al .34 que las separa de fondos blancos. Sobresalen como mucho 1.1 unidades por encima de la pestaña. Si cambia `folder.svg`, cambian las dos a la vez.
+
+### 7.13 Punteros propios: BC-cursors (0.9.0)
+Tema completo de BC, dibujado desde cero; sustituye a McMojave. Lo escribe `node scripts/authoring/cursores.mjs` en `icons/cursores/` (40 punteros, 24 fotogramas de `progreso/` y `puntos.json`). Constantes en `CURSORES` (`spec.mjs`). Prohibido calcar o convertir punteros de Apple o de otros temas.
+- Lienzo 32×32 = nominal Xcursor 24. Medidas en unidades del lienzo. Sin `transform`, filtros, texto, `<use>` ni ids. Nada (tampoco la sombra) sale del lienzo.
+- **Todo redondo:** ninguna esquina saliente viva. Radio del negro 1.2 (alas de las dobles flechas .85); el blanco es ese mismo contorno crecido, así que su radio sale a 2.6. Uniones y extremos de trazo, `round`.
+- **Flecha:** punta de 45° con el borde izquierdo vertical (x 4), el derecho a 45° y la base del ala horizontal (y 16). Cola de 3.5 de ancho, corta, con final redondo y axilas de radio 1.68. Con contorno, 13.6 × 20. La punta visible cae en (4.2, 4). La misma pieza sirve para `right_ptr` (espejo), `center_ptr` (girada 22.5°), todas las que llevan insignia y `progreso`.
+- **Contorno:** 1.4 uniforme; 1.1 en los de línea fina (`text`, `vertical-text`, `crosshair`, `captura`).
+- **Sombra:** cuatro siluetas `#04111F`, bajadas .5, .8, 1.1 y 1.5, crecidas 0, .2, .5 y .9, con opacidad .12, .09, .07 y .05. Igual en toda la familia.
+- **Colores separables** (para recolorear el tema con una sustitución): `#000000` es solo el relleno y `#FFFFFF` solo el contorno; en las manos, al revés. Nunca con opacidad. La sombra es `#04111F`; el halo de las manos y los glifos de insignia, `#F5F5F7`. Es la única excepción a «`#000000` solo para sombras» de §6.
+- **Insignias:** disco de r 4.7 en (22, 22), con el contorno de 1.4, junto a la cola y sin tapar la flecha. Centro en (22.5, 22.5) si el glifo es de 1 px (menú e interrogación), para que caiga en el píxel a 32. Verde `#1FA84F` (`copy`), azul `#2F7BFF` (`help`), gris `#5E6A80` (`context-menu`, y el filo del humo de `desaparecer`), rojo `#E8453C` (prohibido: aro y barra a 45° sobre disco claro; en `dnd-no-drop`, centrado en (23, 23)).
+- **Manos** (`pointer`, `openhand`, `dnd-move`): guante blanco, contorno negro de 1.3, halo claro de .6 al .85 y tres costuras verticales de 1.1 en x 15.5, 18.5 y 21.5. Palma, muñeca (más estrecha) y costuras son las mismas y están en el mismo sitio en las tres: solo cambian los dedos y el pulgar, así que al pulsar no salta.
+- **Redimensionar:** cabezas de 90° y asta de 2. `size_*`: 21.2 de largo en los cuatro sentidos. `col-resize` y `row-resize`: barra de 2 × 16 y flecha a cada lado; `w-only`, `e-only`, `n-only` y `s-only`: la misma barra en el mismo sitio y una sola flecha.
+- **Texto:** barra en I de 1.2 con cuatro remates curvos hacia fuera y una raya corta 3 por debajo del centro. **Alias:** flecha curva sola que apunta arriba a la derecha.
+- **Nitidez a 32 px:** astas de 2 centradas en entero (16); líneas de 1–1.2 centradas en medio píxel (16.5); bordes rectos del negro en entero.
+- **Punto caliente:** a menos de .7 de la punta visible, o en el centro de la figura. Se anota en `puntos.json`.
+- El lint comprueba la lista completa, los colores, que nada se corte (con su trazo), las uniones redondas, las cuatro sombras y `puntos.json`.
 
 ## 8. Proceso de diseño de un icono
 

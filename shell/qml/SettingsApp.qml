@@ -27,13 +27,15 @@ AppWindow {
         if (page === 1) Quick.scanAudio()
         else if (page === 23) Fingerprints.refresh()
         else if (page === 18) Quick.scanStorage()
+        else if (page === 26) Firewall.refresh()
+        if (page === 2 || page === 25) Vpn.refresh()
     }
     property int prevPage: page
     function goBack() { if (!back.length) return; nav = true; fwd = [page].concat(fwd); const p = back[back.length - 1]; back = back.slice(0, -1); page = p; nav = false }
     function goFwd() { if (!fwd.length) return; nav = true; back = back.concat([page]); const p = fwd[0]; fwd = fwd.slice(1); page = p; nav = false }
     readonly property string pageName: { const f = pages.concat(subs).find(x => x.idx === page); return f ? f.name : "" }
     // Página de la barra lateral a la que pertenece la actual (las subpáginas marcan «General»)
-    readonly property int sidePage: subs.some(x => x.idx === page) ? 0 : page
+    readonly property int sidePage: { const s = subs.find(x => x.idx === page); return s ? s.up || 0 : page }
     // Barra de herramientas: cápsula ‹ › y título de la sección, a la derecha de la barra lateral
     titlebarContent: [
         Item {
@@ -64,14 +66,14 @@ AppWindow {
     ]
     readonly property var keys: ({ about: 5, acerca: 5, red: 2, sonido: 1, energia: 3, usuarios: 4, aspecto: 6, dock: 7, fondo: 8, notificaciones: 9, general: 0,
                   wifi: 10, bluetooth: 11, pantallas: 12, teclado: 13, fecha: 14, accesibilidad: 15, barra: 16, actualizacion: 17,
-                  almacenamiento: 18, idioma: 19, inicio: 20, instantaneas: 21, rendimiento: 22, huella: 23, envio: 24 })
+                  almacenamiento: 18, idioma: 19, inicio: 20, instantaneas: 21, rendimiento: 22, huella: 23, envio: 24, vpn: 25, cortafuegos: 26, impresoras: 27 })
     Component.onCompleted: {
         Monitor.active = Qt.binding(() => win.visible && (win.page === 5 || win.page === 18))
         const o = keys[AppConfig.openArg]
         if (o !== undefined) win.page = o
         ready = true
-        // Al abrir directamente en una subpágina, «atrás» lleva a General
-        win.back = win.sidePage !== win.page ? [0] : []
+        // Al abrir directamente en una subpágina, «atrás» lleva a la suya
+        win.back = win.sidePage !== win.page ? [win.sidePage] : []
         if (AppConfig.demo === "ajustes-menu") demoT.start()
         else if (AppConfig.demo === "ajustes-buscar") q.text = "col"
     }
@@ -88,6 +90,7 @@ AppWindow {
         { idx: 10, name: qsTr("Wi-Fi"), icon: "network-wireless-signal-excellent-fill-symbolic", c: Theme.blue },
         { idx: 11, name: qsTr("Bluetooth"), icon: "bluetooth-active-symbolic", c: Theme.blue },
         { idx: 2, name: qsTr("Red"), icon: "preferences-locale-symbolic", c: Theme.blue },
+        { idx: 25, name: qsTr("VPN"), icon: "network-vpn-symbolic", c: Theme.blue },
         { idx: 3, name: qsTr("Batería"), icon: "battery-level-100-fill-symbolic", c: Theme.green },
         { sep: true },
         { idx: 0, name: qsTr("General"), icon: "emblem-system-symbolic", c: grey },
@@ -103,7 +106,8 @@ AppWindow {
         { sep: true },
         { idx: 13, name: qsTr("Teclado"), icon: "input-keyboard-symbolic", c: grey },
         { idx: 23, name: qsTr("Huella y contraseña"), icon: "fingerprint-symbolic", c: Theme.pink },
-        { idx: 4, name: qsTr("Usuarios"), icon: "system-users-symbolic", c: Theme.blue }
+        { idx: 4, name: qsTr("Usuarios"), icon: "system-users-symbolic", c: Theme.blue },
+        { idx: 27, name: qsTr("Impresoras"), icon: "printer-symbolic", c: grey }
     ]
     // Subpáginas de «General» (g0, g1…: a qué tarjeta de enlaces pertenecen)
     readonly property var subs: [
@@ -115,19 +119,22 @@ AppWindow {
         { idx: 22, grp: 1, name: qsTr("Rendimiento"), icon: "power-profile-performance-symbolic", c: Theme.blue },
         { idx: 14, grp: 2, name: qsTr("Fecha y hora"), icon: "", g: "reloj", c: Theme.blue },
         { idx: 19, grp: 2, name: qsTr("Idioma y región"), icon: "preferences-locale-symbolic", c: Theme.blue },
-        { idx: 20, grp: 2, name: qsTr("Inicio de sesión"), icon: "login-items-symbolic", c: grey }
+        { idx: 20, grp: 2, name: qsTr("Inicio de sesión"), icon: "login-items-symbolic", c: grey },
+        { idx: 26, grp: 9, up: 2, name: qsTr("Cortafuegos"), icon: "firewall-symbolic", c: Theme.orange }
     ]
     // Ajustes sueltos que encuentra el buscador, con la página donde están
     readonly property var finds: [
         [6, qsTr("Color de énfasis")], [6, qsTr("Color de resaltado del texto")], [6, qsTr("Liquid Glass")], [6, qsTr("Modo oscuro")], [6, qsTr("Estilo de los widgets")],
-        [6, qsTr("Barras de desplazamiento")], [15, qsTr("Reducir transparencia")], [15, qsTr("Aumentar contraste")], [15, qsTr("Reducir movimiento")],
+        [6, qsTr("Barras de desplazamiento")], [15, qsTr("Reducir transparencia")], [15, qsTr("Aumentar contraste")], [15, qsTr("Reducir movimiento")], [15, qsTr("Tamaño del puntero")], [15, qsTr("Color del puntero")],
         [16, qsTr("Formato de 24 horas")], [16, qsTr("Porcentaje de batería")], [16, qsTr("Spotlight en la barra de menús")], [16, qsTr("Fuente de entrada")],
         [7, qsTr("Tamaño del Dock")], [7, qsTr("Posición del Dock")], [7, qsTr("Ampliación del Dock")], [7, qsTr("Ocultar el Dock")], [7, qsTr("Efecto genio")],
         [7, qsTr("Widgets")], [7, qsTr("Esquinas activas")], [7, qsTr("Mission Control")], [8, qsTr("Salvapantallas")], [12, qsTr("Resolución")],
         [12, qsTr("Tamaño de la interfaz")], [12, qsTr("Frecuencia de actualización")], [12, qsTr("Turno de noche")], [12, qsTr("Calidad gráfica")], [9, qsTr("No molestar")],
         [1, qsTr("Volumen")], [1, qsTr("Salida de sonido")], [1, qsTr("Efectos de sonido")], [3, qsTr("Apagar la pantalla")], [3, qsTr("Reposo")],
         [4, qsTr("Pista de la contraseña")], [23, qsTr("Cambiar la contraseña")], [23, qsTr("Lector de huellas")], [24, qsTr("Recibir archivos de otros equipos")], [24, qsTr("Nombre de este equipo")], [5, qsTr("Versión")], [5, qsTr("Procesador y memoria")], [18, qsTr("Espacio en disco")], [21, qsTr("Restaurar una versión anterior")],
-        [22, qsTr("Motor gráfico")], [22, qsTr("Terminal")], [22, qsTr("Esquinas redondeadas")], [20, qsTr("Escritorio al iniciar sesión")], [20, qsTr("Asistente de bienvenida")]
+        [22, qsTr("Motor gráfico")], [22, qsTr("Terminal")], [22, qsTr("Esquinas redondeadas")], [20, qsTr("Escritorio al iniciar sesión")], [20, qsTr("Asistente de bienvenida")],
+        [25, qsTr("WireGuard")], [25, qsTr("OpenVPN")], [26, qsTr("Bloquear todas las conexiones entrantes")], [26, qsTr("Modo oculto")], [26, qsTr("Puertos permitidos")],
+        [27, qsTr("Añadir impresora")], [27, qsTr("Impresora predeterminada")], [27, qsTr("Nivel de tinta")], [27, qsTr("Cola de impresión")]
     ]
     property string query: ""
     function norm(x) { return x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") }
@@ -739,10 +746,36 @@ AppWindow {
                 SwRow { label: qsTr("Aumentar contraste"); on: Settings.increaseContrast; onToggled: (v) => Settings.increaseContrast = v }
                 SwRow { label: qsTr("Reducir movimiento"); on: Settings.reducedMotion; onToggled: (v) => Settings.reducedMotion = v }
             }
-            Section { visible: Quick.realBlur; text: qsTr("Puntero") }
+            Section { text: qsTr("Puntero") }
             Group {
-                visible: Quick.realBlur
-                SwRow { label: qsTr("Agitar el puntero del ratón para localizarlo"); on: Settings.shakeCursor; onToggled: (v) => Settings.shakeCursor = v }
+                id: ptr
+                readonly property var sizes: [24, 30, 36, 48, 60, 72, 96]
+                readonly property var inks: ["#000000", "#FFFFFF", "#FF453A", "#FF9F0A", "#FFD60A", "#30D158", "#0A84FF", "#BF5AF2", "#FF375F", "#8E8E93"]
+                readonly property var inkNames: [qsTr("Negro"), qsTr("Blanco"), qsTr("Rojo"), qsTr("Naranja"), qsTr("Amarillo"), qsTr("Verde"), qsTr("Azul"), qsTr("Morado"), qsTr("Rosa"), qsTr("Gris")]
+                // Muestra sobre claro y oscuro, a su tamaño real
+                Item {
+                    width: parent.width; height: Math.max(76, Pointer.size * 4 / 3 + 28)
+                    Row {
+                        anchors.fill: parent; anchors.margins: 10; spacing: 8
+                        Repeater { model: ["#FFFFFF", "#1C1C1E", "#3D7BD9"]
+                            Rectangle { id: sw3; required property string modelData; width: (parent.width - 16) / 3; height: parent.height; radius: 8; color: modelData; border.width: 1; border.color: Theme.hairline
+                                Row { anchors.centerIn: parent; spacing: 14
+                                      Repeater { model: ["default", "pointer", "text"]
+                                                 Image { required property string modelData; visible: Pointer.size < 60 || modelData === "default"; width: Pointer.size * 4 / 3; height: width; sourceSize: Qt.size(width * 2, width * 2); source: { Pointer.fill; Pointer.outline; return Pointer.image(modelData) } } } } } }
+                    }
+                }
+                Row2 { label: qsTr("Tamaño del puntero"); height: 46
+                       Row { anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; spacing: 8
+                             Hint { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Normal") }
+                             GSlider { width: 190; ticks: ptr.sizes.length; value: { let b = 0; for (let i = 0; i < ptr.sizes.length; i++) if (ptr.sizes[i] <= Pointer.size) b = i; return b / (ptr.sizes.length - 1) }
+                                       onMoved: (v) => Pointer.size = ptr.sizes[Math.round(v * (ptr.sizes.length - 1))] }
+                             Hint { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Grande") } } }
+                Row2 { label: qsTr("Color del contorno")
+                       PopSel { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; options: ptr.inkNames; dots: ptr.inks; current: Math.max(0, ptr.inks.indexOf(Pointer.outline || "#FFFFFF")); onPicked: (i) => Pointer.outline = ptr.inks[i] } }
+                Row2 { label: qsTr("Color del relleno")
+                       PopSel { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; options: ptr.inkNames; dots: ptr.inks; current: Math.max(0, ptr.inks.indexOf(Pointer.fill || "#000000")); onPicked: (i) => Pointer.fill = ptr.inks[i] } }
+                Row2 { visible: Pointer.custom; label: qsTr("Volver al puntero normal"); SmallBtn { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Restaurar"); onClicked: Pointer.reset() } }
+                SwRow { visible: Quick.realBlur; label: qsTr("Agitar el puntero del ratón para localizarlo"); on: Settings.shakeCursor; onToggled: (v) => Settings.shakeCursor = v }
             }
         } }
 
@@ -1272,6 +1305,193 @@ AppWindow {
                 Switch { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter
                          on: SystemStatus.wifiEnabled; onToggled: (v) => SystemStatus.setWifi(v) }
             }
+            Item { width: 1; height: 8 }
+            Group {
+                LinkRow { m: win.pages.find((x) => x.idx === 25); note: { const a = Vpn.list.find((v) => v.active); return a ? a.name : Vpn.list.length ? qsTr("Sin conexión") : "" } }
+                LinkRow { visible: Firewall.available; m: win.subs.find((x) => x.idx === 26); note: Firewall.on ? qsTr("Activado") : qsTr("Desactivado") }
+            }
+        } }
+
+        // 25 VPN: WireGuard y OpenVPN con el archivo del proveedor
+        Page { idx: 25; sourceComponent: Column {
+            id: vpnP
+            spacing: 10
+            Component.onCompleted: Vpn.refresh()
+            property var ask: null                    // {uuid, name}: pide usuario y contraseña
+            property string gone: ""                  // VPN que se pide confirmar para borrar
+            Connections { target: Vpn; function onNeedCredentials(uuid, name, user) { vpnP.ask = { uuid: uuid, name: name }; vUser.text = user; vPass.text = ""; (user === "" ? vUser : vPass).input.forceActiveFocus() } }
+            HeaderCard { m: win.pages.find((x) => x.idx === 25); text: qsTr("Conéctate a la red del trabajo o navega con un proveedor de VPN. Solo hace falta el archivo que te den: .conf (WireGuard) u .ovpn (OpenVPN).") }
+            Group {
+                visible: Vpn.list.length > 0
+                Repeater {
+                    model: Vpn.list
+                    Row2 {
+                        id: vr
+                        required property var modelData
+                        height: 52; label: ""
+                        Rectangle { x: 12; anchors.verticalCenter: parent.verticalCenter; width: 9; height: 9; radius: 4.5; color: vr.modelData.active ? Theme.green : Theme.fillPressed }
+                        Column { x: 32; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 210
+                                 Label { text: vr.modelData.name; width: parent.width; elide: Text.ElideRight }
+                                 Text { text: vr.modelData.kind + " · " + (vr.modelData.busy ? qsTr("Conectando…") : vr.modelData.active ? qsTr("Conectado") : qsTr("Sin conexión")); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 } }
+                        Row { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; spacing: 12
+                              Spinner { size: 16; visible: vr.modelData.busy === true; anchors.verticalCenter: parent.verticalCenter }
+                              SmallBtn { id: vMore; text: "⋯"; anchors.verticalCenter: parent.verticalCenter
+                                         onClicked: popMenu.show(vMore, [vr.modelData.auto ? qsTr("No conectar al iniciar sesión") : qsTr("Conectar al iniciar sesión")].concat(vr.modelData.kind === "OpenVPN" ? [qsTr("Usuario y contraseña…")] : [], [qsTr("Eliminar…")]), -1, (i) => {
+                                             const last = vr.modelData.kind === "OpenVPN" ? 2 : 1
+                                             if (i === 0) Vpn.setAuto(vr.modelData.uuid, !vr.modelData.auto)
+                                             else if (i === last) vpnP.gone = vr.modelData.uuid
+                                             else { vpnP.ask = vr.modelData; vUser.text = ""; vPass.text = ""; vUser.input.forceActiveFocus() } }) }
+                              Switch { anchors.verticalCenter: parent.verticalCenter; readonly property string label: vr.modelData.name; on: vr.modelData.active; onToggled: (v) => Vpn.toggle(vr.modelData.uuid, v) } }
+                    }
+                }
+            }
+            // Borrar pide confirmación en la misma página
+            Group { visible: vpnP.gone !== ""
+                    Row2 { height: 44; label: qsTr("¿Eliminar «%1»?").arg((Vpn.list.find((v) => v.uuid === vpnP.gone) || {}).name || "")
+                           Row { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; spacing: 8
+                                 SmallBtn { text: qsTr("Cancelar"); onClicked: vpnP.gone = "" }
+                                 SmallBtn { text: qsTr("Eliminar"); onClicked: { Vpn.remove(vpnP.gone); vpnP.gone = "" } } } } }
+            Section { visible: vpnP.ask !== null; text: qsTr("Entrar en «%1»").arg(vpnP.ask ? vpnP.ask.name : "") }
+            Rectangle {
+                visible: vpnP.ask !== null; width: parent.width; height: vAsk.height + 24; radius: 12; color: Theme.cardBg
+                Column { id: vAsk; x: 12; y: 12; width: parent.width - 24; spacing: 8
+                         SheetField { id: vUser; labelW: 110; label: qsTr("Usuario"); onAccepted: vPass.input.forceActiveFocus(); onRejected: vpnP.ask = null }
+                         SheetField { id: vPass; labelW: 110; label: qsTr("Contraseña"); input.echoMode: TextInput.Password; onAccepted: vGo.clicked(); onRejected: vpnP.ask = null }
+                         Row { anchors.right: parent.right; spacing: 8
+                               SmallBtn { text: qsTr("Cancelar"); onClicked: vpnP.ask = null }
+                               SmallBtn { id: vGo; text: qsTr("Conectar"); onClicked: if (vUser.text !== "" && vpnP.ask) { Vpn.setCredentials(vpnP.ask.uuid, vUser.text, vPass.text); vPass.text = ""; vpnP.ask = null } } } }
+            }
+            Hint { visible: Vpn.error !== ""; width: parent.width; color: Theme.red; text: Vpn.error }
+            Row { anchors.right: parent.right; spacing: 8; SmallBtn { text: qsTr("Añadir con un archivo…"); onClicked: Vpn.chooseFile(qsTr("Archivo de la VPN")) } }
+            Hint { width: parent.width; text: qsTr("Mientras está conectada, aparece un símbolo en la barra de menús. Las contraseñas se guardan en el equipo y solo las lee el sistema.") }
+        } }
+
+        // 26 Cortafuegos
+        Page { idx: 26; sourceComponent: Column {
+            id: fwP
+            spacing: 10
+            HeaderCard { m: win.subs.find((x) => x.idx === 26); text: qsTr("Decide qué puede entrar en este equipo desde la red. Lo que tú abres (webs, descargas, juegos) funciona siempre.") }
+            Group { SwRow { enabled: !Firewall.busy && !Firewall.custom; label: qsTr("Cortafuegos"); on: Firewall.on; onToggled: (v) => Firewall.set("on", v) } }
+            Hint { visible: Firewall.custom; width: parent.width; text: qsTr("Este equipo tiene reglas propias en /etc/nftables.conf: BC OS no las cambia.") }
+            Group {
+                visible: Firewall.on && !Firewall.custom
+                SwRow { enabled: !Firewall.busy; label: qsTr("Bloquear todas las conexiones entrantes"); on: Firewall.blockAll; onToggled: (v) => Firewall.set("blockAll", v) }
+                SwRow { enabled: !Firewall.busy; label: qsTr("Modo oculto (no responde a quien busque equipos en la red)"); on: Firewall.stealth; onToggled: (v) => Firewall.set("stealth", v) }
+            }
+            Section { visible: Firewall.on && !Firewall.custom && !Firewall.blockAll; text: qsTr("Permitir conexiones a") }
+            Group {
+                visible: Firewall.on && !Firewall.custom && !Firewall.blockAll
+                Repeater {
+                    model: [["envio", qsTr("Envío cercano"), qsTr("solo desde tu red")], ["ssh", qsTr("Inicio de sesión remoto (SSH)"), ""], ["red", qsTr("Impresoras y equipos de la red local"), ""]]
+                    SwRow { required property var modelData; enabled: !Firewall.busy; label: modelData[1] + (modelData[2] ? " (" + modelData[2] + ")" : ""); on: Firewall.services.indexOf(modelData[0]) >= 0; onToggled: (v) => Firewall.setService(modelData[0], v) }
+                }
+            }
+            Section { visible: Firewall.on && !Firewall.custom && !Firewall.blockAll; text: qsTr("Puertos permitidos") }
+            Group {
+                visible: Firewall.on && !Firewall.custom && !Firewall.blockAll
+                Repeater {
+                    model: Firewall.ports
+                    Row2 { id: pr; required property string modelData; label: modelData.split("/")[0] + "  ·  " + modelData.split("/")[1].toUpperCase()
+                           SmallBtn { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Quitar"); onClicked: Firewall.removePort(pr.modelData) } }
+                }
+                Row2 { height: 46; label: qsTr("Añadir puerto")
+                       Row { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; spacing: 8
+                             SheetField { id: pField; width: 120; hint: "8080"; onAccepted: pAdd.clicked() }
+                             PopSel { id: pKind; anchors.verticalCenter: parent.verticalCenter; options: ["TCP", "UDP"]; current: 0; onPicked: (i) => current = i }
+                             SmallBtn { id: pAdd; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Añadir"); onClicked: if (Firewall.addPort(pField.text, pKind.current ? "udp" : "tcp")) pField.text = "" } } }
+            }
+            Hint { width: parent.width; text: qsTr("Los cambios piden la contraseña de administrador. Un rango se escribe con guion: 5000-5010.") }
+        } }
+
+        // 27 Impresoras
+        Page { idx: 27; sourceComponent: Column {
+            id: prP
+            spacing: 10
+            Binding { target: Printers; property: "watching"; value: win.visible && win.page === 27 }
+            property string open: ""                  // la que enseña sus detalles
+            property string gone: ""
+            property bool adding: false
+            Component.onCompleted: { Printers.refresh(); if (AppConfig.demo === "impresora-nueva") { adding = true; Printers.scan() } }
+            onVisibleChanged: if (!visible) adding = false
+            Connections { target: Printers; function onAdded(name) { prP.adding = false; prP.open = name } }
+            Hint { visible: !Printers.available; width: parent.width; text: qsTr("El servicio de impresión no está en marcha. Actualiza el sistema con «sudo bc-actualizar» y reinicia.") }
+            Section { visible: Printers.available; text: qsTr("Impresoras") }
+            Rectangle {
+                visible: Printers.available && !Printers.list.length; width: parent.width; height: 132; radius: 12; color: Theme.cardBg
+                Icon { anchors.horizontalCenter: parent.horizontalCenter; y: 26; name: "printer-symbolic"; size: 40; color: Theme.textSecondary }
+                Label { anchors.horizontalCenter: parent.horizontalCenter; y: 82; text: qsTr("No hay impresoras"); font.weight: Font.DemiBold }
+                Hint { anchors.horizontalCenter: parent.horizontalCenter; y: 102; text: qsTr("Las de tu red y las USB se añaden con un clic.") }
+            }
+            Repeater {
+                model: Printers.list
+                Group {
+                    id: pg
+                    required property var modelData
+                    readonly property var m: modelData
+                    readonly property bool wide: prP.open === m.name
+                    Row2 {
+                        height: 58; label: ""
+                        Icon { x: 14; anchors.verticalCenter: parent.verticalCenter; name: "printer-symbolic"; size: 28; color: Theme.textPrimary }
+                        Column { x: 56; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 200; spacing: 2
+                                 Label { text: pg.m.title; width: parent.width; elide: Text.ElideRight; font.weight: Font.Medium }
+                                 Text { width: parent.width; elide: Text.ElideRight; font.family: Theme.fontFamily; font.pixelSize: 11; color: pg.m.state === "parada" ? Theme.orange : Theme.textSecondary
+                                        text: [pg.m.note, pg.m.jobs > 0 ? qsTr("%n documento(s) en cola", "", pg.m.jobs) : "", pg.m.location].filter((x) => x !== "").join(" · ") } }
+                        Label { anchors.right: prC.left; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter; visible: pg.m.isDefault; text: qsTr("Predeterminada"); color: Theme.textSecondary; font.pixelSize: 12 }
+                        Icon { id: prC; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; name: "pan-end-symbolic"; size: 15; color: Theme.textSecondary; rotation: pg.wide ? 90 : 0
+                               Behavior on rotation { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } } }
+                        MouseArea { anchors.fill: parent; onClicked: prP.open = pg.wide ? "" : pg.m.name }
+                        KeyFocus { name: pg.m.title; onPress: prP.open = pg.wide ? "" : pg.m.name }
+                    }
+                    Row2 { visible: pg.wide && pg.m.model !== "" && pg.m.model !== pg.m.title; label: qsTr("Modelo"); value: pg.m.model }
+                    // Tinta o tóner: una barra por color
+                    Row2 { visible: pg.wide && pg.m.inks.length > 0; height: 64; label: qsTr("Nivel de tinta")
+                           Row { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; spacing: 12
+                                 Repeater { model: pg.wide ? pg.m.inks : []
+                                            Item { id: ink; required property var modelData; width: 14; height: 48
+                                                   Rectangle { width: 14; height: 34; radius: 5; color: Theme.lightUi ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.12); border.width: 1; border.color: Theme.hairline
+                                                       Rectangle { x: 2; width: 10; anchors.bottom: parent.bottom; anchors.bottomMargin: 2; height: Math.max(3, 30 * ink.modelData.level / 100); radius: 3; color: ink.modelData.color
+                                                                   border.width: ink.modelData.color.toUpperCase() === "#000000" && Theme.dark ? 1 : 0; border.color: Qt.rgba(1, 1, 1, 0.35) } }
+                                                   Text { anchors.horizontalCenter: parent.horizontalCenter; y: 37; text: ink.modelData.level; color: ink.modelData.level <= 10 ? Theme.red : Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 9 }
+                                                   Tip { text: ink.modelData.name } } } } }
+                    Repeater { model: pg.wide ? Printers.jobs.filter((j) => j.printer === pg.m.name) : []
+                               Row2 { id: jr; required property var modelData; label: modelData.title || qsTr("Documento")
+                                      Label { anchors.right: jx.left; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: jr.modelData.state; color: Theme.textSecondary }
+                                      SmallBtn { id: jx; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Cancelar"); onClicked: Printers.cancelJob(jr.modelData.id) } } }
+                    Row2 { visible: pg.wide; height: 46; label: prP.gone === pg.m.name ? qsTr("¿Eliminar esta impresora?") : ""
+                           Row { visible: prP.gone !== pg.m.name; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; spacing: 8
+                                 SmallBtn { visible: !pg.m.isDefault; text: qsTr("Usar como predeterminada"); onClicked: Printers.setDefault(pg.m.name) }
+                                 SmallBtn { text: qsTr("Página de prueba"); onClicked: Printers.testPage(pg.m.name) }
+                                 SmallBtn { text: pg.m.state === "parada" ? qsTr("Reanudar") : qsTr("Pausar"); onClicked: Printers.setPaused(pg.m.name, pg.m.state !== "parada") }
+                                 SmallBtn { text: qsTr("Eliminar…"); onClicked: prP.gone = pg.m.name } }
+                           Row { visible: prP.gone === pg.m.name; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; spacing: 8
+                                 SmallBtn { text: qsTr("Cancelar"); onClicked: prP.gone = "" }
+                                 SmallBtn { text: qsTr("Eliminar"); onClicked: { Printers.remove(pg.m.name); prP.gone = "" } } } }
+                }
+            }
+            Row { visible: Printers.available && !prP.adding; anchors.right: parent.right; SmallBtn { text: qsTr("Añadir impresora…"); onClicked: { prP.adding = true; Printers.scan() } } }
+            // Añadir: las que se encuentran en la red y por USB, o la dirección a mano
+            Section { visible: prP.adding; text: qsTr("Impresoras cercanas") }
+            Group {
+                visible: prP.adding
+                Repeater {
+                    model: Printers.found
+                    Row2 { id: fr; required property var modelData; height: 48; label: ""
+                           Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; name: fr.modelData.usb ? "drive-removable-media-usb-symbolic" : "printer-symbolic"; size: 20; color: Theme.textPrimary }
+                           Column { x: 44; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 150
+                                    Label { width: parent.width; elide: Text.ElideRight; text: fr.modelData.title }
+                                    Text { width: parent.width; elide: Text.ElideRight; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; text: [fr.modelData.usb ? qsTr("USB") : qsTr("Red"), fr.modelData.location || ""].filter((x) => x !== "").join(" · ") } }
+                           Spinner { anchors.right: parent.right; anchors.rightMargin: 22; anchors.verticalCenter: parent.verticalCenter; size: 16; visible: Printers.adding === fr.modelData.title }
+                           SmallBtn { visible: Printers.adding !== fr.modelData.title; opacity: Printers.adding === "" ? 1 : 0.4; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Añadir"); onClicked: Printers.add(fr.modelData) } }
+                }
+                Row2 { visible: Printers.scanning; label: qsTr("Buscando impresoras…"); Spinner { anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; size: 16 } }
+                Row2 { visible: !Printers.scanning && !Printers.found.length; label: qsTr("No se ha encontrado ninguna"); SmallBtn { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Buscar otra vez"); onClicked: Printers.scan() } }
+                Row2 { height: 46; label: qsTr("Dirección IP o nombre")
+                       Row { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; spacing: 8
+                             SheetField { id: ipF; width: 190; hint: "192.168.1.50"; onAccepted: Printers.addAddress(text) }
+                             SmallBtn { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Añadir"); onClicked: Printers.addAddress(ipF.text) } } }
+            }
+            Hint { visible: Printers.error !== ""; width: parent.width; color: Theme.red; text: Printers.error }
+            Hint { visible: Printers.available; width: parent.width; text: qsTr("Con Ctrl+P se imprime desde Archivos, Vista previa y Notas. Casi todas las impresoras de los últimos diez años funcionan sin instalar nada.") }
         } }
 
         // 3 Energía

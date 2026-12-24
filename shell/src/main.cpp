@@ -17,6 +17,10 @@
 #include "peek.h"
 #include "coverprovider.h"
 #include "volumes.h"
+#include "firewall.h"
+#include "pointer.h"
+#include "printers.h"
+#include "vpn.h"
 #include "installer.h"
 #include "portal.h"
 #include <QQmlExpression>
@@ -209,6 +213,14 @@ int main(int argc, char *argv[]) {
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Peek", &peek);
     Volumes volumes;
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Volumes", &volumes);
+    Pointer pointer;
+    qmlRegisterSingletonInstance("BCShell", 1, 0, "Pointer", &pointer);
+    Printers printers;
+    qmlRegisterSingletonInstance("BCShell", 1, 0, "Printers", &printers);
+    Vpn vpn;
+    qmlRegisterSingletonInstance("BCShell", 1, 0, "Vpn", &vpn);
+    Firewall firewall;
+    qmlRegisterSingletonInstance("BCShell", 1, 0, "Firewall", &firewall);
     if (!appMode) { swayPtr = std::make_unique<SwayControl>(); if (!(p.isSet(oShot) || p.isSet(oCheck))) updates = std::make_unique<UpdateChecker>(); }
     // Solo de las apps
     NotificationClient notifClient;
