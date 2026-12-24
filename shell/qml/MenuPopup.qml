@@ -161,7 +161,7 @@ Item {
                         id: hf
                         cursorDelegate: TextCursor {}
                         x: Math.round(30 * card.s); width: parent.width - x - Math.round(10 * card.s); anchors.verticalCenter: parent.verticalCenter
-                        color: Theme.label; selectionColor: Theme.selection; clip: true
+                        color: Theme.label; selectionColor: Theme.selection; selectedTextColor: color; clip: true
                         font.family: Theme.font; font.pixelSize: Math.round(13 * card.s)
                         enabled: row.modelData.search === true
                         text: card.query

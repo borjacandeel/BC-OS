@@ -127,7 +127,7 @@ Column {
                 cursorDelegate: TextCursor {}
                 anchors.fill: parent; anchors.leftMargin: 8; verticalAlignment: TextInput.AlignVCenter
                 text: cp.hex(cp.value); color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 12
-                selectionColor: Theme.textSelection; selectByMouse: true
+                selectionColor: Theme.textSelection; selectedTextColor: color; selectByMouse: true
                 validator: RegularExpressionValidator { regularExpression: /#?[0-9A-Fa-f]{0,6}/ }
                 onEditingFinished: { const t = text.startsWith("#") ? text : "#" + text; if (/^#[0-9A-Fa-f]{6}$/.test(t)) { cp.value = t; cp.picked(cp.value) } else text = cp.hex(cp.value) }
             }

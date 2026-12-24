@@ -25,6 +25,13 @@ AppWindow {
     property bool askReplace: false
     property bool filterMenu: false
     property bool pathMenu: false
+    // Cambiar de carpeta o de vista: lo de antes se apaga y entra lo nuevo
+    property string drawn: "icons"
+    property var todo: null
+    property string dest: Files.path        // a dónde se va (la barra lateral lo marca ya)
+    function go(f, d, target) { todo = f; if (target) dest = target; if (Files.path === target) { todo = null; return } areaSw.run(d || 0) }
+    Swap { id: areaSw; target: views; shift: 16; onSwap: { const f = win.todo; win.todo = null; if (f) f(); win.drawn = win.view; win.dest = Files.path } }
+    onViewChanged: areaSw.run(0)
 
     // Patrones del formato actual → expresiones regulares («*.png» → /^.*\.png$/i)
     readonly property var globs: {
@@ -53,7 +60,7 @@ AppWindow {
         } else sel = [path]
     }
     function activate(path, kind, name) {
-        if (kind === "carpeta") { Files.open(path); return }
+        if (kind === "carpeta") { go(() => Files.open(path), 1, path); return }
         if (allowed(kind, name)) { sel = [path]; accept() }
     }
     readonly property bool selIsFolder: sel.length === 1 && Files.exists(sel[0]) && Files.infoForPath(sel[0]).kind === "carpeta"
@@ -79,17 +86,17 @@ AppWindow {
         }
         if (dirMode) { finishWith([sel.length === 1 && selIsFolder ? sel[0] : Files.path]); return }
         // Abrir con una carpeta elegida: entra en ella (como macOS)
-        if (selIsFolder) { Files.open(sel[0]); return }
+        if (selIsFolder) { const p = sel[0]; go(() => Files.open(p), 1, p); return }
         finishWith(sel.filter(p => !Files.infoForPath(p).kind || Files.infoForPath(p).kind !== "carpeta"))
     }
     property string pendingSave: ""
     function newFolder() {
         let n = qsTr("carpeta sin título"), i = 2
         while (Files.exists(join(Files.path, n))) n = qsTr("carpeta sin título %1").arg(i++)
-        if (Files.newFolder(n)) Files.open(join(Files.path, n))
+        if (Files.newFolder(n)) { const p = join(Files.path, n); go(() => Files.open(p), 1, p) }
     }
 
-    Connections { target: Files; function onPathChanged() { win.sel = []; win.pathMenu = false } }
+    Connections { target: Files; function onPathChanged() { win.sel = []; win.pathMenu = false; win.dest = Files.path } }
     Component.onCompleted: {
         if (req.folder && Files.exists(req.folder)) Files.open(req.folder)
         else if (save) Files.place("documents")
@@ -109,33 +116,28 @@ AppWindow {
         property string label
         property string target
         x: 10; width: win.sideW - 20; height: 32; radius: 8
-        readonly property bool on: Files.path === target
-        color: on ? Theme.tileFill : (ph.containsMouse ? Qt.rgba(0.5, 0.5, 0.5, 0.08) : "transparent")
-        Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: pl.icon; size: 16; color: win.active ? Theme.accentText : Theme.textSecondary; filled: pl.on }
-        Text { x: 34; anchors.verticalCenter: parent.verticalCenter; text: pl.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
-        MouseArea { id: ph; anchors.fill: parent; hoverEnabled: true; onClicked: Files.open(pl.target) }
+        readonly property bool on: win.dest === target
+        color: on ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.13) : Qt.rgba(0, 0, 0, 0.08)) : ph.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.14) : Theme.clear
+        Behavior on color { ColorAnimation { duration: Theme.tFast } }
+        Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: pl.icon; size: 18; color: win.active ? Theme.accentText : Theme.textSecondary }
+        Text { x: 36; width: parent.width - 44; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: pl.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
+        MouseArea { id: ph; anchors.fill: parent; onClicked: win.go(() => Files.open(pl.target), 0, pl.target) }
+        KeyFocus { name: pl.label; onPress: win.go(() => Files.open(pl.target), 0, pl.target) }
     }
-    // Botón de macOS: cápsula gris o azul (el predeterminado, que se activa con Intro)
-    component Btn: Rectangle {
-        id: b
-        property string text
-        property bool primary: false
-        signal clicked()
-        width: Math.max(84, bt.implicitWidth + 28); height: 28; radius: 14
-        color: primary && enabled ? (bm.pressed ? Theme.accentSelected : Theme.accent)
-             : bm.pressed ? Theme.fillHover : (Theme.lightUi ? "white" : Qt.rgba(1, 1, 1, 0.12))
-        border.width: !primary && Theme.lightUi ? 1 : 0; border.color: Qt.rgba(0, 0, 0, 0.1)
-        opacity: enabled ? 1 : 0.45
-        Text { id: bt; anchors.centerIn: parent; text: b.text; color: b.primary && b.enabled ? "white" : Theme.textPrimary
-               font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: b.primary ? Font.DemiBold : Font.Normal }
-        MouseArea { id: bm; anchors.fill: parent; enabled: b.enabled; onClicked: b.clicked() }
-        KeyFocus { name: b.text; onPress: b.clicked() }
-    }
+    component Btn: PushBtn {}
     // Menú desplegable de vidrio (Formato, ruta)
     component PopList: Rectangle {
         id: pop
+        property bool up: false
+        property var list: []
+        property int mark: -1
+        // Al cerrarse conserva lo que enseñaba, aunque la carpeta o el formato ya hayan cambiado
         property var items: []
         property int current: -1
+        Binding on items { when: pop.up; value: pop.list; restoreMode: Binding.RestoreNone }
+        Binding on current { when: pop.up; value: pop.mark; restoreMode: Binding.RestoreNone }
+        visible: opacity > 0; opacity: up ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.d(pop.up ? Theme.durMenuOpen : Theme.durMenuClose) } }
         signal picked(int i)
         FontMetrics { id: popFm; font.family: Theme.fontFamily; font.pixelSize: 13 }
         readonly property real natural: { let w = 0; for (const it of items) w = Math.max(w, popFm.advanceWidth(it.text)); return w }
@@ -144,7 +146,7 @@ AppWindow {
         border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.11) : Qt.rgba(0, 0, 0, 0.1)
         z: 50
         Rectangle { z: -1; anchors.fill: parent; anchors.margins: -1; anchors.topMargin: 3; radius: parent.radius + 1; color: Qt.rgba(0, 0, 0, 0.18) }
-        scale: visible ? 1 : 0.96
+        scale: up ? 1 : 0.96
         Behavior on scale { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
         Column {
             id: popCol
@@ -162,7 +164,7 @@ AppWindow {
                            color: pm.containsMouse ? "white" : Theme.accent }
                     Text { x: modelData.icon ? 46 : 26; anchors.verticalCenter: parent.verticalCenter; text: modelData.text; font.family: Theme.fontFamily; font.pixelSize: 13
                            color: pm.containsMouse ? "white" : Theme.textPrimary }
-                    MouseArea { id: pm; anchors.fill: parent; hoverEnabled: true; onClicked: pop.picked(index) }
+                    MouseArea { id: pm; anchors.fill: parent; enabled: pop.up; hoverEnabled: true; onClicked: pop.picked(index) }
                 }
             }
         }
@@ -175,14 +177,15 @@ AppWindow {
             Rectangle {
                 width: 73; height: Theme.toolH; radius: height / 2; color: Theme.toolFill
                 border.width: 1; border.color: Theme.toolRim
-                Rectangle { anchors.centerIn: parent; width: 1; height: 18; color: Theme.hairline }
+                Line { vertical: true; x: 36; y: 9; height: 18 }
                 Repeater {
                     model: [ { name: Icons.chevronLeft, on: Files.canBack, act: 0 }, { name: Icons.chevronRight, on: Files.canForward, act: 1 } ]
                     Item {
-                        x: index * 36; width: 36; height: 34
+                        x: index * 36; width: 37; height: 36
                         required property var modelData; required property int index
-                        Icon { anchors.centerIn: parent; name: modelData.name; size: 16; color: Theme.textPrimary; opacity: modelData.on ? 1 : 0.3 }
-                        MouseArea { anchors.fill: parent; enabled: modelData.on; onClicked: modelData.act === 0 ? Files.back() : Files.forward() }
+                        Rectangle { anchors.fill: parent; anchors.margins: 3; radius: 15; color: nm2.pressed ? Theme.fillPressed : nm2.containsMouse && modelData.on ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.tFast } } }
+                        Icon { anchors.centerIn: parent; name: modelData.name; size: 16; color: Theme.textPrimary; opacity: modelData.on ? 1 : 0.38; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
+                        MouseArea { id: nm2; anchors.fill: parent; enabled: modelData.on; hoverEnabled: true; onClicked: { const a = modelData.act; win.go(() => a === 0 ? Files.back() : Files.forward(), a === 0 ? -1 : 1) } }
                     }
                 }
             }
@@ -191,7 +194,8 @@ AppWindow {
                 id: pathBtn
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.min(254, ptT.implicitWidth + 54); height: 28; radius: 8
-                color: pathMa.containsMouse || win.pathMenu ? Theme.tileFill : "transparent"
+                color: pathMa.containsMouse || win.pathMenu ? Theme.tileFill : Theme.off(Theme.tileFill)
+                Behavior on color { ColorAnimation { duration: Theme.tFast } }
                 Icon { id: ptI; x: 8; anchors.verticalCenter: parent.verticalCenter; name: "folder"; size: 16; color: Theme.accent }
                 Text { id: ptT; x: 30; anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 190); elide: Text.ElideMiddle
                        text: Files.crumbs.length ? (Files.crumbs[Files.crumbs.length - 1].name || qsTr("Inicio")) : "/"
@@ -202,24 +206,10 @@ AppWindow {
         },
         Row {
             anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; spacing: 10
+            Segmented { anchors.verticalCenter: parent.verticalCenter; current: win.view; onPicked: (k) => win.view = k
+                        options: [ { k: "icons", icon: "view-grid-symbolic" }, { k: "list", icon: "view-list-symbolic" } ] }
             Rectangle {
-                width: 2 * 38 + 8; height: Theme.toolH; radius: height / 2; color: Theme.toolFill
-                border.width: 1; border.color: Theme.toolRim
-                Row {
-                    x: 4; anchors.verticalCenter: parent.verticalCenter
-                    Repeater {
-                        model: [ { v: "icons", i: "view-grid-symbolic" }, { v: "list", i: "view-list-symbolic" } ]
-                        Rectangle {
-                            required property var modelData
-                            width: 38; height: 26; radius: 13; color: win.view === modelData.v ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.08)) : "transparent"
-                            Icon { anchors.centerIn: parent; name: modelData.i; size: 16; color: Theme.textPrimary }
-                            MouseArea { anchors.fill: parent; onClicked: win.view = modelData.v }
-                        }
-                    }
-                }
-            }
-            Rectangle {
-                width: Math.max(30, Math.min(200, win.width - 2 * win.sh - win.sideW - 470)); height: Theme.toolH; radius: height / 2; color: Theme.toolFill
+                width: Math.max(30, Math.min(200, win.width - 2 * win.sh - win.sideW - 470)); height: Theme.toolH; radius: height / 2; color: Theme.toolFill; border.width: 1; border.color: Theme.toolRim
                 anchors.verticalCenter: parent.verticalCenter
                 Icon { x: 11; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 14; color: Theme.textSecondary }
                 FieldInset { radius: parent.radius; focused: search.activeFocus }
@@ -228,7 +218,7 @@ AppWindow {
                     cursorDelegate: TextCursor {}
                     x: 32; width: Math.max(0, parent.width - 44); anchors.verticalCenter: parent.verticalCenter
                     onTextEdited: Files.filter = text
-                    color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; selectionColor: Theme.textSelection; clip: true
+                    color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; selectionColor: Theme.textSelection; selectedTextColor: color; clip: true
                     Keys.onEscapePressed: { text = ""; Files.filter = ""; body.forceActiveFocus() }
                     Text { x: 2; visible: !search.text && !search.activeFocus; text: qsTr("Buscar"); color: Theme.textSecondary; font: search.font }
                 }
@@ -289,28 +279,30 @@ AppWindow {
                             id: nameField
                             cursorDelegate: TextCursor {}
                             x: 8; width: parent.width - 16; anchors.verticalCenter: parent.verticalCenter; clip: true
-                            color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; selectionColor: Theme.textSelection
+                            color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; selectionColor: Theme.textSelection; selectedTextColor: color
                             Keys.onReturnPressed: win.accept()
                             Keys.onEnterPressed: win.accept()
                             Keys.onEscapePressed: win.cancel()
                         }
                     }
                 }
-                Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.hairline }
+                Line { y: parent.height - 1; width: parent.width }
             }
 
             Item {
                 id: area
                 y: saveRow.height; width: parent.width; height: parent.height - y - foot.height
                 clip: true
-                EmptyState { visible: Files.count === 0; anchors.centerIn: parent; k: 0.8; icon: Files.filter ? Icons.search : "folder-symbolic"; title: Files.filter ? qsTr("Sin resultados") : qsTr("Carpeta vacía") }
                 MouseArea { anchors.fill: parent; z: -1; onClicked: { win.sel = []; body.forceActiveFocus() } }
+                Item {
+                id: views; anchors.fill: parent
+                EmptyState { visible: Files.count === 0; anchors.centerIn: parent; k: 0.8; icon: Files.filter ? Icons.search : "folder-symbolic"; title: Files.filter ? qsTr("Sin resultados") : qsTr("Carpeta vacía") }
                 GridView {
                     id: grid
                     OverlayScroll { flick: grid }
                     EdgeFade { flick: grid; visible: grid.visible }
-                    visible: win.view === "icons"
-                    anchors.fill: parent; anchors.margins: 10
+                    visible: win.drawn === "icons"
+                    anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 10; topMargin: 10; bottomMargin: 10
                     cellWidth: Math.max(100, Math.floor(width / Math.max(1, Math.floor(width / 108)))); cellHeight: 104
                     model: Files; boundsBehavior: Flickable.DragAndOvershootBounds
                     delegate: Item {
@@ -322,17 +314,21 @@ AppWindow {
                         readonly property bool ok: win.allowed(kind, name)
                         readonly property bool on: win.sel.indexOf(filePath) >= 0
                         opacity: ok ? 1 : 0.4
-                        Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: 2; width: 70; height: 62; radius: 8; color: cell.on ? Theme.tileFill : "transparent" }
-                        FileGlyph { visible: cell.kind !== "imagen" || thumb.status !== Image.Ready; kind: cell.kind; path: cell.filePath; anchors.horizontalCenter: parent.horizontalCenter; y: 6; width: 66; height: 54 }
-                        Rectangle { visible: thumb.status === Image.Ready; anchors.centerIn: thumb; width: thumb.paintedWidth + 4; height: thumb.paintedHeight + 4; color: "white"; radius: 2
+                        Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                        Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: 2; width: 74; height: 64; radius: 8; color: cell.on ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.13) : Qt.rgba(0, 0, 0, 0.08)) : Theme.clear
+                                    Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+                        FileGlyph { visible: cell.kind !== "imagen" || thumb.opacity < 1; opacity: cell.kind !== "imagen" ? 1 : 1 - thumb.opacity; kind: cell.kind; path: cell.filePath; anchors.horizontalCenter: parent.horizontalCenter; y: 6; width: 66; height: 54 }
+                        Rectangle { visible: opacity > 0; opacity: thumb.opacity; anchors.centerIn: thumb; width: thumb.paintedWidth + 4; height: thumb.paintedHeight + 4; color: "white"; radius: 2
                                     border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.15) }
-                        Image { id: thumb; visible: status === Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: 8; width: 62; height: 52
+                        Image { id: thumb; opacity: status === Image.Ready ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                                anchors.horizontalCenter: parent.horizontalCenter; y: 8; width: 62; height: 52
                                 fillMode: Image.PreserveAspectFit; asynchronous: true; sourceSize: Qt.size(62, 52)
                                 source: cell.kind === "imagen" ? Quick.mini(cell.filePath, "encaja") : "" }
                         Rectangle {
                             anchors.horizontalCenter: parent.horizontalCenter; y: 68
                             width: Math.min(parent.width - 8, nm.implicitWidth + 8); height: nm.height + 2; radius: 4
-                            color: cell.on ? Theme.accent : "transparent"
+                            color: cell.on ? Theme.accent : Theme.off(Theme.accent)
+                            Behavior on color { ColorAnimation { duration: Theme.tPress } }
                             Text { id: nm; x: 4; width: Math.min(implicitWidth, grid.cellWidth - 16); text: cell.name; elide: Text.ElideMiddle
                                    color: cell.on ? "white" : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                         }
@@ -344,7 +340,7 @@ AppWindow {
                     }
                 }
                 Item {
-                    visible: win.view === "list"
+                    visible: win.drawn === "list"
                     anchors.fill: parent
                     Row {
                         id: hdr; x: 10; width: parent.width - 20; height: 26
@@ -354,7 +350,7 @@ AppWindow {
                                    text: modelData.t; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.DemiBold }
                         }
                     }
-                    Rectangle { y: 26; width: parent.width; height: 1; color: Theme.hairline }
+                    Line { y: 26; width: parent.width }
                     ListView {
                         id: list
                         OverlayScroll { flick: list }
@@ -372,10 +368,11 @@ AppWindow {
                             readonly property bool ok: win.allowed(kind, name)
                             readonly property bool on: win.sel.indexOf(filePath) >= 0
                             width: list.width; height: 26; radius: 6
-                            color: on ? Theme.accent : index % 2 ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.03) : Qt.rgba(0, 0, 0, 0.025)) : "transparent"
+                            color: on ? Theme.accent : index % 2 ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.03) : Qt.rgba(0, 0, 0, 0.025)) : Theme.clear
+                            Behavior on color { ColorAnimation { duration: Theme.tPress } }
                             readonly property color ink: on ? "white" : Theme.textPrimary
                             Row {
-                                anchors.fill: parent; opacity: row.ok ? 1 : 0.4
+                                anchors.fill: parent; opacity: row.ok ? 1 : 0.4; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                                 Item {
                                     width: hdr.width * 0.5; height: parent.height
                                     FileGlyph { x: 8; anchors.verticalCenter: parent.verticalCenter; kind: row.kind; path: row.filePath; width: 20; height: 17 }
@@ -395,13 +392,14 @@ AppWindow {
                         }
                     }
                 }
+                }
             }
 
             // ---- Pie: formato, nueva carpeta, Cancelar y Abrir/Guardar ------------------------------
             Item {
                 id: foot
                 anchors.bottom: parent.bottom; width: parent.width; height: 52
-                Rectangle { width: parent.width; height: 1; color: Theme.hairline }
+                Line { width: parent.width }
                 Row {
                     x: 14; anchors.verticalCenter: parent.verticalCenter; spacing: 10
                     Btn { visible: win.save || win.dirMode; text: qsTr("Nueva carpeta"); onClicked: win.newFolder() }
@@ -410,13 +408,13 @@ AppWindow {
                         id: fmtBtn
                         visible: win.filters.length > 0
                         anchors.verticalCenter: parent.verticalCenter
-                        width: Math.min(240, fmtT.implicitWidth + 40); height: 24; radius: 6
+                        width: Math.min(240, fmtT.implicitWidth + 40); height: 26; radius: 7
                         color: Theme.lightUi ? "white" : Qt.rgba(1, 1, 1, 0.12); border.width: Theme.lightUi ? 1 : 0; border.color: Qt.rgba(0, 0, 0, 0.1)
                         Text { id: fmtT; x: 10; anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 190); elide: Text.ElideRight
                                text: win.filters.length ? win.filters[win.filterIdx].name : ""; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
-                        Rectangle { anchors.right: parent.right; anchors.rightMargin: 3; anchors.verticalCenter: parent.verticalCenter; width: 18; height: 18; radius: 6; color: Theme.accent
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; y: -1; text: "⌃"; color: "white"; font.pixelSize: 10; font.bold: true }
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; y: 5; text: "⌄"; color: "white"; font.pixelSize: 10; font.bold: true } }
+                        Rectangle { anchors.right: parent.right; anchors.rightMargin: 3; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20; radius: 5; color: Theme.accent
+                            Text { anchors.horizontalCenter: parent.horizontalCenter; y: 0; text: "⌃"; color: "white"; font.pixelSize: 10; font.bold: true }
+                            Text { anchors.horizontalCenter: parent.horizontalCenter; y: 6; text: "⌄"; color: "white"; font.pixelSize: 10; font.bold: true } }
                         MouseArea { anchors.fill: parent; enabled: win.filters.length > 1; onClicked: { win.pathMenu = false; win.filterMenu = !win.filterMenu } }
                     }
                 }
@@ -431,57 +429,35 @@ AppWindow {
         // Cerrar los menús al pulsar fuera
         MouseArea { anchors.fill: parent; z: 40; visible: win.filterMenu || win.pathMenu; onClicked: { win.filterMenu = false; win.pathMenu = false } }
         PopList {
-            visible: win.filterMenu
+            up: win.filterMenu
             x: main.x + fmtBtn.x + 14 + (fmtBtn.width - width) / 2
             y: parent.height - foot.height + 6 - height
             transformOrigin: Item.Bottom
-            items: win.filters.map(f => ({ text: f.name }))
-            current: win.filterIdx
+            list: win.filters.map(f => ({ text: f.name }))
+            mark: win.filterIdx
             onPicked: (i) => { win.filterIdx = i; win.filterMenu = false; win.sel = [] }
         }
         PopList {
-            visible: win.pathMenu
+            up: win.pathMenu
             x: main.x + 92; y: -6
             transformOrigin: Item.Top
             // De la carpeta actual hacia la raíz, como el menú de ruta del panel de macOS
-            items: Files.crumbs.slice().reverse().map(c => ({ text: c.name || (c.home ? qsTr("Inicio") : "/"), icon: c.home ? Icons.home : "folder", path: c.path }))
-            current: 0
-            onPicked: (i) => { const c = Files.crumbs.slice().reverse()[i]; win.pathMenu = false; Files.open(c.path) }
+            list: Files.crumbs.slice().reverse().map(c => ({ text: c.name || (c.home ? qsTr("Inicio") : "/"), icon: c.home ? Icons.home : "folder", path: c.path }))
+            mark: 0
+            onPicked: (i) => { const c = Files.crumbs.slice().reverse()[i]; win.pathMenu = false; win.go(() => Files.open(c.path), -1, c.path) }
         }
 
         // ---- Hoja «¿Reemplazar?» (baja desde la barra de título) ----------------------------------
-        Rectangle {
-            anchors.fill: parent; anchors.topMargin: -win.titlebarHeight; z: 60
-            visible: sheet.y > -sheet.height
-            color: Qt.rgba(0, 0, 0, win.askReplace ? 0.18 : 0)
-            Behavior on color { ColorAnimation { duration: Theme.tBase } }
-            MouseArea { anchors.fill: parent }
-            Rectangle {
-                id: sheet
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 380; height: sCol.height + 36; radius: 14
-                y: win.askReplace ? win.titlebarHeight - 6 : -height - 10
-                Behavior on y { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
-                color: Theme.dark ? Qt.rgba(0.17, 0.17, 0.19, 0.98) : Qt.rgba(0.97, 0.97, 0.98, 0.98)
-                border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.11) : Qt.rgba(0, 0, 0, 0.1)
-                Column {
-                    id: sCol
-                    x: 20; y: 18; width: parent.width - 40; spacing: 10
-                    FileGlyph { anchors.horizontalCenter: parent.horizontalCenter; kind: "documento"; width: 56; height: 48 }
-                    Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap
-                           text: qsTr("«%1» ya existe. ¿Quieres reemplazarlo?").arg(win.pendingSave.split("/").pop())
-                           color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold }
-                    Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap
-                           text: qsTr("Ya existe un archivo con el mismo nombre en «%1». Si lo reemplazas, se sobrescribirá su contenido.").arg(Files.crumbs.length ? (Files.crumbs[Files.crumbs.length - 1].name || qsTr("Inicio")) : "/")
-                           color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
-                    Item { width: 1; height: 2 }
-                    Row {
-                        anchors.horizontalCenter: parent.horizontalCenter; spacing: 10
-                        Btn { width: 150; text: qsTr("Cancelar"); onClicked: { win.askReplace = false; nameField.forceActiveFocus() } }
-                        Btn { width: 150; primary: true; text: qsTr("Reemplazar"); onClicked: win.finishWith([win.pendingSave]) }
-                    }
-                }
-            }
+        FileSheet {
+            anchors.fill: parent; z: 60; topInset: win.titlebarHeight; sheetW: 400
+            open: win.askReplace
+            title: qsTr("«%1» ya existe. ¿Quieres reemplazarlo?").arg(win.pendingSave.split("/").pop())
+            okText: qsTr("Reemplazar")
+            onRejected: { win.askReplace = false; nameField.forceActiveFocus() }
+            onAccepted: win.finishWith([win.pendingSave])
+            Text { width: parent.width; wrapMode: Text.Wrap
+                   text: qsTr("Ya existe un archivo con el mismo nombre en «%1». Si lo reemplazas, se sobrescribirá su contenido.").arg(Files.crumbs.length ? (Files.crumbs[Files.crumbs.length - 1].name || qsTr("Inicio")) : "/")
+                   color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
         }
     }
 }

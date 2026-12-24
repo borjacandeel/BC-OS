@@ -475,7 +475,7 @@ AppWindow {
                 cursorDelegate: TextCursor {}
                 x: 28; width: parent.width - 54; anchors.verticalCenter: parent.verticalCenter; color: Theme.textPrimary; clip: true
                 font.family: Theme.fontFamily; font.pixelSize: 13; onTextChanged: { const was = win.query.trim() !== ""; win.query = text; if (was !== (text.trim() !== "")) sideSw.run(0); else { win.rows = win.shown; glide.stop(); sideFlick.contentY = 0 } }
-                selectByMouse: true; selectionColor: Theme.textSelection
+                selectByMouse: true; selectionColor: Theme.textSelection; selectedTextColor: color
                 Keys.onEscapePressed: text = ""
                 Keys.onReturnPressed: if (win.query.trim() !== "" && win.shown.length) win.page = win.shown[0].idx
                 Text { x: 1; visible: !parent.text; text: qsTr("Buscar"); color: Theme.textSecondary; font: parent.font }
@@ -1632,7 +1632,7 @@ AppWindow {
                         cursorDelegate: TextCursor {}
                         id: hintIn; anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8; verticalAlignment: TextInput.AlignVCenter
                         color: Theme.label; font.family: Theme.fontFamily; font.pixelSize: 13; clip: true; maximumLength: 120
-                        selectByMouse: true; selectionColor: Theme.textSelection
+                        selectByMouse: true; selectionColor: Theme.textSelection; selectedTextColor: color
                         Component.onCompleted: text = Settings.passwordHint("")
                         onEditingFinished: Settings.setPasswordHint(text)
                         Text { visible: !hintIn.text && !hintIn.activeFocus; anchors.verticalCenter: parent.verticalCenter

@@ -183,7 +183,7 @@ Item {
                     Rectangle { width: parent.width; height: px(30); radius: height / 2; color: Theme.toolFill
                         FieldInset { radius: parent.radius; focused: cityIn.activeFocus }
                         Icon { x: px(10); anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: px(14); color: Theme.labelSecondary }
-                        TextInput { id: cityIn; cursorDelegate: TextCursor {} x: px(30); width: parent.width - px(42); anchors.verticalCenter: parent.verticalCenter; clip: true; color: Theme.label; font.family: Theme.font; font.pixelSize: px(13); selectionColor: Theme.textSelection
+                        TextInput { id: cityIn; cursorDelegate: TextCursor {} x: px(30); width: parent.width - px(42); anchors.verticalCenter: parent.verticalCenter; clip: true; color: Theme.label; font.family: Theme.font; font.pixelSize: px(13); selectionColor: Theme.textSelection; selectedTextColor: color
                                     onVisibleChanged: if (visible) { text = ""; forceActiveFocus() }
                                     onTextChanged: cityWait.restart()
                                     onAccepted: if (Weather.results.length) cityRep.pick(Weather.results[0])

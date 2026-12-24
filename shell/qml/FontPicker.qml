@@ -22,7 +22,7 @@ Column {
             id: q
             cursorDelegate: TextCursor {}
             x: 26; width: parent.width - 32; anchors.verticalCenter: parent.verticalCenter; clip: true
-            color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; selectionColor: Theme.textSelection
+            color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; selectionColor: Theme.textSelection; selectedTextColor: color
             onTextEdited: fp.query = text
             Text { visible: !q.text; text: qsTr("Buscar tipo de letra"); color: Theme.textSecondary; font: q.font }
         }

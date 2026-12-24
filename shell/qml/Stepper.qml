@@ -44,7 +44,7 @@ Row {
             verticalAlignment: TextInput.AlignVCenter; horizontalAlignment: TextInput.AlignRight
             text: st.text(st.value) + ""
             color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13
-            selectionColor: Theme.textSelection; selectByMouse: true; clip: true
+            selectionColor: Theme.textSelection; selectedTextColor: color; selectByMouse: true; clip: true
             validator: RegularExpressionValidator { regularExpression: /-?[0-9]*([.,][0-9]*)?/ }
             onEditingFinished: { const v = parseFloat(text.replace(",", ".")); if (isNaN(v)) text = st.text(st.value); else st.set(v) }
             Keys.onUpPressed: st.step(1)

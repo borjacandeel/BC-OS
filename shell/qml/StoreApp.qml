@@ -114,7 +114,7 @@ AppWindow {
                 TextInput {
                     cursorDelegate: TextCursor {}
                     id: field; x: 32; width: parent.width - 44; anchors.verticalCenter: parent.verticalCenter
-                    color: Theme.textPrimary; selectionColor: Theme.textSelection; font.family: Theme.fontFamily; font.pixelSize: 13; clip: true
+                    color: Theme.textPrimary; selectionColor: Theme.textSelection; selectedTextColor: color; font.family: Theme.fontFamily; font.pixelSize: 13; clip: true
                     onAccepted: if (text !== "") win.go("search")
                     Text { x: 2; visible: !parent.text; text: qsTr("Buscar"); color: Theme.textSecondary; font: parent.font }
                 }
