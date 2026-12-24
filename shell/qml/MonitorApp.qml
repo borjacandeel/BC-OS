@@ -13,6 +13,20 @@ AppWindow {
     titlebarHeight: 52
     title: Theme.gg ? qsTr("Monitor de Actividad") : qsTr("Monitor del sistema")
     property string tab: "cpu"
+    // Lo que se ve: cambia cuando la tabla anterior ya se ha apagado
+    property string drawn: "cpu"
+    property string sort: "cpu"
+    readonly property var tabOrder: ["cpu", "mem", "disk", "net"]
+    function pick(k) {
+        if (k === tab) return
+        const d = Math.sign(tabOrder.indexOf(k) - tabOrder.indexOf(tab))
+        tab = k; sort = k === "mem" || k === "disk" ? "mem" : "cpu"; tableSw.run(d); panelSw.run(0)
+    }
+    function order(k) { if (k === sort) return; sort = k; listSw.run(0) }
+    Swap { id: tableSw; target: table; shift: 18; onSwap: { win.drawn = win.tab; Processes.sortKey = win.sort } }
+    Swap { id: panelSw; target: panelBody }
+    Swap { id: listSw; target: list; onSwap: Processes.sortKey = win.sort }
+    Timer { id: picking; interval: 200 }
     property int selPid: -1
     Component.onCompleted: { Monitor.active = Qt.binding(() => win.visible); Processes.active = Qt.binding(() => win.visible) }
     Component.onDestruction: { Monitor.active = false; Processes.active = false }
@@ -48,12 +62,12 @@ AppWindow {
         Segmented {
             id: tabs      // en ventanas estrechas se aparta del botón de la izquierda y el buscador encoge
             anchors.horizontalCenter: parent.horizontalCenter; anchors.horizontalCenterOffset: Math.max(60, 292 + width / 2 - parent.width / 2); anchors.verticalCenter: parent.verticalCenter
-            current: win.tab; onPicked: (k) => { win.tab = k; Processes.sortKey = k === "mem" || k === "disk" ? "mem" : "cpu" }
+            current: win.tab; onPicked: (k) => win.pick(k)
             options: [ { k: "cpu", t: qsTr("CPU") }, { k: "mem", t: qsTr("Memoria") }, { k: "disk", t: qsTr("Disco") }, { k: "net", t: qsTr("Red") } ]
         },
         Rectangle {
             anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
-            width: Math.max(90, Math.min(180, parent.width - 22 - tabs.x - tabs.width)); height: Theme.toolH; radius: height / 2; color: Theme.toolFill
+            width: Math.max(90, Math.min(180, parent.width - 22 - tabs.x - tabs.width)); height: Theme.toolH; radius: height / 2; color: Theme.toolFill; border.width: 1; border.color: Theme.toolRim
             Icon { x: 11; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 14; color: Theme.textSecondary }
             FieldInset { radius: parent.radius; focused: q.activeFocus }   // hundido y anillo de foco, como macOS
             TextInput {
@@ -68,24 +82,27 @@ AppWindow {
     Item {
         id: table
         width: parent.width; height: parent.height - bottomPanel.height
-        readonly property var cols: win.columns[win.tab]
+        readonly property var cols: win.columns[win.drawn]
         Row {
             id: hdr; x: 10; width: parent.width - 20; height: 26
             Repeater {
                 model: table.cols
                 Item {
+                    id: hc
                     required property var modelData
+                    readonly property bool on: win.sort === modelData.k
                     width: hdr.width * modelData.w; height: 26
                     Text { anchors.verticalCenter: parent.verticalCenter; leftPadding: 8; rightPadding: 12; width: parent.width; text: modelData.t; font.family: Theme.fontFamily; font.pixelSize: 11
                            horizontalAlignment: modelData.k === "name" || modelData.k === "user" ? Text.AlignLeft : Text.AlignRight
-                           font.weight: Processes.sortKey === win.sortKeyFor(modelData.k) ? Font.Bold : Font.DemiBold; color: Theme.textSecondary }
-                    Text { visible: Processes.sortKey === win.sortKeyFor(modelData.k) && modelData.k !== "user" && modelData.k !== "cpuTime"; anchors.right: parent.right; anchors.rightMargin: 0
+                           font.weight: Font.DemiBold; color: hm.pressed || hc.on ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tFast } } }
+                    Text { visible: opacity > 0; opacity: hc.on ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                           anchors.right: parent.right; anchors.rightMargin: 0
                            anchors.verticalCenter: parent.verticalCenter; text: "⌄"; color: Theme.textSecondary; font.pixelSize: 11 }
-                    MouseArea { anchors.fill: parent; onClicked: Processes.sortKey = win.sortKeyFor(modelData.k) }
+                    MouseArea { id: hm; anchors.fill: parent; onClicked: win.order(win.sortKeyFor(modelData.k)) }
                 }
             }
         }
-        Rectangle { y: 26; width: parent.width; height: 1; color: Theme.hairline }
+        Line { y: 26; width: parent.width }
         ListView {
             id: list
             OverlayScroll { flick: list }
@@ -96,7 +113,10 @@ AppWindow {
             readonly property var rows: Processes.list
             onRowsChanged: fill()
             Component.onCompleted: fill()
-            function fill() { const n = rows.length; if (slots.count > n) slots.remove(n, slots.count - n); while (slots.count < n) slots.append({}) }
+            // La primera lectura llega un instante después de abrir: entra con un fundido
+            opacity: 0
+            property bool filled: false
+            function fill() { if (!filled && rows.length) { filled = true; listSw.now(0) } const n = rows.length; if (slots.count > n) slots.remove(n, slots.count - n); while (slots.count < n) slots.append({}) }
             ListModel { id: slots }
             model: slots; reuseItems: true; boundsBehavior: Flickable.DragAndOvershootBounds
             delegate: Rectangle {
@@ -104,7 +124,8 @@ AppWindow {
                 required property int index
                 readonly property var modelData: list.rows[index] || null
                 width: list.width; height: 22; radius: 6
-                color: modelData && modelData.pid === win.selPid ? Theme.accent : (index % 2 ? Theme.tileFill : "transparent")
+                color: modelData && modelData.pid === win.selPid ? Theme.accent : (index % 2 ? Theme.tileFill : Theme.off(Theme.tileFill))
+                Behavior on color { enabled: picking.running; ColorAnimation { duration: Theme.tPress } }     // al elegir; al refrescar, no
                 Row {
                     anchors.verticalCenter: parent.verticalCenter
                     Repeater {
@@ -121,7 +142,7 @@ AppWindow {
                         }
                     }
                 }
-                MouseArea { anchors.fill: parent; onClicked: win.selPid = row.modelData.pid; onDoubleClicked: { win.selPid = row.modelData.pid; quitSheet.open = true } }
+                MouseArea { anchors.fill: parent; onPressed: { picking.restart(); win.selPid = row.modelData.pid } onDoubleClicked: quitSheet.open = true }
             }
         }
     }
@@ -134,7 +155,7 @@ AppWindow {
         Item { anchors.fill: parent; clip: true; z: -1
             Rectangle { y: -Theme.radiusWindow; width: parent.width; height: parent.height + Theme.radiusWindow; radius: Theme.radiusWindow
                         color: Theme.gg ? Theme.sidebarBg : Theme.tileFill } }
-        Rectangle { width: parent.width; height: 1; color: Theme.hairline }
+        Line { width: parent.width }
         component Stat: Row {
             property string k
             property string v
@@ -143,30 +164,32 @@ AppWindow {
             Text { width: win.narrow ? 110 : 150; text: parent.k; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12; horizontalAlignment: Text.AlignRight }
             Text { text: parent.v; color: parent.c; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.DemiBold; Component.onCompleted: Theme.tabular(this) }
         }
+        Item {
+        id: panelBody; anchors.fill: parent
         Column {
             x: 16; anchors.verticalCenter: parent.verticalCenter; spacing: 6
-            visible: win.tab === "cpu"
+            visible: win.drawn === "cpu"
             Stat { k: qsTr("Sistema:"); v: Processes.systemCpu.toFixed(2) + " %"; c: Theme.red }
             Stat { k: qsTr("Usuario:"); v: Processes.userCpu.toFixed(2) + " %"; c: Theme.blue }
             Stat { k: qsTr("Inactivo:"); v: Math.max(0, 100 - Processes.userCpu - Processes.systemCpu).toFixed(2) + " %" }
         }
         Column {
             x: 16; anchors.verticalCenter: parent.verticalCenter; spacing: 6
-            visible: win.tab === "mem"
+            visible: win.drawn === "mem"
             Stat { k: qsTr("Memoria física:"); v: Monitor.formatBytes(Monitor.memTotal) }
             Stat { k: qsTr("Memoria usada:"); v: Monitor.formatBytes(Monitor.memUsed) }
             Stat { k: qsTr("Intercambio usado:"); v: Monitor.formatBytes(Monitor.swapUsed) }
         }
         Column {
             x: 16; anchors.verticalCenter: parent.verticalCenter; spacing: 6
-            visible: win.tab === "disk"
+            visible: win.drawn === "disk"
             Stat { k: qsTr("Capacidad:"); v: Monitor.formatBytes(Monitor.diskTotal) }
             Stat { k: qsTr("Usado:"); v: Monitor.formatBytes(Monitor.diskUsed) }
             Stat { k: qsTr("Disponible:"); v: Monitor.formatBytes(Monitor.diskTotal - Monitor.diskUsed) }
         }
         Column {
             x: 16; anchors.verticalCenter: parent.verticalCenter; spacing: 6
-            visible: win.tab === "net"
+            visible: win.drawn === "net"
             Stat { k: qsTr("Datos recibidos/s:"); v: Monitor.formatBytes(Monitor.netDown); c: Theme.blue }
             Stat { k: qsTr("Datos enviados/s:"); v: Monitor.formatBytes(Monitor.netUp); c: Theme.red }
             Stat { k: qsTr("Activo desde hace:"); v: win.dur(Monitor.uptime) }
@@ -175,26 +198,39 @@ AppWindow {
         Column {
             anchors.horizontalCenter: parent.horizontalCenter; anchors.verticalCenter: parent.verticalCenter; spacing: 4
             Text { anchors.horizontalCenter: parent.horizontalCenter; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11
-                   text: win.tab === "mem" ? qsTr("PRESIÓN DE MEMORIA") : (win.tab === "net" ? qsTr("RED") : (win.tab === "disk" ? qsTr("OCUPACIÓN") : qsTr("CARGA DE CPU"))) }
+                   text: win.drawn === "mem" ? qsTr("PRESIÓN DE MEMORIA") : (win.drawn === "net" ? qsTr("RED") : (win.drawn === "disk" ? qsTr("OCUPACIÓN") : qsTr("CARGA DE CPU"))) }
             Rectangle {
-                width: win.narrow ? 160 : 220; height: 76; radius: 4; color: Theme.dark ? "#141416" : "#FFFFFF"; border.width: 1; border.color: Theme.hairline; clip: true
-                Row {
-                    visible: win.tab === "cpu" || win.tab === "net"
-                    anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 2; height: parent.height - 4; spacing: 1
-                    Repeater {
-                        model: Monitor.cpuHistory
-                        Rectangle { required property real modelData; width: (parent.width - 39) / 40; height: Math.max(1, parent.height * modelData / 100)
-                                    anchors.bottom: parent.bottom; color: Theme.green }
+                id: graph
+                readonly property int step: win.narrow ? 4 : 5          // cada muestra ocupa puntos enteros: todas las barras iguales
+                width: 40 * step + 3; height: 76; radius: 4; color: Theme.dark ? "#141416" : "#FFFFFF"; border.width: 1; border.color: Theme.hairline
+                Item {
+                    visible: win.drawn === "cpu" || win.drawn === "net"
+                    anchors.fill: parent; anchors.margins: 2; clip: true
+                    // La muestra nueva entra por la derecha y empuja a las demás, en vez de cambiar todas de golpe
+                    Item {
+                        id: bars
+                        readonly property var h: Monitor.cpuHistory
+                        height: parent.height; width: parent.width
+                        onHChanged: if (h.length && !Theme.reduced && parent.visible) push.restart()
+                        NumberAnimation { id: push; target: bars; property: "x"; from: graph.step; to: 0; duration: Theme.tSlower; easing: Theme.springSmooth }
+                        Repeater {
+                            model: 40
+                            Rectangle { required property int index; readonly property int at: index - 40 + bars.h.length
+                                        visible: at >= 0; x: index * graph.step; width: graph.step - 1; height: Math.max(1, Math.round(bars.height * (at >= 0 ? bars.h[at] : 0) / 100)); y: bars.height - height; color: Theme.green }
+                        }
                     }
                 }
                 Rectangle {
-                    visible: win.tab === "mem" || win.tab === "disk"
-                    anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 2
-                    readonly property real f: win.tab === "mem" ? (Monitor.memTotal > 0 ? Monitor.memUsed / Monitor.memTotal : 0) : (Monitor.diskTotal > 0 ? Monitor.diskUsed / Monitor.diskTotal : 0)
-                    height: (parent.height - 4) * f
+                    visible: win.drawn === "mem" || win.drawn === "disk"
+                    anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 2; radius: 2
+                    readonly property real f: win.drawn === "mem" ? (Monitor.memTotal > 0 ? Monitor.memUsed / Monitor.memTotal : 0) : (Monitor.diskTotal > 0 ? Monitor.diskUsed / Monitor.diskTotal : 0)
+                    height: Math.round((parent.height - 4) * f)
+                    Behavior on height { enabled: !panelSw.running; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
+                    Behavior on color { enabled: !panelSw.running; ColorAnimation { duration: Theme.tSlow } }
                     color: f > 0.85 ? Theme.red : (f > 0.65 ? Theme.yellow : Theme.green)
                 }
             }
+        }
         }
         Column {
             anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter; spacing: 6
@@ -205,40 +241,19 @@ AppWindow {
     }
 
     // ---- Hoja «¿Seguro que quieres salir de este proceso?» ----------------------------------
-    Item {
+    FileSheet {
         id: quitSheet
-        property bool open: false
-        anchors.fill: parent; z: 60; visible: opacity > 0; opacity: open ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durSheet * 0.6) } }
         readonly property var proc: Processes.list.find(p => p.pid === win.selPid) || null
-        SheetScrim { anchors.fill: parent; anchors.topMargin: -win.titlebarHeight; level: 0.35 }
-        MouseArea { anchors.fill: parent; onClicked: quitSheet.open = false }
-        Rectangle {
-            width: 420; height: 160; radius: Theme.sheetRadius; anchors.horizontalCenter: parent.horizontalCenter
-            y: quitSheet.open ? 16 : -40
-            Behavior on y { NumberAnimation { duration: Theme.d(Theme.durSheet); easing: Theme.springSmooth } }
-            color: Theme.popupFill; border.width: 1; border.color: Theme.hairline
-            MouseArea { anchors.fill: parent }
-            Text { x: 20; y: 20; width: parent.width - 40; wrapMode: Text.Wrap; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold
-                   text: qsTr("¿Seguro que quieres salir de «%1»?").arg(quitSheet.proc ? quitSheet.proc.name : "") }
-            Text { x: 20; y: 48; width: parent.width - 40; wrapMode: Text.Wrap; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12
-                   text: quitSheet.proc && !quitSheet.proc.mine ? qsTr("Este proceso es de otro usuario: no se puede cerrar desde aquí.") : qsTr("«Forzar salida» cierra el proceso sin guardar cambios.") }
-            Row {
-                anchors.right: parent.right; anchors.rightMargin: 20; anchors.bottom: parent.bottom; anchors.bottomMargin: 20; spacing: 8
-                Repeater {
-                    model: [ { t: qsTr("Cancelar"), a: 0 }, { t: qsTr("Forzar salida"), a: 2 }, { t: qsTr("Salir"), a: 1 } ]
-                    Rectangle {
-                        required property var modelData
-                        width: Math.max(84, bt.implicitWidth + 28); height: 28; radius: 14
-                        color: modelData.a === 1 ? Theme.accent : Theme.tileFill
-                        opacity: modelData.a > 0 && quitSheet.proc && !quitSheet.proc.mine ? 0.4 : 1
-                        Text { id: bt; anchors.centerIn: parent; text: modelData.t; color: modelData.a === 1 ? "white" : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
-                        MouseArea { anchors.fill: parent; onClicked: {
-                            if (modelData.a > 0 && quitSheet.proc && quitSheet.proc.mine) Processes.quit(win.selPid, modelData.a === 2)
-                            quitSheet.open = false; Processes.refresh() } }
-                    }
-                }
-            }
-        }
+        property string who: ""          // el nombre se queda mientras la hoja se va, aunque el proceso ya no exista
+        property bool mine: false
+        onProcChanged: if (proc) { who = proc.name; mine = proc.mine }
+        anchors.fill: parent; z: 60; topInset: win.titlebarHeight; sheetW: 420
+        title: qsTr("¿Seguro que quieres salir de «%1»?").arg(who)
+        okText: qsTr("Salir"); okEnabled: mine
+        extraText: qsTr("Forzar salida"); extraEnabled: mine
+        function end(force) { if (mine && proc) Processes.quit(win.selPid, force); open = false; Processes.refresh() }
+        onAccepted: end(false); onExtraClicked: end(true); onRejected: open = false
+        Text { width: parent.width; wrapMode: Text.Wrap; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12
+               text: !quitSheet.mine ? qsTr("Este proceso es de otro usuario: no se puede cerrar desde aquí.") : qsTr("«Forzar salida» cierra el proceso sin guardar cambios.") }
     }
 }

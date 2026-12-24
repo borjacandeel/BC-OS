@@ -12,6 +12,7 @@
 #include <QTranslator>
 #include <QtQml/qqml.h>
 #include "glassprovider.h"
+#include "iconprovider.h"
 #include "appconfig.h"
 #include "appsettings.h"
 #include "capslock.h"
@@ -111,6 +112,7 @@ int main(int argc, char *argv[]) {
             return src;
         }
     };
+    engine.addImageProvider("icono", new IconProvider);
     engine.addImageProvider("fondo", new UserWallpaper);
     engine.addImageProvider("redonda", new RoundProvider);
     QObject::connect(&engine, &QQmlEngine::quit, &app, [] { QCoreApplication::exit(0); });   // Qt.quit() de QML

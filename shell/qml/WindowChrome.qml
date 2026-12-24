@@ -31,7 +31,7 @@ Instantiator {
                     // Inactiva: gris (salvo al pasar por encima, como en macOS)
                     color: tlMa.pressed ? Qt.darker(modelData.c, 1.28) : (!chrome.gg || chrome.modelData.focused || group.containsMouse ? modelData.c : Theme.trafficInactive)
                     Behavior on color { ColorAnimation { duration: Theme.tPress } }
-                    border.width: chrome.gg ? 0.5 : 0; border.color: Qt.rgba(0, 0, 0, 0.18)
+                    border.width: chrome.gg ? 1 : 0; border.color: Qt.rgba(0, 0, 0, 0.12)
                     Text {
                         anchors.centerIn: parent; opacity: chrome.gg && group.containsMouse ? 1 : 0; visible: opacity > 0
                         Behavior on opacity { NumberAnimation { duration: Theme.tFast } }

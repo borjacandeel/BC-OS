@@ -10,10 +10,10 @@ Rectangle {
     function openPicker() { pop.show(well) }
     width: 44; height: 24; radius: 8
     color: Theme.lightUi ? "white" : Qt.rgba(1, 1, 1, 0.12)
-    border.width: pop.open ? 2 : 0.5
+    border.width: pop.open ? 2 : 1
     border.color: pop.open ? Theme.accent : Qt.rgba(0, 0, 0, 0.2)
     Behavior on border.color { ColorAnimation { duration: Theme.tFast } }
-    Rectangle { anchors.fill: parent; anchors.margins: 4; radius: 4; color: well.value; border.width: 0.5; border.color: Qt.rgba(0, 0, 0, 0.18) }
+    Rectangle { anchors.fill: parent; anchors.margins: 4; radius: 4; color: well.value; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.12) }
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: pop.toggle(well) }
     Popover {
         id: pop

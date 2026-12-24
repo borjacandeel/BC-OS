@@ -235,7 +235,7 @@ AppWindow {
                     color: Theme.lightUi ? Qt.rgba(0, 0, 0, 0.10) : Qt.rgba(1, 1, 1, 0.16)
             Rectangle { width: gs.at * parent.width; height: parent.height; radius: 2; color: Theme.accent } }
         Rectangle { x: gs.at * (gs.width - width); anchors.verticalCenter: parent.verticalCenter
-                    width: 22; height: 16; radius: 8; color: "white"; border.width: 0.5; border.color: Qt.rgba(0, 0, 0, 0.18)
+                    width: 22; height: 16; radius: 8; color: "white"; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.12)
                     Rectangle { z: -1; x: 0; y: 1; width: parent.width; height: parent.height; radius: 8; color: Qt.rgba(0, 0, 0, 0.12) } }
         MouseArea { anchors.fill: parent; anchors.margins: -6
                     function upd(m) { let v = Math.max(0, Math.min(1, (m.x - 6 - 11) / (gs.width - 22)))
@@ -371,7 +371,7 @@ AppWindow {
         width: sbT.implicitWidth + 22; height: 24; radius: 6
         color: sbM.pressed ? Theme.fillPressed : Theme.lightUi ? (sbM.containsMouse ? "#F4F4F6" : "white") : Qt.rgba(1, 1, 1, sbM.containsMouse ? 0.17 : 0.12)
         Behavior on color { ColorAnimation { duration: Theme.tPress } }
-        border.width: Theme.lightUi ? 0.5 : 0; border.color: Qt.rgba(0, 0, 0, 0.15)
+        border.width: Theme.lightUi ? 1 : 0; border.color: Qt.rgba(0, 0, 0, 0.1)
         Text { id: sbT; anchors.centerIn: parent; text: sb.text; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
         scale: sbM.pressed ? 0.96 : 1
         Behavior on scale { NumberAnimation { duration: Theme.tPress } }
@@ -459,7 +459,7 @@ AppWindow {
                 cursorDelegate: TextCursor {}
                 x: 28; width: parent.width - 54; anchors.verticalCenter: parent.verticalCenter; color: Theme.textPrimary; clip: true
                 font.family: Theme.fontFamily; font.pixelSize: 13; onTextChanged: { const was = win.query.trim() !== ""; win.query = text; if (was !== (text.trim() !== "")) sideSw.run(0); else { win.rows = win.shown; glide.stop(); sideFlick.contentY = 0 } }
-                selectByMouse: true; selectionColor: Theme.textSelection
+                selectByMouse: true; selectionColor: Theme.textSelection; selectedTextColor: color
                 Keys.onEscapePressed: text = ""
                 Keys.onReturnPressed: if (win.query.trim() !== "" && win.shown.length) win.page = win.shown[0].idx
                 Text { x: 1; visible: !parent.text; text: qsTr("Buscar"); color: Theme.textSecondary; font: parent.font }
@@ -1762,7 +1762,7 @@ AppWindow {
                         cursorDelegate: TextCursor {}
                         id: hintIn; anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8; verticalAlignment: TextInput.AlignVCenter
                         color: Theme.label; font.family: Theme.fontFamily; font.pixelSize: 13; clip: true; maximumLength: 120
-                        selectByMouse: true; selectionColor: Theme.textSelection
+                        selectByMouse: true; selectionColor: Theme.textSelection; selectedTextColor: color
                         Component.onCompleted: text = Settings.passwordHint("")
                         onEditingFinished: Settings.setPasswordHint(text)
                         Text { visible: !hintIn.text && !hintIn.activeFocus; anchors.verticalCenter: parent.verticalCenter

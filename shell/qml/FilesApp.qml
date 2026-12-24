@@ -429,7 +429,7 @@ AppWindow {
                     text: Files.filter
                     onTextEdited: { Files.filter = text; if (win.searchAll) Quick.searchFiles(text) }
                     color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13
-                    selectionColor: Theme.textSelection; clip: true
+                    selectionColor: Theme.textSelection; selectedTextColor: color; clip: true
                     Keys.onEscapePressed: { Files.filter = ""; win.searchAll = false; fx.forceActiveFocus() }
                     Text { x: 2; visible: !search.text && searchBox.wide; text: qsTr("Buscar"); color: Theme.textSecondary; font: search.font }
                 }

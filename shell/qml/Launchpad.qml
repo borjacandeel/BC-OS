@@ -249,7 +249,7 @@ Item {
             TextInput {
                 cursorDelegate: TextCursor { glow: true }
                 id: field; x: px(73); width: parent.width - px(150); anchors.verticalCenter: parent.verticalCenter; clip: false
-                color: Theme.label; font.family: Theme.font; font.pixelSize: px(22); font.letterSpacing: Theme.track(px(22)); focus: true; selectionColor: Theme.selection
+                color: Theme.label; font.family: Theme.font; font.pixelSize: px(22); font.letterSpacing: Theme.track(px(22)); focus: true; selectionColor: Theme.selection; selectedTextColor: color
                 onTextChanged: { lp.all = Apps.search(text); lp.selected = text !== "" ? 0 : -1; grid.home() }
                 Keys.onEscapePressed: { if (lp.more) lp.more = false; else if (lp.openFolder >= 0) lp.closeFolder(); else if (lp.removing) lp.removing = null; else if (lp.editing) lp.editing = false; else if (text !== "") text = ""; else lp.done() }
                 Keys.onReturnPressed: { const i = Math.max(0, lp.selected); if (lp.items.length && (lp.selected >= 0 || lp.flat)) lp.openItem(lp.items[i], Qt.point(lp.width / 2, lp.height / 2)) }
@@ -392,7 +392,7 @@ Item {
         TextInput {
             id: fname
             anchors.horizontalCenter: parent.horizontalCenter; y: px(22); width: parent.width - px(80)
-            horizontalAlignment: TextInput.AlignHCenter; color: Theme.label; selectionColor: Theme.selection
+            horizontalAlignment: TextInput.AlignHCenter; color: Theme.label; selectionColor: Theme.selection; selectedTextColor: color
             font.family: Theme.font; font.pixelSize: px(22); font.letterSpacing: Theme.track(px(22)); font.weight: Font.Bold
             cursorDelegate: TextCursor {}
             text: lp.openFolder >= 0 && lp.folders[lp.openFolder] ? lp.folders[lp.openFolder].name : ""

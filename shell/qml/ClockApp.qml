@@ -11,6 +11,12 @@ AppWindow {
     titlebarHeight: 52
     title: qsTr("Reloj")
     property string tab: AppConfig.openArg === "cronometro" || AppConfig.openArg === "temporizador" ? AppConfig.openArg : "mundial"
+    // Lo que se ve: cambia cuando la página anterior ya se ha apagado
+    property string drawn: tab
+    onTabChanged: if (drawn !== tab) { const o = ["mundial", "cronometro", "temporizador"]; pageSw.run(o.indexOf(tab) > o.indexOf(drawn) ? 1 : -1) }
+    Swap { id: pageSw; target: page; shift: 20; onSwap: win.drawn = win.tab }
+    readonly property color go: Theme.dark ? Theme.green : "#1E9E3E"          // en claro, el verde del sistema no se lee sobre blanco
+    readonly property color wait: Theme.dark ? Theme.orange : "#C46A00"
     // Hora fija (--fixed-time) para capturas; si no, la actual
     function nowMs() { return AppConfig.fixedTime !== "" ? new Date(AppConfig.fixedTime).getTime() + (Date.now() - started) : Date.now() }
     readonly property double started: Date.now()
@@ -19,7 +25,8 @@ AppWindow {
     // si no, una vez por segundo (segundero de las esferas). Minimizada, solo lo justo para que avise el temporizador.
     readonly property bool shown: win.visibility !== Window.Minimized && win.visibility !== Window.Hidden
     Timer {
-        interval: win.shown && win.tab === "cronometro" && win.swRunning ? 33 : win.shown && win.tab === "temporizador" && win.tEnd > 0 ? 250 : 1000
+        interval: win.shown && win.drawn === "cronometro" && win.swRunning ? 33 : win.shown && win.drawn === "temporizador" && win.tEnd > 0 ? Math.max(40, Math.min(250, win.tTotal / 700)) : 1000      // el anillo avanza sin escalones aunque dure poco
+       
         running: win.shown || win.tEnd > 0; repeat: true; onTriggered: win.now = win.nowMs()
     }
 
@@ -59,7 +66,7 @@ AppWindow {
     function swToggle() { if (swRunning) { swBase += now - swStart; swRunning = false } else { swStart = now; swRunning = true } }
     function swLap() {
         if (!swRunning) { swBase = 0; laps = []; return }
-        const done = laps.reduce((a, b) => a + b, 0), l = laps.slice(); l.unshift(swMs - done); laps = l
+        now = nowMs(); const done = laps.reduce((a, b) => a + b, 0), l = laps.slice(); l.unshift(swMs - done); laps = l
     }
     function fmt(ms, cs) {
         const t = Math.max(0, Math.floor(ms)), m = Math.floor(t / 60000), s = Math.floor(t / 1000) % 60, c = Math.floor(t / 10) % 100
@@ -94,7 +101,7 @@ AppWindow {
             current: win.tab; onPicked: (k) => win.tab = k
             options: [ { k: "mundial", t: qsTr("Hora mundial") }, { k: "cronometro", t: qsTr("Cronómetro") }, { k: "temporizador", t: qsTr("Temporizador") } ]
         },
-        ToolBtn { id: addBtn; visible: win.tab === "mundial"; anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter
+        ToolBtn { id: addBtn; opacity: win.tab === "mundial" ? 1 : 0; visible: opacity > 0; enabled: win.tab === "mundial"; anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter
                   icon: "list-add-symbolic"; on: cityPop.open; onClicked: cityPop.toggle(addBtn) }
     ]
 
@@ -141,15 +148,22 @@ AppWindow {
                     border.width: dial.size * 0.015; border.color: dial.night ? "#1C1C1E" : Theme.paper }
     }
 
+    Item {
+    id: page; anchors.fill: parent
     // ---- Hora mundial ---------------------------------------------------------------------------
     GridView {
         id: worldGrid
-        visible: win.tab === "mundial"
+        visible: win.drawn === "mundial"
+        Keyed { id: kc; list: win.cities; key: "z"; view: worldGrid }
+        add: Transition { enabled: !kc.quiet; NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.tSlow } NumberAnimation { property: "scale"; from: 0.9; to: 1; duration: Theme.tSlow; easing: Theme.springSmooth } }
+        remove: Transition { enabled: !kc.quiet; NumberAnimation { property: "opacity"; to: 0; duration: Theme.tFast } NumberAnimation { property: "scale"; to: 0.9; duration: Theme.tFast } }
+        displaced: Transition { enabled: !kc.quiet; NumberAnimation { properties: "x,y"; duration: Theme.tSlow; easing: Theme.springSmooth } NumberAnimation { properties: "opacity,scale"; to: 1; duration: Theme.tFast } }
         anchors.fill: parent; anchors.margins: 24
         cellWidth: Math.floor(width / Math.max(1, Math.floor(width / 200))); cellHeight: 240
-        model: win.cities
+        model: kc.model
         delegate: Item {
-            required property var modelData
+            required property string k
+            readonly property var modelData: kc.map[k]
             width: worldGrid.cellWidth; height: worldGrid.cellHeight
             readonly property var t: Quick.zoneTime(modelData.z, win.now)
             Dial { anchors.horizontalCenter: parent.horizontalCenter; y: 8; size: 132; h: t.h; m: t.m; s: t.s; night: t.h < 7 || t.h >= 19 }
@@ -157,31 +171,11 @@ AppWindow {
                 anchors.horizontalCenter: parent.horizontalCenter; y: 154; spacing: 2
                 Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.n; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.DemiBold }
                 Text { anchors.horizontalCenter: parent.horizontalCenter; text: win.diffText(t); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
-                Text { anchors.horizontalCenter: parent.horizontalCenter; text: t.h + ":" + win.two(t.m); color: Theme.textPrimary; font.family: Theme.displayFor(22); font.pixelSize: 22; font.letterSpacing: Theme.track(22); font.weight: Font.Light }
+                Text { anchors.horizontalCenter: parent.horizontalCenter; text: t.h + ":" + win.two(t.m); color: Theme.textPrimary; font.family: Theme.displayFor(22); font.pixelSize: 22; font.weight: Font.Light }
             }
             MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; onClicked: win.removeCity(modelData.z) }
         }
     }
-    Popover {
-        id: cityPop
-        Column {
-            width: 220; spacing: 6
-            Text { text: qsTr("Añadir ciudad"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.DemiBold }
-            ListView {
-                id: cityList
-                width: parent.width; height: 260; clip: true
-                OverlayScroll { flick: cityList }
-                model: win.catalog.filter(c => !win.cities.some(x => x.z === c.z))
-                delegate: Rectangle {
-                    required property var modelData
-                    width: cityList.width; height: 26; radius: 6; color: chm.containsMouse ? Theme.accent : "transparent"
-                    Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: modelData.n; color: chm.containsMouse ? "white" : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
-                    MouseArea { id: chm; anchors.fill: parent; hoverEnabled: true; onClicked: { win.addCity(modelData); cityPop.hide() } }
-                }
-            }
-        }
-    }
-
     component RoundBtn: Rectangle {
         id: rb
         property string text
@@ -190,18 +184,21 @@ AppWindow {
         signal clicked()
         width: 86; height: 86; radius: 43
         color: filled ? Qt.rgba(tint.r, tint.g, tint.b, Theme.dark ? 0.28 : 0.18) : (Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06))
+        Behavior on color { ColorAnimation { duration: Theme.tBase } }
         scale: rbm.pressed ? 0.94 : 1
         Behavior on scale { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
         opacity: enabled ? 1 : 0.4
-        Text { anchors.centerIn: parent; width: parent.width - 14; horizontalAlignment: Text.AlignHCenter; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 10
-               text: rb.text; color: rb.filled ? rb.tint : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.DemiBold }
+        Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+        TextFade { anchors.centerIn: parent; fit: rb.width - 14; text: rb.text; color: rb.filled ? rb.tint : Theme.textPrimary
+                   Behavior on color { ColorAnimation { duration: Theme.tBase } }
+                   font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.DemiBold }
         MouseArea { id: rbm; anchors.fill: parent; enabled: rb.enabled; onClicked: rb.clicked() }
         KeyFocus { name: rb.text; onPress: rb.clicked() }
     }
 
     // ---- Cronómetro -----------------------------------------------------------------------------
     Item {
-        visible: win.tab === "cronometro"
+        visible: win.drawn === "cronometro"
         anchors.fill: parent
         TabularText {
             anchors.horizontalCenter: parent.horizontalCenter; y: 40
@@ -211,35 +208,54 @@ AppWindow {
         Row {
             anchors.horizontalCenter: parent.horizontalCenter; y: 170; spacing: parent.width * 0.3
             RoundBtn { text: win.swRunning ? qsTr("Vuelta") : qsTr("Restablecer"); enabled: win.swRunning || win.swMs > 0; onClicked: win.swLap() }
-            RoundBtn { text: win.swRunning ? qsTr("Detener") : qsTr("Iniciar"); filled: true; tint: win.swRunning ? Theme.red : Theme.green; onClicked: win.swToggle() }
+            RoundBtn { text: win.swRunning ? qsTr("Detener") : qsTr("Iniciar"); filled: true; tint: win.swRunning ? Theme.red : win.go; onClicked: win.swToggle() }
         }
-        ListView {
+        FluidList {
             id: lapList
             x: parent.width * 0.15; y: 290; width: parent.width * 0.7; height: parent.height - y - 16; clip: true
             OverlayScroll { flick: lapList }
             EdgeFade { flick: lapList }
-            model: win.swMs > 0 ? [win.swMs - win.laps.reduce((a, b) => a + b, 0)].concat(win.laps) : []
+            // Una fila por número de vuelta: la que corre cambia de cifra sin volver a crear la lista 30 veces por segundo
+            readonly property bool any: win.swMs > 0
+            list: { const l = []; if (any) for (let n = win.laps.length + 1; n > 0; --n) l.push(n); return l }
+            key: ""
+            readonly property double done: win.laps.reduce((a, b) => a + b, 0)
             readonly property real best: win.laps.length > 1 ? Math.min.apply(null, win.laps) : -1
             readonly property real worst: win.laps.length > 1 ? Math.max.apply(null, win.laps) : -1
             delegate: Item {
-                required property real modelData
-                required property int index
+                id: lap
+                required property string k
+                readonly property int at: win.laps.length + 1 - Number(k)       // 0: la que corre
+                property real modelData: 0
+                Binding on modelData { when: lap.at >= 0 && lapList.any; value: lap.at > 0 ? win.laps[lap.at - 1] || 0 : win.swMs - lapList.done; restoreMode: Binding.RestoreNone }
                 width: lapList.width; height: 38
-                readonly property color ink: index > 0 && modelData === lapList.best ? Theme.green : index > 0 && modelData === lapList.worst ? Theme.red : Theme.textPrimary
-                Rectangle { anchors.top: parent.top; width: parent.width; height: 1; color: Theme.hairline }
-                Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Vuelta %1").arg(win.laps.length + 1 - index); color: parent.ink; font.family: Theme.fontFamily; font.pixelSize: 14 }
-                Text { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: win.fmt(modelData, true); color: parent.ink; font.family: Theme.fontFamily; font.pixelSize: 14 }
+                property color ink: at > 0 && modelData === lapList.best ? win.go : at > 0 && modelData === lapList.worst ? Theme.red : Theme.textPrimary
+                Behavior on ink { ColorAnimation { duration: Theme.tBase } }
+                Line { width: parent.width }
+                Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Vuelta %1").arg(lap.k); color: parent.ink; font.family: Theme.fontFamily; font.pixelSize: 14 }
+                TabularText { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: win.fmt(lap.modelData, true); color: lap.ink; font.family: Theme.fontFamily; font.pixelSize: 14 }
             }
         }
     }
 
     // ---- Temporizador ---------------------------------------------------------------------------
     Item {
-        visible: win.tab === "temporizador"
+        id: timerPage
+        visible: win.drawn === "temporizador"
         anchors.fill: parent
+        // Elegir la duración ↔ en marcha, con un fundido; al irse conserva lo último que marcaba
+        property bool running: false
+        readonly property bool active: win.tActive
+        onActiveChanged: if (visible) timerSw.run(0); else running = active
+        Component.onCompleted: running = active
+        Swap { id: timerSw; target: timerBody; onSwap: timerPage.running = win.tActive }
+        property double rest: 0
+        Binding on rest { when: win.tActive; value: win.tLeft; restoreMode: Binding.RestoreNone }
+        Item {
+        id: timerBody; anchors.fill: parent
         // Elegir la duración
         Column {
-            visible: !win.tActive
+            visible: !timerPage.running
             anchors.horizontalCenter: parent.horizontalCenter; y: 60; spacing: 26
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter; spacing: 18
@@ -260,27 +276,29 @@ AppWindow {
                     model: [1, 3, 5, 10, 15, 30]
                     Rectangle {
                         required property int modelData
-                        width: 64; height: 64; radius: 32; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.05)
-                        border.width: win.tH === 0 && win.tM === modelData && win.tS === 0 ? 2 : 0; border.color: Theme.orange
+                        width: 64; height: 64; radius: 32; color: qm.pressed ? Theme.fillPressed : qm.containsMouse ? Theme.fillHover : Theme.toolFill
+                        Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                        border.width: 2; border.color: win.tH === 0 && win.tM === modelData && win.tS === 0 ? Theme.orange : Theme.off(Theme.orange)
+                        Behavior on border.color { ColorAnimation { duration: Theme.tFast } }
                         Column { anchors.centerIn: parent
                             Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 17; font.letterSpacing: Theme.track(18); font.weight: Font.DemiBold }
                             Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("min"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 10 } }
-                        MouseArea { anchors.fill: parent; onClicked: { win.tH = 0; win.tM = modelData; win.tS = 0 } }
+                        MouseArea { id: qm; anchors.fill: parent; hoverEnabled: true; onClicked: { win.tH = 0; win.tM = modelData; win.tS = 0 } }
                     }
                 }
             }
-            RoundBtn { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Iniciar"); filled: true; tint: Theme.green
+            RoundBtn { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Iniciar"); filled: true; tint: win.go
                        enabled: win.tH + win.tM + win.tS > 0; onClicked: win.tStart() }
         }
         // En marcha: anillo que se vacía
         Item {
-            visible: win.tActive
+            visible: timerPage.running
             anchors.fill: parent
             Canvas {
                 id: ring
                 anchors.horizontalCenter: parent.horizontalCenter; y: 30
                 width: Math.min(300, parent.height - 160); height: width
-                property real frac: win.tTotal > 0 ? win.tLeft / win.tTotal : 0
+                property real frac: win.tTotal > 0 ? timerPage.rest / win.tTotal : 0
                 property color track: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.07)
                 onFracChanged: requestPaint(); onTrackChanged: requestPaint()
                 onPaint: {
@@ -288,12 +306,34 @@ AppWindow {
                     c.strokeStyle = track; c.beginPath(); c.arc(width / 2, height / 2, r, 0, 2 * Math.PI); c.stroke()
                     c.strokeStyle = Theme.orange; c.beginPath(); c.arc(width / 2, height / 2, r, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * frac); c.stroke()
                 }
-                TabularText { anchors.centerIn: parent; text: win.hms(win.tLeft); color: Theme.textPrimary; font.family: Theme.displayFor(ring.width * 0.2); font.pixelSize: ring.width * 0.2; font.weight: Font.Light }
+                TabularText { anchors.centerIn: parent; text: win.hms(timerPage.rest); color: Theme.textPrimary; font.family: Theme.displayFor(ring.width * 0.2); font.pixelSize: ring.width * 0.2; font.weight: Font.Light }
             }
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter; y: ring.y + ring.height + 20; spacing: ring.width * 0.5
                 RoundBtn { text: qsTr("Cancelar"); onClicked: win.tCancel() }
-                RoundBtn { text: win.tEnd > 0 ? qsTr("Pausa") : qsTr("Reanudar"); filled: true; tint: win.tEnd > 0 ? Theme.orange : Theme.green; onClicked: win.tPause() }
+                RoundBtn { text: win.tLeftPaused > 0 ? qsTr("Reanudar") : qsTr("Pausa"); filled: true; tint: !(win.tLeftPaused > 0) ? win.wait : win.go; onClicked: win.tPause() }
+            }
+        }
+    }
+    }
+    }
+
+    Popover {
+        id: cityPop
+        Column {
+            width: 220; spacing: 6
+            Text { text: qsTr("Añadir ciudad"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.DemiBold }
+            ListView {
+                id: cityList
+                width: parent.width; height: 260; clip: true
+                OverlayScroll { flick: cityList }
+                model: win.catalog.filter(c => !win.cities.some(x => x.z === c.z))
+                delegate: Rectangle {
+                    required property var modelData
+                    width: cityList.width; height: 26; radius: 6; color: chm.containsMouse ? Theme.accent : "transparent"
+                    Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: modelData.n; color: chm.containsMouse ? "white" : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
+                    MouseArea { id: chm; anchors.fill: parent; hoverEnabled: true; onClicked: { win.addCity(modelData); cityPop.hide() } }
+                }
             }
         }
     }

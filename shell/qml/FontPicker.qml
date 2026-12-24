@@ -22,14 +22,14 @@ Column {
             id: q
             cursorDelegate: TextCursor {}
             x: 26; width: parent.width - 32; anchors.verticalCenter: parent.verticalCenter; clip: true
-            color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; selectionColor: Theme.textSelection
+            color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; selectionColor: Theme.textSelection; selectedTextColor: color
             onTextEdited: fp.query = text
             Text { visible: !q.text; text: qsTr("Buscar tipo de letra"); color: Theme.textSecondary; font: q.font }
         }
     }
     Rectangle {
         width: parent.width; height: 188; radius: 8; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.04) : Qt.rgba(0, 0, 0, 0.03)
-        border.width: 0.5; border.color: Theme.hairline
+        border.width: 1; border.color: Theme.hairline
         ListView {
             id: lv
             OverlayScroll { flick: lv }

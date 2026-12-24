@@ -113,7 +113,7 @@ Item {
                 cursorDelegate: TextCursor {}
                 id: search
                 x: px(30); width: parent.width - px(40); anchors.verticalCenter: parent.verticalCenter
-                color: Theme.label; font.family: Theme.font; font.pixelSize: px(13); selectionColor: Theme.textSelection; clip: true
+                color: Theme.label; font.family: Theme.font; font.pixelSize: px(13); selectionColor: Theme.textSelection; selectedTextColor: color; clip: true
                 onTextChanged: ep.query = text
                 Keys.onEscapePressed: UiState.emojiOpen = false
                 Keys.onReturnPressed: if (ep.shown.length) ep.pick(ep.shown[0][0])

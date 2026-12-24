@@ -42,7 +42,7 @@ QtObject {
     readonly property real u: Math.max(0.6, Math.min(1.25, Math.min(sw / 1586, sh / 992)))
     property bool classic: false                // sesión «BC clásico» (escritorio anterior); la fija Panel.qml
     readonly property real gs: Math.max(0.7, Math.min(2.0, sh / 1080))
-    readonly property int barH: classic ? 41 : Math.round(30 * gs)
+    readonly property int barH: classic ? 41 : 2 * Math.round(15 * gs)     // par: a 150 % no acaba en medio píxel
 
     property string style: "mac"               // "mac" (barra superior + Dock) o "win" (barra de tareas + menú Inicio)
     readonly property bool win: style === "win"

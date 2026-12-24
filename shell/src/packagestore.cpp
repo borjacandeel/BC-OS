@@ -3,6 +3,7 @@
 #include <QFileInfo>
 #include "packagestore.h"
 #include <QRegularExpression>
+#include <QSet>
 #include <QStandardPaths>
 #include <QTimer>
 
@@ -20,6 +21,29 @@ QVariant PackageStore::data(const QModelIndex &i, int role) const {
     case IdRole: return p.id.isEmpty() ? p.name : p.id;
     }
     return {};
+}
+
+// Si solo cambian unas pocas filas (se ha instalado o quitado algo), se quitan y se meten esas: la lista no salta ni vuelve arriba
+void PackageStore::setRows(const QList<Pkg> &rows) {
+    const auto key = [](const Pkg &p) { return p.repo + '/' + (p.id.isEmpty() ? p.name : p.id); };
+    QSet<QString> a, b;
+    for (const Pkg &p : m_rows) a.insert(key(p));
+    for (const Pkg &p : rows) b.insert(key(p));
+    QStringList keptA, keptB;
+    for (const Pkg &p : m_rows) if (b.contains(key(p))) keptA << key(p);
+    for (const Pkg &p : rows) if (a.contains(key(p))) keptB << key(p);
+    const int changes = m_rows.size() + rows.size() - keptA.size() - keptB.size();
+    if (a.size() != m_rows.size() || b.size() != rows.size() || keptA != keptB || keptA.isEmpty() || changes > 40) {
+        beginResetModel(); m_rows = rows; endResetModel(); emit countChanged();
+        return;
+    }
+    for (int i = m_rows.size() - 1; i >= 0; --i)
+        if (!b.contains(key(m_rows[i]))) { beginRemoveRows({}, i, i); m_rows.removeAt(i); endRemoveRows(); }
+    for (int i = 0; i < rows.size(); ++i) {
+        if (i >= m_rows.size() || key(m_rows[i]) != key(rows[i])) { beginInsertRows({}, i, i); m_rows.insert(i, rows[i]); endInsertRows(); }
+        else { m_rows[i] = rows[i]; emit dataChanged(index(i), index(i)); }
+    }
+    if (changes) emit countChanged();
 }
 
 QHash<int, QByteArray> PackageStore::roleNames() const {
@@ -190,24 +214,24 @@ void PackageStore::search(const QString &query) {
     if (query.trimmed().isEmpty()) { beginResetModel(); m_rows.clear(); endResetModel(); emit countChanged(); return; }
     if (m_flathub) {
         runFlatpakRead({"search", "--columns=application,name,version,description", "--", query.trimmed()}, [this](const QString &out) {
-            beginResetModel(); m_rows = parseFlatpak(out, false); endResetModel(); emit countChanged();
+            setRows(parseFlatpak(out, false));
         });
         return;
     }
     runRead({"-Ss", "--", query.trimmed()}, [this](const QString &out) {
-        beginResetModel(); m_rows = parseSearch(out); endResetModel(); emit countChanged();
+        setRows(parseSearch(out));
     });
 }
 
 void PackageStore::listInstalled() {
     if (m_flathub) {
         runFlatpakRead({"list", "--app", "--columns=application,name,version,description"}, [this](const QString &out) {
-            beginResetModel(); m_rows = parseFlatpak(out, true); endResetModel(); emit countChanged();
+            setRows(parseFlatpak(out, true));
         });
         return;
     }
     runRead({"-Qe"}, [this](const QString &out) {
-        beginResetModel(); m_rows = parseInstalled(out); endResetModel(); emit countChanged();
+        setRows(parseInstalled(out));
     });
 }
 

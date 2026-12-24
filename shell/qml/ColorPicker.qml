@@ -51,7 +51,7 @@ Column {
             }
             // Oscurecido según el brillo
             Rectangle { anchors.fill: parent; radius: width / 2; color: "black"; opacity: 1 - cp.v }
-            Rectangle { anchors.fill: parent; radius: width / 2; color: "transparent"; border.width: 0.5; border.color: Qt.rgba(0, 0, 0, 0.2) }
+            Rectangle { anchors.fill: parent; radius: width / 2; color: "transparent"; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.14) }
             // Tirador
             Rectangle {
                 readonly property real a: cp.h * 2 * Math.PI
@@ -59,7 +59,7 @@ Column {
                 y: wheel.height / 2 - Math.sin(a) * cp.s * (wheel.height / 2 - 2) - height / 2
                 width: 16; height: 16; radius: 8; color: cp.value
                 border.width: 2.5; border.color: "white"
-                Rectangle { anchors.fill: parent; anchors.margins: -1; radius: width / 2; color: "transparent"; border.width: 0.5; border.color: Qt.rgba(0, 0, 0, 0.35) }
+                Rectangle { anchors.fill: parent; anchors.margins: -1; radius: width / 2; color: "transparent"; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.24) }
             }
             MouseArea {
                 anchors.fill: parent
@@ -84,11 +84,11 @@ Column {
             gradient: Gradient { orientation: Gradient.Horizontal
                 GradientStop { position: 0; color: "black" }
                 GradientStop { position: 1; color: Qt.hsva(cp.h, cp.s, 1, 1) } }
-            border.width: 0.5; border.color: Qt.rgba(0, 0, 0, 0.2)
+            border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.14)
         }
         Rectangle {
             x: cp.v * (parent.width - width); anchors.verticalCenter: parent.verticalCenter
-            width: 16; height: 16; radius: 8; color: "white"; border.width: 0.5; border.color: Qt.rgba(0, 0, 0, 0.3)
+            width: 16; height: 16; radius: 8; color: "white"; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.2)
         }
         MouseArea {
             anchors.fill: parent; preventStealing: true
@@ -106,7 +106,7 @@ Column {
             Rectangle {
                 required property string modelData
                 width: 30; height: 18; radius: 6; color: modelData
-                border.width: cp.hex(cp.value) === modelData.toUpperCase() ? 2 : 0.5
+                border.width: cp.hex(cp.value) === modelData.toUpperCase() ? 2 : 1
                 border.color: cp.hex(cp.value) === modelData.toUpperCase() ? Theme.textPrimary : Qt.rgba(0, 0, 0, 0.2)
                 MouseArea { anchors.fill: parent; onClicked: { cp.value = parent.modelData; cp.picked(cp.value) } }
             }
@@ -115,19 +115,19 @@ Column {
     // Muestra y código
     Row {
         spacing: 8
-        Rectangle { width: 44; height: 24; radius: 6; color: cp.value; border.width: 0.5; border.color: Qt.rgba(0, 0, 0, 0.2) }
+        Rectangle { width: 44; height: 24; radius: 6; color: cp.value; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.14) }
         Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Hex"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
         Rectangle {
             width: cp.width - 44 - 8 - 8 - 26 - 8 - 26; height: 24; radius: 6
             color: Theme.lightUi ? "white" : Qt.rgba(1, 1, 1, 0.08)
-            border.width: 0.5; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.18)
+            border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.11) : Qt.rgba(0, 0, 0, 0.12)
             FieldInset { radius: parent.radius; focused: hexIn.activeFocus }
             TextInput {
                 id: hexIn
                 cursorDelegate: TextCursor {}
                 anchors.fill: parent; anchors.leftMargin: 8; verticalAlignment: TextInput.AlignVCenter
                 text: cp.hex(cp.value); color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 12
-                selectionColor: Theme.textSelection; selectByMouse: true
+                selectionColor: Theme.textSelection; selectedTextColor: color; selectByMouse: true
                 validator: RegularExpressionValidator { regularExpression: /#?[0-9A-Fa-f]{0,6}/ }
                 onEditingFinished: { const t = text.startsWith("#") ? text : "#" + text; if (/^#[0-9A-Fa-f]{6}$/.test(t)) { cp.value = t; cp.picked(cp.value) } else text = cp.hex(cp.value) }
             }

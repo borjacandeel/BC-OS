@@ -1243,7 +1243,9 @@ LayerWindow {
                     visible: opacity > 0
                     opacity: opened ? 1 : 0
                     Behavior on opacity { NumberAnimation { duration: Theme.d(menu.opened ? Theme.durMenuOpen : Theme.durMenuClose) } }
+                    glide: true
                     x: Math.max(8, Math.min(pop.width - width - 8, UiState.menuX))
+                    Behavior on x { enabled: menu.morph; NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
                     y: 4
                     onActivated: (cmd) => { UiState.closePopups(); UiState.run(cmd) }
                 }

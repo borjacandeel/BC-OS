@@ -133,7 +133,7 @@ Item {
             id: field
             property int back: 0
             x: ap.px(16); width: parent.width - ap.px(56); height: parent.height; verticalAlignment: TextInput.AlignVCenter; clip: true; selectByMouse: true; maximumLength: 400
-            color: Theme.label; selectionColor: Theme.selection; font.family: Theme.font; font.pixelSize: ap.px(14); cursorDelegate: TextCursor { }
+            color: Theme.label; selectionColor: Theme.selection; selectedTextColor: color; font.family: Theme.font; font.pixelSize: ap.px(14); cursorDelegate: TextCursor { }
             focus: true
             Keys.onEscapePressed: ap.done()
             onAccepted: { if (text.trim() === "") return; ap.core.ask(text); text = ""; back = 0 }

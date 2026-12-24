@@ -35,7 +35,7 @@ Row {
     Rectangle {
         width: st.fieldWidth; height: 24; radius: 6
         color: Theme.lightUi ? "white" : Qt.rgba(1, 1, 1, 0.08)
-        border.width: 0.5; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.18)
+        border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.11) : Qt.rgba(0, 0, 0, 0.12)
         FieldInset { radius: parent.radius; focused: field.activeFocus }
         TextInput {
             id: field
@@ -44,7 +44,7 @@ Row {
             verticalAlignment: TextInput.AlignVCenter; horizontalAlignment: TextInput.AlignRight
             text: st.text(st.value) + ""
             color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13
-            selectionColor: Theme.textSelection; selectByMouse: true; clip: true
+            selectionColor: Theme.textSelection; selectedTextColor: color; selectByMouse: true; clip: true
             validator: RegularExpressionValidator { regularExpression: /-?[0-9]*([.,][0-9]*)?/ }
             onEditingFinished: { const v = parseFloat(text.replace(",", ".")); if (isNaN(v)) text = st.text(st.value); else st.set(v) }
             Keys.onUpPressed: st.step(1)
@@ -59,15 +59,15 @@ Row {
         anchors.verticalCenter: parent.verticalCenter
         width: 15; height: 22; radius: 6
         color: Theme.lightUi ? "white" : Qt.rgba(1, 1, 1, 0.12)
-        border.width: Theme.lightUi ? 0.5 : 0; border.color: Qt.rgba(0, 0, 0, 0.18)
-        Rectangle { anchors.centerIn: parent; width: parent.width - 4; height: 0.5; color: Theme.hairline }
+        border.width: Theme.lightUi ? 1 : 0; border.color: Qt.rgba(0, 0, 0, 0.12)
+        Line { x: 2; y: 11; width: parent.width - 4 }
         Repeater {
             model: [1, -1]
             Item {
                 required property int modelData
                 required property int index
                 y: index * 11; width: 15; height: 11
-                Rectangle { anchors.fill: parent; anchors.margins: 1; radius: 4; color: arr.pressed ? Theme.fillHover : "transparent" }
+                Rectangle { anchors.fill: parent; anchors.margins: 1; radius: 4; color: arr.pressed ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.tPress } } }
                 Canvas {
                     anchors.centerIn: parent; width: 7; height: 4
                     property color ink: Theme.textPrimary

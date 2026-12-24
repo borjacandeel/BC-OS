@@ -33,6 +33,7 @@ AppWindow {
     }
     // Por dentro siempre «1.234,5»; en inglés se enseña y se copia «1,234.5»
     function shown(s) { return Theme.english ? s.replace(/[.,]/g, c => c === "." ? "," : ".") : s }
+    readonly property string clearText: fresh && op === "" || display === "0" ? "AC" : "C"     // (aparte: dentro de la lista, cada cambio rehacía las teclas)
     function value() { return parseFloat(display.replace(/\./g, "").replace(",", ".")) || 0 }
     function digit(d) {
         if (fresh) { display = d === "," ? "0," : d; fresh = false; return }
@@ -62,7 +63,7 @@ AppWindow {
     Rectangle { anchors.fill: parent; anchors.topMargin: -win.titlebarHeight; radius: Theme.radiusWindow; color: Theme.dark ? "#2A2A2C" : "#E6E6E8" }
     Text {
         id: screen
-        anchors.right: parent.right; anchors.rightMargin: 18; y: 18
+        anchors.right: parent.right; anchors.rightMargin: 18; y: keys.y - 80
         width: parent.width - 36; horizontalAlignment: Text.AlignRight
         text: win.shown(win.display); color: Theme.textPrimary; font.family: Theme.fontFamily; font.weight: Font.Light
         font.pixelSize: 48; font.letterSpacing: Theme.track(52); fontSizeMode: Text.HorizontalFit; minimumPixelSize: 20; height: 66; verticalAlignment: Text.AlignBottom
@@ -71,10 +72,11 @@ AppWindow {
     Grid {
         id: keys
         // Teclas redondas que caben a lo ancho y a lo alto (ventana redimensionada o maximizada), centradas
-        x: Math.round((parent.width - 4 * k - 3 * 8) / 2); y: 98; columns: 4; spacing: 8
-        readonly property real k: Math.floor(Math.min((parent.width - 20 - 3 * 8) / 4, (parent.height - 98 - 10 - 4 * 8) / 5))
+        // Pegadas abajo, con el mismo margen que a los lados; medidas pares: a 150 % caen en puntos enteros y salen redondas
+        x: 2 * Math.round((parent.width - 4 * k - 3 * 6) / 4); y: 2 * Math.floor((parent.height - 5 * k - 4 * 6 - 8) / 2); columns: 4; spacing: 6
+        readonly property real k: 2 * Math.floor(Math.min((parent.width - 16 - 3 * 6) / 4, (parent.height - 98 - 8 - 4 * 6) / 5) / 2)
         Repeater {
-            model: [ { t: win.fresh && win.op === "" || win.display === "0" ? "AC" : "C", k: "AC", s: 1 }, { t: "±", k: "±", s: 1 }, { t: "%", k: "%", s: 1 }, { t: "÷", k: "÷", s: 2 },
+            model: [ { t: "AC", k: "AC", s: 1 }, { t: "±", k: "±", s: 1 }, { t: "%", k: "%", s: 1 }, { t: "÷", k: "÷", s: 2 },
                      { t: "7", k: "7" }, { t: "8", k: "8" }, { t: "9", k: "9" }, { t: "×", k: "×", s: 2 },
                      { t: "4", k: "4" }, { t: "5", k: "5" }, { t: "6", k: "6" }, { t: "−", k: "−", s: 2 },
                      { t: "1", k: "1" }, { t: "2", k: "2" }, { t: "3", k: "3" }, { t: "+", k: "+", s: 2 } ]
@@ -83,8 +85,8 @@ AppWindow {
     }
     // Última fila: «0» ancho (dos columnas), coma e igual
     Row {
-        x: keys.x; y: keys.y + 4 * (keys.k + 8); spacing: 8
-        Key { m: ({ t: "0", k: "0" }); width: keys.k * 2 + 8; wide: true }
+        x: keys.x; y: keys.y + 4 * (keys.k + 6); spacing: 6
+        Key { m: ({ t: "0", k: "0" }); width: keys.k * 2 + 6; wide: true }
         Key { m: ({ t: win.shown(","), k: "," }) }
         Key { m: ({ t: "=", k: "=", s: 2 }) }
     }
@@ -99,8 +101,9 @@ AppWindow {
                      : modelData.s === 1 ? (km.pressed ? Theme.gray : (Theme.dark ? "#5C5C60" : "#C7C7CC"))
                      : (km.pressed ? Theme.gray : (Theme.dark ? "#3A3A3C" : Theme.paper))
                 Behavior on color { ColorAnimation { duration: Theme.tFast } }
-                Text { x: key.wide ? keys.k / 2 - width / 2 : (key.width - width) / 2; anchors.verticalCenter: parent.verticalCenter; text: modelData.t; font.family: Theme.fontFamily; font.pixelSize: Math.round(keys.k * (modelData.s === 2 ? 0.46 : 0.39))
-                       color: parent.activeOp ? Theme.orange : (modelData.s === 2 ? "white" : Theme.textPrimary); font.weight: Font.Medium }
+                TextFade { x: key.wide ? keys.k / 2 - width / 2 : (key.width - width) / 2; anchors.verticalCenter: parent.verticalCenter; width: implicitWidth; height: implicitHeight
+                       text: modelData.k === "AC" ? win.clearText : modelData.t; font.family: Theme.fontFamily; font.pixelSize: Math.round(keys.k * (modelData.s === 2 ? 0.46 : 0.39)); font.weight: Font.Medium
+                       color: parent.activeOp ? Theme.orange : (modelData.s === 2 ? "white" : Theme.textPrimary); Behavior on color { ColorAnimation { duration: Theme.tFast } } }
                 MouseArea { id: km; anchors.fill: parent; onClicked: win.press(modelData.k) }
     }
     Item {

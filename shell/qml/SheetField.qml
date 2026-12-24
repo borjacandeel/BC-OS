@@ -9,6 +9,7 @@ Item {
     property string hint: ""
     property alias text: input.text
     property alias input: input
+    property bool caps: false           // aviso de Bloq Mayús (contraseñas)
     signal accepted()
     signal rejected()
     signal edited()
@@ -31,5 +32,6 @@ Item {
             Keys.forwardTo: [f]                 // quien usa el campo puede quedarse con Tab o las flechas
             Keys.onEscapePressed: f.rejected()
         }
+        Loader { active: f.caps; anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter; sourceComponent: CapsMark { input: f.input } }
     }
 }

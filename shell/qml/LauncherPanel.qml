@@ -34,7 +34,7 @@ Rectangle {
                 anchors.left: parent.left; anchors.right: parent.right
                 anchors.leftMargin: 48; anchors.rightMargin: 14
                 anchors.verticalCenter: parent.verticalCenter
-                color: Theme.white; selectionColor: Theme.textSelection
+                color: Theme.white; selectionColor: Theme.textSelection; selectedTextColor: color
                 font.family: Theme.fontFamily; font.pixelSize: 20; font.letterSpacing: Theme.track(19)
                 focus: true
                 onTextChanged: card.refresh()
