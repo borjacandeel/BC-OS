@@ -38,6 +38,8 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 - **Textos largos en Vista rápida**: se abren al instante.
 - **Cambiar de fondo**: el nuevo entra con un fundido (con aceleración gráfica).
 - **Punteros nuevos**, dibujados desde cero: flecha de puntas redondeadas, guante blanco, flechas de cambiar tamaño, «puf» al soltar un icono fuera del Dock… Tamaño y colores en Ajustes ▸ Accesibilidad ▸ Puntero.
+- **Fotos**, app nueva: tu biblioteca por años, meses y días, con favoritas, álbumes, vídeos, capturas y Recuerdos. Importa de la cámara, el móvil o una tarjeta sin repetir lo que ya tienes, y edita: luz, color, 9 filtros, recortar, enderezar y «Mejorar» de un clic. El original siempre se puede recuperar. Lee también las fotos HEIC del iPhone.
+- **Esquina de las fotos a escala 200 %** sin aceleración gráfica: ya no pierden una franja al repintarse la ventana (Vista previa y Fotos).
 - **Impresoras** (Ajustes ▸ Impresoras): encuentra las de tu red y las USB, y se añaden con un clic, sin controladores en casi todas. **Ctrl+P** en Archivos, Vista previa y Notas abre la hoja de imprimir: vista previa, copias, páginas, blanco y negro, doble cara, papel y «Guardar como PDF».
 - **VPN** (Ajustes ▸ VPN): se añade con el archivo del trabajo o del proveedor, de WireGuard (`.conf`) u OpenVPN (`.ovpn`), y se conecta también desde la barra de menús.
 - **Cortafuegos** (Ajustes ▸ Red ▸ Cortafuegos): ya venía activo; ahora se ve y se elige qué puede entrar: envío cercano, acceso remoto, puertos, bloquear todo o modo oculto. Si escribiste tus propias reglas, no se tocan.

@@ -531,6 +531,78 @@
         <source>Impresoras</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Fotos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Importar…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nuevo álbum</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Compartir con un equipo cercano…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mostrar en Archivos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eliminar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Imagen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Editar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Girar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Favorita</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Usar como fondo de pantalla</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pase de diapositivas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Años</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Meses</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Todas las fotos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aumentar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reducir</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cuadradas o con su proporción</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AssistantCore</name>
@@ -3684,6 +3756,10 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <source>Todos</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>1 foto</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>MenuPopup</name>
@@ -4200,6 +4276,10 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <source>Música</source>
         <translation type="unfinished">Música</translation>
     </message>
+    <message>
+        <source>Fotos</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>NotificationCard</name>
@@ -4477,6 +4557,562 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Fotos</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PhotoEdit</name>
+    <message>
+        <source>No hay sitio para guardar el original</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se pudo leer la foto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se pudo guardar la foto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se pudo recuperar el original</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PhotoEditor</name>
+    <message>
+        <source>Restablecer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Luz</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Brillantez</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Exposición</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Altas luces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sombras</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Brillo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contraste</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Punto negro</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saturación</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Intensidad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Calidez</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Matiz</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Detalle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nitidez</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Viñeta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Original</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Intenso</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Intenso cálido</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Intenso frío</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dramático</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dram. cálido</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dram. frío</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mono</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plata</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Noir</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fuerza</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enderezar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nivel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Girar a la izquierda</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Voltear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Proporción</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Libre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cuadrado</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PhotoViewer</name>
+    <message>
+        <source>Volver</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 de %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Información</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Compartir</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quitar de Favoritas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir a Favoritas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Girar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eliminar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Editar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Volver al original</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Deshacer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rehacer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mantén pulsado para ver el original</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mejorar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Guardando…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cámara</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Objetivo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Exposición</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tamaño</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Archivo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Carpeta</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Photos</name>
+    <message numerus="yes">
+        <source>%n elementos</source>
+        <translation>
+            <numerusform>%n elemento</numerusform>
+            <numerusform>%n elementos</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n fotos</source>
+        <translation>
+            <numerusform>%n foto</numerusform>
+            <numerusform>%n fotos</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n vídeos</source>
+        <translation>
+            <numerusform>%n vídeo</numerusform>
+            <numerusform>%n vídeos</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Álbum sin título</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Importar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fotos y vídeos</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PhotosApp</name>
+    <message>
+        <source>Fotos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Biblioteca</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Favoritas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vídeos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Capturas de pantalla</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recuerdos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Movida a la papelera</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 elementos movidos a la papelera</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Importar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Importar %1 elementos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Abrir</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Editar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quitar de Favoritas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir a Favoritas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir al álbum</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nuevo álbum…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quitar del álbum</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Compartir</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enviar a un equipo cercano…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copiar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copiar la ruta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mostrar en Archivos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Imprimir…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Usar como fondo de pantalla</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eliminar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadido a «%1»</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fondo de pantalla cambiado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 elemento importado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 elementos importados</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 ya estaban</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ya estaba todo en la biblioteca</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se pudo importar nada</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leyendo la biblioteca…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Importando… quedan %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 seleccionadas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Años</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Meses</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Todas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tamaño de las miniaturas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Miniaturas cuadradas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Miniaturas con su proporción</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Importar…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nuevo álbum</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nuevo álbum con la selección</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fecha, nombre o carpeta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dispositivos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Álbumes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Renombrar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pase de diapositivas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eliminar álbum</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Crea un álbum con + o arrastra fotos hasta aquí</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadido a Favoritas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vídeo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sin resultados</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aún no hay favoritas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>El álbum está vacío</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aún no hay fotos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pulsa el corazón de una foto para guardarla aquí</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Arrastra fotos desde la biblioteca</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Las de Imágenes y Vídeos salen solas. También puedes conectar una cámara o arrastrar fotos hasta aquí</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Importar 1 seleccionada</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Importar %1 seleccionadas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Importar todo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Deshacer</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4844,9 +5480,9 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message numerus="yes">
         <source>%n documentos</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n documento</numerusform>
+            <numerusform>%n documentos</numerusform>
         </translation>
     </message>
     <message>
@@ -6650,9 +7286,9 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message numerus="yes">
         <source>%n documento(s) en cola</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n documento en cola</numerusform>
+            <numerusform>%n documentos en cola</numerusform>
         </translation>
     </message>
     <message>

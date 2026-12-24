@@ -326,3 +326,13 @@ el modo de una salida virtual).
 - **Cortafuegos:** `bc-cortafuegos` (pkexec) escribe `/etc/nftables.conf` desde `/etc/bc/cortafuegos.conf`, solo en su propia tabla; si las reglas no son de BC OS no las toca.
 - `build/lib/extras.sh`: lista única de estas piezas para la imagen y el paquete.
 - Comprobado: impresora IPP simulada (buscar, añadir, imprimir, pausar, cancelar y quitar), NetworkManager real aislado (importar WireGuard y OpenVPN, contraseña, fallo de conexión) y reglas en una red aislada. Sin comprobar: impresora física y túnel VPN conectado a un servidor de verdad.
+
+## Fotos (2026-12-24)
+
+- `src/photos`: la biblioteca son los archivos de Imágenes y Vídeos; no se copian ni se mueven. Índice en `~/.cache/bc/fotos.idx` (fecha EXIF, medidas, duración) y solo se vuelve a leer lo que cambia. Favoritas y álbumes, en `~/.local/share/bc/fotos/biblioteca.json`.
+- **Importar:** copia a `Imágenes/<año-mes>/` y salta lo que ya está (mismo nombre y tamaño).
+- **Edición** (`src/photoedit`): ajustes por tabla y matriz en un hilo aparte sobre una vista de 1500 px (8 ms; 19 ms con nitidez y viñeta) y, al guardar, sobre el tamaño real. El original se guarda antes de escribir. Lo que Qt no sabe escribir (HEIC, AVIF) queda en JPEG con el mismo nombre.
+- **HEIC y AVIF:** `kimageformats`, `libheif` y `libavif` (están en Arch y en Arch Linux ARM). La fecha se busca en el bloque EXIF, que puede estar en cualquier sitio del archivo.
+- **Sin gráfica, a 200 %:** Qt no repinta un nodo opaco cuando cambia lo de debajo, y lo de debajo sí se pinta donde el nodo no llena el punto entero; las filas de medio punto de `RoundView` desaparecían. Van con opacidad 0,9985, que no se nota y obliga a repintarlas (prueba `repintado`).
+- Comprobado: recorrido completo con guion (selección, álbumes, buscar, editar, recortar, guardar, volver al original, papelera, importar), 8 pruebas en `tst_fotos`, apertura 182 ms y 85 MB (2 núcleos, sin gráfica). Sin comprobar: una foto HEIC real (la del iPhone) y una cámara conectada por USB.
+- Fotos de ejemplo de las capturas: Unsplash (vía picsum.photos), con licencia de uso libre; no van en el sistema.

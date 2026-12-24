@@ -55,6 +55,7 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
 - **Discos USB, tarjetas y CD** en el escritorio y en Archivos, con expulsar; **Vista rápida** con Espacio, como la de macOS.
 - **Música** con carátulas, vista «Reproduciendo» y letra que avanza con la canción.
 - **La IP a un clic** en Ethernet o Wi-Fi (barra de menús, Centro de control y Ajustes ▸ Red).
+- **Fotos**: biblioteca por años, meses y días, favoritas, álbumes, Recuerdos y vídeos; importa de la cámara o el móvil y edita sin perder el original (luz, color, filtros, recorte).
 - **Impresoras**: las de la red y las USB se añaden con un clic y sin controladores; hoja de imprimir con vista previa (Ctrl+P en Archivos, Vista previa y Notas) y «Guardar como PDF».
 - **VPN** (WireGuard y OpenVPN) y **cortafuegos** en Ajustes ▸ Red, con la VPN a un clic en la barra de menús.
 - **Punteros propios** de puntas redondeadas, con tamaño y colores a tu gusto (Ajustes ▸ Accesibilidad ▸ Puntero).
@@ -216,6 +217,10 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
   </tr>
   <tr>
     <td colspan="2" align="center"><img src="docs/escritorio/capturas/66-puntero.jpg" alt="Punteros propios en Ajustes, Accesibilidad" width="70%"><br><sub><b>Puntero</b>: dibujado desde cero, más redondeado; tamaño y colores en Ajustes ▸ Accesibilidad.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/escritorio/capturas/67-fotos.jpg" alt="Fotos: la biblioteca"><br><sub><b>Fotos</b>: años, meses o todas; favoritas, álbumes, vídeos y Recuerdos.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/68-fotos-editar.jpg" alt="Fotos: editar una foto"><br><sub><b>Editar</b>: luz, color, filtros y recorte, con el original siempre a salvo.</sub></td>
   </tr>
 </table>
 

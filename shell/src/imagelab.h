@@ -35,6 +35,7 @@ public:
     static QImage inpaint(const QImage &src, const QImage &mask);   // mask: blanco = rellenar
     static QVariantList parseTsv(const QString &tsv);        // [{t, x, y, w, h, line}]
     static QDateTime takenAt(const QString &path);
+    static QByteArray exifOf(const QString &path);           // datos EXIF: el principio del JPEG o el bloque de dentro de un HEIC/AVIF
     static QVariantList groupMemories(QList<QPair<QDateTime, QString>> photos, const QDate &today);   // [{title, subtitle, paths, count}]
 signals:
     void busyChanged();

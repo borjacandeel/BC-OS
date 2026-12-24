@@ -10,6 +10,9 @@ Item {
     property var now: null               // recuerdo que se está viendo
     property int at: 0
     property bool playing: true
+    readonly property color bg: flush && now === null ? (Window.active ? Theme.windowBg : Theme.windowBgInactive) : "#101014"
+    property bool flush: false           // pegada a una barra lateral: solo se redondea la esquina derecha
+    function url(p) { return "file://" + p.split("/").map(encodeURIComponent).join("/") }
     visible: opacity > 0.01
     opacity: up ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
@@ -19,7 +22,7 @@ Item {
     function go(d) { if (!now) return; const n = now.paths.length; at = (at + d + n) % n; const next = front === a ? b : a; next.show(at); next.z = 1; front.z = 0; next.opacity = 1; const old = front; front = next; fade.old = old; fade.restart(); if (playing) bar.restart() }
     property Item front: a
     ImageLab { id: lab; onMemoriesReady: (l) => mv.list = l }
-    Item { anchors.fill: parent; clip: true; Rectangle { y: -Theme.radiusWindow; width: parent.width; height: parent.height + Theme.radiusWindow; radius: Theme.radiusWindow; color: "#101014" } }
+    Item { anchors.fill: parent; clip: true; Rectangle { y: -Theme.radiusWindow; x: mv.flush ? -Theme.radiusWindow : 0; width: parent.width - x; height: parent.height + Theme.radiusWindow; radius: Theme.radiusWindow; color: mv.bg } }
     MouseArea { anchors.fill: parent; hoverEnabled: true; onWheel: (w) => w.accepted = true }
 
     // ———— Tarjetas ————
@@ -28,9 +31,9 @@ Item {
         anchors.fill: parent; visible: mv.now === null; clip: true; contentHeight: col.height + 40
         OverlayScroll { flick: fl }
         Column {
-            id: col; x: 28; y: 22; width: fl.width - 56; spacing: 18
-            Text { text: qsTr("Recuerdos"); color: "white"; font.family: Theme.fontFamily; font.pixelSize: 26; font.weight: Font.Bold }
-            Text { visible: mv.list === null || mv.list.length === 0; color: Qt.rgba(1, 1, 1, 0.6); font.family: Theme.fontFamily; font.pixelSize: 13
+            id: col; x: mv.flush ? 18 : 28; y: mv.flush ? 6 : 22; width: fl.width - 2 * x; spacing: 18
+            Text { visible: !mv.flush; text: qsTr("Recuerdos"); color: "white"; font.family: Theme.fontFamily; font.pixelSize: 26; font.weight: Font.Bold }
+            Text { visible: mv.list === null || mv.list.length === 0; color: mv.flush ? Theme.textSecondary : Qt.rgba(1, 1, 1, 0.6); font.family: Theme.fontFamily; font.pixelSize: 13
                    text: mv.list === null ? qsTr("Buscando fotos…") : qsTr("Aún no hay fotos suficientes en Imágenes para crear recuerdos") }
             Grid {
                 id: grid
@@ -43,17 +46,17 @@ Item {
                         width: (col.width - (grid.columns - 1) * 16) / grid.columns; height: width * 0.72
                         Item {
                             anchors.fill: parent; clip: true
-                            Image { anchors.fill: parent; source: "file://" + card.modelData.paths[0]; sourceSize: Qt.size(k, k); fillMode: Image.PreserveAspectCrop; asynchronous: true; autoTransform: true
+                            Image { anchors.fill: parent; source: mv.url(card.modelData.paths[0]); sourceSize: Qt.size(k, k); fillMode: Image.PreserveAspectCrop; asynchronous: true; autoTransform: true
                                     readonly property int k: Screen.devicePixelRatio > 1.6 ? 1024 : 640
                                     scale: cm.containsMouse ? 1.05 : 1; Behavior on scale { NumberAnimation { duration: Theme.tSlower; easing: Theme.springSmooth } } }
                             Rectangle { anchors.fill: parent; gradient: Gradient { GradientStop { position: 0.45; color: "transparent" } GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.72) } } }
                         }
                         // Esquinas redondeadas sin máscara: marco del color del fondo
-                        Rectangle { anchors.fill: parent; anchors.margins: -8; radius: 24; color: "transparent"; border.width: 8; border.color: "#101014" }
+                        Rectangle { anchors.fill: parent; anchors.margins: -8; radius: 24; color: "transparent"; border.width: 8; border.color: mv.bg }
                         Column {
                             x: 14; anchors.bottom: parent.bottom; anchors.bottomMargin: 12; width: parent.width - 28; spacing: 1
                             Text { width: parent.width; elide: Text.ElideRight; text: card.modelData.title; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 17; font.weight: Font.Bold }
-                            Text { text: card.modelData.subtitle + " · " + qsTr("%1 fotos").arg(card.modelData.count); color: Qt.rgba(1, 1, 1, 0.75); font.family: Theme.fontFamily; font.pixelSize: 11 }
+                            Text { text: card.modelData.subtitle + " · " + (card.modelData.count === 1 ? qsTr("1 foto") : qsTr("%1 fotos").arg(card.modelData.count)); color: Qt.rgba(1, 1, 1, 0.75); font.family: Theme.fontFamily; font.pixelSize: 11 }
                         }
                         MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; onClicked: mv.play(card.modelData) }
                     }
@@ -67,7 +70,7 @@ Item {
         id: sl
         anchors.fill: parent; opacity: 0; clip: true
         property int n: 0
-        function show(i) { n = i; im.source = mv.now ? "file://" + mv.now.paths[i] : ""; k = 0; kb.restart() }
+        function show(i) { n = i; im.source = mv.now ? mv.url(mv.now.paths[i]) : ""; k = 0; kb.restart() }
         property real k: 0
         NumberAnimation { id: kb; target: sl; property: "k"; from: 0; to: 1; duration: 6200; easing.type: Easing.Linear; paused: running && !mv.playing }
         Image {
@@ -124,6 +127,6 @@ Item {
                 HudButton { text: qsTr("Todos"); onClicked: mv.now = null } }
         }
     }
-    HudButton { z: 6; anchors.right: parent.right; anchors.rightMargin: mv.now ? 26 : 14; y: mv.now ? 40 : 16; icon: "window-close-symbolic"; color: mv.now ? Qt.rgba(0.08, 0.08, 0.1, 0.6) : Qt.rgba(1, 1, 1, 0.14); onClicked: { mv.now = null; mv.up = false } }
+    HudButton { visible: !mv.flush || mv.now !== null; z: 6; anchors.right: parent.right; anchors.rightMargin: mv.now ? 26 : 14; y: mv.now ? 40 : 16; icon: "window-close-symbolic"; color: mv.now ? Qt.rgba(0.08, 0.08, 0.1, 0.6) : Qt.rgba(1, 1, 1, 0.14); onClicked: { mv.now = null; mv.up = false } }
     onNowChanged: if (!now) bar.stop()
 }

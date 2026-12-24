@@ -2,6 +2,7 @@
 #include <QQuickWindow>
 #include <QSGImageNode>
 #include <QSGOpacityNode>
+#include <QSGRendererInterface>
 #include <QSGTextureProvider>
 #include <QTransform>
 #include <QtMath>
@@ -65,9 +66,14 @@ QSGNode *RoundView::updatePaintNode(QSGNode *old, UpdatePaintNodeData *) {
         n->setFlag(QSGNode::OwnedByParent); to->appendChildNode(n);
     };
     const QList<Piece> list = pieces(size(), m_radius, window()->effectiveDevicePixelRatio(), m_left);
+    // Sin gráfica, Qt no vuelve a pintar un nodo opaco cuando cambia lo de debajo, y lo de debajo sí se pinta en los puntos
+    // que el nodo no llena del todo: las filas de medio punto (escala 200 %) desaparecían al repintarse la ventana.
+    // Con una opacidad que no se nota deja de contar como opaco y se pinta siempre.
+    const qreal full = window()->rendererInterface()->graphicsApi() == QSGRendererInterface::Software ? 0.9985 : 1;
     for (const Piece &p : list) {
-        if (p.o >= 1) { add(root, p.r); continue; }
-        auto *o = new QSGOpacityNode; o->setOpacity(p.o); o->setFlag(QSGNode::OwnedByParent);
+        const qreal op = p.o >= 1 ? full : p.o;
+        if (op >= 1) { add(root, p.r); continue; }
+        auto *o = new QSGOpacityNode; o->setOpacity(op); o->setFlag(QSGNode::OwnedByParent);
         add(o, p.r); root->appendChildNode(o);
     }
     return root;

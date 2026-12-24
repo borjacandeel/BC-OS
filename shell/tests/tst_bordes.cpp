@@ -1,5 +1,9 @@
 // Nada se sale de la curva de la ventana ni deja rendijas: recorte de las fotos (RoundView) y sombra de las ventanas.
 #include <QImage>
+#include <QQmlComponent>
+#include <QQmlEngine>
+#include <QQuickItem>
+#include <QQuickWindow>
 #include <QtTest>
 #include "../src/roundview.h"
 #include "../src/shadowframe.h"
@@ -34,6 +38,19 @@ private slots:
         for (const auto &p : ShadowFrame::pieces(i.size(), i.size())) { QCOMPARE(p.to, p.from); for (int y = int(p.from.top()); y < p.from.bottom(); ++y) for (int x = int(p.from.left()); x < p.from.right(); ++x) left.setPixel(x, y, 0); }
         for (int y = 0; y < left.height(); ++y) for (int x = 0; x < left.width(); ++x) QCOMPARE(qAlpha(left.pixel(x, y)), 0);
     }
+    // Sin gráfica: las filas finas de la esquina siguen ahí cuando se repinta la ventana de debajo (se perdían a medio punto)
+    void repintado() {
+        QTemporaryDir t; QImage src(300, 300, QImage::Format_RGB32); src.fill(QColor(20, 200, 40)); QVERIFY(src.save(t.filePath("a.png")));
+        qmlRegisterType<RoundView>("T", 1, 0, "RoundView");
+        QQmlEngine e; QQmlComponent c(&e);
+        c.setData("import QtQuick\nimport T\nRectangle { width: 200; height: 200; color: '#fe1a1a1a'\n Image { id: im; visible: false; width: 150; height: 150; source: '" + QUrl::fromLocalFile(t.filePath("a.png")).toEncoded() + "' }\n"
+                  "RoundView { x: 20; y: 20.5; width: 150; height: 150; radius: 14; image: im; place: Qt.rect(0, 0, 150, 150) } }", QUrl());
+        QScopedPointer<QQuickItem> r(qobject_cast<QQuickItem *>(c.create())); QVERIFY2(r, qPrintable(c.errorString()));
+        QQuickWindow w; w.resize(200, 200); w.setColor(Qt::black); r->setParentItem(w.contentItem()); w.show(); QVERIFY(QTest::qWaitForWindowExposed(&w)); QTest::qWait(50);
+        const auto green = [&](const QImage &i) { int n = 0; const qreal k = i.width() / 200.0; for (qreal y = 20.5; y < 170; y += 0.5) n += i.pixelColor(int(90 * k), int(y * k)).green() > 120; return n; };
+        const int before = green(w.grabWindow()); QVERIFY2(before > 290, qPrintable(QString::number(before)));
+        w.setColor(Qt::white); QCOMPARE(green(w.grabWindow()), before);
+    }
     // La sombra llega por debajo del marco (32 px hacia dentro) en los cuatro lados: había 1 px sin sombra a la derecha y abajo
     void sombra() {
         const QImage i(QStringLiteral(BC_SRC "/assets/window-shadow.png")); QVERIFY(!i.isNull());
@@ -42,5 +59,5 @@ private slots:
             QVERIFY(qAlpha(i.pixel(d, k)) > 25 && qAlpha(i.pixel(w - 1 - d, k)) > 25 && qAlpha(i.pixel(k, d)) > 15 && qAlpha(i.pixel(k, h - 1 - d)) > 25);
     }
 };
-QTEST_GUILESS_MAIN(TstBordes)
+int main(int argc, char **argv) { qputenv("QT_QUICK_BACKEND", "software"); QGuiApplication a(argc, argv); TstBordes t; return QTest::qExec(&t, argc, argv); }
 #include "tst_bordes.moc"

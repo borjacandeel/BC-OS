@@ -8,7 +8,7 @@ import QtQuick
 QtObject {
     readonly property var names: ({
         "bc-files": qsTr("Archivos"), "bc-monitor": qsTr("Monitor de Actividad"), "bc-settings": qsTr("Ajustes del Sistema"),
-        "bc-installer": qsTr("Instalar BC OS"), "bc-store": qsTr("Tienda"), "bc-calculator": qsTr("Calculadora"), "bc-notes": qsTr("Notas"), "bc-preview": qsTr("Vista previa"), "bc-reminders": qsTr("Recordatorios"), "bc-calendar": qsTr("Calendario"), "bc-clock": qsTr("Reloj"), "bc-music": qsTr("Música"), "foot": qsTr("Terminal"), "Alacritty": qsTr("Terminal"), "com.mitchellh.ghostty": qsTr("Terminal"),
+        "bc-installer": qsTr("Instalar BC OS"), "bc-store": qsTr("Tienda"), "bc-calculator": qsTr("Calculadora"), "bc-notes": qsTr("Notas"), "bc-preview": qsTr("Vista previa"), "bc-photos": qsTr("Fotos"), "bc-reminders": qsTr("Recordatorios"), "bc-calendar": qsTr("Calendario"), "bc-clock": qsTr("Reloj"), "bc-music": qsTr("Música"), "foot": qsTr("Terminal"), "Alacritty": qsTr("Terminal"), "com.mitchellh.ghostty": qsTr("Terminal"),
         "firefox": qsTr("Firefox"), "": qsTr("Archivos")
     })
     function nameFor(appId) {
@@ -134,6 +134,21 @@ QtObject {
                        { label: qsTr("Fondo de pantalla"), cmd: "app:page8" }, { label: qsTr("Pantallas"), cmd: "app:page12" }, sep,
                        { label: qsTr("Notificaciones"), cmd: "app:page9" }, { label: qsTr("Sonido"), cmd: "app:page1" }, sep,
                        { label: qsTr("Teclado"), cmd: "app:page13" }, { label: qsTr("Impresoras"), cmd: "app:page27" }, { label: qsTr("Usuarios"), cmd: "app:page4" } ]),
+            windowMenu(), helpMenu() ]
+        if (appId === "bc-photos") return [
+            { title: qsTr("Archivo"), items: [
+                { label: qsTr("Importar…"), key: "Ctrl+Mayús+I", cmd: "app:import" }, { label: qsTr("Nuevo álbum"), key: "Ctrl+N", cmd: "app:newAlbum" }, sep,
+                { label: qsTr("Compartir con un equipo cercano…"), cmd: "app:nearby" }, { label: qsTr("Mostrar en Archivos"), cmd: "app:show" }, { label: qsTr("Imprimir…"), key: "Ctrl+P", cmd: "app:print" }, sep,
+                { label: qsTr("Cerrar ventana"), key: "Ctrl+W", cmd: "app:close" } ] },
+            { title: qsTr("Edición"), items: [
+                { label: qsTr("Deshacer"), key: "Ctrl+Z", cmd: "app:undo" }, sep, { label: qsTr("Copiar"), key: "Ctrl+C", cmd: "app:copy" },
+                { label: qsTr("Seleccionar todo"), key: "Ctrl+A", cmd: "app:selectAll" }, sep, { label: qsTr("Eliminar"), key: "Supr", cmd: "app:trash" } ] },
+            { title: qsTr("Imagen"), items: [
+                { label: qsTr("Editar"), key: "Intro", cmd: "app:edit" }, { label: qsTr("Girar"), key: "Ctrl+R", cmd: "app:rotate" }, { label: qsTr("Favorita"), key: ".", cmd: "app:fav" }, sep,
+                { label: qsTr("Usar como fondo de pantalla"), cmd: "app:wall" }, { label: qsTr("Pase de diapositivas"), cmd: "app:slides" } ] },
+            viewMenu([
+                { label: qsTr("Años"), key: "Ctrl+1", cmd: "app:mode-anios" }, { label: qsTr("Meses"), key: "Ctrl+2", cmd: "app:mode-meses" }, { label: qsTr("Todas las fotos"), key: "Ctrl+3", cmd: "app:mode-todas" }, sep,
+                { label: qsTr("Aumentar"), key: "Ctrl++", cmd: "app:zoomIn" }, { label: qsTr("Reducir"), key: "Ctrl+-", cmd: "app:zoomOut" }, { label: qsTr("Cuadradas o con su proporción"), cmd: "app:aspect" } ]),
             windowMenu(), helpMenu() ]
         if (appId === "bc-monitor") return [
             { title: qsTr("Archivo"), items: [ { label: qsTr("Cerrar ventana"), key: "Ctrl+W", cmd: "app:close" } ] },

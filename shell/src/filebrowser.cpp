@@ -1,4 +1,5 @@
 #include "filebrowser.h"
+#include "imagelab.h"
 #include <QThread>
 #include <QStorageInfo>
 #include <QPointer>
@@ -685,10 +686,11 @@ QString FileBrowser::textPreview(const QString &path, int maxBytes) const {
 // ---- EXIF (JPEG): solo las etiquetas que se muestran ------------------------------------------------------
 QVariantMap FileBrowser::parseExif(const QByteArray &d) {
     QVariantMap out;
-    if (d.size() < 4 || uchar(d[0]) != 0xFF || uchar(d[1]) != 0xD8) return out;
-    int p = 2;
     QByteArray t;   // bloque TIFF
-    while (p + 4 <= d.size() && uchar(d[p]) == 0xFF) {
+    int p = 2;
+    if (d.startsWith("MM") || d.startsWith("II")) t = d;                // ya suelto (HEIC)
+    else if (d.size() < 4 || uchar(d[0]) != 0xFF || uchar(d[1]) != 0xD8) return out;
+    while (t.isEmpty() && p + 4 <= d.size() && uchar(d[p]) == 0xFF) {
         const uchar m = uchar(d[p + 1]);
         const int len = (uchar(d[p + 2]) << 8) | uchar(d[p + 3]);
         if (m == 0xDA || m == 0xD9 || len < 2) break;
@@ -742,11 +744,10 @@ QVariantMap FileBrowser::imageInfo(const QString &path) {
     QSize s = r.size();
     if (r.transformation() & QImageIOHandler::TransformationRotate90) s.transpose();
     QVariantMap out;
+    const QString ext = QFileInfo(path).suffix().toLower();
     QFile f(path);
-    if (f.open(QIODevice::ReadOnly)) {
-        const QByteArray head = f.read(256 * 1024);
-        out = parseExif(head);
-    }
+    if (ext == "heic" || ext == "heif" || ext == "avif") out = parseExif(ImageLab::exifOf(path));
+    else if (f.open(QIODevice::ReadOnly)) out = parseExif(f.read(256 * 1024));
     if (s.isValid()) out["dimensions"] = QString("%1 × %2").arg(s.width()).arg(s.height());
     out["format"] = QString::fromLatin1(r.format()).toUpper();
     return out;

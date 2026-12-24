@@ -24,7 +24,8 @@ Item {
         papelera: "user-trash",
         notas: "accessories-notes",
         calculadora: "accessories-calculator",
-        vista: "multimedia-photo-viewer"
+        vista: "multimedia-photo-viewer",
+        fotos: "bc-photos"
     })
 
     Image {

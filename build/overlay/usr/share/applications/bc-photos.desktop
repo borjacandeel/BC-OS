@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Fotos
+Name[en]=Photos
+GenericName=Biblioteca de fotos
+GenericName[en]=Photo library
+Comment=Tu biblioteca de fotos y vídeos, álbumes y edición
+Comment[en]=Your photo and video library, albums and editing
+Keywords=fotos;imágenes;álbum;cámara;editar;recuerdos;photos;album;
+Exec=bc-shell --app photos
+Icon=bc-photos
+Categories=Graphics;Photography;Viewer;
+StartupNotify=false

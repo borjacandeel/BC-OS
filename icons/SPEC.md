@@ -1,6 +1,6 @@
 # SPEC — Pack de iconos BC OS (macOS minimal)
 
-Fuente de verdad del pack. Versión 0.10.0 (añade §3.12, seguridad, fotos, correo y cámara; 0.9.0: §7.13, BC-cursors; 0.8.0: §7.12, Tienda, Instalador y carpeta con contenido; 0.7.0: §3.11, símbolos de imagen, envío y asistente, y §7.11, app Asistente; 0.6.0: §3.10, Ajustes ▸ General; 0.5.0: §3.9, Centro de control y Ajustes; 0.4.0: §3.7, símbolos de barra lateral a 16 px, §3.8, Tiempo y Baterías, y §7.10, volumen común del Dock; 0.3.0: §7.8, iconos propios del Dock MacOS-Like, y §7.9, cursor de espera; 0.2.0: §7.7, capas de vidrio «Golden Gate»). La parte ejecutable vive en `icons/scripts/lib/spec.mjs` (constantes) y `icons/scripts/lint.mjs` (reglas): si algo de aquí cambia, cambia también allí. Todo icono nuevo debe pasar `npm run lint` sin errores ni avisos.
+Fuente de verdad del pack. Versión 0.11.0 (añade §7.14, siete apps nuevas, y §3.13; 0.10.0: §3.12, seguridad, fotos, correo y cámara; 0.9.0: §7.13, BC-cursors; 0.8.0: §7.12, Tienda, Instalador y carpeta con contenido; 0.7.0: §3.11, símbolos de imagen, envío y asistente, y §7.11, app Asistente; 0.6.0: §3.10, Ajustes ▸ General; 0.5.0: §3.9, Centro de control y Ajustes; 0.4.0: §3.7, símbolos de barra lateral a 16 px, §3.8, Tiempo y Baterías, y §7.10, volumen común del Dock; 0.3.0: §7.8, iconos propios del Dock MacOS-Like, y §7.9, cursor de espera; 0.2.0: §7.7, capas de vidrio «Golden Gate»). La parte ejecutable vive en `icons/scripts/lib/spec.mjs` (constantes) y `icons/scripts/lint.mjs` (reglas): si algo de aquí cambia, cambia también allí. Todo icono nuevo debe pasar `npm run lint` sin errores ni avisos.
 
 Originalidad: se capta la sensación de macOS (proporciones, suavidad, luz) sin copiar glifos de SF Symbols ni iconos de apps de Apple. Cada path es propio. Sin logo ni nombres de Apple.
 
@@ -143,6 +143,17 @@ Trazos principales en la rejilla de §3.7. Con una sola línea vertical, el sím
 - `camera-timer`: cronómetro r 7.5 con corona. `record`: disco r 5.25 dentro de un aro r 9.
 - No hay `time-machine`: el reloj con flecha hacia atrás es `document-revert`, y las copias, `snapshots`. Tampoco se usan nombres de Apple.
 
+### 3.13 Copias, llave, QR, correo leído, varita y captura (0.11.0)
+En la rejilla de §3.7.
+- `backup`: disco de 12×13.5 rx 3 con visto y dos ecos en ángulo, separados 4.5 y 3 (una copia y sus versiones). Sin flecha ni reloj, que son `document-revert`, `snapshots` y la app `bc-backup`.
+- `camera-switch`: cuerpo de cámara de 18×16.5 y, en lugar de la lente, dos flechas rectas opuestas de media punta.
+- `qr-code`: tres localizadores de 6 con centro de 1.5 y módulos macizos en múltiplos de 1.5, sin redondear. Dibujo decorativo: no se puede escanear.
+- `key`: llave horizontal, ojo r 5.25 y dos dientes desiguales hacia abajo.
+- `mail-read`: el sobre de `mail-unread` abierto, con el mismo ancho y la misma solapa.
+- `photo-enhance`: varita maciza de 3 en diagonal, que sube hacia la izquierda, y tres destellos de cuatro puntas (r 5.25, 3 y 2.75) con la forma del destello de `assistant`.
+- `screenshot`: marco de selección de 15 discontinuo, con guiones y huecos en píxeles enteros a 16 px, y cruz de 6 en la esquina inferior derecha. Los guiones centrales y la cruz lo separan de `view-fullscreen`, `view-restore` y `crop`.
+- Ya cubiertos, no duplicar: tiempo de uso es `hourglass`; correo no deseado, `mail-spam`; dictado, `audio-input-microphone` (botón) o `waveform` (escuchando).
+
 ## 4. Iconos color (48x48): diálogos, lugares, MIME, dispositivos
 
 - Lienzo 48x48, área viva 3 a 45. Cuerpo principal centrado en (24,24), caben en 38x38 (silueta circular R=19, cuadrada hasta 36x36).
@@ -214,25 +225,27 @@ Familia común de saturación/luminosidad: tono claro arriba (L≈72%), oscuro a
 
 | Color | Arriba | Abajo | Apps |
 |---|---|---|---|
-| azul | `#5CB0FF` | `#1B6FF0` | Archivos (`system-file-manager`), Instalador (`bc-installer`) |
+| azul | `#5CB0FF` | `#1B6FF0` | Archivos (`system-file-manager`), Instalador (`bc-installer`), Correo (`bc-mail`) |
 | cian | `#67D3FF` | `#1A8CF2` | Navegador (`web-browser`), Vista previa (`multimedia-photo-viewer`) |
 | teal | `#5BE0C8` | `#16A085` | Tienda (`gnome-software`), Instalar software (`system-software-install`) |
-| grafito | `#B4BDCC` | `#5E6A80` | Configuración (`preferences-system`), Lanzador (`bc-launcher`) |
+| grafito | `#B4BDCC` | `#5E6A80` | Configuración (`preferences-system`), Lanzador (`bc-launcher`), Contraseñas (`bc-passwords`) |
 | verde | `#6BE591` | `#1FA84F` | Monitor de actividad (`utilities-system-monitor`) |
 | noche | `#3A4660` | `#0B1220` | Terminal (`utilities-terminal`), Asistente (`bc-assistant`) |
 | rojo | `#FF8F87` | `#E8453C` | Reloj (`preferences-system-time`), Calendario (`x-office-calendar`, copia `bc-calendar`) |
 | naranja | `#FFA66B` | `#EB5B1E` | Recordatorios (`bc-reminders`); `#EB5B1E` es también el color de los operadores de la Calculadora |
 | ámbar | `#FFD27D` | `#F29A1F` | Notas (`accessories-notes`) |
-| violeta | `#B49CFF` | `#6B4FE0` | Restaurar instantáneas (`bc-restore`, para `bc-restaurar`) |
+| violeta | `#B49CFF` | `#6B4FE0` | Restaurar instantáneas (`bc-restore`, para `bc-restaurar`), Tiempo de uso (`bc-screentime`) |
 | índigo | `#8E9BFF` | `#3A45C4` | Editor (`accessories-text-editor`), Calculadora (`accessories-calculator`) |
 | magenta | `#FF8FC2` | `#D6336C` | Mission Control (`bc-mission-control`), Música (`multimedia-audio-player`, copia `bc-music`) |
-| papel | `#F5F5F7` | `#E4E9F2` | Calendario (`office-calendar`) |
-| plata | `#F5F5F7` | `#C3CCDB` | Papelera (`user-trash`, `user-trash-full`) |
+| papel | `#F5F5F7` | `#E4E9F2` | Calendario (`office-calendar`), Fotos (`bc-photos`) |
+| plata | `#F5F5F7` | `#C3CCDB` | Papelera (`user-trash`, `user-trash-full`), Cámara (`bc-camera`) |
 | niebla | `#E6EBF5` | `#A7B3CC` | Aplicaciones (`view-app-grid`, fondo claro) |
+| turquesa | `#4FD8D8` | `#0B8A94` | Copias de seguridad (`bc-backup`); más azul que "teal" para no confundirse con la Tienda |
+| arena | `#FFF1D6` | `#F2CF96` | Contactos (`bc-contacts`), fondo claro |
 
-Regla (lint): como máximo dos apps del Dock por familia de color. Un color nuevo se añade aquí y en `PALETTE` (`spec.mjs`).
+Regla (lint, `MAX_FAMILIA`): como máximo tres apps por familia de color. Eran dos hasta la 0.11.0; se sube a tres porque quien viene de otro escritorio busca Correo en azul, Cámara en plata y Contraseñas en gris, y es peor cambiarles el color que repetirlo. A cambio, las apps que comparten familia deben distinguirse solo por la silueta del símbolo a 32 px. Un color nuevo se añade aquí y en `PALETTE` (`spec.mjs`).
 
-**Fondos claros (papel, plata y niebla).** El borde de luz blanco no se ve sobre ventanas claras, así que en estos fondos se sustituye por un borde oscuro `#000000` con `stroke-opacity .10` y `stroke-width 6` (en los demás colores sigue siendo `#FFFFFF` .14 / 3). El extremo claro del degradado baja a `#F5F5F7`.
+**Fondos claros (papel, plata, niebla y arena).** El borde de luz blanco no se ve sobre ventanas claras, así que en estos fondos se sustituye por un borde oscuro `#000000` con `stroke-opacity .10` y `stroke-width 6` (en los demás colores sigue siendo `#FFFFFF` .14 / 3). El extremo claro del degradado baja a `#F5F5F7`.
 
 Sobre "papel", "plata" y "niebla" el glifo usa `#0B1220`, `#1F63D6`, `#E8453C` o colores de la paleta semántica.
 
@@ -313,6 +326,25 @@ Tema completo de BC, dibujado desde cero; sustituye a McMojave. Lo escribe `node
 - **Nitidez a 32 px:** astas de 2 centradas en entero (16); líneas de 1–1.2 centradas en medio píxel (16.5); bordes rectos del negro en entero.
 - **Punto caliente:** a menos de .7 de la punta visible, o en el centro de la figura. Se anota en `puntos.json`.
 - El lint comprueba la lista completa, los colores, que nada se corte (con su trazo), las uniones redondas, las cuatro sombras y `puntos.json`.
+
+### 7.14 Siete apps: Fotos, Correo, Cámara, Contactos, Contraseñas, Copias y Tiempo de uso (0.11.0)
+Las escribe `scripts/authoring/dock-apps.mjs` con las piezas de `scripts/lib/appkit.mjs` (compartidas con §7.12): un dibujo por app para la loseta del Dock (896) y el cuerpo del tema (824), más `@32` y `@16` propios. Medidas en unidades de la loseta del Dock. **Es el modelo para las apps nuevas.**
+
+**Reglas del estilo**
+- **Un solo símbolo**, centrado, que ocupa del 60 al 73 % de la loseta. Nada de texto, renglones, sellos, cables ni segundos objetos.
+- **Formas gruesas y redondeadas:** lo más fino mide 60 (salvo cantos). Uniones y puntas con radio de 22 o más.
+- **De una a tres capas de vidrio.** Receta, tomada de cómo se ve Música: blanco opaco arriba que baja a .6 abajo y deja pasar el color del fondo; canto blanco de 6 (.75 a .95); sombra corta y nítida, 22 hacia abajo y 8 a la derecha, `#000000` .12, con otra de .04 a 32. La capa de atrás va entre .2 y .45.
+- **Fondo de un solo color** con degradado vertical (§7.4). Sobre fondos claros, el símbolo va en color u oscuro.
+
+| App | Símbolo | Claves | `@16` |
+|---|---|---|---|
+| `bc-photos` | Diafragma de seis láminas de color | Aro de radio 312 con hueco de 84. Cada lámina sale tangente al hueco, con la esquina exterior redondeada (120), y asoma translúcida 26° bajo la siguiente. Sin pétalos | Láminas planas |
+| `bc-mail` | Sobre cerrado | 640×436 rx 92; cuerpo translúcido y solapa opaca en uve hasta el 67 % del alto, con punta de radio 104 | Sobre y uve de 88 |
+| `bc-camera` | Cámara oscura | Cuerpo de 652×506 y objetivo de radio 184 (73 % del alto del cuerpo). Sin botón, flash ni piloto | Cuerpo y hueco blanco |
+| `bc-contacts` | Persona y tres pestañas de agenda | Cabeza de radio 146, translúcida, sobre hombros de 564; pestañas de 96×120 en el canto derecho, en tonos de la misma familia | La persona sola |
+| `bc-passwords` | Una llave | A 45°, cabeza de radio 168, asta de 96 y dos dientes. Una sola: con dos se ensucia a 48 px, y nunca de varios colores | La llave con un diente |
+| `bc-backup` | Reloj con flecha hacia atrás | Aro abierto de radio 256 y grosor 84 con punta de 224; esfera translúcida de 190; agujas de 60 a las cuatro. `bc-restore` conserva sus capas sobre loseta oscura | Aro y agujas en píxel entero |
+| `bc-screentime` | Reloj de arena | El de `hourglass-symbolic`: tapas de 440×84, ampolla translúcida y arena maciza arriba y abajo | Silueta maciza |
 
 ## 8. Proceso de diseño de un icono
 

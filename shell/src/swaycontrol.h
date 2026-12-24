@@ -122,7 +122,7 @@ private:
     QVariantList m_windows, m_chrome;
     QStringList m_appIds;
     int m_focusedId = -1;
-    QString m_focusedApp, m_focusedTitle;
+    QString m_focusedApp = qEnvironmentVariable("BC_DEMO_FOCO"), m_focusedTitle;   // BC_DEMO_FOCO: la app de delante, para las capturas
     bool m_tiling = false;
     QProcess m_events;
     QTimer m_debounce, m_poll, m_slow;

@@ -15,8 +15,8 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] V41. (creador, 2026-12-24) «El puntero es demasiado puntiagudo, hazlo como en macOS»: tema de punteros propio, de puntas redondeadas, en el escritorio, el inicio de sesión, las apps de terceros y los equipos ya instalados (llega con `bc-actualizar`). Con la guía de Apple que pasó el creador: guante blanco con tres costuras, barra en I con remates curvos, «puf» al soltar fuera del Dock, cámara y cruz en las capturas, y en Accesibilidad ▸ Puntero el tamaño, los colores y «agitar para localizarlo».
 - [~] V42. (creador, 2026-12-24: «mete todo») Lo que macOS tiene y BC OS no, en este orden; cada parte se publica con su antes y después:
   - [x] V42.1 Ajustes ▸ Impresoras, VPN y Cortafuegos (falta probar con una impresora física y una VPN real; el creador vio feo el icono del cortafuegos: rediseñado)
-  - [ ] V42.2 App Fotos: biblioteca por fechas, álbumes, favoritos y edición básica
-  - [ ] V42.3 Copias de seguridad tipo Time Machine en un disco externo, y recuperar archivos antiguos
+  - [x] V42.2 App Fotos: biblioteca por fechas, álbumes, favoritos y edición básica (falta probar con una foto HEIC real y una cámara por USB; los iconos de las siete apps nuevas, rehechos como los de macOS: «asimílalos más»)
+  - [~] V42.3 Copias de seguridad tipo Time Machine en un disco externo, y recuperar archivos antiguos
   - [ ] V42.4 Calendario y Recordatorios sincronizados (CalDAV: Google, iCloud, Nextcloud)
   - [ ] V42.5 App Contraseñas, con códigos de verificación
   - [ ] V42.6 App Cámara

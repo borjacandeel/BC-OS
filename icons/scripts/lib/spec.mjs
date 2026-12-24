@@ -53,17 +53,22 @@ export const PALETTE = {
     '#FFA66B', '#EB5B1E', // naranja Calculadora
     '#8E9BFF', '#3A45C4', // índigo Editor
     '#FF8FC2', '#D6336C', // magenta Mission Control
+    '#4FD8D8', '#0B8A94', // turquesa Copias de seguridad
+    '#FFF1D6', '#F2CF96', // arena   Contactos, fondo claro
     '#E6EBF5', '#A7B3CC', // niebla  Aplicaciones (view-app-grid), fondo claro
   ],
 };
+/** SPEC §7.4: apps que pueden compartir pareja de fondo. Son 3 para que Correo, Cámara y Contraseñas lleven el color que se espera. */
+export const MAX_FAMILIA = 3;
 export const ALLOWED_COLORS = new Set(Object.values(PALETTE).flat().map((c) => c.toUpperCase()));
 
 export const NAME_RE = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 
 // SPEC §7.8: iconos propios del Dock «MacOS-Like» (shell/assets/apps), escritos por
 // scripts/authoring/dock-dynamic.mjs (loseta oscura neutra), dock-relief.mjs (Ajustes y Vista previa) y
-// dock-install.mjs (Tienda e Instalador, §7.12).
-export const DOCK_OWN = ['bc-calendar-base', 'bc-clock-base', 'bc-clock', 'bc-restore', 'bc-assistant', 'preferences-system', 'multimedia-photo-viewer', 'gnome-software', 'bc-installer', 'application-default'];
+// dock-install.mjs (Tienda e Instalador, §7.12) y dock-apps.mjs (las siete apps de §7.14).
+export const DOCK_OWN = ['bc-calendar-base', 'bc-clock-base', 'bc-clock', 'bc-restore', 'bc-assistant', 'preferences-system', 'multimedia-photo-viewer', 'gnome-software', 'bc-installer', 'application-default',
+  'bc-photos', 'bc-backup', 'bc-passwords', 'bc-camera', 'bc-mail', 'bc-contacts', 'bc-screentime'];
 // SPEC §7.10: iconos del tema MacOS-Like a los que scripts/authoring/dock-volume.mjs añade el volumen común.
 // tone: dark | color | paper; metal: brillo metálico de las utilidades; shape: silueta del tema o radio (en 1024).
 export const DOCK_VOLUME = {

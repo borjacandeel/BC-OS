@@ -47,6 +47,8 @@
 #include "dragtrack.h"
 #include "filebrowser.h"
 #include "imagelab.h"
+#include "photoedit.h"
+#include "photos.h"
 #include "fingerprints.h"
 #include "polkitagent.h"
 #include "nearbyshare.h"
@@ -138,7 +140,7 @@ int main(int argc, char *argv[]) {
     const bool espera = p.isSet(oEspera);
     const bool appMode = espera || !appName.isEmpty();
     if (appMode && !espera) {
-        static const QStringList known{"files", "monitor", "settings", "store", "calculator", "notes", "preview", "reminders", "calendar", "music", "installer", "chooser", "clock"};
+        static const QStringList known{"files", "monitor", "settings", "store", "calculator", "notes", "preview", "reminders", "calendar", "music", "photos", "installer", "chooser", "clock"};
         if (!known.contains(appName)) { qCritical() << "App desconocida:" << appName; return 2; }
         app.setDesktopFileName("bc-" + appName);  // app_id en sway
         app.setApplicationName("bc-" + appName);
@@ -181,6 +183,8 @@ int main(int argc, char *argv[]) {
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Weather", &weather);
     qmlRegisterType<FileBrowser>("BCShell", 1, 0, "FileModel");
     qmlRegisterType<ImageLab>("BCShell", 1, 0, "ImageLab");
+    qmlRegisterType<PhotoEdit>("BCShell", 1, 0, "PhotoEdit");
+    qmlRegisterSingletonType<Photos>("BCShell", 1, 0, "Photos", [](QQmlEngine *, QJSEngine *) { return new Photos; });   // solo se crea si la app lo usa
     qmlRegisterType<GenieItem>("BCShell", 1, 0, "GenieItem");
     qmlRegisterType<MiniMonthItem>("BCShell", 1, 0, "MiniMonthItem");
     qmlRegisterType<GenieMesh>("BCShell", 1, 0, "GenieMesh");   // genio en la GPU
@@ -288,6 +292,7 @@ int main(int argc, char *argv[]) {
     engine.addImageProvider("glass", new GlassProvider);
     engine.addImageProvider("redonda", new RoundProvider);
     engine.addImageProvider("mini", new MiniProvider);
+    engine.addImageProvider("revelado", new PhotoEditProvider);
     engine.addImageProvider("vista", new PeekProvider);
     engine.addImageProvider("caratula", new CoverProvider);
     if (!appMode && !p.isSet(oShot) && !p.isSet(oCheck))

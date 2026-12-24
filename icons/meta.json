@@ -2601,5 +2601,174 @@
       "video"
     ],
     "category": "devices"
+  },
+  "bc-photos": {
+    "es": "Fotos",
+    "tags": [
+      "fotos",
+      "imágenes",
+      "biblioteca",
+      "álbumes",
+      "editar",
+      "galería",
+      "photos"
+    ],
+    "category": "apps"
+  },
+  "bc-backup": {
+    "es": "Copias de seguridad",
+    "tags": [
+      "copia",
+      "copias de seguridad",
+      "disco externo",
+      "versiones",
+      "restaurar",
+      "backup"
+    ],
+    "category": "apps"
+  },
+  "bc-passwords": {
+    "es": "Contraseñas",
+    "tags": [
+      "contraseñas",
+      "llavero",
+      "llave",
+      "código",
+      "verificación",
+      "passwords",
+      "keyring"
+    ],
+    "category": "apps"
+  },
+  "bc-camera": {
+    "es": "Cámara",
+    "tags": [
+      "cámara",
+      "webcam",
+      "foto",
+      "vídeo",
+      "grabar",
+      "camera"
+    ],
+    "category": "apps"
+  },
+  "bc-mail": {
+    "es": "Correo",
+    "tags": [
+      "correo",
+      "mensaje",
+      "sobre",
+      "carta",
+      "email",
+      "mail"
+    ],
+    "category": "apps"
+  },
+  "bc-contacts": {
+    "es": "Contactos",
+    "tags": [
+      "contactos",
+      "agenda",
+      "personas",
+      "fichas",
+      "contacts",
+      "address book"
+    ],
+    "category": "apps"
+  },
+  "bc-screentime": {
+    "es": "Tiempo de uso",
+    "tags": [
+      "tiempo de uso",
+      "límite",
+      "apps",
+      "reloj",
+      "bienestar",
+      "screen time"
+    ],
+    "category": "apps"
+  },
+  "backup": {
+    "es": "Copia de seguridad",
+    "tags": [
+      "copia",
+      "copia de seguridad",
+      "versiones",
+      "disco",
+      "backup"
+    ],
+    "category": "actions"
+  },
+  "camera-switch": {
+    "es": "Cambiar de cámara",
+    "tags": [
+      "cámara",
+      "cambiar",
+      "girar",
+      "frontal",
+      "trasera",
+      "switch",
+      "camera"
+    ],
+    "category": "actions"
+  },
+  "qr-code": {
+    "es": "Código QR",
+    "tags": [
+      "qr",
+      "código",
+      "escanear",
+      "scan"
+    ],
+    "category": "status"
+  },
+  "key": {
+    "es": "Llave",
+    "tags": [
+      "llave",
+      "clave",
+      "contraseña",
+      "acceso",
+      "passkey",
+      "key"
+    ],
+    "category": "status"
+  },
+  "mail-read": {
+    "es": "Mensaje leído",
+    "tags": [
+      "correo",
+      "mensaje",
+      "sobre",
+      "abierto",
+      "leído",
+      "mail",
+      "read"
+    ],
+    "category": "status"
+  },
+  "photo-enhance": {
+    "es": "Mejorar",
+    "tags": [
+      "mejorar",
+      "automático",
+      "varita",
+      "destellos",
+      "foto",
+      "enhance"
+    ],
+    "category": "actions"
+  },
+  "screenshot": {
+    "es": "Capturas de pantalla",
+    "tags": [
+      "captura",
+      "pantalla",
+      "selección",
+      "recorte",
+      "cruz",
+      "screenshot"
+    ],
+    "category": "actions"
   }
 }

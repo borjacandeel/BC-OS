@@ -96,6 +96,11 @@ wireless-regdb
 iw
 # Grabación de pantalla (⌘⇧5)
 wf-recorder
+# Fotos: HEIC/HEIF y AVIF del iPhone y de Android, WebP y TIFF
+qt6-imageformats
+kimageformats
+libheif
+libavif
 # Texto en vivo en Vista previa (lee el texto de las fotos en el propio equipo)
 tesseract
 tesseract-data-spa

@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { svgPathBbox } from 'svg-path-bbox';
-import { ROOT, KINDS, CATEGORIES, STROKE, NAME_RE, ALLOWED_COLORS, DOCK_OWN, DOCK_VOLUME, DOCK, DOCK_COLORS, CURSOR, CURSOR_COLORS, CURSORES, CURSORES_COLORS, CURSORES_ANILLO } from './lib/spec.mjs';
+import { ROOT, KINDS, CATEGORIES, STROKE, NAME_RE, ALLOWED_COLORS, MAX_FAMILIA, DOCK_OWN, DOCK_VOLUME, DOCK, DOCK_COLORS, CURSOR, CURSOR_COLORS, CURSORES, CURSORES_COLORS, CURSORES_ANILLO } from './lib/spec.mjs';
 import { listSources, rootAttrs, readJSON } from './lib/util.mjs';
 
 const argv = process.argv.slice(2);
@@ -151,7 +151,7 @@ for (const s of sources) {
   }
 }
 
-// REVIEW P1-3/P1-12: como máximo 2 apps del Dock por familia de fondo (SPEC §7.4)
+// REVIEW P1-3/P1-12: como máximo MAX_FAMILIA apps por familia de fondo (SPEC §7.4)
 {
   const fam = new Map();
   for (const s of sources.filter((x) => x.kind === 'app' && !x.hint)) {
@@ -159,7 +159,7 @@ for (const s of sources) {
     if (!m) continue;
     const k = m[1] + m[2]; fam.set(k, [...(fam.get(k) || []), s.base]);
   }
-  for (const [k, v] of fam) if (v.length > 2 && !v.every((n) => /^(papel|plata)$/.test(n))) { errors++; console.error(`ERROR  familia de color ${k}: ${v.length} apps (${v.join(', ')}); máximo 2`); }
+  for (const [k, v] of fam) if (v.length > MAX_FAMILIA && !v.every((n) => /^(papel|plata)$/.test(n))) { errors++; console.error(`ERROR  familia de color ${k}: ${v.length} apps (${v.join(', ')}); máximo ${MAX_FAMILIA}`); }
 }
 // SPEC §7.8, §7.9 y §7.13: iconos propios del Dock MacOS-Like (shell/assets/apps), cursor de espera y BC-cursors.
 // Fuera de src/ (no entran en el build ni en el tema BC), pero con las mismas reglas de limpieza.

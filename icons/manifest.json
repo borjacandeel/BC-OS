@@ -51,14 +51,14 @@
       "label": "Acciones",
       "context": "Actions",
       "lote": "A",
-      "count": 75
+      "count": 79
     },
     {
       "id": "status",
       "label": "Barra de menús y estado",
       "context": "Status",
       "lote": "A",
-      "count": 64
+      "count": 67
     },
     {
       "id": "dialogs",
@@ -72,7 +72,7 @@
       "label": "Apps del sistema",
       "context": "Apps",
       "lote": "B",
-      "count": 24
+      "count": 31
     },
     {
       "id": "places",
@@ -131,6 +131,32 @@
       "file": "dist/svg/audio-note-symbolic.svg"
     },
     {
+      "name": "backup",
+      "label": "Copia de seguridad",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "backup-symbolic"
+      },
+      "tags": [
+        "copia",
+        "copia de seguridad",
+        "versiones",
+        "disco",
+        "backup"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/backup-symbolic.svg"
+    },
+    {
       "name": "bookmark-new",
       "label": "Marcador",
       "category": "actions",
@@ -178,6 +204,34 @@
         48
       ],
       "file": "dist/svg/browser-download-symbolic.svg"
+    },
+    {
+      "name": "camera-switch",
+      "label": "Cambiar de cámara",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "camera-switch-symbolic"
+      },
+      "tags": [
+        "cámara",
+        "cambiar",
+        "girar",
+        "frontal",
+        "trasera",
+        "switch",
+        "camera"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/camera-switch-symbolic.svg"
     },
     {
       "name": "camera-timer",
@@ -1247,6 +1301,33 @@
       "file": "dist/svg/photo-adjust-symbolic.svg"
     },
     {
+      "name": "photo-enhance",
+      "label": "Mejorar",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "photo-enhance-symbolic"
+      },
+      "tags": [
+        "mejorar",
+        "automático",
+        "varita",
+        "destellos",
+        "foto",
+        "enhance"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/photo-enhance-symbolic.svg"
+    },
+    {
       "name": "photo-filters",
       "label": "Filtros de la foto",
       "category": "actions",
@@ -1433,6 +1514,33 @@
         48
       ],
       "file": "dist/svg/rotate-left-symbolic.svg"
+    },
+    {
+      "name": "screenshot",
+      "label": "Capturas de pantalla",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "screenshot-symbolic"
+      },
+      "tags": [
+        "captura",
+        "pantalla",
+        "selección",
+        "recorte",
+        "cruz",
+        "screenshot"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/screenshot-symbolic.svg"
     },
     {
       "name": "share",
@@ -2136,6 +2244,105 @@
       "file": "dist/svg/bc-assistant.svg"
     },
     {
+      "name": "bc-backup",
+      "label": "Copias de seguridad",
+      "category": "apps",
+      "context": "Apps",
+      "kind": "app",
+      "viewBox": "0 0 1024 1024",
+      "variants": {
+        "regular": "bc-backup"
+      },
+      "tags": [
+        "copia",
+        "copias de seguridad",
+        "disco externo",
+        "versiones",
+        "restaurar",
+        "backup"
+      ],
+      "sizes": [
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024
+      ],
+      "hints": [
+        16,
+        32
+      ],
+      "file": "dist/svg/bc-backup.svg"
+    },
+    {
+      "name": "bc-camera",
+      "label": "Cámara",
+      "category": "apps",
+      "context": "Apps",
+      "kind": "app",
+      "viewBox": "0 0 1024 1024",
+      "variants": {
+        "regular": "bc-camera"
+      },
+      "tags": [
+        "cámara",
+        "webcam",
+        "foto",
+        "vídeo",
+        "grabar",
+        "camera"
+      ],
+      "sizes": [
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024
+      ],
+      "hints": [
+        16,
+        32
+      ],
+      "file": "dist/svg/bc-camera.svg"
+    },
+    {
+      "name": "bc-contacts",
+      "label": "Contactos",
+      "category": "apps",
+      "context": "Apps",
+      "kind": "app",
+      "viewBox": "0 0 1024 1024",
+      "variants": {
+        "regular": "bc-contacts"
+      },
+      "tags": [
+        "contactos",
+        "agenda",
+        "personas",
+        "fichas",
+        "contacts",
+        "address book"
+      ],
+      "sizes": [
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024
+      ],
+      "hints": [
+        16,
+        32
+      ],
+      "file": "dist/svg/bc-contacts.svg"
+    },
+    {
       "name": "bc-installer",
       "label": "Instalar BC OS",
       "category": "apps",
@@ -2205,6 +2412,39 @@
       "file": "dist/svg/bc-launcher.svg"
     },
     {
+      "name": "bc-mail",
+      "label": "Correo",
+      "category": "apps",
+      "context": "Apps",
+      "kind": "app",
+      "viewBox": "0 0 1024 1024",
+      "variants": {
+        "regular": "bc-mail"
+      },
+      "tags": [
+        "correo",
+        "mensaje",
+        "sobre",
+        "carta",
+        "email",
+        "mail"
+      ],
+      "sizes": [
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024
+      ],
+      "hints": [
+        16,
+        32
+      ],
+      "file": "dist/svg/bc-mail.svg"
+    },
+    {
       "name": "bc-mission-control",
       "label": "Mission Control",
       "category": "apps",
@@ -2237,6 +2477,74 @@
         32
       ],
       "file": "dist/svg/bc-mission-control.svg"
+    },
+    {
+      "name": "bc-passwords",
+      "label": "Contraseñas",
+      "category": "apps",
+      "context": "Apps",
+      "kind": "app",
+      "viewBox": "0 0 1024 1024",
+      "variants": {
+        "regular": "bc-passwords"
+      },
+      "tags": [
+        "contraseñas",
+        "llavero",
+        "llave",
+        "código",
+        "verificación",
+        "passwords",
+        "keyring"
+      ],
+      "sizes": [
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024
+      ],
+      "hints": [
+        16,
+        32
+      ],
+      "file": "dist/svg/bc-passwords.svg"
+    },
+    {
+      "name": "bc-photos",
+      "label": "Fotos",
+      "category": "apps",
+      "context": "Apps",
+      "kind": "app",
+      "viewBox": "0 0 1024 1024",
+      "variants": {
+        "regular": "bc-photos"
+      },
+      "tags": [
+        "fotos",
+        "imágenes",
+        "biblioteca",
+        "álbumes",
+        "editar",
+        "galería",
+        "photos"
+      ],
+      "sizes": [
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024
+      ],
+      "hints": [
+        16,
+        32
+      ],
+      "file": "dist/svg/bc-photos.svg"
     },
     {
       "name": "bc-reminders",
@@ -2304,6 +2612,39 @@
         32
       ],
       "file": "dist/svg/bc-restore.svg"
+    },
+    {
+      "name": "bc-screentime",
+      "label": "Tiempo de uso",
+      "category": "apps",
+      "context": "Apps",
+      "kind": "app",
+      "viewBox": "0 0 1024 1024",
+      "variants": {
+        "regular": "bc-screentime"
+      },
+      "tags": [
+        "tiempo de uso",
+        "límite",
+        "apps",
+        "reloj",
+        "bienestar",
+        "screen time"
+      ],
+      "sizes": [
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024
+      ],
+      "hints": [
+        16,
+        32
+      ],
+      "file": "dist/svg/bc-screentime.svg"
     },
     {
       "name": "gnome-software",
@@ -6854,6 +7195,61 @@
       "file": "dist/svg/hourglass-symbolic.svg"
     },
     {
+      "name": "key",
+      "label": "Llave",
+      "category": "status",
+      "context": "Status",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "key-symbolic"
+      },
+      "tags": [
+        "llave",
+        "clave",
+        "contraseña",
+        "acceso",
+        "passkey",
+        "key"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/key-symbolic.svg"
+    },
+    {
+      "name": "mail-read",
+      "label": "Mensaje leído",
+      "category": "status",
+      "context": "Status",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "mail-read-symbolic"
+      },
+      "tags": [
+        "correo",
+        "mensaje",
+        "sobre",
+        "abierto",
+        "leído",
+        "mail",
+        "read"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/mail-read-symbolic.svg"
+    },
+    {
       "name": "mail-unread",
       "label": "Mensaje sin leer",
       "category": "status",
@@ -7309,6 +7705,31 @@
         48
       ],
       "file": "dist/svg/preferences-system-power-symbolic.svg"
+    },
+    {
+      "name": "qr-code",
+      "label": "Código QR",
+      "category": "status",
+      "context": "Status",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "qr-code-symbolic"
+      },
+      "tags": [
+        "qr",
+        "código",
+        "escanear",
+        "scan"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/qr-code-symbolic.svg"
     },
     {
       "name": "security-ok",

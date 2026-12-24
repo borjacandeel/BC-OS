@@ -531,6 +531,78 @@
         <source>Impresoras</source>
         <translation>Printers</translation>
     </message>
+    <message>
+        <source>Fotos</source>
+        <translation>Photos</translation>
+    </message>
+    <message>
+        <source>Importar…</source>
+        <translation>Import…</translation>
+    </message>
+    <message>
+        <source>Nuevo álbum</source>
+        <translation>New Album</translation>
+    </message>
+    <message>
+        <source>Compartir con un equipo cercano…</source>
+        <translation>Share with a Nearby Computer…</translation>
+    </message>
+    <message>
+        <source>Mostrar en Archivos</source>
+        <translation>Show in Files</translation>
+    </message>
+    <message>
+        <source>Eliminar</source>
+        <translation>Delete</translation>
+    </message>
+    <message>
+        <source>Imagen</source>
+        <translation>Image</translation>
+    </message>
+    <message>
+        <source>Editar</source>
+        <translation>Edit</translation>
+    </message>
+    <message>
+        <source>Girar</source>
+        <translation>Rotate</translation>
+    </message>
+    <message>
+        <source>Favorita</source>
+        <translation>Favorite</translation>
+    </message>
+    <message>
+        <source>Usar como fondo de pantalla</source>
+        <translation>Use as Wallpaper</translation>
+    </message>
+    <message>
+        <source>Pase de diapositivas</source>
+        <translation>Slideshow</translation>
+    </message>
+    <message>
+        <source>Años</source>
+        <translation>Years</translation>
+    </message>
+    <message>
+        <source>Meses</source>
+        <translation>Months</translation>
+    </message>
+    <message>
+        <source>Todas las fotos</source>
+        <translation>All Photos</translation>
+    </message>
+    <message>
+        <source>Aumentar</source>
+        <translation>Zoom In</translation>
+    </message>
+    <message>
+        <source>Reducir</source>
+        <translation>Zoom Out</translation>
+    </message>
+    <message>
+        <source>Cuadradas o con su proporción</source>
+        <translation>Square or Original Aspect Ratio</translation>
+    </message>
 </context>
 <context>
     <name>AssistantCore</name>
@@ -3692,6 +3764,10 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <source>Todos</source>
         <translation>All</translation>
     </message>
+    <message>
+        <source>1 foto</source>
+        <translation>1 photo</translation>
+    </message>
 </context>
 <context>
     <name>MenuPopup</name>
@@ -4208,6 +4284,10 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <source>Música</source>
         <translation>Music</translation>
     </message>
+    <message>
+        <source>Fotos</source>
+        <translation>Photos</translation>
+    </message>
 </context>
 <context>
     <name>NotificationCard</name>
@@ -4486,6 +4566,553 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Fotos</source>
         <translation>Photos</translation>
+    </message>
+</context>
+<context>
+    <name>PhotoEdit</name>
+    <message>
+        <source>No hay sitio para guardar el original</source>
+        <translation>There isn’t enough space to keep the original</translation>
+    </message>
+    <message>
+        <source>No se pudo leer la foto</source>
+        <translation>The photo couldn’t be read</translation>
+    </message>
+    <message>
+        <source>No se pudo guardar la foto</source>
+        <translation>The photo couldn’t be saved</translation>
+    </message>
+    <message>
+        <source>No se pudo recuperar el original</source>
+        <translation>The original couldn’t be restored</translation>
+    </message>
+</context>
+<context>
+    <name>PhotoEditor</name>
+    <message>
+        <source>Restablecer</source>
+        <translation>Reset</translation>
+    </message>
+    <message>
+        <source>Luz</source>
+        <translation>Light</translation>
+    </message>
+    <message>
+        <source>Brillantez</source>
+        <translation>Brilliance</translation>
+    </message>
+    <message>
+        <source>Exposición</source>
+        <translation>Exposure</translation>
+    </message>
+    <message>
+        <source>Altas luces</source>
+        <translation>Highlights</translation>
+    </message>
+    <message>
+        <source>Sombras</source>
+        <translation>Shadows</translation>
+    </message>
+    <message>
+        <source>Brillo</source>
+        <translation>Brightness</translation>
+    </message>
+    <message>
+        <source>Contraste</source>
+        <translation>Contrast</translation>
+    </message>
+    <message>
+        <source>Punto negro</source>
+        <translation>Black Point</translation>
+    </message>
+    <message>
+        <source>Color</source>
+        <translation>Color</translation>
+    </message>
+    <message>
+        <source>Saturación</source>
+        <translation>Saturation</translation>
+    </message>
+    <message>
+        <source>Intensidad</source>
+        <translation>Vibrance</translation>
+    </message>
+    <message>
+        <source>Calidez</source>
+        <translation>Warmth</translation>
+    </message>
+    <message>
+        <source>Matiz</source>
+        <translation>Tint</translation>
+    </message>
+    <message>
+        <source>Detalle</source>
+        <translation>Detail</translation>
+    </message>
+    <message>
+        <source>Nitidez</source>
+        <translation>Sharpness</translation>
+    </message>
+    <message>
+        <source>Viñeta</source>
+        <translation>Vignette</translation>
+    </message>
+    <message>
+        <source>Original</source>
+        <translation>Original</translation>
+    </message>
+    <message>
+        <source>Intenso</source>
+        <translation>Vivid</translation>
+    </message>
+    <message>
+        <source>Intenso cálido</source>
+        <translation>Vivid Warm</translation>
+    </message>
+    <message>
+        <source>Intenso frío</source>
+        <translation>Vivid Cool</translation>
+    </message>
+    <message>
+        <source>Dramático</source>
+        <translation>Dramatic</translation>
+    </message>
+    <message>
+        <source>Dram. cálido</source>
+        <translation>Dram. Warm</translation>
+    </message>
+    <message>
+        <source>Dram. frío</source>
+        <translation>Dram. Cool</translation>
+    </message>
+    <message>
+        <source>Mono</source>
+        <translation>Mono</translation>
+    </message>
+    <message>
+        <source>Plata</source>
+        <translation>Silvertone</translation>
+    </message>
+    <message>
+        <source>Noir</source>
+        <translation>Noir</translation>
+    </message>
+    <message>
+        <source>Fuerza</source>
+        <translation>Strength</translation>
+    </message>
+    <message>
+        <source>Enderezar</source>
+        <translation>Straighten</translation>
+    </message>
+    <message>
+        <source>Nivel</source>
+        <translation>Level</translation>
+    </message>
+    <message>
+        <source>Girar a la izquierda</source>
+        <translation>Rotate Left</translation>
+    </message>
+    <message>
+        <source>Voltear</source>
+        <translation>Flip</translation>
+    </message>
+    <message>
+        <source>Proporción</source>
+        <translation>Aspect Ratio</translation>
+    </message>
+    <message>
+        <source>Libre</source>
+        <translation>Freeform</translation>
+    </message>
+    <message>
+        <source>Cuadrado</source>
+        <translation>Square</translation>
+    </message>
+</context>
+<context>
+    <name>PhotoViewer</name>
+    <message>
+        <source>Volver</source>
+        <translation>Go Back</translation>
+    </message>
+    <message>
+        <source>%1 de %2</source>
+        <translation>%1 of %2</translation>
+    </message>
+    <message>
+        <source>Información</source>
+        <translation>Information</translation>
+    </message>
+    <message>
+        <source>Compartir</source>
+        <translation>Share</translation>
+    </message>
+    <message>
+        <source>Quitar de Favoritas</source>
+        <translation>Remove from Favorites</translation>
+    </message>
+    <message>
+        <source>Añadir a Favoritas</source>
+        <translation>Add to Favorites</translation>
+    </message>
+    <message>
+        <source>Girar</source>
+        <translation>Rotate</translation>
+    </message>
+    <message>
+        <source>Eliminar</source>
+        <translation>Delete</translation>
+    </message>
+    <message>
+        <source>Editar</source>
+        <translation>Edit</translation>
+    </message>
+    <message>
+        <source>Volver al original</source>
+        <translation>Revert to Original</translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Deshacer</source>
+        <translation>Undo</translation>
+    </message>
+    <message>
+        <source>Rehacer</source>
+        <translation>Redo</translation>
+    </message>
+    <message>
+        <source>Mantén pulsado para ver el original</source>
+        <translation>Hold to see the original</translation>
+    </message>
+    <message>
+        <source>Mejorar</source>
+        <translation>Enhance</translation>
+    </message>
+    <message>
+        <source>Guardando…</source>
+        <translation>Saving…</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cámara</source>
+        <translation>Camera</translation>
+    </message>
+    <message>
+        <source>Objetivo</source>
+        <translation>Lens</translation>
+    </message>
+    <message>
+        <source>Exposición</source>
+        <translation>Exposure</translation>
+    </message>
+    <message>
+        <source>Tamaño</source>
+        <translation>Size</translation>
+    </message>
+    <message>
+        <source>Archivo</source>
+        <translation>File</translation>
+    </message>
+    <message>
+        <source>Carpeta</source>
+        <translation>Folder</translation>
+    </message>
+</context>
+<context>
+    <name>Photos</name>
+    <message numerus="yes">
+        <source>%n elementos</source>
+        <translation><numerusform>%n item</numerusform><numerusform>%n items</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n fotos</source>
+        <translation><numerusform>%n photo</numerusform><numerusform>%n photos</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n vídeos</source>
+        <translation><numerusform>%n video</numerusform><numerusform>%n videos</numerusform></translation>
+    </message>
+    <message>
+        <source>Álbum sin título</source>
+        <translation>Untitled Album</translation>
+    </message>
+    <message>
+        <source>Importar</source>
+        <translation>Import</translation>
+    </message>
+    <message>
+        <source>Fotos y vídeos</source>
+        <translation>Photos and videos</translation>
+    </message>
+</context>
+<context>
+    <name>PhotosApp</name>
+    <message>
+        <source>Fotos</source>
+        <translation>Photos</translation>
+    </message>
+    <message>
+        <source>Biblioteca</source>
+        <translation>Library</translation>
+    </message>
+    <message>
+        <source>Favoritas</source>
+        <translation>Favorites</translation>
+    </message>
+    <message>
+        <source>Vídeos</source>
+        <translation>Videos</translation>
+    </message>
+    <message>
+        <source>Capturas de pantalla</source>
+        <translation>Screenshots</translation>
+    </message>
+    <message>
+        <source>Recuerdos</source>
+        <translation>Memories</translation>
+    </message>
+    <message>
+        <source>Movida a la papelera</source>
+        <translation>Moved to the Trash</translation>
+    </message>
+    <message>
+        <source>%1 elementos movidos a la papelera</source>
+        <translation>%1 items moved to the Trash</translation>
+    </message>
+    <message>
+        <source>Importar</source>
+        <translation>Import</translation>
+    </message>
+    <message>
+        <source>Importar %1 elementos</source>
+        <translation>Import %1 Items</translation>
+    </message>
+    <message>
+        <source>Abrir</source>
+        <translation>Open</translation>
+    </message>
+    <message>
+        <source>Editar</source>
+        <translation>Edit</translation>
+    </message>
+    <message>
+        <source>Quitar de Favoritas</source>
+        <translation>Remove from Favorites</translation>
+    </message>
+    <message>
+        <source>Añadir a Favoritas</source>
+        <translation>Add to Favorites</translation>
+    </message>
+    <message>
+        <source>Añadir al álbum</source>
+        <translation>Add to Album</translation>
+    </message>
+    <message>
+        <source>Nuevo álbum…</source>
+        <translation>New Album…</translation>
+    </message>
+    <message>
+        <source>Quitar del álbum</source>
+        <translation>Remove from Album</translation>
+    </message>
+    <message>
+        <source>Compartir</source>
+        <translation>Share</translation>
+    </message>
+    <message>
+        <source>Enviar a un equipo cercano…</source>
+        <translation>Send to a Nearby Device…</translation>
+    </message>
+    <message>
+        <source>Copiar</source>
+        <translation>Copy</translation>
+    </message>
+    <message>
+        <source>Copiar la ruta</source>
+        <translation>Copy Path</translation>
+    </message>
+    <message>
+        <source>Mostrar en Archivos</source>
+        <translation>Show in Files</translation>
+    </message>
+    <message>
+        <source>Imprimir…</source>
+        <translation>Print…</translation>
+    </message>
+    <message>
+        <source>Usar como fondo de pantalla</source>
+        <translation>Use as Wallpaper</translation>
+    </message>
+    <message>
+        <source>Eliminar</source>
+        <translation>Delete</translation>
+    </message>
+    <message>
+        <source>Añadido a «%1»</source>
+        <translation>Added to “%1”</translation>
+    </message>
+    <message>
+        <source>Fondo de pantalla cambiado</source>
+        <translation>Wallpaper changed</translation>
+    </message>
+    <message>
+        <source>1 elemento importado</source>
+        <translation>1 item imported</translation>
+    </message>
+    <message>
+        <source>%1 elementos importados</source>
+        <translation>%1 items imported</translation>
+    </message>
+    <message>
+        <source>%1 ya estaban</source>
+        <translation>%1 already there</translation>
+    </message>
+    <message>
+        <source>Ya estaba todo en la biblioteca</source>
+        <translation>Everything was already in the library</translation>
+    </message>
+    <message>
+        <source>No se pudo importar nada</source>
+        <translation>Nothing could be imported</translation>
+    </message>
+    <message>
+        <source>Leyendo la biblioteca…</source>
+        <translation>Reading the library…</translation>
+    </message>
+    <message>
+        <source>Importando… quedan %1</source>
+        <translation>Importing… %1 left</translation>
+    </message>
+    <message>
+        <source>%1 seleccionadas</source>
+        <translation>%1 selected</translation>
+    </message>
+    <message>
+        <source>Años</source>
+        <translation>Years</translation>
+    </message>
+    <message>
+        <source>Meses</source>
+        <translation>Months</translation>
+    </message>
+    <message>
+        <source>Todas</source>
+        <translation>All</translation>
+    </message>
+    <message>
+        <source>Tamaño de las miniaturas</source>
+        <translation>Thumbnail size</translation>
+    </message>
+    <message>
+        <source>Miniaturas cuadradas</source>
+        <translation>Square thumbnails</translation>
+    </message>
+    <message>
+        <source>Miniaturas con su proporción</source>
+        <translation>Original-aspect thumbnails</translation>
+    </message>
+    <message>
+        <source>Añadir</source>
+        <translation>Add</translation>
+    </message>
+    <message>
+        <source>Importar…</source>
+        <translation>Import…</translation>
+    </message>
+    <message>
+        <source>Nuevo álbum</source>
+        <translation>New Album</translation>
+    </message>
+    <message>
+        <source>Nuevo álbum con la selección</source>
+        <translation>New Album with Selection</translation>
+    </message>
+    <message>
+        <source>Fecha, nombre o carpeta</source>
+        <translation>Date, name or folder</translation>
+    </message>
+    <message>
+        <source>Dispositivos</source>
+        <translation>Devices</translation>
+    </message>
+    <message>
+        <source>Álbumes</source>
+        <translation>Albums</translation>
+    </message>
+    <message>
+        <source>Renombrar</source>
+        <translation>Rename</translation>
+    </message>
+    <message>
+        <source>Pase de diapositivas</source>
+        <translation>Slideshow</translation>
+    </message>
+    <message>
+        <source>Eliminar álbum</source>
+        <translation>Delete Album</translation>
+    </message>
+    <message>
+        <source>Crea un álbum con + o arrastra fotos hasta aquí</source>
+        <translation>Create an album with +, or drag photos here</translation>
+    </message>
+    <message>
+        <source>Añadido a Favoritas</source>
+        <translation>Added to Favorites</translation>
+    </message>
+    <message>
+        <source>Vídeo</source>
+        <translation>Video</translation>
+    </message>
+    <message>
+        <source>Sin resultados</source>
+        <translation>No results</translation>
+    </message>
+    <message>
+        <source>Aún no hay favoritas</source>
+        <translation>No Favorites Yet</translation>
+    </message>
+    <message>
+        <source>El álbum está vacío</source>
+        <translation>The Album Is Empty</translation>
+    </message>
+    <message>
+        <source>Aún no hay fotos</source>
+        <translation>No Photos Yet</translation>
+    </message>
+    <message>
+        <source>Pulsa el corazón de una foto para guardarla aquí</source>
+        <translation>Click the heart on a photo to keep it here</translation>
+    </message>
+    <message>
+        <source>Arrastra fotos desde la biblioteca</source>
+        <translation>Drag photos here from the library</translation>
+    </message>
+    <message>
+        <source>Las de Imágenes y Vídeos salen solas. También puedes conectar una cámara o arrastrar fotos hasta aquí</source>
+        <translation>Those in Pictures and Videos appear by themselves. You can also connect a camera or drag photos here</translation>
+    </message>
+    <message>
+        <source>Importar 1 seleccionada</source>
+        <translation>Import 1 Selected</translation>
+    </message>
+    <message>
+        <source>Importar %1 seleccionadas</source>
+        <translation>Import %1 Selected</translation>
+    </message>
+    <message>
+        <source>Importar todo</source>
+        <translation>Import All</translation>
+    </message>
+    <message>
+        <source>Deshacer</source>
+        <translation>Undo</translation>
     </message>
 </context>
 <context>
@@ -4852,7 +5479,10 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     </message>
     <message numerus="yes">
         <source>%n documentos</source>
-        <translation><numerusform>%n document</numerusform><numerusform>%n documents</numerusform></translation>
+        <translation>
+            <numerusform>%n document</numerusform>
+            <numerusform>%n documents</numerusform>
+        </translation>
     </message>
     <message>
         <source>No se pudo imprimir</source>
@@ -6655,7 +7285,10 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     </message>
     <message numerus="yes">
         <source>%n documento(s) en cola</source>
-        <translation><numerusform>%n document in queue</numerusform><numerusform>%n documents in queue</numerusform></translation>
+        <translation>
+            <numerusform>%n document in queue</numerusform>
+            <numerusform>%n documents in queue</numerusform>
+        </translation>
     </message>
     <message>
         <source>Predeterminada</source>

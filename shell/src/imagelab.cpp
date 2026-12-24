@@ -384,12 +384,27 @@ void ImageLab::copyImage(const QString &path) {
 }
 
 // ————— Recuerdos: fotos agrupadas por día y por mes, sin salir del equipo —————
+QByteArray ImageLab::exifOf(const QString &path) {
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly)) return {};
+    const QString ext = QFileInfo(path).suffix().toLower();
+    if (ext != "heic" && ext != "heif" && ext != "avif") return f.read(65536);
+    // En las fotos del iPhone el bloque puede estar en cualquier sitio del archivo
+    const qint64 n = qMin<qint64>(f.size(), 64 << 20);
+    const uchar *p = f.map(0, n);
+    if (!p) return {};
+    const QByteArray all = QByteArray::fromRawData(reinterpret_cast<const char *>(p), n), mark("Exif\0\0", 6);
+    for (qsizetype i = all.indexOf(mark); i >= 0; i = all.indexOf(mark, i + 6)) {
+        const QByteArray t = all.mid(i + 6, 4);
+        if (t == QByteArray("MM\0*", 4) || t == QByteArray("II*\0", 4)) { const QByteArray raw = all.mid(i + 6, 65536); return QByteArray(raw.constData(), raw.size()); }
+    }
+    return {};
+}
 QDateTime ImageLab::takenAt(const QString &path) {
     // La fecha de la foto va en claro al principio del archivo (EXIF: «AAAA:MM:DD HH:MM:SS»); si no hay, la del archivo
-    QFile f(path);
-    if (f.open(QIODevice::ReadOnly)) {
+    if (const QByteArray d0 = exifOf(path); !d0.isEmpty()) {
         static const QRegularExpression re("((?:19|20)\\d\\d):(\\d\\d):(\\d\\d) (\\d\\d):(\\d\\d):(\\d\\d)");
-        const auto m = re.match(QString::fromLatin1(f.read(65536)));
+        const auto m = re.match(QString::fromLatin1(d0));
         const QDateTime d(QDate(m.captured(1).toInt(), m.captured(2).toInt(), m.captured(3).toInt()), QTime(m.captured(4).toInt(), m.captured(5).toInt(), m.captured(6).toInt()));
         if (m.hasMatch() && d.isValid()) return d;
     }

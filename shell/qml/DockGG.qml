@@ -32,7 +32,7 @@ Item {
     signal launchDesktop(string id, string name)
 
     // ---- Modelo ------------------------------------------------------------------------------
-    readonly property var defaultApps: ["archivos", "lanzador", "navegador", "notas", "calculadora", "vista", "musica", "terminal", "monitor", "tienda", "ajustes"]
+    readonly property var defaultApps: ["archivos", "lanzador", "navegador", "notas", "calculadora", "vista", "fotos", "musica", "terminal", "monitor", "tienda", "ajustes"]
     readonly property var pinnedKinds: Settings.dockApps.length > 0 ? Settings.dockApps : defaultApps
     // Arrastre para reordenar (como macOS): los demás iconos se apartan al hueco; soltar muy arriba lo quita del Dock
     property int dragFrom: -1
@@ -64,7 +64,7 @@ Item {
     readonly property var kindNames: ({ archivos: qsTr("Archivos"), lanzador: qsTr("Aplicaciones"), navegador: qsTr("Firefox"),
                                         terminal: qsTr("Terminal"), tienda: qsTr("Tienda"), ajustes: qsTr("Ajustes del Sistema"),
                                         monitor: qsTr("Monitor de Actividad"), musica: qsTr("Música"), notas: qsTr("Notas"),
-                                        calculadora: qsTr("Calculadora"), vista: qsTr("Vista previa") })
+                                        calculadora: qsTr("Calculadora"), vista: qsTr("Vista previa"), fotos: qsTr("Fotos") })
     function appIdOf(kind) {
         if (kind.indexOf("app:") === 0) return kind.substring(4)
         if (kind === "terminal") return "bc-terminal"
@@ -281,7 +281,7 @@ Item {
                 required property int index
                 cellIndex: dock.items.length + index
                 readonly property var info: Apps.infoFor(modelData.appId)
-                kind: modelData.appId.indexOf("bc-") === 0 ? ({ "bc-files": "archivos", "bc-settings": "ajustes", "bc-monitor": "monitor", "bc-store": "tienda", "bc-notes": "notas", "bc-calculator": "calculadora", "bc-preview": "vista", "bc-music": "musica" })[modelData.appId] || "" : ""
+                kind: modelData.appId.indexOf("bc-") === 0 ? ({ "bc-files": "archivos", "bc-settings": "ajustes", "bc-monitor": "monitor", "bc-store": "tienda", "bc-notes": "notas", "bc-calculator": "calculadora", "bc-preview": "vista", "bc-music": "musica", "bc-photos": "fotos" })[modelData.appId] || "" : ""
                 icon: info.iconPath || ""; name: modelData.title; minimizedWindow: true
                 thumb: UiState.minShots[modelData.id] || ""
                 flying: UiState.genieId === modelData.id

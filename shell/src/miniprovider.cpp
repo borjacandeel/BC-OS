@@ -8,6 +8,7 @@
 #include <QFileInfo>
 #include <QImageReader>
 #include <QImageWriter>
+#include <QProcess>
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <QStandardPaths>
@@ -26,9 +27,22 @@ static bool savePng(const QImage &im, const QString &file) {
     return w.write(im) && f.commit();
 }
 
+// Fotograma de un vídeo (al segundo; si dura menos, el primero), con ffmpeg
+static QImage videoFrame(const QString &path, int side) {
+    for (const char *at : {"1", "0"}) {
+        QProcess q; q.start("ffmpeg", {"-v", "error", "-protocol_whitelist", "file,pipe", "-ss", at, "-i", "file:" + path, "-frames:v", "1", "-vf",
+                                       QStringLiteral("scale='if(gt(iw,ih),-2,min(%1,iw))':'if(gt(iw,ih),min(%1,ih),-2)'").arg(side), "-f", "image2pipe", "-c:v", "bmp", "-"});
+        if (!q.waitForStarted(2000)) return {};
+        if (!q.waitForFinished(12000)) { q.kill(); q.waitForFinished(500); return {}; }
+        if (QImage im; im.loadFromData(q.readAllStandardOutput())) return im;
+    }
+    return {};
+}
 QImage MiniProvider::thumbnail(const QString &path, const QSize &want, const QString &root) {
     const QFileInfo fi(path);
     const int need = want.isEmpty() ? 256 : qMax(want.width(), want.height());
+    static const QStringList kVideo{"mp4", "mov", "mkv", "webm", "m4v", "avi", "3gp"};
+    const bool video = kVideo.contains(fi.suffix().toLower());
     QImageReader r(path);
     r.setAutoTransform(true);
     QSize full = r.size();
@@ -37,6 +51,7 @@ QImage MiniProvider::thumbnail(const QString &path, const QSize &want, const QSt
     const int side = need <= 128 ? 128 : need <= 256 ? 256 : 512;
     auto fit = [&](const QImage &im) { return cover.isValid() && im.width() > cover.width() * 5 / 4 ? im.scaled(cover, Qt::KeepAspectRatio, Qt::SmoothTransformation) : im; };
     // Pequeñas (o más grandes de lo que se guarda): directamente del archivo
+    if (video && need > 512) return fit(videoFrame(path, need));
     if (need > 512 || (full.isValid() && qMax(full.width(), full.height()) <= 2 * side)) return fit(r.read());
     const QByteArray uri = QUrl::fromLocalFile(fi.absoluteFilePath()).toEncoded();
     const QString mtime = QString::number(fi.lastModified().toSecsSinceEpoch());
@@ -44,7 +59,7 @@ QImage MiniProvider::thumbnail(const QString &path, const QSize &want, const QSt
                          + QString::fromLatin1(QCryptographicHash::hash(uri, QCryptographicHash::Md5).toHex()) + ".png";
     { QImage im; if (im.load(file, "png") && im.text("Thumb::MTime") == mtime) return fit(im); }
     if (full.isValid()) { QSize s = r.size(); s.scale(2 * side, 2 * side, Qt::KeepAspectRatio); r.setScaledSize(s); }   // JPEG: se decodifica ya reducida
-    QImage im = r.read();
+    QImage im = video ? videoFrame(path, side) : r.read();
     if (im.isNull()) return im;
     im = im.scaled(side, side, Qt::KeepAspectRatio, Qt::SmoothTransformation);
     im.setText("Thumb::URI", QString::fromLatin1(uri));
@@ -93,6 +108,11 @@ QImage MiniProvider::requestImage(const QString &id, QSize *size, const QSize &r
     // fotograma del desplazamiento, y sin GPU eso era lo que hacía ir a tirones las carpetas de fotos
     if (color == QLatin1String("encaja") && !im.isNull() && !want.isEmpty() && (im.width() > want.width() || im.height() > want.height()))
         im = im.scaled(want, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    // «recorta»: rellena justo el hueco pedido, centrada (cuadrícula de Fotos): se copia tal cual, sin escalar al dibujar
+    if (color == QLatin1String("recorta") && !im.isNull() && !want.isEmpty()) {
+        if (im.width() < want.width() || im.height() < want.height() || im.width() > want.width() + 1 && im.height() > want.height() + 1) im = im.scaled(want, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
+        im = im.copy((im.width() - want.width()) / 2, (im.height() - want.height()) / 2, want.width(), want.height());
+    }
     if (size) *size = im.size();
     return im;
 }
