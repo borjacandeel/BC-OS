@@ -31,9 +31,22 @@ Item {
     property bool resizing: false
     onWidthChanged: { sync(); resizing = true; still.restart() }
     onHeightChanged: { sync(); resizing = true; still.restart() }
-    Component.onCompleted: { sync(); bufA.asynchronous = false; bufA.source = want; asked = want; bufA.asynchronous = true }
+    Component.onCompleted: { sync(); bufA.asynchronous = false; bufA.source = want; asked = want; bufA.asynchronous = true; hurry() }
+    // Recién aparecido (o con otro contenido, como un menú): el recorte se hace en el momento. En segundo plano, durante los
+    // primeros fotogramas se veía el de antes estirado, o solo media tarjeta
+    property bool fresh: false
+    function hurry() { if (width * height > 420000) return; fresh = true; freshT.restart(); Qt.callLater(loadNow) }
+    Timer { id: freshT; interval: 90; onTriggered: g.fresh = false }
+    function loadNow() {
+        const f = front === 0 ? bufA : bufB
+        if (want === "" || !visible || (f.source == want && f.status === Image.Ready)) return
+        const back = front === 0 ? bufB : bufA
+        asked = want
+        if (back.source == want) { if (back.status === Image.Ready) { front = 1 - front; return } back.source = "" }
+        back.asynchronous = false; back.source = want; back.asynchronous = true
+    }
     // Los padres pueden moverse o escalarse (animaciones de entrada): se vuelve a calcular al aparecer y al asentarse
-    onVisibleChanged: if (visible) { sync(); settle.restart() }
+    onVisibleChanged: if (visible) { sync(); settle.restart(); hurry() }
     Timer { id: settle; interval: 450; onTriggered: g.sync() }
     // Escala de la pantalla (125 %, 150 %, Retina…): el borde, las esquinas y la sombra, en píxeles reales (menos las
     // barras laterales mientras se arrastra la ventana, que se regeneran en cada fotograma)
@@ -87,7 +100,7 @@ Item {
         if (back.source == u && back.status === Image.Ready) { front = 1 - front; return }
         back.source = u
     }
-    onWantChanged: { if (!throttle.running) { request(want); throttle.restart() } else throttle.pending = true }
+    onWantChanged: { if (fresh) Qt.callLater(loadNow); else if (!throttle.running) { request(want); throttle.restart() } else throttle.pending = true }
     Timer { id: throttle; interval: g.moving ? 16 : 70; property bool pending: false
             onTriggered: if (pending) { pending = false; g.request(g.want); restart() } }
     Image {

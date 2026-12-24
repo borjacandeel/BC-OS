@@ -54,6 +54,7 @@
 #include "nearbyshare.h"
 #include "launcher.h"
 #include "glassprovider.h"
+#include "iconprovider.h"
 #include "genieitem.h"
 #include "minimonth.h"
 #include "geniemesh.h"
@@ -289,6 +290,7 @@ int main(int argc, char *argv[]) {
     fase("objetos");
     QQuickWindow::setDefaultAlphaBuffer(true);   // superficies del panel transparentes (y capturas compuestas con alfa)
     QQmlApplicationEngine engine;
+    engine.addImageProvider("icono", new IconProvider);
     engine.addImageProvider("glass", new GlassProvider);
     engine.addImageProvider("redonda", new RoundProvider);
     engine.addImageProvider("mini", new MiniProvider);

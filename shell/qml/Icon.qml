@@ -12,6 +12,7 @@ Item {
     width: size
     height: size
 
+    function hex(c) { return ((1 << 24) + (Math.round(c.r * 255) << 16) + (Math.round(c.g * 255) << 8) + Math.round(c.b * 255)).toString(16).slice(1) }
     readonly property bool symbolic: name.endsWith("-symbolic")
     // Si no existe la variante rellena, se usa la normal
     property bool noFill: false
@@ -20,15 +21,18 @@ Item {
 
     Image {
         anchors.fill: parent
-        // Qt multiplica por la escala de la pantalla lo que viene de un .svg, pero no los simbólicos («data:»): exacto en ambos
+        // Qt multiplica por la escala de la pantalla lo que viene de un .svg, pero no los simbólicos (image:): exacto en ambos
         readonly property int px: Math.ceil(root.size * (root.symbolic && Screen.devicePixelRatio > 0 ? Screen.devicePixelRatio : 1))
         sourceSize: Qt.size(px, px)
         fillMode: Image.PreserveAspectFit
         smooth: true
         opacity: root.symbolic ? root.color.a : 1
-        onStatusChanged: if (status === Image.Error && root.filled && !root.noFill) root.noFill = true
+        // La primera vez, en segundo plano (abrir rápido); después, en el momento: cambiar de color o de dibujo no lo hace parpadear
+        property bool shown: false
+        asynchronous: root.symbolic && !shown
+        onStatusChanged: if (status === Image.Ready) shown = true; else if (status === Image.Error && root.filled && !root.noFill) root.noFill = true
         source: root.name === "" ? ""
-              : root.symbolic ? IconCache.uri(root.resolved, root.color)
+              : root.symbolic ? "image://icono/" + root.resolved + "/" + root.hex(root.color)
               : "qrc:/BCShell/icons/" + root.name + ".svg"
     }
 }

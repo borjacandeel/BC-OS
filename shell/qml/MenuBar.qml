@@ -5,12 +5,21 @@ import BCShell
 // nombre de la app activa en negrita y sus menús; a la derecha iconos de estado monocromos y fecha/hora.
 Item {
     id: bar
-    readonly property var menus: AppMenus.menusFor(Sway.focusedAppId)
+    // La app que se ve en la barra: al cambiar de ventana, el nombre y los menús de antes se apagan y entran los nuevos
+    property string app
+    Component.onCompleted: app = nowApp
+    property string nowApp: Sway.focusedAppId
+    onNowAppChanged: if (app !== nowApp) appSw.run(0); else appSw.end()
+    Swap { id: appSw; target: appRow; onSwap: bar.app = bar.nowApp }
+    // Solo los títulos, y solo si cambian (antes se volvían a crear todos al marcar una opción de cualquier menú)
+    readonly property string titles: AppMenus.menusFor(bar.app).map(m => m.title).join("\n")
     readonly property real s: Theme.s
     property date now: new Date()
     readonly property var loc: Qt.locale(AppConfig.language)
     // Como macOS: texto oscuro si el fondo bajo la barra es claro, blanco si es oscuro (no depende del modo claro/oscuro)
-    readonly property color ink: Quick.wallpaperTopLight(Settings.wallpaper) ? Theme.ink : Theme.barText
+    property color ink: Quick.wallpaperTopLight(Settings.wallpaper) ? Theme.ink : Theme.barText
+    Behavior on ink { ColorAnimation { id: inkA; duration: Theme.tSlower } }
+    readonly property bool darkInk: ink.hslLightness < 0.5
 
     Timer {
         // Reloj: se actualiza al cambiar el minuto (antes cada segundo: 60 redibujados por minuto sin cambiar nada)
@@ -34,6 +43,12 @@ Item {
     component BarItem: Item {
         id: bi
         property bool open: false
+        // Los iconos de estado que aparecen o se van abren y cierran su hueco; los demás se apartan con ellos
+        property bool on: true
+        property real w: 0
+        property real t: on ? 1 : 0
+        Behavior on t { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
+        width: Math.round(w * t); opacity: t; visible: t > 0; enabled: on
         property alias hovered: ma.containsMouse
         signal clicked(real x)
         height: bar.height
@@ -41,8 +56,7 @@ Item {
             anchors.fill: parent; anchors.topMargin: Math.round(3 * bar.s); anchors.bottomMargin: Math.round(3 * bar.s)
             radius: Theme.barHoverRadius * bar.s
             // Resalte con el color de la tinta: blanco sobre fondos oscuros, negro sobre fondos claros (como macOS)
-            readonly property bool lightBg: bar.ink.hslLightness < 0.5
-            color: lightBg ? Qt.rgba(0, 0, 0, bi.open ? 0.12 : (ma.containsMouse ? 0.07 : 0))
+            color: bar.darkInk ? Qt.rgba(0, 0, 0, bi.open ? 0.12 : (ma.containsMouse ? 0.07 : 0))
                            : Qt.rgba(1, 1, 1, bi.open ? 0.22 : (ma.containsMouse ? 0.12 : 0))
             Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
         }
@@ -65,36 +79,40 @@ Item {
         height: bar.height
         BarItem {
             id: logoItem
-            width: Math.round((Theme.barLogoH * 2103 / 856) * bar.s) + Math.round(18 * bar.s)
+            w: Math.round((Theme.barLogoH * 2103 / 856) * bar.s) + Math.round(18 * bar.s)
             open: UiState.menu === "system"
             onClicked: (x) => UiState.openMenu("system", x)
             Brand { anchors.centerIn: parent; logoHeight: Math.round(Theme.barLogoH * bar.s); color: bar.ink }
         }
-        BarItem {
-            width: appName.implicitWidth + Math.round(Theme.barItemGap * bar.s)
-            open: UiState.menu === "app"
-            onClicked: (x) => UiState.openMenu("app", x)
-            Text {
-                id: appName; anchors.centerIn: parent
-                text: AppMenus.nameFor(Sway.focusedAppId)
-                color: bar.ink; font.family: Theme.font; font.pixelSize: Math.round(Theme.barTextPx * bar.s)
-                font.weight: Font.Bold; font.letterSpacing: 0     // captura: «Ajustes del Sistema» = 127 px
-            }
-        }
-        Repeater {
-            model: bar.menus
-            delegate: BarItem {
-                id: mi
-                required property var modelData
-                required property int index
-                width: t.implicitWidth + Math.round(Theme.barItemGap * bar.s)
-                open: UiState.menu === "m" + mi.index
-                // Al pasar con un menú abierto se cambia de menú, como en macOS
-                onHoveredChanged: if (hovered && UiState.menu !== "" && UiState.menu !== "m" + mi.index) UiState.openMenu("m" + mi.index, mi.mapToItem(bar, 0, 0).x)
-                onClicked: (x) => UiState.openMenu("m" + mi.index, x)
+        Row {
+            id: appRow
+            height: bar.height
+            BarItem {
+                w: appName.implicitWidth + Math.round(Theme.barItemGap * bar.s)
+                open: UiState.menu === "app"
+                onClicked: (x) => UiState.openMenu("app", x)
                 Text {
-                    id: t; anchors.centerIn: parent; text: mi.modelData.title; color: bar.ink
-                    font.family: Theme.font; font.pixelSize: Math.round(Theme.barTextPx * bar.s); font.letterSpacing: Theme.letterSpacing
+                    id: appName; anchors.centerIn: parent
+                    text: AppMenus.nameFor(bar.app)
+                    color: bar.ink; font.family: Theme.font; font.pixelSize: Math.round(Theme.barTextPx * bar.s)
+                    font.weight: Font.Bold; font.letterSpacing: 0     // captura: «Ajustes del Sistema» = 127 px
+                }
+            }
+            Repeater {
+                model: bar.titles === "" ? [] : bar.titles.split("\n")
+                delegate: BarItem {
+                    id: mi
+                    required property var modelData
+                    required property int index
+                    w: label.implicitWidth + Math.round(Theme.barItemGap * bar.s)
+                    open: UiState.menu === "m" + mi.index
+                    // Al pasar con un menú abierto se cambia de menú, como en macOS
+                    onHoveredChanged: if (hovered && UiState.menu !== "" && UiState.menu !== "m" + mi.index) UiState.openMenu("m" + mi.index, mi.mapToItem(bar, 0, 0).x)
+                    onClicked: (x) => UiState.openMenu("m" + mi.index, x)
+                    Text {
+                        id: label; anchors.centerIn: parent; text: mi.modelData; color: bar.ink
+                        font.family: Theme.font; font.pixelSize: Math.round(Theme.barTextPx * bar.s); font.letterSpacing: Theme.letterSpacing
+                    }
                 }
             }
         }
@@ -112,8 +130,8 @@ Item {
         // Golden Gate: si los iconos no caben (pantalla estrecha o menús largos), se ocultan los menos importantes tras
         // una flecha nativa; al pulsarla se muestran todos sobre la zona de los menús.
         BarItem {
-            visible: bar.overflow
-            width: rightRow.cell
+            on: bar.overflow
+            w: rightRow.cell
             open: bar.expanded
             onClicked: bar.expanded = !bar.expanded
             Icon { anchors.centerIn: parent; name: "menubar-overflow-symbolic"; size: Math.round((Theme.barIconPx - 2) * bar.s); color: bar.ink
@@ -123,41 +141,41 @@ Item {
         // Mosaico (función propia de BC OS, integrada como un icono de estado más). En Golden Gate solo se ve
         // mientras está activo, como la luna de Concentración; se activa desde el Centro de control.
         BarItem {
-            visible: (!bar.overflow || bar.expanded) && (!Theme.gg || Sway.tiling)
-            width: rightRow.cell
+            on: (!bar.overflow || bar.expanded) && (!Theme.gg || Sway.tiling)
+            w: rightRow.cell
             open: Sway.tiling
             onClicked: Sway.toggleTiling()
-            Icon { anchors.centerIn: parent; name: Sway.tiling ? "view-grid-symbolic" : "view-restore-symbolic"; size: Math.round(Theme.barIconPx * bar.s); color: bar.ink }
+            IconFade { anchors.centerIn: parent; name: Sway.tiling ? "view-grid-symbolic" : "view-restore-symbolic"; size: Math.round(Theme.barIconPx * bar.s); color: bar.ink }
         }
         // Micrófono (naranja) o cámara (verde) en uso: punto de privacidad de macOS
         BarItem {
-            visible: SystemStatus.micActive || SystemStatus.camActive
-            width: Math.round(14 * bar.s)
+            on: SystemStatus.micActive || SystemStatus.camActive
+            w: Math.round(14 * bar.s)
             Rectangle { anchors.centerIn: parent; width: Math.round(7 * bar.s); height: width; radius: width / 2
-                        color: SystemStatus.camActive ? Theme.green : Theme.orange }
+                        color: SystemStatus.camActive ? Theme.green : Theme.orange; Behavior on color { ColorAnimation { duration: Theme.tBase } } }
         }
         // Concentración (luna) — visible cuando hay un modo activo o «No molestar»
         BarItem {
-            visible: SystemStatus.dnd || UiState.mode !== ""
-            width: rightRow.cell
+            on: SystemStatus.dnd || UiState.mode !== ""
+            w: rightRow.cell
             onClicked: UiState.toggleCenter()
             Icon { anchors.centerIn: parent; name: "focus-moon-fill-symbolic"; size: Math.round((Theme.barIconPx - 1) * bar.s); color: bar.ink }
         }
         // Fuente de entrada: «ES» en una placa redondeada rellena
         BarItem {
-            visible: Settings.barLayout && Sway.layout !== "" && (!bar.overflow || bar.expanded)
-            width: rightRow.cell
+            on: Settings.barLayout && Sway.layout !== "" && (!bar.overflow || bar.expanded)
+            w: rightRow.cell
             Rectangle {
                 anchors.centerIn: parent
                 width: Math.round(22 * bar.s); height: Math.round(15 * bar.s); radius: Math.round(4 * bar.s); color: bar.ink
-                Text { anchors.centerIn: parent; text: Sway.layout; color: "#101018"; font.family: Theme.font
+                Text { anchors.centerIn: parent; text: Sway.layout; color: bar.darkInk ? "#FFFFFF" : "#101018"; font.family: Theme.font
                        font.pixelSize: Math.round(9.5 * bar.s); font.weight: Font.Black }
             }
         }
         // Grabación de pantalla en curso: botón ⏹ como en macOS (pulsar = detener y guardar)
         BarItem {
-            visible: UiState.recording
-            width: Math.round(28 * bar.s)
+            on: UiState.recording
+            w: Math.round(28 * bar.s)
             onClicked: Launcher.run("bc-screenshot", ["detener"])
             Rectangle { anchors.centerIn: parent; width: Math.round(16 * bar.s); height: width; radius: width / 2; color: "transparent"
                         border.width: Math.max(1, Math.round(1.5 * bar.s)); border.color: bar.ink
@@ -167,10 +185,10 @@ Item {
         // dibujado (no el emoji de color, que se veía naranja y rojo) y el porcentaje discreto a la izquierda
         BarItem {
             id: batItem
-            visible: SystemStatus.hasBattery
+            on: SystemStatus.hasBattery
             readonly property int pct: Math.max(0, Math.min(100, SystemStatus.batteryPercent))
             readonly property bool low: pct <= 20 && !SystemStatus.batteryCharging
-            width: batRow.width + Math.round(Theme.barStatusGap * bar.s)
+            w: batRow.width + Math.round(Theme.barStatusGap * bar.s)
             onClicked: UiState.toggleCenter()
             Row {
                 id: batRow
@@ -190,10 +208,13 @@ Item {
                             x: inset; y: inset; height: parent.height - 2 * inset
                             width: Math.max(Math.round(2 * bar.s), (parent.width - 2 * inset) * batItem.pct / 100)
                             radius: Math.max(1, parent.radius - inset + 0.5)
+                            Behavior on width { enabled: batItem.t === 1; NumberAnimation { duration: Theme.tSlower; easing: Theme.springSmooth } }
                             color: batItem.low ? Theme.red : bar.ink
+                            Behavior on color { enabled: batItem.t === 1 && !inkA.running; ColorAnimation { duration: Theme.tSlow } }
                         }
                         Canvas {   // rayo de carga, con un fino recorte del color del fondo para que se lea sobre el relleno
-                            visible: SystemStatus.batteryCharging
+                            opacity: SystemStatus.batteryCharging ? 1 : 0; visible: opacity > 0
+                            Behavior on opacity { NumberAnimation { duration: Theme.tSlow } }
                             anchors.centerIn: parent; width: Math.round(9 * bar.s); height: Math.round(13 * bar.s)
                             property color ink: bar.ink
                             onInkChanged: requestPaint()
@@ -220,30 +241,30 @@ Item {
         }
         // VPN conectada
         BarItem {
-            visible: Vpn.active
-            width: rightRow.cell
+            on: Vpn.active
+            w: rightRow.cell
             Component.onCompleted: Vpn.watch()
             onClicked: UiState.openCenterPanel("wifi")
             Icon { anchors.centerIn: parent; size: Math.round(Theme.barIconPx * bar.s); color: bar.ink; name: "network-vpn-symbolic" }
         }
         // Red
         BarItem {
-            width: rightRow.cell
+            w: rightRow.cell
             onClicked: { UiState.openCenterPanel("wifi"); if (SystemStatus.hasWifi) Quick.scanWifi() }
-            Icon { anchors.centerIn: parent; size: Math.round(Theme.barIconPx * bar.s); color: bar.ink
+            IconFade { anchors.centerIn: parent; size: Math.round(Theme.barIconPx * bar.s); color: bar.ink
                    name: Icons.networkIcon(SystemStatus.online, SystemStatus.wired, SystemStatus.signalBars(SystemStatus.signal)) }
         }
         // Spotlight (lupa), como en la barra de macOS
         BarItem {
-            visible: Settings.barSpotlight && (!bar.overflow || bar.expanded)
-            width: rightRow.cell
+            on: Settings.barSpotlight && (!bar.overflow || bar.expanded)
+            w: rightRow.cell
             open: UiState.spotlightOpen
             onClicked: UiState.toggleSpotlight()
             Icon { anchors.centerIn: parent; name: "system-search-symbolic"; size: Math.round((Theme.barIconPx - 1) * bar.s); color: bar.ink }
         }
         // Control Center
         BarItem {
-            width: rightRow.cell
+            w: rightRow.cell
             open: UiState.centerOpen
             onClicked: UiState.toggleCenter()
             Icon { anchors.centerIn: parent; name: Icons.toggles; size: Math.round(Theme.barIconPx * bar.s); color: bar.ink }
@@ -251,7 +272,7 @@ Item {
         Item { width: Math.round((Theme.barClockGap - Theme.barStatusGap) * bar.s); height: 1 }
         // Fecha y hora → Centro de notificaciones
         BarItem {
-            width: clock.implicitWidth + Math.round(16 * bar.s)
+            w: clock.implicitWidth + Math.round(16 * bar.s)
             open: UiState.notifCenterOpen
             onClicked: UiState.toggleNotifCenter()
             Text { id: clock; anchors.centerIn: parent; text: bar.clockText(bar.now); color: bar.ink

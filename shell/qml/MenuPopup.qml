@@ -19,7 +19,13 @@ Item {
     // salen las órdenes que coinciden con su ruta («Archivo ▸ Nueva carpeta»), como en macOS.
     property var searchMenus: []
     property string query: ""
-    onItemsChanged: { query = ""; current = -1; quiet = true }
+    onItemsChanged: { query = ""; current = -1; quiet = true; glass.hurry(); if (glide && visible && opacity > 0.3) swapIn.restart() }
+    // Barra de menús: al pasar al de al lado, el cuadro se desliza y cambia de tamaño y las órdenes nuevas aparecen encima
+    property bool glide: false
+    readonly property bool morph: glide && visible && opacity > 0.3
+    Behavior on width { enabled: card.morph; NumberAnimation { id: aw; duration: Theme.tFast; easing: Theme.springSmooth } }
+    Behavior on height { enabled: card.morph; NumberAnimation { id: ah; duration: Theme.tFast; easing: Theme.springSmooth } }
+    NumberAnimation { id: swapIn; target: col; property: "opacity"; from: 0; to: 1; duration: Theme.tFast; easing.type: Easing.OutQuad }
     onVisibleChanged: { quiet = true; if (!visible) { current = -1; openSub = -1 } }
     // Una sola fila resaltada, venga del puntero o del teclado (cada fila miraba al puntero por su cuenta y a veces
     // quedaban dos azules al abrirse el menú)
@@ -129,15 +135,17 @@ Item {
         width: { let w = 0; for (let i = 0; i < children.length; ++i) w = Math.max(w, children[i].implicitWidth || 0); return w + Math.round(56 * card.s) }
     }
 
-    Glass { visible: !card.solid; anchors.fill: parent; radius: Math.round(Theme.menuRadius * card.s); tintBoost: 0.55 }
+    Glass { id: glass; visible: !card.solid; anchors.fill: parent; radius: Math.round(Theme.menuRadius * card.s); tintBoost: 0.55 }
     Rectangle { visible: card.solid; x: -5; y: 2; width: parent.width + 10; height: parent.height + 8; radius: 19; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.16 : 0.05) }
     Rectangle { visible: card.solid; x: -1; y: 1; width: parent.width + 2; height: parent.height + 3; radius: 16; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.28 : 0.09) }
     Rectangle { visible: card.solid; anchors.fill: parent; radius: 15; color: Theme.dark ? "#2A2A2D" : "#FAFAFB"; border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.12) }
 
-    Column {
+    Item {
+      x: card.pad; y: card.pad; width: card.width - card.pad * 2; height: card.height - card.pad
+      clip: aw.running || ah.running        // solo mientras cambia de tamaño (los submenús salen del cuadro)
+      Column {
         id: col
-        x: card.pad; y: card.pad
-        width: parent.width - card.pad * 2
+        width: parent.width
         Repeater {
             id: rows
             model: card.shown
@@ -219,7 +227,14 @@ Item {
                     }
                 }
                 Loader {
-                    active: row.hasSub && card.openSub === row.index
+                    id: subL
+                    // Entra y sale con un fundido; mientras se apaga ya no responde
+                    readonly property bool on: row.hasSub && card.openSub === row.index
+                    active: on || opacity > 0
+                    enabled: on
+                    opacity: on && status === Loader.Ready ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: Theme.d(subL.on ? Theme.durMenuOpen : Theme.durMenuClose); easing.type: Easing.OutQuad } }
+                    onOnChanged: { if (on) { if (item) { item.current = -1; card.subItem = item } } else if (card.subItem === item) card.subItem = null }
                     // A la derecha y a la altura de su fila; si no cabe en la pantalla, a la izquierda y más arriba (como macOS)
                     property point shift: Qt.point(0, 0)
                     x: row.width + card.pad - Math.round(2 * card.s) + shift.x; y: -card.pad + shift.y
@@ -235,10 +250,10 @@ Item {
                     }
                     z: 10
                     source: "MenuPopup.qml"     // submenú (Loader por URL: un componente no puede instanciarse a sí mismo)
-                    onActiveChanged: if (!active) card.subItem = null
-                    onLoaded: { card.subItem = item; item.sub = true; item.solid = card.solid; item.items = row.modelData.items; item.activated.connect((c) => card.activated(c)) }
+                    onLoaded: { if (on) card.subItem = item; item.sub = true; item.solid = card.solid; item.items = row.modelData.items; item.activated.connect((c) => card.activated(c)) }
                 }
             }
         }
+      }
     }
 }
