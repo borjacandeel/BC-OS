@@ -127,20 +127,33 @@ Item {
         const info = Apps.infoFor(id)
         return { key: "app:" + id, kind: "", appId: id, icon: info.iconPath || "", name: info.name || AppMenus.nameFor(id), pinned: false, recent: true }
     }).filter(r => r.icon !== "")
-    readonly property var minimized: Sway.windows.filter(w => w.minimized)
+    property var minimized: Sway.windows.filter(w => w.minimized)
     readonly property int nRight: minimized.length + 2            // minimizadas + Descargas + Papelera
     readonly property real sep2: recents.length > 0 ? sepW : 0      // separador de la sección de recientes
-    // Al minimizar o restaurar, el hueco se abre y se cierra con suavidad: «slack» es lo que falta (o sobra) de sitio
-    property real slack: 0
-    property int _nMin: 0
     readonly property int nMin: minimized.length
-    onNMinChanged: {
-        const d = nMin - _nMin; _nMin = nMin
-        if (Theme.reduced || !visible) return
-        slackAnim.stop(); slack -= d * (bs + gap); slackAnim.start()
+    // Las celdas se conservan entre cambios (antes se volvían a crear todas con cada ventana que se abría o cambiaba de
+    // título: se cortaba el rebote y las miniaturas crecían otra vez). Al llegar o irse una, la placa se ensancha y cada
+    // icono va a su sitio: `slack` es lo que le falta a la placa; `Slide`, lo que le falta a cada pieza
+    Keyed { id: kApps; list: dock.items; key: "key"; linger: Theme.tSlow; view: dock }
+    Keyed { id: kMin; list: dock.minimized; key: "id"; linger: Theme.tSlow; view: dock }
+    function posOf(list, key, k) { for (let i = 0; i < list.length; ++i) if (String(list[i][key]) === k) return i; return -1 }
+    property bool live: false
+    Timer { interval: 1500; running: UiState.arrive === 1; onTriggered: dock.live = true }      // nada de esto al arrancar
+    // Medidas de las que depende todo lo demás: si cambian ellas (tamaño del Dock, pantalla), nada se retrasa
+    function measures() { return bs + "," + gap + "," + padX + "," + sepW + "," + width }
+    component Slide: QtObject {
+        id: sl
+        property real at                // dónde le toca estar
+        property real off: 0
+        property real _at
+        property string _m: "-"
+        property NumberAnimation anim: NumberAnimation { target: sl; property: "off"; to: 0; duration: Theme.tSlow; easing: Theme.springSmooth }
+        function go() { if (Theme.reduced) off = 0; else anim.restart() }
+        onAtChanged: { const m = dock.measures(); if (m === _m && dock.live && dock.visible) { anim.stop(); off += _at - at; go() } _at = at; _m = m }
     }
-    NumberAnimation { id: slackAnim; target: dock; property: "slack"; to: 0; duration: Theme.tSlow; easing: Theme.springSmooth }
-    readonly property real baseW: 2 * padX + (items.length + nRight) * (bs + gap) - gap + sepW + sep2 + slack
+    Slide { id: plateSl; at: dock.baseW }
+    readonly property real slack: plateSl.off
+    readonly property real baseW: 2 * padX + (items.length + nRight) * (bs + gap) - gap + sepW + sep2
     readonly property real baseLeft: (width - baseW) / 2
 
     // Punto del menú contextual en coordenadas de pantalla (la superficie del Dock está pegada abajo):
@@ -168,11 +181,13 @@ Item {
         const t = Math.abs(hoverX - baseCenter) / range
         return t >= 1 ? bs : bs * (1 + Theme.dockMagnify * mag * Math.cos(t * Math.PI / 2))
     }
-    function sepBefore(i) { return (i >= items.length ? sepW : 0) + (recents.length > 0 && i >= recentStart ? sep2 : 0) + (i >= items.length + nMin ? slack : 0) }
+    function sepBefore(i) { return (i >= items.length ? sepW : 0) + (recents.length > 0 && i >= recentStart ? sep2 : 0) }
     function baseCenter(i) { return padX + i * (bs + gap) + bs / 2 + sepBefore(i) }
     // Anchos reales con ampliación: la placa crece hacia ambos lados manteniendo el centro bajo el puntero
     readonly property var sizes: { const a = []; const n = items.length + nRight; for (let i = 0; i < n; ++i) a.push(sizeAt(baseCenter(i))); return a }
     readonly property real realW: { let w = 2 * padX + sepW + sep2 + slack - gap; for (const v of sizes) w += v + gap; return w }
+    // Sitio que le toca a una celda con el Dock en reposo, en coordenadas de la superficie
+    function placeAt(i) { return baseLeft + baseCenter(i) }
     function realX(i) { let x = padX; for (let k = 0; k < i; ++k) x += sizes[k] + gap; return x + sepBefore(i) }
 
     // ---- Ocultación automática ---------------------------------------------------------------
@@ -199,7 +214,7 @@ Item {
     readonly property point minimizeTarget: Qt.point((width - baseW) / 2 + baseCenter(items.length + minimized.length), height - plateH / 2 - px(Theme.dockBottom))
     // Centro de la miniatura de una ventana. Si aún no está, donde quedará: el Dock crece un hueco y se recentra
     function targetFor(id) {
-        const y = height - padY - bs / 2 - px(Theme.dockBottom), n = items.length, w0 = baseW - slack
+        const y = height - padY - bs / 2 - px(Theme.dockBottom), n = items.length, w0 = baseW
         const i = minimized.findIndex(w => w.id === id)
         const at = (k) => padX + k * (bs + gap) + bs / 2 + sepW + sep2
         return i >= 0 ? Qt.point((width - w0) / 2 + at(n + i), y)
@@ -225,7 +240,8 @@ Item {
         Timer { id: hoverOff; interval: 60; onTriggered: if (!dock.pointerOnDock()) dock.mag = 0; else restart() }
         // Separador vertical fino
         Rectangle {
-            x: dock.realX(dock.items.length) - dock.sepW + dock.sepGap - dock.gap / 2
+            Slide { id: sepSl; at: dock.placeAt(dock.items.length) - dock.sepW }
+            x: dock.realX(dock.items.length) - dock.sepW + dock.sepGap - dock.gap / 2 + dock.slack / 2 + sepSl.off
             anchors.verticalCenter: parent.verticalCenter
             width: px(Theme.dockSeparatorW); height: Math.round(dock.plateH * 0.74); color: Theme.dark ? Qt.rgba(1, 1, 1, 0.32) : Qt.rgba(0, 0, 0, 0.22)
             // Arrastrar el separador cambia el tamaño del Dock (cursor de redimensionar), como macOS
@@ -247,21 +263,28 @@ Item {
 
         // Separador de recientes
         Rectangle {
-            visible: dock.recents.length > 0
-            x: dock.realX(dock.recentStart) - dock.sep2 + dock.sepGap - dock.gap / 2
+            opacity: dock.recents.length > 0 ? 1 : 0; visible: opacity > 0
+            Behavior on opacity { NumberAnimation { duration: Theme.tSlow } }
+            Slide { id: recSl; at: dock.placeAt(dock.recentStart) - dock.sep2 }
+            x: dock.realX(dock.recentStart) - dock.sep2 + dock.sepGap - dock.gap / 2 + dock.slack / 2 + recSl.off
             anchors.verticalCenter: parent.verticalCenter
             width: px(Theme.dockSeparatorW); height: Math.round(dock.plateH * 0.74); color: Theme.dark ? Qt.rgba(1, 1, 1, 0.32) : Qt.rgba(0, 0, 0, 0.22)
         }
         // Apps
         Repeater {
-            model: dock.items
+            model: kApps.model
             delegate: DockCell {
-                required property var modelData
-                required property int index
-                cellIndex: index
-                kind: modelData.kind; icon: modelData.icon; name: modelData.name
+                id: appCell
+                required property string k
+                required property bool out
+                readonly property var modelData: kApps.map[k] || ({})
+                readonly property int pos: dock.posOf(dock.items, "key", k)
+                onPosChanged: if (pos >= 0) cellIndex = pos
+                Component.onCompleted: cellIndex = Math.max(0, pos)
+                gone: out
+                kind: modelData.kind || ""; icon: modelData.icon || ""; name: modelData.name || ""
                 appIdForAttention: modelData.appId || ""
-                running: modelData.kind !== "" ? dock.isRunning(modelData.kind) : Sway.appIds.indexOf(modelData.appId) >= 0
+                running: kind !== "" ? dock.isRunning(modelData.kind) : Sway.appIds.indexOf(modelData.appId) >= 0
                 onActivated: {
                     if (modelData.kind === "lanzador") { UiState.toggleLaunchpad(); return }
                     if (!running) bounce()
@@ -269,17 +292,23 @@ Item {
                     else if (!Sway.focusApp(modelData.appId)) { const i = Apps.infoFor(modelData.appId); if (i.id) dock.launchDesktop(i.id, modelData.name) }
                 }
                 onContext: (p) => UiState.openContextMenu(dock.appMenu(modelData, running), p)
-                dragEnabled: modelData.pinned
-                onDropped: (dx) => dock.reorder(index, dx)
+                dragEnabled: modelData.pinned === true
+                onDropped: (dx) => dock.reorder(cellIndex, dx)
             }
         }
         // Minimizadas (miniatura = icono de la app con marca de ventana)
         Repeater {
-            model: dock.minimized
+            model: kMin.model
             delegate: DockCell {
-                required property var modelData
-                required property int index
-                cellIndex: dock.items.length + index
+                required property string k
+                required property bool out
+                readonly property var modelData: kMin.map[k] || ({ id: -1, appId: "", title: "" })
+                readonly property int pos: dock.posOf(dock.minimized, "id", k)
+                property int slot: 0
+                onPosChanged: if (pos >= 0) slot = pos
+                Component.onCompleted: slot = Math.max(0, pos)
+                cellIndex: dock.items.length + slot
+                gone: out
                 readonly property var info: Apps.infoFor(modelData.appId)
                 kind: modelData.appId.indexOf("bc-") === 0 ? ({ "bc-files": "archivos", "bc-settings": "ajustes", "bc-monitor": "monitor", "bc-store": "tienda", "bc-notes": "notas", "bc-calculator": "calculadora", "bc-preview": "vista", "bc-music": "musica", "bc-photos": "fotos" })[modelData.appId] || "" : ""
                 icon: info.iconPath || ""; name: modelData.title; minimizedWindow: true
@@ -340,18 +369,24 @@ Item {
             return 0
         }
         property real shiftA: shift
-        Behavior on shiftA { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
-        x: dock.realX(cellIndex) + dragDx + shiftA
-        // Las ventanas minimizadas entran creciendo (no aparecen de golpe)
-        property real grow: minimizedWindow ? 0 : 1
-        Component.onCompleted: if (minimizedWindow) { if (flying) grow = 1; else growIn.start() }
-        NumberAnimation { id: growIn; target: cell; property: "grow"; to: 1; duration: Theme.tBase; easing: Theme.springSnappy }
-        scale: grow; opacity: flying ? 0 : 0.4 + 0.6 * grow; transformOrigin: Item.Bottom
+        Behavior on shiftA { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
+        Slide { id: cellSl; at: dock.placeAt(cell.cellIndex) }
+        x: dock.realX(cellIndex) + dragDx + shiftA + dock.slack / 2 + cellSl.off
+        // Lo que llega al Dock entra creciendo y lo que se va se encoge (no aparece ni desaparece de golpe)
+        property bool gone: false
+        property bool poofed: false         // se sacó arrastrando: ya se ha ido con su nubecita
+        property bool born: !dock.live || flying
+        readonly property bool here: born && !gone
+        property real grow: here ? 1 : 0
+        Behavior on grow { NumberAnimation { duration: Theme.tSlow; easing: cell.here ? Theme.springSnappy : Theme.springSmooth } }
+        Timer { running: !cell.born; interval: 1; onTriggered: cell.born = true }
+        enabled: !gone
+        scale: 0.3 + 0.7 * grow; opacity: flying || poofed && gone ? 0 : Math.min(1, grow * 1.4); visible: opacity > 0; transformOrigin: Item.Bottom
         width: sz; height: dock.plateH
         property real jump: 0
         property real dragDx: 0
         property real dragDy: 0
-        z: ma.dragging ? 10 : 0
+        z: ma.held ? 10 : 0
         function bounce() { if (!Theme.reduced) bounceAnim.restart() }
         // macOS: la app que pide atención (mensaje nuevo, descarga terminada…) rebota su icono tres veces, más alto
         property string appIdForAttention: ""
@@ -379,10 +414,13 @@ Item {
             rotation: -dock.turn   // con el Dock a un lado, el icono se queda derecho
             transform: Scale { origin.x: art.width / 2; origin.y: art.height / 2; xScale: dock.mirrored ? -1 : 1 }
             anchors.bottom: parent.bottom; anchors.bottomMargin: dock.padY + cell.jump - cell.dragDy
-            opacity: ma.dragging && dock.dragOut ? 0.45 : 1
+            // Pulsado se apaga un poco, como en macOS
+            opacity: ma.held ? (dock.dragOut ? 0.45 : 1) : ma.pressed && ma.pressedButtons & Qt.LeftButton ? 0.65 : 1
+            Behavior on opacity { NumberAnimation { duration: Theme.tPress } }
             // Ventana minimizada: su miniatura real (captura) y el icono de la app pequeño en la esquina, como macOS
             Image { id: thumbImg; readonly property bool on: cell.minimizedWindow && status === Image.Ready
-                    visible: on; anchors.fill: parent; source: cell.minimizedWindow && cell.thumb !== "" ? "image://redonda/encaja/7/" + cell.thumb.substring(7) : ""; fillMode: Image.PreserveAspectFit
+                    opacity: on ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                    anchors.fill: parent; source: cell.minimizedWindow && cell.thumb !== "" ? "image://redonda/encaja/7/" + cell.thumb.substring(7) : ""; fillMode: Image.PreserveAspectFit
                     smooth: true; mipmap: true; asynchronous: true; cache: false      // la misma ruta se vuelve a escribir al minimizar otra vez
                     readonly property int res: Math.round(dock.maxIcon * 2 * Screen.devicePixelRatio)
                     sourceSize: Qt.size(res, res) }
@@ -390,7 +428,8 @@ Item {
                         color: "transparent"; border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.18) }
             // Progreso de descarga sobre el icono (Tienda instalando)
             Rectangle {
-                visible: cell.kind === "tienda" && dock.storeBusy; z: 5
+                opacity: cell.kind === "tienda" && dock.storeBusy ? 1 : 0; visible: opacity > 0; z: 5
+                Behavior on opacity { NumberAnimation { duration: Theme.tSlow } }
                 anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: parent.height * 0.08
                 width: parent.width * 0.78; height: Math.max(4, Math.round(parent.height * 0.11)); radius: height / 2
                 color: Qt.rgba(0, 0, 0, 0.45); clip: true
@@ -401,15 +440,21 @@ Item {
             // Globo rojo con el número de avisos (como macOS)
             Rectangle {
                 readonly property int n: cell.minimizedWindow || cell.trash ? 0 : dock.badgeFor(cell.name)
-                visible: n > 0; z: 5
+                property int kept: 1                     // al irse conserva el número que tenía
+                onNChanged: if (n > 0) kept = n
+                Component.onCompleted: if (n > 0) kept = n
+                scale: n > 0 ? 1 : 0; opacity: n > 0 ? 1 : 0; visible: scale > 0; z: 5
+                Behavior on scale { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSnappy } }
+                Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                 height: Math.round(cell.sz * 0.36); width: Math.max(height, badgeTxt.implicitWidth + height * 0.5); radius: height / 2
                 anchors.right: parent.right; anchors.rightMargin: -width * 0.18; y: -height * 0.18
                 color: "#FF3B30"; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.12)
-                Text { id: badgeTxt; anchors.centerIn: parent; text: parent.n > 99 ? "99+" : parent.n; color: "white"
+                Text { id: badgeTxt; anchors.centerIn: parent; text: parent.kept > 99 ? "99+" : parent.kept; color: "white"
                        font.family: Theme.font; font.pixelSize: Math.round(parent.height * 0.62); font.weight: Font.DemiBold }
             }
-            AppIcon { visible: cell.kind !== "" && !cell.stack && !thumbImg.on; anchors.fill: parent; kind: cell.kind; size: cell.sz
-                      full: cell.trash && trashModel.count > 0 }
+            AppIcon { visible: cell.kind !== "" && !cell.stack && !thumbImg.on; anchors.fill: parent; kind: cell.kind; size: cell.sz }
+            AppIcon { opacity: cell.trash && trashModel.count > 0 ? 1 : 0; visible: opacity > 0; anchors.fill: parent; kind: cell.trash ? "papelera" : "archivos"; size: cell.sz; full: true
+                      Behavior on opacity { enabled: dock.live; NumberAnimation { duration: Theme.tSlow } } }
             Image { visible: cell.kind === "" && !cell.stack && !thumbImg.on; anchors.fill: parent; smooth: true; fillMode: Image.PreserveAspectFit
                     sourceSize: Qt.size(Math.ceil(dock.maxIcon / 16) * 16, Math.ceil(dock.maxIcon / 16) * 16); mipmap: true
                     source: cell.iconUrl }
@@ -445,13 +490,17 @@ Item {
         }
         // Punto de app abierta
         Rectangle {
-            visible: cell.running && !cell.stack && !cell.trash && !cell.minimizedWindow
-            width: px(Theme.dockDot); height: width; radius: width / 2; color: Theme.label; opacity: 0.7
+            readonly property bool on: cell.running && !cell.stack && !cell.trash && !cell.minimizedWindow
+            opacity: on ? 0.7 : 0; scale: on ? 1 : 0.2; visible: opacity > 0
+            Behavior on opacity { NumberAnimation { duration: Theme.tSlow } }
+            Behavior on scale { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSnappy } }
+            width: px(Theme.dockDot); height: width; radius: width / 2; color: Theme.label
             anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: px(Theme.dockDotY)
         }
         // Nombre sobre el icono al pasar (vidrio)
         Item {
-            visible: ma.containsMouse && !ma.dragging
+            opacity: ma.containsMouse && !ma.held ? 1 : 0; visible: opacity > 0
+            Behavior on opacity { NumberAnimation { duration: Theme.tPress } }
             // Con el Dock a un lado, la etiqueta queda al costado del icono y derecha (centro a medio ancho del borde)
             anchors.horizontalCenter: art.horizontalCenter; y: art.y - px(10) - (dock.vertical ? width / 2 + height / 2 : height)
             rotation: -dock.turn
@@ -468,6 +517,7 @@ Item {
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             property real startX: 0
             property bool dragging: false
+            readonly property bool held: pressed && dragging
             property real startY: 0
             onPressed: (m) => { startX = m.x; startY = m.y; dragging = false }
             onPositionChanged: (m) => {
@@ -481,7 +531,8 @@ Item {
                     dock.dragTo = Math.max(0, Math.min(dock.pinnedKinds.length - 1, cell.cellIndex + Math.round(cell.dragDx / (dock.bs + dock.gap))))
                 } }
             onContainsMouseChanged: if (!containsMouse) hoverOff.restart()
-            onReleased: { if (dragging) { const out = dock.dragOut; dock.finishDrag(cell.cellIndex, out); cell.dragDx = 0; cell.dragDy = 0 } }
+            // Al soltarlo, va desde donde está hasta su sitio
+            onReleased: { if (dragging) { const out = dock.dragOut; if (out) cell.poofed = true; cellSl.off += cell.dragDx; cell.dragDx = 0; cellSl.go(); dock.finishDrag(cell.cellIndex, out); cell.dragDy = 0 } }
             onClicked: (m) => { if (dragging) return; if (m.button === Qt.RightButton) cell.context(dock.menuPoint(cell)); else cell.activated() }
             onPressAndHold: (m) => { if (!dragging) cell.context(dock.menuPoint(cell)) }
         }
