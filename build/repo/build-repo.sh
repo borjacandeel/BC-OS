@@ -49,6 +49,8 @@ install -D -m755 "$O/usr/lib/bc/bc-paquetes" "$E2/usr/lib/bc/bc-paquetes"
 install -D -m755 "$O/usr/lib/bc/bc-actualizar-ventana" "$E2/usr/lib/bc/bc-actualizar-ventana"
 install -D -m755 "$O/usr/lib/bc/bc-pantalla-login" "$E2/usr/lib/bc/bc-pantalla-login"
 install -D -m755 "$O/usr/lib/bc/bc-instantanea" "$E2/usr/lib/bc/bc-instantanea"
+install -D -m755 "$O/usr/lib/bc/bc-ampliar-disco" "$E2/usr/lib/bc/bc-ampliar-disco"
+install -D -m644 "$O/usr/lib/systemd/system/bc-ampliar-disco.service" "$E2/usr/lib/systemd/system/bc-ampliar-disco.service"
 install -D -m644 -t "$E2/usr/share/libalpm/hooks" "$O"/usr/share/libalpm/hooks/*.hook
 install -D -m755 "$O/usr/lib/bc/sin-huella" "$E2/usr/lib/bc/sin-huella"
 install -D -m644 "$O/usr/lib/tmpfiles.d/bc-huella.conf" "$E2/usr/lib/tmpfiles.d/bc-huella.conf"

@@ -30,6 +30,9 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 - **Menús como los de macOS**: se manejan con flechas, letras, Intro y Esc; en Ajustes se puede pulsar, arrastrar hasta la opción y soltar; y al ir en diagonal hacia un submenú ya no se cierra.
 - **Spotlight** no se para al escribir y pone primero lo que se llama como lo que buscas («aj» → Ajustes del Sistema).
 - **Entrada al escritorio**: tu fondo desde el primer instante, sin la pantalla oscura con el logo; la barra baja y el Dock sube.
+- **Los widgets se quedan siempre igual de nítidos**, también con una ventana activa: ya no se apagan al pulsar en otra app.
+- **Actualizar con el disco casi lleno**: `bc-actualizar` libera sitio antes de empezar y, si no llega, lo dice claro en vez de fallar a medias («Failure writing output to destination»).
+- **Máquinas virtuales**: al ampliar el disco en VirtualBox, BC OS usa solo el espacio nuevo al arrancar. En equipos reales no se toca ninguna partición.
 - **Cambiar de fondo**: el nuevo entra con un fundido (con aceleración gráfica).
 - **Textos largos en Vista previa**: se abren al instante, y ya se puede seleccionar (arrastrar, doble y triple clic, ⌘A) y copiar.
 - **Cambiar el tamaño de las ventanas** cuesta bastante menos en todas las apps con barra lateral, y más aún en Calendario y Tienda.

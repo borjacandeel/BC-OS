@@ -70,7 +70,7 @@ QtObject {
     property bool switcherOpen: false
     property bool stackOpen: false
     property bool menuSearch: false
-    property bool desktopClicked: false    // clic en el escritorio: los widgets recuperan el color (como enfocar el Finder)        // menú Ayuda abierto con su campo de búsqueda (la capa toma el teclado)
+    // menú Ayuda abierto con su campo de búsqueda (la capa toma el teclado)
     property bool widgetGalleryOpen: false
     property bool mediaWidget: false        // hay un widget de Música a la vista en el escritorio
     property var contextItems: []

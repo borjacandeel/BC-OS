@@ -10,7 +10,6 @@ Item {
     id: root
     anchors.fill: parent
     readonly property real s: Theme.s
-    property bool apagado: false      // hay una ventana activa
     function px(v) { return Math.round(v * s) }
 
     // Tapados del todo por una ventana: nadie los ve, así que no se leen datos ni se redibujan
@@ -103,8 +102,7 @@ Item {
         Behavior on width { enabled: !Theme.reduced; NumberAnimation { duration: Theme.d(Theme.durPopover); easing: Theme.springSmooth } }
         Behavior on height { enabled: !Theme.reduced; NumberAnimation { duration: Theme.d(Theme.durPopover); easing: Theme.springSmooth } }
         Glass { anchors.fill: parent; radius: root.px(Theme.widgetRadius); tintBoost: Theme.dark ? 0.42 : 0.18; soft: false }   // oscuro: tinte firme, el mismo tono en todos caiga lo que caiga detrás
-        Item { id: inner; anchors.fill: parent; opacity: root.apagado ? 0.78 : 1
-               Behavior on opacity { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } } }
+        Item { id: inner; anchors.fill: parent }
         // Arrastrar desde cualquier zona sin controles (como en macOS: se coge el widget entero)
         MouseArea {
             id: grab

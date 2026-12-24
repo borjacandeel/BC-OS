@@ -286,3 +286,10 @@ el modo de una salida virtual).
 - **`redonda/<radio>~<color>~<color>~<opacidad>~<zoom>`**: foto y degradado en una imagen (`|` no vale: Qt lo codifica en la dirección).
 - **`Quick.copyText`** manda el texto por la entrada estándar de `wl-copy`: como argumento no caben más de 128 KB.
 - **Cabeceras privadas de Qt**: Ubuntu define `Qt6::GuiPrivate` sin ellas; CMake prueba a compilar antes de usarlas.
+
+## Disco de las máquinas virtuales y widgets (2026-12-24)
+
+- **Disco lleno al actualizar (V36):** los `.vdi` publicados tenían 6 GB y pacman fallaba al escribir. `bc-actualizar` exige 1500 MB libres en `/var` (`BC_LIBRE_MIN`): si no los hay, borra descargas a medias, paquetes viejos (deja 1 versión), registros por encima de 30 MB y todas las instantáneas menos 2; si aún no llega, también los paquetes descargados; si ni así, para con un mensaje y no toca nada más.
+- **`bc-ampliar-disco`** (servicio al arrancar, solo en máquinas virtuales): si la raíz es ext4 y la última partición de un disco GPT con 128 MiB o más sin usar detrás, la extiende con `sfdisk`, `partx` y `resize2fs`, en caliente. Nunca actúa en equipos reales (ese sitio puede ser de otro sistema), ni con LVM o cifrado. Probado en QEMU: 450 MB → 60 GB.
+- **Imágenes `.vdi`:** disco virtual de 64 GB que solo ocupa lo que se usa.
+- **Widgets (V37):** fuera el apagado con una ventana activa (macOS lo hace; el creador no lo quiere).

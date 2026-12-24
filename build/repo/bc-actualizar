@@ -24,6 +24,28 @@ proteger() {
   else "$@"; fi
 }
 if [ -z "${BC_ACT_NUEVO:-}" ]; then
+# Con el disco lleno pacman falla a medias («Failure writing output to destination»): antes de nada se mira el sitio, se
+# recupera el que se pueda (paquetes ya descargados, registros e instantáneas viejas) y, si no llega, se dice claro
+libre() { df -Pk /var | awk 'NR == 2 { print int($4 / 1024) }'; }
+NECESARIO="${BC_LIBRE_MIN:-1500}"   # MiB
+command -v /usr/lib/bc/bc-ampliar-disco >/dev/null 2>&1 && { /usr/lib/bc/bc-ampliar-disco || true; }
+if [ "$(libre)" -lt "$NECESARIO" ]; then
+  echo "Queda poco sitio en el disco ($(libre) MB): liberando espacio…"
+  find /var/cache/pacman/pkg -maxdepth 1 -name 'download-*' -exec rm -rf {} + 2>/dev/null || true
+  if command -v paccache >/dev/null 2>&1; then paccache -qruk0 >/dev/null 2>&1 || true; paccache -qrk1 >/dev/null 2>&1 || true; fi
+  journalctl --vacuum-size=30M >/dev/null 2>&1 || true
+  ls -1 /var/lib/bc/instantaneas 2>/dev/null | head -n -2 | while read -r v; do rm -rf "/var/lib/bc/instantaneas/${v:?}"; done
+  # Si aún no llega: también la última copia de cada paquete (se puede volver a descargar)
+  [ "$(libre)" -ge "$NECESARIO" ] || find /var/cache/pacman/pkg -maxdepth 1 -type f -name '*.pkg.tar*' -delete 2>/dev/null || true
+  if [ "$(libre)" -lt "$NECESARIO" ]; then
+    echo "No hay sitio para actualizar: quedan $(libre) MB y hacen falta unos $NECESARIO MB." >&2
+    if systemd-detect-virt -q --vm 2>/dev/null; then
+      echo "Apaga la máquina, amplía su disco (VirtualBox ▸ Archivo ▸ Herramientas ▸ Medios ▸ Tamaño, por ejemplo 64 GB) y enciéndela: BC OS usará solo el espacio nuevo." >&2
+    else echo "Libera espacio en Ajustes ▸ General ▸ Almacenamiento y vuelve a probar." >&2; fi
+    exit 1
+  fi
+  echo "Espacio liberado: quedan $(libre) MB."
+fi
 pacman -Syy --noconfirm
 # Todos los archivos que traen los paquetes de BC (lista del repositorio [bc]) se pueden sobrescribir: así un archivo
 # que la imagen puso a mano y ahora llega en un paquete nunca bloquea la actualización (solo rutas de BC, nunca otras)
@@ -94,6 +116,8 @@ systemctl enable bluetooth.service NetworkManager-dispatcher.service >/dev/null 
 # Actualizaciones automáticas diarias (equipos instalados antes de que existieran)
 command -v bc-modulos >/dev/null 2>&1 && { bc-modulos || true; }
 systemctl enable bc-autoactualizar.timer >/dev/null 2>&1 || true
+# Máquinas virtuales: al ampliar el disco, se usa el espacio nuevo (a partir de ahora, en cada arranque)
+systemctl enable --now bc-ampliar-disco.service >/dev/null 2>&1 || true
 # Descargas en paralelo y limpieza semanal de paquetes viejos (equipos ya instalados)
 if grep -q '^#ParallelDownloads' /etc/pacman.conf; then sed -i 's/^#ParallelDownloads.*/ParallelDownloads = 6/' /etc/pacman.conf
 elif ! grep -q '^ParallelDownloads' /etc/pacman.conf; then sed -i 's/^\[options\]/[options]\nParallelDownloads = 6/' /etc/pacman.conf; fi

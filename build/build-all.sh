@@ -49,6 +49,9 @@ bash "$HERE/mkimage.sh" "$R" "$IMG" 6144
 # (la ISO es lo principal: si falla, la construcción falla también con VDI)
 if [ "${BC_ISO:-0}" = 1 ]; then bash "$HERE/mkiso.sh" "$R" "$OUT/BC-OS-$VER-$SUF.iso"; fi
 if grep -q " $(realpath "$R")/" /proc/self/mountinfo; then echo "Aviso: quedan montajes en $R; no se borra"; else rm -rf --one-file-system "$R"; fi
+# Disco virtual de 64 GB que solo ocupa en el equipo lo que se use (con 6 GB se llenaba a la segunda actualización y
+# pacman fallaba con «Failure writing output»). En el primer arranque, bc-ampliar-disco extiende la raíz
+truncate -s 64G "$IMG"; sfdisk -q --relocate gpt-bak-std "$IMG"
 qemu-img convert -f raw -O vdi "$IMG" "$OUT/BC-OS-$VER-$SUF.vdi"
 rm -f "$IMG" "$IMG.sha256"
 (cd "$OUT" && zip -q -9 "BC-OS-$VER-$SUF.vdi.zip" "BC-OS-$VER-$SUF.vdi" && rm -f "BC-OS-$VER-$SUF.vdi")

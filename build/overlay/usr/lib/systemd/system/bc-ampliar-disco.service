@@ -1,0 +1,11 @@
+[Unit]
+Description=BC OS: usar todo el disco si la máquina virtual se ha ampliado
+ConditionVirtualization=vm
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/bc/bc-ampliar-disco
+
+[Install]
+WantedBy=multi-user.target

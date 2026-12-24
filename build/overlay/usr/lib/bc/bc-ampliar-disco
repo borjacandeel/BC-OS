@@ -1,0 +1,26 @@
+#!/bin/sh
+# Máquinas virtuales: si el disco se ha ampliado (VirtualBox ▸ Medios ▸ Tamaño), BC OS ocupa solo el espacio nuevo, en
+# caliente. Solo en máquinas virtuales, y solo si la raíz es ext4 y la ÚLTIMA partición de un disco GPT: en equipos reales
+# el sitio sin usar puede ser de otro sistema y no se toca nunca.
+set -eu
+export LC_ALL=C
+systemd-detect-virt -q --vm 2>/dev/null || [ -n "${BC_PRUEBA_RAIZ:-}" ] || exit 0
+P="${BC_PRUEBA_RAIZ:-$(findmnt -no SOURCE /)}"
+[ -b "$P" ] || exit 0
+[ "$(findmnt -no FSTYPE --source "$P" | head -n1)" = ext4 ] || exit 0
+n="$(basename "$(readlink -f "$P")")"; S="/sys/class/block/$n"
+[ -r "$S/partition" ] || exit 0                                       # cifrado, LVM… no
+num="$(cat "$S/partition")"; dn="$(basename "$(readlink -f "$S/..")")"; D="/dev/$dn"
+[ "$(cat "/sys/class/block/$dn/ro")" = 0 ] || exit 0
+[ "$(blkid -p -s PTTYPE -o value "$D" 2>/dev/null)" = gpt ] || exit 0
+fin=$(( $(cat "$S/start") + $(cat "$S/size") )); total="$(cat "/sys/class/block/$dn/size")"
+for q in /sys/class/block/"$dn"/"$dn"*; do                            # ¿hay alguna partición detrás?
+  [ -r "$q/start" ] && [ "$(cat "$q/start")" -ge "$fin" ] && exit 0
+done
+if [ $(( total - fin )) -gt 262144 ]; then                            # al menos 128 MiB sin usar
+  echo ', +' | sfdisk -q --no-reread --force -N "$num" "$D" >/dev/null 2>&1 || { echo "No se pudo ampliar la partición" >&2; exit 1; }
+  partx -u --nr "$num" "$D"
+  echo "BC OS: el disco ha crecido; se usa todo el espacio"
+fi
+# También si la partición ya creció en otro arranque y faltó el sistema de archivos (si ya está, no hace nada)
+resize2fs "$P" >/dev/null 2>&1 || { echo "No se pudo ampliar el sistema de archivos de $P" >&2; exit 1; }

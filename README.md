@@ -531,7 +531,7 @@ Detalle de cada versión en [`build/RELEASE-NOTES.md`](build/RELEASE-NOTES.md) y
 BC OS se actualiza desde su propio repositorio pacman, publicado en GitHub Releases
 ([`repo-aarch64`](https://github.com/borjacandeel/BC-OS/releases/tag/repo-aarch64) y [`repo-x86_64`](https://github.com/borjacandeel/BC-OS/releases/tag/repo-x86_64)) por `.github/workflows/repo.yml` en cada cambio:
 `bc-shell`, `bc-core`, `bc-escritorio`, `bc-fondos` y el metapaquete `bc-os`. En el sistema: **Tienda ▸ Actualizaciones** o
-`sudo bc-actualizar`. Detalles en [`build/repo/LEEME.md`](build/repo/LEEME.md).
+`sudo bc-actualizar`. Detalles en [`build/repo/LEEME.md`](build/repo/LEEME.md). Necesita 1,5 GB libres: si faltan, libera lo que puede y, si no llega, avisa. En una máquina virtual basta con ampliar su disco: BC OS usa solo el espacio nuevo al arrancar.
 
 ## Descargas: ARM64 y x86_64, disco o ISO live
 

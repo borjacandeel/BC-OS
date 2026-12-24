@@ -58,15 +58,8 @@ LayerWindow {
     DesktopIcons { visible: !UiState.classic && !UiState.stageManager && opacity > 0
                    opacity: UiState.arrive === 0 || (UiState.missionOpen && Quick.realBlur) || UiState.centerOpen || UiState.notifCenterOpen ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } } }
     DesktopWidgets { visible: !UiState.classic && UiState.widgets && !UiState.stageManager && opacity > 0
-                     // Como macOS: con una ventana activa encima, los widgets se apagan un poco (solo su contenido: el cristal sigue
-                     // entero, si no el fondo se veía a través y no se leían);
-                     // vuelven a todo color al pasar al escritorio
-                     readonly property bool deskFocused: Sway.focusedId < 0 || root.deskShown || UiState.desktopClicked
-                     readonly property int focusNow: Sway.focusedId
-                     property int focusSeen: -1
-                     onFocusNowChanged: if (focusNow !== focusSeen) { focusSeen = focusNow; UiState.desktopClicked = false }
+                     // Siempre igual de nítidos, con el escritorio o con una ventana activa (creador, 2026-12-24: que no se apaguen)
                      opacity: UiState.arrive === 0 || (UiState.missionOpen && Quick.realBlur) ? 0 : 1
-                     apagado: !deskFocused
                      Behavior on opacity { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } } }
     Widgets {
         visible: UiState.classic && UiState.widgets && !UiState.minimal
