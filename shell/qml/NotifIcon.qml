@@ -18,7 +18,7 @@ Item {
     // Calendario y Reloj, con el día y la hora de ahora (como en el Dock)
     LiveIcon { id: vivo; anchors.fill: parent; appId: ni.own[ni.app] || ni.icon }
     RoundGrad {
-        anchors.fill: parent; visible: ni.file === ""; radius: width * 0.23
+        anchors.fill: parent; visible: ni.file === "" && !vivo.visible; radius: width * 0.23
         from: ni.system ? "#2B2F6E" : Theme.accent; to: ni.system ? "#0B1033" : Qt.darker(Theme.accent, 1.25)
         Brand { visible: ni.system; anchors.centerIn: parent; logoHeight: ni.height * 0.27; color: "white" }
         Text { visible: !ni.system; anchors.centerIn: parent; text: ni.app.charAt(0).toUpperCase(); color: "white"

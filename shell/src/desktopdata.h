@@ -81,6 +81,7 @@ private:
 class QuickTools : public QObject {
     Q_OBJECT
     Q_PROPERTY(QVariantList networks READ networks NOTIFY networksChanged)     // [{ssid, signal, secure, active}]
+    Q_PROPERTY(QVariantList audioApps READ audioApps NOTIFY audioChanged)         // [{id, name, icon, volume, muted}]
     Q_PROPERTY(QVariantList audioOutputs READ audioOutputs NOTIFY audioChanged)   // [{id, name, icon, active}]
     Q_PROPERTY(QVariantList btDevices READ btDevices NOTIFY btChanged)         // [{mac, name, connected, paired}]
     Q_PROPERTY(QVariantMap media READ media NOTIFY mediaChanged)               // {title, artist, playing, available}
@@ -104,6 +105,9 @@ public:
     explicit QuickTools(QObject *parent = nullptr);
     QVariantList networks() const { return m_networks; }
     QVariantList audioOutputs() const { return m_audio; }
+    QVariantList audioApps() const { return m_audioApps; }
+    Q_INVOKABLE void setAppVolume(const QString &id, double v);
+    Q_INVOKABLE void toggleAppMute(const QString &id);
     QVariantList btDevices() const { return m_bt; }
     QVariantMap media() const { return m_media; }
     QVariantList fileResults() const { return m_files; }
@@ -245,7 +249,7 @@ signals:
     void captured(const QString &tag, const QString &path, bool ok);
 private:
     void run(const QString &prog, const QStringList &args, std::function<void(int, const QString &)> done, int timeoutMs = 20000);
-    QVariantList m_networks, m_bt, m_audio, m_files;
+    QVariantList m_networks, m_bt, m_audio, m_audioApps, m_files;
     QStringList m_modes;
     QStringList m_rates;
     QPoint m_winPos;

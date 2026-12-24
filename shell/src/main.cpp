@@ -53,6 +53,8 @@
 #include "geniemesh.h"
 #include "desktopdata.h"
 #include "weather.h"
+#include "nightlight.h"
+#include "roundview.h"
 #include "renderengine.h"
 #include "burstmouse.h"
 #include "espera.h"
@@ -212,10 +214,15 @@ int main(int argc, char *argv[]) {
     AppActions actions(appName);
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Quick", &quickTools);
     qmlRegisterType<CapsLock>("BCShell", 1, 0, "CapsLock");
+    qmlRegisterType<RoundView>("BCShell", 1, 0, "RoundView");
     DragTracker dragTracker;
     qmlRegisterSingletonInstance("BCShell", 1, 0, "DragTracker", &dragTracker);
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Render", RenderEngine::instance());   // también en las apps (Archivos: búsqueda, abrir)
+    std::unique_ptr<NightLight> night;
     if (!appMode) {
+        night = std::make_unique<NightLight>();
+        night->place = [&weather](double &lat, double &lon) { return weather.coords(lat, lon); };
+        qmlRegisterSingletonInstance("BCShell", 1, 0, "NightLight", night.get());
         notifications.setDnd(status.dnd());
         QObject::connect(&status, &SystemStatus::changed, &notifications, [&] { notifications.setDnd(status.dnd()); });
         qmlRegisterSingletonInstance("BCShell", 1, 0, "PamAuth", &pam);

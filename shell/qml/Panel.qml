@@ -494,7 +494,11 @@ LayerWindow {
         function onPowerRequested(a) { UiState.openPower(a) }
     }
 
-    // Modos: Relajación / Concentración dejan «No molestar»; Noche y Relajación tiñen la pantalla de ámbar suave
+    // Modos: Relajación / Concentración dejan «No molestar»; Noche y Relajación calientan el color de la pantalla.
+    // Lo hace NightLight con la curva de gamma; el velo ámbar queda para donde no se puede (máquinas virtuales)
+    Binding { target: NightLight; property: "temperature"; value: Settings.nightTemp }
+    Binding { target: NightLight; property: "schedule"; value: Settings.nightSchedule }
+    Binding { target: NightLight; property: "mode"; value: UiState.mode }
     Connections {
         target: UiState
         function onModeChanged() { SystemStatus.dnd = UiState.mode === "focus" || UiState.mode === "relax" }
@@ -502,8 +506,8 @@ LayerWindow {
     LayerWindow {
         layer: "overlay"; edges: ["top", "bottom", "left", "right"]; scope: "bc-tint"; passthrough: true
         width: UiState.sw; height: UiState.sh
-        shown: (UiState.mode === "night" || UiState.mode === "relax") && !UiState.locked
-        Rectangle { anchors.fill: parent; color: "#ff8a2a"; opacity: UiState.mode === "night" ? 0.16 : 0.07 }
+        shown: NightLight.veil && !UiState.locked
+        Rectangle { anchors.fill: parent; color: "#ff8a2a"; opacity: NightLight.on ? 0.06 + 0.16 * (5500 - NightLight.temperature) / 2800 : 0.07 }
     }
 
     // Mosaico al arrastrar una ventana a un borde (Hyprland): marco translúcido de la zona; por encima de las ventanas
@@ -852,11 +856,7 @@ LayerWindow {
         NotificationCard {
             id: notifCard
             // Deslizar hacia la derecha para descartar (como en macOS); si no llega, vuelve a su sitio
-            DragHandler {
-                id: notifDrag; target: notifCard; yAxis.enabled: false; xAxis.minimum: 0; xAxis.maximum: notifCard.width
-                onActiveChanged: if (!active) { if (notifCard.x > notifCard.width * 0.3) Notifications.dismiss(); else notifBack.restart() }
-            }
-            NumberAnimation on x { id: notifBack; running: false; to: 0; duration: Theme.tBase; easing: Theme.springSmooth }
+            SwipeAway { card: notifCard; onGone: Notifications.dismiss() }
             u: root.u
             title: Notifications.title
             body: Notifications.body
@@ -912,7 +912,7 @@ LayerWindow {
         Timer { id: popHold; interval: Theme.reduced ? 1 : Math.max(1, Theme.tSlow) }   // lo que dura el fundido de salida (sigue la escala de animación)
         Connections { target: UiState; function onPopupOpenChanged() { if (UiState.popupOpen) popHold.stop(); else popHold.restart() } }
         Loader {
-            id: popLoader
+            id: popLoader; focus: true        // es un ámbito de foco: sin esto Esc no llegaba a cerrar nada
             anchors.fill: parent
             sourceComponent: Item {
                 id: pop

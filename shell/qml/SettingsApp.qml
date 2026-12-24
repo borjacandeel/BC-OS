@@ -124,7 +124,7 @@ AppWindow {
         [16, qsTr("Formato de 24 horas")], [16, qsTr("Porcentaje de batería")], [16, qsTr("Spotlight en la barra de menús")], [16, qsTr("Fuente de entrada")],
         [7, qsTr("Tamaño del Dock")], [7, qsTr("Posición del Dock")], [7, qsTr("Ampliación del Dock")], [7, qsTr("Ocultar el Dock")], [7, qsTr("Efecto genio")],
         [7, qsTr("Widgets")], [7, qsTr("Esquinas activas")], [7, qsTr("Mission Control")], [8, qsTr("Salvapantallas")], [12, qsTr("Resolución")],
-        [12, qsTr("Tamaño de la interfaz")], [12, qsTr("Frecuencia de actualización")], [12, qsTr("Calidad gráfica")], [9, qsTr("No molestar")],
+        [12, qsTr("Tamaño de la interfaz")], [12, qsTr("Frecuencia de actualización")], [12, qsTr("Turno de noche")], [12, qsTr("Calidad gráfica")], [9, qsTr("No molestar")],
         [1, qsTr("Volumen")], [1, qsTr("Salida de sonido")], [1, qsTr("Efectos de sonido")], [3, qsTr("Apagar la pantalla")], [3, qsTr("Reposo")],
         [4, qsTr("Pista de la contraseña")], [23, qsTr("Cambiar la contraseña")], [23, qsTr("Lector de huellas")], [24, qsTr("Recibir archivos de otros equipos")], [24, qsTr("Nombre de este equipo")], [5, qsTr("Versión")], [5, qsTr("Procesador y memoria")], [18, qsTr("Espacio en disco")], [21, qsTr("Restaurar una versión anterior")],
         [22, qsTr("Motor gráfico")], [22, qsTr("Terminal")], [22, qsTr("Esquinas redondeadas")], [20, qsTr("Escritorio al iniciar sesión")], [20, qsTr("Asistente de bienvenida")]
@@ -259,8 +259,39 @@ AppWindow {
                     color: pbM.pressed ? Theme.fillPressed : Theme.lightUi ? Qt.rgba(0, 0, 0, pbM.containsMouse ? 0.10 : 0.06) : Qt.rgba(1, 1, 1, pbM.containsMouse ? 0.16 : 0.10)
             Icon { anchors.horizontalCenter: parent.horizontalCenter; y: 1; name: "pan-up-symbolic"; size: 11; color: Theme.textPrimary }
             Icon { anchors.horizontalCenter: parent.horizontalCenter; y: 8; name: "pan-down-symbolic"; size: 11; color: Theme.textPrimary } }
-        MouseArea { id: pbM; anchors.fill: parent; anchors.margins: -4; hoverEnabled: true; onPressed: pb.open() }
+        // Como en macOS: se puede pulsar y soltar (el menú se queda) o pulsar, arrastrar hasta la opción y soltar ahí
+        MouseArea { id: pbM; anchors.fill: parent; anchors.margins: -4; hoverEnabled: true; preventStealing: true   // la página no se queda el arrastre
+                    property bool moved: false
+                    onPressed: { moved = false; pb.open() }
+                    onPositionChanged: (m) => { if (!pressed) return
+                        const p = mapToItem(popM, m.x, m.y), i = p.x >= 0 && p.x <= popM.width ? popM.rowAt(p.y - popM.pad) : -1
+                        if (i !== popM.current) moved = true
+                        if (moved) popM.pick(i) }
+                    onReleased: if (moved) { if (popM.current >= 0) popM.trigger(popM.current); else popMenu.up = false } }
         KeyFocus { radius: 8; role: Accessible.ComboBox; name: pb.options[pb.current] || pb.placeholder; onPress: pb.open() }
+    }
+    // Hora con flechas ⌃⌄, como los campos de hora de macOS: de 15 en 15 minutos; manteniendo pulsado, sigue
+    component TimeStep: Rectangle {
+        id: ts
+        property string time: "00:00"
+        property string name: ""
+        signal picked(string t)
+        function by(n) { const p = time.split(":"), m = (((+p[0]) * 60 + (+p[1]) + n * 15) % 1440 + 1440) % 1440
+                         picked(String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0")) }
+        width: 72; height: 24; radius: 6; color: Theme.lightUi ? "white" : Qt.rgba(1, 1, 1, 0.08); border.width: 1; border.color: Theme.hairline
+        Label { x: 9; anchors.verticalCenter: parent.verticalCenter; text: ts.time }
+        Repeater {
+            model: [1, -1]
+            Rectangle {
+                required property int modelData; required property int index
+                x: ts.width - 21; y: 2 + index * 10; width: 18; height: 10; radius: 4
+                color: tsM.pressed ? Theme.fillPressed : tsM.containsMouse ? (Theme.lightUi ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.14)) : "transparent"
+                Icon { anchors.centerIn: parent; name: index ? "pan-down-symbolic" : "pan-up-symbolic"; size: 11; color: Theme.textPrimary }
+                MouseArea { id: tsM; anchors.fill: parent; hoverEnabled: true; onPressed: { ts.by(modelData); tsR.interval = 400; tsR.start() } onReleased: tsR.stop(); onCanceled: tsR.stop() }
+                Timer { id: tsR; repeat: true; onTriggered: { interval = 70; ts.by(modelData) } }
+            }
+        }
+        KeyFocus { radius: 6; role: Accessible.SpinBox; name: ts.name + " " + ts.time; onPress: ts.by(1); Keys.onUpPressed: ts.by(1); Keys.onDownPressed: ts.by(-1) }
     }
     Item {
         id: popMenu
@@ -273,7 +304,7 @@ AppWindow {
             cb = f
             popM.items = options.map((o, i) => ({ label: o, checked: i === current, cmd: String(i) }))
             anchor = src.mapToItem(popMenu, src.width, src.height / 2); cur = Math.max(0, current)
-            up = true; popM.forceActiveFocus()
+            up = true; popM.current = cur; popM.forceActiveFocus()
         }
         // Como en macOS: se cierra al cambiar de página o de tamaño, o al pasar a otra app (se quedaba flotando, lejos de su botón)
         onWidthChanged: up = false
@@ -1055,6 +1086,42 @@ AppWindow {
             }
             Timer { id: hzTimer; interval: 1500; onTriggered: Quick.listDisplayModes() }
             Hint { width: parent.width; text: qsTr("La resolución y la frecuencia elegidas se recuerdan y se aplican en cada inicio. «Automática» usa la nativa del monitor (o el tamaño de la ventana de la máquina virtual); «Máxima», la frecuencia más alta que admita.") }
+            // Turno de noche (Night Shift): horario y temperatura
+            Section { text: qsTr("Turno de noche") }
+            Group {
+                Row2 {
+                    label: qsTr("Programar"); value: ""
+                    PopSel {
+                        anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
+                        options: [qsTr("Desactivado"), qsTr("Del atardecer al amanecer"), qsTr("Personalizado")]
+                        current: Settings.nightSchedule === "" ? 0 : Settings.nightSchedule === "sol" ? 1 : 2
+                        onPicked: (i) => Settings.nightSchedule = ["", "sol", "22:00-07:00"][i]
+                    }
+                }
+                Row2 {
+                    id: nightHours
+                    readonly property var h: Settings.nightSchedule.split("-")
+                    visible: h.length === 2; label: qsTr("Horario"); value: ""
+                    Row {
+                        anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; spacing: 8
+                        Label { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Desde"); color: Theme.textSecondary }
+                        TimeStep { name: qsTr("Desde"); time: nightHours.h[0] || "22:00"; onPicked: (t) => Settings.nightSchedule = t + "-" + nightHours.h[1] }
+                        Label { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Hasta"); color: Theme.textSecondary }
+                        TimeStep { name: qsTr("Hasta"); time: nightHours.h[1] || "07:00"; onPicked: (t) => Settings.nightSchedule = nightHours.h[0] + "-" + t }
+                    }
+                }
+                SwRow { label: qsTr("Activar ahora"); on: Settings.mode === "night"; onToggled: (v) => Settings.mode = v ? "night" : "" }
+                Row2 {
+                    label: qsTr("Temperatura de color"); value: ""
+                    Row {
+                        anchors.right: parent.right; anchors.rightMargin: 13; anchors.verticalCenter: parent.verticalCenter; spacing: 10
+                        Label { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Menos cálida"); color: Theme.textSecondary; font.pixelSize: 11 }
+                        GSlider { width: 160; value: (5500 - Settings.nightTemp) / 2800; onMoved: (v) => Settings.nightTemp = Math.round((5500 - v * 2800) / 50) * 50 }
+                        Label { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Más cálida"); color: Theme.textSecondary; font.pixelSize: 11 }
+                    }
+                }
+            }
+            Hint { width: parent.width; text: qsTr("El turno de noche pasa los colores de la pantalla a tonos más cálidos cuando oscurece. El atardecer y el amanecer se calculan con la ciudad del widget del Tiempo.") }
             // BC Adaptive Renderer: un único nivel de calidad para todo el sistema (panel, apps, login y compositor)
             Section { text: qsTr("Calidad gráfica") }
             Group {
@@ -1156,6 +1223,22 @@ AppWindow {
                                  value: SystemStatus.volume; onMoved: (v) => SystemStatus.setVolume(v) }
                        Icon { anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; name: "audio-volume-high-symbolic"; size: 16; color: Theme.textSecondary } }
                 SwRow { label: qsTr("Silenciar"); on: SystemStatus.muted; onToggled: SystemStatus.toggleMute() }
+            }
+            Section { visible: Quick.audioApps.length > 0; text: qsTr("Volumen de las apps") }
+            Group {
+                visible: Quick.audioApps.length > 0
+                Repeater {
+                    model: Quick.audioApps.length                   // número, no lista: al arrastrar no se rehace la fila
+                    Row2 { id: sa; required property int index; readonly property var a: Quick.audioApps[index] || ({ id: "", name: "", icon: "", volume: 0, muted: false })
+                           label: ""; value: ""
+                           NotifIcon { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 22; app: sa.a.name; icon: sa.a.icon }
+                           Label { x: 40; width: parent.width - 340; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: sa.a.name; textFormat: Text.PlainText }
+                           GSlider { anchors.right: parent.right; anchors.rightMargin: 38; anchors.verticalCenter: parent.verticalCenter; width: 220; value: sa.a.muted ? 0 : sa.a.volume; onMoved: (v) => Quick.setAppVolume(sa.a.id, v) }
+                           Icon { anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; size: 16; color: Theme.textSecondary
+                                  name: sa.a.muted ? "audio-volume-muted-symbolic" : "audio-volume-high-symbolic"
+                                  MouseArea { anchors.fill: parent; anchors.margins: -5; onClicked: Quick.toggleAppMute(sa.a.id) }
+                                  KeyFocus { name: (sa.a.muted ? qsTr("Activar el sonido de %1") : qsTr("Silenciar %1")).arg(sa.a.name); onPress: Quick.toggleAppMute(sa.a.id) } } }
+                }
             }
         } }
 

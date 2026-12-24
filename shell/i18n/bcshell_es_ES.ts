@@ -1837,6 +1837,18 @@
         <source>Ajustes de red…</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Apps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Activar el sonido de %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Silenciar %1</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>DesktopIcons</name>
@@ -6157,6 +6169,66 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Los iconos toman el color de énfasis.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turno de noche</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Programar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Desactivado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Del atardecer al amanecer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Horario</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Desde</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hasta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Activar ahora</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Temperatura de color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Menos cálida</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Más cálida</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>El turno de noche pasa los colores de la pantalla a tonos más cálidos cuando oscurece. El atardecer y el amanecer se calculan con la ciudad del widget del Tiempo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Volumen de las apps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Activar el sonido de %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Silenciar %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

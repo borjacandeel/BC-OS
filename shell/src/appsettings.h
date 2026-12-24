@@ -34,6 +34,8 @@ class AppSettings : public QObject {
     Q_PROPERTY(bool dockAutohide READ dockAutohide WRITE setDockAutohide NOTIFY changed)
     Q_PROPERTY(bool dockMagnify READ dockMagnify WRITE setDockMagnify NOTIFY changed)
     Q_PROPERTY(bool edgeTiling READ edgeTiling WRITE setEdgeTiling NOTIFY changed)   // arrastrar ventanas a los bordes: mosaico
+    Q_PROPERTY(QString nightSchedule READ nightSchedule WRITE setNightSchedule NOTIFY changed)   // turno de noche: "" | "sol" | "22:00-07:00"
+    Q_PROPERTY(int nightTemp READ nightTemp WRITE setNightTemp NOTIFY changed)                    // kelvin: más bajo, más cálido
     Q_PROPERTY(bool shakeCursor READ shakeCursor WRITE setShakeCursor NOTIFY changed)   // agitar para encontrar el puntero
     Q_PROPERTY(bool animatedWallpaper READ animatedWallpaper WRITE setAnimatedWallpaper NOTIFY changed)   // bloqueo y salvapantallas
     Q_PROPERTY(int dockSize READ dockSize WRITE setDockSize NOTIFY changed)
@@ -103,6 +105,10 @@ public:
     bool dockMagnify() const { return m_dockMagnify; }
     bool edgeTiling() const { return m_edgeTiling; }
     bool animatedWallpaper() const { return m_animatedWallpaper; }
+    QString nightSchedule() const { return m_nightSchedule; }
+    void setNightSchedule(const QString &s);
+    int nightTemp() const { return m_nightTemp; }
+    void setNightTemp(int k);
     bool shakeCursor() const { return m_shakeCursor; }
     void setShakeCursor(bool on);
     void setAnimatedWallpaper(bool on);
@@ -174,6 +180,8 @@ private:
     QString m_appearance = "dark", m_widgetLayout, m_ccModules;
     double m_glass = 0.35;
     bool m_nearbyShare = false; QString m_nearbyName, m_seenVersion;
+    QString m_nightSchedule;
+    int m_nightTemp = 4000;
     bool m_dockAutohide = false, m_dockMagnify = true, m_sounds = true, m_edgeTiling = true, m_animatedWallpaper = true, m_shakeCursor = true;
     int m_dockSize = 49;
     bool m_barPercent = true, m_barSpotlight = true, m_barLayout = true;

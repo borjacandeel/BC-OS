@@ -19,7 +19,72 @@ Item {
     // salen las órdenes que coinciden con su ruta («Archivo ▸ Nueva carpeta»), como en macOS.
     property var searchMenus: []
     property string query: ""
-    onItemsChanged: query = ""
+    onItemsChanged: { query = ""; current = -1; quiet = true }
+    onVisibleChanged: { quiet = true; if (!visible) { current = -1; openSub = -1 } }
+    // Una sola fila resaltada, venga del puntero o del teclado (cada fila miraba al puntero por su cuenta y a veces
+    // quedaban dos azules al abrirse el menú)
+    property int current: -1
+    property Item subItem: null         // submenú abierto
+    signal side(int d)                  // ← → sin submenú: la barra pasa al menú de al lado
+    function usable(i) { const m = shown[i]; return !!m && !m.sep && !m.search && !m.disabled }
+    function pick(i) {
+        aim.stop()
+        if (!usable(i)) { current = -1; return }
+        current = i; openSub = shown[i].items !== undefined ? i : -1
+    }
+    function rowAt(y) { const r = col.childAt(col.width / 2, y); return r && r.index !== undefined ? r.index : -1 }
+    function trigger(i) { const r = rows.itemAt(i); if (r && usable(i)) r.go() }
+    function step(from, d) { const n = shown.length; for (let k = 1, i = from; k <= n; k++) { i = (i + d + n) % n; if (usable(i)) return i } return -1 }
+    // Teclado como en macOS: flechas, Inicio/Fin, Intro o espacio, → abre el submenú, ← lo cierra, y las letras saltan
+    function press(e) {
+        if (subItem && subItem.current >= 0) {
+            if (e.key === Qt.Key_Left) { subItem.current = -1; return true }
+            return subItem.press(e)
+        }
+        const from = current
+        if (e.key === Qt.Key_Down) current = step(from < 0 ? shown.length - 1 : from, 1)
+        else if (e.key === Qt.Key_Up) current = step(from < 0 ? 0 : from, -1)
+        else if (e.key === Qt.Key_Home || e.key === Qt.Key_PageUp) current = step(shown.length - 1, 1)
+        else if (e.key === Qt.Key_End || e.key === Qt.Key_PageDown) current = step(0, -1)
+        else if (e.key === Qt.Key_Right && from >= 0 && shown[from].items !== undefined) { openSub = from; if (subItem) subItem.current = subItem.step(subItem.shown.length - 1, 1); return true }
+        else if ((e.key === Qt.Key_Left || e.key === Qt.Key_Right) && !sub) { side(e.key === Qt.Key_Left ? -1 : 1); return true }
+        else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space) {
+            if (from < 0) return true
+            if (shown[from].items !== undefined) { openSub = from; if (subItem) subItem.current = subItem.step(subItem.shown.length - 1, 1) } else trigger(from)
+            return true
+        }
+        else if (/^[^\s\x00-\x1f]$/.test(e.text) && !(e.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.AltModifier))) {
+            const n = shown.length, c = _norm(e.text)
+            for (let k = 1; k <= n; k++) { const i = (Math.max(from, from < 0 ? -1 : from) + k + n) % n; if (usable(i) && _norm(shown[i].label).indexOf(c) === 0) { current = i; break } }
+        }
+        else return false
+        if (openSub !== current) openSub = -1
+        return true
+    }
+    Keys.onPressed: (e) => { if (press(e)) e.accepted = true }
+    // Camino al submenú: yendo en diagonal hacia él se cruzan otras filas; un momento de margen para que no se cierre
+    property point last: Qt.point(0, 0)
+    property int over: -1               // fila que tiene el puntero encima
+    // Al abrirse, el puntero quieto no cuenta: manda lo ya elegido hasta que se mueva de verdad
+    property bool quiet: true
+    property point still: Qt.point(-1, -1)
+    function moved(s) {
+        if (!quiet) return true
+        if (still.x < 0) { still = Qt.point(s.x, s.y); return false }
+        if (Math.abs(s.x - still.x) + Math.abs(s.y - still.y) < 2) return false
+        quiet = false; return true
+    }
+    onQuietChanged: if (quiet) still = Qt.point(-1, -1)
+    function hover(p) {
+        const i = rowAt(p.y), dx = p.x - last.x, dy = p.y - last.y
+        last = Qt.point(p.x, p.y)
+        const toward = subItem ? (subItem.parent.shift.x < 0 ? -dx : dx) : 0
+        if (openSub >= 0 && i !== openSub && toward > Math.abs(dy) * 0.4) { aim.restart(); return }
+        if (openSub >= 0 && aim.running && toward >= 0) return
+        if (openSub >= 0 && !usable(i)) return
+        pick(i)
+    }
+    Timer { id: aim; interval: 260; onTriggered: if (card.over >= 0) card.pick(card.over) }
     function _norm(x) { const t = (x || "").toLowerCase(); try { return t.normalize("NFD").replace(/[\u0300-\u036f]/g, "") } catch (e) { return t } }
     readonly property var hits: {
         const q = _norm(query.trim()), out = []
@@ -74,12 +139,14 @@ Item {
         x: card.pad; y: card.pad
         width: parent.width - card.pad * 2
         Repeater {
+            id: rows
             model: card.shown
             Item {
                 id: row
                 required property var modelData
                 required property int index
                 readonly property bool hasSub: modelData.items !== undefined
+                function go() { if (hasSub) card.openSub = index; else if (modelData.cmd && !blinkA.running) { if (Theme.reduced) card.activated(modelData.cmd); else blinkA.start() } }
                 width: col.width
                 height: modelData.sep ? Math.round(11 * card.s) : modelData.search ? Math.round(34 * card.s) : card.itemH
                 // Campo de búsqueda (menú Ayuda)
@@ -114,7 +181,7 @@ Item {
                     visible: !row.modelData.sep && !row.modelData.search
                     anchors.fill: parent
                     radius: Math.round(8 * card.s)
-                    readonly property bool hot: (ia.containsMouse || card.openSub === row.index || card.hotIndex === row.index || blinkA.running) && !(blinkA.running && blinkA.off) && !row.modelData.disabled
+                    readonly property bool hot: (card.current === row.index || card.openSub === row.index || card.hotIndex === row.index || blinkA.running) && !(blinkA.running && blinkA.off) && !row.modelData.disabled
                     color: hot ? Theme.selection : "transparent"
                     readonly property color ink: hot ? "#FFFFFF" : Theme.label
                     opacity: row.modelData.disabled ? 0.38 : 1
@@ -131,8 +198,16 @@ Item {
                         anchors.fill: parent
                         hoverEnabled: true
                         enabled: !row.modelData.disabled
-                        onContainsMouseChanged: if (containsMouse) card.openSub = row.hasSub ? row.index : -1
-                        onClicked: { if (row.hasSub) card.openSub = row.index; else if (row.modelData.cmd && !blinkA.running) { if (Theme.reduced) card.activated(row.modelData.cmd); else blinkA.start() } }
+                        function follow() {
+                            card.over = row.index
+                            if (card.moved(mapToItem(null, mouseX, mouseY))) card.hover(mapToItem(col, mouseX, mouseY))
+                        }
+                        onPositionChanged: follow()
+                        onContainsMouseChanged: if (containsMouse) follow(); else {
+                            if (card.over === row.index) card.over = -1
+                            if (!card.quiet && card.openSub < 0 && card.current === row.index) card.current = -1
+                        }
+                        onClicked: row.go()
                     }
                     // Lo elegido parpadea una vez antes de cerrarse el menú, como en macOS
                     SequentialAnimation {
@@ -160,7 +235,8 @@ Item {
                     }
                     z: 10
                     source: "MenuPopup.qml"     // submenú (Loader por URL: un componente no puede instanciarse a sí mismo)
-                    onLoaded: { item.sub = true; item.items = row.modelData.items; item.activated.connect((c) => card.activated(c)) }
+                    onActiveChanged: if (!active) card.subItem = null
+                    onLoaded: { card.subItem = item; item.sub = true; item.solid = card.solid; item.items = row.modelData.items; item.activated.connect((c) => card.activated(c)) }
                 }
             }
         }

@@ -17,6 +17,10 @@ public:
     bool muted() const { return m_muted; }
     bool micInUse() const { return m_mic; }
     QVariantList outputs() const { return m_outputs; }          // [{id, name, icon, active}]
+    // Una fila por app que suena, junte los flujos que junte: [{id, name, icon, volume, muted}]
+    QVariantList apps() const { return m_apps; }
+    void setAppVolume(const QString &id, double v);
+    void toggleAppMute(const QString &id);
     void setVolume(double v);
     void toggleMute();
     void setOutput(const QString &id);
@@ -30,6 +34,6 @@ private:
     void connectServer();
     bool m_live = false, m_has = false, m_muted = false, m_mic = false;
     double m_volume = 0;
-    QVariantList m_outputs;
+    QVariantList m_outputs, m_apps;
     Private *d = nullptr;
 };

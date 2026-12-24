@@ -25,7 +25,7 @@ target_link_libraries(bccommon PUBLIC Qt6::Core Qt6::Gui)
 add_library(bcrender STATIC src/renderengine.h src/renderengine.cpp)
 target_link_libraries(bcrender PUBLIC Qt6::Core Qt6::Gui Qt6::Quick Qt6::DBus)
 
-qt_add_executable(bc-shell src/main.cpp src/burstmouse.h src/dragtrack.h src/capslock.h src/miniprovider.h src/miniprovider.cpp src/iconshape.cpp src/launcher.h src/launcher.cpp src/espera.h src/espera.cpp src/filebrowser.h src/filebrowser.cpp
+qt_add_executable(bc-shell src/main.cpp src/burstmouse.h src/dragtrack.h src/nightlight.h src/nightlight.cpp src/roundview.h src/roundview.cpp src/capslock.h src/miniprovider.h src/miniprovider.cpp src/iconshape.cpp src/launcher.h src/launcher.cpp src/espera.h src/espera.cpp src/filebrowser.h src/filebrowser.cpp
     src/pamauth.h src/pamauth.cpp src/systemstatus.h src/systemstatus.cpp src/sysbus.h src/sysbus.cpp src/mpris.h src/mpris.cpp src/volumes.h src/volumes.cpp src/peek.h src/peek.cpp src/pulse.h src/pulse.cpp
     src/notifications.h src/notifications.cpp src/sysmonitor.h src/sysmonitor.cpp src/appindex.h src/appindex.cpp src/packagestore.h src/packagestore.cpp
     src/swaycontrol.h src/swaycontrol.cpp src/sessionlist.h src/sessionlist.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/updatechecker.h src/updatechecker.cpp src/layerhelper.h src/layerhelper.cpp src/shellcontrol.h src/shellcontrol.cpp src/imagelab.h src/imagelab.cpp src/tinynet.h src/tinynet.cpp src/polkitagent.h src/polkitagent.cpp src/fingerprints.h src/fingerprints.cpp src/nearbyshare.h src/nearbyshare.cpp src/audiotags.h src/audiotags.cpp src/coverprovider.h src/coverprovider.cpp src/glassprovider.h src/glassprovider.cpp src/genieitem.h src/minimonth.h src/genieitem.cpp src/geniemesh.h src/geniemesh.cpp src/fileindex.h src/fileindex.cpp src/desktopdata.h src/desktopdata.cpp src/installer.h src/installer.cpp src/portal.h src/portal.cpp src/weather.h src/weather.cpp)
@@ -34,7 +34,7 @@ set(BC_QML_FILES
     qml/Panel.qml qml/Taskbar.qml qml/StartMenu.qml qml/Widgets.qml qml/Welcome.qml qml/SlideIn.qml qml/WindowChrome.qml qml/Osd.qml qml/ClipboardPopup.qml qml/LayerWindow.qml qml/UiState.qml qml/AppMenus.qml qml/MenuPopup.qml qml/OverlayScroll.qml qml/ForceQuit.qml qml/EmojiPicker.qml qml/Lazy.qml qml/ScreenshotPanel.qml qml/FilesApp.qml
     qml/Theme.qml qml/Icons.qml qml/IconCache.qml qml/Icon.qml qml/Wallpaper.qml
     qml/TopBar.qml qml/Dock.qml qml/AppIcon.qml
-    qml/FileGlyph.qml qml/EjectGlyph.qml qml/EdgeFade.qml qml/QuickLookCard.qml qml/ControlCenter.qml qml/NotificationCard.qml qml/NotifIcon.qml qml/Brand.qml
+    qml/FileGlyph.qml qml/EjectGlyph.qml qml/EdgeFade.qml qml/QuickLookCard.qml qml/ControlCenter.qml qml/NotificationCard.qml qml/SwipeAway.qml qml/NotifIcon.qml qml/Brand.qml
     qml/LoginPanel.qml qml/Avatar.qml qml/KeyFocus.qml qml/EmptyState.qml qml/Spinner.qml qml/WorkProgress.qml qml/SheetScrim.qml qml/CapsMark.qml qml/RoundGrad.qml qml/Tip.qml qml/Glint.qml qml/EyeDropper.qml qml/PowerButton.qml qml/PowerDialog.qml qml/BigClock.qml qml/LockScreen.qml
     qml/Splash.qml qml/AppWindow.qml qml/Preparado.qml qml/MonitorApp.qml qml/SettingsApp.qml qml/LauncherPanel.qml qml/StoreApp.qml
     qml/Glass.qml qml/MenuBar.qml qml/DesktopWidgets.qml qml/DockGG.qml qml/ControlCenterGG.qml
@@ -93,10 +93,22 @@ endif()
 if(PkgConfig_FOUND)
     pkg_check_modules(WLCLIENT QUIET IMPORTED_TARGET wayland-client)
 endif()
+# Turno de noche: curvas de color de cada pantalla (NightLight); sin wayland-client, velo ámbar
+if(TARGET PkgConfig::WLCLIENT)
+    target_link_libraries(bc-shell PRIVATE PkgConfig::WLCLIENT)
+    target_compile_definitions(bc-shell PRIVATE BC_HAVE_GAMMA)
+endif()
 if(NOT TARGET Qt6::GuiPrivate AND Qt6_VERSION VERSION_GREATER_EQUAL 6.10)
     find_package(Qt6 QUIET OPTIONAL_COMPONENTS GuiPrivate)
 endif()
+# Ubuntu define Qt6::GuiPrivate aunque falten las cabeceras (qt6-base-private-dev): se prueba a compilar
 if(TARGET PkgConfig::WLCLIENT AND TARGET Qt6::GuiPrivate)
+    include(CheckCXXSourceCompiles)
+    set(CMAKE_REQUIRED_LIBRARIES Qt6::GuiPrivate Qt6::Gui)
+    check_cxx_source_compiles("#include <qpa/qplatformnativeinterface.h>\nint main() { return 0; }" BC_QT_PRIVADAS)
+    unset(CMAKE_REQUIRED_LIBRARIES)
+endif()
+if(BC_QT_PRIVADAS)
     # Solo las cabeceras privadas: no se enlaza ningún símbolo privado de Qt
     target_include_directories(bc-shell PRIVATE $<TARGET_PROPERTY:Qt6::GuiPrivate,INTERFACE_INCLUDE_DIRECTORIES>)
     target_link_libraries(bc-shell PRIVATE PkgConfig::WLCLIENT)
@@ -204,9 +216,20 @@ add_test(NAME greeter_login_clave_mala COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests
 add_test(NAME greeter_captura COMMAND bc-greeter --check --size 1280x800 --lang es_ES
          --screenshot ${CMAKE_BINARY_DIR}/captura-greeter.png)
 set_tests_properties(greeter_captura PROPERTIES ENVIRONMENT "${BC_ENV}")
+pkg_check_modules(WLSERVER QUIET IMPORTED_TARGET wayland-server)
+if(TARGET PkgConfig::WLCLIENT AND TARGET PkgConfig::WLSERVER)
+    qt_add_executable(tst_noche tests/tst_noche.cpp src/nightlight.h src/nightlight.cpp)
+    target_link_libraries(tst_noche PRIVATE Qt6::Core Qt6::Test PkgConfig::WLCLIENT PkgConfig::WLSERVER)
+    target_compile_definitions(tst_noche PRIVATE BC_HAVE_GAMMA)
+    add_test(NAME turno_de_noche COMMAND tst_noche)
+endif()
 qt_add_executable(tst_render tests/tst_render.cpp)
 target_link_libraries(tst_render PRIVATE bcrender Qt6::Test)
 add_test(NAME motor_render COMMAND tst_render)
+qt_add_executable(tst_bordes tests/tst_bordes.cpp src/roundview.h src/roundview.cpp)
+target_link_libraries(tst_bordes PRIVATE Qt6::Core Qt6::Gui Qt6::Quick Qt6::Test)
+target_compile_definitions(tst_bordes PRIVATE BC_SRC="${CMAKE_CURRENT_SOURCE_DIR}")
+add_test(NAME bordes_limpios COMMAND tst_bordes)
 qt_add_executable(tst_asistente tests/tst_asistente.cpp)
 target_link_libraries(tst_asistente PRIVATE Qt6::Core Qt6::Qml Qt6::Test)
 target_compile_definitions(tst_asistente PRIVATE BC_SRC="${CMAKE_CURRENT_SOURCE_DIR}")

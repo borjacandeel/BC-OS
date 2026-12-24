@@ -15,6 +15,8 @@ void PulseLive::connectServer() {}
 void PulseLive::setVolume(double) {}
 void PulseLive::toggleMute() {}
 void PulseLive::setOutput(const QString &) {}
+void PulseLive::setAppVolume(const QString &, double) {}
+void PulseLive::toggleAppMute(const QString &) {}
 #else
 #include <pulse/pulseaudio.h>
 
@@ -28,14 +30,16 @@ struct PulseLive::Private {
     bool again = false;
     QString def;
     struct Sink { QString id, name, what; pa_cvolume vol; bool mute; };
+    struct App { uint32_t index; QString id, name, icon; pa_cvolume vol; bool mute; };
     QList<Sink> sinks;
+    QList<App> streams, shown;                                  // «shown»: la última lista completa, para las órdenes
     pa_cvolume cur{};
     bool curMute = false, mic = false;
 
     void refresh() {
         if (pending) { again = true; return; }
-        pending = 3;
-        sinks.clear(); mic = false;
+        pending = 4;
+        sinks.clear(); streams.clear(); mic = false;
         auto run = [this](pa_operation *o) { if (o) pa_operation_unref(o); else done(); };
         run(pa_context_get_server_info(ctx, [](pa_context *, const pa_server_info *i, void *u) {
             auto *d = static_cast<Private *>(u);
@@ -50,6 +54,19 @@ struct PulseLive::Private {
         run(pa_context_get_source_output_info_list(ctx, [](pa_context *, const pa_source_output_info *, int eol, void *u) {
             auto *d = static_cast<Private *>(u);
             if (eol) d->done(); else d->mic = true; }, this));
+        readApps();
+    }
+    void readApps() {
+        pa_operation *o = pa_context_get_sink_input_info_list(ctx, [](pa_context *, const pa_sink_input_info *i, int eol, void *u) {
+            auto *d = static_cast<Private *>(u);
+            if (eol) { d->done(); return; }
+            const auto prop = [i](const char *k) { return QString::fromUtf8(pa_proplist_gets(i->proplist, k)); };
+            // Los sonidos cortos del sistema no son una app a la que subir o bajar el volumen
+            if (!i->has_volume || !i->volume_writable || prop("media.role") == "event") return;
+            const QString bin = prop("application.process.binary"), name = prop("application.name"), icon = prop("application.icon_name");
+            if (name.isEmpty() && bin.isEmpty()) return;
+            d->streams << App{i->index, bin.isEmpty() ? name : bin, name.isEmpty() ? bin : name, icon.isEmpty() ? bin : icon, i->volume, i->mute != 0}; }, this);
+        if (o) pa_operation_unref(o); else done();
     }
     void done() {
         if (--pending > 0) return;
@@ -60,10 +77,19 @@ struct PulseLive::Private {
             if (on) { has = true; mute = s.mute; v = double(pa_cvolume_max(&s.vol)) / PA_VOLUME_NORM; cur = s.vol; curMute = s.mute; }
         }
         const bool m = mic;
-        QMetaObject::invokeMethod(q, [q = q, out, has, mute, v, m] {
+        QVariantList apps; QStringList ids;
+        shown = streams;
+        for (const App &a : std::as_const(streams)) {
+            if (ids.contains(a.id)) continue;
+            ids << a.id;
+            double top = 0; bool all = true;                    // la app entera: su flujo más alto; muda si lo están todos
+            for (const App &b : std::as_const(streams)) if (b.id == a.id) { top = qMax(top, double(pa_cvolume_max(&b.vol)) / PA_VOLUME_NORM); all = all && b.mute; }
+            apps << QVariantMap{{"id", a.id}, {"name", a.name}, {"icon", a.icon}, {"volume", qRound(top * 100) / 100.0}, {"muted", all}};
+        }
+        QMetaObject::invokeMethod(q, [q = q, out, apps, has, mute, v, m] {
             const double r = qRound(v * 100) / 100.0;
-            if (q->m_live && q->m_has == has && q->m_muted == mute && qFuzzyCompare(q->m_volume + 1, r + 1) && q->m_mic == m && q->m_outputs == out) return;
-            q->m_live = true; q->m_has = has; q->m_muted = mute; q->m_volume = r; q->m_mic = m; q->m_outputs = out;
+            if (q->m_live && q->m_has == has && q->m_muted == mute && qFuzzyCompare(q->m_volume + 1, r + 1) && q->m_mic == m && q->m_outputs == out && q->m_apps == apps) return;
+            q->m_live = true; q->m_has = has; q->m_muted = mute; q->m_volume = r; q->m_mic = m; q->m_outputs = out; q->m_apps = apps;
             emit q->changed();
         }, Qt::QueuedConnection);
         if (again) { again = false; refresh(); }
@@ -91,7 +117,7 @@ void PulseLive::connectServer() {
         const pa_context_state_t s = pa_context_get_state(c);
         if (s == PA_CONTEXT_READY) {
             pa_context_set_subscribe_callback(c, [](pa_context *, pa_subscription_event_type_t, uint32_t, void *u2) { static_cast<Private *>(u2)->refresh(); }, d);
-            if (pa_operation *o = pa_context_subscribe(c, pa_subscription_mask_t(PA_SUBSCRIPTION_MASK_SINK | PA_SUBSCRIPTION_MASK_SERVER | PA_SUBSCRIPTION_MASK_SOURCE_OUTPUT), nullptr, nullptr)) pa_operation_unref(o);
+            if (pa_operation *o = pa_context_subscribe(c, pa_subscription_mask_t(PA_SUBSCRIPTION_MASK_SINK | PA_SUBSCRIPTION_MASK_SINK_INPUT | PA_SUBSCRIPTION_MASK_SERVER | PA_SUBSCRIPTION_MASK_SOURCE_OUTPUT), nullptr, nullptr)) pa_operation_unref(o);
             d->refresh();
         } else if (!PA_CONTEXT_IS_GOOD(s)) {
             // Servidor aún sin arrancar o reiniciado: se intenta de nuevo
@@ -119,6 +145,27 @@ void PulseLive::toggleMute() {
     m_muted = !m_muted;
     pa_threaded_mainloop_lock(d->ml);
     if (pa_operation *o = pa_context_set_sink_mute_by_name(d->ctx, d->def.toUtf8().constData(), m_muted, nullptr, nullptr)) pa_operation_unref(o);
+    pa_threaded_mainloop_unlock(d->ml);
+}
+void PulseLive::setAppVolume(const QString &id, double v) {
+    if (!m_live) return;
+    const pa_volume_t t = pa_volume_t(qRound(qBound(0.0, v, 1.0) * PA_VOLUME_NORM));
+    pa_threaded_mainloop_lock(d->ml);
+    for (const auto &a : std::as_const(d->shown)) {
+        if (a.id != id) continue;
+        pa_cvolume cv = a.vol;
+        if (pa_cvolume_max(&cv) == PA_VOLUME_MUTED) pa_cvolume_set(&cv, cv.channels, t); else pa_cvolume_scale(&cv, t);
+        if (pa_operation *o = pa_context_set_sink_input_volume(d->ctx, a.index, &cv, nullptr, nullptr)) pa_operation_unref(o);
+        if (a.mute && t > PA_VOLUME_MUTED) if (pa_operation *o = pa_context_set_sink_input_mute(d->ctx, a.index, 0, nullptr, nullptr)) pa_operation_unref(o);
+    }
+    pa_threaded_mainloop_unlock(d->ml);
+}
+void PulseLive::toggleAppMute(const QString &id) {
+    if (!m_live) return;
+    pa_threaded_mainloop_lock(d->ml);
+    bool all = true;
+    for (const auto &a : std::as_const(d->shown)) if (a.id == id) all = all && a.mute;
+    for (const auto &a : std::as_const(d->shown)) if (a.id == id) if (pa_operation *o = pa_context_set_sink_input_mute(d->ctx, a.index, !all, nullptr, nullptr)) pa_operation_unref(o);
     pa_threaded_mainloop_unlock(d->ml);
 }
 void PulseLive::setOutput(const QString &id) {

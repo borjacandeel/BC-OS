@@ -260,3 +260,18 @@ el modo de una salida virtual).
   filtro de eventos de la ventana. Sin destino, se vuelve a la carpeta de partida.
 - **Bloq Mayús** (`capslock.h`): se lee la luz del teclado en `/sys/class/leds`; sin luz, no hay aviso.
 - Probado con ratón y teclado virtuales en sway (iconos, lista, subcarpetas y columnas) y con `archivosDeshacer` en `tst_shell`.
+
+## Turno de noche, volumen por app, menús y bordes (2026-12-24)
+- **Turno de noche** (`nightlight.*`, solo en el panel): conexión propia a Wayland y `wlr-gamma-control` (sway y Hyprland), con el protocolo
+  escrito a mano en `gammaproto.h`. Una curva por pantalla; al apagarlo se suelta y el compositor repone la suya. Si la pantalla lo rechaza
+  (máquinas virtuales) o falta el protocolo, `veil` pone el velo ámbar. El amanecer sale de la ciudad del Tiempo; sin ella, de la zona
+  horaria. Ajustes `nocheHorario` («», «sol» o «22:00-07:00») y `nocheTemperatura`. `turno_de_noche` lo prueba contra un compositor de mentira;
+  **sin comprobar en un monitor real**.
+- **Volumen por app**: `PulseLive::apps()` junta los flujos de cada programa. En QML el `Repeater` lleva el número de apps, no la lista: con la
+  lista, cada cambio rehacía la fila y se perdía el arrastre.
+- **Avisos**: `SwipeAway` sirve a la tarjeta emergente y al Centro de notificaciones (arrastre o rueda horizontal).
+- **Menús**: `MenuPopup.current` es la única fila resaltada, venga del puntero o del teclado. El puntero quieto al abrir no cuenta (`quiet`).
+- **Foco**: `Loader` es un ámbito de foco; sin `focus: true` en `popLoader`, Esc no llegaba a los paneles.
+- **`RoundView`**: recorta una imagen con la curva de la ventana usando nodos de imagen y opacidad por píxel de borde; vale con y sin gráfica.
+- **`window-shadow.png`**: la sombra sigue 5 px por debajo del marco; antes el hueco era 1 px más grande que la ventana. Lo vigila `bordes_limpios`.
+- **Cabeceras privadas de Qt**: Ubuntu define `Qt6::GuiPrivate` sin ellas; CMake prueba a compilar antes de usarlas.

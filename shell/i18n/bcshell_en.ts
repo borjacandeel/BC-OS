@@ -1837,6 +1837,18 @@
         <source>Ajustes de red…</source>
         <translation>Network Settings…</translation>
     </message>
+    <message>
+        <source>Apps</source>
+        <translation>Apps</translation>
+    </message>
+    <message>
+        <source>Activar el sonido de %1</source>
+        <translation>Unmute %1</translation>
+    </message>
+    <message>
+        <source>Silenciar %1</source>
+        <translation>Mute %1</translation>
+    </message>
 </context>
 <context>
     <name>DesktopIcons</name>
@@ -6166,6 +6178,66 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Los iconos toman el color de énfasis.</source>
         <translation>Icons take on the accent color.</translation>
+    </message>
+    <message>
+        <source>Turno de noche</source>
+        <translation>Night Shift</translation>
+    </message>
+    <message>
+        <source>Programar</source>
+        <translation>Schedule</translation>
+    </message>
+    <message>
+        <source>Desactivado</source>
+        <translation>Off</translation>
+    </message>
+    <message>
+        <source>Del atardecer al amanecer</source>
+        <translation>Sunset to Sunrise</translation>
+    </message>
+    <message>
+        <source>Horario</source>
+        <translation>Schedule</translation>
+    </message>
+    <message>
+        <source>Desde</source>
+        <translation>From</translation>
+    </message>
+    <message>
+        <source>Hasta</source>
+        <translation>To</translation>
+    </message>
+    <message>
+        <source>Activar ahora</source>
+        <translation>Turn On Now</translation>
+    </message>
+    <message>
+        <source>Temperatura de color</source>
+        <translation>Color temperature</translation>
+    </message>
+    <message>
+        <source>Menos cálida</source>
+        <translation>Less Warm</translation>
+    </message>
+    <message>
+        <source>Más cálida</source>
+        <translation>More Warm</translation>
+    </message>
+    <message>
+        <source>El turno de noche pasa los colores de la pantalla a tonos más cálidos cuando oscurece. El atardecer y el amanecer se calculan con la ciudad del widget del Tiempo.</source>
+        <translation>Night Shift shifts the colors of your display to warmer tones after dark. Sunset and sunrise are worked out from the city in the Weather widget.</translation>
+    </message>
+    <message>
+        <source>Volumen de las apps</source>
+        <translation>App volume</translation>
+    </message>
+    <message>
+        <source>Activar el sonido de %1</source>
+        <translation>Unmute %1</translation>
+    </message>
+    <message>
+        <source>Silenciar %1</source>
+        <translation>Mute %1</translation>
     </message>
 </context>
 <context>

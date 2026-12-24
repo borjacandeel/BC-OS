@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import BCShell
 
 // Vista previa (como la de macOS): abre imágenes (y texto) de la carpeta, miniaturas en la barra lateral,
@@ -75,6 +76,13 @@ AppWindow {
             }
         }
     ]
+    // Cambia el tamaño dejando quieto el punto de la imagen que está en (vx, vy), como al pellizcar en macOS
+    function zoomAt(z, vx, vy) {
+        const fx = (vx + view.contentX - frame.x) / Math.max(0.001, frame.width), fy = (vy + view.contentY - frame.y) / Math.max(0.001, frame.height)
+        zoom = Math.max(0.05, Math.min(8, z))
+        view.contentX = Math.max(0, Math.min(view.contentWidth - view.width, fx * frame.width - vx))
+        view.contentY = Math.max(0, Math.min(view.contentHeight - view.height, fy * frame.height - vy))
+    }
     function smartZoom(vx, vy) {
         if (zoom !== 0) { zoom = 0; return }
         const fit = frame.fit, fx = (vx + view.contentX - frame.x) / Math.max(0.001, frame.width), fy = (vy + view.contentY - frame.y) / Math.max(0.001, frame.height)
@@ -134,9 +142,6 @@ AppWindow {
         // Imagen más grande que la ventana: mano abierta, y cerrada al arrastrarla (como Vista previa de macOS)
         readonly property bool pannable: contentWidth > width + 1 || contentHeight > height + 1
         HoverHandler { cursorShape: !view.pannable ? Qt.ArrowCursor : (view.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor) }
-        // Fondo con la esquina inferior derecha de la ventana (las demás quedan fuera del recorte del Flickable)
-        Rectangle { x: -Theme.radiusWindow; y: -Theme.radiusWindow; width: view.width + Theme.radiusWindow; height: view.height + Theme.radiusWindow
-                    radius: Theme.radiusWindow; color: Theme.dark ? "#1C1C1E" : "#ECECEE"; z: -1 }
         Item {
             id: frame
             readonly property real fit: Math.min(view.width / Math.max(1, img.implicitWidth), view.height / Math.max(1, img.implicitHeight), 1)
@@ -153,6 +158,7 @@ AppWindow {
                 visible: win.info && win.info.kind === "imagen"
                 source: visible ? "file://" + (win.editedPath !== "" ? win.editedPath : win.info.path) : ""
                 asynchronous: win.editedPath === ""; smooth: true; mipmap: true; autoTransform: true
+                opacity: rounded.visible ? 0 : 1        // no «visible: false»: dejaría de actualizar su textura
             }
             ImageTools {
                 id: tools
@@ -179,9 +185,37 @@ AppWindow {
                     onClicked: (m) => ctx.at(this, m.x, m.y, [ { label: qsTr("Copiar imagen"), cmd: "copy" }, { label: qsTr("Elevar al sujeto"), cmd: "subject" },
                         { label: qsTr("Mostrar texto"), cmd: "text", disabled: !tools.canRead }, { label: qsTr("Borrador"), cmd: "erase" }, { sep: true }, { label: qsTr("Girar"), cmd: "rot" }, { label: qsTr("Información"), cmd: "info" } ],
                         (c) => c === "copy" ? tools.copyImage() : win.act(c)) }
-        MouseArea { anchors.fill: parent; z: -1; onWheel: (w) => { if (w.modifiers & Qt.ControlModifier) win.act(w.angleDelta.y > 0 ? "in" : "out"); else w.accepted = false }
+        MouseArea { anchors.fill: parent; z: -1; onWheel: (w) => { if (w.modifiers & Qt.ControlModifier) win.zoomAt(frame.s * (w.pixelDelta.y ? Math.pow(1.008, w.pixelDelta.y) : Math.pow(1.25, w.angleDelta.y / 120)), w.x - view.contentX, w.y - view.contentY); else w.accepted = false }
                     // Zoom inteligente (doble clic): acerca a tamaño real centrado donde se pulsó; otra vez, vuelve a ajustar
                     onDoubleClicked: (m) => win.smartZoom(m.x - view.contentX, m.y - view.contentY) }
+    }
+    // Fondo con la esquina inferior derecha de la ventana (las demás quedan fuera del recorte)
+    Item {
+        z: -2; x: view.x; width: view.width; height: view.height; clip: true
+        Rectangle { x: win.showSidebar ? -Theme.radiusWindow : 0; y: -Theme.radiusWindow; width: parent.width - x; height: parent.height - y
+                    radius: Theme.radiusWindow; color: Theme.dark ? "#1C1C1E" : "#ECECEE" }
+    }
+    // La imagen, cuando llega a las esquinas de la ventana: recortada con su misma curva
+    RoundView {
+        id: rounded
+        z: -1; x: view.x; width: view.width; height: view.height
+        readonly property real ex: frame.x + frame.width - view.contentX
+        readonly property real ey: frame.y + frame.height - view.contentY
+        readonly property real sx: frame.x - view.contentX
+        visible: img.visible && img.status === Image.Ready && ey > height - radius * 0.3 && (ex > width - radius * 0.3 || (leftCorner && sx < radius * 0.3))
+                 && !(Render.software && frame.s * (Screen.devicePixelRatio || 1) < 0.6)     // reducida, por software se vería peor
+        image: img; radius: Theme.radiusWindow; leftCorner: !win.showSidebar; turn: img.rotation
+        place: Qt.rect(sx + (frame.width - img.width) / 2, frame.y - view.contentY + (frame.height - img.height) / 2, img.width, img.height)
+    }
+    // Pellizco en el trackpad o en la pantalla táctil: la imagen crece bajo los dedos; por debajo de su tamaño ajustado, vuelve
+    Item {
+        x: view.x; width: view.width; height: view.height
+        PinchHandler {
+            target: null; enabled: img.visible; xAxis.enabled: false; yAxis.enabled: false
+            property real from: 1
+            onActiveChanged: if (active) from = frame.s; else if (win.zoom !== 0 && win.zoom <= frame.fit * 1.02) win.zoom = 0
+            onActiveScaleChanged: if (active) win.zoomAt(Math.max(frame.fit * 0.7, from * activeScale), centroid.position.x, centroid.position.y)
+        }
     }
 
     // Botón de Texto en vivo en la esquina de la foto, como en macOS

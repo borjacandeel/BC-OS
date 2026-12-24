@@ -26,6 +26,12 @@ Item {
         { k: "notas", t: qsTr("Nota rápida"), i: "document-edit-symbolic" },
         { k: "ajustes", t: qsTr("Ajustes del Sistema"), i: "preferences-system-symbolic" } ].concat(Sway.hyprland ? [
         { k: "organizador", t: qsTr("Organizador visual"), i: "stage-manager-symbolic" } ] : [])
+    // A mano manda sobre el horario hasta el siguiente cambio (atardecer o amanecer), como en macOS
+    function toggleNight() {
+        if (NightLight.on) { if (UiState.mode === "night") Settings.mode = ""; if (NightLight.due) NightLight.skip = true }
+        else if (NightLight.due) NightLight.skip = false
+        else Settings.mode = "night"
+    }
     readonly property var extras: ["noche", "calculadora", "notas", "ajustes", "organizador"]
     readonly property var shownList: { try { const v = JSON.parse(Settings.ccModules || "null"); return Array.isArray(v) ? v : defaults } catch (e) { return defaults } }
     property bool editing: false
@@ -265,10 +271,10 @@ Item {
             Repeater {
                 model: cc.catalog.filter(m => cc.extras.indexOf(m.k) >= 0 && cc.has(m.k))
                 Round { required property var modelData; key: modelData.k; icon: modelData.i
-                        on: (modelData.k === "noche" && UiState.mode === "night") || (modelData.k === "organizador" && UiState.stageManager)
+                        on: (modelData.k === "noche" && NightLight.on) || (modelData.k === "organizador" && UiState.stageManager)
                         onClicked: {
                             const k = modelData.k
-                            if (k === "noche") { Settings.mode = (UiState.mode === "night" ? "" : "night"); return }
+                            if (k === "noche") { cc.toggleNight(); return }
                             if (k === "organizador") { UiState.stageManager = !UiState.stageManager; return }
                             UiState.closePopups()
                             if (k === "calculadora") Launcher.run("bc-shell", ["--app", "calculator"])
@@ -453,6 +459,31 @@ Item {
                         Text { x: px(42); anchors.verticalCenter: parent.verticalCenter; width: parent.width - px(50); elide: Text.ElideRight; text: modelData.name; color: Theme.label
                                font.family: Theme.font; font.pixelSize: px(13); font.weight: modelData.active ? Font.DemiBold : Font.Normal }
                         MouseArea { id: aum; anchors.fill: parent; hoverEnabled: true; onClicked: Quick.setAudioOutput(modelData.id) }
+                    }
+                }
+                // Volumen de cada app que suena
+                Text { visible: Quick.audioApps.length > 0; padding: px(8); topPadding: px(10); bottomPadding: px(4); text: qsTr("Apps"); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(11); font.weight: Font.Bold }
+                Repeater {
+                    model: Math.min(6, Quick.audioApps.length)      // número, no lista: al arrastrar no se rehace la fila
+                    delegate: Item {
+                        id: apr
+                        required property int index
+                        readonly property var a: Quick.audioApps[index] || ({ id: "", name: "", icon: "", volume: 0, muted: false })
+                        width: auCol.width; height: px(48)
+                        NotifIcon { x: px(6); anchors.verticalCenter: parent.verticalCenter; width: px(26); app: apr.a.name; icon: apr.a.icon; opacity: apr.a.muted ? 0.45 : 1
+                                    MouseArea { anchors.fill: parent; onClicked: Quick.toggleAppMute(apr.a.id) }
+                                    KeyFocus { name: (apr.a.muted ? qsTr("Activar el sonido de %1") : qsTr("Silenciar %1")).arg(apr.a.name); onPress: Quick.toggleAppMute(apr.a.id) } }
+                        Text { x: px(42); y: px(5); width: parent.width - px(50); elide: Text.ElideRight; text: apr.a.name; textFormat: Text.PlainText; color: Theme.label; font.family: Theme.font; font.pixelSize: px(12) }
+                        Rectangle {
+                            id: apt; x: px(42); y: px(26); width: parent.width - px(52); height: px(14); radius: height / 2; color: Theme.fill
+                            property bool held: apm.pressed
+                            property real mine: 0
+                            readonly property real v: apr.a.muted ? 0 : held ? mine : apr.a.volume
+                            Rectangle { visible: apt.v > 0; width: Math.max(height, Math.min(1, apt.v) * parent.width); height: parent.height; radius: height / 2; color: Theme.label; opacity: 0.92 }
+                            MouseArea { id: apm; anchors.fill: parent; anchors.margins: -px(4)
+                                        function upd(m) { apt.mine = Math.max(0, Math.min(1, (m.x - px(4)) / apt.width)); Quick.setAppVolume(apr.a.id, apt.mine) }
+                                        onPressed: (m) => upd(m); onPositionChanged: (m) => { if (pressed) upd(m) } }
+                        }
                     }
                 }
             }

@@ -199,7 +199,8 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
     <td width="50%"><img src="docs/escritorio/capturas/60-genio.jpg" alt="Efecto genio al minimizar"><br><sub><b>Efecto genio</b>: la ventana se curva, se estira hasta el Dock y acaba siendo su miniatura.</sub></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><img src="docs/escritorio/capturas/61-renombrar-varios.jpg" width="50%" alt="Renombrar varios archivos a la vez"><br><sub><b>Renombrar varios</b>: reemplazar, añadir texto o numerar, con el resultado a la vista.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/61-renombrar-varios.jpg" alt="Renombrar varios archivos a la vez"><br><sub><b>Renombrar varios</b>: reemplazar, añadir texto o numerar, con el resultado a la vista.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/62-noche-volumen-apps.jpg" alt="Turno de noche y volumen por app"><br><sub><b>Turno de noche y volumen por app</b>: colores cálidos al anochecer, y cada app con su volumen.</sub></td>
   </tr>
 </table>
 

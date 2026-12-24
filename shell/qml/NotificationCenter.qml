@@ -129,11 +129,15 @@ Item {
                 required property var modelData
                 required property int index
                 readonly property var n: modelData.n
-                width: col.width; height: card.height + (modelData.more > 0 ? px(modelData.more > 1 ? 14 : 8) : 0) + px(14)
+                // Al quitarla se cierra el hueco y las de abajo suben, en vez de saltar
+                property real fold: 1
+                function drop() { const l = modelData.all ? modelData.all.slice().sort((a, b) => b - a) : [n.idx]; for (const i of l) Notifications.removeAt(i) }
+                NumberAnimation { id: folding; target: slot; property: "fold"; to: 0; duration: Theme.reducedMotion ? 0 : 180; easing.type: Easing.OutCubic; onFinished: slot.drop() }
+                width: col.width; height: slot.fold * (card.height + (modelData.more > 0 ? px(modelData.more > 1 ? 14 : 8) : 0) + px(14))
                 // Pila: las tarjetas de detrás asoman por abajo, cada vez más estrechas
                 Repeater {
                     model: Math.min(2, slot.modelData.more)
-                    Rectangle { required property int index; z: -1 - index; x: px(14 + 12 * index); width: card.width - 2 * x; height: px(40); y: card.height - height + px(8 + 6 * index); radius: px(18)
+                    Rectangle { required property int index; opacity: card.opacity; z: -1 - index; x: px(14 + 12 * index); width: card.width - 2 * x; height: px(40); y: card.height - height + px(8 + 6 * index); radius: px(18)
                                 color: Theme.dark ? Qt.rgba(0.16, 0.16, 0.17, index ? 0.55 : 0.8) : Qt.rgba(1, 1, 1, index ? 0.45 : 0.7); border.width: 1; border.color: Theme.toolRim }
                 }
                 Item {
@@ -153,7 +157,8 @@ Item {
                     HoverHandler { id: hov }
                     MouseArea { anchors.fill: parent; onClicked: { if (slot.modelData.more > 0) nc.setOpen(slot.modelData.app, true); else if (Notifications.activateAt(slot.n.idx)) UiState.closePopups() } }
                     Cross { visible: hov.hovered; x: -px(6); y: -px(6)
-                            onClicked: { const l = slot.modelData.all ? slot.modelData.all.slice().sort((a, b) => b - a) : [slot.n.idx]; for (const i of l) Notifications.removeAt(i) } }
+                            onClicked: away.leave() }
+                    SwipeAway { id: away; card: card; onGone: folding.start() }
                     Chip { visible: slot.modelData.open && slot.modelData.first && hov.hovered; anchors.right: parent.right; anchors.rightMargin: px(8); y: -px(12); text: qsTr("Mostrar menos"); onClicked: nc.setOpen(slot.modelData.app, false) }
                 }
             }

@@ -24,8 +24,15 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 - **`bc-diagnostico`**: un informe de arranque, apagado, gráfica, pantallas, vídeo y memoria, sin datos personales, para ver qué frena a un equipo.
 
 - **Archivos, más Finder**: Intro cambia el nombre en su sitio (⌘O o ⌘↓ abren), varios archivos se renombran a la vez con un ejemplo a la vista, ⌘Z deshace (mover, copiar, renombrar, papelera), ⇧⌘G «Ir a la carpeta», ⇧⌘. enseña los ocultos, y al mantener un archivo sobre una carpeta esta se abre para soltarlo dentro.
+- **Turno de noche**: la pantalla pasa a tonos cálidos del atardecer al amanecer o a las horas que elijas, con la temperatura a tu gusto (Ajustes ▸ Pantallas). Los negros siguen siendo negros y no gasta gráfica. En máquinas virtuales, donde no se puede cambiar el color de la pantalla, sigue siendo un velo ámbar.
+- **Volumen de cada app** en el Centro de control ▸ Sonido y en Ajustes ▸ Sonido; un clic en su icono la silencia.
+- **Los avisos se quitan deslizándolos** a la derecha, con el ratón o con dos dedos, y los demás suben a ocupar su sitio.
+- **Menús como los de macOS**: se manejan con flechas, letras, Intro y Esc; en Ajustes se puede pulsar, arrastrar hasta la opción y soltar; y al ir en diagonal hacia un submenú ya no se cierra.
+- **Vista previa**: pellizca para ampliar justo donde están los dedos (o Ctrl y la rueda).
 - **Bloq Mayús** se avisa en los campos de contraseña, y lo que eliges en un menú parpadea antes de cerrarse.
 - Las apps sin icono propio salen con una baldosa del mismo estilo que las demás.
+- Bordes limpios: las fotos ampliadas respetan la esquina redonda de la ventana, y se ha ido la raya de un píxel sin sombra a la derecha y debajo de todas las ventanas.
+- Esc cierra el Centro de control y el de notificaciones, que no hacían caso.
 - Si una carpeta cambia mientras la miras, se quedan lo elegido y las carpetas desplegadas.
 
 **Más nítido**

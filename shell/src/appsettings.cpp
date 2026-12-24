@@ -116,6 +116,12 @@ void AppSettings::setGlassTint(double v) {
 void AppSettings::setDockAutohide(bool on) { if (on == m_dockAutohide) return; m_dockAutohide = on; store("dockOcultar", on); }
 void AppSettings::setAnimatedWallpaper(bool on) { if (on == m_animatedWallpaper) return; m_animatedWallpaper = on; store("fondoAnimado", on); }
 void AppSettings::setShakeCursor(bool on) { if (on == m_shakeCursor) return; m_shakeCursor = on; store("agitarPuntero", on); }
+static QString cleanNight(const QString &s) {
+    static const QRegularExpression ok("^([01]\\d|2[0-3]):[0-5]\\d-([01]\\d|2[0-3]):[0-5]\\d$");
+    return s == "sol" || ok.match(s).hasMatch() ? s : QString();
+}
+void AppSettings::setNightSchedule(const QString &s) { const QString v = cleanNight(s); if (v == m_nightSchedule) return; m_nightSchedule = v; store("nocheHorario", v); }
+void AppSettings::setNightTemp(int k) { k = qBound(2700, k, 5500); if (k == m_nightTemp) return; m_nightTemp = k; store("nocheTemperatura", k); }
 void AppSettings::setEdgeTiling(bool on) { if (on == m_edgeTiling) return; m_edgeTiling = on; store("mosaicoBordes", on); }
 void AppSettings::setDockMagnify(bool on) { if (on == m_dockMagnify) return; m_dockMagnify = on; store("dockAmpliar", on); }
 void AppSettings::setDockSize(int px) { px = qBound(32, px, 96); if (px == m_dockSize) return; m_dockSize = px; store("dockTamano", px); }
@@ -155,6 +161,8 @@ void AppSettings::reload() {
     m_launchpadFolders = s.value("carpetasApps", "[]").toString();
     m_dockAutohide = s.value("dockOcultar", false).toBool();
     m_dockMagnify = s.value("dockAmpliar", true).toBool();
+    m_nightSchedule = cleanNight(s.value("nocheHorario").toString());
+    m_nightTemp = qBound(2700, s.value("nocheTemperatura", 4000).toInt(), 5500);
     m_edgeTiling = s.value("mosaicoBordes", true).toBool();
     m_animatedWallpaper = s.value("fondoAnimado", true).toBool();
     m_seenVersion = s.value("novedadesVistas").toString();

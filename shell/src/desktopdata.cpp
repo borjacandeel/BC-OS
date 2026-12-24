@@ -324,13 +324,14 @@ QVariantList QuickTools::parseSinks(const QByteArray &json, const QString &def) 
     return out;
 }
 void QuickTools::scanAudio() {
+    // Se escucha siempre: al abrir Ajustes la conexión aún no está lista, y sin esto se quedaba con lo que dijo pactl
     PulseLive *p = PulseLive::instance();
-    if (p->live()) {
-        auto put = [this, p] { if (p->outputs() != m_audio) { m_audio = p->outputs(); emit audioChanged(); } };
-        if (!m_audioSeen) { m_audioSeen = true; connect(p, &PulseLive::changed, this, put); }
-        put();
-        return;
-    }
+    auto put = [this, p] {
+        if (!p->live() || (p->outputs() == m_audio && p->apps() == m_audioApps)) return;
+        m_audio = p->outputs(); m_audioApps = p->apps(); emit audioChanged();
+    };
+    if (!m_audioSeen) { m_audioSeen = true; connect(p, &PulseLive::changed, this, put); }
+    if (p->live()) { put(); return; }
     run("pactl", {"get-default-sink"}, [this](int, const QString &d) {
         run("pactl", {"-f", "json", "list", "sinks"}, [this, d](int, const QString &o) {
             const QVariantList l = parseSinks(o.toUtf8(), d.trimmed());
@@ -343,6 +344,8 @@ void QuickTools::setAudioOutput(const QString &id) {
     if (PulseLive::instance()->live()) { PulseLive::instance()->setOutput(id); return; }
     run("pactl", {"set-default-sink", id}, [this](int, const QString &) { scanAudio(); });
 }
+void QuickTools::setAppVolume(const QString &id, double v) { PulseLive::instance()->setAppVolume(id, v); }
+void QuickTools::toggleAppMute(const QString &id) { PulseLive::instance()->toggleAppMute(id); }
 void QuickTools::scanBluetooth() {
     BtLive *b = BtLive::hardware() ? BtLive::instance() : nullptr;
     if (b && b->live()) {

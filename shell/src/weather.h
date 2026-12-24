@@ -25,6 +25,7 @@ public:
     bool ready() const { return !m_now.isEmpty(); }
     bool failed() const { return m_failed; }
     QString city() const { return m_city; }
+    bool coords(double &lat, double &lon) const { if (m_hasCoords) { lat = m_lat; lon = m_lon; } return m_hasCoords; }
     QVariantMap now() const { return m_now; }
     QVariantList hours() const { return m_hours; }
     QVariantList results() const { return m_results; }
