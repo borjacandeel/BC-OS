@@ -131,6 +131,44 @@ private slots:
         QVERIFY(sp.wait(20000));
         for (const QVariant &v : sp[0][0].toMap()) QVERIFY(v.toLongLong() >= 0);
     }
+    // Finder: deshacer, ocultos, «Ir a la carpeta» y renombrar varios
+    void archivosDeshacer() {
+        QTemporaryDir t; QDir d(t.path());
+        const QByteArray old = qgetenv("XDG_DATA_HOME"); qputenv("XDG_DATA_HOME", (t.path() + "/datos").toUtf8());
+        QVERIFY(d.mkpath("a/dentro"));
+        auto put = [&](const QString &n) { QFile f(d.filePath("a/" + n)); QVERIFY(f.open(QIODevice::WriteOnly)); f.write(n.toUtf8()); };
+        auto has = [&](const QString &n) { return QFileInfo::exists(d.filePath("a/" + n)); };
+        auto read = [&](const QString &n) { QFile f(d.filePath("a/" + n)); return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString(); };
+        for (const char *n : {"1.txt", "2.txt", "3.txt", ".oculto"}) put(n);
+        FileBrowser b; b.open(d.filePath("a"));
+        QCOMPARE(b.rowCount(), 4);
+        b.setShowHidden(true); QCOMPARE(b.rowCount(), 5);
+        b.setShowHidden(false); QCOMPARE(b.rowCount(), 4);
+        QVERIFY(b.renamePath(d.filePath("a/1.txt"), "uno.txt")); QVERIFY(has("uno.txt"));
+        QVERIFY(!b.renamePath(d.filePath("a/uno.txt"), "2.txt"));                     // ya existe: no se pisa
+        QVERIFY(b.undo()); QVERIFY(has("1.txt") && !has("uno.txt"));
+        QVERIFY(b.transfer(d.filePath("a/1.txt"), d.filePath("a/dentro"), false)); QVERIFY(!has("1.txt"));
+        QVERIFY(b.undo()); QVERIFY(has("1.txt") && !has("dentro/1.txt"));
+        QVERIFY(b.transfer(d.filePath("a/1.txt"), d.filePath("a/dentro"), true));
+        QVERIFY(b.undo()); QVERIFY(has("1.txt") && !has("dentro/1.txt"));
+        b.group(true); b.trashFile(d.filePath("a/1.txt")); b.trashFile(d.filePath("a/2.txt")); b.group(false);
+        QVERIFY(!has("1.txt") && !has("2.txt"));
+        QVERIFY(b.undo()); QVERIFY(has("1.txt") && has("2.txt"));                      // los dos de una vez
+        // «1, 2, 3» → «2, 3, 4»: ningún archivo se pierde ni se pisa, y se deshace igual
+        const QStringList p{d.filePath("a/1.txt"), d.filePath("a/2.txt"), d.filePath("a/3.txt")};
+        QVERIFY(b.renameMany(p, {"2.txt", "3.txt", "4.txt"}));
+        QCOMPARE(read("2.txt"), QString("1.txt")); QCOMPARE(read("4.txt"), QString("3.txt")); QVERIFY(!has("1.txt"));
+        QVERIFY(b.undo()); QCOMPARE(read("1.txt"), QString("1.txt")); QCOMPARE(read("3.txt"), QString("3.txt")); QVERIFY(!has("4.txt"));
+        QVERIFY(!b.renameMany(p, {"x", "x", "y"})); QVERIFY(!b.renameMany(p, {"dentro", "y", "z"})); QVERIFY(has("1.txt"));
+        const QString made = b.createFolder("nueva"); QVERIFY(QFileInfo(made).isDir());
+        QVERIFY(b.undo()); QVERIFY(!QFileInfo::exists(made));
+        QCOMPARE(b.complete(d.filePath("a/DEN")), QStringList{d.filePath("a/dentro")});
+        QVERIFY(b.goTo("dentro")); QCOMPARE(b.path(), d.filePath("a/dentro"));
+        QVERIFY(b.goTo(d.filePath("a/1.txt"))); QCOMPARE(b.path(), d.filePath("a"));   // un archivo: su carpeta
+        QVERIFY(!b.goTo("no-existe")); QVERIFY(!b.goTo("  "));
+        qputenv("XDG_DATA_HOME", old);
+        if (old.isEmpty()) qunsetenv("XDG_DATA_HOME");
+    }
     void navegacionYFiltro() {
         QTemporaryDir t;
         QVERIFY(t.isValid());

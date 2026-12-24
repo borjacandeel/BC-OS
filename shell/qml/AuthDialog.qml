@@ -71,6 +71,7 @@ Item {
                     onAccepted: d.submit()
                     Keys.onEscapePressed: PolkitAgent.cancel()
                 }
+                CapsMark { input: pw; visible: opacity > 0 && !d.wait; anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter }
                 Spinner { visible: d.wait; size: 14; anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter }
             }
             Item { visible: !d.ok; width: 1; height: 14 }

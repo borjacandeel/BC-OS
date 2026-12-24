@@ -114,7 +114,7 @@ Item {
                     visible: !row.modelData.sep && !row.modelData.search
                     anchors.fill: parent
                     radius: Math.round(8 * card.s)
-                    readonly property bool hot: (ia.containsMouse || card.openSub === row.index || card.hotIndex === row.index) && !row.modelData.disabled
+                    readonly property bool hot: (ia.containsMouse || card.openSub === row.index || card.hotIndex === row.index || blinkA.running) && !(blinkA.running && blinkA.off) && !row.modelData.disabled
                     color: hot ? Theme.selection : "transparent"
                     readonly property color ink: hot ? "#FFFFFF" : Theme.label
                     opacity: row.modelData.disabled ? 0.38 : 1
@@ -132,7 +132,15 @@ Item {
                         hoverEnabled: true
                         enabled: !row.modelData.disabled
                         onContainsMouseChanged: if (containsMouse) card.openSub = row.hasSub ? row.index : -1
-                        onClicked: { if (row.hasSub) card.openSub = row.index; else if (row.modelData.cmd) card.activated(row.modelData.cmd) }
+                        onClicked: { if (row.hasSub) card.openSub = row.index; else if (row.modelData.cmd && !blinkA.running) { if (Theme.reduced) card.activated(row.modelData.cmd); else blinkA.start() } }
+                    }
+                    // Lo elegido parpadea una vez antes de cerrarse el menú, como en macOS
+                    SequentialAnimation {
+                        id: blinkA
+                        property bool off: false
+                        PropertyAction { target: blinkA; property: "off"; value: true } PauseAnimation { duration: 55 }
+                        PropertyAction { target: blinkA; property: "off"; value: false } PauseAnimation { duration: 65 }
+                        onFinished: card.activated(row.modelData.cmd)
                     }
                 }
                 Loader {

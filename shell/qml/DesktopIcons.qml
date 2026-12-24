@@ -194,7 +194,8 @@ Item {
             else if (e.key === Qt.Key_Down) desk.moveSel(0, 1)
             else if (e.key === Qt.Key_Up) desk.moveSel(0, -1)
             else if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_F2) && l.length === 1) { desk.renaming = l[0].index; UiState.desktopKeyboard = true }
-            else if (e.key === Qt.Key_Delete || (e.key === Qt.Key_Backspace && cmd)) { let ok = false; for (const f of l.map(it => it.filePath)) ok = fm.trashFile(f) || ok; if (ok) Sounds.play("trash"); fm.reload() }
+            else if (e.key === Qt.Key_Delete || (e.key === Qt.Key_Backspace && cmd)) { let ok = false; fm.group(true); for (const f of l.map(it => it.filePath)) ok = fm.trashFile(f) || ok; fm.group(false); if (ok) Sounds.play("trash"); fm.reload() }
+            else if (e.key === Qt.Key_Z && cmd) { fm.undo(); fm.reload() }
             else e.accepted = false
         }
     }

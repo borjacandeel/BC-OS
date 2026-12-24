@@ -339,6 +339,7 @@ AppWindow {
                     onAccepted: { if (text !== "") { win.password = text; pwDialog.open = false; win.run() } }
                     Keys.onEscapePressed: { pwDialog.open = false; win.pending = null }
                 }
+                CapsMark { input: pwInput; anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter }
             }
             Row {
                 anchors.right: parent.right; anchors.rightMargin: 22; anchors.bottom: parent.bottom; anchors.bottomMargin: 14; spacing: 10

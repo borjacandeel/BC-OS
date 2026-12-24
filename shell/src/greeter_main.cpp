@@ -14,6 +14,7 @@
 #include "glassprovider.h"
 #include "appconfig.h"
 #include "appsettings.h"
+#include "capslock.h"
 #include "greetd.h"
 #include "powercontrol.h"
 #include "sessionlist.h"
@@ -66,6 +67,7 @@ int main(int argc, char *argv[]) {
     AppSettings appSettings;
     SessionList sessions;
     qmlRegisterSingletonInstance("BCShell", 1, 0, "AppConfig", &cfg);
+    qmlRegisterType<CapsLock>("BCShell", 1, 0, "CapsLock");
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Greetd", &greetd);
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Power", &power);
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Users", &users);

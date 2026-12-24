@@ -92,12 +92,13 @@ QtObject {
                     { label: qsTr("Amarillo"), cmd: "app:tag:amarillo" }, { label: qsTr("Verde"), cmd: "app:tag:verde" },
                     { label: qsTr("Azul"), cmd: "app:tag:azul" }, { label: qsTr("Morado"), cmd: "app:tag:morado" }, sep,
                     { label: qsTr("Quitar etiquetas"), cmd: "app:tag:" } ] }, sep,
-                { label: qsTr("Mover a la papelera"), key: "Supr", cmd: "app:trash" },
+                { label: qsTr("Mover a la papelera"), key: "Ctrl+⌫", cmd: "app:trash" },
                 { label: qsTr("Cerrar ventana"), key: "Ctrl+W", cmd: "app:close" } ] },
             { title: qsTr("Edición"), items: [
+                { label: qsTr("Deshacer"), key: "Ctrl+Z", cmd: "app:undo" }, sep,
                 { label: qsTr("Copiar"), key: "Ctrl+C", cmd: "app:copy" }, { label: qsTr("Pegar"), key: "Ctrl+V", cmd: "app:paste" },
                 { label: qsTr("Seleccionar todo"), key: "Ctrl+A", cmd: "app:selectAll" }, sep,
-                { label: qsTr("Renombrar"), key: "F2", cmd: "app:rename" }, { label: qsTr("Vaciar papelera…"), cmd: "app:emptyTrash" } ] },
+                { label: qsTr("Renombrar"), key: "Intro", cmd: "app:rename" }, { label: qsTr("Vaciar papelera…"), cmd: "app:emptyTrash" } ] },
             viewMenu([
                 { label: qsTr("Como iconos"), key: "Ctrl+1", cmd: "app:view-icons" }, { label: qsTr("Como lista"), key: "Ctrl+2", cmd: "app:view-list" },
                 { label: qsTr("Como columnas"), key: "Ctrl+3", cmd: "app:view-columns" }, { label: qsTr("Como galería"), key: "Ctrl+4", cmd: "app:view-gallery" }, sep,
@@ -105,14 +106,16 @@ QtObject {
                                                        { label: qsTr("Tamaño"), cmd: "app:sort-tamano" }, { label: qsTr("Etiquetas"), cmd: "app:sort-etiquetas" } ] },
                 { label: qsTr("Usar grupos"), cmd: "app:sort-grupos" }, sep,
                 { label: qsTr("Barra de pestañas"), cmd: "app:toggleTabs" }, { label: qsTr("Barra de ruta"), cmd: "app:togglePath" }, { label: qsTr("Barra de estado"), cmd: "app:toggleStatus" }, { label: qsTr("Ocultar barra lateral"), cmd: "app:toggleSidebar" },
-                { label: qsTr("Mostrar vista previa"), key: "Ctrl+Shift+P", cmd: "app:togglePreview" } ]),
+                { label: qsTr("Mostrar vista previa"), key: "Ctrl+Shift+P", cmd: "app:togglePreview" },
+                { label: qsTr("Mostrar u ocultar archivos ocultos"), key: "Ctrl+Mayús+.", cmd: "app:toggleHidden" } ]),
             { title: qsTr("Ir"), items: [
                 { label: qsTr("Atrás"), key: "Ctrl+[", cmd: "app:back" }, { label: qsTr("Adelante"), key: "Ctrl+]", cmd: "app:forward" },
                 { label: qsTr("Carpeta superior"), key: "Ctrl+↑", cmd: "app:up" }, sep,
                 { label: qsTr("Inicio"), cmd: "app:go-home" }, { label: qsTr("Escritorio"), cmd: "app:go-desktop" },
                 { label: qsTr("Documentos"), cmd: "app:go-documents" }, { label: qsTr("Descargas"), cmd: "app:go-downloads" },
                 { label: qsTr("Imágenes"), cmd: "app:go-pictures" }, { label: qsTr("Música"), cmd: "app:go-music" },
-                { label: qsTr("Papelera"), cmd: "app:go-trash" } ] },
+                { label: qsTr("Papelera"), cmd: "app:go-trash" }, sep,
+                { label: qsTr("Ir a la carpeta…"), key: "Ctrl+Mayús+G", cmd: "app:goTo" } ] },
             windowMenu(), helpMenu() ]
         if (appId === "bc-store") return [
             { title: qsTr("Archivo"), items: [ { label: qsTr("Buscar software"), key: "Ctrl+F", cmd: "app:search" }, sep,

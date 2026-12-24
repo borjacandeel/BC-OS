@@ -21,7 +21,7 @@ AppWindow {
     // Lista: carpetas desplegadas (ruta → true) y elemento elegido dentro de una (por ruta)
     property var expanded: ({})
     property string subSel: ""
-    onCurrentChanged: { if (current >= 0) subSel = ""; if (!multi) { const p = current >= 0 ? Files.infoAt(current).path : ""; picks = p ? ({ [p]: true }) : ({}); anchorRow = current } reveal() }
+    onCurrentChanged: { curPath = current >= 0 ? Files.infoAt(current).path : ""; if (current >= 0) subSel = ""; if (!multi) { const p = current >= 0 ? Files.infoAt(current).path : ""; picks = p ? ({ [p]: true }) : ({}); anchorRow = current } reveal() }
     // Selección múltiple (⌘ o Ctrl+clic suma o quita, ⇧+clic extiende, ⌘A todo): rutas elegidas; «current» es la última
     property var picks: ({})
     property bool multi: false
@@ -43,7 +43,7 @@ AppWindow {
     }
     function pickAll() { const n = {}; for (let k = 0; k < Files.count; ++k) n[Files.infoAt(k).path] = true; multi = true; picks = n; if (current < 0 && Files.count) current = 0; multi = false }
     function reveal() { if (current < 0) return; if (view === "list") list.positionViewAtIndex(current, ListView.Contain); else if (view === "icons") grid.positionViewAtIndex(current, GridView.Contain) }
-    function trashSel() { let ok = false; for (const p of selPaths()) ok = Files.trashFile(p) || ok; if (ok) Sounds.play("trash"); current = -1; picks = ({}) }
+    function trashSel() { let ok = false; Files.group(true); for (const p of selPaths()) ok = Files.trashFile(p) || ok; Files.group(false); if (ok) Sounds.play("trash"); current = -1; picks = ({}) }
     // Orden: cambiarlo rehace la lista, pero no lo elegido
     function sortBy(k) { const keep = Object.assign({}, picks), cur = sel ? sel.path : ""; if (k === "grupos") Files.groups = !Files.groups; else Files.sortBy(k); multi = true; current = cur !== "" ? Files.rowOf(cur) : -1; picks = keep; multi = false }
     readonly property var sorts: [["nombre", qsTr("Nombre")], ["clase", qsTr("Clase")], ["fecha", qsTr("Fecha de modificación")], ["tamano", qsTr("Tamaño")], ["etiquetas", qsTr("Etiquetas")]]
@@ -51,6 +51,10 @@ AppWindow {
         .concat(sorts.map(x => ({ label: x[1], cmd: x[0], checked: Files.sortKey === x[0] })))
     function toggleExpand(p) { const e = Object.assign({}, expanded); if (e[p]) delete e[p]; else e[p] = true; expanded = e }
     function selectSub(p) { current = -1; picks = ({}); subSel = p; fx.forceActiveFocus() }
+    // Filas de las carpetas desplegadas, por ruta (para renombrar en su sitio)
+    property var subRows: ({})
+    function subRow(p) { return subRows[p] || null }
+    readonly property string renamingPath: rename.path
     function subMenu(it, x, y) { const p = it.mapToItem(fx, x, y); fx.showMenu(p.x, p.y, true) }
     // Columnas de la lista: se redimensionan arrastrando su separador; en ventanas estrechas se van Clase y Tamaño
     property real wDate: 181
@@ -68,7 +72,6 @@ AppWindow {
     property bool searchAll: false
     property bool recents: false
     property var recentList: []
-    Connections { target: Files; function onPathChanged() { win.recents = false } }
     // Barra lateral: ancho ajustable arrastrando su borde (160–320; por debajo de 110 se pliega, como el Finder) y
     // ocultar/mostrar deslizándose (sideT 0–1) mientras el contenido se ensancha a la vez
     property real userSideW: 194
@@ -86,7 +89,15 @@ AppWindow {
     function tagLabel(t) { const n = ({ rojo: qsTr("Rojo"), naranja: qsTr("Naranja"), amarillo: qsTr("Amarillo"), verde: qsTr("Verde"), azul: qsTr("Azul"), morado: qsTr("Morado"), gris: qsTr("Gris") })[t]; return n || t.charAt(0).toUpperCase() + t.slice(1) }
     readonly property var tagColors: ({ rojo: Theme.red, naranja: Theme.orange, amarillo: Theme.yellow, verde: Theme.green, azul: Theme.blue, morado: Theme.purple, gris: Theme.gray })
     property string tagFilter: ""
-    Connections { target: Files; function onPathChanged() { win.current = -1; win.picks = ({}); win.subSel = ""; win.expanded = ({}); const t = win.tabs.slice(); t[win.tab] = Files.path; win.tabs = t } }
+    // La misma carpeta que cambia por debajo (alguien crea, borra o renombra algo): se quedan lo elegido y lo desplegado
+    property string seenPath: ""
+    property string curPath: ""
+    function keepPlace() {
+        const n = {}; for (const p of Object.keys(picks)) if (Files.rowOf(p) >= 0) n[p] = true
+        const i = curPath !== "" ? Files.rowOf(curPath) : -1
+        multi = true; current = i; picks = n; multi = false
+    }
+    Connections { target: Files; function onPathChanged() { if (Files.path === win.seenPath) { win.keepPlace(); return } win.seenPath = Files.path; win.recents = false; win.current = -1; win.picks = ({}); win.subSel = ""; win.expanded = ({}); const t = win.tabs.slice(); t[win.tab] = Files.path; win.tabs = t } }
     // --open [vista:]destino — vista: icons | list | columns | gallery (p. ej. «columns:/home/ana/Documentos»)
     Component.onCompleted: {
         Files.restoreSort()
@@ -134,19 +145,53 @@ AppWindow {
     function beginDrag(path, name, kind, src, mx, my) {
         if (Files.inTrash) return
         const o = src.mapToItem(fx, mx, my)
-        drag = { path: path, name: name, kind: kind, from: o }
-        dragPos = o
+        drag = { path: path, name: name, kind: kind, from: o, home: Files.path, paths: selPaths() }
+        dragPos = o; handoff = false
     }
-    function moveDrag(src, mx, my, mods) {
-        const p = src.mapToItem(fx, mx, my)
+    function moveDrag(src, mx, my, mods) { if (!handoff) dragTo(src.mapToItem(fx, mx, my), mods) }
+    function dragTo(p, mods) {
         dragPos = p
         dragCopy = (mods & (Qt.AltModifier | Qt.ControlModifier)) !== 0
         const t = fx.dropTargetAt(p.x, p.y)
-        dropItem = t ? t.item : null; dropPath = t ? t.path : ""; dropTrash = !!t && !!t.trash
+        dropPath = t ? t.path : ""; dropTrash = !!t && !!t.trash; dropHere = !!t && !!t.here
+        dropItem = t ? t.item : null          // la última: al cambiar decide si la carpeta se abrirá
+    }
+    // Carpetas con resorte: al mantener lo arrastrado sobre una carpeta (o un lugar de la barra lateral) parpadea dos
+    // veces y se abre, para soltarlo dentro; si al final no se suelta en ningún sitio, se vuelve a la carpeta de partida.
+    property bool handoff: false       // el elemento arrastrado ya no existe: el puntero lo sigue DragTracker
+    property bool dropHere: false      // el destino es el fondo de la carpeta que se ve
+    property bool blink: false
+    onDropItemChanged: { spring.stop(); blink = false; if (drag && dropItem && dropPath !== "" && !dropTrash && !dropHere && dropPath !== Files.path) spring.restart() }
+    SequentialAnimation {
+        id: spring
+        PauseAnimation { duration: 620 }
+        PropertyAction { target: win; property: "blink"; value: true } PauseAnimation { duration: 70 }
+        PropertyAction { target: win; property: "blink"; value: false } PauseAnimation { duration: 70 }
+        PropertyAction { target: win; property: "blink"; value: true } PauseAnimation { duration: 70 }
+        PropertyAction { target: win; property: "blink"; value: false } PauseAnimation { duration: 70 }
+        ScriptAction { script: win.springOpen() }
+    }
+    function springOpen() {
+        if (!drag || dropPath === "") return
+        const p = dropPath
+        handoff = true
+        DragTracker.follow(win)
+        dropItem = null; dropPath = ""
+        Files.open(p)
+        Qt.callLater(() => { if (win.drag) win.dragTo(win.dragPos, win.dragCopy ? Qt.AltModifier : 0) })
+    }
+    Connections {
+        target: DragTracker
+        enabled: win.handoff
+        function onMoved(x, y, m) { if (win.drag) win.dragTo(fx.mapFromItem(null, x, y), m) }
+        function onDropped(x, y, m) { if (win.drag) win.dragTo(fx.mapFromItem(null, x, y), m); win.handoff = false; win.endDrag() }
+        function onCancelled() { win.handoff = false; win.dropItem = null; win.endDrag() }
     }
     function endDrag() {
-        if (!drag) return
-        if (dropItem) fx.flyTo(dropItem); else fx.flyBack()
+        if (!drag || handoff) return
+        spring.stop(); blink = false
+        if (dropItem && dropHere) fx.dropInside()
+        else if (dropItem) fx.flyTo(dropItem); else fx.flyBack()
     }
 
             component Head: Text { x: 18; opacity: Theme.edge(sideFlick, y, height); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.DemiBold; height: 30; verticalAlignment: Text.AlignBottom; bottomPadding: 5 }
@@ -165,7 +210,7 @@ AppWindow {
                 property string dot: ""           // etiqueta de color en lugar de símbolo
                 signal hit()
                 x: 10; width: side.width - 20; height: 32; radius: 8
-                color: win.dropItem === pl ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.28)
+                color: win.dropItem === pl && !win.blink ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.28)
                      : on ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.13) : Qt.rgba(0, 0, 0, 0.08)) : phov.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.14) : "transparent"
                 border.width: win.dropItem === pl ? 1.5 : 0; border.color: Theme.accent
                 Icon { visible: pl.dot === ""; x: 10; anchors.verticalCenter: parent.verticalCenter; name: pl.icon; size: 18; color: win.active ? pl.tint : Theme.textSecondary }
@@ -461,6 +506,7 @@ AppWindow {
                 Connections {
                     target: Files
                     function onPathChanged() {
+                        if (Files.path === area.lastPath) return      // la misma carpeta, que ha cambiado: sin zoom
                         const deeper = Files.path.indexOf(area.lastPath + "/") === 0
                         area.lastPath = Files.path
                         if (Theme.reduced) return
@@ -497,10 +543,10 @@ AppWindow {
                         readonly property bool on: win.picks[cell.filePath] === true
                         readonly property string dropPath: isFolder ? cell.filePath : ""
                         // El elemento que se arrastra se queda atenuado en su sitio (como en el Finder)
-                        opacity: win.movedPath === cell.filePath ? 0 : win.drag && win.drag.path === cell.filePath ? 0.45 : 1
+                        opacity: win.movedPath === cell.filePath ? 0 : win.drag && win.drag.path === cell.filePath ? 0.45 : cell.name[0] === "." ? 0.55 : 1
                         Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: 2; width: 76; height: 72; radius: 8
-                                    color: win.dropItem === cell ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22) : cell.on ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.13) : Qt.rgba(0, 0, 0, 0.08)) : "transparent"
-                                    border.width: win.dropItem === cell ? 1.5 : 0; border.color: Theme.accent }
+                                    color: win.dropItem === cell && !win.blink ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22) : cell.on ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.13) : Qt.rgba(0, 0, 0, 0.08)) : "transparent"
+                                    border.width: win.dropItem === cell && !win.blink ? 1.5 : 0; border.color: Theme.accent }
                         FileGlyph { visible: cell.kind !== "imagen" || thumb.status !== Image.Ready; kind: cell.kind; path: cell.filePath; anchors.horizontalCenter: parent.horizontalCenter; y: 6; width: 64; height: 64 }
                         // Miniatura de las imágenes (como Finder), con borde blanco fino y sombra
                         Rectangle { visible: thumb.status === Image.Ready; anchors.centerIn: thumb; width: thumb.paintedWidth + 4; height: thumb.paintedHeight + 4; color: "white"; radius: 2
@@ -508,7 +554,7 @@ AppWindow {
                         Image { id: thumb; visible: status === Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: 9; width: 64; height: 58
                                 fillMode: Image.PreserveAspectFit; asynchronous: true; sourceSize: Qt.size(64, 58)
                                 source: cell.kind === "imagen" ? Quick.mini(cell.filePath, "encaja") : "" }
-                        DeskLabel { id: nm; anchors.horizontalCenter: parent.horizontalCenter; y: 78; maxW: grid.cellWidth - 8; pixelSize: 12; text: cell.name; selected: cell.on; plain: true; fill: Theme.accent }
+                        DeskLabel { id: nm; anchors.horizontalCenter: parent.horizontalCenter; y: 78; maxW: grid.cellWidth - 8; pixelSize: 12; text: cell.name; selected: cell.on; plain: true; fill: Theme.accent; visible: rename.path !== cell.filePath }
                         Row { visible: cell.tags.length > 0; anchors.horizontalCenter: parent.horizontalCenter; y: 68; spacing: -3
                               Repeater { model: cell.tags; Rectangle { required property string modelData; width: 9; height: 9; radius: 4.5; color: win.tagColors[modelData] || "gray"; border.width: 1; border.color: Theme.windowBg } } }
                         MouseArea {
@@ -572,6 +618,7 @@ AppWindow {
                                                  Text { x: 10; anchors.bottom: parent.bottom; anchors.bottomMargin: 6; text: parent.section; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.Bold } }
                         delegate: Column {
                             id: lr
+                            readonly property Item row: frow
                             required property int index
                             required property string name
                             required property string kind
@@ -584,11 +631,11 @@ AppWindow {
                             readonly property bool open: kind === "carpeta" && win.expanded[filePath] === true
                             readonly property bool on: win.picks[filePath] === true
                             width: list.width
-                            opacity: win.movedPath === lr.filePath ? 0 : win.drag && win.drag.path === lr.filePath ? 0.45 : 1
+                            opacity: win.movedPath === lr.filePath ? 0 : win.drag && win.drag.path === lr.filePath ? 0.45 : lr.name[0] === "." ? 0.55 : 1
                             FileRow {
                                 id: frow
                                 host: win; width: list.width; name: lr.name; kind: lr.kind; path: lr.filePath; when: lr.modifiedText; size: lr.sizeText; mime: lr.mime; tags: lr.tags
-                                selected: lr.on; open: lr.open; dropHere: win.dropItem === lr; odd: Math.round(lr.y / 20) % 2 === 1
+                                selected: lr.on; open: lr.open; dropHere: win.dropItem === lr && !win.blink; odd: Math.round(lr.y / 20) % 2 === 1
                                 onToggle: win.toggleExpand(lr.filePath)
                                 MouseArea { id: lma; anchors.fill: parent; z: -1; acceptedButtons: Qt.LeftButton | Qt.RightButton
                                             property point press
@@ -638,7 +685,7 @@ AppWindow {
                             required property int index
                             width: 210; height: parent.height; color: "transparent"
                             Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.hairline }
-                            FileModel { id: cm; Component.onCompleted: open(colItem.modelData.path) }
+                            FileModel { id: cm; showHidden: Files.showHidden; Component.onCompleted: open(colItem.modelData.path) }
                             ListView {
                                 id: colList
                                 EdgeFade { flick: colList }
@@ -667,12 +714,14 @@ AppWindow {
                             anchors.fill: parent; anchors.margins: 4; clip: true; model: win.live === "columns" ? Files : null; reuseItems: true
                             delegate: Rectangle {
                                 required property int index
+                                required property string filePath
+                                readonly property bool editing: rename.path === filePath
                                 required property string name
                                 required property string kind
                                 required property bool isDir
-                                width: ListView.view.width; height: 22; radius: 6; color: win.current === index ? Theme.accent : "transparent"
+                                width: ListView.view.width; height: 22; radius: 6; color: win.current !== index ? "transparent" : editing ? Theme.tileFill : Theme.accent
                                 FileGlyph { x: 4; anchors.verticalCenter: parent.verticalCenter; kind: parent.kind; path: parent.name; width: 16; height: 14 }
-                                Text { x: 26; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 44; text: parent.name; elide: Text.ElideMiddle; color: win.current === parent.index ? "white" : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                                Text { x: 26; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 44; visible: !parent.editing; text: parent.name; elide: Text.ElideMiddle; color: win.current === parent.index ? "white" : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                                 Text { visible: parent.isDir; anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; text: "›"; color: Theme.textSecondary; font.pixelSize: 14 }
                                 MouseArea { anchors.fill: parent; onClicked: (m) => win.pick(parent.index, 0); onDoubleClicked: Files.activate(parent.index) }
                             }
@@ -875,7 +924,7 @@ AppWindow {
                         anchors.centerIn: parent
                         readonly property int n: win.recents ? win.recentList.length : Files.count
                         readonly property string free: n >= 0 && Files.path !== "" ? Files.freeSpace() : ""
-                        text: (win.nPicked > 0 ? (win.nPicked === 1 ? qsTr("1 de %1 seleccionado") : qsTr("%2 de %1 seleccionados").arg(win.nPicked)).arg(n) : n === 1 ? qsTr("1 ítem") : qsTr("%1 ítems").arg(n))
+                        text: (win.nPicked > 0 ? win.nPicked === 1 ? qsTr("1 de %1 seleccionado").arg(n) : qsTr("%1 de %2 seleccionados").arg(win.nPicked).arg(n) : n === 1 ? qsTr("1 ítem") : qsTr("%1 ítems").arg(n))
                               + (free !== "" ? qsTr(", %1 disponibles").arg(free) : "")
                         color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.Medium
                     }
@@ -903,7 +952,9 @@ AppWindow {
                 const p = list.contentItem.mapFromItem(fx, x, y)
                 it = list.itemAtIndex(list.indexAt(p.x, p.y))
             }
-            return ok(it) ? { item: it, path: it.dropPath, trash: false } : null
+            if (ok(it)) return { item: it, path: it.dropPath, trash: false }
+            // Fondo de una carpeta abierta durante el arrastre: se suelta en ella
+            return Files.path !== d.home && !Files.inTrash && x > (side.visible ? side.width : 0) && area.contains(area.mapFromItem(fx, x, y)) ? { item: area, path: Files.path, here: true } : null
         }
         function flyTo(t) {
             const c = t.mapToItem(fx, t.width / 2, t.dropPath === undefined || t.height > 60 ? 36 : t.height / 2)
@@ -911,10 +962,22 @@ AppWindow {
             fly.start()
         }
         function flyBack() { back.start() }
+        // Soltado en el fondo de la carpeta: se mueve ya y queda elegido
+        function dropInside() {
+            const d = win.drag, dir = win.dropPath, copy = win.dragCopy, had = {}
+            for (let i = 0; i < Files.count; ++i) had[Files.infoAt(i).path] = true
+            win.dropItem = null; win.drag = null; win.dragCopy = false
+            Files.group(true)
+            for (const p of [d.path].concat(d.paths.filter(p => p !== d.path))) Files.transfer(p, dir, copy)
+            Files.group(false)
+            const n = {}; let first = -1
+            for (let i = 0; i < Files.count; ++i) { const p = Files.infoAt(i).path; if (!had[p]) { n[p] = true; if (first < 0) first = i } }
+            win.multi = true; win.picks = n; win.current = first; win.multi = false
+        }
         function finishDrop() {
             const d = win.drag
             bump.src = d.path; bump.dir = win.dropPath; bump.copy = win.dragCopy; bump.trash = win.dropTrash
-            bump.others = win.selPaths().filter(p => p !== d.path)
+            bump.others = d.paths.filter(p => p !== d.path)
             if (!bump.copy) win.movedPath = d.path
             if (bump.trash) Sounds.play("trash")
             bump.target = fly.target
@@ -962,7 +1025,7 @@ AppWindow {
             NumberAnimation { target: proxy; property: "x"; to: win.drag ? win.drag.from.x - 32 : 0; duration: Theme.tSlow; easing: Theme.springSmooth }
             NumberAnimation { target: proxy; property: "y"; to: win.drag ? win.drag.from.y - 30 : 0; duration: Theme.tSlow; easing: Theme.springSmooth }
             NumberAnimation { target: proxy; property: "opacity"; to: 0.2; duration: Theme.tSlow }
-            onFinished: { win.drag = null; win.dropItem = null; win.dragCopy = false; proxy.opacity = 0.85
+            onFinished: { const home = win.drag ? win.drag.home : ""; win.drag = null; win.dropItem = null; win.dragCopy = false; if (home !== "" && home !== Files.path) Files.open(home); proxy.opacity = 0.85
                           proxy.x = Qt.binding(() => win.dragPos.x - 32); proxy.y = Qt.binding(() => win.dragPos.y - 30) }
         }
         // El destino rebota al recibir el archivo
@@ -972,7 +1035,9 @@ AppWindow {
             property Item target
             property string src; property string dir; property bool copy; property bool trash; property var others: []
             onFinished: {
+                Files.group(true)
                 for (const p of [bump.src].concat(bump.others)) { if (bump.trash) Files.trashFile(p); else Files.transfer(p, bump.dir, bump.copy) }
+                Files.group(false)
                 win.current = -1; win.picks = ({})
                 win.movedPath = ""
             }
@@ -1054,13 +1119,16 @@ AppWindow {
         }
 
         // ---- Operaciones: menú contextual, nombre y teclado -----------------------------------
-        property string nameMode: ""   // "new" | "rename"
+        function undo() { if (Files.undo()) { win.current = -1; win.picks = ({}) } }
         Connections {
             target: AppActions
             function onActionInvoked(a) {
-                if (a === "newFolder") fx.openName("new")
+                if (a === "newFolder") fx.newFolder()
                 else if (a === "open") Files.activate(win.current)
-                else if (a === "rename" && win.current >= 0 && !Files.inTrash) fx.openName("rename")
+                else if (a === "rename") fx.startRename()
+                else if (a === "undo") fx.undo()
+                else if (a === "goTo") fx.goToFolder()
+                else if (a === "toggleHidden") Files.showHidden = !Files.showHidden
                 else if (a === "trash" && !Files.inTrash) win.trashSel()
                 else if (a === "copy") fx.act("copy")
                 else if (a === "paste") fx.act("paste")
@@ -1083,7 +1151,7 @@ AppWindow {
                 else if (a.indexOf("go-") === 0) { const k = a.substring(3); k === "trash" ? Files.openTrash() : Files.place(k) }
             }
         }
-        Shortcut { sequence: "Ctrl+Shift+N"; onActivated: fx.openName("new") }
+        Shortcut { sequence: "Ctrl+Shift+N"; onActivated: fx.newFolder() }
         Shortcut { sequence: "Ctrl+T"; onActivated: win.newTab() }
         Shortcut { sequence: "Ctrl+1"; onActivated: win.view = "icons" }
         Shortcut { sequence: "Ctrl+2"; onActivated: win.view = "list" }
@@ -1101,7 +1169,14 @@ AppWindow {
         Keys.onDeletePressed: if (!Files.inTrash) win.trashSel()
         Keys.onSpacePressed: (e) => { if (e.modifiers & Qt.AltModifier) ql.show(true); else ql.toggle() }
         Keys.onEscapePressed: { ql.hide(); tagMenu.open = false; info = null }
-        Keys.onReturnPressed: if (win.current >= 0) Files.activate(win.current)
+        // Intro cambia el nombre y ⌘O o ⌘↓ abren, como en el Finder (en la Papelera no hay nada que renombrar)
+        Keys.onReturnPressed: startRename()
+        Keys.onEnterPressed: startRename()
+        Shortcut { sequences: ["Ctrl+O", "Ctrl+Down"]; enabled: fx.activeFocus; onActivated: fx.act("open") }
+        Shortcut { sequence: "Ctrl+Backspace"; enabled: fx.activeFocus && !Files.inTrash; onActivated: win.trashSel() }
+        Shortcut { sequence: "Ctrl+Z"; enabled: fx.activeFocus; onActivated: fx.undo() }
+        Shortcut { sequence: "Ctrl+Shift+G"; onActivated: fx.goToFolder() }
+        Shortcut { sequences: ["Ctrl+Shift+.", "Ctrl+Shift+:", "Ctrl+:"]; onActivated: Files.showHidden = !Files.showHidden }
         // Flechas: en la lista ⌃⌄ mueven y ‹ › pliegan y despliegan; en iconos, por filas y columnas
         function step(d) { if (Files.count) win.current = Math.max(0, Math.min(Files.count - 1, win.current < 0 ? 0 : win.current + d)) }
         readonly property int perRow: win.view === "icons" ? Math.max(1, Math.floor(grid.width / grid.cellWidth)) : 1
@@ -1113,7 +1188,7 @@ AppWindow {
         property string typed: ""
         Timer { id: typeEnd; interval: 900; onTriggered: fx.typed = "" }
         Keys.onPressed: (e) => {
-            if (e.key === Qt.Key_F2 && win.current >= 0 && !Files.inTrash) { openName("rename"); e.accepted = true; return }
+            if (e.key === Qt.Key_F2) { startRename(); e.accepted = true; return }
             if (e.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier) || !/^[^\s\x00-\x1f\x7f]$/.test(e.text)) return
             typed += e.text.toLowerCase(); typeEnd.restart()
             for (let i = 0; i < Files.count; ++i) if (Files.nameAt(i).toLowerCase().indexOf(typed) === 0) { win.current = i; break }
@@ -1136,7 +1211,7 @@ AppWindow {
             const paste = { label: qsTr("Pegar"), cmd: "paste" }, order = { label: qsTr("Ordenar por"), items: win.sortItems.map(o => o.sep ? o : Object.assign({}, o, { cmd: "sort-" + o.cmd })) }
             if (onItem) return [{ label: qsTr("Abrir"), cmd: "open" }].concat(one && win.sel && win.sel.isDir ? [{ label: qsTr("Abrir en una pestaña nueva"), cmd: "tab" }] : [], [
                 { sep: true }, { label: qsTr("Mover a la papelera"), cmd: "trash" }, { sep: true },
-                { label: qsTr("Obtener información"), cmd: "info", disabled: !one }, { label: qsTr("Renombrar"), cmd: "rename", disabled: !one },
+                { label: qsTr("Obtener información"), cmd: "info", disabled: !one }, { label: one ? qsTr("Renombrar") : qsTr("Renombrar %1 ítems…").arg(n), cmd: "rename" },
                 { label: one ? qsTr("Comprimir «%1»").arg(name) : qsTr("Comprimir %1 ítems").arg(n), cmd: "zip" }],
                 one && /\.(zip|tar|tgz|gz|xz|zst|bz2|7z|rar)$/i.test(name) ? [{ label: qsTr("Descomprimir"), cmd: "unzip" }] : [], [
                 { label: qsTr("Duplicar"), cmd: "dup" }, { label: qsTr("Vista rápida"), cmd: "ql", disabled: !one }, { sep: true },
@@ -1145,6 +1220,7 @@ AppWindow {
             return [{ label: qsTr("Nueva carpeta"), cmd: "new" }, paste, { sep: true }, order, { label: qsTr("Usar grupos"), cmd: "sort-grupos", checked: Files.groups }, { sep: true },
                     { label: qsTr("Visualización"), items: [["icons", qsTr("Como iconos")], ["list", qsTr("Como lista")], ["columns", qsTr("Como columnas")], ["gallery", qsTr("Como galería")]].map(v => ({ label: v[1], cmd: "view-" + v[0], checked: win.view === v[0] })) },
                     { label: win.previewPane ? qsTr("Ocultar vista previa") : qsTr("Mostrar vista previa"), cmd: "preview" },
+                    { label: Files.showHidden ? qsTr("Ocultar archivos ocultos") : qsTr("Mostrar archivos ocultos"), cmd: "hidden" },
                     { label: win.pathBar ? qsTr("Ocultar barra de ruta") : qsTr("Mostrar barra de ruta"), cmd: "path" },
                     { label: win.statusBar ? qsTr("Ocultar barra de estado") : qsTr("Mostrar barra de estado"), cmd: "status" }]
         }
@@ -1153,15 +1229,17 @@ AppWindow {
             const paths = win.selPaths()
             if (a === "open") { if (win.subSel !== "") Quick.open(win.subSel); else Files.activate(win.current) }
             else if (a === "ql") ql.show(false)
-            else if (a === "rename") openName("rename")
+            else if (a === "rename") startRename()
             else if (a === "tab") { const i = win.sel; win.newTab(); if (i && i.isDir) Files.open(i.path) }
             else if (a === "tags") tagMenu.show(tagBtn)
             else if (a === "trash") win.trashSel()
-            else if (a === "new") openName("new")
+            else if (a === "new") fx.newFolder()
             else if (a === "copy") { if (paths.length) Quick.copyFiles(paths) }
             else if (a === "copyPath") Quick.copyText(paths.join("\n"))
             else if (a === "paste") { if (!Files.inTrash) Quick.pasteFilesInto(Files.path) }
-            else if (a === "dup") { for (const p of paths) Files.transfer(p, p.substring(0, p.lastIndexOf("/")) || "/", true) }
+            else if (a === "dup") { Files.group(true); for (const p of paths) Files.transfer(p, p.substring(0, p.lastIndexOf("/")) || "/", true); Files.group(false) }
+            else if (a === "undo") fx.undo()
+            else if (a === "hidden") Files.showHidden = !Files.showHidden
             else if (a === "zip") Files.compress(paths)
             else if (a === "unzip") Files.extract(paths[0])
             else if (a === "info") { if (paths.length === 1) info = Quick.fileInfo(paths[0]) }
@@ -1199,62 +1277,66 @@ AppWindow {
                         Icon { anchors.centerIn: parent; name: Icons.closeX; size: 9; color: Theme.textSecondary }
                         MouseArea { id: ixm; anchors.fill: parent; hoverEnabled: true; onClicked: fx.info = null } }
         }
-        function openName(mode) {
-            nameMode = mode
-            nameInput.text = mode === "rename" ? Files.nameAt(win.current) : qsTr("carpeta sin título")
-            nameDialog.open = true
-            nameInput.forceActiveFocus()
-            nameInput.selectAll()
-        }
-        function acceptName() {
-            if (nameMode === "new") Files.newFolder(nameInput.text)
-            else Files.renameAt(win.current, nameInput.text)
-            nameDialog.open = false
-            fx.forceActiveFocus()
-        }
-
-        // Hoja (sheet) para el nombre: baja desde la barra de herramientas, como en macOS
-        Item {
-            id: nameDialog
-            property bool open: false
-            anchors.fill: parent
-            z: 60
-            visible: opacity > 0
-            opacity: open ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durSheet * 0.6) } }
-            SheetScrim { anchors.fill: parent; anchors.topMargin: -win.titlebarHeight; level: 0.4 }
-            MouseArea { anchors.fill: parent; onClicked: { nameDialog.open = false; fx.forceActiveFocus() } }
-            Rectangle {
-                width: 380; height: 152; radius: Theme.sheetRadius; anchors.horizontalCenter: parent.horizontalCenter
-                y: nameDialog.open ? 20 : -40
-                Behavior on y { NumberAnimation { duration: Theme.d(Theme.durSheet); easing: Theme.springSmooth } }
-                color: Theme.popupFill; border.width: 1; border.color: Theme.hairline
-                MouseArea { anchors.fill: parent }
-                Text { x: 20; y: 20; text: fx.nameMode === "new" ? qsTr("Nueva carpeta") : qsTr("Cambiar nombre")
-                       color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 14; font.weight: Font.Bold }
-                Rectangle {
-                    x: 20; y: 50; width: parent.width - 40; height: 30; radius: 8; color: Theme.tileFill
-                    border.width: 2; border.color: Theme.accent
-                    TextInput {
-                        cursorDelegate: TextCursor {}
-                        id: nameInput
-                        anchors.fill: parent; anchors.margins: 7
-                        color: Theme.textPrimary; selectionColor: Theme.textSelection
-                        font.family: Theme.fontFamily; font.pixelSize: 13
-                        onAccepted: fx.acceptName()
-                        Keys.onEscapePressed: { nameDialog.open = false; fx.forceActiveFocus() }
-                    }
+        // Nombre: se cambia en su sitio (iconos, lista y columnas); en Galería no hay sitio y baja una hoja
+        RenameField {
+            id: rename
+            parent: null
+            find: (p) => {
+                const i = Files.rowOf(p)
+                if (win.live === "icons" && i >= 0) { const it = grid.itemAtIndex(i); if (it) return { item: it, x: it.width / 2, y: 75, w: it.width - 2, center: true } }
+                else if (win.live === "list") {
+                    const li = i >= 0 ? list.itemAtIndex(i) : null, it = li ? li.row : win.subRow(p)
+                    if (it) return { item: it, x: 31 + (it.depth || 0) * 16, y: -1, w: Math.max(80, win.colW[0] - 37 - (it.depth || 0) * 16) }
                 }
-                Row {
-                    anchors.right: parent.right; anchors.rightMargin: 20; anchors.bottom: parent.bottom; anchors.bottomMargin: 20; spacing: 8
-                    Rectangle { width: 92; height: 28; radius: 14; color: Theme.tileFill
-                        Text { anchors.centerIn: parent; text: qsTr("Cancelar"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
-                        MouseArea { anchors.fill: parent; onClicked: { nameDialog.open = false; fx.forceActiveFocus() } } }
-                    Rectangle { width: 92; height: 28; radius: 14; color: Theme.accent
-                        Text { anchors.centerIn: parent; text: qsTr("Aceptar"); color: "white"; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.DemiBold }
-                        MouseArea { anchors.fill: parent; onClicked: fx.acceptName() } }
+                else if (win.live === "columns" && i >= 0) { const it = colNow.itemAtIndex(i); if (it) return { item: it, x: 20, y: 0, w: it.width - 24 } }
+                return null
+            }
+            onFinished: (p) => { const i = Files.rowOf(p); if (i >= 0) { win.current = -1; win.current = i } else if (win.subSel !== "") win.subSel = p; Qt.callLater(win.reveal) }
+            onClosed: fx.forceActiveFocus()
+        }
+        function startRename() {
+            const paths = win.selPaths()
+            if (Files.inTrash || !paths.length) return
+            if (paths.length > 1) { manyLoader.active = true; manyLoader.item.begin(paths.slice().sort((a, b) => Files.rowOf(a) - Files.rowOf(b))); return }
+            win.reveal()
+            if (rename.find(paths[0])) rename.begin(paths[0])
+            else { nameInput.text = paths[0].substring(paths[0].lastIndexOf("/") + 1); nameDialog.path = paths[0]; nameDialog.open = true
+                   nameInput.input.forceActiveFocus(); const d = nameInput.text.lastIndexOf("."); nameInput.input.select(0, d > 0 ? d : nameInput.text.length) }
+        }
+        // Carpeta nueva: aparece ya hecha y con el nombre listo para escribirlo
+        function newFolder() {
+            if (Files.inTrash || win.searchAll || win.recents) return
+            const p = Files.createFolder(qsTr("carpeta sin título"))
+            if (p === "") return
+            win.current = -1; win.current = Files.rowOf(p)
+            Qt.callLater(() => { win.reveal(); fx.startRename() })
+        }
+        FileSheet {
+            id: nameDialog
+            property string path: ""
+            function close() { open = false; fx.forceActiveFocus() }
+            anchors.fill: parent; z: 60; topInset: win.titlebarHeight
+            title: qsTr("Cambiar nombre")
+            onRejected: close()
+            onAccepted: { const p = path, n = nameInput.text.trim(); close(); if (Files.renamePath(p, n)) win.current = Files.rowOf(p.substring(0, p.lastIndexOf("/") + 1) + n) }
+            SheetField { id: nameInput; onAccepted: nameDialog.accepted(); onRejected: nameDialog.rejected() }
+        }
+        Loader {
+            id: manyLoader; anchors.fill: parent; z: 60; active: false
+            sourceComponent: RenameSheet {
+                topInset: win.titlebarHeight
+                onRejected: { open = false; fx.forceActiveFocus() }
+                onDone: (names) => {
+                    const old = paths
+                    if (!Files.renameMany(old, names)) return
+                    open = false; fx.forceActiveFocus()
+                    const n = {}; names.forEach((x, i) => n[old[i].substring(0, old[i].lastIndexOf("/") + 1) + x] = true)
+                    win.multi = true; win.picks = n; win.current = Files.rowOf(Object.keys(n)[0]); win.multi = false
                 }
             }
         }
+        Loader { id: gotoLoader; anchors.fill: parent; z: 60; active: false
+                 sourceComponent: GoToSheet { topInset: win.titlebarHeight; onRejected: { open = false; fx.forceActiveFocus() } } }
+        function goToFolder() { gotoLoader.active = true; gotoLoader.item.begin() }
     }
 }

@@ -246,3 +246,17 @@ el modo de una salida virtual).
 - `Sway.frameOf()` quita el margen transparente de las ventanas de BC (32 px; 18 la Terminal) antes de llamar a grim; las esquinas se
   recortan con alfa en `GenieMesh::rounded` y en `image://redonda/encaja/…` (Dock).
 - El genio está activo en todos los niveles y también sin GPU; solo lo apaga «Reducir movimiento».
+
+## Nitidez, 60 fps en las apps y Archivos como el Finder (2026-12-24)
+- **Qt y la escala**: multiplica `sourceSize` por la escala en `image://` y en `.svg`, pero no en `data:` (símbolos de `IconCache`) ni en
+  PNG/JPG de `file://`; ahí se multiplica a mano por `Screen.devicePixelRatio`. `Glass` pide el borde y las esquinas en píxeles reales
+  (`<escala>x_…`) y el desenfoque en lógicos.
+- **Redimensionar**: un dibujo por paso; lo caro (carátulas, degradados, banderolas) se queda como estaba hasta soltar (`AppWindow.resizing`).
+- **Zona opaca**: `Layer.setOpaque()` declara al compositor qué parte de la ventana no deja ver lo de debajo. Solo si la versión menor de Qt
+  coincide con la de compilar; `BC_NO_OPAQUE=1` lo apaga. Con sway 1.9 apenas ahorra; en Hyprland y sway ≥ 1.10 está sin medir.
+- **Archivos**: deshacer (`FileBrowser::undo`) es común a todas las vistas del proceso, 50 pasos; lo creado o copiado va a la papelera, nunca
+  se borra. Renombrar varios pasa por nombres provisionales: o todos o ninguno. `RenameField` es una sola caja por ventana.
+- **Carpetas con resorte**: 0,62 s y dos parpadeos. Al abrirse, el elemento arrastrado deja de existir: `DragTracker` sigue el puntero con un
+  filtro de eventos de la ventana. Sin destino, se vuelve a la carpeta de partida.
+- **Bloq Mayús** (`capslock.h`): se lee la luz del teclado en `/sys/class/leds`; sin luz, no hay aviso.
+- Probado con ratón y teclado virtuales en sway (iconos, lista, subcarpetas y columnas) y con `archivosDeshacer` en `tst_shell`.

@@ -16,13 +16,15 @@ Rectangle {
     }
     antialiasing: true
     property bool on: true
-    opacity: on ? 1 : 0
+    // Sin el foco no hay cursor (ni temporizador): Qt no esconde el de los delegados y salían dos a la vez
+    readonly property bool shown: !parent || parent.cursorVisible !== false
+    opacity: on && shown ? 1 : 0
     Behavior on opacity { enabled: !Theme.reduced; NumberAnimation { duration: Theme.tFast; easing.type: Easing.InOutQuad } }
     function wake() { on = true; blink.restart() }
     Timer {
         id: blink
         interval: 530; repeat: true
-        running: c.visible && Qt.application.state === Qt.ApplicationActive
+        running: c.visible && c.shown && Qt.application.state === Qt.ApplicationActive
         onRunningChanged: c.on = true
         onTriggered: c.on = !c.on
     }

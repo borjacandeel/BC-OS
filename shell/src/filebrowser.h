@@ -23,6 +23,10 @@ class FileBrowser : public QAbstractListModel {
     Q_PROPERTY(QString sortKey READ sortKey WRITE setSortKey NOTIFY sortChanged)
     Q_PROPERTY(bool sortDesc READ sortDesc WRITE setSortDesc NOTIFY sortChanged)
     Q_PROPERTY(bool groups READ groups WRITE setGroups NOTIFY sortChanged)
+    // Archivos ocultos a la vista (⇧⌘.), recordado como el orden
+    Q_PROPERTY(bool showHidden READ showHidden WRITE setShowHidden NOTIFY hiddenChanged)
+    // Deshacer (⌘Z): lo último que se movió, copió, renombró, creó o tiró, en cualquier ventana de este programa
+    Q_PROPERTY(QString undoLabel READ undoLabel NOTIFY undoChanged)
     Q_PROPERTY(bool working READ working NOTIFY workChanged)
     Q_PROPERTY(double workProgress READ workProgress NOTIFY workChanged)
     Q_PROPERTY(QString workLabel READ workLabel NOTIFY workChanged)
@@ -46,6 +50,17 @@ public:
     void setSortDesc(bool d) { if (d != m_desc) applySort(m_sort, d, m_groups); }
     void setGroups(bool g) { if (g != m_groups) applySort(m_sort, m_desc, g); }
     Q_INVOKABLE void sortBy(const QString &key);          // clic en una columna: la misma invierte el sentido
+    bool showHidden() const { return m_hidden; }
+    void setShowHidden(bool h);
+    QString undoLabel() const;
+    Q_INVOKABLE void group(bool begin);                    // varias operaciones seguidas se deshacen juntas
+    Q_INVOKABLE bool undo();
+    Q_INVOKABLE QString createFolder(const QString &name);  // ruta de la carpeta creada ("" si no se pudo)
+    Q_INVOKABLE bool goTo(const QString &text);            // «Ir a la carpeta»: ruta con ~ o relativa; si es un archivo, abre su carpeta
+    Q_INVOKABLE QString expand(const QString &text) const;
+    Q_INVOKABLE QStringList complete(const QString &text) const;   // carpetas que empiezan por lo escrito
+    Q_INVOKABLE bool renamePath(const QString &path, const QString &newName);
+    Q_INVOKABLE bool renameMany(const QStringList &paths, const QStringList &names);
     Q_INVOKABLE void restoreSort();                        // recupera el orden guardado y, desde ahí, lo recuerda
     Q_INVOKABLE int rowOf(const QString &path) const;
     static QString whenText(const QDateTime &t, const QDate &today, bool h24);   // «hoy, 8:30 p. m.», «18 dic 2026, 6:21 p. m.»
@@ -105,6 +120,8 @@ signals:
     void countChanged();
     void workChanged();
     void sortChanged();
+    void hiddenChanged();
+    void undoChanged();
 
 private:
     void load(const QString &path);
@@ -113,7 +130,7 @@ private:
     void applySort(const QString &key, bool desc, bool groups);
     QString sectionOf(const QFileInfo &fi) const;
     QString m_sort = QStringLiteral("nombre");
-    bool m_desc = false, m_groups = false, m_keepSort = false, m_h24 = false;
+    bool m_hidden = false, m_desc = false, m_groups = false, m_keepSort = false, m_h24 = false;
     QString m_path, m_filter, m_tagFilter;
     QString m_appliedTag;   // filtro de etiqueta con el que se cargó la lista (para no recargar si no cambia nada)
     bool m_available = false;

@@ -39,6 +39,8 @@
 #include "clipboardhistory.h"
 #include "updatechecker.h"
 #include "sessionlist.h"
+#include "capslock.h"
+#include "dragtrack.h"
 #include "filebrowser.h"
 #include "imagelab.h"
 #include "fingerprints.h"
@@ -209,6 +211,9 @@ int main(int argc, char *argv[]) {
     NotificationClient notifClient;
     AppActions actions(appName);
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Quick", &quickTools);
+    qmlRegisterType<CapsLock>("BCShell", 1, 0, "CapsLock");
+    DragTracker dragTracker;
+    qmlRegisterSingletonInstance("BCShell", 1, 0, "DragTracker", &dragTracker);
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Render", RenderEngine::instance());   // también en las apps (Archivos: búsqueda, abrir)
     if (!appMode) {
         notifications.setDnd(status.dnd());

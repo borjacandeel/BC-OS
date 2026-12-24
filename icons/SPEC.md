@@ -249,6 +249,7 @@ El Dock usa el tema MacOS-Like (terceros, GPL) en `shell/assets/apps/`. Los icon
 - `bc-restore` (Instantáneas): tres capas isométricas (dos de vidrio blanco .12/.2 y la actual en violeta `#B49CFF`→`#6B4FE0` con canto `#4F5BDB`) y una insignia blanca con flecha antihoraria y manecillas. Sin flecha que rodee un reloj (no recordar a apps de Apple).
 
 - `preferences-system` (Ajustes): loseta gris del tema (`#A9A9AF`→`#616065`), corona de 24 dientes (raíz 318, punta 368, hueco 240) y, dentro de un rebaje oscuro, rueda de 14 dientes (raíz 164, punta 200) con seis ventanas. Cada pieza en relieve: sombra, canto de 10–13, cara con degradado vertical y bisel claro arriba y oscuro abajo.
+- `application-default` (app sin icono propio): sale en Dock, Aplicaciones, Spotlight, selector y Mission Control cuando el programa no trae icono. Lo escribe `icons/scripts/authoring/app-default.mjs`.
 - `multimedia-photo-viewer` (Vista previa): loseta azul del tema (`#ACCFFF`→`#457AFF`), tres fotografías apiladas (13°, -15° y -5°) y lupa de mango a 45° (cristal r 170, aro hasta r 206). El paisaje se ve ampliado dentro del cristal con paths cerrados por su propio arco (sin `clipPath`).
 
 ### 7.9 Cursor de espera (v0.3)

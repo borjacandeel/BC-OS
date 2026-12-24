@@ -23,7 +23,16 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 - **Carpetas y listas vacías** con su dibujo y qué hacer, en vez de una línea de texto.
 - **`bc-diagnostico`**: un informe de arranque, apagado, gráfica, pantallas, vídeo y memoria, sin datos personales, para ver qué frena a un equipo.
 
+- **Archivos, más Finder**: Intro cambia el nombre en su sitio (⌘O o ⌘↓ abren), varios archivos se renombran a la vez con un ejemplo a la vista, ⌘Z deshace (mover, copiar, renombrar, papelera), ⇧⌘G «Ir a la carpeta», ⇧⌘. enseña los ocultos, y al mantener un archivo sobre una carpeta esta se abre para soltarlo dentro.
+- **Bloq Mayús** se avisa en los campos de contraseña, y lo que eliges en un menú parpadea antes de cerrarse.
+- Las apps sin icono propio salen con una baldosa del mismo estilo que las demás.
+- Si una carpeta cambia mientras la miras, se quedan lo elegido y las carpetas desplegadas.
+
+**Más nítido**
+- **Todo con los píxeles exactos de la pantalla** (125 %, 150 % y Retina): cristal, iconos, miniaturas, carátulas y fondos. Los iconos de terceros ya no salen con dientes de sierra.
+
 **Más rápido**
+- **Ventanas más fluidas al cambiar de tamaño**, y Calendario, Aplicaciones y Mission Control sin tirones: con un cuarto de un núcleo, la vista de año pasa de 125 a 18 ms y abrir Aplicaciones de 118 a 16 ms.
 - **Las actualizaciones bajan solo lo que cambia**: los fondos (48 MB) van en su propio paquete y lo que no cambia no se vuelve a descargar.
 - **Archivos abre las carpetas grandes un 30 % antes** (1 560 elementos: de 39 a 27 ms el primer fotograma) y todas las listas largas reutilizan sus filas.
 - **El escritorio ocupa menos** (de 24,6 a 20,3 MB) y se va leyendo del disco mientras escribes la contraseña.

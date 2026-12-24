@@ -134,6 +134,7 @@ AppWindow {
                             font.family: Theme.fontFamily; font.pixelSize: 13; clip: true; echoMode: fld.secret ? TextInput.Password : TextInput.Normal
                             selectByMouse: true
                             Text { x: 2; visible: !parent.text; text: fld.placeholder; color: Theme.textSecondary; font: parent.font } }
+                CapsMark { input: fld.secret ? inp : null; anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter }
             }
         }
         component Choice: Rectangle {

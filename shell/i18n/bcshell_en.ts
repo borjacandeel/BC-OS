@@ -511,6 +511,14 @@
         <source>Instalar BC OS</source>
         <translation>Install BC OS</translation>
     </message>
+    <message>
+        <source>Mostrar u ocultar archivos ocultos</source>
+        <translation>Show or Hide Hidden Files</translation>
+    </message>
+    <message>
+        <source>Ir a la carpeta…</source>
+        <translation>Go to Folder…</translation>
+    </message>
 </context>
 <context>
     <name>AssistantCore</name>
@@ -1279,6 +1287,13 @@
     <message>
         <source>Todo el día</source>
         <translation>All day</translation>
+    </message>
+</context>
+<context>
+    <name>CapsMark</name>
+    <message>
+        <source>Bloq Mayús activado</source>
+        <translation>Caps Lock is on</translation>
     </message>
 </context>
 <context>
@@ -2387,6 +2402,41 @@
         <source>Este sistema de archivos no admite etiquetas</source>
         <translation>This file system doesn’t support tags</translation>
     </message>
+    <message>
+        <source>No se pudo deshacer del todo: algo ha cambiado desde entonces</source>
+        <translation>Couldn’t undo everything: something has changed since</translation>
+    </message>
+    <message>
+        <source>Nueva carpeta</source>
+        <translation>New folder</translation>
+    </message>
+    <message>
+        <source>Renombrar</source>
+        <translation>Rename</translation>
+    </message>
+    <message>
+        <source>Copiar</source>
+        <translation>Copy</translation>
+    </message>
+    <message>
+        <source>Mover</source>
+        <translation>Move</translation>
+    </message>
+    <message>
+        <source>Mover a la papelera</source>
+        <translation>Move to Trash</translation>
+    </message>
+</context>
+<context>
+    <name>FileSheet</name>
+    <message>
+        <source>Aceptar</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
 </context>
 <context>
     <name>FilesApp</name>
@@ -2533,10 +2583,6 @@
     <message>
         <source>1 de %1 seleccionado</source>
         <translation>1 of %1 selected</translation>
-    </message>
-    <message>
-        <source>%2 de %1 seleccionados</source>
-        <translation>%2 of %1 selected</translation>
     </message>
     <message>
         <source>1 ítem</source>
@@ -2735,14 +2781,6 @@
         <translation>Rename</translation>
     </message>
     <message>
-        <source>Cancelar</source>
-        <translation>Cancel</translation>
-    </message>
-    <message>
-        <source>Aceptar</source>
-        <translation>OK</translation>
-    </message>
-    <message>
         <source>Rojo</source>
         <translation>Red</translation>
     </message>
@@ -2781,6 +2819,22 @@
     <message>
         <source>Arrastra archivos aquí para guardarlos.</source>
         <translation>Drag files here to keep them.</translation>
+    </message>
+    <message>
+        <source>Renombrar %1 ítems…</source>
+        <translation>Rename %1 Items…</translation>
+    </message>
+    <message>
+        <source>Ocultar archivos ocultos</source>
+        <translation>Hide Hidden Files</translation>
+    </message>
+    <message>
+        <source>Mostrar archivos ocultos</source>
+        <translation>Show Hidden Files</translation>
+    </message>
+    <message>
+        <source>%1 de %2 seleccionados</source>
+        <translation>%1 of %2 selected</translation>
     </message>
 </context>
 <context>
@@ -2902,6 +2956,25 @@
     <message>
         <source>Forzar salida</source>
         <translation>Force Quit</translation>
+    </message>
+</context>
+<context>
+    <name>GoToSheet</name>
+    <message>
+        <source>Ir a la carpeta</source>
+        <translation>Go to Folder</translation>
+    </message>
+    <message>
+        <source>Ir</source>
+        <translation>Go</translation>
+    </message>
+    <message>
+        <source>Ruta, por ejemplo ~/Documentos</source>
+        <translation>Path, for example ~/Documents</translation>
+    </message>
+    <message>
+        <source>No se encuentra la carpeta</source>
+        <translation>The folder can’t be found</translation>
     </message>
 </context>
 <context>
@@ -4693,6 +4766,69 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Sin recordatorios completados</source>
         <translation>No Completed Reminders</translation>
+    </message>
+</context>
+<context>
+    <name>RenameSheet</name>
+    <message>
+        <source>Renombrar %1 ítems</source>
+        <translation>Rename %1 Items</translation>
+    </message>
+    <message>
+        <source>Renombrar</source>
+        <translation>Rename</translation>
+    </message>
+    <message>
+        <source>Archivo</source>
+        <translation>File</translation>
+    </message>
+    <message>
+        <source>Reemplazar texto</source>
+        <translation>Replace Text</translation>
+    </message>
+    <message>
+        <source>Añadir texto</source>
+        <translation>Add Text</translation>
+    </message>
+    <message>
+        <source>Formato</source>
+        <translation>Format</translation>
+    </message>
+    <message>
+        <source>Buscar:</source>
+        <translation>Find:</translation>
+    </message>
+    <message>
+        <source>Añadir:</source>
+        <translation>Add:</translation>
+    </message>
+    <message>
+        <source>Nombre:</source>
+        <translation>Name:</translation>
+    </message>
+    <message>
+        <source>Reemplazar por:</source>
+        <translation>Replace with:</translation>
+    </message>
+    <message>
+        <source>Empezar en:</source>
+        <translation>Start at:</translation>
+    </message>
+    <message>
+        <source>Dónde:</source>
+        <translation>Where:</translation>
+    </message>
+    <message>
+        <source>Después del nombre</source>
+        <translation>After name</translation>
+    </message>
+    <message>
+        <source>Antes del nombre</source>
+        <translation>Before name</translation>
+    </message>
+    <message>
+        <source>Ejemplo: %1</source>
+        <translation>Example: %1</translation>
     </message>
 </context>
 <context>

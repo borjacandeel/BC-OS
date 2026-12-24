@@ -511,6 +511,14 @@
         <source>Instalar BC OS</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Mostrar u ocultar archivos ocultos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ir a la carpeta…</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AssistantCore</name>
@@ -1278,6 +1286,13 @@
     </message>
     <message>
         <source>Todo el día</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CapsMark</name>
+    <message>
+        <source>Bloq Mayús activado</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2387,6 +2402,41 @@
         <source>Este sistema de archivos no admite etiquetas</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>No se pudo deshacer del todo: algo ha cambiado desde entonces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nueva carpeta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Renombrar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copiar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mover</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mover a la papelera</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FileSheet</name>
+    <message>
+        <source>Aceptar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>FilesApp</name>
@@ -2532,10 +2582,6 @@
     </message>
     <message>
         <source>1 de %1 seleccionado</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>%2 de %1 seleccionados</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2735,14 +2781,6 @@
         <translation>Cambiar nombre</translation>
     </message>
     <message>
-        <source>Cancelar</source>
-        <translation>Cancelar</translation>
-    </message>
-    <message>
-        <source>Aceptar</source>
-        <translation>Aceptar</translation>
-    </message>
-    <message>
         <source>Rojo</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2780,6 +2818,22 @@
     </message>
     <message>
         <source>Arrastra archivos aquí para guardarlos.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Renombrar %1 ítems…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ocultar archivos ocultos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mostrar archivos ocultos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 de %2 seleccionados</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2901,6 +2955,25 @@
     </message>
     <message>
         <source>Forzar salida</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>GoToSheet</name>
+    <message>
+        <source>Ir a la carpeta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ir</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ruta, por ejemplo ~/Documentos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se encuentra la carpeta</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4684,6 +4757,69 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Sin recordatorios completados</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RenameSheet</name>
+    <message>
+        <source>Renombrar %1 ítems</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Renombrar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Archivo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reemplazar texto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir texto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Formato</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buscar:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nombre:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reemplazar por:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Empezar en:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dónde:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Después del nombre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Antes del nombre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ejemplo: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

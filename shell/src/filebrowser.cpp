@@ -158,6 +158,14 @@ void FileBrowser::restoreSort() {
     QSettings s("BC-OS", "bc-shell");
     applySort(s.value("archivosOrden", "nombre").toString(), s.value("archivosDescendente", false).toBool(), s.value("archivosGrupos", false).toBool());
     m_keepSort = true;
+    setShowHidden(s.value("archivosOcultos", false).toBool());
+}
+void FileBrowser::setShowHidden(bool h) {
+    if (h == m_hidden) return;
+    m_hidden = h;
+    if (m_keepSort) QSettings("BC-OS", "bc-shell").setValue("archivosOcultos", h);
+    emit hiddenChanged();
+    if (!m_path.isEmpty()) reload();
 }
 int FileBrowser::rowOf(const QString &path) const {
     for (int i = 0; i < m_items.size(); ++i) if (m_items.at(i).absoluteFilePath() == path) return i;
@@ -181,7 +189,7 @@ void FileBrowser::load(const QString &path) {
     const QString clean = QDir::cleanPath(path);
     QDir d(clean);
     const bool available = d.exists() && d.isReadable();
-    const QFileInfoList fresh = available ? d.entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot,
+    const QFileInfoList fresh = available ? d.entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot | (m_hidden ? QDir::Hidden : QDir::Filter(0)),
                                                             QDir::DirsFirst | QDir::IgnoreCase | QDir::Name)
                                           : QFileInfoList();
     // Recarga periódica (escritorio cada 4 s, papelera del Dock cada 5 s): si nada ha cambiado, no se toca el modelo.
@@ -266,31 +274,155 @@ bool moveAny(const QString &from, const QString &to) {
     if (QDir().rename(from, to)) return true;
     return QProcess::execute("mv", {"--", from, to}) == 0;  // entre sistemas de archivos distintos
 }
+// Cambia varios nombres a la vez pasando por nombres provisionales: así «1, 2, 3» → «2, 3, 4» no choca consigo mismo.
+// O todos o ninguno.
+bool renameAll(const QStringList &from, const QStringList &to) {
+    QStringList mid;
+    const QString mark = QStringLiteral("/.bc-renombrar-%1-").arg(QDateTime::currentMSecsSinceEpoch());
+    bool ok = true;
+    for (int i = 0; i < from.size() && ok; ++i) {
+        const QString m = QFileInfo(from.at(i)).absolutePath() + mark + QString::number(i);
+        ok = QDir().rename(from.at(i), m);
+        if (ok) mid << m;
+    }
+    int done = 0;
+    for (; ok && done < mid.size(); ++done) ok = !QFileInfo::exists(to.at(done)) && QDir().rename(mid.at(done), to.at(done));
+    if (ok) return true;
+    if (mid.size() == from.size()) --done;                  // el que ha fallado sigue en su nombre provisional
+    for (int i = 0; i < done; ++i) QDir().rename(to.at(i), mid.at(i));
+    for (int i = 0; i < mid.size(); ++i) QDir().rename(mid.at(i), from.at(i));
+    return false;
+}
+// Lo hecho, para poder deshacerlo. Común a todas las vistas del programa (lista, columnas y carpetas desplegadas)
+struct Step { QString from, to, extra; };                   // from vacío: «to» es nuevo · extra: ficha .trashinfo
+struct Done { QString label; QList<Step> steps; };
+QList<Done> s_done;
+int s_group = 0;
+bool s_open = false;                                        // el grupo ya tiene su entrada
+void note(const QString &label, const Step &st) {
+    if (s_group > 0 && s_open && !s_done.isEmpty()) { s_done.last().steps << st; return; }
+    s_done << Done{label, {st}};
+    s_open = s_group > 0;
+    if (s_done.size() > 50) s_done.removeFirst();
+}
 }  // namespace
+
+QString FileBrowser::undoLabel() const { return s_done.isEmpty() ? QString() : s_done.last().label; }
+void FileBrowser::group(bool begin) { s_group = begin ? s_group + 1 : qMax(0, s_group - 1); if (begin && s_group == 1) s_open = false; }
+bool FileBrowser::undo() {
+    if (s_done.isEmpty()) return false;
+    const Done d = s_done.takeLast();
+    bool all = true;
+    // Varios renombrados a la vez: se deshacen a la vez (pueden haberse intercambiado los nombres)
+    if (d.steps.size() > 1 && std::all_of(d.steps.cbegin(), d.steps.cend(), [](const Step &st) {
+            return !st.from.isEmpty() && st.extra.isEmpty() && QFileInfo(st.from).absolutePath() == QFileInfo(st.to).absolutePath(); })) {
+        QStringList now, was;
+        for (const Step &st : d.steps) { now << st.to; was << st.from; }
+        all = renameAll(now, was);
+    } else for (int i = d.steps.size() - 1; i >= 0; --i) {
+        const Step &st = d.steps.at(i);
+        const QFileInfo now(st.to);
+        if (!now.exists() && !now.isSymLink()) { all = false; continue; }
+        if (st.from.isEmpty()) {                            // creado o copiado: a la papelera, nunca se borra
+            const int n = s_done.size();
+            all = trashFile(st.to) && all;
+            while (s_done.size() > n) s_done.removeLast();  // deshacer no se apunta
+            continue;
+        }
+        QDir().mkpath(QFileInfo(st.from).absolutePath());
+        if (QFileInfo::exists(st.from) || QFileInfo(st.from).isSymLink() || !moveAny(st.to, st.from)) { all = false; continue; }
+        if (!st.extra.isEmpty()) QFile::remove(st.extra);
+    }
+    if (!all) emit operationFailed(tr("No se pudo deshacer del todo: algo ha cambiado desde entonces"));
+    reload();
+    emit undoChanged();
+    return all;
+}
+
+QString FileBrowser::expand(const QString &text) const {
+    QString t = text.trimmed();
+    if (t.startsWith("file://")) t = QUrl(t).toLocalFile();
+    if (t == "~" || t.startsWith("~/")) t = QDir::homePath() + t.mid(1);
+    if (t.isEmpty()) return {};
+    return t.startsWith('/') ? t : m_path + "/" + t;
+}
+bool FileBrowser::goTo(const QString &text) {
+    const QString p = QDir::cleanPath(expand(text));
+    const QFileInfo fi(p);
+    if (text.trimmed().isEmpty() || !fi.exists()) return false;
+    open(fi.isDir() ? p : fi.absolutePath());
+    return true;
+}
+QStringList FileBrowser::complete(const QString &text) const {
+    const QString p = expand(text);
+    if (p.isEmpty()) return {};
+    const int cut = p.lastIndexOf('/');
+    const QString dir = p.left(cut + 1), head = p.mid(cut + 1);
+    QStringList out;
+    const auto flags = QDir::Dirs | QDir::NoDotAndDotDot | (head.startsWith('.') ? QDir::Hidden : QDir::Filter(0));
+    for (const QString &n : QDir(dir).entryList(flags, QDir::IgnoreCase | QDir::LocaleAware | QDir::Name)) {
+        if (!n.startsWith(head, Qt::CaseInsensitive)) continue;
+        out << dir + n;
+        if (out.size() >= 8) break;
+    }
+    return out;
+}
 
 QString FileBrowser::trashPath() const { return dataHome() + "/Trash/files"; }
 bool FileBrowser::inTrash() const { return m_path == QDir::cleanPath(trashPath()); }
 void FileBrowser::openTrash() { QDir().mkpath(trashPath()); QDir().mkpath(dataHome() + "/Trash/info"); open(trashPath()); }
 QString FileBrowser::nameAt(int row) const { return row >= 0 && row < m_items.size() ? m_items.at(row).fileName() : QString(); }
 
-bool FileBrowser::newFolder(const QString &name) {
+QString FileBrowser::createFolder(const QString &name) {
     const QString n = name.trimmed();
-    if (n.isEmpty() || n.contains('/')) { emit operationFailed(tr("Nombre no válido")); return false; }
-    if (!QDir(m_path).mkdir(uniqueName(QDir(m_path), n))) { emit operationFailed(tr("No se pudo crear la carpeta")); return false; }
+    if (n.isEmpty() || n.contains('/')) { emit operationFailed(tr("Nombre no válido")); return {}; }
+    const QString made = uniqueName(QDir(m_path), n);
+    if (!QDir(m_path).mkdir(made)) { emit operationFailed(tr("No se pudo crear la carpeta")); return {}; }
+    note(tr("Nueva carpeta"), {QString(), QDir(m_path).filePath(made), QString()}); emit undoChanged();
+    reload();
+    return QDir(m_path).filePath(made);
+}
+bool FileBrowser::newFolder(const QString &name) { return !createFolder(name).isEmpty(); }
+
+bool FileBrowser::renameAt(int row, const QString &newName) {
+    return row >= 0 && row < m_items.size() && renamePath(m_items.at(row).absoluteFilePath(), newName);
+}
+bool FileBrowser::renamePath(const QString &path, const QString &newName) {
+    const QFileInfo fi(path);
+    if (!fi.exists() && !fi.isSymLink()) return false;
+    const QString n = newName.trimmed();
+    if (n.isEmpty() || n.contains('/') || n == "." || n == "..") { emit operationFailed(tr("Nombre no válido")); return false; }
+    if (n == fi.fileName()) return true;
+    const QString to = fi.absolutePath() + "/" + n;
+    // (en una memoria FAT, cambiar solo mayúsculas es el mismo archivo: se deja)
+    if (QFileInfo::exists(to) && QFileInfo(to).canonicalFilePath() != fi.canonicalFilePath()) { emit operationFailed(tr("Ya existe un elemento con ese nombre")); return false; }
+    if (!QDir().rename(fi.absoluteFilePath(), to)) { emit operationFailed(tr("No se pudo cambiar el nombre")); return false; }
+    note(tr("Renombrar"), {fi.absoluteFilePath(), to, QString()}); emit undoChanged();
     reload();
     return true;
 }
-
-bool FileBrowser::renameAt(int row, const QString &newName) {
-    if (row < 0 || row >= m_items.size()) return false;
-    const QString n = newName.trimmed();
-    if (n.isEmpty() || n.contains('/')) { emit operationFailed(tr("Nombre no válido")); return false; }
-    const QFileInfo fi = m_items.at(row);
-    if (n == fi.fileName()) return true;
-    if (QFileInfo::exists(fi.absolutePath() + "/" + n)) { emit operationFailed(tr("Ya existe un elemento con ese nombre")); return false; }
-    if (!QDir().rename(fi.absoluteFilePath(), fi.absolutePath() + "/" + n)) { emit operationFailed(tr("No se pudo cambiar el nombre")); return false; }
+// Renombrar varios de una vez
+bool FileBrowser::renameMany(const QStringList &paths, const QStringList &names) {
+    if (paths.isEmpty() || paths.size() != names.size()) return false;
+    QStringList to;
+    for (int i = 0; i < paths.size(); ++i) {
+        const QString n = names.at(i).trimmed(), t = QFileInfo(paths.at(i)).absolutePath() + "/" + n;
+        if (n.isEmpty() || n.contains('/') || n == "." || n == "..") { emit operationFailed(tr("Nombre no válido")); return false; }
+        if (to.contains(t) || (QFileInfo::exists(t) && !paths.contains(t))) { emit operationFailed(tr("Ya existe un elemento con ese nombre")); return false; }
+        to << t;
+    }
+    QStringList a, b;
+    for (int i = 0; i < paths.size(); ++i) if (paths.at(i) != to.at(i)) { a << paths.at(i); b << to.at(i); }
+    const bool ok = renameAll(a, b);
+    if (ok) {
+        group(true);
+        for (int i = 0; i < a.size(); ++i) note(tr("Renombrar"), {a.at(i), b.at(i), QString()});
+        group(false);
+    }
+    if (!ok) emit operationFailed(tr("No se pudo cambiar el nombre"));
     reload();
-    return true;
+    emit undoChanged();
+    return ok;
 }
 
 // Unidad externa a la que pertenece una ruta (UDisks monta en /run/media/<usuario>/<nombre>)
@@ -322,6 +454,7 @@ bool FileBrowser::transfer(const QString &srcPath, const QString &dir, bool copy
     if (copy) ok = QProcess::execute("cp", {"-a", "--", src, to}) == 0;
     else ok = moveAny(src, to);
     if (!ok) { emit operationFailed(copy ? tr("No se pudo copiar") : tr("No se pudo mover")); return false; }
+    note(copy ? tr("Copiar") : tr("Mover"), {copy ? QString() : src, to, QString()}); emit undoChanged();
     reload();
     return true;
 }
@@ -348,6 +481,7 @@ bool FileBrowser::trashFile(const QString &src) {
         emit operationFailed(tr("No se pudo mover a la papelera"));
         return false;
     }
+    note(tr("Mover a la papelera"), {fi.absoluteFilePath(), files.filePath(name), info.filePath(name + ".trashinfo")}); emit undoChanged();
     reload();
     return true;
 }

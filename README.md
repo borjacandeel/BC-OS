@@ -45,7 +45,7 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
 - **Mission Control** con escritorios («+», arrastrar ventanas entre escritorios) y **selector de apps**.
 - Minimizar al Dock con **efecto genio**, en todos los equipos (también sin 3D).
 - **Control Center** (Wi-Fi, Bluetooth, red, Concentración, mosaico, aspecto, captura, bloqueo, portapapeles, brillo, sonido, reproducción) y **Centro de notificaciones** (historial, tiempo, baterías y calendario).
-- **Archivos** como el Finder: barra lateral de borde a borde, vistas de iconos/lista/columnas/galería, agrupar, compartir, Vista rápida, etiquetas, pestañas, barra de ruta y búsqueda.
+- **Archivos** como el Finder: barra lateral de borde a borde, vistas de iconos/lista/columnas/galería, agrupar, compartir, Vista rápida, etiquetas, pestañas, barra de ruta y búsqueda; renombrar en su sitio o varios a la vez, deshacer con ⌘Z, «Ir a la carpeta» (⇧⌘G), ocultos (⇧⌘.) y carpetas que se abren al mantener algo encima.
 - **Calendario** con día, semana, mes y año, calendarios por colores y festivos de España.
 - **Ajustes del Sistema** como macOS 27: General con subpáginas, Almacenamiento, Accesibilidad, Barra de menús, Aspecto, Escritorio y Dock, Pantallas…
 - **«Novedades»** tras cada actualización y confeti al completar el último recordatorio.
@@ -197,6 +197,9 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
 <tr>
     <td width="50%"><img src="docs/escritorio/capturas/59-vista-rapida-texto.jpg" alt="Vista rápida de un texto"><br><sub><b>Vista rápida</b>: Espacio sobre un archivo y se lee sin abrir ninguna app.</sub></td>
     <td width="50%"><img src="docs/escritorio/capturas/60-genio.jpg" alt="Efecto genio al minimizar"><br><sub><b>Efecto genio</b>: la ventana se curva, se estira hasta el Dock y acaba siendo su miniatura.</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/escritorio/capturas/61-renombrar-varios.jpg" width="50%" alt="Renombrar varios archivos a la vez"><br><sub><b>Renombrar varios</b>: reemplazar, añadir texto o numerar, con el resultado a la vista.</sub></td>
   </tr>
 </table>
 
@@ -615,6 +618,22 @@ Comparación con los tiempos de macOS (fuentes públicas):
 
 60 Hz; se reproduce con `python3 tools/bench/curvas.py`. Banco de fotogramas reales del shell:
 `BC_PERF=tools/bench/fluidez.guion bc-shell` + `tools/bench/fluidez.py` (latencia, huecos y coste por fotograma).
+
+### Apps a 60 fps
+
+Peor parón de cada acción en una sesión real a 1920×1080, sin tarjeta gráfica y **con un cuarto de la potencia** de un núcleo doble
+(se mide con `tools/bench/apps60.py`, que además busca imágenes que no salgan con los píxeles exactos de la pantalla):
+
+| Qué | Antes | Ahora |
+|---|---|---|
+| Calendario ▸ Año | 125 ms | 18 ms (63 fps) |
+| Calendario ▸ Mes | 113 ms | 23 ms |
+| Abrir Aplicaciones | 118 ms | 16 ms (60 fps) |
+| Escribir en Spotlight | 139 ms | 45–84 ms |
+| Desplazar una carpeta de fotos | 54,6 fps | 58 fps |
+| Abrir Mission Control | 54 fps | 57 fps |
+
+Falta medirlo en la GT 710.
 
 ### Rendimiento 0.9.30
 

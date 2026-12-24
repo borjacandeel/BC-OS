@@ -12,7 +12,7 @@ Column {
     property real base: 0
     property real rowWidth: 400
     property bool ready: false          // el modelo arranca en Inicio: sin filas hasta abrir la carpeta (si no, se anidaría sin fin)
-    FileModel { id: fm; sortKey: Files.sortKey; sortDesc: Files.sortDesc; Component.onCompleted: { open(tree.path); tree.ready = true } }
+    FileModel { id: fm; showHidden: Files.showHidden; sortKey: Files.sortKey; sortDesc: Files.sortDesc; Component.onCompleted: { open(tree.path); tree.ready = true } }
     Repeater {
         model: tree.ready ? fm : null
         delegate: Column {
@@ -27,7 +27,11 @@ Column {
             required property string filePath
             readonly property bool open: tree.host.expanded[filePath] === true
             width: tree.rowWidth
+            opacity: tr.name[0] === "." ? 0.55 : 1
             FileRow {
+                id: trow
+                Component.onCompleted: tree.host.subRows[tr.filePath] = trow
+                Component.onDestruction: if (tree.host.subRows[tr.filePath] === trow) delete tree.host.subRows[tr.filePath]
                 host: tree.host; width: tree.rowWidth; depth: tree.depth; name: tr.name; kind: tr.kind; path: tr.filePath; when: tr.modifiedText; size: tr.sizeText; mime: tr.mime; tags: tr.tags
                 selected: tree.host.subSel === tr.filePath; open: tr.open; odd: Math.round((tree.base + tr.y) / 20) % 2 === 1
                 onToggle: tree.host.toggleExpand(tr.filePath)

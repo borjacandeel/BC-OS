@@ -78,7 +78,7 @@ Item {
                 cursorDelegate: TextCursor {}
                 id: pw
                 anchors.left: parent.left
-                anchors.right: go.left
+                anchors.right: capsM.left
                 anchors.leftMargin: 18
                 anchors.rightMargin: 6
                 anchors.verticalCenter: parent.verticalCenter
@@ -102,6 +102,7 @@ Item {
                 }
             }
 
+            CapsMark { id: capsM; input: pw; color: Qt.rgba(1, 1, 1, 0.85); anchors.right: go.left; anchors.rightMargin: on ? 4 : 0; anchors.verticalCenter: parent.verticalCenter }
             Rectangle {
                 id: go
                 anchors.right: parent.right

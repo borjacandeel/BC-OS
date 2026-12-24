@@ -25,7 +25,7 @@ target_link_libraries(bccommon PUBLIC Qt6::Core Qt6::Gui)
 add_library(bcrender STATIC src/renderengine.h src/renderengine.cpp)
 target_link_libraries(bcrender PUBLIC Qt6::Core Qt6::Gui Qt6::Quick Qt6::DBus)
 
-qt_add_executable(bc-shell src/main.cpp src/burstmouse.h src/miniprovider.h src/miniprovider.cpp src/iconshape.cpp src/launcher.h src/launcher.cpp src/espera.h src/espera.cpp src/filebrowser.h src/filebrowser.cpp
+qt_add_executable(bc-shell src/main.cpp src/burstmouse.h src/dragtrack.h src/capslock.h src/miniprovider.h src/miniprovider.cpp src/iconshape.cpp src/launcher.h src/launcher.cpp src/espera.h src/espera.cpp src/filebrowser.h src/filebrowser.cpp
     src/pamauth.h src/pamauth.cpp src/systemstatus.h src/systemstatus.cpp src/sysbus.h src/sysbus.cpp src/mpris.h src/mpris.cpp src/volumes.h src/volumes.cpp src/peek.h src/peek.cpp src/pulse.h src/pulse.cpp
     src/notifications.h src/notifications.cpp src/sysmonitor.h src/sysmonitor.cpp src/appindex.h src/appindex.cpp src/packagestore.h src/packagestore.cpp
     src/swaycontrol.h src/swaycontrol.cpp src/sessionlist.h src/sessionlist.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/updatechecker.h src/updatechecker.cpp src/layerhelper.h src/layerhelper.cpp src/shellcontrol.h src/shellcontrol.cpp src/imagelab.h src/imagelab.cpp src/tinynet.h src/tinynet.cpp src/polkitagent.h src/polkitagent.cpp src/fingerprints.h src/fingerprints.cpp src/nearbyshare.h src/nearbyshare.cpp src/audiotags.h src/audiotags.cpp src/coverprovider.h src/coverprovider.cpp src/glassprovider.h src/glassprovider.cpp src/genieitem.h src/minimonth.h src/genieitem.cpp src/geniemesh.h src/geniemesh.cpp src/fileindex.h src/fileindex.cpp src/desktopdata.h src/desktopdata.cpp src/installer.h src/installer.cpp src/portal.h src/portal.cpp src/weather.h src/weather.cpp)
@@ -35,11 +35,11 @@ set(BC_QML_FILES
     qml/Theme.qml qml/Icons.qml qml/IconCache.qml qml/Icon.qml qml/Wallpaper.qml
     qml/TopBar.qml qml/Dock.qml qml/AppIcon.qml
     qml/FileGlyph.qml qml/EjectGlyph.qml qml/EdgeFade.qml qml/QuickLookCard.qml qml/ControlCenter.qml qml/NotificationCard.qml qml/NotifIcon.qml qml/Brand.qml
-    qml/LoginPanel.qml qml/Avatar.qml qml/KeyFocus.qml qml/EmptyState.qml qml/Spinner.qml qml/WorkProgress.qml qml/SheetScrim.qml qml/RoundGrad.qml qml/Tip.qml qml/Glint.qml qml/EyeDropper.qml qml/PowerButton.qml qml/PowerDialog.qml qml/BigClock.qml qml/LockScreen.qml
+    qml/LoginPanel.qml qml/Avatar.qml qml/KeyFocus.qml qml/EmptyState.qml qml/Spinner.qml qml/WorkProgress.qml qml/SheetScrim.qml qml/CapsMark.qml qml/RoundGrad.qml qml/Tip.qml qml/Glint.qml qml/EyeDropper.qml qml/PowerButton.qml qml/PowerDialog.qml qml/BigClock.qml qml/LockScreen.qml
     qml/Splash.qml qml/AppWindow.qml qml/Preparado.qml qml/MonitorApp.qml qml/SettingsApp.qml qml/LauncherPanel.qml qml/StoreApp.qml
     qml/Glass.qml qml/MenuBar.qml qml/DesktopWidgets.qml qml/DockGG.qml qml/ControlCenterGG.qml
-    qml/NotificationCenter.qml qml/WeatherCard.qml qml/CoverArt.qml qml/NetInfo.qml qml/NowPlaying.qml qml/BatteryRings.qml qml/CalendarCard.qml qml/SkipGlyph.qml qml/Spotlight.qml qml/Launchpad.qml qml/Genie.qml qml/SnapFrame.qml qml/FilesTreeRows.qml qml/FileRow.qml qml/PopMenu.qml qml/ImageTools.qml qml/MemoriesView.qml qml/HudButton.qml qml/AuthDialog.qml qml/NearbyPanel.qml qml/NearbyCard.qml qml/AssistantCore.qml qml/Confetti.qml qml/WhatsNew.qml qml/AssistantPanel.qml qml/asistente.js qml/AnimatedWallpaper.qml qml/Screensaver.qml qml/MissionControl.qml qml/AppSwitcher.qml qml/DesktopIcons.qml qml/DeskLabel.qml qml/CalculatorApp.qml qml/NotesApp.qml qml/PreviewApp.qml qml/RemindersApp.qml qml/CalendarApp.qml qml/SidebarGlass.qml qml/MusicApp.qml qml/InstallerApp.qml qml/TextCursor.qml qml/FieldInset.qml qml/StageStrip.qml qml/ChooserApp.qml qml/Popover.qml qml/Stepper.qml qml/ToolBtn.qml qml/Segmented.qml qml/ColorPicker.qml qml/ColorWell.qml qml/FontPicker.qml qml/ClockApp.qml qml/LiveIcon.qml qml/TabularText.qml)
-set(BC_GREETER_QML qml/Greeter.qml qml/LoginPanel.qml qml/Avatar.qml qml/KeyFocus.qml qml/EmptyState.qml qml/Spinner.qml qml/WorkProgress.qml qml/SheetScrim.qml qml/RoundGrad.qml qml/Tip.qml qml/Glint.qml qml/EyeDropper.qml qml/PowerButton.qml qml/PowerDialog.qml qml/BigClock.qml
+    qml/NotificationCenter.qml qml/WeatherCard.qml qml/CoverArt.qml qml/NetInfo.qml qml/FileSheet.qml qml/RenameField.qml qml/SheetField.qml qml/RenameSheet.qml qml/GoToSheet.qml qml/NowPlaying.qml qml/BatteryRings.qml qml/CalendarCard.qml qml/SkipGlyph.qml qml/Spotlight.qml qml/Launchpad.qml qml/Genie.qml qml/SnapFrame.qml qml/FilesTreeRows.qml qml/FileRow.qml qml/PopMenu.qml qml/ImageTools.qml qml/MemoriesView.qml qml/HudButton.qml qml/AuthDialog.qml qml/NearbyPanel.qml qml/NearbyCard.qml qml/AssistantCore.qml qml/Confetti.qml qml/WhatsNew.qml qml/AssistantPanel.qml qml/asistente.js qml/AnimatedWallpaper.qml qml/Screensaver.qml qml/MissionControl.qml qml/AppSwitcher.qml qml/DesktopIcons.qml qml/DeskLabel.qml qml/CalculatorApp.qml qml/NotesApp.qml qml/PreviewApp.qml qml/RemindersApp.qml qml/CalendarApp.qml qml/SidebarGlass.qml qml/MusicApp.qml qml/InstallerApp.qml qml/TextCursor.qml qml/FieldInset.qml qml/StageStrip.qml qml/ChooserApp.qml qml/Popover.qml qml/Stepper.qml qml/ToolBtn.qml qml/Segmented.qml qml/ColorPicker.qml qml/ColorWell.qml qml/FontPicker.qml qml/ClockApp.qml qml/LiveIcon.qml qml/TabularText.qml)
+set(BC_GREETER_QML qml/Greeter.qml qml/LoginPanel.qml qml/Avatar.qml qml/KeyFocus.qml qml/EmptyState.qml qml/Spinner.qml qml/WorkProgress.qml qml/SheetScrim.qml qml/CapsMark.qml qml/RoundGrad.qml qml/Tip.qml qml/Glint.qml qml/EyeDropper.qml qml/PowerButton.qml qml/PowerDialog.qml qml/BigClock.qml
     qml/Theme.qml qml/Icons.qml qml/IconCache.qml qml/Icon.qml qml/Wallpaper.qml qml/Brand.qml qml/UiState.qml qml/AppMenus.qml qml/TextCursor.qml)
 foreach(f ${BC_QML_FILES} qml/Greeter.qml)
     get_filename_component(n ${f} NAME)
@@ -107,7 +107,7 @@ else()
 endif()
 
 # Greeter para greetd
-qt_add_executable(bc-greeter src/greeter_main.cpp src/glassprovider.h src/glassprovider.cpp src/greetd.h src/greetd.cpp src/sessionlist.h src/sessionlist.cpp)
+qt_add_executable(bc-greeter src/greeter_main.cpp src/capslock.h src/glassprovider.h src/glassprovider.cpp src/greetd.h src/greetd.cpp src/sessionlist.h src/sessionlist.cpp)
 qt_add_qml_module(bc-greeter
     URI BCShell
     VERSION 1.0

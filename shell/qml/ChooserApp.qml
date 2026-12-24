@@ -246,6 +246,7 @@ AppWindow {
         Keys.onPressed: (e) => {
             if ((e.modifiers & Qt.ControlModifier) && e.key === Qt.Key_Up) { Files.up(); e.accepted = true }
             else if ((e.modifiers & Qt.ControlModifier) && e.modifiers & Qt.ShiftModifier && e.key === Qt.Key_N) { win.newFolder(); e.accepted = true }
+            else if ((e.modifiers & Qt.ControlModifier) && (e.key === Qt.Key_Period || e.key === Qt.Key_Colon)) { Files.showHidden = !Files.showHidden; e.accepted = true }
         }
 
         // ---- Barra lateral ---------------------------------------------------------------------
