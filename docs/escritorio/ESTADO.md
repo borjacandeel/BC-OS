@@ -276,6 +276,9 @@ el modo de una salida virtual).
 - **`window-shadow.png`**: la sombra sigue 5 px por debajo del marco; antes el hueco era 1 px más grande que la ventana. Lo vigila `bordes_limpios`.
 - **Spotlight**: las filas viven en un `ListModel` y solo cambian de contenido (con una lista de JS, cada tecla las rehacía); se crean cuatro y luego
   dos por fotograma. Los iconos ajenos se dibujan en segundo plano: la primera vez cuestan 10–30 ms cada uno en un equipo lento.
+- **Entrada al escritorio** (`Splash.qml`): `UiState.arrive` va de 0 a 1 y mueve barra, Dock y widgets; nada tapa el fondo. `arrive` nace en 0:
+  si naciera en 1, los widgets salían un fotograma antes de tiempo. `UiState` no puede importar `BCShell` (dependencia circular con `Theme`).
+- **`Settings.syncWallpaper`**: rehace `~/.config/bc/wallpaper` y la copia del login si no coinciden con el fondo elegido.
 - **Cristal al redimensionar**: `GlassProvider` guarda la columna de la barra lateral ya tratada (`m_column`); cada paso solo copia su trozo.
   `cristal_columna` comprueba que sale idéntica.
 - **`LongText`**: lista de renglones con selección propia; un `TextEdit` con todo el texto se compone entero al abrir y en cada cambio de ancho.

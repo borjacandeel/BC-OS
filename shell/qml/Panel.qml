@@ -56,7 +56,7 @@ LayerWindow {
     // opaco y ya los tapa: fundirlos además redibujaba otra pantalla completa por fotograma (de 60 fps bajaba a 50)
     // También bajo el Centro de control y el de notificaciones: sin desenfoque real asomaban nítidos entre los módulos
     DesktopIcons { visible: !UiState.classic && !UiState.stageManager && opacity > 0
-                   opacity: (UiState.missionOpen && Quick.realBlur) || UiState.centerOpen || UiState.notifCenterOpen ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } } }
+                   opacity: UiState.arrive === 0 || (UiState.missionOpen && Quick.realBlur) || UiState.centerOpen || UiState.notifCenterOpen ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } } }
     DesktopWidgets { visible: !UiState.classic && UiState.widgets && !UiState.stageManager && opacity > 0
                      // Como macOS: con una ventana activa encima, los widgets se apagan un poco (solo su contenido: el cristal sigue
                      // entero, si no el fondo se veía a través y no se leían);
@@ -65,7 +65,7 @@ LayerWindow {
                      readonly property int focusNow: Sway.focusedId
                      property int focusSeen: -1
                      onFocusNowChanged: if (focusNow !== focusSeen) { focusSeen = focusNow; UiState.desktopClicked = false }
-                     opacity: UiState.missionOpen && Quick.realBlur ? 0 : 1
+                     opacity: UiState.arrive === 0 || (UiState.missionOpen && Quick.realBlur) ? 0 : 1
                      apagado: !deskFocused
                      Behavior on opacity { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } } }
     Widgets {
@@ -537,7 +537,7 @@ LayerWindow {
         id: newsWin
         layer: "overlay"; edges: ["top", "bottom", "left", "right"]; scope: "bc-novedades"; keyboard: "exclusive"
         width: UiState.sw; height: UiState.sh
-        shown: (root.newsOpen || newsOut.running) && !UiState.locked && !UiState.splashing && !UiState.welcomeOpen
+        shown: (root.newsOpen || newsOut.running) && !UiState.locked && !UiState.splashing && UiState.arrive === 1 && !UiState.welcomeOpen
         Loader { anchors.fill: parent; active: newsWin.shown; focus: true; sourceComponent: WhatsNew { focus: true; open: root.newsOpen; onCloseRequested: { Settings.seenVersion = Quick.systemVersion(); newsOut.restart(); root.newsOpen = false } } }
         Timer { id: newsOut; interval: Math.max(1, Theme.tBase) }
     }
@@ -693,6 +693,8 @@ LayerWindow {
     property var ccRef: null
     Timer { id: welcomeTimer; interval: 700; onTriggered: if (!UiState.locked) UiState.welcomeOpen = true }
 
+    Splash { }      // entrada al escritorio
+
     // Botones de ventana para las apps que no son de BC
     WindowChrome { }
 
@@ -701,7 +703,8 @@ LayerWindow {
         layer: "top"; edges: ["top", "left", "right"]; exclusive: UiState.barH; scope: "bc-topbar"
         width: UiState.sw; height: UiState.barH
         shown: !UiState.splashing && !UiState.win && !UiState.locked
-        Loader { id: bar; anchors.fill: parent; source: UiState.classic ? "TopBar.qml" : "MenuBar.qml" }
+        Loader { id: bar; anchors.fill: parent; source: UiState.classic ? "TopBar.qml" : "MenuBar.qml"
+                 transform: Translate { y: -UiState.barH * (1 - UiState.arrive) } }
     }
 
     // Pantallas adicionales (conexión en caliente): barra de menús y Dock propios en cada monitor
@@ -717,7 +720,7 @@ LayerWindow {
                 layer: "top"; edges: ["top", "left", "right"]; exclusive: UiState.barH; scope: "bc-topbar"
                 width: modelData.width; height: UiState.barH
                 shown: !UiState.splashing && !UiState.locked
-                MenuBar { anchors.fill: parent }
+                MenuBar { anchors.fill: parent; transform: Translate { y: -UiState.barH * (1 - UiState.arrive) } }
             }
             property LayerWindow snap2: LayerWindow {
                 screen: modelData
@@ -741,7 +744,8 @@ LayerWindow {
                 width: modelData.width; height: Math.round(dk2.plateH + dk2.maxIcon - dk2.bs + Theme.px(60))
                 inputRect: dk2.inputRect
                 shown: !UiState.splashing && !UiState.locked && !UiState.missionOpen
-                DockGG { id: dk2; anchors.fill: parent; onLaunch: (k, n) => root.launch(k, n)
+                DockGG { id: dk2; anchors.fill: parent; transform: Translate { y: d2.height * (1 - UiState.arrive) }
+                         onLaunch: (k, n) => root.launch(k, n)
                          onLaunchDesktop: (id, n) => { if (!Apps.launch(id)) Notifications.push("BC OS", n, qsTr("No se pudo abrir la aplicación"), "", 4000) } }
             }
         }
@@ -817,6 +821,8 @@ LayerWindow {
             width: dockWin.side ? dockWin.height : dockWin.width
             height: dockWin.side ? dockWin.width : dockWin.height
             x: (dockWin.width - width) / 2; y: (dockWin.height - height) / 2
+            transform: Translate { x: dockWin.side ? (dockWin.pos === "left" ? -1 : 1) * dockWin.width * (1 - UiState.arrive) : 0
+                                   y: dockWin.side ? 0 : dockWin.height * (1 - UiState.arrive) }
             onLaunch: (k, n) => root.launch(k, n)
             onLaunchDesktop: (id, n) => { if (!Apps.launch(id)) Notifications.push("BC OS", n, qsTr("No se pudo abrir la aplicación"), "", 4000) }
         }
@@ -880,12 +886,12 @@ LayerWindow {
         SlideIn { id: notifSlide; target: notifCard; onSettled: notifCard.sync(); dx: UiState.classic ? 60 : 340; dy: 0; duration: UiState.classic ? 260 : Theme.durNotifyIn }   // Golden Gate: entra desde fuera por la derecha
     }
 
-    // Pantalla completa (sin márgenes): bienvenida, bloqueo y pantalla de carga
+    // Pantalla completa (sin márgenes): bienvenida, bloqueo y salvapantallas
     LayerWindow {
         layer: "overlay"; edges: ["top", "bottom", "left", "right"]; scope: "bc-full"
         keyboard: UiState.locked || UiState.welcomeOpen || UiState.screensaver ? "exclusive" : "none"
         width: UiState.sw; height: UiState.sh
-        shown: UiState.welcomeOpen || UiState.locked || UiState.splashing || UiState.screensaver || saver.visible
+        shown: UiState.welcomeOpen || UiState.locked || UiState.screensaver || saver.visible
         Item {
             anchors.fill: parent
             Welcome {
@@ -897,7 +903,6 @@ LayerWindow {
             }
             LockScreen { active: UiState.locked; onUnlocked: UiState.locked = false }
             Screensaver { id: saver; active: UiState.screensaver && !UiState.locked; onDismissed: UiState.screensaver = false }
-            Splash { }
         }
     }
 
@@ -1352,9 +1357,9 @@ LayerWindow {
 
     Timer { id: liveInstall; interval: 2500; onTriggered: Launcher.run("bc-shell", ["--app", "installer"]) }
     Component.onCompleted: {
+        if (AppConfig.splash) UiState.splashing = true; else UiState.arrive = 1
         if (AppConfig.demo === "") nearbyApply()
         UiState.classic = AppConfig.classic
-        UiState.splashing = AppConfig.splash
         // El panel se reinició con la pantalla bloqueada (fallo): sigue bloqueada
         if (AppConfig.demo === "" && Quick.lockFlag()) UiState.locked = true
         // Sistema live (ISO): como el instalador de macOS, «Instalar BC OS» se abre solo al entrar

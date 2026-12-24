@@ -25,6 +25,7 @@ QtObject {
     property real sw: scr ? scr.width : 1280
     property real sh: scr ? scr.height : 800
     property bool splashing: false
+    property real arrive: 0            // entrada al escritorio: 0 = barra y Dock fuera, 1 = en su sitio (Splash.qml)
     // Hueco que deja el Dock a un lado (los widgets e iconos del escritorio se apartan); lo fija Panel.qml
     property real dockLeftInset: 0
     property real dockRightInset: 0

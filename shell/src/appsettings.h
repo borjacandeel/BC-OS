@@ -112,6 +112,8 @@ public:
     bool shakeCursor() const { return m_shakeCursor; }
     void setShakeCursor(bool on);
     void setAnimatedWallpaper(bool on);
+    // Mismo fondo en el login, en la entrada y en el escritorio: rehace las copias que usan el compositor y el login
+    Q_INVOKABLE void syncWallpaper();
     void setEdgeTiling(bool on);
     void setDockMagnify(bool on);
     int dockSize() const { return m_dockSize; }

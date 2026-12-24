@@ -372,6 +372,35 @@ void AppSettings::setMode(const QString &m) {
     emit changed();
 }
 
+void AppSettings::syncWallpaper() {
+    const QString p = m_wallpaper.isEmpty() || !QFileInfo(m_wallpaper).isFile() ? QString() : m_wallpaper;
+    // El compositor lo lee al arrancar de ~/.config/bc/wallpaper (sway: bc-wm-mode init); en caliente se avisa al panel
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/bc";
+    QFile f(dir + "/wallpaper");
+    const QByteArray line = p.toUtf8() + "\n";
+    const bool same = f.open(QIODevice::ReadOnly) ? f.readAll() == line : p.isEmpty();
+    f.close();
+    if (!same) {
+        QDir().mkpath(dir);
+        if (p.isEmpty()) f.remove();      // sin archivo: el de serie (vacío, Hyprland no pondría ninguno)
+        else if (f.open(QIODevice::WriteOnly | QIODevice::Truncate)) { f.write(line); f.close(); }
+    }
+    // El login (usuario «greeter», sin acceso a las carpetas personales) muestra el mismo fondo: copia legible en
+    // /var/lib/bc-greeter (carpeta compartida con permisos 1777)
+    static const QString gdir = qEnvironmentVariable("BC_FOTOS_DIR", QStringLiteral("/var/lib/bc-greeter"));
+    if (!QFileInfo(gdir).isWritable()) return;
+    const QString dst = gdir + QStringLiteral("/fondo-") + QString::fromUtf8(qgetenv("USER"));
+    const QFileInfo a(p), b(dst);
+    if (p.isEmpty()) { if (b.exists()) QFile::remove(dst); return; }
+    if (b.exists() && b.size() == a.size() && b.lastModified() >= a.lastModified()) {
+        QFile x(p), y(dst);   // mismo tamaño: se mira el principio (dos fondos distintos no empiezan igual)
+        if (x.open(QIODevice::ReadOnly) && y.open(QIODevice::ReadOnly) && x.read(65536) == y.read(65536)) return;
+    }
+    QFile::remove(dst);
+    QFile::copy(p, dst);
+    QFile::setPermissions(dst, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther);
+}
+
 void AppSettings::setWallpaper(const QString &p) {
     reload();   // otro proceso (panel o ajustes) pudo cambiarlo
     static const QRegularExpression bad(R"([\"\\\\;,$\n'`])");
@@ -379,18 +408,7 @@ void AppSettings::setWallpaper(const QString &p) {
     if (p == m_wallpaper) return;
     m_wallpaper = p;
     QSettings("BC-OS", "bc-shell").setValue("fondo", p);
-    // sway lo lee al arrancar desde ~/.config/bc/wallpaper (bc-wm-mode init); en caliente se avisa al panel
-    const QString dir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/bc";
-    QDir().mkpath(dir);
-    QFile f(dir + "/wallpaper");
-    if (f.open(QIODevice::WriteOnly | QIODevice::Truncate)) { f.write(p.toUtf8() + "\n"); f.close(); }
-    // El login (usuario «greeter», sin acceso a las carpetas personales) muestra el mismo fondo: copia legible en
-    // /var/lib/bc-greeter (carpeta compartida con permisos 1777)
-    if (QFileInfo(QStringLiteral("/var/lib/bc-greeter")).isWritable()) {
-        const QString dst = QStringLiteral("/var/lib/bc-greeter/fondo-%1").arg(QString::fromUtf8(qgetenv("USER")));
-        QFile::remove(dst);
-        if (!p.isEmpty()) { QFile::copy(p, dst); QFile::setPermissions(dst, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther); }
-    }
+    syncWallpaper();
     notifyPanel("wallpaper", p.isEmpty() ? "-" : p);
     emit changed();
 }

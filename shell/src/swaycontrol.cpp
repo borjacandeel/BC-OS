@@ -695,7 +695,9 @@ QStringList SwayControl::translateToHyprland(const QString &swayCmd, const QHash
     if (cmd.startsWith("output ") && cmd.contains(" bg ")) {
         static const QRegularExpression bg("bg \"([^\"]+)\"");
         const auto b = bg.match(cmd);
-        if (b.hasMatch()) return {d("hl.dsp.exec_cmd(" + luaStr("sh -c 'pkill -x swaybg; exec swaybg -m fill -i \"" + b.captured(1) + "\"'") + ")")};
+        // El fondo nuevo entra (fundido de capas de Hyprland) encima del anterior, que se quita después: antes se
+        // cerraba primero y se veía un instante el color de base entre los dos
+        if (b.hasMatch()) return {d("hl.dsp.exec_cmd(" + luaStr("sh -c 'v=$(pidof swaybg); swaybg -m fill -i \"" + b.captured(1) + "\" & sleep 2; [ -n \"$v\" ] && kill $v; wait'") + ")")};
         return {};
     }
     static const QRegularExpression wsRe("^workspace (?:number )?\"?([^\"]+)\"?$");

@@ -1,34 +1,15 @@
 import QtQuick
 import BCShell
 
-// Pantalla de carga con el logo al iniciar la sesión del escritorio.
-Rectangle {
-    id: root
-    anchors.fill: parent
-    z: 9000
-    color: Theme.midnight
-    visible: opacity > 0
-    opacity: AppConfig.splash ? 1 : 0
-
-    Rectangle {
-        anchors.centerIn: parent
-        width: Math.max(parent.width, parent.height) * 0.9
-        height: width
-        radius: width / 2
-        gradient: Gradient { GradientStop { position: 0; color: "#0B2347" } GradientStop { position: 1; color: "transparent" } }
-        opacity: 0.55
-    }
-    Brand { id: logo; anchors.horizontalCenter: parent.horizontalCenter; y: parent.height * 0.38 - height / 2; logoHeight: 64; scale: 0.94 }
-
-    // Se arranca con un temporizador (no ligado a la visibilidad de la capa) y un seguro garantiza
-    // que la pantalla de carga nunca se quede encima del escritorio aunque la animación no corra.
-    Timer { interval: 60; running: AppConfig.splash; onTriggered: intro.start() }
-    Timer { interval: 4500; running: AppConfig.splash; onTriggered: { intro.stop(); root.opacity = 0; UiState.splashing = false } }
-    SequentialAnimation {
-        id: intro
-        onFinished: UiState.splashing = false
-        NumberAnimation { target: logo; property: "scale"; to: 1.0; duration: Theme.dur(700); easing: Theme.springSmooth }
-        PauseAnimation { duration: Theme.tSlower }
-        NumberAnimation { target: root; property: "opacity"; to: 0; duration: Theme.dur(600); easing.type: Easing.InOutCubic }
-    }
+// Entrada al escritorio, como en macOS: el fondo elegido se ve desde el primer instante (lo pone el compositor) y no lo
+// tapa nada; la barra de menús baja, el Dock sube y los widgets aparecen. Antes había una pantalla oscura con el logo
+// encima del fondo: se veía fondo → pantalla oscura → fondo.
+Item {
+    // Un momento para que barra, Dock y widgets tengan su primer fotograma: el movimiento empieza entero
+    Timer { interval: 150; running: AppConfig.splash; onTriggered: { UiState.splashing = false; go.start() } }
+    Timer { id: go; interval: 120; onTriggered: intro.start() }
+    Timer { interval: 6000; running: AppConfig.splash; onTriggered: Settings.syncWallpaper() }   // con el escritorio ya quieto
+    // Seguro: pase lo que pase con la animación, el escritorio queda en su sitio
+    Timer { interval: 4500; running: AppConfig.splash; onTriggered: { intro.stop(); UiState.splashing = false; UiState.arrive = 1 } }
+    NumberAnimation { id: intro; target: UiState; property: "arrive"; to: 1; duration: Theme.dur(650); easing: Theme.springSmooth }
 }
