@@ -46,8 +46,8 @@ Item {
     readonly property bool solid: back.painted && back.opacity === 1 && width > 0
     onSolidChanged: if (Window.window) Layer.setOpaque(Window.window, solid ? Qt.rect(0, 0, width, height) : Qt.rect(0, 0, 0, 0))
     Glass { id: back; anchors.fill: parent; radius: 0; shadow: false; rim: false; tintBoost: 0.15 - Theme.glassAdapt; vignette: true
-            // Por software, el fundido a pantalla completa es lo más caro: acaba a la mitad del gesto y el resto solo mueve ventanas
-            opacity: Render.software ? Math.min(1, mc.t * 2) : mc.t }
+            // Por software, el fundido a pantalla completa es lo más caro: al abrir acaba a la mitad; al cerrar solo cuenta el final
+            opacity: Render.software ? Math.min(1, mc.t * (outAnim.running ? 8 : 2)) : mc.t }
     // Con desenfoque real no hay imagen propia: el oscurecido y la viñeta van aparte
     Rectangle { anchors.fill: parent; color: "black"; opacity: 0.25 * mc.t; visible: Quick.realBlur && mc.t > 0 }
     // Profundidad atmosférica: viñeta suave (bordes más oscuros, centro despejado) con cuatro degradados baratos
