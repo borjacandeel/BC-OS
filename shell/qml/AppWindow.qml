@@ -8,6 +8,7 @@ Window {
     default property alias content: contentArea.data
     property alias titlebarContent: tbSlot.data
     property alias cover: coverSlot.data        // contenido a ventana completa
+    property bool darkTop: Theme.dark           // lo de arriba es oscuro (también en claro: editar una foto, «Reproduciendo»): brillo tenue
     property bool covered: false                // con él a la vista, la barra solo deja el semáforo
     property int titlebarHeight: Theme.gg ? 52 : 44
     // Ancho de la barra lateral de borde a borde: el fundido bajo la barra de herramientas empieza a su derecha
@@ -257,7 +258,7 @@ Window {
             gradient: Gradient {
                 orientation: Gradient.Horizontal
                 GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0) }
-                GradientStop { position: 0.5; color: Qt.rgba(1, 1, 1, Theme.dark ? 0.22 : 0.9) }
+                GradientStop { position: 0.5; color: Qt.rgba(1, 1, 1, win.darkTop ? 0.22 : 0.9) }
                 GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0) }
             }
         }
@@ -266,7 +267,7 @@ Window {
             // Con las esquinas del marco: el «clip» de Qt es rectangular y, sin radio, el brillo asomaba en las esquinas
             width: parent.width; height: win.titlebarHeight; radius: frame.radius
             gradient: Gradient {
-                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, Theme.dark ? 0.035 : 0.28) }
+                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, win.darkTop ? 0.035 : 0.28) }
                 GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0) }
             }
         }

@@ -29,7 +29,11 @@ Item {
         if (cell) origin = cell(row)
         open = false; t = 0; closed()
     }
-    function go(d) { const n = row + d; if (n < 0 || n >= Photos.count || editing) return; row = n; z1 = 1; px = 0; py = 0; strip.sync(false) }
+    // De una foto a otra: la nueva entra con un paso corto hacia donde se avanza
+    property real slide: 0
+    property real seen: 1
+    ParallelAnimation { id: turnTo; NumberAnimation { target: pv; property: "slide"; to: 0; duration: Theme.tSlow; easing: Theme.springSmooth } NumberAnimation { target: pv; property: "seen"; from: 0.25; to: 1; duration: Theme.tBase; easing.type: Easing.OutQuad } }
+    function go(d) { const n = row + d; if (n < 0 || n >= Photos.count || editing) return; if (!Theme.reduced && d) { slide = d > 0 ? 22 : -22; turnTo.restart() } row = n; z1 = 1; px = 0; py = 0; strip.sync(false) }
     function startEdit() { if (!has || it.video) return; z1 = 1; px = 0; py = 0; infoOn = false; edit.open(it.path); panel.tab = "ajustar"; panel.lock = 0; panel.lockKey = "libre"; editing = true }
     function stopEdit(keep) { if (keep) edit.save(); else { editing = false; edit.cropping = false; edit.open("") } }
     function turn() { if (has && !it.video) { want = it.path; edit.rotateFile(it.path) } }
@@ -68,7 +72,7 @@ Item {
         readonly property real fh: fw / ratio
         Item {
             id: pic
-            readonly property real ex: (stage.width - width1) / 2 + pv.px
+            readonly property real ex: (stage.width - width1) / 2 + pv.px + pv.slide
             readonly property real ey: (stage.height - height1) / 2 + pv.py
             readonly property real width1: stage.fw * pv.z1
             readonly property real height1: stage.fh * pv.z1
@@ -76,12 +80,13 @@ Item {
             y: pv.t >= 1 ? ey : pv.origin.y - stage.y + (ey - pv.origin.y + stage.y) * pv.t
             width: pv.t >= 1 ? width1 : pv.origin.width + (width1 - pv.origin.width) * pv.t
             height: pv.t >= 1 ? height1 : pv.origin.height + (height1 - pv.origin.height) * pv.t
-            opacity: !pv.open && pv.origin.width === 0 ? pv.t : 1
+            opacity: (!pv.open && pv.origin.width === 0 ? pv.t : 1) * pv.seen
             // Miniatura (ya hecha) mientras llega la grande; al crecer solo se dibuja ella
-            Image { anchors.fill: parent; visible: big.status !== Image.Ready || pv.t < 1; fillMode: Image.PreserveAspectCrop; asynchronous: false; smooth: true; sourceSize: Qt.size(512, 512); source: pv.has ? (pv.it.stamp, Quick.mini(pv.it.path, "encaja")) : "" }
+            Image { anchors.fill: parent; visible: big.opacity < 1 || pv.t < 1; fillMode: Image.PreserveAspectCrop; asynchronous: false; smooth: true; sourceSize: Qt.size(512, 512); source: pv.has ? (pv.it.stamp, Quick.mini(pv.it.path, "encaja")) : "" }
             Image {
                 id: big
-                anchors.fill: parent; visible: status === Image.Ready && pv.t >= 1 && !stage.live; fillMode: Image.PreserveAspectFit; asynchronous: true; smooth: true; cache: false
+                anchors.fill: parent; opacity: status === Image.Ready && pv.t >= 1 ? 1 : 0; visible: opacity > 0 && !stage.live; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                fillMode: Image.PreserveAspectFit; asynchronous: true; smooth: true; cache: false
                 readonly property int side: Math.min(2400, Math.ceil(Math.max(stage.width, stage.height) * Math.max(1, Screen.devicePixelRatio) / 200) * 200)
                 sourceSize: Qt.size(side, side)
                 source: !pv.has || pv.t < 1 && !pv.open ? "" : pv.it.video ? Peek.frame(pv.it.path) : (pv.it.stamp, Peek.image(pv.it.path, 0) )
@@ -139,8 +144,10 @@ Item {
         id: tb
         property string icon; property string tip; property color c: pv.ink; property bool on: false
         signal hit()
-        width: 36; height: 28; radius: 14; color: tbm.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.4) : tbm.containsMouse || on ? Qt.rgba(0.5, 0.5, 0.5, 0.22) : "transparent"; opacity: enabled ? 1 : 0.35
-        Icon { anchors.centerIn: parent; name: tb.icon; size: 16; color: tb.c }
+        width: 36; height: 28; radius: 14; color: tbm.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.4) : tbm.containsMouse || on ? Qt.rgba(0.5, 0.5, 0.5, 0.22) : Qt.rgba(0.5, 0.5, 0.5, 0); opacity: enabled ? 1 : 0.35
+        Behavior on color { ColorAnimation { duration: Theme.tFast } }
+        Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+        IconFade { anchors.centerIn: parent; name: tb.icon; size: 16; color: tb.c }
         MouseArea { id: tbm; anchors.fill: parent; hoverEnabled: true; onClicked: tb.hit() }
         KeyFocus { name: tb.tip; onPress: tb.hit() }
         Tip { text: tb.tip }
@@ -151,14 +158,17 @@ Item {
         parent: pv.barHost || pv
         width: parent ? parent.width : 0; height: 52; opacity: pv.t; visible: opacity > 0
         // Ver
-        Cap { visible: !pv.editing; x: 96; anchors.verticalCenter: parent.verticalCenter; TB { icon: "go-previous-symbolic"; tip: qsTr("Volver"); onHit: pv.close() } }
+        // De ver a editar, los botones se funden
+        property real e: pv.editing ? 1 : 0
+        Behavior on e { enabled: pv.t === 1; NumberAnimation { duration: Theme.tBase } }
+        Cap { opacity: 1 - bar.e; visible: opacity > 0; x: 96; anchors.verticalCenter: parent.verticalCenter; TB { icon: "go-previous-symbolic"; tip: qsTr("Volver"); onHit: pv.close() } }
         Column {
-            visible: !pv.editing; anchors.horizontalCenter: parent.horizontalCenter; anchors.verticalCenter: parent.verticalCenter; width: Math.max(80, parent.width - 640)
+            opacity: 1 - bar.e; visible: opacity > 0; anchors.horizontalCenter: parent.horizontalCenter; anchors.verticalCenter: parent.verticalCenter; width: Math.max(80, parent.width - 640)
             Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: pv.it.when || ""; color: pv.ink; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold }
             Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: pv.has ? pv.it.hour + " · " + qsTr("%1 de %2").arg(pv.row + 1).arg(Photos.count) : ""; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
         }
         Row {
-            visible: !pv.editing; anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; spacing: 10
+            opacity: 1 - bar.e; visible: opacity > 0; enabled: !pv.editing; anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; spacing: 10
             Cap {
                 TB { icon: "dialog-information-symbolic"; tip: qsTr("Información"); on: pv.infoOn; onHit: pv.infoOn = !pv.infoOn }
                 TB { icon: "share-symbolic"; tip: qsTr("Compartir"); onHit: pv.menu(this) }
@@ -169,11 +179,11 @@ Item {
             ToolBtn { text: qsTr("Editar"); enabled: pv.has && !pv.it.video; onClicked: pv.startEdit() }
         }
         // Editar
-        ToolBtn { id: back; visible: pv.editing; x: 96; anchors.verticalCenter: parent.verticalCenter; ink: "white"; text: edit.edited ? qsTr("Volver al original") : qsTr("Cancelar"); onClicked: { if (edit.edited) edit.revert(); else pv.stopEdit(false) } }
-        Segmented { visible: pv.editing; anchors.centerIn: parent; anchors.horizontalCenterOffset: -20; current: panel.tab; onPicked: (k) => panel.tab = k
+        ToolBtn { id: back; opacity: bar.e; visible: opacity > 0; enabled: pv.editing; x: 96; anchors.verticalCenter: parent.verticalCenter; dark: true; text: edit.edited ? qsTr("Volver al original") : qsTr("Cancelar"); onClicked: { if (edit.edited) edit.revert(); else pv.stopEdit(false) } }
+        Segmented { dark: true; opacity: bar.e; visible: opacity > 0; enabled: pv.editing; anchors.centerIn: parent; anchors.horizontalCenterOffset: -20; current: panel.tab; onPicked: (k) => panel.tab = k
                     options: [ { k: "ajustar", icon: "photo-adjust-symbolic" }, { k: "filtros", icon: "photo-filters-symbolic" }, { k: "recortar", icon: "crop-symbolic" } ] }
         Row {
-            visible: pv.editing; anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; spacing: 10
+            opacity: bar.e; visible: opacity > 0; enabled: pv.editing; anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; spacing: 10
             Cap {
                 TB { icon: "edit-undo-symbolic"; tip: qsTr("Deshacer"); enabled: edit.canUndo; onHit: edit.undo() }
                 TB { icon: "edit-redo-symbolic"; tip: qsTr("Rehacer"); enabled: edit.canRedo; onHit: edit.redo() }
@@ -182,7 +192,7 @@ Item {
                 TB { icon: "photo-enhance-symbolic"; tip: qsTr("Mejorar"); onHit: edit.enhance() }
             }
             Rectangle {
-                width: okT.implicitWidth + 32; height: Theme.toolH; radius: height / 2; color: okM.pressed ? Qt.darker(Theme.accent, 1.15) : Theme.accent; opacity: edit.ready && !edit.saving ? 1 : 0.6
+                width: okT.implicitWidth + 32; height: Theme.toolH; radius: height / 2; color: okM.pressed ? Qt.darker(Theme.accent, 1.15) : Theme.accent; opacity: edit.ready && !edit.saving ? 1 : 0.6; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                 Text { id: okT; anchors.centerIn: parent; text: edit.saving ? qsTr("Guardando…") : qsTr("OK"); color: "white"; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.DemiBold }
                 MouseArea { id: okM; anchors.fill: parent; enabled: edit.ready && !edit.saving; onClicked: pv.stopEdit(true) }
                 KeyFocus { name: qsTr("OK"); onPress: pv.stopEdit(true) }
@@ -211,8 +221,10 @@ Item {
             required property string path
             required property var stamp
             width: 40; height: 46
-            Image { anchors.verticalCenter: parent.verticalCenter; width: 40; height: 40; asynchronous: true; sourceSize: Qt.size(40 * Math.max(1, Screen.devicePixelRatio), 40 * Math.max(1, Screen.devicePixelRatio)); source: (parent.stamp, Quick.mini(parent.path, "recorta")) }
-            Rectangle { visible: parent.index === pv.row; anchors.fill: parent; anchors.margins: 1; color: "transparent"; border.width: 2; border.color: Theme.accent; radius: 3 }
+            Image { opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                    anchors.verticalCenter: parent.verticalCenter; width: 40; height: 40; asynchronous: true; sourceSize: Qt.size(40 * Math.max(1, Screen.devicePixelRatio), 40 * Math.max(1, Screen.devicePixelRatio)); source: (parent.stamp, Quick.mini(parent.path, "recorta")) }
+            Rectangle { opacity: parent.index === pv.row ? 1 : 0; visible: opacity > 0; Behavior on opacity { enabled: !strip.moving; NumberAnimation { duration: Theme.tFast } }
+                        anchors.fill: parent; anchors.margins: 1; color: "transparent"; border.width: 2; border.color: Theme.accent; radius: 3 }
             MouseArea { anchors.fill: parent; onClicked: pv.go(parent.index - pv.row) }
         }
     }
@@ -221,7 +233,10 @@ Item {
     Rectangle {
         id: infoCard
         readonly property var x1: pv.infoOn && pv.has && !pv.it.video ? Files.imageInfo(pv.it.path) : ({})
-        anchors.right: parent.right; anchors.rightMargin: 14; y: 60; width: 264; height: ic.height + 30; radius: 16; color: Theme.dark ? "#2b2b2e" : "#f6f6f8"; border.width: 1; border.color: Theme.hairline
+        anchors.right: parent.right; anchors.rightMargin: 14; y: 60; width: 284; height: Math.round(tall); radius: 16; clip: tall !== ic.height + 30
+        property real tall: ic.height + 30
+        Behavior on tall { enabled: infoCard.opacity === 1; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
+        color: Theme.dark ? "#2b2b2e" : "#f6f6f8"; border.width: 1; border.color: Theme.hairline
         opacity: pv.infoOn && !pv.editing ? 1 : 0; visible: opacity > 0; scale: pv.infoOn ? 1 : 0.96; transformOrigin: Item.TopRight
         Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
         Behavior on scale { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
@@ -230,7 +245,7 @@ Item {
             id: ic; x: 16; y: 14; width: parent.width - 32; spacing: 8
             Text { width: parent.width; wrapMode: Text.WrapAnywhere; maximumLineCount: 2; elide: Text.ElideRight; text: pv.it.name || ""; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 14; font.weight: Font.Bold }
             Text { width: parent.width; wrapMode: Text.Wrap; text: (pv.it.when || "") + " · " + (pv.it.hour || ""); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
-            Rectangle { width: parent.width; height: 1; color: Theme.hairline }
+            Line { width: parent.width }
             Repeater {
                 model: [ [qsTr("Cámara"), infoCard.x1.camera], [qsTr("Objetivo"), infoCard.x1.lens], [qsTr("Exposición"), infoCard.x1.exposure], [qsTr("Tamaño"), pv.it.w ? pv.it.w + " × " + pv.it.h + (pv.it.video ? "" : " · " + (pv.it.w * pv.it.h / 1e6).toLocaleString(Qt.locale(), "f", 1) + " MP") : ""], [qsTr("Archivo"), pv.it.size], [qsTr("Carpeta"), pv.it.folder] ].filter(r => r[1])
                 Item { required property var modelData; width: ic.width; height: v.height

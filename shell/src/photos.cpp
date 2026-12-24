@@ -126,12 +126,14 @@ void Photos::scan() {
         });
     });
 }
-void Photos::setAll(QList<Photo> l) { beginResetModel(); m_all = std::move(l); m_view.clear(); endResetModel(); rebuild(); }
+void Photos::setAll(QList<Photo> l) { rebuild(&l); }
 
-void Photos::rebuild() {
-    beginResetModel();
-    m_view.clear();
-    const QList<Photo> &l = source();
+// Con la misma sección y pocos cambios (una foto borrada, una nueva, un filtro) se cambia fila a fila, para que la cuadrícula
+// lo anime; si no, entera
+void Photos::rebuild(QList<Photo> *all) {
+    const bool dev = m_section.startsWith("disp:");
+    const QList<Photo> &l = all && !dev ? *all : source();
+    QList<int> view;
     QSet<QString> in; bool album = false;
     if (m_section.startsWith("album:")) { album = true; for (const Album &a : m_albums) if ("album:" + a.id == m_section) in = QSet<QString>(a.paths.begin(), a.paths.end()); }
     const QStringList words = m_query.toLower().split(' ', Qt::SkipEmptyParts); const QLocale loc = bcLocale();
@@ -146,9 +148,33 @@ void Photos::rebuild() {
             bool ok = true; for (const QString &w : words) ok &= text.contains(w);
             if (!ok) continue;
         }
-        m_view << i;
+        view << i;
     }
-    endResetModel();
+    QList<int> gone, made; bool rows = m_shown == m_section && !m_view.isEmpty() && !view.isEmpty() && !m_section.startsWith("disp:");
+    if (rows) {
+        const QList<Photo> &now = source();
+        QSet<QString> had, has; for (int i : std::as_const(m_view)) had << now[i].path;
+        for (int i : std::as_const(view)) has << l[i].path;
+        QStringList a, b;                          // lo común ha de seguir en el mismo orden
+        for (int r = 0; r < m_view.size(); ++r) { const QString &p = now[m_view[r]].path; if (has.contains(p)) a << p; else gone << r; }
+        for (int r = 0; r < view.size(); ++r) { const QString &p = l[view[r]].path; if (had.contains(p)) b << p; else made << r; }
+        rows = gone.size() + made.size() <= 60 && a == b;
+    }
+    if (rows) {
+        for (int k = gone.size() - 1; k >= 0; --k) { beginRemoveRows({}, gone[k], gone[k]); m_view.removeAt(gone[k]); endRemoveRows(); }
+        QList<int> keep; const QSet<int> fresh(made.begin(), made.end());
+        for (int r = 0; r < view.size(); ++r) if (!fresh.contains(r)) keep << view[r];
+        m_view = keep;
+        if (all) m_all = std::move(*all);
+        for (int r : std::as_const(made)) { beginInsertRows({}, r, r); m_view.insert(r, view[r]); endInsertRows(); }
+        if (all && !m_view.isEmpty()) emit dataChanged(index(0), index(m_view.size() - 1));
+    } else {
+        beginResetModel();
+        if (all) m_all = std::move(*all);
+        m_view = view;
+        endResetModel();
+    }
+    m_shown = m_section;
     emit listChanged();
 }
 void Photos::setSection(const QString &s) {

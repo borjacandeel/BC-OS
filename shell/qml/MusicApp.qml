@@ -45,6 +45,7 @@ AppWindow {
             onTriggered: { win.album = win.groups[AppConfig.demo === "musica-sonando" ? 2 : 1] || null; if (AppConfig.demo === "musica-sonando" && win.album) { win.playGroup(win.album, Math.max(0, win.album.songs.findIndex(s => s.title === "Persianas"))); win.nowOpen = true } } }
 
     covered: nowOpen && cur !== null
+    darkTop: Theme.dark || covered
     cover: NowPlaying { anchors.fill: parent; song: win.cur; open: win.covered; onClosed: win.nowOpen = false }
 
     titlebarContent: [

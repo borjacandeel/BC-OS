@@ -73,7 +73,7 @@ signals:
     void imported(int copied, int skipped);
 private:
     void setAll(QList<Photo> l);
-    void rebuild();
+    void rebuild(QList<Photo> *all = nullptr);
     void save() const;
     void loadLibrary();
     QString root(const char *kind) const;
@@ -83,7 +83,7 @@ private:
     struct Album { QString id, name; QStringList paths; };
     QList<Album> m_albums;
     QVariantList m_devices;
-    QString m_section = QStringLiteral("todas"), m_query;
+    QString m_section = QStringLiteral("todas"), m_query, m_shown;
     QFileSystemWatcher m_watch;
     QTimer m_again;
     bool m_loading = false, m_rescan = false;

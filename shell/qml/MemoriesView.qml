@@ -28,16 +28,19 @@ Item {
     // ———— Tarjetas ————
     Flickable {
         id: fl
-        anchors.fill: parent; visible: mv.now === null; clip: true; contentHeight: col.height + 40
+        anchors.fill: parent; opacity: mv.now === null ? 1 : 0; visible: opacity > 0; enabled: mv.now === null; clip: true; contentHeight: col.height + 40
+        Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
         OverlayScroll { flick: fl }
         Column {
             id: col; x: mv.flush ? 18 : 28; y: mv.flush ? 6 : 22; width: fl.width - 2 * x; spacing: 18
             Text { visible: !mv.flush; text: qsTr("Recuerdos"); color: "white"; font.family: Theme.fontFamily; font.pixelSize: 26; font.weight: Font.Bold }
-            Text { visible: mv.list === null || mv.list.length === 0; color: mv.flush ? Theme.textSecondary : Qt.rgba(1, 1, 1, 0.6); font.family: Theme.fontFamily; font.pixelSize: 13
+            Text { opacity: mv.list === null || mv.list.length === 0 ? 1 : 0; visible: opacity > 0; height: mv.list === null || mv.list.length === 0 ? implicitHeight : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                   color: mv.flush ? Theme.textSecondary : Qt.rgba(1, 1, 1, 0.6); font.family: Theme.fontFamily; font.pixelSize: 13
                    text: mv.list === null ? qsTr("Buscando fotos…") : qsTr("Aún no hay fotos suficientes en Imágenes para crear recuerdos") }
             Grid {
                 id: grid
                 columns: Math.max(1, Math.floor((col.width + 16) / 236)); spacing: 16
+                opacity: mv.list && mv.list.length > 0 ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tSlow } }
                 Repeater {
                     model: mv.list || []
                     Item {
@@ -46,7 +49,9 @@ Item {
                         width: (col.width - (grid.columns - 1) * 16) / grid.columns; height: width * 0.72
                         Item {
                             anchors.fill: parent; clip: true
-                            Image { anchors.fill: parent; source: mv.url(card.modelData.paths[0]); sourceSize: Qt.size(k, k); fillMode: Image.PreserveAspectCrop; asynchronous: true; autoTransform: true
+                            Rectangle { anchors.fill: parent; color: Theme.tileFill }
+                            Image { opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
+                                    anchors.fill: parent; source: mv.url(card.modelData.paths[0]); sourceSize: Qt.size(k, k); fillMode: Image.PreserveAspectCrop; asynchronous: true; autoTransform: true
                                     readonly property int k: Screen.devicePixelRatio > 1.6 ? 1024 : 640
                                     scale: cm.containsMouse ? 1.05 : 1; Behavior on scale { NumberAnimation { duration: Theme.tSlower; easing: Theme.springSmooth } } }
                             Rectangle { anchors.fill: parent; gradient: Gradient { GradientStop { position: 0.45; color: "transparent" } GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.72) } } }
@@ -85,7 +90,7 @@ Item {
     }
     Item {
         id: show
-        anchors.fill: parent; anchors.margins: 10; visible: mv.now !== null
+        anchors.fill: parent; anchors.margins: 10; opacity: mv.now !== null ? 1 : 0; visible: opacity > 0; enabled: mv.now !== null
         Slide { id: a }
         Slide { id: b }
         // La entrante se funde por encima; la saliente se apaga cuando ya no se ve
@@ -97,8 +102,8 @@ Item {
         Column {
             z: 4; x: 32; anchors.bottom: ctl.top; anchors.bottomMargin: 14
             opacity: mv.at === 0 ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.d(500) } }
-            Text { text: mv.now ? mv.now.title : ""; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 40; font.weight: Font.Bold }
-            Text { text: mv.now ? mv.now.subtitle : ""; color: Qt.rgba(1, 1, 1, 0.85); font.family: Theme.fontFamily; font.pixelSize: 17; font.weight: Font.Medium }
+            Text { text: mv.film ? mv.film.title : ""; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 40; font.weight: Font.Bold }
+            Text { text: mv.film ? mv.film.subtitle : ""; color: Qt.rgba(1, 1, 1, 0.85); font.family: Theme.fontFamily; font.pixelSize: 17; font.weight: Font.Medium }
         }
         Rectangle { z: 2; width: parent.width; height: 70; gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(0, 0, 0, 0.42) } GradientStop { position: 1; color: "transparent" } } }
         // Esquinas redondeadas sin máscara: marco del color del fondo por encima de la foto
@@ -108,9 +113,9 @@ Item {
             id: ticks
             z: 4; x: 32; y: 16; width: parent.width - 64; spacing: 4
             Repeater {
-                model: mv.now ? mv.now.paths.length : 0
+                model: mv.film ? mv.film.paths.length : 0
                 Rectangle { required property int index
-                            width: (ticks.width - (mv.now.paths.length - 1) * 4) / mv.now.paths.length; height: 3; radius: 1.5; color: Qt.rgba(1, 1, 1, 0.38)
+                            width: (ticks.width - (mv.film.paths.length - 1) * 4) / mv.film.paths.length; height: 3; radius: 1.5; color: Qt.rgba(1, 1, 1, 0.38)
                             Rectangle { height: 3; radius: 1.5; color: "white"; width: parent.width * (index < mv.at ? 1 : index === mv.at ? prog.v : 0) } }
             }
         }
@@ -127,6 +132,8 @@ Item {
                 HudButton { text: qsTr("Todos"); onClicked: mv.now = null } }
         }
     }
-    HudButton { visible: !mv.flush || mv.now !== null; z: 6; anchors.right: parent.right; anchors.rightMargin: mv.now ? 26 : 14; y: mv.now ? 40 : 16; icon: "window-close-symbolic"; color: mv.now ? Qt.rgba(0.08, 0.08, 0.1, 0.6) : Qt.rgba(1, 1, 1, 0.14); onClicked: { mv.now = null; mv.up = false } }
-    onNowChanged: if (!now) bar.stop()
+    HudButton { opacity: !mv.flush || mv.now !== null ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
+                z: 6; anchors.right: parent.right; anchors.rightMargin: mv.now ? 26 : 14; y: mv.now ? 40 : 16; icon: "window-close-symbolic"; color: mv.now ? Qt.rgba(0.08, 0.08, 0.1, 0.6) : Qt.rgba(1, 1, 1, 0.14); onClicked: { mv.now = null; mv.up = false } }
+    property var film: null             // el último: sigue a la vista mientras se apaga
+    onNowChanged: { if (now) film = now; else bar.stop() }
 }

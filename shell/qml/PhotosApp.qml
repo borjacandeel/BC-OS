@@ -12,6 +12,7 @@ AppWindow {
     minimumWidth: 820 + 2 * sh
     title: qsTr("Fotos")
     edgeFade: false
+    darkTop: Theme.dark || viewer.editing
 
     // ———— Estado ————
     property string mode: "todas"               // todas | meses | anios (solo en Biblioteca)
@@ -32,7 +33,21 @@ AppWindow {
     readonly property string heading: recuerdos ? qsTr("Recuerdos") : albumId !== "" ? (Photos.albums.find(a => a.id === albumId) || { name: "" }).name
                                       : device ? (Photos.devices.find(d => d.id === Photos.section) || { name: "" }).name : names[Photos.section] || ""
 
-    function go(section) { recuerdos = section === "recuerdos"; clear(); if (recuerdos) memories.open(Files.placePath("pictures")); else { memories.up = false; memories.now = null; Photos.section = section } fx.forceActiveFocus() }
+    // El sitio elegido se marca ya; la cuadrícula se apaga, cambia y vuelve
+    property string place: "todas"
+    property string drawn: "todas"               // lo que se ve: todas | meses | anios
+    property var after: null
+    onLiveChanged: if (drawn !== live) viewSw.run(0)
+    function go(section, now) {
+        const to = () => { recuerdos = section === "recuerdos"; clear(); if (recuerdos) memories.open(Files.placePath("pictures")); else { memories.up = false; memories.now = null; Photos.section = section } }
+        fx.forceActiveFocus()
+        if (now || section === "recuerdos" || recuerdos || section === Photos.section) { to(); place = section; return }
+        place = section; after = to; viewSw.run(0)
+    }
+    function settle() { const f = after; after = null; drawn = live; if (f) f(); drawn = live }
+    Swap { id: viewSw; target: views; onSwap: win.settle() }
+    Connections { target: Photos; property string was: Photos.section
+                  function onSectionChanged() { if (Photos.section === was) return; was = Photos.section; if (!win.recuerdos) win.place = was; if (!viewSw.running) viewSw.now(0) } }
     function clear() { sel = ({}); nSel = 0; anchorRow = -1; cur = -1 }
     function paths() { return Object.keys(sel) }
     function setSel(o) { sel = o; nSel = Object.keys(o).length }
@@ -55,7 +70,7 @@ AppWindow {
     }
     function undo() { if (Files.undo()) { toast = ""; Photos.scan() } }
     function openAt(row) { if (row < 0 || row >= Photos.count) return; setSel({ [Photos.at(row).path]: true }); cur = row; anchorRow = row; viewer.show(row, grid.cellRect(row)) }
-    function newAlbum(l) { const id = Photos.newAlbum("", l || []); clear(); Photos.section = "album:" + id; recuerdos = false; memories.up = false; renaming = id }
+    function newAlbum(l) { const id = Photos.newAlbum("", l || []); clear(); Photos.section = "album:" + id; place = Photos.section; recuerdos = false; memories.up = false; renaming = id }
     property string renaming: ""
     function slides(l) { const f = l.filter(p => !/\.(mp4|mov|m4v|mkv|webm|avi)$/i.test(p)); if (f.length) memories.play({ title: heading, subtitle: Photos.range(0, Photos.count - 1), paths: f.slice(0, 200), count: f.length }) }
 
@@ -131,7 +146,8 @@ AppWindow {
             }
             Segmented {
                 id: seg
-                visible: win.library && Photos.query === "" && Photos.total > 0; x: Math.round(win.sidebarWidth + (parent.width - win.sidebarWidth - width) / 2) - 20; anchors.verticalCenter: parent.verticalCenter
+                    opacity: win.library && Photos.query === "" && Photos.total > 0 ? 1 : 0; visible: opacity > 0; enabled: opacity === 1; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                    x: Math.round(win.sidebarWidth + (parent.width - win.sidebarWidth - width) / 2) - 20; anchors.verticalCenter: parent.verticalCenter
                 options: [{ k: "anios", t: qsTr("Años") }, { k: "meses", t: qsTr("Meses") }, { k: "todas", t: qsTr("Todas") }]; current: win.mode; onPicked: (k) => { win.mode = k; fx.forceActiveFocus() }
             }
             Row {
@@ -139,22 +155,25 @@ AppWindow {
                 anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; spacing: 8
                 // Tamaño de las miniaturas
                 Item {
-                    visible: win.live === "todas" && !win.recuerdos && win.width > 1000; width: 96; height: Theme.toolH
+                    opacity: win.live === "todas" && !win.recuerdos && win.width > 1000 ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                    width: 96; height: Theme.toolH
                     readonly property real v: (win.target - 80) / 280
-                    Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 4; radius: 2; color: Theme.toolFill; Rectangle { width: parent.parent.v * parent.width; height: 4; radius: 2; color: Theme.accent } }
+                    Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 4; radius: 2; color: Theme.toolFill; Rectangle { width: 9 + parent.parent.v * (parent.width - 18); height: 4; radius: 2; color: Theme.accent } }
                     Rectangle { x: parent.v * (parent.width - width); anchors.verticalCenter: parent.verticalCenter; width: 18; height: 18; radius: 9; color: "white"; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.18) }
                     MouseArea { anchors.fill: parent; preventStealing: true; function put(x) { grid.resize(80 + 280 * Math.max(0, Math.min(1, (x - 9) / (width - 18)))) } onPressed: (m) => put(m.x); onPositionChanged: (m) => put(m.x) }
                     KeyFocus { name: qsTr("Tamaño de las miniaturas"); onPress: {} Keys.onLeftPressed: grid.zoom(0.85); Keys.onRightPressed: grid.zoom(1.18) }
                 }
-                ToolBtn { visible: win.live === "todas" && !win.recuerdos; icon: win.fit ? "view-restore-symbolic" : "view-fullscreen-symbolic"; onClicked: win.fit = !win.fit; Tip { text: win.fit ? qsTr("Miniaturas cuadradas") : qsTr("Miniaturas con su proporción") } }
+                ToolBtn { opacity: win.live === "todas" && !win.recuerdos ? 1 : 0; visible: opacity > 0; icon: win.fit ? "view-restore-symbolic" : "view-fullscreen-symbolic"; onClicked: win.fit = !win.fit; Tip { text: win.fit ? qsTr("Miniaturas cuadradas") : qsTr("Miniaturas con su proporción") } }
                 ToolBtn { id: addBtn; icon: "list-add-symbolic"; Tip { text: qsTr("Añadir") }
                           onClicked: menu.drop(addBtn, [{ label: qsTr("Importar…"), cmd: "i" }, { sep: true }, { label: qsTr("Nuevo álbum"), cmd: "n" }, { label: qsTr("Nuevo álbum con la selección"), cmd: "s", disabled: win.nSel === 0 }], (c) => { if (c === "i") Photos.choose(qsTr("Importar")); else win.newAlbum(c === "s" ? win.paths() : []) }, true) }
                 Rectangle {
                     id: searchBox
                     property bool wide: search.activeFocus || search.text !== ""
-                    visible: !win.recuerdos; width: wide ? 190 : Theme.toolH; height: Theme.toolH; radius: height / 2; clip: true
+                    property real t: win.recuerdos ? 0 : 1; Behavior on t { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
+                    visible: t > 0; opacity: t; width: (wide ? 190 : Theme.toolH) * t; height: Theme.toolH; radius: height / 2; clip: true
                     color: lupa.containsMouse && !wide ? Theme.fillHover : Theme.toolFill; border.width: 1; border.color: Theme.toolRim
-                    Behavior on width { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
+                    Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                    Behavior on width { enabled: searchBox.t === 1; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
                     Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 16; color: searchBox.wide ? Theme.textSecondary : Theme.textPrimary }
                     FieldInset { visible: searchBox.wide; radius: parent.radius; focused: search.activeFocus }
                     TextInput {
@@ -167,7 +186,8 @@ AppWindow {
                         Text { x: 2; visible: !search.text && searchBox.wide; text: qsTr("Fecha, nombre o carpeta"); color: Theme.textSecondary; font: search.font }
                     }
                     MouseArea { id: lupa; anchors.fill: parent; hoverEnabled: true; visible: !searchBox.wide; onClicked: search.forceActiveFocus() }
-                    Item { visible: search.text !== ""; x: parent.width - 27; width: 20; height: 20; anchors.verticalCenter: parent.verticalCenter
+                    Item { opacity: search.text !== "" ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                           x: parent.width - 27; width: 20; height: 20; anchors.verticalCenter: parent.verticalCenter
                            Icon { anchors.centerIn: parent; name: Icons.closeX; size: 11; color: Theme.textSecondary }
                            MouseArea { anchors.fill: parent; onClicked: { search.text = ""; Photos.query = ""; fx.forceActiveFocus() } } }
                 }
@@ -203,8 +223,15 @@ AppWindow {
         property bool editing: false
         signal hit(); signal context(var m); signal renamed(string t)
         readonly property bool over: drop !== "" && win.dragOver === drop
-        x: 10; width: side.width - 20; height: 32; radius: 8
-        color: over ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.28) : on ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.13) : Qt.rgba(0, 0, 0, 0.08)) : srM.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.14) : "transparent"
+        x: 10; width: side.width - 20; radius: 8
+        // Un álbum o una cámara que llega o se va: la fila se despliega o se pliega
+        property bool out: false; property bool arrive: false; property bool born: false; property bool warm: false
+        property real t: !out && (born || !arrive) ? 1 : 0
+        Behavior on t { enabled: sr.warm; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
+        Component.onCompleted: { warm = true; born = true }
+        height: Math.round(32 * t); opacity: t; clip: t < 1
+        color: over ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.28) : on ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.13) : Qt.rgba(0, 0, 0, 0.08)) : srM.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.14) : Theme.clear
+        Behavior on color { ColorAnimation { duration: Theme.tFast } }
         border.width: over ? 1.5 : 0; border.color: Theme.accent
         Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: sr.icon; size: 18; color: win.active ? Theme.accentText : Theme.textSecondary }
         Text { visible: !sr.editing; x: 36; width: parent.width - 44; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: sr.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
@@ -233,21 +260,25 @@ AppWindow {
             Column {
                 id: sideCol; width: parent.width
                 Head { text: qsTr("Fotos") }
-                SRow { icon: "folder-pictures-symbolic"; label: qsTr("Biblioteca"); on: win.library; onHit: win.go("todas") }
-                SRow { icon: "memories-symbolic"; label: qsTr("Recuerdos"); on: win.recuerdos; onHit: win.go("recuerdos") }
-                SRow { icon: "heart-symbolic"; label: qsTr("Favoritas"); drop: "fav"; on: Photos.section === "favoritas" && !win.recuerdos; onHit: win.go("favoritas") }
-                SRow { icon: "folder-videos-symbolic"; label: qsTr("Vídeos"); on: Photos.section === "videos" && !win.recuerdos; onHit: win.go("videos") }
-                SRow { icon: "screenshot-symbolic"; label: qsTr("Capturas de pantalla"); on: Photos.section === "capturas" && !win.recuerdos; onHit: win.go("capturas") }
-                Head { visible: Photos.devices.length > 0; height: visible ? 30 : 0; text: qsTr("Dispositivos") }
-                Repeater { model: Photos.devices
-                           SRow { required property var modelData; icon: "camera-photo-symbolic"; label: modelData.name; on: Photos.section === modelData.id && !win.recuerdos; onHit: win.go(modelData.id) } }
+                SRow { icon: "folder-pictures-symbolic"; label: qsTr("Biblioteca"); on: win.place === "todas"; onHit: win.go("todas") }
+                SRow { icon: "memories-symbolic"; label: qsTr("Recuerdos"); on: win.place === "recuerdos"; onHit: win.go("recuerdos") }
+                SRow { icon: "heart-symbolic"; label: qsTr("Favoritas"); drop: "fav"; on: win.place === "favoritas"; onHit: win.go("favoritas") }
+                SRow { icon: "folder-videos-symbolic"; label: qsTr("Vídeos"); on: win.place === "videos"; onHit: win.go("videos") }
+                SRow { icon: "screenshot-symbolic"; label: qsTr("Capturas de pantalla"); on: win.place === "capturas"; onHit: win.go("capturas") }
+                Head { property real t: Photos.devices.length > 0 ? 1 : 0; Behavior on t { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
+                       visible: t > 0; opacity: t; clip: t < 1; height: Math.round(30 * t); text: qsTr("Dispositivos") }
+                Keyed { id: kDev; list: Photos.devices; linger: Theme.tSlow }
+                Repeater { model: kDev.model
+                           SRow { required property string k; required out; arrive: !kDev.quiet; readonly property var modelData: kDev.map[k]; icon: "camera-photo-symbolic"; label: modelData.name; on: win.place === modelData.id; onHit: win.go(modelData.id) } }
                 Head { text: qsTr("Álbumes"); add: qsTr("Nuevo álbum"); onHit: win.newAlbum([]) }
-                Repeater { model: Photos.albums
-                           SRow { required property var modelData; icon: "photo-album-symbolic"; label: modelData.name; drop: modelData.id; editing: win.renaming === modelData.id; on: Photos.section === "album:" + modelData.id && !win.recuerdos
+                Keyed { id: kAlb; list: Photos.albums; linger: Theme.tSlow }
+                Repeater { model: kAlb.model
+                           SRow { required property string k; required out; arrive: !kAlb.quiet; readonly property var modelData: kAlb.map[k]; icon: "photo-album-symbolic"; label: modelData.name; drop: modelData.id; editing: win.renaming === modelData.id; on: win.place === "album:" + modelData.id
                                   onHit: win.go("album:" + modelData.id); onRenamed: (t) => Photos.renameAlbum(modelData.id, t)
                                   onContext: (m) => menu.at(m, m.mouseX, m.mouseY, [{ label: qsTr("Renombrar"), cmd: "r" }, { label: qsTr("Pase de diapositivas"), cmd: "s", disabled: modelData.count === 0 }, { sep: true }, { label: qsTr("Eliminar álbum"), cmd: "d" }], (c) => {
-                                      const id = modelData.id; if (c === "r") win.renaming = id; else if (c === "d") { win.clear(); Photos.deleteAlbum(id) } else { win.go("album:" + id); Qt.callLater(() => win.slides(Array.from({ length: Photos.count }, (_, i) => Photos.at(i).path))) } }) } }
-                Text { visible: Photos.albums.length === 0; x: 20; width: side.width - 40; topPadding: 2; wrapMode: Text.Wrap; text: qsTr("Crea un álbum con + o arrastra fotos hasta aquí"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
+                                      const id = modelData.id; if (c === "r") win.renaming = id; else if (c === "d") { win.clear(); Photos.deleteAlbum(id) } else { win.go("album:" + id, true); Qt.callLater(() => win.slides(Array.from({ length: Photos.count }, (_, i) => Photos.at(i).path))) } }) } }
+                Text { property real t: Photos.albums.length === 0 ? 1 : 0; Behavior on t { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
+                       visible: t > 0; opacity: t; height: Math.round(implicitHeight * t); x: 20; width: side.width - 40; topPadding: 2; wrapMode: Text.Wrap; text: qsTr("Crea un álbum con + o arrastra fotos hasta aquí"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
             }
         }
     }
@@ -275,20 +306,29 @@ AppWindow {
             id: main
             x: win.sidebarWidth; width: parent.width - x; height: parent.height; visible: viewer.t < 1; clip: true
 
+            Item {
+            id: views
+            anchors.fill: parent; enabled: !win.recuerdos
             // Todas: cuadrícula de lado a lado, lo último abajo (como macOS)
             GridView {
                 id: grid
-                visible: win.live === "todas" && !win.recuerdos
+                visible: win.drawn === "todas"
                 x: 1; width: parent.width - 1; height: parent.height - 1
                 readonly property int cols: Math.max(2, Math.round(width / win.target))
                 cellWidth: Math.max(20, Math.floor(width / cols)); cellHeight: cellWidth
-                model: Photos; reuseItems: true; cacheBuffer: 400; boundsBehavior: Flickable.StopAtBounds; bottomMargin: win.device ? 64 : 0
+                model: Photos; reuseItems: true; cacheBuffer: 400
+                add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.tSlow } }
+                remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.tPress } }
+                displaced: Transition { NumberAnimation { properties: "x,y"; duration: Theme.tSlow; easing: Theme.springSmooth } NumberAnimation { property: "opacity"; to: 1; duration: Theme.tFast } }
+                 boundsBehavior: Flickable.StopAtBounds; bottomMargin: win.device ? 64 : 0
                 transformOrigin: Item.Center
                 // Las miniaturas se piden al tamaño exacto; mientras se cambia de tamaño se estiran las que hay
                 property int px: 0
                 readonly property int wantPx: Math.max(16, Math.round((cellWidth - 2) * Math.max(1, Screen.devicePixelRatio)))
                 onWantPxChanged: if (px === 0) px = wantPx; else pxT.restart()
                 Component.onCompleted: { px = wantPx; toEnd() }
+                property real nudge: 0
+                Timer { id: nudgeT; interval: 60; onTriggered: grid.nudge = grid.nudge ? 0 : 0.001 }
                 Timer { id: pxT; interval: 180; onTriggered: grid.px = grid.wantPx }
                 function toEnd() { positionViewAtEnd(); Qt.callLater(() => { if (grid.count) grid.positionViewAtEnd(); dates.restart() }) }
                 // La lista se rehace al cambiar algo en el disco: la vista se queda donde estaba
@@ -300,13 +340,20 @@ AppWindow {
                 property bool busy: false
                 Connections {
                     target: Photos
-                    function onModelAboutToBeReset() { if (!grid.busy) { grid.busy = true } }
+                    function onModelAboutToBeReset() { grid.busy = true }
+                    function onRowsAboutToBeRemoved() { grid.busy = true }
+                    function onRowsAboutToBeInserted() { grid.busy = true }
                     function onListChanged() {
                         const k = Photos.section + "|" + Photos.query
-                        if (k !== grid.shown || grid.atEnd) { grid.shown = k; grid.forceLayout(); grid.toEnd() } else { grid.forceLayout(); grid.contentY = Math.max(grid.originY, Math.min(grid.keepY, grid.originY + grid.contentHeight - grid.height)) }
-                        grid.busy = false; dates.restart()
+                        const y0 = grid.contentY
+                        if (k === grid.shown && grid.atEnd && !Theme.reduced && grid.visible) {      // sigue abajo del todo, sin salto
+                            grid.forceLayout(); const y1 = Math.max(grid.originY, grid.originY + grid.contentHeight + grid.bottomMargin - grid.height)
+                            if (Math.abs(y1 - y0) > 1) { grid.contentY = y0; endGo.from = y0; endGo.to = y1; endGo.restart() }
+                        } else if (k !== grid.shown || grid.atEnd) { grid.shown = k; grid.forceLayout(); grid.toEnd() } else { grid.forceLayout(); grid.contentY = Math.max(grid.originY, Math.min(grid.keepY, grid.originY + grid.contentHeight - grid.height)) }
+                        grid.busy = endGo.running; dates.restart()
                     }
                 }
+                NumberAnimation { id: endGo; target: grid; property: "contentY"; duration: Theme.tSlow; easing: Theme.springSmooth; onFinished: { grid.busy = false; dates.restart() } }
                 Timer { id: dates; interval: 90; onTriggered: { if (!grid.busy) { grid.keepY = grid.contentY; grid.atEnd = grid.atYEnd } const a = grid.indexAt(5, grid.contentY + 5), b = grid.indexAt(grid.cellWidth * (grid.cols - 0.5), grid.contentY + grid.height - 6); dateT.text = Photos.range(Math.max(0, a), b < 0 ? Photos.count - 1 : b) } }
                 // Tamaño: cambia el reparto en columnas dejando quieta la foto del centro, con un salto suavizado
                 function resize(v) {
@@ -314,9 +361,11 @@ AppWindow {
                     win.target = Math.max(80, Math.min(360, v))
                     if (cellWidth === c0) return
                     if (end) positionViewAtEnd(); else positionViewAtIndex(mid, GridView.Center)
-                    pop.from = Math.max(0.6, Math.min(1.6, c0 / cellWidth)); if (Render.scaleAnimations) pop.restart()
+                    pop.from = Math.max(0.6, Math.min(1.6, c0 / cellWidth)); if (Render.scaleAnimations) pop.restart(); else if (!Theme.reduced) soft.restart()
                 }
                 function zoom(k) { let v = win.target; const c = cols; for (let i = 0; i < 12 && Math.max(2, Math.round(width / v)) === c && v >= 80 && v <= 360; ++i) v *= k > 1 ? 1.06 : 0.94; resize(v) }
+                NumberAnimation { id: soft; target: grid; property: "opacity"; from: 0.3; to: 1; duration: Theme.tSlow; easing.type: Easing.OutQuad }      // sin GPU no se amplía: un fundido
+                Connections { target: win; function onFitChanged() { if (!Theme.reduced && grid.visible) soft.restart() } }
                 NumberAnimation { id: pop; target: grid; property: "scale"; to: 1; duration: Theme.tSlow; easing: Theme.springSmooth }
                 function cellRect(row) {
                     const it = itemAtIndex(row); if (!it || !visible) return Qt.rect(0, 0, 0, 0)
@@ -335,28 +384,38 @@ AppWindow {
                     required property string time
                     required property var stamp
                     readonly property bool on: win.sel[path] === true
+                    GridView.onReused: { opacity = 1; px = grid.px }
+                    // Al cambiar de tamaño, la nítida sustituye a la estirada cuando ya está hecha: nada de huecos grises
+                    property int px: 0
+                    onPxChanged: nudgeT.restart()        // la de la esquina se vuelve a recortar
+                    Component.onCompleted: px = grid.px
+                    Loader { active: c.px > 0 && grid.px !== c.px
+                             sourceComponent: Image { visible: false; asynchronous: true; sourceSize: Qt.size(grid.px, grid.px); source: im.source; onStatusChanged: if (status === Image.Ready || status === Image.Error) Qt.callLater(() => { c.px = grid.px }) } }
                     width: grid.cellWidth; height: grid.cellHeight
                     // La de la esquina de la ventana se recorta con su misma curva (el «clip» de Qt es rectangular)
                     readonly property bool corner: (index % grid.cols) === grid.cols - 1 && grid.contentY + grid.height - y > 0 && grid.contentY + grid.height - y < height + 16
-                    Rectangle { visible: im.status !== Image.Ready && !c.corner; anchors.fill: parent; anchors.margins: 1; color: Theme.tileFill }
+                    Rectangle { visible: im.opacity < 1 && !c.corner; anchors.fill: parent; anchors.margins: 1; color: Theme.tileFill }
                     Loader { active: c.corner && im.status === Image.Ready
-                             sourceComponent: RoundView { width: grid.width - c.x; height: grid.contentY + grid.height - c.y; radius: Theme.radiusWindow - 1; image: im
+                             sourceComponent: RoundView { width: grid.width - c.x; height: grid.contentY + grid.height - c.y; radius: Theme.radiusWindow - 1 + grid.nudge; image: im
                                                           place: Qt.rect(im.x + (im.width - im.paintedWidth) / 2, im.y + (im.height - im.paintedHeight) / 2, im.paintedWidth, im.paintedHeight) } }
+                    Item { anchors.fill: parent; opacity: c.corner ? 0 : 1        // apagada, no oculta: su textura sigue al día
                     Image {
                         id: im
-                        visible: !c.corner
-                        anchors.fill: parent; anchors.margins: win.fit ? 6 : 1; asynchronous: true; cache: true; smooth: grid.px !== grid.wantPx || win.fit; fillMode: win.fit ? Image.PreserveAspectFit : Image.PreserveAspectCrop
-                        sourceSize: Qt.size(grid.px, grid.px); source: grid.px > 0 ? (c.stamp, Quick.mini(c.path, win.fit ? "encaja" : "recorta")) : ""
-                    }
+                        opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                        anchors.fill: parent; anchors.margins: win.fit ? 6 : 1; asynchronous: true; cache: true; smooth: c.px !== grid.wantPx || win.fit; fillMode: win.fit ? Image.PreserveAspectFit : Image.PreserveAspectCrop
+                        sourceSize: Qt.size(c.px, c.px); source: c.px > 0 ? (c.stamp, Quick.mini(c.path, win.fit ? "encaja" : "recorta")) : ""
+                    } }
                     Rectangle { visible: c.video; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 6; width: tt.implicitWidth + 24; height: 18; radius: 9; color: Qt.rgba(0, 0, 0, 0.55)
                                 Icon { x: 6; anchors.verticalCenter: parent.verticalCenter; name: "media-playback-start-symbolic"; size: 9; color: "white" }
                                 Text { id: tt; x: 18; anchors.verticalCenter: parent.verticalCenter; text: c.time || qsTr("Vídeo"); color: "white"; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.DemiBold } }
                     Item {
-                        visible: (c.fav || ma.containsMouse) && !win.device && grid.cellWidth > 70; x: 5; y: parent.height - 27; width: 22; height: 22
+                        opacity: (c.fav || ma.containsMouse) && !win.device && grid.cellWidth > 70 ? 1 : 0; visible: opacity > 0; Behavior on opacity { enabled: !grid.moving; NumberAnimation { duration: Theme.tFast } }
+                        x: 5; y: parent.height - 27; width: 22; height: 22
                         Icon { anchors.centerIn: parent; anchors.horizontalCenterOffset: 0.5; anchors.verticalCenterOffset: 1; name: c.fav ? "heart-fill-symbolic" : "heart-symbolic"; size: 16; color: Qt.rgba(0, 0, 0, 0.45) }
                         Icon { anchors.centerIn: parent; name: c.fav ? "heart-fill-symbolic" : "heart-symbolic"; size: 16; color: "white" }
                     }
-                    Rectangle { visible: c.on; anchors.fill: parent; color: "transparent"; border.width: 3; border.color: win.active ? Theme.accent : Theme.textSecondary
+                    Rectangle { visible: opacity > 0; opacity: c.on ? 1 : 0; Behavior on opacity { enabled: !grid.moving; NumberAnimation { duration: Theme.tPress } }
+                                anchors.fill: parent; color: "transparent"; border.width: 3; border.color: win.active ? Theme.accent : Theme.textSecondary
                                 Rectangle { anchors.fill: parent; anchors.margins: 3; color: "transparent"; border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.75) } }
                     MouseArea {
                         id: ma
@@ -382,9 +441,9 @@ AppWindow {
             // Años y meses: tarjetas con su portada; al pulsar una se entra en ella
             GridView {
                 id: cards
-                visible: win.live !== "todas" && !win.recuerdos
-                readonly property var list: visible && Photos.count >= 0 ? Photos.groups(win.live === "anios" ? "anio" : "mes") : []
-                readonly property int cols: Math.max(1, Math.round((width - 20) / (win.live === "anios" ? 420 : 300)))
+                visible: win.drawn !== "todas"
+                readonly property var list: visible && Photos.count >= 0 ? Photos.groups(win.drawn === "anios" ? "anio" : "mes") : []
+                readonly property int cols: Math.max(1, Math.round((width - 20) / (win.drawn === "anios" ? 420 : 300)))
                 x: 18; width: parent.width - 28; height: parent.height; topMargin: 6; bottomMargin: 14
                 cellWidth: Math.floor(width / cols); cellHeight: Math.round(cellWidth * 0.68); model: list; boundsBehavior: Flickable.StopAtBounds; cacheBuffer: 600
                 // Lo último abajo, y ahí sigue al cambiar de tamaño hasta que se desplaza; desde un año se entra en su primer mes
@@ -400,11 +459,13 @@ AppWindow {
                     Item {
                         id: cf
                         anchors.fill: parent; anchors.rightMargin: 10; anchors.bottomMargin: 10; clip: true
-                        Image { anchors.fill: parent; asynchronous: true; smooth: true; fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(1024, 1024); source: Quick.mini(gc.modelData.cover, "encaja")
+                        Rectangle { anchors.fill: parent; color: Theme.tileFill }
+                        Image { opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
+                                anchors.fill: parent; asynchronous: true; smooth: true; fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(1024, 1024); source: Quick.mini(gc.modelData.cover, "encaja")
                                 scale: gm.containsMouse ? 1.04 : 1; Behavior on scale { enabled: Render.scaleAnimations; NumberAnimation { duration: Theme.tSlower; easing: Theme.springSmooth } } }
                         Rectangle { width: parent.width; height: 90; gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(0, 0, 0, 0.5) } GradientStop { position: 1; color: "transparent" } } }
-                        Text { x: 16; y: 12; width: parent.width - 32; elide: Text.ElideRight; text: gc.modelData.title; color: "white"; font.family: Theme.fontFamily; font.pixelSize: win.live === "anios" ? 28 : 21; font.weight: Font.Bold }
-                        Text { x: 16; y: win.live === "anios" ? 46 : 38; text: win.live === "anios" ? gc.modelData.sub : gc.modelData.sub + " · " + gc.modelData.count; color: Qt.rgba(1, 1, 1, 0.85); font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium }
+                        Text { x: 16; y: 12; width: parent.width - 32; elide: Text.ElideRight; text: gc.modelData.title; color: "white"; font.family: Theme.fontFamily; font.pixelSize: win.drawn === "anios" ? 28 : 21; font.weight: Font.Bold }
+                        Text { x: 16; y: win.drawn === "anios" ? 46 : 38; text: win.drawn === "anios" ? gc.modelData.sub : gc.modelData.sub + " · " + gc.modelData.count; color: Qt.rgba(1, 1, 1, 0.85); font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium }
                         // Esquinas redondeadas sin máscara: marco del color del fondo
                         Rectangle { anchors.fill: parent; anchors.margins: -10; radius: 26; color: "transparent"; border.width: 10; border.color: win.active ? Theme.windowBg : Theme.windowBgInactive }
                     }
@@ -413,6 +474,7 @@ AppWindow {
                 }
             }
             OverlayScroll { flick: cards; visible: cards.visible && needed }
+            }
 
             EmptyState {
                 visible: Photos.count === 0 && !Photos.loading && !win.recuerdos; anchors.centerIn: parent
@@ -425,7 +487,10 @@ AppWindow {
 
             // Importar desde una cámara o una tarjeta
             Rectangle {
-                visible: win.device && Photos.count > 0 && !Photos.importing; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 14; width: impR.width + 12; height: 40; radius: 20
+                readonly property bool up: win.device && Photos.count > 0 && !Photos.importing
+                opacity: up ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
+                transform: Translate { y: impR.parent.up ? 0 : 14; Behavior on y { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } } }
+                anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 14; width: impR.width + 12; height: 40; radius: 20
                 color: Qt.rgba(0.1, 0.1, 0.12, 0.86); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.16)
                 Row { id: impR; anchors.centerIn: parent; spacing: 6
                       HudButton { visible: win.nSel > 0; text: win.nSel === 1 ? qsTr("Importar 1 seleccionada") : qsTr("Importar %1 seleccionadas").arg(win.nSel); onClicked: Photos.importFiles(win.paths()) }
@@ -433,14 +498,16 @@ AppWindow {
             }
             // Soltar archivos desde otra app
             DropArea { id: dropIn; anchors.fill: parent; keys: ["text/uri-list"]; onDropped: (d) => { Photos.importFiles(d.urls.map(u => decodeURIComponent(("" + u).replace(/^file:\/\//, "")))); d.accept() } }
-            Rectangle { visible: dropIn.containsDrag; anchors.fill: parent; anchors.margins: 6; radius: 12; color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.12); border.width: 3; border.color: Theme.accent }
+            Rectangle { opacity: dropIn.containsDrag ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                        anchors.fill: parent; anchors.margins: 6; radius: 12; color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.12); border.width: 3; border.color: Theme.accent }
         }
 
         // Lo que se arrastra
         Item {
             id: ghost
-            visible: win.dragging; z: 50; width: 64; height: 64
-            Image { anchors.fill: parent; fillMode: Image.PreserveAspectCrop; opacity: 0.9; sourceSize: Qt.size(128, 128); source: win.dragging ? Quick.mini(win.paths()[0], "recorta") : "" }
+            opacity: win.dragging ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+            z: 50; width: 64; height: 64
+            Image { anchors.fill: parent; fillMode: Image.PreserveAspectCrop; opacity: 0.9; sourceSize: Qt.size(128, 128); source: win.dragging || ghost.visible ? Quick.mini(win.paths()[0] || "", "recorta") : "" }
             Rectangle { x: 50; y: -8; width: Math.max(22, gn.implicitWidth + 12); height: 22; radius: 11; color: Theme.systemRed; Text { id: gn; anchors.centerIn: parent; text: win.nSel; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.Bold } }
         }
 
@@ -473,7 +540,7 @@ AppWindow {
     }
     function enter(g) {
         if (mode === "anios") { cards.want = g.row; mode = "meses" }
-        else { mode = "todas"; grid.atEnd = false; Qt.callLater(() => grid.positionViewAtIndex(g.row, GridView.Beginning)) }
+        else { after = () => { grid.atEnd = false; Qt.callLater(() => grid.positionViewAtIndex(g.row, GridView.Beginning)) }; mode = "todas" }
         fx.forceActiveFocus()
     }
 
@@ -482,6 +549,7 @@ AppWindow {
         parent: viewer.parent; z: 100; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: win.device ? 66 : viewer.open ? 76 : 20
         width: tRow.width + 32; height: 38; radius: 19; color: Qt.rgba(0.1, 0.1, 0.12, 0.92); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.16)
         opacity: win.toast !== "" ? 1 : 0; visible: opacity > 0.01; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
+        transform: Translate { y: win.toast !== "" ? 0 : 14; Behavior on y { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } } }
         property string last: ""; Connections { target: win; function onToastChanged() { if (win.toast !== "") tText.text = win.toast } }
         Row { id: tRow; anchors.centerIn: parent; spacing: 12
               Text { id: tText; anchors.verticalCenter: parent.verticalCenter; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 13 }
