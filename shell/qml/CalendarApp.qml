@@ -18,6 +18,9 @@ AppWindow {
     property date shown: now()
     property date today: now()
     property string view: "mes"        // dia | semana | mes | ano
+    // Lo que está dibujado: al pasar de mes o de vista, primero se va lo anterior y después entra lo nuevo (turn)
+    property date page: shown
+    property string pageView: ""
     property var events: []            // [{id, date: "yyyy-MM-dd", days, title, time, dur, color, cal}]
     property var calendars: []         // [{id, name, color, on}]
     property string curCal: "casa"     // calendario de los eventos nuevos
@@ -49,8 +52,27 @@ AppWindow {
         curCal = calendars[0].id
     }
     function save() { Quick.writeData("calendario", JSON.stringify(events)) }
+    // Bajas sin golpe: lo que se borra (o el calendario que se apaga) se cierra antes de irse. `going`: id del evento, o «cal:» y
+    // el del calendario. Las altas las ve cada día comparando con lo que enseñaba (Seen): lo nuevo se abre sitio
+    property var going: ""
+    property var gone: null
+    function marked(m, ev) { return m !== "" && (m === ev.id || m === "cal:" + (ev.cal || "casa")) }
+    component Seen: QtObject {
+        property string k
+        property var list: []
+        property string was: "-"
+        property var ids: []
+        function fresh(ev) { return !Theme.reduced && was === k && ids.indexOf(ev.id) < 0 }
+        function note() { ids = list.map(e => e.id); was = k }
+        onListChanged: Qt.callLater(note)
+        Component.onCompleted: note()
+    }
+    function leave(id, f) { if (goT.running) { goT.stop(); gone() } if (Theme.reduced) { f(); return } gone = f; going = id; goT.restart() }
+    Timer { id: goT; interval: Theme.tFast + 30; onTriggered: { win.gone(); win.gone = null; win.going = "" } }
     function saveCals() { Quick.writeData("calendarios", JSON.stringify({ lista: calendars, festivos: festivos })) }
     function calOf(id) { return calendars.find(c => c.id === id) || calendars[0] }
+    function showCal(id, on) { if (on) setCal(id, { on: true }); else leave("cal:" + id, () => setCal(id, { on: false })) }
+    function showFest(on) { const f = () => { festivos = on; saveCals() }; if (on) f(); else leave("cal:festivos", f) }
     function setCal(id, changes) {
         calendars = calendars.map(c => c.id === id ? Object.assign({}, c, changes) : c); saveCals()
         if (changes.color) { events = events.map(e => e.cal === id ? Object.assign({}, e, { color: changes.color }) : e); save() }
@@ -72,7 +94,7 @@ AppWindow {
         events = sorted(events.concat([{ id: Date.now(), date: date, title: title.trim(), time: time, dur: dur, days: days, color: calOf(cal).color, cal: calOf(cal).id }])); save()
     }
     function update(id, changes) { fresh(); events = sorted(events.map(x => x.id === id ? Object.assign({}, x, changes) : x)); save() }
-    function remove(id) { fresh(); events = events.filter(e => e.id !== id); save() }
+    function remove(id) { leave(id, () => { fresh(); events = events.filter(e => e.id !== id); save() }) }
 
     // Festivos nacionales de España (calculados: el Viernes Santo depende de la Pascua)
     property var festCache: ({})
@@ -103,17 +125,29 @@ AppWindow {
         const off = {}; for (const c of cals) if (!c.on) off[c.id] = true
         const ix = index(evs)
         const r = (ix.day[k] || []).concat(ix.multi.filter(e => e.date < k && e.last >= k).map(e => e.ev)).filter(e => !off[e.cal || "casa"])
-        if (fst) { const n = fest(parseInt(k))[k]; if (n) r.push({ id: "f" + k, date: k, title: n, time: "", color: "#FF6961", readOnly: true }) }
+        if (fst) { const n = fest(parseInt(k))[k]; if (n) r.push({ id: "f" + k, date: k, title: n, time: "", color: "#FF6961", cal: "festivos", readOnly: true }) }
         return r.sort((a, b) => (a.time ? 1 : 0) - (b.time ? 1 : 0) || (b.days || 1) - (a.days || 1) || String(a.time).localeCompare(String(b.time)))
     }
 
     // ---- Navegación ----------------------------------------------------------------------------------------
-    function go(d) { const back = d < shown; shown = d; slideIn.dir = back ? -1 : 1; slideIn.restart() }
+    function go(d) { shown = d }
+    function pageKey(v, d) { return v + (v === "mes" ? monthTitle(d) : v === "semana" ? key(monday(d)) : v === "ano" ? d.getFullYear() : key(d)) }
+    function draw() { page = shown; pageView = view }
+    function turn() {
+        if (pageView === "") return                       // aún se está abriendo
+        const other = view !== pageView
+        if (other) partSw.end()
+        if (other || sw.running) sw.run(0)
+        else if (pageKey(view, shown) !== pageKey(view, page) || partSw.running) partSw.run(shown < page ? -1 : 1)
+        else draw()
+    }
+    onShownChanged: turn()
+    onViewChanged: turn()
     function move(n) {
         go(view === "dia" ? addDays(shown, n) : view === "semana" ? addDays(shown, 7 * n)
            : view === "ano" ? new Date(shown.getFullYear() + n, shown.getMonth(), 1) : new Date(shown.getFullYear(), shown.getMonth() + n, 1))
     }
-    function open(v, d) { if (d) shown = d; if (v !== view) { body.opacity = 0; view = v } }
+    function open(v, d) { if (v !== view) { view = v } if (d) shown = d }
     // Evento nuevo en un popover que apunta al día (como el evento rápido del Calendario de macOS)
     function newEvent(item, k, hour) {
         editDate = k; titleIn.text = ""; newPop.allDay = hour === undefined; newPop.hh = hour === undefined ? 10 : hour; newPop.mm = 0; newPop.days = 1; newPop.dur = 60
@@ -121,10 +155,12 @@ AppWindow {
         newPop.show(item); titleIn.forceActiveFocus()
     }
     property var detail: null
+    readonly property var openId: detPop.open && detail ? detail.id : -1
     function showEvent(item, ev) { detail = ev; detTitle.text = ev.title; detPop.show(item) }
     Component.onCompleted: {
         load()
         const m = AppConfig.openArg.match(/^(dia|semana|mes|ano)$/); if (m) view = m[1]
+        draw()
     }
     // Capturas: BC_DEMO=evento-nuevo | evento (popover sobre el día de hoy o su primer evento)
     Timer {
@@ -177,7 +213,8 @@ AppWindow {
             readonly property date d: new Date(mm.month.getFullYear(), mm.month.getMonth(), row * 7 + col - mm.first + 1)
             anchors.fill: parent; hoverEnabled: true; onClicked: if (ok) mm.picked(d)
             Rectangle {
-                visible: mma.containsMouse && mma.ok && mma.d.toDateString() !== win.today.toDateString()
+                opacity: mma.containsMouse && mma.ok && mma.d.toDateString() !== win.today.toDateString() ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: Theme.tPress } }
                 x: (mma.col + 0.5) * mm.cw - width / 2; y: (mm.heads ? mm.rh : 0) + (mma.row + 0.5) * mm.rh - height / 2
                 width: Math.min(mm.rh - 4, mm.cw - 2); height: width; radius: width / 2; color: Theme.fillHover
             }
@@ -199,7 +236,7 @@ AppWindow {
                 Item {
                     width: parent.width; height: 26
                     HoverHandler { id: headH }
-                    T { x: 16; anchors.verticalCenter: parent.verticalCenter; text: qsTr("En este equipo"); color: Theme.textSecondary; font.pixelSize: 11; font.weight: Font.DemiBold }
+                    T { x: 18; anchors.verticalCenter: parent.verticalCenter; text: qsTr("En este equipo"); color: Theme.textSecondary; font.pixelSize: 11; font.weight: Font.DemiBold }
                     Icon { anchors.right: parent.right; anchors.rightMargin: 18; anchors.verticalCenter: parent.verticalCenter; name: "list-add-symbolic"; size: 14
                            color: Theme.textSecondary; opacity: headH.hovered ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                            MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: { const id = win.addCal(); calRep.edit(id) } } }
@@ -212,36 +249,45 @@ AppWindow {
                         id: cr
                         required property var modelData
                         x: 10; width: calCol.width - 20; height: 32; radius: 8
-                        color: win.curCal === modelData.id ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.13) : Qt.rgba(0, 0, 0, 0.08)) : "transparent"
+                        color: win.curCal === modelData.id ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.13) : Qt.rgba(0, 0, 0, 0.08)) : crM.containsMouse ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.04)) : Theme.clear
+                        Behavior on color { ColorAnimation { duration: Theme.tFast } }
                         T { x: 32; width: parent.width - 42; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: cr.modelData.name
                             font.weight: win.curCal === cr.modelData.id ? Font.DemiBold : Font.Medium }
-                        MouseArea { anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        MouseArea { id: crM; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton
                                     onClicked: (m) => { win.curCal = cr.modelData.id; if (m.button === Qt.RightButton) calPop.edit(cr, cr.modelData.id) }
                                     onDoubleClicked: calPop.edit(cr, cr.modelData.id) }
-                        Check { x: 8; anchors.verticalCenter: parent.verticalCenter; tint: cr.modelData.color; label: cr.modelData.name; on: cr.modelData.on; onToggled: win.setCal(cr.modelData.id, { on: !cr.modelData.on }) }
+                        Check { x: 8; anchors.verticalCenter: parent.verticalCenter; tint: cr.modelData.color; label: cr.modelData.name; on: cr.modelData.on && win.going !== "cal:" + cr.modelData.id; onToggled: win.showCal(cr.modelData.id, !on) }
                     }
                 }
-                T { x: 16; height: 38; verticalAlignment: Text.AlignBottom; bottomPadding: 6; text: qsTr("Otros"); color: Theme.textSecondary; font.pixelSize: 11; font.weight: Font.DemiBold }
+                T { x: 18; height: 38; verticalAlignment: Text.AlignBottom; bottomPadding: 6; text: qsTr("Otros"); color: Theme.textSecondary; font.pixelSize: 11; font.weight: Font.DemiBold }
                 Item {
                     x: 10; width: calCol.width - 20; height: 32
-                    Check { x: 8; anchors.verticalCenter: parent.verticalCenter; tint: "#FF6961"; label: qsTr("Festivos"); on: win.festivos; onToggled: { win.festivos = !win.festivos; win.saveCals() } }
+                    Check { x: 8; anchors.verticalCenter: parent.verticalCenter; tint: "#FF6961"; label: qsTr("Festivos"); on: win.festivos && win.going !== "cal:festivos"; onToggled: win.showFest(!on) }
                     T { x: 32; width: parent.width - 42; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: qsTr("Festivos de España"); font.weight: Font.Medium }
                 }
             }
         }
-        Rectangle { x: 16; width: parent.width - 36; y: mini.y - 6; height: 1; color: Theme.hairline }
+        Line { x: 18; width: parent.width - 36; y: mini.y - 6 }
         Item {
             id: mini
             property date month: new Date(win.shown.getFullYear(), win.shown.getMonth(), 1)
-            Connections { target: win; function onShownChanged() { mini.month = new Date(win.shown.getFullYear(), win.shown.getMonth(), 1) } }
+            property date drawn: month
+            Component.onCompleted: drawn = month          // desde aquí la lleva el cambio con fundido
+            Connections { target: win; function onShownChanged() { const m = new Date(win.shown.getFullYear(), win.shown.getMonth(), 1); if (m.getTime() !== mini.month.getTime()) mini.month = m } }
+            onMonthChanged: if (win.pageView !== "") miniSw.run(month < drawn ? -1 : 1); else drawn = month
+            Swap { id: miniSw; target: miniIn; shift: 10; onSwap: mini.drawn = mini.month }
             x: 13; width: 203; height: 36 + mg.height; anchors.bottom: parent.bottom; anchors.bottomMargin: 6
-            T { anchors.horizontalCenter: parent.horizontalCenter; y: 10; text: mini.month.toLocaleDateString(win.loc, Theme.dfmt("MMMM 'de' yyyy")); color: Theme.textSecondary; font.weight: Font.DemiBold }
             Repeater {
                 model: [ { i: "pan-start-symbolic", n: -1 }, { i: "pan-end-symbolic", n: 1 } ]
                 Icon { required property var modelData; x: modelData.n < 0 ? 7 : mini.width - 7 - size; y: 11; size: 14; name: modelData.i; color: Theme.textSecondary
                        MouseArea { anchors.fill: parent; anchors.margins: -7; onClicked: mini.month = new Date(mini.month.getFullYear(), mini.month.getMonth() + parent.modelData.n, 1) } }
             }
-            MiniMonth { id: mg; y: 36; width: parent.width; month: mini.month; onPicked: (d) => win.go(d) }
+            Item {
+                id: miniIn
+                anchors.fill: parent
+                T { anchors.horizontalCenter: parent.horizontalCenter; y: 10; text: mini.drawn.toLocaleDateString(win.loc, Theme.dfmt("MMMM 'de' yyyy")); color: Theme.textSecondary; font.weight: Font.DemiBold }
+                MiniMonth { id: mg; y: 36; width: parent.width; month: mini.drawn; onPicked: (d) => win.go(d) }
+            }
         }
     }
     component Check: Rectangle {
@@ -251,9 +297,11 @@ AppWindow {
         property string label
         signal toggled()
         width: 15; height: 15; radius: 4
-        color: on ? tint : "transparent"; border.width: on ? 0 : 1.5; border.color: tint
+        color: Qt.rgba(tint.r, tint.g, tint.b, on ? 1 : 0); border.width: 1.5; border.color: tint
         Behavior on color { ColorAnimation { duration: Theme.tFast } }
-        Icon { anchors.centerIn: parent; name: "object-select-symbolic"; size: 11; color: Qt.rgba(0, 0, 0, 0.75); visible: ck.on }
+        Icon { anchors.centerIn: parent; name: "object-select-symbolic"; size: 11; color: Qt.rgba(0, 0, 0, 0.75); opacity: ck.on ? 1 : 0; scale: ck.on ? 1 : 0.5
+               Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+               Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSnappy } } }
         MouseArea { anchors.fill: parent; anchors.margins: -5; onClicked: ck.toggled() }
         KeyFocus { role: Accessible.CheckBox; on: ck.on; name: ck.label; onPress: ck.toggled() }
     }
@@ -261,10 +309,11 @@ AppWindow {
     // ---- Contenido ---------------------------------------------------------------------------------------------
     Item {
         id: main
-        x: win.sidebarWidth; width: parent.width - x; height: parent.height; clip: slideIn.running   // recortar siempre obliga a repasar todo el mes en cada paso al cambiar el tamaño
+        x: win.sidebarWidth; width: parent.width - x; height: parent.height; clip: partSw.running   // recortar siempre obliga a repasar todo el mes en cada paso al cambiar el tamaño
         T {
             x: 15; y: 6
-            text: win.view === "ano" ? win.shown.getFullYear() : win.view === "dia" ? win.shown.toLocaleDateString(win.loc, Theme.dfmt("d 'de' MMMM 'de' yyyy")) : win.monthTitle(win.view === "semana" ? win.monday(win.shown) : win.shown)
+            text: win.pageView === "ano" ? win.page.getFullYear() : win.pageView === "dia" ? win.page.toLocaleDateString(win.loc, Theme.dfmt("d 'de' MMMM 'de' yyyy")) : win.monthTitle(win.pageView === "semana" ? win.monday(win.page) : win.page)
+            opacity: body.opacity * (partSw.target ? partSw.target.opacity : 1)
             font.family: Theme.displayFor(32); font.pixelSize: 32; font.letterSpacing: Theme.track(32); font.weight: Font.Bold
         }
         Row {
@@ -276,21 +325,17 @@ AppWindow {
         Loader {
             id: body
             y: 52; width: parent.width; height: parent.height - 52
-            sourceComponent: win.view === "mes" ? monthView : win.view === "ano" ? yearView : timeView
-            // La primera, al momento; al cambiar de vista se crea por partes entre fotogramas y entra con un fundido (de
-            // golpe eran hasta 110 ms parada en un equipo lento)
-            property bool lista: false
-            asynchronous: lista
-            onLoaded: { if (lista && !slideIn.running) fadeIn.restart(); lista = true }
+            sourceComponent: win.pageView === "mes" ? monthView : win.pageView === "ano" ? yearView : win.pageView === "" ? null : timeView
+            // La primera vista, al momento; las demás se crean por partes entre fotogramas (de golpe eran hasta 110 ms parada
+            // en un equipo lento) y entran cuando están enteras
+            asynchronous: ready
+            property bool ready: false
+            onLoaded: ready = true
         }
-        // Al pasar de mes, semana… el contenido entra desde el lado hacia el que se avanza
-        ParallelAnimation {
-            id: slideIn
-            property int dir: 1
-            NumberAnimation { target: body; property: "x"; from: 36 * slideIn.dir; to: 0; duration: Theme.tSlow; easing: Theme.springSmooth }
-            NumberAnimation { target: body; property: "opacity"; from: 0.25; to: 1; duration: Theme.tBase }
-        }
-        NumberAnimation { id: fadeIn; target: body; property: "opacity"; from: 0; to: 1; duration: Theme.tBase }
+        // Al cambiar de vista, fundido de todo; al pasar de mes, semana… las rayas se quedan quietas y solo cambia lo escrito
+        // (`part` de cada vista): lo anterior se apaga hacia un lado y lo nuevo entra por el otro
+        Swap { id: sw; target: body; busy: body.status === Loader.Loading; onSwap: win.draw() }
+        Swap { id: partSw; target: body.item ? body.item.part : null; shift: 26; onSwap: win.draw() }
     }
 
     // Fondo del fin de semana; en la esquina inferior derecha sigue la curva de la ventana
@@ -313,12 +358,20 @@ AppWindow {
         readonly property bool last: !(ev.days > 1) || win.key(win.addDays(win.parse(ev.date), ev.days - 1)) === k
         readonly property bool firstDay: ev.date === k
         readonly property color c: ev.color
-        height: 17
+        readonly property bool on: win.openId === ev.id     // con su ventanita abierta, más vivo
+        property real grow: win.marked(win.going, ev) ? 0 : 1
+        Behavior on grow { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
+        NumberAnimation { id: opening; target: el; property: "grow"; from: 0; to: 1; duration: Theme.tSlow; easing: Theme.springSmooth }
+        property bool fresh: false
+        Component.onCompleted: if (fresh) opening.start()
+        height: 17 * grow; opacity: grow
         // Banda: redondeada solo donde empieza y donde acaba (el resto se sale y se recorta)
-        Item { visible: el.band; anchors.fill: parent; clip: !el.firstDay || !el.last
-               Rectangle { x: el.firstDay ? 3 : -12; width: parent.width - x + (el.last ? -3 : 12); height: parent.height; radius: height / 2; color: Qt.rgba(el.c.r, el.c.g, el.c.b, 0.27) } }
+        Item { visible: el.band; width: parent.width; height: 17; clip: !el.firstDay || !el.last
+               Rectangle { x: el.firstDay ? 3 : -12; width: parent.width - x + (el.last ? -3 : 12); height: parent.height; radius: height / 2; color: Qt.tint(Theme.windowBg, Qt.rgba(el.c.r, el.c.g, el.c.b, el.on ? 0.5 : 0.27))     // opaca: las rayas de los días no la parten
+                           Behavior on color { ColorAnimation { duration: Theme.tFast } } } }
+        Rectangle { visible: !el.band; x: 3; width: parent.width - 6; height: 17; radius: 6; color: Qt.rgba(el.c.r, el.c.g, el.c.b, el.on ? 0.27 : 0); Behavior on color { ColorAnimation { duration: Theme.tFast } } }
         Rectangle { visible: !el.band; x: 5; y: 3; width: 4; height: 11; radius: 2; color: el.c }
-        T { x: el.band ? 11 : 14; width: Math.min(implicitWidth, parent.width - x - 4); anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; font.pixelSize: 12
+        T { x: el.band ? 11 : 14; width: Math.min(implicitWidth, parent.width - x - 4); y: Math.round((17 - height) / 2); elide: Text.ElideRight; font.pixelSize: 12
             visible: el.firstDay || !el.band || el.bandStart
             text: el.ev.title; color: el.band ? (Theme.dark ? Qt.lighter(el.c, 1.15) : Qt.darker(el.c, 1.7)) : Theme.textPrimary }
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton; enabled: !el.ev.readOnly
@@ -329,50 +382,56 @@ AppWindow {
         id: monthView
         Item {
             function cellFor(k) { for (let i = 0; i < cells.count; i++) if (cells.itemAt(i).k === k) return cells.itemAt(i); return null }
-            readonly property int first: (new Date(win.shown.getFullYear(), win.shown.getMonth(), 1).getDay() + 6) % 7
+            readonly property int first: (new Date(win.page.getFullYear(), win.page.getMonth(), 1).getDay() + 6) % 7
             id: mv
+            readonly property Item part: days
             Repeater {
                 model: 7
-                T { required property int index; x: Math.floor((index + 1) * mv.width / 7) - width - 9; y: 5; text: win.dowNames[index]; font.pixelSize: 16; color: index < 5 ? Theme.textPrimary : Theme.textSecondary }
+                T { required property int index; x: Math.floor((index + 1) * mv.width / 7) - width - 11; y: 5; text: win.dowNames[index]; font.pixelSize: 16; color: index < 5 ? Theme.textPrimary : Theme.textSecondary }
             }
             Item {
                 id: grid
                 y: 31; width: parent.width; height: parent.height - y
                 // Fondo del fin de semana y rayas de una pieza (no por celda): al cambiar el tamaño se mueven 13 piezas y no 130
                 WeekendBg { x: Math.floor(5 * grid.width / 7); width: grid.width - x; height: grid.height; corner: !win.zoomed }
-                Repeater { model: 6; Rectangle { required property int index; x: Math.floor((index + 1) * grid.width / 7) - 1; width: 1; height: grid.height; color: win.lineColor } }
-                Repeater { model: 6; Rectangle { required property int index; y: Math.floor(index * grid.height / 6); width: grid.width; height: 1; color: win.lineColor } }
-                Repeater {
-                    id: cells
-                    model: 42
-                    Item {
-                        id: cell
-                        required property int index
-                        readonly property date d: new Date(win.shown.getFullYear(), win.shown.getMonth(), index - mv.first + 1)
-                        readonly property bool inMonth: d.getMonth() === win.shown.getMonth()
-                        readonly property bool isToday: d.toDateString() === win.today.toDateString()
-                        readonly property bool weekend: index % 7 >= 5
-                        readonly property string k: win.key(d)
-                        readonly property var evs: win.dayEvents(k, win.events, win.calendars, win.festivos)
-                        readonly property int fit: Math.max(0, Math.floor((height - 34) / 19))    // 0: ventana muy baja, solo los números
-                        readonly property int shownEvs: fit < 1 ? 0 : evs.length > fit ? Math.min(12, fit - 1) : Math.min(12, evs.length)
-                        x: Math.floor((index % 7) * grid.width / 7); y: Math.floor(Math.floor(index / 7) * grid.height / 6)
-                        width: Math.floor((index % 7 + 1) * grid.width / 7) - x; height: Math.floor((Math.floor(index / 7) + 1) * grid.height / 6) - y
-                        Rectangle { visible: cell.isToday; anchors.horizontalCenter: dn.horizontalCenter; anchors.verticalCenter: dn.verticalCenter; width: 27; height: 27; radius: 13.5; color: win.todayRed }
-                        T { id: dn; anchors.right: parent.right; anchors.rightMargin: 11; y: 6
-                            text: cell.d.getDate() === 1 ? cell.d.toLocaleDateString(win.loc, Theme.dfmt("d MMM")).replace(".", "") : cell.d.getDate()
-                            font.pixelSize: 16; font.weight: Font.DemiBold; color: cell.isToday ? "white" : cell.inMonth && !cell.weekend ? Theme.textPrimary : Theme.textSecondary; opacity: cell.inMonth ? 1 : 0.5 }
-                        Column {
-                            y: 32; width: parent.width; spacing: 2
-                            Repeater {
-                                // Las líneas se crean una vez y al cambiar de alto solo se muestran u ocultan
-                                model: cell.evs.slice(0, 12)
-                                EventLine { required property var modelData; required property int index; visible: index < cell.shownEvs; ev: modelData; k: cell.k; width: cell.width; bandStart: cell.index % 7 === 0 }
+                Repeater { model: 6; Line { required property int index; vertical: true; x: Math.floor((index + 1) * grid.width / 7) - 1; height: grid.height; color: win.lineColor } }
+                Repeater { model: 6; Line { required property int index; y: Math.floor(index * grid.height / 6); width: grid.width; color: win.lineColor } }
+                Item {
+                    id: days
+                    anchors.fill: parent
+                    Repeater {
+                        id: cells
+                        model: 42
+                        Item {
+                            id: cell
+                            required property int index
+                            readonly property date d: new Date(win.page.getFullYear(), win.page.getMonth(), index - mv.first + 1)
+                            readonly property bool inMonth: d.getMonth() === win.page.getMonth()
+                            readonly property bool isToday: d.toDateString() === win.today.toDateString()
+                            readonly property bool weekend: index % 7 >= 5
+                            readonly property string k: win.key(d)
+                            readonly property var evs: win.dayEvents(k, win.events, win.calendars, win.festivos)
+                            readonly property int fit: Math.max(0, Math.floor((height - 34) / 19))    // 0: ventana muy baja, solo los números
+                            Seen { id: seen; k: cell.k; list: cell.evs.slice(0, cell.shownEvs) }
+                            readonly property int shownEvs: fit < 1 ? 0 : evs.length > fit ? Math.min(12, fit - 1) : Math.min(12, evs.length)
+                            x: Math.floor((index % 7) * grid.width / 7); y: Math.floor(Math.floor(index / 7) * grid.height / 6)
+                            width: Math.floor((index % 7 + 1) * grid.width / 7) - x; height: Math.floor((Math.floor(index / 7) + 1) * grid.height / 6) - y
+                            Rectangle { visible: cell.isToday; anchors.horizontalCenter: dn.horizontalCenter; anchors.verticalCenter: dn.verticalCenter; width: 27; height: 27; radius: 13.5; color: win.todayRed }
+                            T { id: dn; anchors.right: parent.right; anchors.rightMargin: 11; y: 6
+                                text: cell.d.getDate() === 1 ? cell.d.toLocaleDateString(win.loc, Theme.dfmt("d MMM")).replace(".", "") : cell.d.getDate()
+                                font.pixelSize: 16; font.weight: Font.DemiBold; color: cell.isToday ? "white" : cell.inMonth && !cell.weekend ? Theme.textPrimary : Theme.textSecondary; opacity: cell.inMonth ? 1 : 0.5 }
+                            Column {
+                                y: 32; width: parent.width; spacing: 2
+                                Repeater {
+                                    // Las líneas se crean una vez y al cambiar de alto solo se muestran u ocultan
+                                    model: cell.evs.slice(0, 12)
+                                    EventLine { required property var modelData; required property int index; visible: index < cell.shownEvs; ev: modelData; fresh: seen.fresh(modelData); k: cell.k; width: cell.width; bandStart: cell.index % 7 === 0 }
+                                }
+                                T { visible: cell.fit > 0 && cell.evs.length > cell.shownEvs; x: 14; text: qsTr("%1 más…").arg(cell.evs.length - cell.shownEvs); color: Theme.textSecondary; font.pixelSize: 12
+                                    MouseArea { anchors.fill: parent; onClicked: win.open("dia", cell.d) } }
                             }
-                            T { visible: cell.fit > 0 && cell.evs.length > cell.shownEvs; x: 14; text: qsTr("%1 más…").arg(cell.evs.length - cell.shownEvs); color: Theme.textSecondary; font.pixelSize: 12
-                                MouseArea { anchors.fill: parent; onClicked: win.open("dia", cell.d) } }
+                            MouseArea { anchors.fill: parent; z: -1; onDoubleClicked: win.newEvent(cell, cell.k) }
                         }
-                        MouseArea { anchors.fill: parent; z: -1; onDoubleClicked: win.newEvent(cell, cell.k) }
                     }
                 }
             }
@@ -384,13 +443,16 @@ AppWindow {
         id: timeView
         Item {
             id: tv
-            readonly property int n: win.view === "dia" ? 1 : 7
-            readonly property date start: win.view === "dia" ? win.shown : win.monday(win.shown)
+            readonly property Item part: heads
+            readonly property int n: win.pageView === "dia" ? 1 : 7
+            readonly property date start: win.pageView === "dia" ? win.page : win.monday(win.page)
             readonly property real lw: 58
             readonly property real cw: (width - lw) / n
+            function cx(i) { return Math.round(lw + i * cw) }       // en puntos enteros: las bandas de varios días no se parten
             readonly property real hh: 46
             readonly property int allRows: { let m = 0; for (let i = 0; i < n; i++) m = Math.max(m, win.dayEvents(win.key(win.addDays(start, i)), win.events, win.calendars, win.festivos).filter(e => !e.time).length); return Math.min(4, m) }
-            readonly property real topH: 40 + 8 + Math.max(1, allRows) * 19
+            property real topH: 40 + 8 + Math.max(1, allRows) * 19
+            Behavior on topH { enabled: !sw.running; NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
             // Reparto en columnas de los eventos que se solapan
             function lay(evs) {
                 const L = evs.filter(e => e.time).map(e => { const s = parseInt(e.time.slice(0, 2)) * 60 + parseInt(e.time.slice(3, 5)); return { ev: e, s: s, e: s + Math.max(25, e.dur || 60), col: 0, cols: 1 } })
@@ -403,36 +465,42 @@ AppWindow {
                 }
                 close(); return L
             }
-            T { x: 0; width: tv.lw - 6; y: 48; horizontalAlignment: Text.AlignRight; text: qsTr("todo el día"); font.pixelSize: 10; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 9; color: Theme.textSecondary }
-            Repeater {
-                model: tv.n
-                Item {
-                    id: head
-                    required property int index
-                    readonly property date d: win.addDays(tv.start, index)
-                    readonly property string k: win.key(d)
-                    readonly property bool isT: d.toDateString() === win.today.toDateString()
-                    x: tv.lw + index * tv.cw; width: tv.cw; height: tv.topH
-                    Rectangle { visible: head.d.getDay() % 6 === 0; anchors.fill: parent; color: Theme.dark ? "#1F1F1F" : "#F7F7F7" }
-                    Row {
-                        anchors.horizontalCenter: parent.horizontalCenter; y: 7; spacing: 5
-                        T { anchors.verticalCenter: parent.verticalCenter; text: win.view === "dia" ? win.cap(head.d.toLocaleDateString(win.loc, "dddd")) : win.dowNames[head.index]; font.pixelSize: 15; color: Theme.textSecondary }
-                        Rectangle { width: Math.max(26, hd.implicitWidth); height: 26; radius: 13; color: head.isT ? win.todayRed : "transparent"
-                                    T { id: hd; anchors.centerIn: parent; text: head.d.getDate(); font.pixelSize: 16; font.weight: Font.DemiBold; color: head.isT ? "white" : Theme.textPrimary } }
+            T { x: 5; width: tv.lw - 13; y: 48; horizontalAlignment: Text.AlignRight; text: qsTr("todo el día"); font.pixelSize: 10; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 9; color: Theme.textSecondary }
+            Item {
+                id: heads
+                width: parent.width; height: tv.topH
+                Repeater {
+                    model: tv.n
+                    Item {
+                        id: head
+                        required property int index
+                        readonly property date d: win.addDays(tv.start, index)
+                        readonly property string k: win.key(d)
+                        readonly property bool isT: d.toDateString() === win.today.toDateString()
+                        readonly property var evs: win.dayEvents(k, win.events, win.calendars, win.festivos).filter(e => !e.time).slice(0, 4)
+                        Seen { id: hseen; k: head.k; list: head.evs }
+                        x: tv.cx(index); width: tv.cx(index + 1) - x; height: tv.topH
+                        Rectangle { visible: head.d.getDay() % 6 === 0; anchors.fill: parent; color: Theme.dark ? "#1F1F1F" : "#F7F7F7" }
+                        Row {
+                            anchors.horizontalCenter: parent.horizontalCenter; y: 7; spacing: 5
+                            T { anchors.verticalCenter: parent.verticalCenter; text: win.pageView === "dia" ? win.cap(head.d.toLocaleDateString(win.loc, "dddd")) : win.dowNames[head.index]; font.pixelSize: 15; color: Theme.textSecondary }
+                            Rectangle { width: Math.max(26, hd.implicitWidth); height: 26; radius: 13; color: head.isT ? win.todayRed : "transparent"
+                                        T { id: hd; anchors.centerIn: parent; text: head.d.getDate(); font.pixelSize: 16; font.weight: Font.DemiBold; color: head.isT ? "white" : Theme.textPrimary } }
+                        }
+                        Line { y: 40; width: parent.width; color: win.lineColor }
+                        Line { vertical: true; y: 40; height: parent.height - 40; color: win.lineColor }
+                        Column { y: 44; width: parent.width; spacing: 2
+                                 Repeater { model: head.evs
+                                            EventLine { required property var modelData; ev: modelData; fresh: hseen.fresh(modelData); k: head.k; width: head.width; bandStart: head.index === 0 } } }
+                        MouseArea { anchors.fill: parent; z: -1; onDoubleClicked: win.newEvent(head, head.k); onClicked: if (tv.n > 1 && mouseY < 40) win.open("dia", head.d) }
                     }
-                    Rectangle { y: 40; width: parent.width; height: 1; color: win.lineColor }
-                    Rectangle { y: 40; width: 1; height: parent.height - 40; color: win.lineColor }
-                    Column { y: 44; width: parent.width; spacing: 2
-                             Repeater { model: win.dayEvents(head.k, win.events, win.calendars, win.festivos).filter(e => !e.time).slice(0, 4)
-                                        EventLine { required property var modelData; ev: modelData; k: head.k; width: head.width; bandStart: head.index === 0 } } }
-                    MouseArea { anchors.fill: parent; z: -1; onDoubleClicked: win.newEvent(head, head.k); onClicked: if (tv.n > 1 && mouseY < 40) win.open("dia", head.d) }
                 }
             }
-            Rectangle { y: tv.topH - 1; width: parent.width; height: 1; color: win.lineColor }
+            Line { y: tv.topH - 1; width: parent.width; color: win.lineColor }
             Repeater {
                 model: tv.n
                 WeekendBg { required property int index; visible: win.addDays(tv.start, index).getDay() % 6 === 0; corner: index === tv.n - 1 && !win.zoomed
-                            x: tv.lw + index * tv.cw; y: tv.topH; width: tv.cw; height: tv.height - y }
+                            x: tv.cx(index); y: tv.topH; width: tv.cx(index + 1) - x; height: tv.height - y }
             }
             Flickable {
                 id: tf
@@ -441,53 +509,65 @@ AppWindow {
                 Component.onCompleted: contentY = Math.max(0, Math.min(contentHeight - (win.height - 52 - 52 - tv.topH), (win.today.getHours() - 3) * tv.hh))
                 Repeater {
                     model: tv.n
-                    Rectangle { required property int index; x: tv.lw + index * tv.cw; width: tv.cw; height: tf.contentHeight
-                                color: "transparent"
-                                Rectangle { width: 1; height: parent.height; color: win.lineColor } }
+                    Line { required property int index; vertical: true; x: tv.cx(index); height: tf.contentHeight; color: win.lineColor }
                 }
                 Repeater {
                     model: 24
                     Item { required property int index; y: 6 + index * tv.hh; width: tv.width; height: 1
-                           Rectangle { x: tv.lw; width: parent.width - x; height: 1; color: win.lineColor }
+                           Line { x: tv.lw; width: parent.width - x; color: win.lineColor }
                            T { x: 0; width: tv.lw - 8; anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignRight; visible: parent.index > 0 && Math.abs(parent.y - nowLine.y) > 9
                                text: Settings.clock24 ? win.two(parent.index) + ":00" : (parent.index % 12 || 12) + (Theme.english ? (parent.index < 12 ? " AM" : " PM") : parent.index < 12 ? " a. m." : " p. m."); font.pixelSize: 11; color: Theme.textSecondary } }
                 }
-                Repeater {
-                    model: tv.n
-                    Item {
-                        id: col
-                        required property int index
-                        readonly property string k: win.key(win.addDays(tv.start, index))
-                        x: tv.lw + index * tv.cw; y: 6; width: tv.cw; height: 24 * tv.hh
-                        Item { id: anchorIt; width: parent.width; height: tv.hh }
-                        MouseArea { anchors.fill: parent; onDoubleClicked: (m) => { const h = Math.floor(m.y / tv.hh); anchorIt.y = h * tv.hh; win.newEvent(anchorIt, col.k, h) } }
-                        Repeater {
-                            model: tv.lay(win.dayEvents(col.k, win.events, win.calendars, win.festivos))
-                            Rectangle {
-                                id: ebx
-                                required property var modelData
-                                readonly property color c: modelData.ev.color
-                                x: 2 + modelData.col * (tv.cw - 6) / modelData.cols; width: (tv.cw - 6) / modelData.cols - 1
-                                y: modelData.s / 60 * tv.hh + 1; height: Math.min(24 * tv.hh - y, (modelData.e - modelData.s) / 60 * tv.hh - 2); radius: 6; clip: true
-                                color: Theme.dark ? Qt.tint("#181818", Qt.rgba(c.r, c.g, c.b, 0.30)) : Qt.tint("#FFFFFF", Qt.rgba(c.r, c.g, c.b, 0.22))
-                                Rectangle { x: 3; y: 3; width: 4; height: parent.height - 6; radius: 2; color: ebx.c }
-                                T { x: 12; y: 4; width: parent.width - 16; elide: Text.ElideRight; text: ebx.modelData.ev.title; font.pixelSize: 12; font.weight: Font.DemiBold; color: Theme.dark ? Qt.lighter(ebx.c, 1.25) : Qt.darker(ebx.c, 1.8) }
-                                T { x: 12; y: 20; visible: parent.height > 36; text: ebx.modelData.ev.time; font.pixelSize: 11; color: Theme.dark ? Qt.lighter(ebx.c, 1.25) : Qt.darker(ebx.c, 1.8); opacity: 0.8 }
-                                MouseArea { anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton
-                                            onClicked: (m) => m.button === Qt.RightButton ? win.remove(ebx.modelData.ev.id) : win.showEvent(ebx, ebx.modelData.ev) }
+                // Los eventos y la hora actual se van y entran con las cabeceras de arriba
+                Item {
+                    width: parent.width; height: tf.contentHeight; opacity: heads.opacity
+                    transform: Translate { x: partSw.offset }
+                    Repeater {
+                        model: tv.n
+                        Item {
+                            id: col
+                            required property int index
+                            readonly property string k: win.key(win.addDays(tv.start, index))
+                            x: tv.cx(index); y: 6; width: tv.cx(index + 1) - x; height: 24 * tv.hh
+                            readonly property var evs: win.dayEvents(k, win.events, win.calendars, win.festivos)
+                            Seen { id: cseen; k: col.k; list: col.evs }
+                            Item { id: anchorIt; width: parent.width; height: tv.hh }
+                            MouseArea { anchors.fill: parent; onDoubleClicked: (m) => { const h = Math.floor(m.y / tv.hh); anchorIt.y = h * tv.hh; win.newEvent(anchorIt, col.k, h) } }
+                            Repeater {
+                                model: tv.lay(col.evs)
+                                Rectangle {
+                                    id: ebx
+                                    required property var modelData
+                                    readonly property color c: modelData.ev.color
+                                    readonly property bool on: win.openId === modelData.ev.id
+                                    property real grow: win.marked(win.going, modelData.ev) ? 0 : 1
+                                    Behavior on grow { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
+                                    NumberAnimation { id: ebxIn; target: ebx; property: "grow"; from: 0; to: 1; duration: Theme.tBase; easing: Theme.springSmooth }
+                                    Component.onCompleted: if (cseen.fresh(modelData.ev)) ebxIn.start()
+                                    opacity: grow; scale: 0.94 + 0.06 * grow
+                                    x: 2 + modelData.col * (tv.cw - 6) / modelData.cols; width: (tv.cw - 6) / modelData.cols - 1
+                                    y: modelData.s / 60 * tv.hh + 1; height: Math.min(24 * tv.hh - y, (modelData.e - modelData.s) / 60 * tv.hh - 2); radius: 6; clip: true
+                                    color: Theme.dark ? Qt.tint("#181818", Qt.rgba(c.r, c.g, c.b, on ? 0.5 : 0.30)) : Qt.tint("#FFFFFF", Qt.rgba(c.r, c.g, c.b, on ? 0.42 : 0.22))
+                                    Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                                    Rectangle { x: 3; y: 3; width: 4; height: parent.height - 6; radius: 2; color: ebx.c }
+                                    T { x: 12; y: 4; width: parent.width - 16; elide: Text.ElideRight; text: ebx.modelData.ev.title; font.pixelSize: 12; font.weight: Font.DemiBold; color: Theme.dark ? Qt.lighter(ebx.c, 1.25) : Qt.darker(ebx.c, 1.8) }
+                                    T { x: 12; y: 20; visible: parent.height > 36; text: ebx.modelData.ev.time; font.pixelSize: 11; color: Theme.dark ? Qt.lighter(ebx.c, 1.25) : Qt.darker(ebx.c, 1.8); opacity: 0.8 }
+                                    MouseArea { anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                                onClicked: (m) => m.button === Qt.RightButton ? win.remove(ebx.modelData.ev.id) : win.showEvent(ebx, ebx.modelData.ev) }
+                                }
                             }
                         }
                     }
-                }
-                Item {
-                    id: nowLine
-                    readonly property int col: Math.round((win.parse(win.key(win.today)) - win.parse(win.key(tv.start))) / 86400000)
-                    readonly property bool shownNow: col >= 0 && col < tv.n
-                    y: shownNow ? 6 + (win.today.getHours() + win.today.getMinutes() / 60) * tv.hh : -100; width: tv.width; visible: shownNow
-                    Rectangle { x: tv.lw; width: parent.width - x; height: 1; color: win.todayRed; opacity: 0.45 }
-                    Rectangle { x: tv.lw + nowLine.col * tv.cw; width: tv.cw; height: 2; y: -0.5; color: win.todayRed }
-                    Rectangle { x: tv.lw - width; anchors.verticalCenter: parent.top; width: nt.implicitWidth + 10; height: 17; radius: 8.5; color: win.todayRed
-                                T { id: nt; anchors.centerIn: parent; text: Settings.clock24 ? win.two(win.today.getHours()) + ":" + win.two(win.today.getMinutes()) : (win.today.getHours() % 12 || 12) + ":" + win.two(win.today.getMinutes()); font.pixelSize: 11; font.weight: Font.DemiBold; color: "white" } }
+                    Item {
+                        id: nowLine
+                        readonly property int col: Math.round((win.parse(win.key(win.today)) - win.parse(win.key(tv.start))) / 86400000)
+                        readonly property bool shownNow: col >= 0 && col < tv.n
+                        y: shownNow ? 6 + (win.today.getHours() + win.today.getMinutes() / 60) * tv.hh : -100; width: tv.width; visible: shownNow
+                        Rectangle { x: tv.lw; width: parent.width - x; height: 1; color: win.todayRed; opacity: 0.45 }
+                        Rectangle { x: tv.cx(nowLine.col); width: tv.cx(nowLine.col + 1) - x; height: 2; y: -0.5; color: win.todayRed }
+                        Rectangle { x: tv.lw - width; anchors.verticalCenter: parent.top; width: nt.implicitWidth + 10; height: 17; radius: 8.5; color: win.todayRed
+                                    T { id: nt; anchors.centerIn: parent; text: Settings.clock24 ? win.two(win.today.getHours()) + ":" + win.two(win.today.getMinutes()) : (win.today.getHours() % 12 || 12) + ":" + win.two(win.today.getMinutes()); font.pixelSize: 11; font.weight: Font.DemiBold; color: "white" } }
+                    }
                 }
             }
         }
@@ -497,6 +577,7 @@ AppWindow {
         id: yearView
         Flickable {
             id: yv
+            readonly property Item part: yg
             contentHeight: yg.height + 24; clip: true; boundsBehavior: Flickable.StopAtBounds
             OverlayScroll { flick: yv }
             readonly property int cols: width > 820 ? 4 : 3
@@ -508,11 +589,11 @@ AppWindow {
                     Item {
                         id: ym
                         required property int index
-                        readonly property bool cur: index === win.today.getMonth() && win.shown.getFullYear() === win.today.getFullYear()
+                        readonly property bool cur: index === win.today.getMonth() && win.page.getFullYear() === win.today.getFullYear()
                         width: (yg.width - (yv.cols - 1) * 26) / yv.cols; height: 28 + ymm.height
                         T { x: 6; text: win.cap(new Date(2026, ym.index, 1).toLocaleDateString(win.loc, "MMMM")); font.pixelSize: 16; font.weight: Font.Bold; color: ym.cur ? win.todayRed : Theme.textPrimary
-                            MouseArea { anchors.fill: parent; onClicked: win.open("mes", new Date(win.shown.getFullYear(), ym.index, 1)) } }
-                        MiniMonth { id: ymm; y: 26; width: parent.width; rh: Math.max(15, Math.min(24, ((yv.height - 44) / Math.ceil(12 / yv.cols) - 28) / 7)); month: new Date(win.shown.getFullYear(), ym.index, 1); onPicked: (d) => win.open("dia", d) }
+                            MouseArea { anchors.fill: parent; onClicked: win.open("mes", new Date(win.page.getFullYear(), ym.index, 1)) } }
+                        MiniMonth { id: ymm; y: 26; width: parent.width; rh: Math.max(15, Math.min(24, ((yv.height - 44) / Math.ceil(12 / yv.cols) - 28) / 7)); month: new Date(win.page.getFullYear(), ym.index, 1); onPicked: (d) => win.open("dia", d) }
                     }
                 }
             }
@@ -536,7 +617,7 @@ AppWindow {
                 readonly property var hits: { const q = findIn.text.trim().toLowerCase(); return q === "" ? [] : win.events.filter(e => e.title.toLowerCase().indexOf(q) >= 0).slice(0, 8) }
                 function pick(e) { findPop.hide(); win.go(win.parse(e.date)) }
                 model: hits
-                Rectangle { id: fr; required property var modelData; width: 280; height: 38; radius: 8; color: frM.containsMouse ? Theme.fillHover : "transparent"
+                Rectangle { id: fr; required property var modelData; width: 280; height: 38; radius: 8; color: frM.containsMouse ? Theme.fillHover : Theme.clear; Behavior on color { ColorAnimation { duration: Theme.tPress } }
                             Rectangle { x: 6; y: 6; width: 4; height: 26; radius: 2; color: fr.modelData.color }
                             T { x: 18; y: 4; width: 254; elide: Text.ElideRight; text: fr.modelData.title; font.weight: Font.Medium }
                             T { x: 18; y: 20; text: win.parse(fr.modelData.date).toLocaleDateString(win.loc, Theme.dfmt("dddd, d MMM yyyy")) + (fr.modelData.time ? " · " + fr.modelData.time : ""); font.pixelSize: 11; color: Theme.textSecondary }
@@ -561,6 +642,7 @@ AppWindow {
             Row { spacing: 9
                   Repeater { model: [Theme.red, Theme.orange, Theme.yellow, "#63DA38", Theme.blue, Theme.purple, "#A2845E"]
                              Rectangle { required property string modelData; width: 20; height: 20; radius: 10; color: modelData; border.width: calPop.cid !== "" && Qt.colorEqual(win.calOf(calPop.cid).color, modelData) ? 2.5 : 0; border.color: Theme.textPrimary
+                                         Behavior on border.width { NumberAnimation { duration: Theme.tFast } }
                                          MouseArea { anchors.fill: parent; onClicked: win.setCal(calPop.cid, { color: parent.modelData }) } } } }
             Btn { danger: true; text: qsTr("Eliminar calendario"); enabled: win.calendars.length > 1; onClicked: { const id = calPop.cid; calName.text = ""; calPop.hide(); win.removeCal(id) } }
         }
@@ -573,11 +655,13 @@ AppWindow {
         property bool danger: false
         signal clicked()
         width: Math.max(80, bbt.implicitWidth + 24); height: 26; radius: 13
-        color: primary ? Theme.accent : (Theme.lightUi ? Qt.rgba(0, 0, 0, 0.06) : Qt.rgba(1, 1, 1, 0.12))
+        color: primary ? (bbm.pressed ? Theme.accentSelected : Theme.accent) : bbm.pressed ? Theme.fillPressed : bbm.containsMouse ? Theme.fillHover : (Theme.lightUi ? Qt.rgba(0, 0, 0, 0.06) : Qt.rgba(1, 1, 1, 0.12))
         opacity: enabled ? 1 : 0.45
+        Behavior on color { ColorAnimation { duration: Theme.tPress } }
+        Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
         Text { id: bbt; anchors.centerIn: parent; text: bb.text; color: bb.primary ? "white" : bb.danger ? Theme.red : Theme.textPrimary
                font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: bb.primary ? Font.DemiBold : Font.Normal }
-        MouseArea { anchors.fill: parent; enabled: bb.enabled; onClicked: bb.clicked() }
+        MouseArea { id: bbm; anchors.fill: parent; enabled: bb.enabled; hoverEnabled: true; onClicked: bb.clicked() }
         KeyFocus { name: bb.text; onPress: bb.clicked() }
     }
     component Label: Text { color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12; width: 54; anchors.verticalCenter: parent ? parent.verticalCenter : undefined }
@@ -609,25 +693,40 @@ AppWindow {
                    color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
             Row {
                 spacing: 8; height: 24
-                Label { text: qsTr("Hora") }
+                Label { text: qsTr("Hora"); width: 62 }
                 // Interruptor «Todo el día»: sin hora
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter; width: 32; height: 18; radius: 9
-                    color: newPop.allDay ? Theme.tileFill : Theme.accent
+                    color: newPop.allDay ? Theme.fill : Theme.accent
+                    Behavior on color { ColorAnimation { duration: Theme.tFast } }
                     Rectangle { x: newPop.allDay ? 2 : 16; y: 2; width: 14; height: 14; radius: 7; color: "white"
                                 Behavior on x { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } } }
                     MouseArea { anchors.fill: parent; onClicked: newPop.allDay = !newPop.allDay }
                 }
-                Stepper { visible: !newPop.allDay; fieldWidth: 34; value: newPop.hh; from: 0; to: 23; wrap: true; digits: 2; onEdited: (v) => newPop.hh = v }
-                Text { visible: !newPop.allDay; anchors.verticalCenter: parent.verticalCenter; text: ":"; color: Theme.textPrimary; font.pixelSize: 13 }
-                Stepper { visible: !newPop.allDay; fieldWidth: 34; value: newPop.mm; from: 0; to: 55; stepSize: 5; wrap: true; digits: 2; onEdited: (v) => newPop.mm = v }
-                Text { visible: newPop.allDay; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Todo el día"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                Item {
+                    width: hourRow.width; height: 24
+                    Row {
+                        id: hourRow
+                        spacing: 8; height: 24; opacity: newPop.allDay ? 0 : 1; visible: opacity > 0
+                        Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                        Stepper { fieldWidth: 34; value: newPop.hh; from: 0; to: 23; wrap: true; digits: 2; onEdited: (v) => newPop.hh = v }
+                        Text { anchors.verticalCenter: parent.verticalCenter; text: ":"; color: Theme.textPrimary; font.pixelSize: 13 }
+                        Stepper { fieldWidth: 34; value: newPop.mm; from: 0; to: 55; stepSize: 5; wrap: true; digits: 2; onEdited: (v) => newPop.mm = v }
+                    }
+                    Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Todo el día"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12
+                           opacity: newPop.allDay ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
+                }
             }
             Row {
                 spacing: 8; height: 24
-                Label { text: qsTr("Duración") }
-                Stepper { visible: newPop.allDay; fieldWidth: 34; value: newPop.days; from: 1; to: 60; onEdited: (v) => newPop.days = v }
-                Stepper { visible: !newPop.allDay; fieldWidth: 40; value: newPop.dur; from: 15; to: 720; stepSize: 15; onEdited: (v) => newPop.dur = v }
+                Label { text: qsTr("Duración"); width: 62 }
+                Item {
+                    width: 59; height: 24
+                    Stepper { fieldWidth: 40; value: newPop.days; from: 1; to: 60; onEdited: (v) => newPop.days = v
+                              opacity: newPop.allDay ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
+                    Stepper { fieldWidth: 40; value: newPop.dur; from: 15; to: 720; stepSize: 15; onEdited: (v) => newPop.dur = v
+                              opacity: newPop.allDay ? 0 : 1; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
+                }
                 Text { anchors.verticalCenter: parent.verticalCenter; text: newPop.allDay ? (newPop.days === 1 ? qsTr("día") : qsTr("días")) : qsTr("minutos"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
             }
             Row {
@@ -637,6 +736,7 @@ AppWindow {
                     model: win.calendars.slice(0, 7)
                     Rectangle { required property var modelData; anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; radius: 6; color: modelData.color
                                 border.width: newPop.cal === modelData.id ? 2 : 0; border.color: Theme.textPrimary
+                                Behavior on border.width { NumberAnimation { duration: Theme.tFast } }
                                 MouseArea { anchors.fill: parent; anchors.margins: -3; onClicked: newPop.cal = modelData.id } }
                 }
                 Text { anchors.verticalCenter: parent.verticalCenter; text: win.calendars.length ? win.calOf(newPop.cal).name : ""; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
