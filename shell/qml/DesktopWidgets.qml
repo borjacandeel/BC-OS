@@ -394,7 +394,7 @@ Item {
         readonly property string art: on && m.art && m.art.indexOf("file://") === 0 ? decodeURIComponent(m.art.substring(7)) : ""
         readonly property bool wideOne: tam === "m"
         onTapped: Launcher.run("bc-shell", ["--app", "music"])
-        CoverArt { id: musArt; x: root.px(16); y: root.px(16); width: root.px(musW.wideOne ? 132 : 56); height: width; radius: root.px(musW.wideOne ? 14 : 10)
+        CoverArt { id: musArt; turn: true; x: root.px(16); y: root.px(16); width: root.px(musW.wideOne ? 132 : 56); height: width; radius: root.px(musW.wideOne ? 14 : 10)
                    path: musW.art; name: musW.on ? musW.m.title : "Música" }
         Item {
             x: musW.wideOne ? musArt.x + musArt.width + root.px(16) : root.px(16); width: musW.width - x - root.px(16)

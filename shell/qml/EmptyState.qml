@@ -9,7 +9,7 @@ Column {
     property string title
     property string note: ""
     property real k: 1                  // 0,8 en paneles estrechos
-    width: Math.min(340, parent ? parent.width - 32 : 340); spacing: 6 * k
+    width: Math.min(360, parent ? parent.width - 32 : 360); spacing: 6 * k
     onVisibleChanged: if (visible && !Theme.reduced) arrive.restart()
     ParallelAnimation {
         id: arrive

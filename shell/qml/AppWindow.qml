@@ -135,6 +135,7 @@ Window {
         opacity: win.lifting ? 1 : (win.active ? 0.85 : 0.5)
         Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durHover) } }
     }
+    readonly property color rim: frame.border.color      // el filo de la ventana, para quien pinte encima de él
     Rectangle {
         id: frame
         anchors.fill: parent
