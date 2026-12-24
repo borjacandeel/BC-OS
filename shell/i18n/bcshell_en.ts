@@ -1100,6 +1100,62 @@
         <source>Actualizar listas</source>
         <translation>Refresh Lists</translation>
     </message>
+    <message>
+        <source>Contraseñas</source>
+        <translation>Passwords</translation>
+    </message>
+    <message>
+        <source>Contraseña nueva…</source>
+        <translation>New Password…</translation>
+    </message>
+    <message>
+        <source>Importar de Firefox</source>
+        <translation>Import from Firefox</translation>
+    </message>
+    <message>
+        <source>Importar un archivo…</source>
+        <translation>Import a File…</translation>
+    </message>
+    <message>
+        <source>Exportar todas…</source>
+        <translation>Export All…</translation>
+    </message>
+    <message>
+        <source>Cerrar con llave</source>
+        <translation>Lock</translation>
+    </message>
+    <message>
+        <source>Copiar el usuario</source>
+        <translation>Copy User Name</translation>
+    </message>
+    <message>
+        <source>Copiar la contraseña</source>
+        <translation>Copy Password</translation>
+    </message>
+    <message>
+        <source>Copiar el código</source>
+        <translation>Copy Code</translation>
+    </message>
+    <message>
+        <source>Abrir la web</source>
+        <translation>Open Website</translation>
+    </message>
+    <message>
+        <source>Todas</source>
+        <translation>All</translation>
+    </message>
+    <message>
+        <source>Códigos</source>
+        <translation>Codes</translation>
+    </message>
+    <message>
+        <source>Seguridad</source>
+        <translation>Security</translation>
+    </message>
+    <message>
+        <source>Eliminadas</source>
+        <translation>Deleted</translation>
+    </message>
 </context>
 <context>
     <name>AskSheet</name>
@@ -1979,6 +2035,73 @@
     </message>
 </context>
 <context>
+    <name>BringSheet</name>
+    <message>
+        <source>Esa no es. Vuelve a probar.</source>
+        <translation>That’s not it. Try again.</translation>
+    </message>
+    <message>
+        <source>No se ha podido importar</source>
+        <translation>Couldn’t Import</translation>
+    </message>
+    <message>
+        <source>Ya las tenías todas</source>
+        <translation>You Already Had Them All</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n contraseña(s) nueva(s)</source>
+        <translation><numerusform>%n new password</numerusform><numerusform>%n new passwords</numerusform></translation>
+    </message>
+    <message>
+        <source>No se puede leer lo que hay guardado.</source>
+        <translation>What’s stored can’t be read.</translation>
+    </message>
+    <message>
+        <source>Falta la biblioteca de Firefox que las descifra («nss»).</source>
+        <translation>The Firefox library that decrypts them is missing (“nss”).</translation>
+    </message>
+    <message>
+        <source>Ahí no hay contraseñas. Hace falta un archivo CSV exportado de otro navegador o gestor.</source>
+        <translation>There are no passwords in there. You need a CSV file exported from another browser or password manager.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n ya estaba(n) y no se han repetido.</source>
+        <translation><numerusform>%n was already there and wasn’t duplicated.</numerusform><numerusform>%n were already there and weren’t duplicated.</numerusform></translation>
+    </message>
+    <message>
+        <source>Si las has traído de un archivo, bórralo: no va cifrado.</source>
+        <translation>If you imported them from a file, delete it: it isn’t encrypted.</translation>
+    </message>
+    <message>
+        <source>Trayendo las contraseñas…</source>
+        <translation>Importing passwords…</translation>
+    </message>
+    <message>
+        <source>Contraseña principal de Firefox</source>
+        <translation>Firefox Primary Password</translation>
+    </message>
+    <message>
+        <source>Las tuyas están protegidas con ella. Solo se usa para leerlas ahora.</source>
+        <translation>It protects your saved passwords. It’s only used to read them now.</translation>
+    </message>
+    <message>
+        <source>Contraseña principal</source>
+        <translation>Primary password</translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Continuar</source>
+        <translation>Continue</translation>
+    </message>
+    <message>
+        <source>Aceptar</source>
+        <translation>OK</translation>
+    </message>
+</context>
+<context>
     <name>CalculatorApp</name>
     <message>
         <source>Error</source>
@@ -2492,6 +2615,73 @@
     <message>
         <source>Reanudar</source>
         <translation>Resume</translation>
+    </message>
+</context>
+<context>
+    <name>CodeSheet</name>
+    <message>
+        <source>Esa clave no es válida</source>
+        <translation>That key isn’t valid</translation>
+    </message>
+    <message>
+        <source>Código</source>
+        <translation>Code</translation>
+    </message>
+    <message>
+        <source>Falta el lector de códigos QR (paquete «zbar»)</source>
+        <translation>The QR code reader is missing (package “zbar”)</translation>
+    </message>
+    <message>
+        <source>Ese código QR no es de verificación</source>
+        <translation>That QR code isn’t for verification</translation>
+    </message>
+    <message>
+        <source>No se ha visto ningún código QR. Ponlo entero a la vista y vuelve a probar.</source>
+        <translation>No QR code was found. Make sure all of it is visible and try again.</translation>
+    </message>
+    <message>
+        <source>Configurar código de verificación</source>
+        <translation>Set Up Verification Code</translation>
+    </message>
+    <message>
+        <source>Al activar la verificación en dos pasos, la web enseña un código QR o una clave.</source>
+        <translation>When you turn on two-step verification, the website shows a QR code or a setup key.</translation>
+    </message>
+    <message>
+        <source>Leer el de la pantalla</source>
+        <translation>Read from Screen</translation>
+    </message>
+    <message>
+        <source>Elegir una imagen…</source>
+        <translation>Choose an Image…</translation>
+    </message>
+    <message>
+        <source>Elige la imagen con el código QR</source>
+        <translation>Choose the image with the QR code</translation>
+    </message>
+    <message>
+        <source>O escribe la clave aquí</source>
+        <translation>Or enter the key here</translation>
+    </message>
+    <message>
+        <source>Ahora mismo: %1</source>
+        <translation>Right now: %1</translation>
+    </message>
+    <message>
+        <source>Guardar en</source>
+        <translation>Save to</translation>
+    </message>
+    <message>
+        <source>Una ficha nueva</source>
+        <translation>A New Entry</translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Guardar</source>
+        <translation>Save</translation>
     </message>
 </context>
 <context>
@@ -5336,6 +5526,10 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <source>Copias de seguridad</source>
         <translation>Backups</translation>
     </message>
+    <message>
+        <source>Contraseñas</source>
+        <translation>Passwords</translation>
+    </message>
 </context>
 <context>
     <name>NotificationCard</name>
@@ -5630,6 +5824,551 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Sus calendarios y recordatorios no se están actualizando.</source>
         <translation>Its calendars and reminders are not being updated.</translation>
+    </message>
+</context>
+<context>
+    <name>PasswordSheet</name>
+    <message>
+        <source>Contraseña nueva</source>
+        <translation>New Password</translation>
+    </message>
+    <message>
+        <source>Se guarda cifrada en este equipo</source>
+        <translation>Stored encrypted on this computer</translation>
+    </message>
+    <message>
+        <source>Web o nombre</source>
+        <translation>Website or name</translation>
+    </message>
+    <message>
+        <source>Usuario</source>
+        <translation>User</translation>
+    </message>
+    <message>
+        <source>usuario o correo</source>
+        <translation>user name or email</translation>
+    </message>
+    <message>
+        <source>Contraseña</source>
+        <translation>Password</translation>
+    </message>
+    <message>
+        <source>Crear una contraseña segura</source>
+        <translation>Create a strong password</translation>
+    </message>
+    <message>
+        <source>Notas</source>
+        <translation>Notes</translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Guardar</source>
+        <translation>Save</translation>
+    </message>
+</context>
+<context>
+    <name>Passwords</name>
+    <message>
+        <source>Contraseña de %1</source>
+        <translation>Password for %1</translation>
+    </message>
+</context>
+<context>
+    <name>PasswordsApp</name>
+    <message>
+        <source>Contraseñas</source>
+        <translation>Passwords</translation>
+    </message>
+    <message>
+        <source>Todas</source>
+        <translation>All</translation>
+    </message>
+    <message>
+        <source>Códigos</source>
+        <translation>Codes</translation>
+    </message>
+    <message>
+        <source>Wi-Fi</source>
+        <translation>Wi-Fi</translation>
+    </message>
+    <message>
+        <source>Seguridad</source>
+        <translation>Security</translation>
+    </message>
+    <message>
+        <source>Eliminadas</source>
+        <translation>Deleted</translation>
+    </message>
+    <message>
+        <source>Filtrada</source>
+        <translation>Leaked</translation>
+    </message>
+    <message>
+        <source>Fácil de adivinar</source>
+        <translation>Easy to guess</translation>
+    </message>
+    <message>
+        <source>Repetida</source>
+        <translation>Reused</translation>
+    </message>
+    <message>
+        <source>¿Guardar los cambios?</source>
+        <translation>Save changes?</translation>
+    </message>
+    <message>
+        <source>Has cambiado esta contraseña y aún no la has guardado.</source>
+        <translation>You’ve changed this password but haven’t saved it yet.</translation>
+    </message>
+    <message>
+        <source>Guardar</source>
+        <translation>Save</translation>
+    </message>
+    <message>
+        <source>Descartar</source>
+        <translation>Discard</translation>
+    </message>
+    <message>
+        <source>¿Eliminar esta contraseña para siempre?</source>
+        <translation>Delete this password forever?</translation>
+    </message>
+    <message>
+        <source>No se podrá recuperar.</source>
+        <translation>It can’t be recovered.</translation>
+    </message>
+    <message>
+        <source>Eliminar</source>
+        <translation>Delete</translation>
+    </message>
+    <message>
+        <source>No se ha podido guardar</source>
+        <translation>Couldn’t Save</translation>
+    </message>
+    <message>
+        <source>El llavero no ha respondido. Los cambios se ven aquí, pero se perderán al cerrar: inténtalo otra vez.</source>
+        <translation>The keyring didn’t respond. The changes are shown here but will be lost when you close: try again.</translation>
+    </message>
+    <message>
+        <source>Aceptar</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Contraseñas exportadas</source>
+        <translation>Passwords Exported</translation>
+    </message>
+    <message>
+        <source>No se ha podido exportar</source>
+        <translation>Couldn’t Export</translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Editar</source>
+        <translation>Edit</translation>
+    </message>
+    <message>
+        <source>Título</source>
+        <translation>Title</translation>
+    </message>
+    <message>
+        <source>Sitio web</source>
+        <translation>Website</translation>
+    </message>
+    <message>
+        <source>Fecha de cambio</source>
+        <translation>Date Changed</translation>
+    </message>
+    <message>
+        <source>Fecha de creación</source>
+        <translation>Date Created</translation>
+    </message>
+    <message>
+        <source>Ordenar</source>
+        <translation>Sort</translation>
+    </message>
+    <message>
+        <source>Contraseña nueva</source>
+        <translation>New Password</translation>
+    </message>
+    <message>
+        <source>Resultados</source>
+        <translation>Results</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n elemento(s)</source>
+        <translation><numerusform>%n item</numerusform><numerusform>%n items</numerusform></translation>
+    </message>
+    <message>
+        <source>Buscar</source>
+        <translation>Search</translation>
+    </message>
+    <message>
+        <source>Opciones</source>
+        <translation>Options</translation>
+    </message>
+    <message>
+        <source>Sin contraseña</source>
+        <translation>No password</translation>
+    </message>
+    <message numerus="yes">
+        <source>Quedan %n día(s)</source>
+        <translation><numerusform>%n day left</numerusform><numerusform>%n days left</numerusform></translation>
+    </message>
+    <message>
+        <source>Código copiado</source>
+        <translation>Code Copied</translation>
+    </message>
+    <message>
+        <source>Sin resultados</source>
+        <translation>No results</translation>
+    </message>
+    <message>
+        <source>Todo en orden</source>
+        <translation>All Good</translation>
+    </message>
+    <message>
+        <source>Ninguna red guardada</source>
+        <translation>No Saved Networks</translation>
+    </message>
+    <message>
+        <source>Ningún código</source>
+        <translation>No Codes</translation>
+    </message>
+    <message>
+        <source>Nada eliminado</source>
+        <translation>Nothing Deleted</translation>
+    </message>
+    <message>
+        <source>Aún no hay contraseñas</source>
+        <translation>No Passwords Yet</translation>
+    </message>
+    <message>
+        <source>Ninguna contraseña es fácil de adivinar ni está repetida.</source>
+        <translation>No password is easy to guess or reused.</translation>
+    </message>
+    <message>
+        <source>Aquí salen las redes a las que te has conectado.</source>
+        <translation>Networks you’ve joined appear here.</translation>
+    </message>
+    <message>
+        <source>Abre una contraseña y pulsa «Configurar código…».</source>
+        <translation>Open a password and click “Set Up Code…”.</translation>
+    </message>
+    <message>
+        <source>Lo que elimines se guarda aquí 30 días.</source>
+        <translation>What you delete is kept here for 30 days.</translation>
+    </message>
+    <message>
+        <source>Traer las de Firefox</source>
+        <translation>Bring Them from Firefox</translation>
+    </message>
+    <message>
+        <source>Añadir contraseña</source>
+        <translation>Add Password</translation>
+    </message>
+    <message>
+        <source>Importar un archivo…</source>
+        <translation>Import a File…</translation>
+    </message>
+    <message>
+        <source>Última conexión: %1</source>
+        <translation>Last joined %1</translation>
+    </message>
+    <message>
+        <source>Red guardada</source>
+        <translation>Saved network</translation>
+    </message>
+    <message>
+        <source>Eliminada el %1</source>
+        <translation>Deleted %1</translation>
+    </message>
+    <message>
+        <source>Cambiada el %1</source>
+        <translation>Last changed %1</translation>
+    </message>
+    <message>
+        <source>Cambiarla en la web</source>
+        <translation>Change on Website</translation>
+    </message>
+    <message>
+        <source>No avisar más</source>
+        <translation>Hide Warning</translation>
+    </message>
+    <message>
+        <source>Nombre de usuario</source>
+        <translation>User Name</translation>
+    </message>
+    <message>
+        <source>Copiar el usuario</source>
+        <translation>Copy User Name</translation>
+    </message>
+    <message>
+        <source>Mostrar en grande</source>
+        <translation>Show in Large Type</translation>
+    </message>
+    <message>
+        <source>Usuario copiado</source>
+        <translation>User Name Copied</translation>
+    </message>
+    <message>
+        <source>Contraseña</source>
+        <translation>Password</translation>
+    </message>
+    <message>
+        <source>Copiar la contraseña</source>
+        <translation>Copy Password</translation>
+    </message>
+    <message>
+        <source>Contraseña copiada</source>
+        <translation>Password Copied</translation>
+    </message>
+    <message>
+        <source>Código de verificación</source>
+        <translation>Verification Code</translation>
+    </message>
+    <message>
+        <source>Después: %1</source>
+        <translation>Next: %1</translation>
+    </message>
+    <message>
+        <source>Copiar el código</source>
+        <translation>Copy Code</translation>
+    </message>
+    <message>
+        <source>Código QR para otro equipo…</source>
+        <translation>QR Code for Another Device…</translation>
+    </message>
+    <message>
+        <source>Escanéalo con la app de códigos del otro equipo. Quien tenga este código QR podrá crear los tuyos.</source>
+        <translation>Scan it with the code app on the other device. Anyone with this QR code can generate your codes.</translation>
+    </message>
+    <message>
+        <source>Abrir la web</source>
+        <translation>Open Website</translation>
+    </message>
+    <message>
+        <source>Copiar la dirección</source>
+        <translation>Copy Address</translation>
+    </message>
+    <message>
+        <source>Dirección copiada</source>
+        <translation>Address Copied</translation>
+    </message>
+    <message>
+        <source>Notas</source>
+        <translation>Notes</translation>
+    </message>
+    <message>
+        <source>Copiar las notas</source>
+        <translation>Copy Notes</translation>
+    </message>
+    <message>
+        <source>Notas copiadas</source>
+        <translation>Notes Copied</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>Network</translation>
+    </message>
+    <message>
+        <source>Copiar el nombre</source>
+        <translation>Copy Name</translation>
+    </message>
+    <message>
+        <source>Nombre copiado</source>
+        <translation>Name Copied</translation>
+    </message>
+    <message>
+        <source>Mostrar código QR</source>
+        <translation>Show QR Code</translation>
+    </message>
+    <message>
+        <source>Configurar código…</source>
+        <translation>Set Up Code…</translation>
+    </message>
+    <message>
+        <source>Recuperar</source>
+        <translation>Recover</translation>
+    </message>
+    <message>
+        <source>Nada seleccionado</source>
+        <translation>Nothing Selected</translation>
+    </message>
+    <message>
+        <source>Elige una red para ver su contraseña.</source>
+        <translation>Choose a network to see its password.</translation>
+    </message>
+    <message>
+        <source>Elige una contraseña para verla.</source>
+        <translation>Choose a password to see it.</translation>
+    </message>
+    <message>
+        <source>Esta contraseña se ha filtrado</source>
+        <translation>This password has been leaked</translation>
+    </message>
+    <message>
+        <source>Usas la misma en otros sitios</source>
+        <translation>You reuse it on other sites</translation>
+    </message>
+    <message>
+        <source>Esta contraseña es fácil de adivinar</source>
+        <translation>This password is easy to guess</translation>
+    </message>
+    <message>
+        <source>Ha salido en alguna filtración de datos, así que otros la conocen. Cámbiala cuanto antes.</source>
+        <translation>It has appeared in a data leak, so other people know it. Change it as soon as you can.</translation>
+    </message>
+    <message>
+        <source>También la llevas en %1. Si una de esas webs tiene un problema, caen todas.</source>
+        <translation>You also use it on %1. If one of those sites has a problem, all of them are at risk.</translation>
+    </message>
+    <message>
+        <source>%1 y %2 más</source>
+        <translation>%1 and %2 more</translation>
+    </message>
+    <message>
+        <source>Está entre las que más se usan y es de las primeras que se prueban.</source>
+        <translation>It’s one of the most used passwords and among the first to be tried.</translation>
+    </message>
+    <message>
+        <source>Tiene menos de ocho caracteres.</source>
+        <translation>It has fewer than eight characters.</translation>
+    </message>
+    <message>
+        <source>Sigue un orden muy fácil de seguir.</source>
+        <translation>It follows a very easy pattern.</translation>
+    </message>
+    <message>
+        <source>Es corta o usa pocos tipos de caracteres.</source>
+        <translation>It’s short or uses few kinds of characters.</translation>
+    </message>
+    <message>
+        <source>Apunta con la cámara del teléfono para entrar en esta red.</source>
+        <translation>Point your phone’s camera at it to join this network.</translation>
+    </message>
+    <message>
+        <source>No hay permiso para ver esta contraseña</source>
+        <translation>You don’t have permission to see this password</translation>
+    </message>
+    <message>
+        <source>Crear una contraseña segura</source>
+        <translation>Create a strong password</translation>
+    </message>
+    <message>
+        <source>Añadir otra web</source>
+        <translation>Add Another Website</translation>
+    </message>
+    <message>
+        <source>Código</source>
+        <translation>Code</translation>
+    </message>
+    <message>
+        <source>Se quitará al guardar</source>
+        <translation>Will be removed when you save</translation>
+    </message>
+    <message>
+        <source>Configurado</source>
+        <translation>Set up</translation>
+    </message>
+    <message>
+        <source>Deshacer</source>
+        <translation>Undo</translation>
+    </message>
+    <message>
+        <source>Quitar código</source>
+        <translation>Remove Code</translation>
+    </message>
+    <message>
+        <source>Eliminar contraseña</source>
+        <translation>Delete Password</translation>
+    </message>
+    <message>
+        <source>Contraseña segura</source>
+        <translation>Strong Password</translation>
+    </message>
+    <message>
+        <source>Fácil de leer y dictar</source>
+        <translation>Easy to Read and Say</translation>
+    </message>
+    <message>
+        <source>Solo letras y números</source>
+        <translation>Letters and Numbers Only</translation>
+    </message>
+    <message>
+        <source>Segura</source>
+        <translation>Strong</translation>
+    </message>
+    <message>
+        <source>De las más usadas</source>
+        <translation>Among the most used</translation>
+    </message>
+    <message>
+        <source>Demasiado corta</source>
+        <translation>Too short</translation>
+    </message>
+    <message>
+        <source>Sigue un orden fácil</source>
+        <translation>Follows an easy pattern</translation>
+    </message>
+    <message>
+        <source>Mejorable</source>
+        <translation>Could be better</translation>
+    </message>
+    <message>
+        <source>Cerrar con llave tras</source>
+        <translation>Lock after</translation>
+    </message>
+    <message>
+        <source>1 minuto</source>
+        <translation>1 minute</translation>
+    </message>
+    <message>
+        <source>5 minutos</source>
+        <translation>5 minutes</translation>
+    </message>
+    <message>
+        <source>15 minutos</source>
+        <translation>15 minutes</translation>
+    </message>
+    <message>
+        <source>1 hora</source>
+        <translation>1 hour</translation>
+    </message>
+    <message>
+        <source>Nunca</source>
+        <translation>Never</translation>
+    </message>
+    <message>
+        <source>Buscar contraseñas filtradas</source>
+        <translation>Detect leaked passwords</translation>
+    </message>
+    <message>
+        <source>Pregunta a haveibeenpwned.com enviando solo cinco letras de una huella de cada contraseña: nadie puede saber cuál es.</source>
+        <translation>Asks haveibeenpwned.com, sending only five letters of a fingerprint of each password: nobody can tell which one it is.</translation>
+    </message>
+    <message>
+        <source>Elige el archivo con las contraseñas</source>
+        <translation>Choose the file with the passwords</translation>
+    </message>
+    <message>
+        <source>¿Exportar todas las contraseñas?</source>
+        <translation>Export all passwords?</translation>
+    </message>
+    <message>
+        <source>El archivo no va cifrado: cualquiera que lo abra podrá leerlas. Bórralo en cuanto lo hayas usado.</source>
+        <translation>The file isn’t encrypted: anyone who opens it can read them. Delete it as soon as you’ve used it.</translation>
+    </message>
+    <message>
+        <source>Exportar…</source>
+        <translation>Export…</translation>
+    </message>
+    <message>
+        <source>Exportar contraseñas</source>
+        <translation>Export Passwords</translation>
     </message>
 </context>
 <context>
@@ -6626,6 +7365,13 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Copias de seguridad</source>
         <translation>Backups</translation>
+    </message>
+</context>
+<context>
+    <name>QrSheet</name>
+    <message>
+        <source>Aceptar</source>
+        <translation>OK</translation>
     </message>
 </context>
 <context>
@@ -9309,6 +10055,33 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Papelera</source>
         <translation>Trash</translation>
+    </message>
+</context>
+<context>
+    <name>UnlockView</name>
+    <message>
+        <source>Contraseñas está cerrada</source>
+        <translation>Passwords Is Locked</translation>
+    </message>
+    <message>
+        <source>No se encuentra el llavero de este equipo. Cierra la sesión y vuelve a entrar.</source>
+        <translation>This computer’s keyring can’t be found. Log out and log back in.</translation>
+    </message>
+    <message>
+        <source>El llavero sigue cerrado. Vuelve a intentarlo y escribe su contraseña cuando la pida.</source>
+        <translation>The keyring is still locked. Try again and enter its password when asked.</translation>
+    </message>
+    <message>
+        <source>Pon el dedo en el lector o escribe la contraseña con la que entras en el equipo.</source>
+        <translation>Touch the fingerprint reader or enter the password you use to log in to this computer.</translation>
+    </message>
+    <message>
+        <source>Escribe la contraseña con la que entras en el equipo.</source>
+        <translation>Enter the password you use to log in to this computer.</translation>
+    </message>
+    <message>
+        <source>Contraseña</source>
+        <translation>Password</translation>
     </message>
 </context>
 <context>

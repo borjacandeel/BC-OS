@@ -81,8 +81,11 @@ public:
             } else if (c.op == "key" && !c.a.isEmpty()) {
                 static const QHash<QString, int> names{{"Return", Qt::Key_Return}, {"Escape", Qt::Key_Escape}, {"Space", Qt::Key_Space},
                     {"Tab", Qt::Key_Tab}, {"Up", Qt::Key_Up}, {"Down", Qt::Key_Down}, {"Left", Qt::Key_Left}, {"Right", Qt::Key_Right},
-                    {"Backspace", Qt::Key_Backspace}};
-                key(names.value(c.a[0], 0), c.a[0] == "Space" ? QStringLiteral(" ") : QString());
+                    {"Backspace", Qt::Key_Backspace}, {"Delete", Qt::Key_Delete}, {"Home", Qt::Key_Home}, {"End", Qt::Key_End}, {"Comma", Qt::Key_Comma}};
+                // «Ctrl+Shift+C»: modificadores por delante
+                QStringList parts = c.a[0].split('+'); const QString last = parts.takeLast(); Qt::KeyboardModifiers mods;
+                for (const QString &p : std::as_const(parts)) mods |= p == "Ctrl" ? Qt::ControlModifier : p == "Shift" ? Qt::ShiftModifier : p == "Alt" ? Qt::AltModifier : Qt::MetaModifier;
+                key(names.value(last, last.size() == 1 ? last[0].toUpper().unicode() : 0), last == "Space" ? QStringLiteral(" ") : QString(), mods);
             } else if (c.op == "shot" && !c.a.isEmpty()) {
                 m_main->grabWindow().save(c.a[0]);
             } else if (c.op == "js" && !c.a.isEmpty()) {
@@ -144,7 +147,7 @@ private:
         QCoreApplication::sendEvent(target, &ev);
         if (type == QEvent::MouseButtonRelease) m_grab = nullptr;
     }
-    void key(int k, const QString &text) {
+    void key(int k, const QString &text, Qt::KeyboardModifiers mods = Qt::NoModifier) {
         QQuickWindow *target = nullptr;
         for (QWindow *w : QGuiApplication::topLevelWindows()) {
             auto *qw = qobject_cast<QQuickWindow *>(w);
@@ -152,7 +155,7 @@ private:
         }
         if (!target) target = qobject_cast<QQuickWindow *>(QGuiApplication::focusWindow());
         if (!target) target = m_over ? m_over.data() : m_main;
-        QKeyEvent press(QEvent::KeyPress, k, Qt::NoModifier, text), release(QEvent::KeyRelease, k, Qt::NoModifier, text);
+        QKeyEvent press(QEvent::KeyPress, k, mods, text), release(QEvent::KeyRelease, k, mods, text);
         QCoreApplication::sendEvent(target, &press); QCoreApplication::sendEvent(target, &release);
     }
 

@@ -21,7 +21,7 @@ Item {
             const info = Apps.infoFor(w.appId)
             out.push({ appId: w.appId, pid: w.pid, name: info.name || AppMenus.nameFor(w.appId), icon: info.iconPath || "",
                        kind: ({ "bc-files": "archivos", "bc-settings": "ajustes", "bc-monitor": "monitor", "bc-store": "tienda", "bc-notes": "notas",
-                                "bc-calculator": "calculadora", "bc-preview": "vista", "bc-music": "musica", "bc-photos": "fotos", "bc-backup": "copias" })[w.appId] || "" })
+                                "bc-calculator": "calculadora", "bc-preview": "vista", "bc-music": "musica", "bc-photos": "fotos", "bc-backup": "copias", "bc-passwords": "contrasenas" })[w.appId] || "" })
         }
         apps = out; sel = 0
     }

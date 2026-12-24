@@ -86,6 +86,21 @@ bool Keychain::write(const QString &label, const Attrs &a, const QString &secret
     if (r.type() == QDBusMessage::ErrorMessage) { fail(error, r.errorMessage()); return false; }
     return prompt(r.arguments().value(1).value<QDBusObjectPath>().path());
 }
+QStringList Keychain::readAll(const Attrs &a, QString *error) {
+    const QString s = session(error); if (s.isEmpty()) return {};
+    const QDBusMessage r = call(kP, "Service", "SearchItems", {QVariant::fromValue(a)});
+    if (r.type() == QDBusMessage::ErrorMessage || r.arguments().size() < 2) { fail(error, "sin-llavero"); return {}; }
+    QList<QDBusObjectPath> items = qdbus_cast<QList<QDBusObjectPath>>(r.arguments().at(0)); const auto locked = qdbus_cast<QList<QDBusObjectPath>>(r.arguments().at(1));
+    if (!locked.isEmpty()) { if (!unlock(locked, error)) return {}; items += locked; }
+    if (items.isEmpty()) return {};
+    const QDBusMessage g = call(kP, "Service", "GetSecrets", {QVariant::fromValue(items), QVariant::fromValue(QDBusObjectPath(s))});
+    if (g.type() == QDBusMessage::ErrorMessage || g.arguments().isEmpty()) { fail(error, "sin-llavero"); return {}; }
+    QStringList out; const QDBusArgument m = g.arguments().at(0).value<QDBusArgument>();
+    m.beginMap();
+    while (!m.atEnd()) { QDBusObjectPath p; Secret x; m.beginMapEntry(); m >> p >> x; m.endMapEntry(); out << QString::fromUtf8(x.value); }
+    m.endMap();
+    return out;
+}
 bool Keychain::remove(const Attrs &a, QString *error) {
     const QString s = session(error); if (s.isEmpty()) return false;
     for (const QDBusObjectPath &i : find(a, error)) { const QDBusMessage r = call(i.path(), "Item", "Delete", {}); if (r.type() == QDBusMessage::ErrorMessage) return false; prompt(r.arguments().value(0).value<QDBusObjectPath>().path()); }

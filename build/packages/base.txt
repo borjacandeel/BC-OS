@@ -66,6 +66,7 @@ alacritty
 flatpak
 slurp
 wl-clipboard
+zbar
 libnotify
 fastfetch
 jq

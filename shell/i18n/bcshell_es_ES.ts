@@ -1100,6 +1100,62 @@
         <source>Actualizar listas</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Contraseñas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contraseña nueva…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Importar de Firefox</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Importar un archivo…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Exportar todas…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cerrar con llave</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copiar el usuario</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copiar la contraseña</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copiar el código</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Abrir la web</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Todas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Códigos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Seguridad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eliminadas</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AskSheet</name>
@@ -1979,6 +2035,73 @@
     </message>
 </context>
 <context>
+    <name>BringSheet</name>
+    <message>
+        <source>Esa no es. Vuelve a probar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se ha podido importar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ya las tenías todas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n contraseña(s) nueva(s)</source>
+        <translation><numerusform>%n contraseña nueva</numerusform><numerusform>%n contraseñas nuevas</numerusform></translation>
+    </message>
+    <message>
+        <source>No se puede leer lo que hay guardado.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Falta la biblioteca de Firefox que las descifra («nss»).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ahí no hay contraseñas. Hace falta un archivo CSV exportado de otro navegador o gestor.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n ya estaba(n) y no se han repetido.</source>
+        <translation><numerusform>%n ya estaba y no se ha repetido.</numerusform><numerusform>%n ya estaban y no se han repetido.</numerusform></translation>
+    </message>
+    <message>
+        <source>Si las has traído de un archivo, bórralo: no va cifrado.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Trayendo las contraseñas…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contraseña principal de Firefox</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Las tuyas están protegidas con ella. Solo se usa para leerlas ahora.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contraseña principal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Continuar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aceptar</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>CalculatorApp</name>
     <message>
         <source>Error</source>
@@ -2491,6 +2614,73 @@
     </message>
     <message>
         <source>Reanudar</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CodeSheet</name>
+    <message>
+        <source>Esa clave no es válida</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Código</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Falta el lector de códigos QR (paquete «zbar»)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ese código QR no es de verificación</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se ha visto ningún código QR. Ponlo entero a la vista y vuelve a probar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Configurar código de verificación</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Al activar la verificación en dos pasos, la web enseña un código QR o una clave.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leer el de la pantalla</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Elegir una imagen…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Elige la imagen con el código QR</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>O escribe la clave aquí</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ahora mismo: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Guardar en</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Una ficha nueva</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Guardar</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5328,6 +5518,10 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <source>Copias de seguridad</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Contraseñas</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>NotificationCard</name>
@@ -5621,6 +5815,551 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Sus calendarios y recordatorios no se están actualizando.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PasswordSheet</name>
+    <message>
+        <source>Contraseña nueva</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Se guarda cifrada en este equipo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Web o nombre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Usuario</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>usuario o correo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contraseña</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Crear una contraseña segura</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Guardar</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Passwords</name>
+    <message>
+        <source>Contraseña de %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PasswordsApp</name>
+    <message>
+        <source>Contraseñas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Todas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Códigos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wi-Fi</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Seguridad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eliminadas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filtrada</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fácil de adivinar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Repetida</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>¿Guardar los cambios?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Has cambiado esta contraseña y aún no la has guardado.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Guardar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Descartar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>¿Eliminar esta contraseña para siempre?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se podrá recuperar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eliminar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se ha podido guardar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>El llavero no ha respondido. Los cambios se ven aquí, pero se perderán al cerrar: inténtalo otra vez.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aceptar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contraseñas exportadas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se ha podido exportar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Editar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Título</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sitio web</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fecha de cambio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fecha de creación</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ordenar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contraseña nueva</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Resultados</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n elemento(s)</source>
+        <translation><numerusform>%n elemento</numerusform><numerusform>%n elementos</numerusform></translation>
+    </message>
+    <message>
+        <source>Buscar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opciones</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sin contraseña</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Quedan %n día(s)</source>
+        <translation><numerusform>Queda %n día</numerusform><numerusform>Quedan %n días</numerusform></translation>
+    </message>
+    <message>
+        <source>Código copiado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sin resultados</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Todo en orden</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ninguna red guardada</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ningún código</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nada eliminado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aún no hay contraseñas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ninguna contraseña es fácil de adivinar ni está repetida.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aquí salen las redes a las que te has conectado.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Abre una contraseña y pulsa «Configurar código…».</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lo que elimines se guarda aquí 30 días.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Traer las de Firefox</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir contraseña</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Importar un archivo…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Última conexión: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Red guardada</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eliminada el %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cambiada el %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cambiarla en la web</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No avisar más</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nombre de usuario</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copiar el usuario</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mostrar en grande</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Usuario copiado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contraseña</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copiar la contraseña</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contraseña copiada</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Código de verificación</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Después: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copiar el código</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Código QR para otro equipo…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Escanéalo con la app de códigos del otro equipo. Quien tenga este código QR podrá crear los tuyos.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Abrir la web</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copiar la dirección</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dirección copiada</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copiar las notas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notas copiadas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copiar el nombre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nombre copiado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mostrar código QR</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Configurar código…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recuperar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nada seleccionado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Elige una red para ver su contraseña.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Elige una contraseña para verla.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Esta contraseña se ha filtrado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Usas la misma en otros sitios</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Esta contraseña es fácil de adivinar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ha salido en alguna filtración de datos, así que otros la conocen. Cámbiala cuanto antes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>También la llevas en %1. Si una de esas webs tiene un problema, caen todas.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 y %2 más</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Está entre las que más se usan y es de las primeras que se prueban.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tiene menos de ocho caracteres.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sigue un orden muy fácil de seguir.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Es corta o usa pocos tipos de caracteres.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apunta con la cámara del teléfono para entrar en esta red.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No hay permiso para ver esta contraseña</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Crear una contraseña segura</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir otra web</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Código</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Se quitará al guardar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Configurado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Deshacer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quitar código</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eliminar contraseña</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contraseña segura</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fácil de leer y dictar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Solo letras y números</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Segura</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>De las más usadas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Demasiado corta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sigue un orden fácil</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mejorable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cerrar con llave tras</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 minuto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>5 minutos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>15 minutos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 hora</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nunca</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buscar contraseñas filtradas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pregunta a haveibeenpwned.com enviando solo cinco letras de una huella de cada contraseña: nadie puede saber cuál es.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Elige el archivo con las contraseñas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>¿Exportar todas las contraseñas?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>El archivo no va cifrado: cualquiera que lo abra podrá leerlas. Bórralo en cuanto lo hayas usado.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Exportar…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Exportar contraseñas</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -6617,6 +7356,13 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Copias de seguridad</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>QrSheet</name>
+    <message>
+        <source>Aceptar</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -9301,6 +10047,33 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     <message>
         <source>Papelera</source>
         <translation>Papelera</translation>
+    </message>
+</context>
+<context>
+    <name>UnlockView</name>
+    <message>
+        <source>Contraseñas está cerrada</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se encuentra el llavero de este equipo. Cierra la sesión y vuelve a entrar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>El llavero sigue cerrado. Vuelve a intentarlo y escribe su contraseña cuando la pida.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pon el dedo en el lector o escribe la contraseña con la que entras en el equipo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Escribe la contraseña con la que entras en el equipo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contraseña</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

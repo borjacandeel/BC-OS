@@ -4,6 +4,7 @@
 #include <QDBusObjectPath>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
+#include <QTimer>
 #include <functional>
 
 static const char *kSvc = "net.reactivated.Fprint";
@@ -76,4 +77,29 @@ void Fingerprints::remove(const QString &finger) {
         if (r.type() == QDBusMessage::ErrorMessage) { m_hint = tr("El lector está ocupado o no se dio permiso"); emit changed(); return; }
         call(this, m_device, kDev, "DeleteEnrolledFinger", {finger}, [this](const QDBusMessage &) { call(this, m_device, kDev, "Release", {}, [this](const QDBusMessage &) { refresh(); }); });
     });
+}
+
+// ---- Comprobar la huella -----------------------------------------------------------------------
+void Fingerprints::verify() {
+    if (m_device.isEmpty() || m_fingers.isEmpty() || m_verifying || !m_enrolling.isEmpty()) return;
+    m_verifying = true; const QString d = m_device;
+    QDBusConnection::systemBus().connect(kSvc, d, kDev, "VerifyStatus", this, SLOT(onVerify(QString, bool)));
+    call(this, d, kDev, "Claim", {QString()}, [this, d](const QDBusMessage &r) {
+        if (r.type() == QDBusMessage::ErrorMessage) { m_verifying = false; return; }                 // lo tiene otro (la pantalla de bloqueo): queda la contraseña
+        if (!m_verifying) { call(this, d, kDev, "Release", {}, [](const QDBusMessage &) {}); return; }
+        call(this, d, kDev, "VerifyStart", {QStringLiteral("any")}, [this](const QDBusMessage &e) { if (e.type() == QDBusMessage::ErrorMessage) stopVerify(); });
+    });
+}
+void Fingerprints::stopVerify() {
+    if (!m_verifying) return;
+    m_verifying = false; const QString d = m_device;
+    QDBusConnection::systemBus().disconnect(kSvc, d, kDev, "VerifyStatus", this, SLOT(onVerify(QString, bool)));
+    call(this, d, kDev, "VerifyStop", {}, [this, d](const QDBusMessage &) { call(this, d, kDev, "Release", {}, [](const QDBusMessage &) {}); });
+}
+void Fingerprints::onVerify(const QString &res, bool finished) {
+    if (!m_verifying) return;
+    if (res == "verify-match") { stopVerify(); emit verified(true); return; }
+    if (res != "verify-no-match" && !finished) return;                                               // demasiado corto, mal centrada… sigue leyendo
+    emit verified(false);
+    if (finished) { stopVerify(); QTimer::singleShot(700, this, [this] { verify(); }); }              // otra oportunidad
 }

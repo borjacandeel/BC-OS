@@ -51,6 +51,7 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
 - **Calendario** con día, semana, mes y año, eventos que se repiten, avisos, invitados, arrastrar para mover o alargar, archivos `.ics` y festivos de España.
 - **Recordatorios** con listas inteligentes (Hoy, Programados, Con indicador…), listas con color y símbolo, subtareas, prioridades y fechas que se entienden al escribirlas («mañana a las 18:30»).
 - **Cuentas de internet**: calendarios de iCloud, Google, Nextcloud y cualquier servidor CalDAV, sincronizados en los dos sentidos, y calendarios por suscripción. Los recordatorios, con Nextcloud y CalDAV (Apple y Google no los abren).
+- **Contraseñas**: claves y códigos de verificación cifrados en el llavero, contraseñas de las Wi-Fi guardadas con su código QR, avisos de las fáciles, repetidas o filtradas, e importación de Firefox y de archivos CSV. Se abre con la huella o tu contraseña y se cierra sola.
 - **Ajustes del Sistema** como macOS 27: General con subpáginas, Almacenamiento, Accesibilidad, Barra de menús, Aspecto, Escritorio y Dock, Pantallas…
 - **«Novedades»** tras cada actualización y confeti al completar el último recordatorio.
 - **Bloqueo e inicio de sesión** estilo Golden Gate, con tu fondo nítido y tu foto (Ajustes ▸ Usuarios).
@@ -234,6 +235,10 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
   </tr>
   <tr>
     <td colspan="2" align="center"><img src="docs/escritorio/capturas/73-cuentas.jpg" alt="Ajustes, Cuentas de internet" width="70%"><br><sub><b>Cuentas de internet</b>: se añaden una vez en Ajustes y las usan todas las apps; la contraseña, cifrada en el llavero.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/escritorio/capturas/74-contrasenas.jpg" alt="Contraseñas: una ficha con su código de verificación"><br><sub><b>Contraseñas</b>: claves y códigos de verificación, cifrados en el llavero.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/75-contrasenas-seguridad.jpg" alt="Avisos de seguridad y código QR de una red Wi-Fi"><br><sub><b>Seguridad y Wi-Fi</b>: avisa de las débiles o repetidas y comparte tu red con un código QR.</sub></td>
   </tr>
 </table>
 

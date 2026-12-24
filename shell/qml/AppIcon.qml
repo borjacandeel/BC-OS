@@ -26,7 +26,8 @@ Item {
         calculadora: "accessories-calculator",
         vista: "multimedia-photo-viewer",
         fotos: "bc-photos",
-        copias: "bc-backup"
+        copias: "bc-backup",
+        contrasenas: "bc-passwords"
     })
 
     Image {

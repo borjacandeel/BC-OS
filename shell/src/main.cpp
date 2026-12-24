@@ -17,6 +17,8 @@
 #include "peek.h"
 #include "coverprovider.h"
 #include "backup.h"
+#include "passwords.h"
+#include "qrcode.h"
 #include "volumes.h"
 #include "firewall.h"
 #include "pointer.h"
@@ -143,7 +145,7 @@ int main(int argc, char *argv[]) {
     const bool espera = p.isSet(oEspera);
     const bool appMode = espera || !appName.isEmpty();
     if (appMode && !espera) {
-        static const QStringList known{"files", "monitor", "settings", "store", "calculator", "notes", "preview", "reminders", "calendar", "music", "photos", "backup", "installer", "chooser", "clock"};
+        static const QStringList known{"files", "monitor", "settings", "store", "calculator", "notes", "preview", "reminders", "calendar", "music", "photos", "backup", "passwords", "installer", "chooser", "clock"};
         if (!known.contains(appName)) { qCritical() << "App desconocida:" << appName; return 2; }
         app.setDesktopFileName("bc-" + appName);  // app_id en sway
         app.setApplicationName("bc-" + appName);
@@ -190,6 +192,8 @@ int main(int argc, char *argv[]) {
     qmlRegisterType<ImageLab>("BCShell", 1, 0, "ImageLab");
     qmlRegisterType<PhotoEdit>("BCShell", 1, 0, "PhotoEdit");
     qmlRegisterSingletonType<Photos>("BCShell", 1, 0, "Photos", [](QQmlEngine *, QJSEngine *) { return new Photos; });   // solo se crea si la app lo usa
+    qmlRegisterSingletonType<Passwords>("BCShell", 1, 0, "Passwords", [](QQmlEngine *, QJSEngine *) { return new Passwords; });
+    qmlRegisterType<QrCode>("BCShell", 1, 0, "QrCode");
     qmlRegisterType<GenieItem>("BCShell", 1, 0, "GenieItem");
     qmlRegisterType<MiniMonthItem>("BCShell", 1, 0, "MiniMonthItem");
     qmlRegisterType<GenieMesh>("BCShell", 1, 0, "GenieMesh");   // genio en la GPU
@@ -306,6 +310,7 @@ int main(int argc, char *argv[]) {
     engine.addImageProvider("revelado", new PhotoEditProvider);
     engine.addImageProvider("vista", new PeekProvider);
     engine.addImageProvider("caratula", new CoverProvider);
+    engine.addImageProvider("sitio", new SiteIconProvider);
     if (!appMode && !p.isSet(oShot) && !p.isSet(oCheck))
         QTimer::singleShot(60000, &app, [] { QThreadPool::globalInstance()->start([] { MiniProvider::prune(QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation)); }); });
     // Qt.quit() desde QML (cerrar la ventana de una app) debe terminar el proceso

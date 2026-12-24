@@ -23,15 +23,19 @@ public:
     Q_INVOKABLE void refresh();
     Q_INVOKABLE void enroll(const QString &finger);                // p. ej. right-index-finger
     Q_INVOKABLE void cancel();
+    Q_INVOKABLE void verify();                                     // «pon el dedo»: → verified (app Contraseñas)
+    Q_INVOKABLE void stopVerify();
     Q_INVOKABLE void remove(const QString &finger);
     Q_INVOKABLE static QString nameOf(const QString &finger);
 signals:
     void changed();
     void enrolled(const QString &finger);
+    void verified(bool ok);
 private slots:
     void onStatus(const QString &result, bool finished);
+    void onVerify(const QString &result, bool finished);
 private:
     void release();
     void fail(const QString &m) { m_hint = m; m_enrolling.clear(); emit changed(); }
-    QString m_device, m_enrolling, m_hint; QStringList m_fingers; int m_stages = 5, m_done = 0;
+    QString m_device, m_enrolling, m_hint; QStringList m_fingers; int m_stages = 5, m_done = 0; bool m_verifying = false;
 };

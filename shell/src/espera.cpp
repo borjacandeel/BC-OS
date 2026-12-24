@@ -14,7 +14,7 @@
 #include <unistd.h>
 #include <vector>
 
-static const QStringList kApps{"files", "monitor", "settings", "store", "calculator", "notes", "preview", "reminders", "calendar", "music", "photos", "backup", "clock"};
+static const QStringList kApps{"files", "monitor", "settings", "store", "calculator", "notes", "preview", "reminders", "calendar", "music", "photos", "backup", "passwords", "clock"};
 
 Espera::~Espera() { qDeleteAll(m_parts); }
 

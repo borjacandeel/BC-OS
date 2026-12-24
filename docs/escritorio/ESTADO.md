@@ -327,6 +327,20 @@ el modo de una salida virtual).
 - `build/lib/extras.sh`: lista única de estas piezas para la imagen y el paquete.
 - Comprobado: impresora IPP simulada (buscar, añadir, imprimir, pausar, cancelar y quitar), NetworkManager real aislado (importar WireGuard y OpenVPN, contraseña, fallo de conexión) y reglas en una red aislada. Sin comprobar: impresora física y túnel VPN conectado a un servidor de verdad.
 
+## Contraseñas (2026-12-24)
+
+- **Datos** (`src/passwords`, `src/keychain`): cada ficha es un elemento del llavero (`application=bc-os`, `what=contrasena`); web, usuario, clave, notas y código van juntos en el JSON cifrado, y los atributos solo llevan el identificador. En claro no queda nada.
+- **Abrir:** PAM (servicio `bc-lock`) o `fprintd`. Se cierra a los 5 minutos sin tocarla (1, 5, 15, 60 o nunca) y al bloquear la pantalla.
+- **Códigos** (`src/otp`): RFC 6238 con SHA-1, 256 y 512, 6 a 8 cifras y cualquier periodo. Entran con la clave, con un enlace `otpauth:` (lo abre la app), con una imagen o con el código QR de la pantalla (`grim` + `zbar`; si la ventana lo tapa, se aparta y se repite).
+- **Códigos QR** (`src/qrcode`): generador propio; `zbar` los lee todos.
+- **Portapapeles:** `wl-copy --sensitive` (no entra en el historial) y se borra a los 90 segundos.
+- **Filtradas:** haveibeenpwned, apagado de serie; solo salen del equipo las cinco primeras letras del SHA-1.
+- **Firefox** (`src/firefoxdata`): se lee `logins.json` con la propia NSS de Firefox, también con contraseña principal; los iconos de las webs, de su `favicons.sqlite`. Sin red.
+- **Wi-Fi:** NetworkManager; la clave se pide solo al ir a verla.
+- **Capturas y pruebas:** `BC_CLAVES_DEMO=<json>` usa ese archivo en vez del llavero.
+- **No hace:** rellenar formularios en Firefox (hace falta una extensión firmada por Mozilla con la cuenta del creador) ni llaves de acceso (passkeys).
+- Comprobado: 12 pruebas en `tst_claves` (vectores del RFC, QR leídos por `zbar`, CSV de cuatro gestores, perfil real de NSS con y sin contraseña principal) y recorrido completo con un usuario, PAM y llavero reales. Sin comprobar: lector de huella, claves Wi-Fi de un equipo real y lectura del QR en la sesión.
+
 ## Cuentas de internet, Calendario y Recordatorios (2026-12-24)
 
 - **Datos** (`src/agenda`, en `~/.local/share/bc`): `calendario.json`, `calendarios.json`, `recordatorios.json` y `listas.json`, los mismos de antes y con migración sola. Los leen a la vez las apps, los widgets, el Centro de notificaciones y el Asistente; cada escritura es atómica, con cerrojo, y los demás la ven al momento.
