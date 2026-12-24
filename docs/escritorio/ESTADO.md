@@ -338,6 +338,10 @@ el modo de una salida virtual).
 - **Recordatorios** (`RemindersApp.qml`, `ReminderInfo.qml`): las filas viven en `FluidList`, que solo mueve lo que cambia. Las fechas escritas las entiende `asistente.js`, el mismo del Asistente.
 - Comprobado: 15 pruebas en `tst_cuentas` (dos equipos contra un servidor simulado, conflictos, sin conexión), servidores reales Radicale y sabre/dav (la base de Nextcloud), llavero real abierto por PAM sin preguntar, aviso en vivo en el panel y recorridos con guion en las dos apps. Sin comprobar: una cuenta de verdad de iCloud, Google o Nextcloud, y el temporizador en una sesión instalada.
 
+## Qt nuevo de Arch (2026-12-24)
+
+Aquí y en la CI se compila con Qt 6.4–6.8; los paquetes, con el de Arch (6.11 o 6.12), que es más estricto. Dos fallos de ese tipo dejaron sin publicar [bc] desde c3d6097: un `id: gc` (tapa un global de JavaScript) y un `append({…})` ambiguo. La prueba `qml_qt_nuevo` caza los primeros; antes de subir algo grande, compilar también con Qt 6.12. En la carpeta de compilación de 6.12 el panel no carga (el `qt.conf` que escribe CMake pone dos veces el módulo): hay que probar lo instalado.
+
 ## Copias de seguridad (2026-12-24)
 
 - **Motor:** `bc-copias` (rsync + jq). Cada copia es una carpeta normal, `Copias de BC OS/<equipo>/<usuario>/<fecha>/Carpeta personal`, y lo que no cambia se enlaza (`--link-dest`): no ocupa otra vez y se puede leer en cualquier Linux sin BC OS. Mientras se hace se llama `….parcial`, y si se corta sigue por donde iba.

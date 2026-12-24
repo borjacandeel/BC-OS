@@ -394,22 +394,22 @@ AppWindow {
                 onMovementStarted: stick = false
                 onCellHeightChanged: Qt.callLater(settle); onHeightChanged: Qt.callLater(settle)
                 delegate: Item {
-                    id: gc
+                    id: card
                     required property var modelData
                     width: cards.cellWidth; height: cards.cellHeight
                     Item {
                         id: cf
                         anchors.fill: parent; anchors.rightMargin: 10; anchors.bottomMargin: 10; clip: true
-                        Image { anchors.fill: parent; asynchronous: true; smooth: true; fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(1024, 1024); source: Quick.mini(gc.modelData.cover, "encaja")
+                        Image { anchors.fill: parent; asynchronous: true; smooth: true; fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(1024, 1024); source: Quick.mini(card.modelData.cover, "encaja")
                                 scale: gm.containsMouse ? 1.04 : 1; Behavior on scale { enabled: Render.scaleAnimations; NumberAnimation { duration: Theme.tSlower; easing: Theme.springSmooth } } }
                         Rectangle { width: parent.width; height: 90; gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(0, 0, 0, 0.5) } GradientStop { position: 1; color: "transparent" } } }
-                        Text { x: 16; y: 12; width: parent.width - 32; elide: Text.ElideRight; text: gc.modelData.title; color: "white"; font.family: Theme.fontFamily; font.pixelSize: win.live === "anios" ? 28 : 21; font.weight: Font.Bold }
-                        Text { x: 16; y: win.live === "anios" ? 46 : 38; text: win.live === "anios" ? gc.modelData.sub : gc.modelData.sub + " · " + gc.modelData.count; color: Qt.rgba(1, 1, 1, 0.85); font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium }
+                        Text { x: 16; y: 12; width: parent.width - 32; elide: Text.ElideRight; text: card.modelData.title; color: "white"; font.family: Theme.fontFamily; font.pixelSize: win.live === "anios" ? 28 : 21; font.weight: Font.Bold }
+                        Text { x: 16; y: win.live === "anios" ? 46 : 38; text: win.live === "anios" ? card.modelData.sub : card.modelData.sub + " · " + card.modelData.count; color: Qt.rgba(1, 1, 1, 0.85); font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium }
                         // Esquinas redondeadas sin máscara: marco del color del fondo
                         Rectangle { anchors.fill: parent; anchors.margins: -10; radius: 26; color: "transparent"; border.width: 10; border.color: win.active ? Theme.windowBg : Theme.windowBgInactive }
                     }
-                    MouseArea { id: gm; anchors.fill: cf; hoverEnabled: true; onClicked: win.enter(gc.modelData) }
-                    KeyFocus { name: gc.modelData.title; radius: 16; onPress: win.enter(gc.modelData) }
+                    MouseArea { id: gm; anchors.fill: cf; hoverEnabled: true; onClicked: win.enter(card.modelData) }
+                    KeyFocus { name: card.modelData.title; radius: 16; onPress: win.enter(card.modelData) }
                 }
             }
             OverlayScroll { flick: cards; visible: cards.visible && needed }

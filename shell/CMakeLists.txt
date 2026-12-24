@@ -206,6 +206,7 @@ add_test(NAME movimiento_reducido COMMAND bc-shell --check --lang es_ES --reduce
 # Ningún texto nuevo sin traducir al inglés (shell/i18n/actualizar.py lo pone al día)
 add_test(NAME apps_abren COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/abren.sh $<TARGET_FILE:bc-shell>)
 add_test(NAME traduccion_completa COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/i18n/actualizar.py --comprobar)
+add_test(NAME qml_qt_nuevo COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/tests/qml-nuevo.py)
 set_tests_properties(carga_es carga_en movimiento_reducido PROPERTIES ENVIRONMENT "${BC_ENV}")
 
 qt_add_executable(tst_shell tests/tst_shell.cpp src/polkitagent.h src/polkitagent.cpp src/audiotags.h src/audiotags.cpp src/imagelab.h src/imagelab.cpp src/tinynet.h src/tinynet.cpp src/weather.h src/weather.cpp src/installer.h src/installer.cpp src/sessionlist.h src/sessionlist.cpp src/sysmonitor.h src/sysmonitor.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/updatechecker.h src/updatechecker.cpp src/launcher.h src/launcher.cpp src/espera.h src/espera.cpp src/filebrowser.h src/filebrowser.cpp

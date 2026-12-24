@@ -60,7 +60,7 @@ IcalComp IcalComp::parse(const QByteArray &data, bool *ok) {
         int e = d.indexOf('\n', from); if (e < 0) e = d.size();
         const QString l = QString::fromUtf8(d.constData() + from, e - from); from = e + 1;
         IcalProp p; if (l.isEmpty() || !readLine(l, p)) continue;
-        if (p.name == "BEGIN") { if (stack.size() > 8) return {}; stack.append({p.value.trimmed().toUpper(), {}, {}}); }
+        if (p.name == "BEGIN") { if (stack.size() > 8) return {}; stack.append(IcalComp{p.value.trimmed().toUpper(), {}, {}}); }
         else if (p.name == "END") {
             if (stack.isEmpty() || stack.last().name != p.value.trimmed().toUpper()) return {};
             const IcalComp done = stack.takeLast();
