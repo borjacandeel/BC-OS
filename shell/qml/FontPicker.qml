@@ -29,7 +29,7 @@ Column {
     }
     Rectangle {
         width: parent.width; height: 188; radius: 8; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.04) : Qt.rgba(0, 0, 0, 0.03)
-        border.width: 0.5; border.color: Theme.hairline
+        border.width: 1; border.color: Theme.hairline
         ListView {
             id: lv
             OverlayScroll { flick: lv }

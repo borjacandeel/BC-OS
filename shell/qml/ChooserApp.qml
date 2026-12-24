@@ -124,7 +124,7 @@ AppWindow {
         width: Math.max(84, bt.implicitWidth + 28); height: 28; radius: 14
         color: primary && enabled ? (bm.pressed ? Theme.accentSelected : Theme.accent)
              : bm.pressed ? Theme.fillHover : (Theme.lightUi ? "white" : Qt.rgba(1, 1, 1, 0.12))
-        border.width: !primary && Theme.lightUi ? 0.5 : 0; border.color: Qt.rgba(0, 0, 0, 0.15)
+        border.width: !primary && Theme.lightUi ? 1 : 0; border.color: Qt.rgba(0, 0, 0, 0.1)
         opacity: enabled ? 1 : 0.45
         Text { id: bt; anchors.centerIn: parent; text: b.text; color: b.primary && b.enabled ? "white" : Theme.textPrimary
                font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: b.primary ? Font.DemiBold : Font.Normal }
@@ -141,7 +141,7 @@ AppWindow {
         readonly property real natural: { let w = 0; for (const it of items) w = Math.max(w, popFm.advanceWidth(it.text)); return w }
         width: Math.max(180, natural + 66); height: popCol.height + 10; radius: 10
         color: Theme.dark ? Qt.rgba(0.17, 0.17, 0.19, 0.97) : Qt.rgba(0.98, 0.98, 0.99, 0.97)
-        border.width: 0.5; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
+        border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.11) : Qt.rgba(0, 0, 0, 0.1)
         z: 50
         Rectangle { z: -1; anchors.fill: parent; anchors.margins: -1; anchors.topMargin: 3; radius: parent.radius + 1; color: Qt.rgba(0, 0, 0, 0.18) }
         scale: visible ? 1 : 0.96
@@ -283,7 +283,7 @@ AppWindow {
                     Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Guardar como:"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
                     Rectangle {
                         width: Math.min(320, main.width - 160); height: 26; radius: 6; color: Theme.lightUi ? "white" : Qt.rgba(1, 1, 1, 0.08)
-                        border.width: 0.5; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.18)
+                        border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.11) : Qt.rgba(0, 0, 0, 0.12)
                         FieldInset { radius: parent.radius; focused: nameField.activeFocus }
                         TextInput {
                             id: nameField
@@ -411,7 +411,7 @@ AppWindow {
                         visible: win.filters.length > 0
                         anchors.verticalCenter: parent.verticalCenter
                         width: Math.min(240, fmtT.implicitWidth + 40); height: 24; radius: 6
-                        color: Theme.lightUi ? "white" : Qt.rgba(1, 1, 1, 0.12); border.width: Theme.lightUi ? 0.5 : 0; border.color: Qt.rgba(0, 0, 0, 0.15)
+                        color: Theme.lightUi ? "white" : Qt.rgba(1, 1, 1, 0.12); border.width: Theme.lightUi ? 1 : 0; border.color: Qt.rgba(0, 0, 0, 0.1)
                         Text { id: fmtT; x: 10; anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 190); elide: Text.ElideRight
                                text: win.filters.length ? win.filters[win.filterIdx].name : ""; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
                         Rectangle { anchors.right: parent.right; anchors.rightMargin: 3; anchors.verticalCenter: parent.verticalCenter; width: 18; height: 18; radius: 6; color: Theme.accent
@@ -463,7 +463,7 @@ AppWindow {
                 y: win.askReplace ? win.titlebarHeight - 6 : -height - 10
                 Behavior on y { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
                 color: Theme.dark ? Qt.rgba(0.17, 0.17, 0.19, 0.98) : Qt.rgba(0.97, 0.97, 0.98, 0.98)
-                border.width: 0.5; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
+                border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.11) : Qt.rgba(0, 0, 0, 0.1)
                 Column {
                     id: sCol
                     x: 20; y: 18; width: parent.width - 40; spacing: 10

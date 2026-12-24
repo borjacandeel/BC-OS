@@ -214,7 +214,7 @@ AppWindow {
         Behavior on color { ColorAnimation { duration: Theme.tFast } }
         // Tirador: al pulsar se estira hacia el centro, como el de macOS
         Rectangle { y: 2; x: sw.on ? sw.width - width - 2 : 2; width: (sw.height - 4) * (swM.pressed ? 1.3 : 1); height: sw.height - 4; radius: height / 2; color: "white"
-                    border.width: Theme.lightUi ? 0.5 : 0; border.color: Qt.rgba(0, 0, 0, 0.15)
+                    border.width: Theme.lightUi ? 1 : 0; border.color: Qt.rgba(0, 0, 0, 0.1)
                     Behavior on x { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
                     Behavior on width { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } } }
         // Brillo breve al activarse (como las casillas y conmutadores de macOS)
@@ -256,7 +256,7 @@ AppWindow {
                     color: Theme.lightUi ? Qt.rgba(0, 0, 0, 0.10) : Qt.rgba(1, 1, 1, 0.16)
             Rectangle { width: gs.at * parent.width; height: parent.height; radius: 2; color: Theme.accent } }
         Rectangle { x: gs.at * (gs.width - width); anchors.verticalCenter: parent.verticalCenter
-                    width: 22; height: 16; radius: 8; color: "white"; border.width: 0.5; border.color: Qt.rgba(0, 0, 0, 0.18)
+                    width: 22; height: 16; radius: 8; color: "white"; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.12)
                     Rectangle { z: -1; x: 0; y: 1; width: parent.width; height: parent.height; radius: 8; color: Qt.rgba(0, 0, 0, 0.12) } }
         MouseArea { anchors.fill: parent; anchors.margins: -6
                     function upd(m) { let v = Math.max(0, Math.min(1, (m.x - 6 - 11) / (gs.width - 22)))
@@ -387,7 +387,7 @@ AppWindow {
         width: sbT.implicitWidth + 22; height: 24; radius: 6
         color: sbM.pressed ? Theme.fillPressed : Theme.lightUi ? (sbM.containsMouse ? "#F4F4F6" : "white") : Qt.rgba(1, 1, 1, sbM.containsMouse ? 0.17 : 0.12)
         Behavior on color { ColorAnimation { duration: Theme.tPress } }
-        border.width: Theme.lightUi ? 0.5 : 0; border.color: Qt.rgba(0, 0, 0, 0.15)
+        border.width: Theme.lightUi ? 1 : 0; border.color: Qt.rgba(0, 0, 0, 0.1)
         Text { id: sbT; anchors.centerIn: parent; text: sb.text; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
         scale: sbM.pressed ? 0.96 : 1
         Behavior on scale { NumberAnimation { duration: Theme.tPress } }
