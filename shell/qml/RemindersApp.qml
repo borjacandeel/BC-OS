@@ -226,7 +226,7 @@ AppWindow {
                             id: tile
                             required property var modelData
                             readonly property bool on: win.view === modelData.k && win.query === ""
-                            width: (win.sidebarWidth - 28) / 2; height: 66; radius: 12
+                            width: (win.sidebarWidth - 28) / 2; height: 66; radius: 12; opacity: Theme.edge(sf, y, height)
                             color: on ? modelData.c : tm.containsMouse ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.13) : "white") : (Theme.dark ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(1, 1, 1, 0.8))
                             Behavior on color { ColorAnimation { duration: Theme.tFast } }
                             scale: tm.pressed ? 0.97 : 1; Behavior on scale { NumberAnimation { duration: Theme.tPress } }
@@ -249,7 +249,7 @@ AppWindow {
                         readonly property bool head: !!r.head
                         readonly property bool on: !head && win.view === "l:" + r.id && win.query === ""
                         readonly property bool hot: !!win.drag && win.dropList === r.id && !head
-                        width: sideCol.width; height: head ? 32 : 34
+                        width: sideCol.width; height: head ? 32 : 34; opacity: Theme.edge(sf, y, height)
                         HoverHandler { id: srH }
                         T { visible: sr.head; x: 18; width: parent.width - 60; elide: Text.ElideRight; anchors.bottom: parent.bottom; anchors.bottomMargin: 6; text: sr.r.t || ""; color: Theme.textSecondary; font.pixelSize: 11; font.weight: Font.DemiBold }
                         Loader {
@@ -334,9 +334,11 @@ AppWindow {
             }
             Grid {
                 columns: 9; columnSpacing: 7; rowSpacing: 8
-                Repeater { model: ["#FF453A", "#FF9F0A", "#FFD60A", "#32D74B", "#5AC8FA", "#1D85FF", "#5E5CE6", "#BF5AF2", "#FF375F", "#FF8A80", "#A2845E", "#8E8E93", "#00C7BE", "#0A5C8A", "#2E7D32", "#B26A00", "#7E57C2", "#546E7A"]
+                Repeater { model: ["#FF453A", "#FF9F0A", "#FFD60A", "#32D74B", "#5AC8FA", "#1D85FF", "#5E5CE6", "#BF5AF2", "#FF375F", "#FF8A80", "#A2845E", "#8E8E93", "#00C7BE", "#0A5C8A", "#2E7D32", "#B26A00", "#7E57C2"]
                            Rectangle { required property string modelData; width: 21; height: 21; radius: 10.5; color: modelData; border.width: Qt.colorEqual(listPop.color, modelData) ? 2.5 : 0; border.color: Theme.textPrimary; Behavior on border.width { NumberAnimation { duration: Theme.tFast } }
                                        MouseArea { anchors.fill: parent; anchors.margins: -3; onClicked: listPop.color = parent.modelData } } }
+                ColorWell { width: 21; height: 21; radius: 6; value: listPop.color; onPicked: (v) => listPop.color = String(v)
+                            Tip { text: qsTr("Otro color…") } }
             }
             Line { width: parent.width }
             Grid {

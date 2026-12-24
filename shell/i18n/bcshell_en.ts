@@ -2141,7 +2141,10 @@
     </message>
     <message numerus="yes">
         <source>%n evento(s) añadido(s)</source>
-        <translation><numerusform>%n event added</numerusform><numerusform>%n events added</numerusform></translation>
+        <translation>
+            <numerusform>%n event added</numerusform>
+            <numerusform>%n events added</numerusform>
+        </translation>
     </message>
     <message>
         <source>No se ha añadido nada</source>
@@ -2166,6 +2169,10 @@
     <message>
         <source>Cancelar la suscripción</source>
         <translation>Unsubscribe</translation>
+    </message>
+    <message>
+        <source>Otro color…</source>
+        <translation>Other Color…</translation>
     </message>
 </context>
 <context>
@@ -3203,7 +3210,10 @@
     </message>
     <message numerus="yes">
         <source>%n día(s) antes</source>
-        <translation><numerusform>%n day before</numerusform><numerusform>%n days before</numerusform></translation>
+        <translation>
+            <numerusform>%n day before</numerusform>
+            <numerusform>%n days before</numerusform>
+        </translation>
     </message>
     <message>
         <source>A la hora del evento</source>
@@ -3211,11 +3221,17 @@
     </message>
     <message numerus="yes">
         <source>%n minuto(s) antes</source>
-        <translation><numerusform>%n minute before</numerusform><numerusform>%n minutes before</numerusform></translation>
+        <translation>
+            <numerusform>%n minute before</numerusform>
+            <numerusform>%n minutes before</numerusform>
+        </translation>
     </message>
     <message numerus="yes">
         <source>%n hora(s) antes</source>
-        <translation><numerusform>%n hour before</numerusform><numerusform>%n hours before</numerusform></translation>
+        <translation>
+            <numerusform>%n hour before</numerusform>
+            <numerusform>%n hours before</numerusform>
+        </translation>
     </message>
     <message>
         <source>Ninguno</source>
@@ -6670,15 +6686,24 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <name>ReminderInfo</name>
     <message numerus="yes">
         <source>%n minuto(s) antes</source>
-        <translation><numerusform>%n minute before</numerusform><numerusform>%n minutes before</numerusform></translation>
+        <translation>
+            <numerusform>%n minute before</numerusform>
+            <numerusform>%n minutes before</numerusform>
+        </translation>
     </message>
     <message numerus="yes">
         <source>%n hora(s) antes</source>
-        <translation><numerusform>%n hour before</numerusform><numerusform>%n hours before</numerusform></translation>
+        <translation>
+            <numerusform>%n hour before</numerusform>
+            <numerusform>%n hours before</numerusform>
+        </translation>
     </message>
     <message numerus="yes">
         <source>%n día(s) antes</source>
-        <translation><numerusform>%n day before</numerusform><numerusform>%n days before</numerusform></translation>
+        <translation>
+            <numerusform>%n day before</numerusform>
+            <numerusform>%n days before</numerusform>
+        </translation>
     </message>
     <message>
         <source>1 semana antes</source>
@@ -6952,7 +6977,10 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     </message>
     <message numerus="yes">
         <source>Se borrarán %n recordatorio(s).</source>
-        <translation><numerusform>%n reminder will be deleted.</numerusform><numerusform>%n reminders will be deleted.</numerusform></translation>
+        <translation>
+            <numerusform>%n reminder will be deleted.</numerusform>
+            <numerusform>%n reminders will be deleted.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Borrar</source>
@@ -6992,7 +7020,10 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     </message>
     <message numerus="yes">
         <source>%n completado(s)</source>
-        <translation><numerusform>%n completed</numerusform><numerusform>%n completed</numerusform></translation>
+        <translation>
+            <numerusform>%n completed</numerusform>
+            <numerusform>%n completed</numerusform>
+        </translation>
     </message>
     <message>
         <source>Ocultar</source>
@@ -7021,6 +7052,10 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Sin recordatorios</source>
         <translation>No Reminders</translation>
+    </message>
+    <message>
+        <source>Otro color…</source>
+        <translation>Other Color…</translation>
     </message>
 </context>
 <context>

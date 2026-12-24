@@ -327,6 +327,17 @@ el modo de una salida virtual).
 - `build/lib/extras.sh`: lista única de estas piezas para la imagen y el paquete.
 - Comprobado: impresora IPP simulada (buscar, añadir, imprimir, pausar, cancelar y quitar), NetworkManager real aislado (importar WireGuard y OpenVPN, contraseña, fallo de conexión) y reglas en una red aislada. Sin comprobar: impresora física y túnel VPN conectado a un servidor de verdad.
 
+## Cuentas de internet, Calendario y Recordatorios (2026-12-24)
+
+- **Datos** (`src/agenda`, en `~/.local/share/bc`): `calendario.json`, `calendarios.json`, `recordatorios.json` y `listas.json`, los mismos de antes y con migración sola. Los leen a la vez las apps, los widgets, el Centro de notificaciones y el Asistente; cada escritura es atómica, con cerrojo, y los demás la ven al momento.
+- **Repeticiones** (`src/ical`): RRULE completo, con excepciones y cambios en un solo día. 3000 reglas al azar dan lo mismo que `dateutil`.
+- **Sincronización** (`src/calsync`, programa `/usr/lib/bc/bc-cuentas`): CalDAV; la marca del calendario (`getctag` o `sync-token`) dice si hay algo nuevo y el ETag de cada evento, cuál. Al cambiar algo, al abrir las apps y cada quince minutos (`bc-cuentas.timer`, solo si hay cuentas). Si un evento cambia en dos sitios, se juntan: se parte de lo que hay en el servidor y se ponen encima solo los campos tocados aquí. Si allí se borró y aquí se cambió, vuelve. Lo que BC OS no entiende de un evento se conserva tal cual.
+- **Contraseñas:** en el llavero (`gnome-keyring`, Secret Service), nunca en los archivos ni en la orden. `bc-llavero` añade a PAM las líneas (opcionales) que lo abren al entrar y al desbloquear. En segundo plano no pregunta nada (`BC_SIN_PREGUNTAR`).
+- **Servicios:** iCloud, con contraseña de app y solo calendarios (Apple no ofrece los recordatorios por CalDAV). Google, tres vías: su inicio de sesión si hay un cliente registrado en `/usr/share/bc/google.json`, contraseña de aplicación o la dirección secreta `.ics`; las tareas de Google no van por CalDAV. Nextcloud, desde el navegador (Login Flow v2).
+- **Avisos:** los calcula el motor y los enseña el panel; lo ya avisado se guarda, así que al encender salen los de las últimas 12 horas una sola vez.
+- **Recordatorios** (`RemindersApp.qml`, `ReminderInfo.qml`): las filas viven en `FluidList`, que solo mueve lo que cambia. Las fechas escritas las entiende `asistente.js`, el mismo del Asistente.
+- Comprobado: 15 pruebas en `tst_cuentas` (dos equipos contra un servidor simulado, conflictos, sin conexión), servidores reales Radicale y sabre/dav (la base de Nextcloud), llavero real abierto por PAM sin preguntar, aviso en vivo en el panel y recorridos con guion en las dos apps. Sin comprobar: una cuenta de verdad de iCloud, Google o Nextcloud, y el temporizador en una sesión instalada.
+
 ## Copias de seguridad (2026-12-24)
 
 - **Motor:** `bc-copias` (rsync + jq). Cada copia es una carpeta normal, `Copias de BC OS/<equipo>/<usuario>/<fecha>/Carpeta personal`, y lo que no cambia se enlaza (`--link-dest`): no ocupa otra vez y se puede leer en cualquier Linux sin BC OS. Mientras se hace se llama `….parcial`, y si se corta sigue por donde iba.

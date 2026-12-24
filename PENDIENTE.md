@@ -18,8 +18,8 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
   - [x] V42.2 App Fotos: biblioteca por fechas, álbumes, favoritos y edición básica (falta probar con una foto HEIC real y una cámara por USB; los iconos de las siete apps nuevas, rehechos como los de macOS: «asimílalos más»)
   - [x] V42.3 Copias de seguridad en un disco externo, y recuperar archivos antiguos (falta probar con un disco USB físico)
   - [ ] V42.3b Cifrar el disco de copias (LUKS): necesita probarse en QEMU
-  - [~] V42.4 Calendario y Recordatorios sincronizados (CalDAV: Google, iCloud, Nextcloud)
-  - [ ] V42.5 App Contraseñas, con códigos de verificación
+  - [x] V42.4 Calendario y Recordatorios sincronizados (CalDAV: Google, iCloud, Nextcloud), página «Cuentas de internet» y las dos apps rehechas (falta probar con cuentas reales; para el botón «Entrar con Google» hace falta registrar BC OS en Google Cloud con la cuenta del creador)
+  - [~] V42.5 App Contraseñas, con códigos de verificación
   - [ ] V42.6 App Cámara
   - [ ] V42.7 Correo y Contactos (creador, 2026-12-24: «cliente de correo a lo macOS también, igualito»: tres columnas, buzones, conversaciones, barra y gestos como Mail)
   - [ ] V42.8 Dictado sin internet

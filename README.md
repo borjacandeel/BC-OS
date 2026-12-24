@@ -48,7 +48,9 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
 - Minimizar al Dock con **efecto genio**, en todos los equipos (también sin 3D).
 - **Control Center** (Wi-Fi, Bluetooth, red, Concentración, mosaico, aspecto, captura, bloqueo, portapapeles, brillo, sonido, reproducción) y **Centro de notificaciones** (historial, tiempo, baterías y calendario).
 - **Archivos** como el Finder: barra lateral de borde a borde, vistas de iconos/lista/columnas/galería, agrupar, compartir, Vista rápida, etiquetas, pestañas, barra de ruta y búsqueda; renombrar en su sitio o varios a la vez, deshacer con ⌘Z (también lo pegado), «Ir a la carpeta» (⇧⌘G), ocultos (⇧⌘.) y carpetas que se abren al mantener algo encima.
-- **Calendario** con día, semana, mes y año, calendarios por colores y festivos de España.
+- **Calendario** con día, semana, mes y año, eventos que se repiten, avisos, invitados, arrastrar para mover o alargar, archivos `.ics` y festivos de España.
+- **Recordatorios** con listas inteligentes (Hoy, Programados, Con indicador…), listas con color y símbolo, subtareas, prioridades y fechas que se entienden al escribirlas («mañana a las 18:30»).
+- **Cuentas de internet**: calendarios de iCloud, Google, Nextcloud y cualquier servidor CalDAV, sincronizados en los dos sentidos, y calendarios por suscripción. Los recordatorios, con Nextcloud y CalDAV (Apple y Google no los abren).
 - **Ajustes del Sistema** como macOS 27: General con subpáginas, Almacenamiento, Accesibilidad, Barra de menús, Aspecto, Escritorio y Dock, Pantallas…
 - **«Novedades»** tras cada actualización y confeti al completar el último recordatorio.
 - **Bloqueo e inicio de sesión** estilo Golden Gate, con tu fondo nítido y tu foto (Ajustes ▸ Usuarios).
@@ -144,7 +146,7 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
     <td width="50%"><img src="docs/escritorio/capturas/32-guardar.jpg" alt="Diálogo Guardar"><br><sub><b>Guardar</b>: «Guardar como», formato, «Nueva carpeta» y aviso de reemplazo.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/escritorio/capturas/33-calendario-popover.jpg" alt="Popover de Calendario"><br><sub><b>Popovers</b>: evento del Calendario con selector de color de rueda.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/33-calendario-popover.jpg" alt="Popover de Calendario"><br><sub><b>Popovers</b>: el color de un calendario, con selector de rueda.</sub></td>
     <td width="50%"><img src="docs/escritorio/capturas/34-notas-letra.jpg" alt="Notas ▸ Aa"><br><sub><b>Notas ▸ Aa</b>: tipografía y tamaño de las notas.</sub></td>
   </tr>
   <tr>
@@ -225,6 +227,13 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
   <tr>
     <td width="50%"><img src="docs/escritorio/capturas/69-copias.jpg" alt="Copias de seguridad: volver a una versión anterior"><br><sub><b>Copias de seguridad</b>: vuelve atrás en el tiempo y recupera lo que borraste.</sub></td>
     <td width="50%"><img src="docs/escritorio/capturas/70-copias-ajustes.jpg" alt="Ajustes de las copias de seguridad"><br><sub><b>Automáticas</b>: cada hora, en un disco externo, y solo lo que cambia.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/escritorio/capturas/71-calendario.jpg" alt="Calendario con las cuentas de iCloud y Nextcloud"><br><sub><b>Calendario</b>: el de iCloud, Google, Nextcloud y el de tu equipo, juntos y sincronizados.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/72-recordatorios.jpg" alt="Recordatorios: Hoy y los detalles de uno"><br><sub><b>Recordatorios</b>: Hoy, Programados, listas con color, subtareas, avisos y repeticiones.</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/escritorio/capturas/73-cuentas.jpg" alt="Ajustes, Cuentas de internet" width="70%"><br><sub><b>Cuentas de internet</b>: se añaden una vez en Ajustes y las usan todas las apps; la contraseña, cifrada en el llavero.</sub></td>
   </tr>
 </table>
 

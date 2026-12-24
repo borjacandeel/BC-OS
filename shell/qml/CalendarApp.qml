@@ -230,7 +230,7 @@ AppWindow {
         running: AppConfig.demo.startsWith("evento") || AppConfig.demo === "calendario-editar"; interval: 300
         onTriggered: {
             if (AppConfig.demo === "evento-nuevo") { win.newEvent(win.key(win.today), "16:00", 60); ed.titleText = qsTr("Revisión de diseño") }
-            else if (AppConfig.demo === "calendario-editar") calRep.edit(win.calendars[2].id)
+            else if (AppConfig.demo === "calendario-editar") { calRep.edit(win.calendars[2].id); Qt.callLater(calWell.openPicker) }
             else for (const c of win.model.cells) if (c.k === win.key(win.today)) { const e = c.l.find(x => x.time && x.place) || (c.t.find(x => x.ev.place) || {}).ev; if (e) { win.sel = e.k; win.open1() } }
         }
     }
@@ -312,7 +312,7 @@ AppWindow {
                         required property int index
                         readonly property var r: win.rows[index] || ({})
                         readonly property bool head: !!r.head
-                        width: calCol.width; height: head ? (index ? 34 : 26) : 32
+                        width: calCol.width; height: head ? (index ? 34 : 26) : 32; opacity: Theme.edge(calFlick, y, height)
                         HoverHandler { id: rowH }
                         T { visible: cr.head; x: 18; width: parent.width - 60; elide: Text.ElideRight; anchors.bottom: parent.bottom; anchors.bottomMargin: 6; text: cr.r.t || ""; color: Theme.textSecondary; font.pixelSize: 11; font.weight: Font.DemiBold }
                         Loader {
@@ -871,12 +871,14 @@ AppWindow {
     Popover {
         id: calPop
         property string cid: ""
+        property string pick: ""         // color que se está eligiendo en la rueda: se guarda al parar
+        Timer { id: calLater; interval: 260; onTriggered: if (calPop.pick !== "") { Agenda.setCalendar(calPop.cid, { color: calPop.pick }); calPop.pick = "" } }
         readonly property var c: { Agenda.rev; return cid === "" ? ({}) : Agenda.calendar(cid) }
         readonly property var acc: c.account ? Accounts.get(c.account) : ({})
         function edit(item, id) { cid = id; calName.text = Agenda.calendar(id).name || ""; show(item); calName.forceActiveFocus(); calName.selectAll() }
-        onClosed: if (calName.text.trim() !== "" && c.id === cid && calName.text.trim() !== c.name) Agenda.setCalendar(cid, { name: calName.text.trim() })
+        onClosed: { calLater.triggered(); if (calName.text.trim() !== "" && c.id === cid && calName.text.trim() !== c.name) Agenda.setCalendar(cid, { name: calName.text.trim() }) }
         Column {
-            width: 220; spacing: 10
+            width: 236; spacing: 10
             Rectangle { width: parent.width; height: 28; radius: 8; color: Theme.tileFill
                 FieldInset { radius: parent.radius; focused: calName.activeFocus }
                 TextInput { id: calName; cursorDelegate: TextCursor {} anchors.fill: parent; anchors.leftMargin: 9; anchors.rightMargin: 9; verticalAlignment: TextInput.AlignVCenter; clip: true
@@ -885,7 +887,9 @@ AppWindow {
                   Repeater { model: [Theme.red, Theme.orange, Theme.yellow, "#63DA38", Theme.blue, Theme.purple, "#A2845E"]
                              Rectangle { required property string modelData; width: 20; height: 20; radius: 10; color: modelData; border.width: calPop.c.color && Qt.colorEqual(calPop.c.color, modelData) ? 2.5 : 0; border.color: Theme.textPrimary
                                          Behavior on border.width { NumberAnimation { duration: Theme.tFast } }
-                                         MouseArea { anchors.fill: parent; onClicked: Agenda.setCalendar(calPop.cid, { color: String(parent.modelData) }) } } } }
+                                         MouseArea { anchors.fill: parent; onClicked: Agenda.setCalendar(calPop.cid, { color: String(parent.modelData) }) } } }
+                  ColorWell { id: calWell; width: 32; height: 20; value: calPop.pick || calPop.c.color || "gray"; onPicked: (v) => { calPop.pick = String(v); calLater.restart() }
+                              Tip { text: qsTr("Otro color…") } } }
             T { visible: !!calPop.c.ro; width: parent.width; wrapMode: Text.WordWrap; text: qsTr("Calendario de solo lectura"); color: Theme.textSecondary; font.pixelSize: 11 }
             Btn { danger: true; text: calPop.acc.type === "ics" ? qsTr("Cancelar la suscripción") : qsTr("Eliminar calendario"); visible: calPop.acc.type === "ics" || !calPop.c.ro; enabled: win.calendars.length > 1; onClicked: { const id = calPop.cid; calName.text = ""; calPop.hide(); win.removeCal(id) } }
         }
