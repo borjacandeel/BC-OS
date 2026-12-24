@@ -1,0 +1,14 @@
+[Unit]
+Description=Calendarios y recordatorios de las cuentas de internet al día
+ConditionPathExists=%h/.local/share/bc/cuentas.json
+ConditionUser=!@system
+
+[Service]
+Type=exec
+# En segundo plano no se pregunta nada: con el llavero cerrado, se deja para cuando se abra Calendario o Recordatorios
+Environment=BC_SIN_PREGUNTAR=1
+ExecStart=/usr/lib/bc/bc-cuentas sincroniza
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=300
+RuntimeMaxSec=600

@@ -317,8 +317,8 @@ Item {
             }
             Label { visible: remW.list.length === 0 && !remW.adding; topPadding: root.px(8); text: qsTr("Sin recordatorios"); color: Theme.labelSecondary; font.pixelSize: root.px(13) }
         }
-        // Como en macOS, los completados desaparecen al poco
-        Timer { id: purge; interval: 2500; onTriggered: { Reminders.clearDone(); remW.keep = ({}) } }
+        // Como en macOS, los completados desaparecen al poco (siguen en Recordatorios ▸ Completados)
+        Timer { id: purge; interval: 2500; onTriggered: remW.keep = ({}) }
     }
 
     // ---- Tiempo (mediano, el mismo que en el Centro de notificaciones) --------------------------
@@ -367,23 +367,18 @@ Item {
                 text: { const s = clockW.now.toLocaleDateString(Qt.locale(AppConfig.language), "dddd"); return s.charAt(0).toUpperCase() + s.slice(1) }
                 color: Theme.systemRed; font.pixelSize: root.px(13); font.weight: Font.DemiBold }
         Label { x: root.px(16); y: root.px(30); text: clockW.now.getDate(); font.pixelSize: root.px(40); font.letterSpacing: Theme.track(root.px(40)); font.weight: Font.Normal }
-        // Próximo evento de hoy (Calendario), como el widget «Siguiente» de macOS; se relee al minuto
-        readonly property var next: {
-            const d = clockW.now, day = Qt.formatDate(d, "yyyy-MM-dd"), hm = Qt.formatTime(d, "HH:mm")
-            let ev = []
-            try { ev = JSON.parse(Quick.readData("calendario") || "[]") } catch (e) {}
-            return ev.filter(e => e.date === day && (e.time || "") >= hm).sort((a, b) => (a.time || "").localeCompare(b.time || ""))[0] || null
-        }
+        // Próximo evento de hoy (Calendario), como el widget «Siguiente» de macOS; se mira al minuto y al cambiar la agenda
+        readonly property var next: { Agenda.rev; for (const e of Agenda.today(clockW.now, 1)) if (e.time) return e; return null }
         Item {
             visible: clockW.next !== null
             x: root.px(17); y: root.px(82); width: parent.width - root.px(34); height: root.px(30)
             Rectangle { width: root.px(3); height: parent.height; radius: width / 2; color: clockW.next ? clockW.next.color || Theme.accent : "transparent" }
             Label { x: root.px(8); width: parent.width - x; elide: Text.ElideRight; text: clockW.next ? clockW.next.title : ""
                     font.pixelSize: root.px(12); font.weight: Font.DemiBold }
-            Label { x: root.px(8); y: root.px(16); text: clockW.next ? clockW.next.time : ""; font.pixelSize: root.px(11); color: Theme.labelSecondary }
+            Label { x: root.px(8); y: root.px(16); text: clockW.next ? Theme.hour(clockW.next.time) : ""; font.pixelSize: root.px(11); color: Theme.labelSecondary }
         }
         Label { x: root.px(17); anchors.bottom: parent.bottom; anchors.bottomMargin: root.px(14)
-                text: clockW.now.toLocaleTimeString(Qt.locale(AppConfig.language), "H:mm"); font.pixelSize: root.px(28); font.letterSpacing: Theme.track(root.px(28)); font.weight: Font.DemiBold }
+                text: (Settings.clock24 ? clockW.now.getHours() : clockW.now.getHours() % 12 || 12) + ":" + ("0" + clockW.now.getMinutes()).slice(-2); font.pixelSize: root.px(28); font.letterSpacing: Theme.track(root.px(28)); font.weight: Font.DemiBold }
     }
     // ---- 6. Música: lo que suena en cualquier app, con su carátula y los controles ----------------
     Widget {

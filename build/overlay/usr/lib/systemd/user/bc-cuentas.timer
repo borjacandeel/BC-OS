@@ -1,0 +1,12 @@
+[Unit]
+Description=Sincronizar las cuentas de internet cada quince minutos (si hay alguna)
+ConditionPathExists=%h/.local/share/bc/cuentas.json
+
+[Timer]
+OnStartupSec=60
+OnUnitInactiveSec=15min
+RandomizedDelaySec=60
+AccuracySec=60
+
+[Install]
+WantedBy=timers.target

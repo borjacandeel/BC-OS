@@ -538,6 +538,11 @@ LayerWindow {
         Timer { id: newsOut; interval: Math.max(1, Theme.tBase) }
     }
     // Asistente: conversación y avisos (viven con el panel) y resplandor alrededor de la pantalla mientras está abierto
+    // Avisos de los eventos, los recordatorios y las cuentas de internet (los calcula el motor; aquí solo se enseñan)
+    Timer { interval: 2500; running: true; onTriggered: { Agenda.watchAlarms(); Reminders.watchAlarms(); Accounts.watchErrors() } }     // tras el arranque, para no retrasarlo
+    Connections { target: Agenda; function onAlarm(id, title, body) { Notifications.push(qsTr("Calendario"), title, body, "", 12000, ["bc-shell", "--app", "calendar"]) } }
+    Connections { target: Reminders; function onAlarm(id, title, body) { Notifications.push(qsTr("Recordatorios"), title, body, "", 12000, ["bc-shell", "--app", "reminders", "--open", "r:" + id]) } }
+    Connections { target: Accounts; function onSignInNeeded(id, name) { Notifications.push(qsTr("Ajustes"), qsTr("Vuelve a entrar en «%1»").arg(name), qsTr("Sus calendarios y recordatorios no se están actualizando."), "preferences-system", 12000, ["bc-shell", "--app", "settings", "--open", "cuentas"]) } }
     AssistantCore { id: assistant; onCloseRequested: UiState.closePopups(); onParty: confetti.fire() }
     LayerWindow {
         id: halo

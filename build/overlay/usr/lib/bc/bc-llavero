@@ -1,0 +1,21 @@
+#!/bin/sh
+# El llavero (gnome-keyring: contraseñas de las cuentas de internet y de las apps) se abre solo al entrar con la contraseña,
+# al desbloquear la pantalla y sigue a la contraseña cuando se cambia. Añade a PAM las líneas que faltan; se puede repetir.
+# Todas son opcionales («-» y «optional»): si el módulo no está o falla, se entra igual.
+#   bc-llavero [raíz]
+set -e
+r="${1:-}"
+[ -e "$r/usr/lib/security/pam_gnome_keyring.so" ] || exit 0
+# poner <servicio> <tipo> <opciones>: detrás de la última línea de ese tipo; si no hay ninguna, no se toca
+poner() {
+  f="$r/etc/pam.d/$1"; [ -f "$f" ] || return 0
+  grep -Eq "^-?$2[[:space:]].*pam_gnome_keyring\.so" "$f" && return 0
+  n="$(grep -nE "^-?$2[[:space:]]" "$f" | tail -1 | cut -d: -f1)"; [ -n "$n" ] || return 0
+  t="$(mktemp "$r/etc/pam.d/.bc-llavero.XXXXXX")"
+  awk -v n="$n" -v l="$(printf -- '-%-10s optional     pam_gnome_keyring.so%s' "$2" "${3:+ $3}")" '{ print } NR == n { print l }' "$f" > "$t"
+  chmod --reference="$f" "$t"; chown --reference="$f" "$t"; mv -f "$t" "$f"
+}
+poner greetd auth
+poner greetd session auto_start
+poner bc-lock auth
+poner passwd password

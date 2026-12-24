@@ -793,7 +793,7 @@ AppWindow {
         }
     }
 
-    function clock(t) { if (Settings.clock24 || !t) return t; const h = parseInt(t); return (h % 12 || 12) + t.slice(2) + (Theme.english ? (h < 12 ? " AM" : " PM") : h < 12 ? " a. m." : " p. m.") }
+    function clock(t) { return Theme.hour(t) }
     function hm(m) { m = (m % 1440 + 1440) % 1440; return clock(two(Math.floor(m / 60)) + ":" + two(m % 60)) }
     // Un evento en las horas de Día y Semana
     component HourBox: Rectangle {

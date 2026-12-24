@@ -20,3 +20,6 @@ ln -sf ../systemd-tmpfiles-clean.timer "$2/usr/lib/systemd/user/timers.target.wa
 # Copias de seguridad: cada hora mira si toca (sin disco elegido, la condición lo deja en nada)
 install -D -m644 -t "$2/usr/lib/systemd/user" "$1/usr/lib/systemd/user/bc-copias.service" "$1/usr/lib/systemd/user/bc-copias.timer"
 ln -sf ../bc-copias.timer "$2/usr/lib/systemd/user/timers.target.wants/bc-copias.timer"
+# Cuentas de internet: calendarios y recordatorios al día cada quince minutos (sin cuentas, la condición lo deja en nada)
+install -D -m644 -t "$2/usr/lib/systemd/user" "$1/usr/lib/systemd/user/bc-cuentas.service" "$1/usr/lib/systemd/user/bc-cuentas.timer"
+ln -sf ../bc-cuentas.timer "$2/usr/lib/systemd/user/timers.target.wants/bc-cuentas.timer"

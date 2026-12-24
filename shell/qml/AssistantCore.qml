@@ -51,17 +51,12 @@ Item {
 
     // ---- Datos de otras apps ----
     function events(from, days) {
-        let ev = []; try { ev = JSON.parse(Quick.readData("calendario") || "[]") } catch (e) {}
-        const a = key(from), b = key(new Date(from.getFullYear(), from.getMonth(), from.getDate() + days - 1))
-        return ev.filter(e => e.date >= a && e.date <= b).sort((x, y) => (x.date + (x.time || "")).localeCompare(y.date + (y.time || "")))
+        const a = key(from), b = key(new Date(from.getFullYear(), from.getMonth(), from.getDate() + days - 1)), o = []; for (const e of Agenda.range(a, b)) o.push(e); return o
     }
     function addEvent(title, date, time) {
-        let ev = [], cals = null; try { ev = JSON.parse(Quick.readData("calendario") || "[]") } catch (e) {} try { cals = JSON.parse(Quick.readData("calendarios") || "null") } catch (e) {}
-        const c = cals && cals.lista && cals.lista.length ? cals.lista[0] : { id: "casa", color: Theme.blue }
-        ev.push({ id: Date.now(), date: date, title: title, time: time, dur: 60, days: 1, color: c.color, cal: c.id })
-        ev.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)); return Quick.writeData("calendario", JSON.stringify(ev))
+        return Agenda.add({ title: title, date: date, time: time, dur: 60, days: 1 }) !== ""
     }
-    function eventRows(l) { return l.map(e => ({ color: e.color, title: e.title, sub: cap(dayName(new Date(e.date + "T12:00:00"))) + (e.time ? " · " + e.time : "") })) }
+    function eventRows(l) { return l.map(e => ({ color: e.color, title: e.title, sub: cap(dayName(new Date(e.date + "T12:00:00"))) + (e.time ? " · " + Theme.hour(e.time) : "") })) }
     Connections { target: Quick; enabled: core.waitFiles !== ""
         function onFilesChanged() { const q = core.waitFiles; core.waitFiles = ""; filesT.stop(); core.busy = false; core.files(q) } }
     property string waitFiles: ""
@@ -107,10 +102,9 @@ Item {
         case "temporizador-ver": { const a = alerts.filter(x => x.timer).sort((x, y) => x.at - y.at)[0]; return a ? say(qsTr("Quedan %1.").arg(span(Math.max(0, Math.round((a.at - Date.now()) / 1000)))), "cuenta", { fin: a.at, total: 0 }) : say(qsTr("No hay ningún temporizador en marcha.")) }
         case "recordar":
             if (r.titulo === "") return say(qsTr("¿Qué quieres que te recuerde? Por ejemplo: «recuérdame a las 18:00 llamar a casa»."))
-            Reminders.add(r.titulo)
-            if (r.fecha && r.fecha > h) alertAt(r.fecha.getTime() + (AppConfig.fixedTime !== "" ? Date.now() - h.getTime() : 0), r.titulo, false)
+            Reminders.create(r.fecha ? { title: r.titulo, due: key(r.fecha), time: two(r.fecha.getHours()) + ":" + two(r.fecha.getMinutes()) } : { title: r.titulo })     // avisa Recordatorios (Reminders.watchAlarms)
             return say(r.fecha ? qsTr("Vale, te lo recuerdo %1 a las %2.").arg(dayName(r.fecha)).arg(hm(r.fecha)) : qsTr("Añadido a Recordatorios."), "filas", { app: "reminders", rows: [{ color: Theme.orange, title: r.titulo, sub: r.fecha ? cap(dayName(r.fecha)) + " · " + hm(r.fecha) : qsTr("Recordatorios") }] })
-        case "recordatorios": { const l = Reminders.items.filter(i => !i.done); return l.length === 0 ? say(qsTr("No tienes nada pendiente.")) : say(l.length === 1 ? qsTr("Tienes 1 recordatorio pendiente:") : qsTr("Tienes %1 recordatorios pendientes:").arg(l.length), "filas", { app: "reminders", rows: l.slice(0, 6).map(i => ({ color: Theme.orange, title: i.title, sub: "" })) }) }
+        case "recordatorios": { const l = Reminders.items.filter(i => !i.done); return l.length === 0 ? say(qsTr("No tienes nada pendiente.")) : say(l.length === 1 ? qsTr("Tienes 1 recordatorio pendiente:") : qsTr("Tienes %1 recordatorios pendientes:").arg(l.length), "filas", { app: "reminders", rows: l.slice(0, 6).map(i => ({ color: Theme.orange, title: i.title, sub: i.due ? cap(dayName(new Date(i.due + "T12:00:00"))) + (i.time ? " · " + Theme.hour(i.time) : "") : "" })) }) }
         case "evento": {
             if (r.titulo === "") return say(qsTr("¿Cómo se llama el evento? Por ejemplo: «crea un evento mañana a las 17:00 Dentista»."))
             const time = r.hora ? two(r.fecha.getHours()) + ":" + two(r.fecha.getMinutes()) : ""

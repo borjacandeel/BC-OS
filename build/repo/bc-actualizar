@@ -109,6 +109,8 @@ systemctl is-enabled -q greetd 2>/dev/null && [ ! -e /etc/systemd/system/getty@t
 # si las ha escrito el usuario, no se tocan
 [ -x /usr/lib/bc/bc-impresion ] && { /usr/lib/bc/bc-impresion || true; }
 [ -x /usr/lib/bc/bc-cortafuegos ] && { /usr/lib/bc/bc-cortafuegos regenerar >/dev/null 2>&1 || true; }
+# El llavero se abre al entrar con la contraseña (cuentas de internet)
+[ -x /usr/lib/bc/bc-llavero ] && { /usr/lib/bc/bc-llavero || true; }
 # Bluetooth y el «dispatcher» de NetworkManager activos (si no, «Activation request for org.bluez failed»)
 systemctl enable bluetooth.service NetworkManager-dispatcher.service >/dev/null 2>&1 || true
 # Actualizaciones automáticas diarias (equipos instalados antes de que existieran)

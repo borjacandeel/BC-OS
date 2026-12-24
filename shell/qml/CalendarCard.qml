@@ -27,16 +27,11 @@ Item {
                 Rectangle { y: cal.px(2); width: cal.px(3); height: parent.height - cal.px(4); radius: width / 2; color: modelData.color || Theme.accent }
                 Text { x: cal.px(8); y: cal.px(1); width: parent.width - x; elide: Text.ElideRight; text: modelData.title
                        color: Theme.label; font.family: Theme.font; font.pixelSize: cal.px(11); font.weight: Font.DemiBold }
-                Text { x: cal.px(8); y: cal.px(15); text: modelData.time || qsTr("Todo el día"); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: cal.px(10) }
+                Text { x: cal.px(8); y: cal.px(15); text: Theme.hour(modelData.time) || qsTr("Todo el día"); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: cal.px(10) }
             }
         }
     }
-    readonly property var today: {
-        const d = cal.now, day = Qt.formatDate(d, "yyyy-MM-dd"), hm = Qt.formatTime(d, "HH:mm")
-        let ev = []
-        try { ev = JSON.parse(Quick.readData("calendario") || "[]") } catch (e) {}
-        return ev.filter(e => e.date === day && (!e.time || e.time >= hm)).sort((a, b) => (a.time || "").localeCompare(b.time || ""))
-    }
+    readonly property var today: { Agenda.rev; return Agenda.today(cal.now, 1) }
     Grid {
         x: cal.px(150); y: cal.px(12); columns: 7
         Repeater { model: Theme.weekInitials

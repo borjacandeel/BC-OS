@@ -67,6 +67,8 @@ QtObject {
     // ---- Aspecto -------------------------------------------------------------------------
     // Fechas: los formatos se escriben en español; en inglés cambia el orden («21 de diciembre de 2026» → «December 21, 2026»)
     readonly property bool english: AppConfig.language.indexOf("en") === 0
+    // «17:30» como se lee: 17:30 o 5:30 p. m., según el formato de hora elegido
+    function hour(t) { if (Settings.clock24 || !t) return t || ""; const h = parseInt(t); return (h % 12 || 12) + t.slice(2) + (Theme.english ? (h < 12 ? " AM" : " PM") : h < 12 ? "\u202fa.\u202fm." : "\u202fp.\u202fm.") }
     function dfmt(f) {
         return !english ? f : f.replace("d 'de' MMMM 'de' yyyy", "MMMM d, yyyy").replace("d 'de' MMMM", "MMMM d").replace("MMMM 'de' yyyy", "MMMM yyyy")
             .replace("dddd MMMM", "dddd, MMMM").replace("d MMM yyyy", "MMM d, yyyy").replace(/\bd MMM\b/, "MMM d").replace(", H:mm", ", h:mm AP")

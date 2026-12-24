@@ -32,7 +32,8 @@ void Accounts::run(const QStringList &args, const QByteArray &input) {
         while (m_job && m_job->canReadLine()) {
             const QVariantMap o = QJsonDocument::fromJson(m_job->readLine()).object().toVariantMap();
             if (o.contains("open")) { const QUrl u(o.value("open").toString()); emit opened(u.toString()); QDesktopServices::openUrl(u); }
-            else if (o.contains("ok") && !m_told) { m_told = true; emit done(o.value("ok").toBool(), o.value("id").toString(), o.value("error").toString()); }
+            else if (o.contains("ok") && !m_told) { m_told = true; emit done(o.value("ok").toBool(), o.value("id").toString(), o.value("error").toString());
+                if (o.value("ok").toBool() && o.contains("id")) QProcess::startDetached("systemctl", {"--user", "start", "bc-cuentas.timer"}); }      // la primera cuenta: que empiece ya a sincronizar sola
         }
     });
     const auto end = [this] { if (!m_job) return; QProcess *p = m_job; m_job = nullptr; p->deleteLater(); if (!m_told) { m_told = true; emit done(false, {}, "programa"); } emit busyChanged(); m_acc->reload(); m_state->reload(); emit changed(); };

@@ -107,6 +107,7 @@ sh "gtk-update-icon-cache -q -f /usr/share/icons/hicolor" 2>/dev/null || true
 # Vista previa abre las imágenes por defecto; Archivos, las carpetas
 install -D -m644 /dev/stdin "$R/etc/xdg/mimeapps.list" <<'MIME'
 [Default Applications]
+text/calendar=bc-calendar-importar.desktop
 image/png=bc-preview.desktop
 image/jpeg=bc-preview.desktop
 image/gif=bc-preview.desktop
@@ -234,6 +235,7 @@ install -D -m644 "$HERE/overlay/etc/greetd/config.toml" "$R/etc/greetd/config.to
 install -m755 "$HERE/overlay/usr/bin/bc-greeter-session" "$R/usr/bin/bc-greeter-session"
 install -D -m644 "$HERE/overlay/usr/lib/tmpfiles.d/bc-greeter.conf" "$R/usr/lib/tmpfiles.d/bc-greeter.conf"
 install -m644 "$HERE/overlay/etc/pam.d/bc-lock" "$HERE/overlay/etc/pam.d/polkit-1" "$R/etc/pam.d/"
+bash "$HERE/overlay/usr/lib/bc/bc-llavero" "$R"      # el llavero se abre al entrar con la contraseña
 install -m644 "$HERE/overlay/etc/systemd/system/bc-login-fallback.path" "$HERE/overlay/etc/systemd/system/bc-login-fallback.service" "$R/etc/systemd/system/"
 install -m755 "$HERE/overlay/usr/bin/bc-drivers" "$R/usr/bin/bc-drivers"
 install -m644 "$HERE/overlay/etc/systemd/system/bc-drivers.service" "$R/etc/systemd/system/bc-drivers.service"

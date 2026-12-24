@@ -9,7 +9,7 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
-static QStringList titles(const QVariantList &l) { QStringList o; for (const QVariant &v : l) { const QVariantMap m = v.toMap(); o << m.value("date").toString().mid(5) + (m.value("time").toString().isEmpty() ? "" : " " + m.value("time").toString()) + " " + m.value("title").toString(); } return o; }
+static QStringList titles(const QVariantList &l) { QStringList o; for (const QVariant &v : l) { const QVariantMap m = v.toMap(); if (m.value("cal") == "festivos") continue; o << m.value("date").toString().mid(5) + (m.value("time").toString().isEmpty() ? "" : " " + m.value("time").toString()) + " " + m.value("title").toString(); } return o; }
 static QVariantMap find(const QVariantList &l, const QString &title) { for (const QVariant &v : l) if (v.toMap().value("title").toString() == title) return v.toMap(); return {}; }
 
 static QByteArray json(QByteArray s) { return s.replace('\'', '"'); }     // moc no entiende las cadenas crudas
@@ -71,7 +71,7 @@ private slots:
         a.remove(id, "2026-11-09", "este"); QCOMPARE(a.range("2026-11-09", "2026-11-09").size(), 0);
         const QString nid = a.change(id, "2026-11-23", {{"time", "18:00"}}, "futuros"); QVERIFY(nid != id); QCOMPARE(titles(a.range("2026-11-16", "2026-11-30")), (QStringList{"11-16 10:00 Clase", "11-23 18:00 Clase", "11-30 18:00 Clase"}));
         a.undo(); QCOMPARE(titles(a.range("2026-11-16", "2026-11-30")), (QStringList{"11-16 10:00 Clase", "11-23 10:00 Clase", "11-30 10:00 Clase"}));
-        a.remove(id, "2026-11-30", "futuros"); QCOMPARE(a.range("2026-11-24", "2027-02-01").size(), 0); a.undo(); QCOMPARE(a.range("2026-11-30", "2026-11-30").size(), 1);
+        a.remove(id, "2026-11-30", "futuros"); QCOMPARE(titles(a.range("2026-11-24", "2027-02-01")).size(), 0); a.undo(); QCOMPARE(a.range("2026-11-30", "2026-11-30").size(), 1);
         // «Todos» desde una repetición mueve la serie entera
         a.change(id, "2026-11-16", {{"date", "2026-11-17"}}, "todos"); QCOMPARE(titles(a.range("2026-11-10", "2026-11-24")), (QStringList{"11-10 10:00 Clase", "11-17 10:00 Clase", "11-24 10:00 Clase"}));
         a.remove(id, "2026-11-17", "todos"); QCOMPARE(a.range("2026-01-01", "2027-12-31").size(), 0);
@@ -82,6 +82,12 @@ private slots:
         // De noche a la mañana siguiente: toca dos días
         a.add({{"title", "Fiesta"}, {"date", "2026-12-31"}, {"time", "23:00"}, {"dur", 180}}); QCOMPARE(find(a.range("2027-01-01", "2027-01-01"), "Fiesta").value("days").toInt(), 2);
         QCOMPARE(a.today(QDateTime(QDate(2026, 12, 31), QTime(23, 30))).size(), 1);
+    }
+    void festivos() {
+        QTemporaryDir d; Agenda a(nullptr, d.path()); const auto days = [&](const QString &x, const QString &y) { QStringList o; for (const QVariant &v : a.range(x, y)) { const QVariantMap m = v.toMap(); if (m.value("readOnly").toBool()) o << m.value("date").toString() + " " + m.value("title").toString(); } return o; };
+        QVERIFY(a.festivos()); QCOMPARE(days("2026-12-01", "2027-01-06"), (QStringList{"2026-12-06 Constitución", "2026-12-08 Inmaculada", "2026-12-25 Navidad", "2027-01-01 Año Nuevo", "2027-01-06 Reyes"}));
+        QCOMPARE(days("2027-03-01", "2027-04-30"), QStringList{"2027-03-26 Viernes Santo"}); QCOMPARE(days("2028-04-01", "2028-04-30"), QStringList{"2028-04-14 Viernes Santo"});
+        a.setFestivos(false); QCOMPARE(days("2026-12-01", "2027-01-06"), QStringList());
     }
     void avisos() {
         QTemporaryDir d; Agenda a(nullptr, d.path()); a.add({{"title", "Tren"}, {"date", "2026-12-24"}, {"time", "09:00"}, {"alarms", QVariantList{30, 0}}}); a.add({{"title", "Cumple"}, {"date", "2026-12-25"}, {"alarms", QVariantList{-540}}, {"rrule", "FREQ=YEARLY"}});

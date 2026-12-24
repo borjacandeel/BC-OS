@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Calendario
+Name[en]=Calendar
+Comment=Añadir los eventos de un archivo .ics
+Comment[en]=Add the events of an .ics file
+Exec=bc-shell --app calendar --open %f
+Icon=bc-calendar
+MimeType=text/calendar;
+NoDisplay=true
+StartupNotify=false

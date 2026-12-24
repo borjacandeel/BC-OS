@@ -152,7 +152,7 @@ Popover {
                        Small { required property int index; anchors.verticalCenter: parent.verticalCenter
                                readonly property string k: ed.dows[index]
                                readonly property var set: (ed.rule.BYDAY || "").split(",").filter(x => x)
-                               text: [qsTr("L"), qsTr("M"), qsTr("X"), qsTr("J"), qsTr("V"), qsTr("S"), qsTr("D")][index]
+                               text: Theme.weekInitials[index]
                                on: set.length ? set.indexOf(k) >= 0 : (ed.day(ed.d1).getDay() + 6) % 7 === index
                                onClicked: { let l = set.length ? set.slice() : [ed.dows[(ed.day(ed.d1).getDay() + 6) % 7]]; if (l.indexOf(k) < 0) l.push(k); else if (l.length > 1) l = l.filter(x => x !== k); ed.part("BYDAY", ed.dows.filter(x => l.indexOf(x) >= 0).join(",")) } } }
         }

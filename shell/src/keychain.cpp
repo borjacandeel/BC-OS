@@ -46,7 +46,9 @@ static bool unlock(const QList<QDBusObjectPath> &p, QString *error) {
     if (p.isEmpty()) return true;
     const QDBusMessage r = call(kP, "Service", "Unlock", {QVariant::fromValue(p)});
     if (r.type() == QDBusMessage::ErrorMessage || r.arguments().size() < 2) { fail(error, "sin-llavero"); return false; }
-    if (!prompt(r.arguments().at(1).value<QDBusObjectPath>().path())) { fail(error, "llavero-cerrado"); return false; }
+    const QString ask = r.arguments().at(1).value<QDBusObjectPath>().path();
+    if (ask.size() > 1 && qEnvironmentVariableIsSet("BC_SIN_PREGUNTAR")) { fail(error, "llavero-cerrado"); return false; }      // en segundo plano no salta ninguna ventana
+    if (!prompt(ask)) { fail(error, "llavero-cerrado"); return false; }
     return true;
 }
 static QList<QDBusObjectPath> find(const Keychain::Attrs &a, QString *error) {

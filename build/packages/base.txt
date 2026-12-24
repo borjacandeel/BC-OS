@@ -115,3 +115,5 @@ nss-mdns
 ipp-usb
 # VPN: OpenVPN en NetworkManager (WireGuard ya va incluido)
 networkmanager-openvpn
+# Cuentas de internet: la contraseña se guarda en el llavero de la sesión (Secret Service)
+gnome-keyring

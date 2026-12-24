@@ -2,6 +2,379 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="en" sourcelanguage="es_ES">
 <context>
+    <name>AccountSheet</name>
+    <message>
+        <source>Añadir una cuenta</source>
+        <translation>Add an Account</translation>
+    </message>
+    <message>
+        <source>Calendarios de tu iPhone, iPad y Mac</source>
+        <translation>Calendars from your iPhone, iPad and Mac</translation>
+    </message>
+    <message>
+        <source>Google Calendar</source>
+        <translation>Google Calendar</translation>
+    </message>
+    <message>
+        <source>Calendarios y tareas de tu servidor</source>
+        <translation>Calendars and tasks from your server</translation>
+    </message>
+    <message>
+        <source>Fastmail, Radicale, Synology, trabajo o universidad…</source>
+        <translation>Fastmail, Radicale, Synology, work or school…</translation>
+    </message>
+    <message>
+        <source>Solo lectura: festivos, partidos, turnos…</source>
+        <translation>Read-only: holidays, matches, shifts…</translation>
+    </message>
+    <message>
+        <source>Apple no deja usar aquí la contraseña de tu cuenta: hay que crear una contraseña de app. Es un momento y solo se hace una vez. Los recordatorios de iCloud no se pueden sincronizar: Apple solo los abre en sus equipos.</source>
+        <translation>Apple does not let you use your account password here: you need to create an app-specific password. It only takes a moment and you do it once. iCloud reminders cannot be synced: Apple only opens them on its own devices.</translation>
+    </message>
+    <message>
+        <source>Google pide una contraseña de aplicación (con la verificación en dos pasos activada). Si tu cuenta no la admite, añade el calendario por suscripción con su «dirección secreta en formato iCal».</source>
+        <translation>Google asks for an app password (with 2-Step Verification turned on). If your account does not support it, add the calendar as a subscription using its “secret address in iCal format”.</translation>
+    </message>
+    <message>
+        <source>Escribe la dirección de tu Nextcloud: se abrirá en el navegador para que inicies sesión allí.</source>
+        <translation>Enter the address of your Nextcloud: it will open in the browser so you can sign in there.</translation>
+    </message>
+    <message>
+        <source>Pega la dirección del calendario (termina en .ics o empieza por webcal://).</source>
+        <translation>Paste the calendar address (it ends in .ics or starts with webcal://).</translation>
+    </message>
+    <message>
+        <source>Con la dirección del servidor basta: BC OS encuentra los calendarios.</source>
+        <translation>The server address is enough: BC OS finds the calendars.</translation>
+    </message>
+    <message>
+        <source>Servidor</source>
+        <translation>Server</translation>
+    </message>
+    <message>
+        <source>Usuario</source>
+        <translation>User</translation>
+    </message>
+    <message>
+        <source>Correo</source>
+        <translation>Email</translation>
+    </message>
+    <message>
+        <source>Contraseña</source>
+        <translation>Password</translation>
+    </message>
+    <message>
+        <source>Crear una contraseña de app…</source>
+        <translation>Create an App-Specific Password…</translation>
+    </message>
+    <message>
+        <source>Termina de iniciar sesión en el navegador. Esta ventana seguirá sola.</source>
+        <translation>Finish signing in in your browser. This window will continue on its own.</translation>
+    </message>
+    <message>
+        <source>Entrando en tu cuenta…</source>
+        <translation>Signing in to your account…</translation>
+    </message>
+    <message>
+        <source>Calendarios</source>
+        <translation>Calendars</translation>
+    </message>
+    <message>
+        <source>Recordatorios</source>
+        <translation>Reminders</translation>
+    </message>
+    <message>
+        <source>Sus calendarios y recordatorios dejarán de verse en este equipo. En el servidor no se borra nada.</source>
+        <translation>Its calendars and reminders will no longer appear on this computer. Nothing is deleted from the server.</translation>
+    </message>
+    <message>
+        <source>Atrás</source>
+        <translation>Back</translation>
+    </message>
+    <message>
+        <source>Eliminar</source>
+        <translation>Delete</translation>
+    </message>
+    <message>
+        <source>Eliminar cuenta…</source>
+        <translation>Delete Account…</translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Volver a entrar…</source>
+        <translation>Sign In Again…</translation>
+    </message>
+    <message>
+        <source>Suscribirse</source>
+        <translation>Subscribe</translation>
+    </message>
+    <message>
+        <source>Continuar</source>
+        <translation>Continue</translation>
+    </message>
+    <message>
+        <source>Entrar</source>
+        <translation>Sign In</translation>
+    </message>
+    <message>
+        <source>Listo</source>
+        <translation>Done</translation>
+    </message>
+</context>
+<context>
+    <name>Accounts</name>
+    <message>
+        <source>Calendario por suscripción</source>
+        <translation>Calendar Subscription</translation>
+    </message>
+    <message>
+        <source>Otra cuenta CalDAV</source>
+        <translation>Other CalDAV Account</translation>
+    </message>
+    <message>
+        <source>El usuario o la contraseña no son correctos.</source>
+        <translation>The user name or password is incorrect.</translation>
+    </message>
+    <message>
+        <source>No hay conexión con el servidor.</source>
+        <translation>Cannot connect to the server.</translation>
+    </message>
+    <message>
+        <source>No encuentro ese servidor. Revisa la dirección.</source>
+        <translation>That server cannot be found. Check the address.</translation>
+    </message>
+    <message>
+        <source>Escribe la dirección del servidor.</source>
+        <translation>Enter the server address.</translation>
+    </message>
+    <message>
+        <source>El certificado del servidor no es válido: la conexión no sería segura.</source>
+        <translation>The server's certificate is not valid: the connection would not be secure.</translation>
+    </message>
+    <message>
+        <source>Ese servidor no cifra la conexión. Usa una dirección que empiece por https://.</source>
+        <translation>That server does not encrypt the connection. Use an address starting with https://.</translation>
+    </message>
+    <message>
+        <source>En esa dirección no hay calendarios.</source>
+        <translation>There are no calendars at that address.</translation>
+    </message>
+    <message>
+        <source>El servidor no te deja hacer eso.</source>
+        <translation>The server does not allow that.</translation>
+    </message>
+    <message>
+        <source>El servidor no deja crear calendarios: el nuevo se queda en este equipo.</source>
+        <translation>The server does not allow creating calendars: the new one stays on this computer.</translation>
+    </message>
+    <message>
+        <source>No se puede abrir el llavero, donde se guarda la contraseña. Actualiza el sistema con «sudo bc-actualizar» y vuelve a iniciar sesión.</source>
+        <translation>The keyring, where the password is stored, cannot be opened. Update the system with “sudo bc-actualizar” and log in again.</translation>
+    </message>
+    <message>
+        <source>Hay que abrir el llavero para usar la contraseña de esta cuenta.</source>
+        <translation>The keyring must be unlocked to use this account's password.</translation>
+    </message>
+    <message>
+        <source>Esa cuenta ya está añadida.</source>
+        <translation>That account has already been added.</translation>
+    </message>
+    <message>
+        <source>Esa dirección no es de un calendario.</source>
+        <translation>That address is not a calendar.</translation>
+    </message>
+    <message>
+        <source>En esa dirección no hay un Nextcloud.</source>
+        <translation>There is no Nextcloud at that address.</translation>
+    </message>
+    <message>
+        <source>No se ha terminado de iniciar sesión en el navegador.</source>
+        <translation>Sign-in was not completed in the browser.</translation>
+    </message>
+    <message>
+        <source>Falta el programa que sincroniza las cuentas. Actualiza el sistema con «sudo bc-actualizar».</source>
+        <translation>The program that syncs accounts is missing. Update the system with “sudo bc-actualizar”.</translation>
+    </message>
+    <message>
+        <source>El servidor ha fallado (%1). Se volverá a intentar.</source>
+        <translation>The server failed (%1). It will be tried again.</translation>
+    </message>
+    <message>
+        <source>No se ha podido completar.</source>
+        <translation>It could not be completed.</translation>
+    </message>
+</context>
+<context>
+    <name>Agenda</name>
+    <message>
+        <source>Casa</source>
+        <translation>Home</translation>
+    </message>
+    <message>
+        <source>Trabajo</source>
+        <translation>Work</translation>
+    </message>
+    <message>
+        <source>Estudio</source>
+        <translation>Studio</translation>
+    </message>
+    <message>
+        <source>Familia</source>
+        <translation>Family</translation>
+    </message>
+    <message>
+        <source>Festivos de España</source>
+        <translation>Holidays in Spain</translation>
+    </message>
+    <message>
+        <source>Año Nuevo</source>
+        <translation>New Year's Day</translation>
+    </message>
+    <message>
+        <source>Reyes</source>
+        <translation>Epiphany</translation>
+    </message>
+    <message>
+        <source>Viernes Santo</source>
+        <translation>Good Friday</translation>
+    </message>
+    <message>
+        <source>Día del Trabajador</source>
+        <translation>Labour Day</translation>
+    </message>
+    <message>
+        <source>Asunción</source>
+        <translation>Assumption Day</translation>
+    </message>
+    <message>
+        <source>Fiesta Nacional</source>
+        <translation>National Day</translation>
+    </message>
+    <message>
+        <source>Todos los Santos</source>
+        <translation>All Saints' Day</translation>
+    </message>
+    <message>
+        <source>Constitución</source>
+        <translation>Constitution Day</translation>
+    </message>
+    <message>
+        <source>Inmaculada</source>
+        <translation>Immaculate Conception</translation>
+    </message>
+    <message>
+        <source>Navidad</source>
+        <translation>Christmas Day</translation>
+    </message>
+    <message>
+        <source>Añadir evento</source>
+        <translation>Add Event</translation>
+    </message>
+    <message>
+        <source>Cambiar evento</source>
+        <translation>Change Event</translation>
+    </message>
+    <message>
+        <source>Eliminar evento</source>
+        <translation>Delete Event</translation>
+    </message>
+    <message>
+        <source>Sin título</source>
+        <translation>Untitled</translation>
+    </message>
+    <message>
+        <source>Importar eventos</source>
+        <translation>Import Events</translation>
+    </message>
+    <message>
+        <source>Nunca</source>
+        <translation>Never</translation>
+    </message>
+    <message>
+        <source>Cada día</source>
+        <translation>Every day</translation>
+    </message>
+    <message>
+        <source>Cada %1 días</source>
+        <translation>Every %1 days</translation>
+    </message>
+    <message>
+        <source>Cada semana</source>
+        <translation>Every week</translation>
+    </message>
+    <message>
+        <source>Cada %1 semanas</source>
+        <translation>Every %1 weeks</translation>
+    </message>
+    <message>
+        <source>Cada mes</source>
+        <translation>Every Month</translation>
+    </message>
+    <message>
+        <source>Cada %1 meses</source>
+        <translation>Every %1 months</translation>
+    </message>
+    <message>
+        <source>Cada año</source>
+        <translation>Every Year</translation>
+    </message>
+    <message>
+        <source>Cada %1 años</source>
+        <translation>Every %1 years</translation>
+    </message>
+    <message>
+        <source>De lunes a viernes</source>
+        <translation>Every weekday</translation>
+    </message>
+    <message>
+        <source>hasta el %1</source>
+        <translation>until %1</translation>
+    </message>
+    <message>
+        <source>1 vez</source>
+        <translation>once</translation>
+    </message>
+    <message>
+        <source>%1 veces</source>
+        <translation>%1 times</translation>
+    </message>
+    <message>
+        <source>hoy</source>
+        <translation>today</translation>
+    </message>
+    <message>
+        <source>mañana</source>
+        <translation>tomorrow</translation>
+    </message>
+    <message>
+        <source>Todo el día</source>
+        <translation>All day</translation>
+    </message>
+    <message>
+        <source>Ahora</source>
+        <translation>Now</translation>
+    </message>
+    <message>
+        <source>Dentro de 1 minuto</source>
+        <translation>In 1 minute</translation>
+    </message>
+    <message>
+        <source>Dentro de %1 minutos</source>
+        <translation>In %1 minutes</translation>
+    </message>
+    <message>
+        <source>Dentro de 1 hora</source>
+        <translation>In 1 hour</translation>
+    </message>
+    <message>
+        <source>Dentro de %1 horas</source>
+        <translation>In %1 hours</translation>
+    </message>
+</context>
+<context>
     <name>AppMenus</name>
     <message>
         <source>Archivos</source>
@@ -634,6 +1007,105 @@
     <message>
         <source>Ahora</source>
         <translation>Now</translation>
+    </message>
+    <message>
+        <source>Evento nuevo</source>
+        <translation>New Event</translation>
+    </message>
+    <message>
+        <source>Calendario nuevo</source>
+        <translation>New Calendar</translation>
+    </message>
+    <message>
+        <source>Suscribirse a un calendario…</source>
+        <translation>Subscribe to a Calendar…</translation>
+    </message>
+    <message>
+        <source>Cuentas de internet…</source>
+        <translation>Internet Accounts…</translation>
+    </message>
+    <message>
+        <source>Por día</source>
+        <translation>By Day</translation>
+    </message>
+    <message>
+        <source>Por semana</source>
+        <translation>By Week</translation>
+    </message>
+    <message>
+        <source>Por mes</source>
+        <translation>By Month</translation>
+    </message>
+    <message>
+        <source>Por año</source>
+        <translation>By Year</translation>
+    </message>
+    <message>
+        <source>Anterior</source>
+        <translation>Previous</translation>
+    </message>
+    <message>
+        <source>Siguiente</source>
+        <translation>Next</translation>
+    </message>
+    <message>
+        <source>Ir a hoy</source>
+        <translation>Go to Today</translation>
+    </message>
+    <message>
+        <source>Actualizar calendarios</source>
+        <translation>Refresh Calendars</translation>
+    </message>
+    <message>
+        <source>Recordatorio nuevo</source>
+        <translation>New Reminder</translation>
+    </message>
+    <message>
+        <source>Lista nueva</source>
+        <translation>New List</translation>
+    </message>
+    <message>
+        <source>Marcar como completado</source>
+        <translation>Mark as Completed</translation>
+    </message>
+    <message>
+        <source>Con indicador</source>
+        <translation>Flagged</translation>
+    </message>
+    <message>
+        <source>Ver detalles</source>
+        <translation>Show Details</translation>
+    </message>
+    <message>
+        <source>Hoy</source>
+        <translation>Today</translation>
+    </message>
+    <message>
+        <source>Programados</source>
+        <translation>Scheduled</translation>
+    </message>
+    <message>
+        <source>Todos</source>
+        <translation>All</translation>
+    </message>
+    <message>
+        <source>Completados</source>
+        <translation>Completed</translation>
+    </message>
+    <message>
+        <source>Ver completados</source>
+        <translation>Show Completed</translation>
+    </message>
+    <message>
+        <source>Actualizar listas</source>
+        <translation>Refresh Lists</translation>
+    </message>
+</context>
+<context>
+    <name>AskSheet</name>
+    <message>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
     </message>
 </context>
 <context>
@@ -1548,64 +2020,8 @@
         <translation>Sun</translation>
     </message>
     <message>
-        <source>Casa</source>
-        <translation>Home</translation>
-    </message>
-    <message>
-        <source>Trabajo</source>
-        <translation>Work</translation>
-    </message>
-    <message>
-        <source>Estudio</source>
-        <translation>Study</translation>
-    </message>
-    <message>
-        <source>Familia</source>
-        <translation>Family</translation>
-    </message>
-    <message>
         <source>Sin título</source>
         <translation>Untitled</translation>
-    </message>
-    <message>
-        <source>Año Nuevo</source>
-        <translation>New Year’s Day</translation>
-    </message>
-    <message>
-        <source>Reyes</source>
-        <translation>Epiphany</translation>
-    </message>
-    <message>
-        <source>Día del Trabajador</source>
-        <translation>Labor Day</translation>
-    </message>
-    <message>
-        <source>Asunción</source>
-        <translation>Assumption</translation>
-    </message>
-    <message>
-        <source>Fiesta Nacional</source>
-        <translation>National Day</translation>
-    </message>
-    <message>
-        <source>Todos los Santos</source>
-        <translation>All Saints’ Day</translation>
-    </message>
-    <message>
-        <source>Constitución</source>
-        <translation>Constitution Day</translation>
-    </message>
-    <message>
-        <source>Inmaculada</source>
-        <translation>Immaculate Conception</translation>
-    </message>
-    <message>
-        <source>Navidad</source>
-        <translation>Christmas Day</translation>
-    </message>
-    <message>
-        <source>Viernes Santo</source>
-        <translation>Good Friday</translation>
     </message>
     <message>
         <source>Revisión de diseño</source>
@@ -1668,52 +2084,88 @@
         <translation>New Event</translation>
     </message>
     <message>
-        <source>Título</source>
-        <translation>Title</translation>
-    </message>
-    <message>
-        <source>Hora</source>
-        <translation>Time</translation>
-    </message>
-    <message>
-        <source>Todo el día</source>
-        <translation>All day</translation>
-    </message>
-    <message>
-        <source>Duración</source>
-        <translation>Duration</translation>
-    </message>
-    <message>
-        <source>día</source>
-        <translation>day</translation>
-    </message>
-    <message>
-        <source>días</source>
-        <translation>days</translation>
-    </message>
-    <message>
-        <source>minutos</source>
-        <translation>minutes</translation>
-    </message>
-    <message>
-        <source>Cancelar</source>
-        <translation>Cancel</translation>
-    </message>
-    <message>
         <source>Añadir</source>
         <translation>Add</translation>
     </message>
     <message>
-        <source>Color</source>
-        <translation>Color</translation>
+        <source>¿Eliminar el calendario «%1»?</source>
+        <translation>Delete the calendar “%1”?</translation>
     </message>
     <message>
-        <source>Eliminar evento</source>
-        <translation>Delete Event</translation>
+        <source>Se borrarán todos sus eventos, también en %1 y en tus demás equipos.</source>
+        <translation>All its events will be deleted, also from %1 and your other devices.</translation>
     </message>
     <message>
-        <source>Festivos</source>
-        <translation>Holidays</translation>
+        <source>Se borrarán todos sus eventos.</source>
+        <translation>All its events will be deleted.</translation>
+    </message>
+    <message>
+        <source>Eliminar</source>
+        <translation>Delete</translation>
+    </message>
+    <message>
+        <source>¿Eliminar solo este evento o también los demás?</source>
+        <translation>Delete only this event, or the others as well?</translation>
+    </message>
+    <message>
+        <source>Este evento se repite</source>
+        <translation>This is a repeating event</translation>
+    </message>
+    <message>
+        <source>¿Qué quieres cambiar?</source>
+        <translation>What do you want to change?</translation>
+    </message>
+    <message>
+        <source>Solo este evento</source>
+        <translation>Only This Event</translation>
+    </message>
+    <message>
+        <source>Todos los eventos futuros</source>
+        <translation>All Future Events</translation>
+    </message>
+    <message>
+        <source>Todos los eventos</source>
+        <translation>All Events</translation>
+    </message>
+    <message>
+        <source>Ver detalles</source>
+        <translation>Show Details</translation>
+    </message>
+    <message>
+        <source>Duplicar</source>
+        <translation>Duplicate</translation>
+    </message>
+    <message>
+        <source>Añadir eventos</source>
+        <translation>Add Events</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n evento(s) añadido(s)</source>
+        <translation><numerusform>%n event added</numerusform><numerusform>%n events added</numerusform></translation>
+    </message>
+    <message>
+        <source>No se ha añadido nada</source>
+        <translation>Nothing was added</translation>
+    </message>
+    <message>
+        <source>El archivo no tiene eventos o ya estaban todos.</source>
+        <translation>The file has no events, or they were all already here.</translation>
+    </message>
+    <message>
+        <source>Aceptar</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Los eventos de «%1» se añadirán a este calendario:</source>
+        <translation>The events in “%1” will be added to this calendar:</translation>
+    </message>
+    <message>
+        <source>Calendario de solo lectura</source>
+        <translation>Read-only calendar</translation>
+    </message>
+    <message>
+        <source>Cancelar la suscripción</source>
+        <translation>Unsubscribe</translation>
     </message>
 </context>
 <context>
@@ -2705,6 +3157,197 @@
     <message>
         <source>Sin resultados</source>
         <translation>No results</translation>
+    </message>
+</context>
+<context>
+    <name>EventEditor</name>
+    <message>
+        <source>Nunca</source>
+        <translation>Never</translation>
+    </message>
+    <message>
+        <source>Cada día</source>
+        <translation>Every day</translation>
+    </message>
+    <message>
+        <source>Cada semana</source>
+        <translation>Every week</translation>
+    </message>
+    <message>
+        <source>Cada dos semanas</source>
+        <translation>Every 2 Weeks</translation>
+    </message>
+    <message>
+        <source>Cada mes</source>
+        <translation>Every Month</translation>
+    </message>
+    <message>
+        <source>Cada año</source>
+        <translation>Every Year</translation>
+    </message>
+    <message>
+        <source>El mismo día (9:00)</source>
+        <translation>On day of event (9:00)</translation>
+    </message>
+    <message>
+        <source>1 día antes (9:00)</source>
+        <translation>1 day before (9:00)</translation>
+    </message>
+    <message>
+        <source>2 días antes (9:00)</source>
+        <translation>2 days before (9:00)</translation>
+    </message>
+    <message>
+        <source>1 semana antes (9:00)</source>
+        <translation>1 week before (9:00)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n día(s) antes</source>
+        <translation><numerusform>%n day before</numerusform><numerusform>%n days before</numerusform></translation>
+    </message>
+    <message>
+        <source>A la hora del evento</source>
+        <translation>At time of event</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n minuto(s) antes</source>
+        <translation><numerusform>%n minute before</numerusform><numerusform>%n minutes before</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n hora(s) antes</source>
+        <translation><numerusform>%n hour before</numerusform><numerusform>%n hours before</numerusform></translation>
+    </message>
+    <message>
+        <source>Ninguno</source>
+        <translation>None</translation>
+    </message>
+    <message>
+        <source>Evento nuevo</source>
+        <translation>New Event</translation>
+    </message>
+    <message>
+        <source>Añadir lugar</source>
+        <translation>Add Location</translation>
+    </message>
+    <message>
+        <source>todo el día</source>
+        <translation>all day</translation>
+    </message>
+    <message>
+        <source>empieza</source>
+        <translation>starts</translation>
+    </message>
+    <message>
+        <source>acaba</source>
+        <translation>ends</translation>
+    </message>
+    <message>
+        <source>repetir</source>
+        <translation>repeat</translation>
+    </message>
+    <message>
+        <source>Personalizada</source>
+        <translation>Custom</translation>
+    </message>
+    <message>
+        <source>Personalizar…</source>
+        <translation>Custom…</translation>
+    </message>
+    <message>
+        <source>cada</source>
+        <translation>every</translation>
+    </message>
+    <message>
+        <source>días</source>
+        <translation>days</translation>
+    </message>
+    <message>
+        <source>semanas</source>
+        <translation>weeks</translation>
+    </message>
+    <message>
+        <source>meses</source>
+        <translation>months</translation>
+    </message>
+    <message>
+        <source>años</source>
+        <translation>years</translation>
+    </message>
+    <message>
+        <source>el día %1</source>
+        <translation>on day %1</translation>
+    </message>
+    <message>
+        <source>el primer %1</source>
+        <translation>the first %1</translation>
+    </message>
+    <message>
+        <source>el segundo %1</source>
+        <translation>the second %1</translation>
+    </message>
+    <message>
+        <source>el tercer %1</source>
+        <translation>the third %1</translation>
+    </message>
+    <message>
+        <source>el cuarto %1</source>
+        <translation>the fourth %1</translation>
+    </message>
+    <message>
+        <source>el último %1</source>
+        <translation>the last %1</translation>
+    </message>
+    <message>
+        <source>finalizar</source>
+        <translation>end repeat</translation>
+    </message>
+    <message>
+        <source>El día</source>
+        <translation>On Date</translation>
+    </message>
+    <message>
+        <source>Tras</source>
+        <translation>After</translation>
+    </message>
+    <message>
+        <source>veces</source>
+        <translation>times</translation>
+    </message>
+    <message>
+        <source>aviso</source>
+        <translation>alert</translation>
+    </message>
+    <message>
+        <source>Añadir una dirección web</source>
+        <translation>Add URL</translation>
+    </message>
+    <message>
+        <source>Añadir notas</source>
+        <translation>Add Notes</translation>
+    </message>
+    <message>
+        <source>Invitados</source>
+        <translation>Invitees</translation>
+    </message>
+    <message>
+        <source>%1 más…</source>
+        <translation>%1 more…</translation>
+    </message>
+    <message>
+        <source>Calendario de solo lectura</source>
+        <translation>Read-only calendar</translation>
+    </message>
+    <message>
+        <source>Eliminar evento</source>
+        <translation>Delete Event</translation>
+    </message>
+    <message>
+        <source>Añadir</source>
+        <translation>Add</translation>
+    </message>
+    <message>
+        <source>Listo</source>
+        <translation>Done</translation>
     </message>
 </context>
 <context>
@@ -4960,6 +5603,18 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <source>Copias de seguridad</source>
         <translation>Backups</translation>
     </message>
+    <message>
+        <source>Ajustes</source>
+        <translation>Settings</translation>
+    </message>
+    <message>
+        <source>Vuelve a entrar en «%1»</source>
+        <translation>Sign in to “%1” again</translation>
+    </message>
+    <message>
+        <source>Sus calendarios y recordatorios no se están actualizando.</source>
+        <translation>Its calendars and reminders are not being updated.</translation>
+    </message>
 </context>
 <context>
     <name>PhotoEdit</name>
@@ -6012,6 +6667,124 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     </message>
 </context>
 <context>
+    <name>ReminderInfo</name>
+    <message numerus="yes">
+        <source>%n minuto(s) antes</source>
+        <translation><numerusform>%n minute before</numerusform><numerusform>%n minutes before</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n hora(s) antes</source>
+        <translation><numerusform>%n hour before</numerusform><numerusform>%n hours before</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n día(s) antes</source>
+        <translation><numerusform>%n day before</numerusform><numerusform>%n days before</numerusform></translation>
+    </message>
+    <message>
+        <source>1 semana antes</source>
+        <translation>1 week before</translation>
+    </message>
+    <message>
+        <source>Nunca</source>
+        <translation>Never</translation>
+    </message>
+    <message>
+        <source>Cada día</source>
+        <translation>Every day</translation>
+    </message>
+    <message>
+        <source>Entre semana</source>
+        <translation>Weekdays</translation>
+    </message>
+    <message>
+        <source>Cada semana</source>
+        <translation>Every week</translation>
+    </message>
+    <message>
+        <source>Cada dos semanas</source>
+        <translation>Every 2 Weeks</translation>
+    </message>
+    <message>
+        <source>Cada mes</source>
+        <translation>Every Month</translation>
+    </message>
+    <message>
+        <source>Cada tres meses</source>
+        <translation>Every 3 Months</translation>
+    </message>
+    <message>
+        <source>Cada año</source>
+        <translation>Every Year</translation>
+    </message>
+    <message>
+        <source>Añadir notas</source>
+        <translation>Add Notes</translation>
+    </message>
+    <message>
+        <source>Añadir una dirección web</source>
+        <translation>Add URL</translation>
+    </message>
+    <message>
+        <source>fecha</source>
+        <translation>date</translation>
+    </message>
+    <message>
+        <source>hora</source>
+        <translation>time</translation>
+    </message>
+    <message>
+        <source>repetir</source>
+        <translation>repeat</translation>
+    </message>
+    <message>
+        <source>aviso previo</source>
+        <translation>early reminder</translation>
+    </message>
+    <message>
+        <source>Ninguno</source>
+        <translation>None</translation>
+    </message>
+    <message>
+        <source>indicador</source>
+        <translation>flag</translation>
+    </message>
+    <message>
+        <source>prioridad</source>
+        <translation>priority</translation>
+    </message>
+    <message>
+        <source>Ninguna</source>
+        <translation>None</translation>
+    </message>
+    <message>
+        <source>Baja</source>
+        <translation>Low</translation>
+    </message>
+    <message>
+        <source>Media</source>
+        <translation>Medium</translation>
+    </message>
+    <message>
+        <source>Alta</source>
+        <translation>High</translation>
+    </message>
+    <message>
+        <source>lista</source>
+        <translation>list</translation>
+    </message>
+</context>
+<context>
+    <name>Reminders</name>
+    <message>
+        <source>Recordatorios</source>
+        <translation>Reminders</translation>
+    </message>
+    <message>
+        <source>Lista nueva</source>
+        <translation>New List</translation>
+    </message>
+</context>
+<context>
     <name>RemindersApp</name>
     <message>
         <source>Recordatorios</source>
@@ -6030,16 +6803,224 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <translation>My Lists</translation>
     </message>
     <message>
-        <source>Borrar completados</source>
-        <translation>Clear Completed</translation>
+        <source>Sin recordatorios completados</source>
+        <translation>No Completed Reminders</translation>
     </message>
     <message>
-        <source>Nuevo recordatorio</source>
+        <source>Hoy</source>
+        <translation>Today</translation>
+    </message>
+    <message>
+        <source>Programados</source>
+        <translation>Scheduled</translation>
+    </message>
+    <message>
+        <source>Con indicador</source>
+        <translation>Flagged</translation>
+    </message>
+    <message>
+        <source>Resultados</source>
+        <translation>Results</translation>
+    </message>
+    <message>
+        <source>Mañana</source>
+        <translation>Tomorrow</translation>
+    </message>
+    <message>
+        <source>Ayer</source>
+        <translation>Yesterday</translation>
+    </message>
+    <message>
+        <source>Atrasados</source>
+        <translation>Overdue</translation>
+    </message>
+    <message>
+        <source>Durante el día</source>
+        <translation>All Day</translation>
+    </message>
+    <message>
+        <source>Mañana|parte del día</source>
+        <translation>Morning</translation>
+    </message>
+    <message>
+        <source>Tarde</source>
+        <translation>Afternoon</translation>
+    </message>
+    <message>
+        <source>Noche</source>
+        <translation>Night</translation>
+    </message>
+    <message>
+        <source>Antes</source>
+        <translation>Earlier</translation>
+    </message>
+    <message>
+        <source>Últimos 7 días</source>
+        <translation>Last 7 Days</translation>
+    </message>
+    <message>
+        <source>Últimos 30 días</source>
+        <translation>Last 30 Days</translation>
+    </message>
+    <message>
+        <source>Este fin de semana</source>
+        <translation>This Weekend</translation>
+    </message>
+    <message>
+        <source>El lunes que viene</source>
+        <translation>Next Monday</translation>
+    </message>
+    <message>
+        <source>Marcar como pendiente</source>
+        <translation>Mark as Incomplete</translation>
+    </message>
+    <message>
+        <source>Marcar como completado</source>
+        <translation>Mark as Completed</translation>
+    </message>
+    <message>
+        <source>Ver detalles</source>
+        <translation>Show Details</translation>
+    </message>
+    <message>
+        <source>Fecha</source>
+        <translation>Date</translation>
+    </message>
+    <message>
+        <source>Sin fecha</source>
+        <translation>No Date</translation>
+    </message>
+    <message>
+        <source>Prioridad</source>
+        <translation>Priority</translation>
+    </message>
+    <message>
+        <source>Ninguna</source>
+        <translation>None</translation>
+    </message>
+    <message>
+        <source>Baja</source>
+        <translation>Low</translation>
+    </message>
+    <message>
+        <source>Media</source>
+        <translation>Medium</translation>
+    </message>
+    <message>
+        <source>Alta</source>
+        <translation>High</translation>
+    </message>
+    <message>
+        <source>Mover a</source>
+        <translation>Move To</translation>
+    </message>
+    <message>
+        <source>Añadir subtarea</source>
+        <translation>Add Subtask</translation>
+    </message>
+    <message>
+        <source>Eliminar</source>
+        <translation>Delete</translation>
+    </message>
+    <message>
+        <source>Ver completados</source>
+        <translation>Show Completed</translation>
+    </message>
+    <message>
+        <source>Ordenar por</source>
+        <translation>Sort By</translation>
+    </message>
+    <message>
+        <source>Manualmente</source>
+        <translation>Manual</translation>
+    </message>
+    <message>
+        <source>Título</source>
+        <translation>Title</translation>
+    </message>
+    <message>
+        <source>Editar la lista…</source>
+        <translation>Edit List…</translation>
+    </message>
+    <message>
+        <source>Borrar los completados…</source>
+        <translation>Clear Completed…</translation>
+    </message>
+    <message>
+        <source>¿Borrar los recordatorios completados?</source>
+        <translation>Clear completed reminders?</translation>
+    </message>
+    <message numerus="yes">
+        <source>Se borrarán %n recordatorio(s).</source>
+        <translation><numerusform>%n reminder will be deleted.</numerusform><numerusform>%n reminders will be deleted.</numerusform></translation>
+    </message>
+    <message>
+        <source>Borrar</source>
+        <translation>Clear</translation>
+    </message>
+    <message>
+        <source>Buscar</source>
+        <translation>Search</translation>
+    </message>
+    <message>
+        <source>Eliminar la lista…</source>
+        <translation>Delete List…</translation>
+    </message>
+    <message>
+        <source>Añadir lista</source>
+        <translation>Add List</translation>
+    </message>
+    <message>
+        <source>En este equipo</source>
+        <translation>On This Computer</translation>
+    </message>
+    <message>
+        <source>¿Eliminar la lista «%1»?</source>
+        <translation>Delete the list “%1”?</translation>
+    </message>
+    <message>
+        <source>Se borrarán sus recordatorios, también en %1 y en tus demás equipos.</source>
+        <translation>Its reminders will be deleted, also from %1 and your other devices.</translation>
+    </message>
+    <message>
+        <source>Se borrarán sus recordatorios.</source>
+        <translation>Its reminders will be deleted.</translation>
+    </message>
+    <message>
+        <source>Nombre de la lista</source>
+        <translation>List Name</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n completado(s)</source>
+        <translation><numerusform>%n completed</numerusform><numerusform>%n completed</numerusform></translation>
+    </message>
+    <message>
+        <source>Ocultar</source>
+        <translation>Hide</translation>
+    </message>
+    <message>
+        <source>Mostrar</source>
+        <translation>Show</translation>
+    </message>
+    <message>
+        <source>Recordatorio nuevo</source>
         <translation>New Reminder</translation>
     </message>
     <message>
-        <source>Sin recordatorios completados</source>
-        <translation>No Completed Reminders</translation>
+        <source>Añadir fecha</source>
+        <translation>Add Date</translation>
+    </message>
+    <message>
+        <source>Sin resultados</source>
+        <translation>No results</translation>
+    </message>
+    <message>
+        <source>Nada para hoy</source>
+        <translation>Nothing for Today</translation>
+    </message>
+    <message>
+        <source>Sin recordatorios</source>
+        <translation>No Reminders</translation>
     </message>
 </context>
 <context>
@@ -7794,7 +8775,10 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     </message>
     <message numerus="yes">
         <source>%n copia(s)</source>
-        <translation><numerusform>%n backup</numerusform><numerusform>%n backups</numerusform></translation>
+        <translation>
+            <numerusform>%n backup</numerusform>
+            <numerusform>%n backups</numerusform>
+        </translation>
     </message>
     <message>
         <source>la más antigua: %1</source>
@@ -7907,6 +8891,70 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Dejar de usar este disco…</source>
         <translation>Stop using this disk…</translation>
+    </message>
+    <message>
+        <source>Cuentas de internet</source>
+        <translation>Internet Accounts</translation>
+    </message>
+    <message>
+        <source>iCloud</source>
+        <translation>iCloud</translation>
+    </message>
+    <message>
+        <source>Google</source>
+        <translation>Google</translation>
+    </message>
+    <message>
+        <source>Nextcloud</source>
+        <translation>Nextcloud</translation>
+    </message>
+    <message>
+        <source>Suscribirse a un calendario</source>
+        <translation>Subscribe to a Calendar</translation>
+    </message>
+    <message>
+        <source>Añadir una cuenta</source>
+        <translation>Add an Account</translation>
+    </message>
+    <message>
+        <source>Calendarios</source>
+        <translation>Calendars</translation>
+    </message>
+    <message>
+        <source>Recordatorios</source>
+        <translation>Reminders</translation>
+    </message>
+    <message>
+        <source>Inactiva</source>
+        <translation>Inactive</translation>
+    </message>
+    <message>
+        <source>ahora mismo</source>
+        <translation>just now</translation>
+    </message>
+    <message>
+        <source>hace %1 min</source>
+        <translation>%1 min ago</translation>
+    </message>
+    <message>
+        <source>hace %1 h</source>
+        <translation>%1 h ago</translation>
+    </message>
+    <message>
+        <source>Tus calendarios y recordatorios de iCloud, Google, Nextcloud y otros servicios, siempre al día en Calendario y Recordatorios. Las contraseñas se guardan cifradas en el llavero.</source>
+        <translation>Your calendars and reminders from iCloud, Google, Nextcloud and other services, always up to date in Calendar and Reminders. Passwords are stored encrypted in the keyring.</translation>
+    </message>
+    <message>
+        <source>Sincronizar ahora</source>
+        <translation>Sync Now</translation>
+    </message>
+    <message>
+        <source>Añadir cuenta…</source>
+        <translation>Add Account…</translation>
+    </message>
+    <message>
+        <source>Se sincroniza al cambiar algo, al abrir las apps y cada quince minutos. Sin internet se sigue trabajando igual: los cambios suben cuando vuelve la conexión.</source>
+        <translation>It syncs when something changes, when you open the apps and every fifteen minutes. Without internet you can keep working: changes are uploaded when the connection returns.</translation>
     </message>
 </context>
 <context>
@@ -8664,6 +9712,37 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Diez fondos nuevos con el logo de BC en cristal, y paneles que se leen mejor sobre cualquier imagen.</source>
         <translation>Ten new wallpapers with the BC logo in glass, and panels that are easier to read over any picture.</translation>
+    </message>
+</context>
+<context>
+    <name>WhenField</name>
+    <message>
+        <source>lun</source>
+        <translation>Mon</translation>
+    </message>
+    <message>
+        <source>mar</source>
+        <translation>Tue</translation>
+    </message>
+    <message>
+        <source>mié</source>
+        <translation>Wed</translation>
+    </message>
+    <message>
+        <source>jue</source>
+        <translation>Thu</translation>
+    </message>
+    <message>
+        <source>vie</source>
+        <translation>Fri</translation>
+    </message>
+    <message>
+        <source>sáb</source>
+        <translation>Sat</translation>
+    </message>
+    <message>
+        <source>dom</source>
+        <translation>Sun</translation>
     </message>
 </context>
 <context>

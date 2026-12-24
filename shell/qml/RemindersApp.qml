@@ -26,7 +26,7 @@ AppWindow {
     function day(k) { return new Date(k + "T12:00:00") }
     function plus(k, n) { const d = day(k); return key(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)) }
     function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1) }
-    function time(t) { if (Settings.clock24 || !t) return t || ""; const h = parseInt(t); return (h % 12 || 12) + t.slice(2) + (Theme.english ? (h < 12 ? " AM" : " PM") : h < 12 ? " a. m." : " p. m.") }
+    function time(t) { return Theme.hour(t) }
 
     // ---- Qué se ve -------------------------------------------------------------------------------------------
     property string view: "hoy"        // hoy | prog | todos | flag | hecho | l:<lista>
@@ -168,6 +168,7 @@ AppWindow {
 
     Component.onCompleted: {
         try { ui = JSON.parse(Quick.readData("recordatorios-vista") || "{}") || {} } catch (e) { ui = {} }
+        if (AppConfig.openArg.indexOf("r:") === 0) { const r = Reminders.get(AppConfig.openArg.slice(2)); if (r.id) { view = drawn = "l:" + r.list; sel = r.id; syncT.start(); return } }   // desde un aviso
         const a = AppConfig.openArg, v = a !== "" ? (listOf[a] ? "l:" + a : smart.some(s => s.k === a) ? a : "") : ui.view || "hoy"
         view = drawn = v !== "" && (v.indexOf("l:") !== 0 || listOf[v.slice(2)]) ? v : "hoy"
         syncT.start()
