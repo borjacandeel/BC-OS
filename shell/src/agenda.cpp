@@ -506,6 +506,7 @@ int Reminders::pending() const { int n = 0; for (const QVariant &v : m_items) if
 void Reminders::after(bool wrote) { if (!wrote) return; rebuild(); emit changed(); if (m_seen.isValid()) checkAlarms(); }
 static bool remoteList(const JsonStore *s, const QString &list) { return mapOf(s->list(), list).contains("account"); }
 
+QVariantMap Reminders::get(const QString &id) const { return mapOf(m_items, id); }
 QString Reminders::create(const QVariantMap &in) {
     QVariantMap r; for (const QString &f : fields()) if (in.contains(f)) r[f] = in.value(f);
     r["title"] = r.value("title").toString().trimmed().left(500); if (r.value("title").toString().isEmpty()) return {};

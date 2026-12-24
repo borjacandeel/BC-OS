@@ -128,6 +128,7 @@ public:
     int pending() const;
     Q_INVOKABLE void add(const QString &title) { create({{"title", title}}); }
     Q_INVOKABLE QString create(const QVariantMap &r);
+    Q_INVOKABLE QVariantMap get(const QString &id) const;
     Q_INVOKABLE void change(const QString &id, const QVariantMap &c);
     Q_INVOKABLE void toggle(const QString &id);
     Q_INVOKABLE void remove(const QString &id);
