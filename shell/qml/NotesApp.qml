@@ -26,16 +26,27 @@ AppWindow {
         for (let i = 1; i < lines.length; ++i) h += "<p>" + (esc(lines[i]) || "&nbsp;") + "</p>"
         return h
     }
-    function open(id) { saveNow(); current = id; loading = true; editor.text = id !== "" ? toRich(Notes.text(id)) : ""; loading = false; editor.cursorPosition = editor.length }
+    // `current` es la elegida en la lista; `shown`, la que está escrita en el editor (llega tras un fundido corto)
+    property string shown: ""
+    function open(id) { current = id; if (shown === id) load(); else sw.run(0) }
+    function load() {
+        saveNow()
+        const other = shown !== current
+        shown = current; loading = true; editor.text = current !== "" ? toRich(Notes.text(current)) : ""; loading = false
+        editor.cursorPosition = editor.length
+        if (other) { flick.contentY = 0; if (find.open) find.update() }
+    }
+    Swap { id: sw; target: flick; onSwap: win.load() }
+    function pick(f) { saveNow(); if (f === folder) return; listSw.run(0); folder = f; open(list.length ? list[0].id : "") }
     property bool loading: false
-    function saveNow() { if (current !== "" && folder === "notas" && dirty) { Notes.save(current, editor.getText(0, editor.length).replace(/\u2029/g, "\n").replace(/\u00a0/g, "")); dirty = false } }
+    function saveNow() { if (shown !== "" && !editor.readOnly && dirty) { Notes.save(shown, editor.getText(0, editor.length).replace(/\u2029/g, "\n").replace(/\u00a0/g, "")); dirty = false } }
     property bool dirty: false
     // Tipo de letra de las notas (Formato ▸ Tipo de letra, botón «Aa»), como el predeterminado de Notas de macOS
     readonly property var letra: { try { return JSON.parse(Quick.readData("notas-letra") || "{}") } catch (e) { return ({}) } }
     property string noteFamily: letra.family || Theme.fontFamily
     property int noteSize: letra.size || 14
-    function setLetra(f, z) { noteFamily = f; noteSize = z; Quick.writeData("notas-letra", JSON.stringify({ family: f, size: z })); if (current !== "") open(current) }
-    function newNote() { folder = "notas"; open(Notes.create()); editor.forceActiveFocus() }
+    function setLetra(f, z) { noteFamily = f; noteSize = z; Quick.writeData("notas-letra", JSON.stringify({ family: f, size: z })); if (current !== "") load() }
+    function newNote() { if (folder !== "notas") { listSw.run(0); folder = "notas" } saveNow(); current = Notes.create(); sw.now(0); editor.forceActiveFocus() }
     function printNote() {
         if (current === "") return
         saveNow()
@@ -43,40 +54,22 @@ AppWindow {
         printSheet.text(n ? n.title : qsTr("Nota"), editor.getText(0, editor.length).replace(/\u2029/g, "\n").replace(/\u00a0/g, ""))
     }
     Timer { id: autosave; interval: 700; onTriggered: win.saveNow() }
-    Component.onCompleted: { if (Notes.notes.length) open(Notes.notes[0].id); if (AppConfig.demo === "buscar") { find.open = true; findIn.text = "macOS" }
+    Component.onCompleted: { if (Notes.notes.length) { current = Notes.notes[0].id; load() } if (AppConfig.demo === "buscar") { find.open = true; findIn.text = "macOS" }
                              if (AppConfig.demo === "letra") Qt.callLater(() => fontPop.show(aaBtn)) }
     Component.onDestruction: saveNow()
 
     titlebarContent: [
         Row {
             x: win.sidebarWidth + 12; anchors.verticalCenter: parent.verticalCenter; spacing: 6
-            Rectangle {
-                width: Theme.toolH; height: Theme.toolH; radius: height / 2; border.width: 1; border.color: Theme.toolRim; color: dm.containsMouse ? Theme.fillHover : Theme.toolFill; opacity: win.current !== "" ? 1 : 0.35
-                Icon { anchors.centerIn: parent; name: "user-trash-symbolic"; size: 16; color: Theme.textSecondary }
-                MouseArea { id: dm; anchors.fill: parent; hoverEnabled: true; enabled: win.current !== ""
-                            onClicked: { const id = win.current; win.current = ""; editor.text = ""; Notes.remove(id); if (win.list.length) win.open(win.list[0].id) } }
-            }
+            ToolBtn { icon: "user-trash-symbolic"; enabled: win.current !== ""
+                      onClicked: { const id = win.current; win.dirty = false; win.current = ""; Notes.remove(id); win.open(win.list.length ? win.list[0].id : "") } }
         },
         Row {
             id: tools; x: notesList.x + notesList.width + 16; anchors.verticalCenter: parent.verticalCenter; spacing: 6
-            Rectangle {
-                width: Theme.toolH; height: Theme.toolH; radius: height / 2; border.width: 1; border.color: Theme.toolRim; color: nm.containsMouse ? Theme.fillHover : Theme.toolFill
-                Icon { anchors.centerIn: parent; name: "document-edit-symbolic"; size: 16; color: Theme.textSecondary }
-                MouseArea { id: nm; anchors.fill: parent; hoverEnabled: true; onClicked: win.newNote() }
-            }
-            Rectangle {
-                width: Theme.toolH; height: Theme.toolH; radius: height / 2; border.width: 1; border.color: Theme.toolRim; color: prm.containsMouse ? Theme.fillHover : Theme.toolFill; opacity: win.current !== "" ? 1 : 0.3
-                Icon { anchors.centerIn: parent; name: "printer-symbolic"; size: 16; color: Theme.textSecondary }
-                MouseArea { id: prm; anchors.fill: parent; hoverEnabled: true; onClicked: win.printNote() }
-                Tip { text: qsTr("Imprimir") }
-            }
+            ToolBtn { icon: "document-edit-symbolic"; onClicked: win.newNote() }
+            ToolBtn { icon: "printer-symbolic"; enabled: win.current !== ""; onClicked: win.printNote(); Tip { text: qsTr("Imprimir") } }
             // «Aa»: tipo de letra y tamaño en un popover
-            Rectangle {
-                id: aaBtn
-                width: Theme.toolH; height: Theme.toolH; radius: height / 2; border.width: 1; border.color: Theme.toolRim; color: aam.containsMouse || fontPop.open ? Theme.fillHover : Theme.toolFill
-                Text { anchors.centerIn: parent; text: "Aa"; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 14; font.weight: Font.DemiBold }
-                MouseArea { id: aam; anchors.fill: parent; hoverEnabled: true; onClicked: fontPop.toggle(aaBtn) }
-            }
+            ToolBtn { id: aaBtn; width: height; text: "Aa"; on: fontPop.open; onClicked: fontPop.toggle(aaBtn) }
         },
         Rectangle {
             anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
@@ -107,17 +100,19 @@ AppWindow {
                 Rectangle {
                     required property var modelData
                     width: parent.width; height: 32; radius: 8
-                    color: win.folder === modelData.k ? Theme.tileFill : (fm.containsMouse ? Qt.rgba(0.5, 0.5, 0.5, 0.08) : "transparent")
+                    color: win.folder === modelData.k ? Theme.tileFill : fm.containsMouse ? Qt.rgba(0.5, 0.5, 0.5, 0.08) : Theme.clear
+                    Behavior on color { ColorAnimation { duration: Theme.tFast } }
                     Icon { x: 9; anchors.verticalCenter: parent.verticalCenter; name: modelData.i; size: 16; color: win.active ? win.amber : Theme.textSecondary }
                     Text { x: 34; anchors.verticalCenter: parent.verticalCenter; text: modelData.t; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; width: parent.width - 34 - fc.implicitWidth - 16; elide: Text.ElideRight }
                     Text { id: fc; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData.n; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
-                    MouseArea { id: fm; anchors.fill: parent; hoverEnabled: true; onClicked: { win.saveNow(); win.folder = modelData.k; win.current = ""; editor.text = ""; if (win.list.length) win.open(win.list[0].id) } }
+                    MouseArea { id: fm; anchors.fill: parent; hoverEnabled: true; onClicked: win.pick(modelData.k) }
                 }
             }
         }
         Rectangle {
             anchors.bottom: parent.bottom; anchors.bottomMargin: 12; x: 12; width: nf.implicitWidth + 30; height: 26; radius: 8
-            color: nfm.containsMouse ? Theme.tileFill : "transparent"
+            color: nfm.pressed ? Theme.fillHover : nfm.containsMouse ? Theme.tileFill : Theme.clear
+            Behavior on color { ColorAnimation { duration: Theme.tFast } }
             Text { id: nf; anchors.centerIn: parent; text: "⊕  " + qsTr("Nota nueva"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
             MouseArea { id: nfm; anchors.fill: parent; hoverEnabled: true; onClicked: win.newNote() }
         }
@@ -127,16 +122,19 @@ AppWindow {
     Rectangle {
         id: notesList
         x: side.width; width: 260; height: parent.height; color: "transparent"
-        Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.hairline }
-        ListView {
+        Line { vertical: true; x: parent.width - 1; height: parent.height }
+        Swap { id: listSw; target: noteList }
+        FluidList {
             id: noteList
             EdgeFade { flick: noteList }
             anchors.fill: parent; anchors.margins: 8; clip: true; spacing: 2
-            model: win.list; reuseItems: true
+            list: win.list; scope: () => win.folder; hold: listSw.leaving
             delegate: Rectangle {
-                required property var modelData
+                required property string k
+                readonly property var modelData: noteList.map[k]
                 width: ListView.view.width; height: 62; radius: 8
-                color: modelData.id === win.current ? (win.active ? win.picked : Theme.tileFill) : "transparent"
+                color: modelData.id === win.current ? (win.active ? win.picked : Theme.tileFill) : Theme.off(win.picked)
+                Behavior on color { ColorAnimation { duration: Theme.tFast } }
                 readonly property color ink: modelData.id === win.current && win.active ? (Theme.dark ? "white" : Theme.ink) : Theme.textPrimary
                 Column {
                     x: 12; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 24; spacing: 2
@@ -150,8 +148,8 @@ AppWindow {
                 MouseArea { anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton
                             onClicked: (m) => { if (m.button === Qt.RightButton && win.folder === "eliminadas") Notes.restore(modelData.id); else win.open(modelData.id) } }
             }
-            EmptyState { visible: win.list.length === 0; anchors.centerIn: parent; k: 0.8; icon: win.folder === "notas" ? "document-edit-symbolic" : "user-trash-symbolic"
-                   title: win.folder === "notas" ? qsTr("No hay notas") : qsTr("No hay notas eliminadas") }
+            EmptyState { visible: noteList.count === 0; anchors.centerIn: parent; k: 0.8; icon: noteList.keyed.was === "notas" ? "document-edit-symbolic" : "user-trash-symbolic"
+                   title: noteList.keyed.was === "notas" ? qsTr("No hay notas") : qsTr("No hay notas eliminadas") }
         }
     }
 
@@ -160,25 +158,25 @@ AppWindow {
         id: flick
         OverlayScroll { flick: flick }
         // Con la barra de búsqueda abierta, la nota baja para no quedar debajo
-        property real inset: find.visible ? 38 : 0
+        property real inset: find.shown ? 38 : 0
         Behavior on inset { NumberAnimation { duration: Theme.tBase; easing.type: Easing.OutCubic } }
         x: notesList.x + notesList.width + 1; width: parent.width - x; height: parent.height
         contentHeight: editor.height + 60 + inset; clip: true; boundsBehavior: Flickable.DragAndOvershootBounds
-        Text { visible: win.current !== ""; anchors.horizontalCenter: parent.horizontalCenter; y: 10 + flick.inset; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11
-               text: { const n = win.list.find(x => x.id === win.current); return n ? n.modified.toLocaleString(Qt.locale(AppConfig.language), Theme.dfmt("d 'de' MMMM 'de' yyyy, H:mm")) : "" } }
+        Text { visible: win.shown !== ""; anchors.horizontalCenter: parent.horizontalCenter; y: 10 + flick.inset; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11
+               text: { const n = noteList.map[win.shown]; return n ? n.modified.toLocaleString(Qt.locale(AppConfig.language), Theme.dfmt("d 'de' MMMM 'de' yyyy, H:mm")) : "" } }
         TextEdit {
             cursorDelegate: TextCursor {}
             id: editor
             x: 28; y: 34 + flick.inset; width: flick.width - 56
-            visible: win.current !== ""
-            readOnly: win.folder !== "notas"
+            visible: win.shown !== ""
+            readOnly: !Notes.notes.some(n => n.id === win.shown)
             wrapMode: TextEdit.Wrap; selectByMouse: true
             color: Theme.textPrimary; selectionColor: Qt.rgba(0.9, 0.7, 0, 0.45); selectedTextColor: Theme.textPrimary
             font.family: win.noteFamily; font.pixelSize: win.noteSize
             textFormat: TextEdit.RichText
             onTextChanged: if (!win.loading && activeFocus) { win.dirty = true; autosave.restart() }
         }
-        EmptyState { visible: win.current === ""; x: (flick.width - width) / 2; y: (flick.height - height) / 2 - 20; icon: "document-edit-symbolic"; title: qsTr("Ninguna nota seleccionada") }
+        EmptyState { visible: win.shown === ""; x: (flick.width - width) / 2; y: (flick.height - height) / 2 - 20; icon: "document-edit-symbolic"; title: qsTr("Ninguna nota seleccionada") }
         // Resaltado amarillo de las coincidencias de la búsqueda (como macOS); la actual da un pequeño salto
         Repeater {
             model: find.matches
@@ -190,7 +188,8 @@ AppWindow {
                 x: editor.x + a.x - 2; y: editor.y + a.y - 1
                 width: (b.y === a.y ? b.x - a.x : editor.width - a.x) + 4; height: a.height + 2; radius: 4
                 z: -1
-                color: index === find.cur ? Theme.yellow : Qt.rgba(1, 0.84, 0.04, 0.38)
+                color: index === find.cur ? (Theme.dark ? "#B27D00" : Theme.yellow) : Qt.rgba(1, 0.84, 0.04, 0.38)     // con contraste para la letra
+                Behavior on color { ColorAnimation { duration: Theme.tFast } }
                 scale: 1
                 SequentialAnimation on scale {
                     running: index === find.cur
@@ -221,14 +220,19 @@ AppWindow {
         function reveal() {
             if (!matches.length) return
             const r = editor.positionToRectangle(matches[cur])
-            flick.contentY = Math.max(0, Math.min(flick.contentHeight - flick.height, editor.y + r.y - flick.height / 3))
+            glide.to = Math.max(0, Math.min(flick.contentHeight - flick.height, editor.y + r.y - flick.height / 3)); glide.restart()
         }
         function step(d) { if (!matches.length) return; cur = (cur + d + matches.length) % matches.length; reveal() }
-        visible: open && win.current !== ""
-        x: flick.x + flick.width - width - 14; y: 10; z: 20
+        NumberAnimation { id: glide; target: flick; property: "contentY"; duration: Theme.tSlow; easing: Theme.springSmooth }
+        readonly property bool shown: open && win.current !== ""
+        visible: opacity > 0; opacity: shown ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: find.shown ? Theme.tBase : Theme.tFast } }
+        x: flick.x + flick.width - width - 14; y: shown ? 10 : -6; z: 20
+        Behavior on y { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
         width: 250; height: 30; radius: height / 2
         color: Theme.dark ? Qt.rgba(0.17, 0.17, 0.19, 0.96) : Qt.rgba(1, 1, 1, 0.96)
         border.width: 1; border.color: findIn.activeFocus ? Theme.accent : Theme.separator
+        Behavior on border.color { ColorAnimation { duration: Theme.tFast } }
         TextInput {
             cursorDelegate: TextCursor {}
             id: findIn
@@ -309,11 +313,12 @@ AppWindow {
             Row { visible: win.dictState === "busy"; spacing: 8
                   Spinner { size: 16 }
                   Text { text: qsTr("Buscando…"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 13 } }
-            Text { visible: win.dictState !== "busy"; width: parent.width; wrapMode: Text.Wrap; lineHeight: 1.15
+            Text { visible: win.dictState !== "busy"; opacity: visible ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
+                   width: parent.width; wrapMode: Text.Wrap; lineHeight: 1.15
                    color: win.dictState === "ok" ? Theme.textPrimary : Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 13
                    text: win.dictState === "ok" ? win.dictText : win.dictState === "error" ? qsTr("No se pudo consultar el diccionario (sin conexión).")
                          : qsTr("No hay ninguna definición para «%1».").arg(win.dictWord) }
-            Rectangle { width: parent.width; height: 1; color: Theme.separator }
+            Line { width: parent.width; color: Theme.separator }
             Text { text: qsTr("Diccionario · Wikcionario"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
         }
     }
