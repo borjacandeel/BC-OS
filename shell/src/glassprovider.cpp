@@ -458,6 +458,24 @@ QImage RoundProvider::requestImage(const QString &id, QSize *size, const QSize &
         if (size) *size = want;
         return out;
     }
+    if (id.startsWith("trozo/")) {        // una ventana recortada de la captura de la pantalla, con sus esquinas redondas
+        const QStringList g = id.section('/', 2, 2).split('_');
+        const QImage src(id.section('/', 3));
+        if (src.isNull() || g.size() != 4) return {};
+        const QRect r(g[0].toInt(), g[1].toInt(), qBound(1, g[2].toInt(), 16384), qBound(1, g[3].toInt(), 16384)), in = r & src.rect();
+        QImage out(r.size(), QImage::Format_ARGB32_Premultiplied);
+        out.fill(Qt::transparent);        // lo que la ventana tiene fuera de la pantalla no está en la captura
+        QPainter p(&out);
+        p.setRenderHint(QPainter::Antialiasing);
+        QPainterPath borde; const double k = qBound(0, id.section('/', 1, 1).toInt(), 200);
+        borde.addRoundedRect(QRectF(QPointF(0, 0), r.size()), k, k);
+        QBrush b(src); b.setTransform(QTransform::fromTranslate(-r.x(), -r.y()));
+        p.setClipRect(in.translated(-r.topLeft()));
+        p.fillPath(borde, b);
+        p.end();
+        if (size) *size = r.size();
+        return out;
+    }
     if (id.startsWith("encaja/")) {       // imagen entera, sin recortar, con las esquinas redondas
         QImage src(id.section('/', 2));
         if (src.isNull()) return {};

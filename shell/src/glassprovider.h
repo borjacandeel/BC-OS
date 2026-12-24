@@ -39,6 +39,7 @@ private:
 // ver las esquinas de la foto. Rellena el tamaño pedido (sourceSize) recortando lo que sobra.
 //   image://redonda/halo/<t|b|l|r>/<fase 0…2>/<ancho>x<alto>: franja del resplandor del borde de la pantalla (Asistente)
 //   image://redonda/encaja/<radio en % del lado mayor>/<ruta>: la imagen entera dentro del sourceSize (miniaturas del Dock)
+//   image://redonda/trozo/<radio>/<x>_<y>_<ancho>_<alto>/<ruta>: ese trozo de la imagen, a su tamaño (Mission Control)
 //   image://redonda/<radio>/<alineación vertical 0…100>/<ruta o :/recurso>   (radio en px del sourceSize; «radio@ancho»: para ese ancho de diseño)
 class RoundProvider : public QQuickImageProvider {
 public:

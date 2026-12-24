@@ -24,15 +24,25 @@ Item {
     readonly property var spaces: Sway.workspaces.filter(w => w.name !== "__i3_scratch" && (outName === "" || w.output === outName))
     readonly property var current: (outName === "" ? spaces.find(w => w.focused) : spaces.find(w => w.visible)) || null
 
-    onOpenChanged: if (open) Sway.fresh(() => { if (mc.open) mc.start() }); else if (t > 0) outAnim.restart()
+    onOpenChanged: if (open) Sway.fresh(() => { if (mc.open) mc.start() }); else { waiting.stop(); if (t > 0) outAnim.restart(); else closed() }
+    // La ventana que se ve: las de BC llevan alrededor su sombra (32 px) cuando no la hace el compositor, y sin quitarla
+    // cada miniatura arrastraba una franja del escritorio
+    function framed(w) { const f = Sway.frameOf(w, UiState.sw); return Object.assign({}, w, { decoX: f.x, decoY: f.y, rectW: f.width, rectH: f.height }) }
     function start() {
         wins = Sway.windows.filter(w => !w.minimized && current && w.workspace === current.name && w.rectW > 0
-                                        && (UiState.missionApp === "" || w.appId === UiState.missionApp))
+                                        && (UiState.missionApp === "" || w.appId === UiState.missionApp)).map(framed)
         shot = ""
         Quick.capture(tag, outName === "" ? "" : origin.x + "," + origin.y + " " + Math.round(width) + "x" + Math.round(height))
-        t = 0
-        inAnim.restart()
+        t = 0; ready = 0; begun = false
+        if (wins.length) waiting.restart(); else begin()
     }
+    // El gesto empieza cuando las miniaturas están listas (unas centésimas): antes salía al momento y las ventanas eran
+    // tarjetas negras hasta que llegaba la captura. Si tarda demasiado, empieza igual y aparecen por el camino
+    property int ready: 0
+    property bool begun: false
+    onReadyChanged: if (waiting.running && ready >= wins.length) begin()
+    function begin() { waiting.stop(); begun = true; inAnim.restart() }
+    Timer { id: waiting; interval: 400; onTriggered: mc.begin() }
     Connections { target: Quick; function onCaptured(tag, path, ok) { if (tag === mc.tag && ok) { mc.shot = ""; mc.shot = "file://" + path } } }
     NumberAnimation { id: inAnim; target: mc; property: "t"; to: 1; duration: Theme.d(Theme.durMissionControl); easing: Theme.springSmooth }
     NumberAnimation { id: outAnim; target: mc; property: "t"; to: 0; duration: Theme.d(Theme.durMissionControl * 0.8); easing: Theme.springSmooth; onFinished: mc.closed() }
@@ -88,7 +98,7 @@ Item {
                             source: Settings.wallpaper !== "" ? "file://" + Settings.wallpaper : "qrc:/BCShell/assets/wallpaper-default.png" }
                     // Ventanas del escritorio en miniatura, en su sitio (como macOS), con el icono de su app
                     Repeater {
-                        model: Sway.windows.filter(w => w.workspace === modelData.name && !w.minimized && w.rectW > 0)
+                        model: Sway.windows.filter(w => w.workspace === modelData.name && !w.minimized && w.rectW > 0).map(mc.framed)
                         delegate: Rectangle {
                             required property var modelData
                             readonly property real k: thumb.width / Math.max(1, UiState.sw)
@@ -167,12 +177,13 @@ Item {
             readonly property rect b: mc.slot(index, modelData)
             readonly property var pl: mc.place.list[index] || { j: 0, n: 1 }
             readonly property bool front: pl.j === pl.n - 1
+            visible: mc.begun || mc.t > 0
             z: dma.containsMouse ? 100 : pl.j
             x: a.x + (b.x - a.x) * mc.t; y: a.y + (b.y - a.y) * mc.t
             width: a.width + (b.width - a.width) * mc.t; height: a.height + (b.height - a.height) * mc.t
             Drag.active: dma.drag.active; Drag.keys: ["bc-window"]; Drag.source: wd; Drag.hotSpot: Qt.point(width / 2, height / 2)
             Rectangle { anchors.fill: parent; anchors.margins: -px(4); radius: px(12); color: "transparent"; border.width: px(3)
-                        border.color: Theme.selection; visible: dma.containsMouse }
+                        border.color: Theme.selection; visible: dma.containsMouse && mc.t > 0.95 }
             // Sin captura (aún no lista o sin grim): tarjeta con el nombre de la ventana en vez de un rectángulo vacío
             Rectangle {
                 anchors.fill: parent; radius: px(10); color: Theme.windowBg; visible: foto.status !== Image.Ready
@@ -183,8 +194,10 @@ Item {
             }
             Image {
                 id: foto
-                anchors.fill: parent; source: mc.shot; smooth: true; cache: false; asynchronous: true   // leer la captura no frena el gesto
-                sourceClipRect: Qt.rect(wd.a.x, wd.a.y, wd.a.width, wd.a.height)
+                onStatusChanged: if (status === Image.Ready) mc.ready++
+                anchors.fill: parent; smooth: true; cache: false; asynchronous: true   // leer la captura no frena el gesto
+                // Solo la ventana, con sus esquinas redondas
+                source: mc.shot === "" ? "" : "image://redonda/trozo/" + Theme.windowRadius + "/" + [wd.a.x, wd.a.y, wd.a.width, wd.a.height].map(Math.round).join("_") + "/" + mc.shot.substring(7)
             }
             // Icono de la app bajo cada ventana, como Mission Control de macOS
             Image {
@@ -198,7 +211,7 @@ Item {
                 LiveIcon { anchors.fill: parent; appId: modelData.appId }
             }
             Rectangle {
-                visible: dma.containsMouse; anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.bottom; anchors.topMargin: px(10)
+                visible: dma.containsMouse && mc.t > 0.95; anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.bottom; anchors.topMargin: px(10)
                 width: lbl.implicitWidth + px(20); height: px(24); radius: height / 2; color: Qt.rgba(0, 0, 0, 0.55)
                 Text { id: lbl; anchors.centerIn: parent; text: modelData.title || AppMenus.nameFor(modelData.appId); color: "white"
                        font.family: Theme.font; font.pixelSize: px(12); elide: Text.ElideRight; width: Math.min(implicitWidth, px(300)) }

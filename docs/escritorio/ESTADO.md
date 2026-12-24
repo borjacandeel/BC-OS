@@ -293,3 +293,9 @@ el modo de una salida virtual).
 - **`bc-ampliar-disco`** (servicio al arrancar, solo en máquinas virtuales): si la raíz es ext4 y la última partición de un disco GPT con 128 MiB o más sin usar detrás, la extiende con `sfdisk`, `partx` y `resize2fs`, en caliente. Nunca actúa en equipos reales (ese sitio puede ser de otro sistema), ni con LVM o cifrado. Probado en QEMU: 450 MB → 60 GB.
 - **Imágenes `.vdi`:** disco virtual de 64 GB que solo ocupa lo que se usa.
 - **Widgets (V37):** fuera el apagado con una ventana activa (macOS lo hace; el creador no lo quiere).
+
+## Miniaturas de Mission Control (2026-12-24)
+
+- Se recortan con `Sway.frameOf` (sin los 32 px de sombra que dibujan las apps de BC cuando no la hace el compositor) y `image://redonda/trozo/<radio>/<x>_<y>_<ancho>_<alto>/<captura>`, que devuelve la ventana a su tamaño con las esquinas redondas; lo que queda fuera de la pantalla es transparente.
+- La animación espera a que estén cargadas todas las miniaturas (400 ms como mucho). Antes salía en el acto y durante la captura se veían rectángulos negros.
+- Límite: la captura es de la pantalla, así que una ventana tapada enseña lo que tiene encima.
