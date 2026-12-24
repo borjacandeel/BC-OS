@@ -22,7 +22,7 @@ BC OS es un Linux ligero y en español para **ARM64** (sobre **Arch Linux ARM**)
   <br><sub>Escritorio Golden Gate: barra de menús, widgets de vidrio, iconos en el escritorio, aviso y Dock. Captura del shell en el anfitrión de desarrollo, con datos de ejemplo.</sub>
 </p>
 
-<p align="center"><a href="https://borjacandeel.github.io/bcos/#video"><b>▶ Ver la presentación (80 s)</b></a></p>
+<p align="center"><a href="https://borjacandel.es/bcos/#video"><b>▶ Ver la presentación (80 s)</b></a></p>
 
 > **Estado honesto:** beta experimental. La **0.9.33-beta** sale para ARM64 y x86_64 (ISO live UEFI y BIOS) con **Hyprland** si hay cualquier GPU real y sway si no; ya está instalado y en uso en un PC real (UEFI, NVIDIA GT 710, con Windows 10 en otro disco). Muchas piezas están compiladas y vistas en capturas, pero **pendientes de prueba real**. Ver [estado y pendientes](#estado-honesto-de-golden-gate).
 
