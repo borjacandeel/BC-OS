@@ -26,6 +26,8 @@ raiz() { if [ "$(id -u)" = 0 ]; then "$@"; else sudo "$@"; fi; }
   bc-hardware-service --perfil 2>/dev/null | head -c 1500; echo
   for p in /sys/class/drm/card*/device/pp_dpm_sclk /sys/class/drm/card*/gt_*_freq_mhz; do [ -r "$p" ] && echo "$p: $(tr '\n' ' ' < "$p")"; done
   raiz sh -c 'for p in /sys/kernel/debug/dri/*/pstate; do [ -r "$p" ] && { echo "$p"; cat "$p"; }; done' 2>/dev/null
+  t "Efecto genio (últimas veces: fotogramas que llegaron a la pantalla)"
+  { cat "$HOME/bc-session.log" 2>/dev/null; journalctl --user -b --no-pager -o cat 2>/dev/null; } | grep -aoE 'genio: [0-9]+ fotogramas.*' | tail -n 8 | grep . || echo "minimiza una ventana unas cuantas veces y repite el informe"
   t "Pantallas"
   if hay hyprctl && [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]; then hyprctl monitors 2>/dev/null | grep -E 'Monitor|@|scale|vrr|directScanout'
   elif [ -n "$SWAYSOCK" ]; then swaymsg -t get_outputs 2>/dev/null | grep -E '^Output|Current mode|Scale|Adaptive' | sed "s/^\(Output [^ ]*\) '.*'/\1/"; fi

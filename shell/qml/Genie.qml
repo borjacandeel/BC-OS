@@ -31,8 +31,12 @@ Item {
     // La captura se enseña quieta encima de la ventana y la animación no empieza hasta que ese fotograma ha salido de
     // verdad (frameShown, lo llama la superficie). Antes eran 70 ms fijos: en una gráfica lenta la capa tardaba más, la
     // ventana desaparecía sin nada encima y el genio empezaba por la mitad.
-    function frameShown() { if (waiting) start() }
-    function start() { waiting = false; late.stop(); clock.running = true; began() }
+    function frameShown() { if (waiting) start(); else if (clock.running) shown += 1 }
+    // Fluidez real de cada genio: fotogramas que han llegado a la pantalla (sale en el registro y en bc-diagnostico)
+    property int shown: 0
+    property real took: 0
+    property real worst: 0
+    function start() { waiting = false; shown = 0; took = 0; worst = 0; late.stop(); clock.running = true; began() }
     Timer { id: late; interval: 400; onTriggered: if (g.waiting) g.start() }
     // Avance por fotograma con un tope por paso: si el equipo se atasca un instante, la animación se alarga un poco en
     // vez de saltarse la parte del embudo. Sin recortar la duración por el nivel gráfico (se veía a la mitad de tiempo).
@@ -43,8 +47,13 @@ Item {
             const ms = (g.reverse ? Theme.durRestore : Theme.durMinimize) * Math.max(1, Render.animScale) * (g.scaleMode ? 0.7 : 1)
             const step = Math.min(frameTime, 0.034) * 1000 / ms
             const v = g.reverse ? g.p - step : g.p + step
+            g.took += frameTime * 1000; g.worst = Math.max(g.worst, frameTime * 1000)
             g.p = Math.max(0, Math.min(1, v))
-            if (g.reverse ? v <= 0 : v >= 1) { running = false; g.finished() }
+            if (g.reverse ? v <= 0 : v >= 1) {
+                running = false
+                console.info("genio: " + g.shown + " fotogramas en " + Math.round(g.took) + " ms (" + Math.round(g.shown * 1000 / Math.max(1, g.took)) + " fps), el peor " + Math.round(g.worst) + " ms")
+                g.finished()
+            }
         }
     }
     function clear() { if (!clock.running && !waiting) source = "" }
@@ -91,7 +100,7 @@ Item {
         source: Render.software && !g.scaleMode ? g.source : ""
         from: Qt.rect(g.from.x - g.offset.x, g.from.y - g.offset.y, g.from.width, g.from.height)
         target: Qt.point(g.target.x - g.offset.x, g.target.y - g.offset.y)
-        iconSize: g.iconSize
+        iconSize: g.iconSize; side: g.side
         progress: g.p
     }
 }

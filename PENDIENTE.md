@@ -8,21 +8,22 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [x] V20. (foto del creador, 2026-12-23, primer arranque en el PC) El inicio de sesión salía en el cuarto izquierdo de la pantalla: `cage` estira la ventana por todas las salidas conectadas. Reproducido con 1024×768 + 1920×1080 y corregido (`Greeter.qml`, `bc-pantalla-login`). El registro del PC lo confirma: dos salidas, HDMI-A-1 y DVI-I-1 (falta saber si en la DVI hay un monitor)
 - [x] V21. (misma foto) El cursor tapaba la primera letra de «Introduce la contraseña»; también en la autorización y el Asistente
 - [~] V22. (foto, 2026-12-23) «Windows 10» en GRUB: «no such device». GRUB no ve el disco de Windows (sospecha: arranque rápido de la placa). Hecho: si no lo ve, la entrada arranca `bc-ir-a-windows` y lo abre el firmware (BootNext). Probado en QEMU con el disco visible y sin él; **falta** el PC real
-- [~] V23. (foto) Minimizar: miniatura con marco azul (captura con el margen de la sombra) y sin efecto genio en la GT 710 (nivel «Eficiente»). Corregido; **falta** ver la fluidez del genio en el PC real
+- [~] V23. (foto) Minimizar: miniatura con marco azul (captura con el margen de la sombra) y sin efecto genio en la GT 710 (nivel «Eficiente»). Corregido; **falta** ver la fluidez en el PC real (`bc-diagnostico` ya da los fotogramas de cada genio)
 - [x] V24. (foto) Vista rápida: esquinas cuadradas asomando; el contenido y la barra tapaban las redondas
 - [x] V25. (foto) Novedades: icono de cámara en «Liquid Glass» y huecos desiguales
 - [x] V27. `bc-diagnostico` dejaba ver el número de serie del disco y del monitor (visto en el PC real, 2026-12-23): ocultos
 - [x] V26. Web y README al día con la ISO 0.9.33 y capturas nuevas de la Vista rápida y las novedades
 - [x] V28. (creador, 2026-12-23, PC real) La animación de minimizar no se parecía a la de macOS: genio rehecho (forma, ritmo, arranque sincronizado, varios monitores, Dock lateral, aterriza en su miniatura; el icono de una app minimizada también la restaura con genio). Probado en sway con OpenGL por software; falta verlo en la GT 710
+- [x] V29. (creador, 2026-12-24) El efecto genio nuevo en TODOS los equipos: también sin 3D (máquinas virtuales) y en el nivel «Mínimo». Medido a 1080p sin 3D: 56 fps con 1–2 núcleos, 50 fps con la ventana casi a pantalla completa. Solo se apaga con «Reducir movimiento». Falta verlo en VirtualBox
 - [~] V18. (foto del creador, 2026-12-23, instalando la 0.9.32 en la GT 710) Icono del instalador con un cuadro blanco detrás en el Dock. No se reproduce por software ni por OpenGL (Qt 6.4 y 6.12, todos los tamaños); parece de la gráfica. En la 0.9.33 ese icono es otro y se carga ya convertido a imagen. Falta ver si pasa con algún icono en el PC ya instalado
 - [x] V19. (misma foto) Filo muy blanco en las ventanas oscuras sobre fondo claro: corregido en la 0.9.33, comprobado con antes/después. También el punto de «Requisitos» del instalador, a la altura de la primera línea
-- [~] V1. Ajustes: a veces se queda mal al abrir algo.
+- [x] V1. Ajustes: a veces se quedaba mal al abrir algo. Encontrado y corregido: un menú desplegable abierto se quedaba flotando al cambiar de página o de tamaño; la barra lateral dejaba un hueco donde va la cuenta; una página podía abrirse ya desplazada. Probadas las 24 páginas cambiando muy deprisa. Si vuelve a pasar, hace falta una foto
 - [x] V2. Redimensionar ventanas: el puntero desaparecía justo en el borde (al tema le faltaban ew-resize/ns-resize) y la Terminal tapaba medio borde.
 - [x] V3. Aviso de actualizaciones: al pulsarlo, abrir la Terminal con la orden de actualizar y que pida la contraseña.
 - [x] V4. Máquina virtual: tras reiniciar, la pantalla de bloqueo/inicio no usa la resolución elegida por el usuario (sale otra); tiene que ser la misma
 - [x] V12. En la VM, al elegir motor Hyprland y «equipo físico», devuelve al inicio de sesión: nunca debe pasar (volver solo a sway y avisar)
 - [x] V13. bspwm (Dotfiles): no van los atajos con Comando (⌘/Súper). Ojo: VirtualBox en Mac usa ⌘ izquierdo como «tecla anfitrión» y se la queda
-- [~] V10. (hecho en BC, GTK 3 y Qt; faltan las X11 en sway sin 3D: sway no puede recortarlas) GRAVÍSIMO (creador): Mousepad sin bordes redondeados; TODAS las ventanas deben llevarlos, también las que no son de BC y sin 3D
+- [x] V10. (creador) TODAS las ventanas con bordes redondeados: hecho en BC, GTK 3 y Qt; con 3D, en todas. [descartado] Las X11 en sway sin 3D: sway no sabe recortarlas
 - [x] V11. Menú de arranque (GRUB): estilo más profesional; sale en un recuadro de 800×600 con ondas azules en medio de una pantalla de 1920×1080 → a pantalla completa y sobrio
 - [x] V14. Los USB no salen en Archivos al conectarlos ni en el escritorio: como en macOS (Ubicaciones con expulsar, unidad en el escritorio, desaparece al quitarlo)
 - [x] V5. Textos cortados en Ajustes, Spotlight y en todo el sistema: que no salga nada cortado (repaso con detector automático, castellano e inglés, varios anchos)

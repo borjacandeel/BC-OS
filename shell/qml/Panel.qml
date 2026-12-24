@@ -106,8 +106,8 @@ LayerWindow {
     function minimizeNow(id) {
         if (id === undefined || id < 0 || isNaN(id)) id = Sway.focusedId
         const w = Sway.windows.find(x => x.id === id)
-        // Sin GPU (máquinas virtuales) sin genio: capturar la ventana y dibujar una capa a pantalla completa cuesta tanto
-        // que VirtualBox enseñaba fotogramas a medias (cortes). Se minimiza al instante, como «Reducir movimiento».
+        // También sin GPU (máquinas virtuales): la capa ocupa solo la zona del efecto y se repinta lo que cambia. Antes iba a
+        // pantalla completa y VirtualBox enseñaba fotogramas a medias. Medido sin 3D a 1080p: 50–56 fps con 1–2 núcleos
         if (!w) return
         if (UiState.classic || w.rectW <= 0) { Sway.minimizeWindow(w.id); return }
         const sc = screenOf(w), fr = Sway.frameOf(w, sc.width)

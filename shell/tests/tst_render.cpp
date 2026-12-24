@@ -55,7 +55,7 @@ private slots:
         auto *e = RenderEngine::instance(); e->reload();
         QCOMPARE(e->tier(), QString("eficiente"));
         QCOMPARE(e->source(), QString("local"));
-        QVERIFY(!e->lens()); QVERIFY(!e->genie()); QVERIFY(!e->scaleAnimations());
+        QVERIFY(!e->lens()); QVERIFY(e->genie()); QVERIFY(!e->scaleAnimations());
     }
     void leeLaCache() {
         writeCache(R"({"nivel":"minimo","gpus":[{"fabricante":"VMware","controlador":"vmwgfx"}],"parametros":{"vidrio_lente":false,"vidrio_blur_px":18,"sombras":0,"animaciones":0.7,"translucidez":false}})");

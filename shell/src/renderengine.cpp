@@ -109,7 +109,7 @@ static QString compositorNow() {
 static QJsonObject localParams(int n, bool gpuReal) {
     struct P { bool lente, aberr; int blur; bool transl; int sombras; double anim; bool genio; int tex, capas, cbs, cbp; };
     static const P t[5] = {
-        {false, false, 18, false, 0, 0.70, false, 96, 1, 0, 0},     // mínimo
+        {false, false, 18, false, 0, 0.70, true, 96, 1, 0, 0},     // mínimo
         {false, false, 22, true, 1, 0.85, true, 160, 2, 4, 1},     // eficiente
         {true, false, 26, true, 1, 1.0, true, 256, 4, 5, 2},        // equilibrado
         {true, true, 30, true, 2, 1.0, true, 384, 6, 6, 2},         // alto
@@ -121,7 +121,7 @@ static QJsonObject localParams(int n, bool gpuReal) {
     return QJsonObject{
         {"backend", gpuReal ? "opengl" : "software"}, {"vidrio_lente", p.lente}, {"vidrio_aberracion", p.aberr},
         {"vidrio_blur_px", p.blur}, {"vidrio_blur_real", hypr && p.cbs > 0}, {"translucidez", p.transl},
-        {"sombras", p.sombras}, {"animaciones", p.anim}, {"genio", p.genio && gpuReal}, {"antialias", n >= 2},
+        {"sombras", p.sombras}, {"animaciones", p.anim}, {"genio", p.genio}, {"antialias", n >= 2},
         {"texturas_mb", p.tex}, {"capas_offscreen", p.capas}, {"compositor_blur_size", fx ? p.cbs : 0},
         {"compositor_blur_passes", fx ? p.cbp : 0}, {"compositor_sombras", fx && p.sombras > 0},
         {"compositor_animaciones", hypr && n >= 1}, {"radio_esquinas", 12}};

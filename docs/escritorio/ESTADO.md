@@ -53,7 +53,7 @@ disponible en el login como **«BC clásico»**.
    - Arranca cuando el primer fotograma ha salido en pantalla (`frameSwapped`), no a los 70 ms: en gráficas lentas la ventana desaparecía antes y el efecto empezaba por la mitad. Cada paso tiene un tope de 34 ms: un atasco alarga la animación, no la corta.
    - La duración (600 ms; restaurar, 520) no se recorta por el nivel gráfico. Apple no publica la suya: es estimada.
    - Varios monitores: va en la pantalla de la ventana y hacia el Dock de esa pantalla. Con el Dock a un lado, el embudo es horizontal.
-   - `bc-ctl restore` restaura la última minimizada. Sin GPU (máquinas virtuales sin 3D) sigue el encogido sencillo.
+   - `bc-ctl restore` restaura la última minimizada. También sin GPU (`GenieItem`, fila a fila en C++): 50–56 fps a 1080p con 1–2 núcleos. Cada genio anota sus fotogramas en el registro («genio: N fotogramas…») y `bc-diagnostico` los recoge.
 
 ## Estado por componente
 | # | Componente | Estado |
@@ -245,4 +245,4 @@ el modo de una salida virtual).
   `OnFailure=graphical.target`. Si BC OS está cifrado, pide antes su contraseña.
 - `Sway.frameOf()` quita el margen transparente de las ventanas de BC (32 px; 18 la Terminal) antes de llamar a grim; las esquinas se
   recortan con alfa en `GenieMesh::rounded` y en `image://redonda/encaja/…` (Dock).
-- El genio pasa a estar activo en el nivel «Eficiente» (malla en la GPU, capa del tamaño justo). Sigue apagado en «Mínimo» y sin GPU.
+- El genio está activo en todos los niveles y también sin GPU; solo lo apaga «Reducir movimiento».

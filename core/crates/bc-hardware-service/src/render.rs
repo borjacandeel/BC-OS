@@ -527,9 +527,9 @@ pub fn parametros(n: Nivel, compositor: &str, gpu_real: bool) -> Parametros {
         Nivel::Ultra => (true, true, 32, true, 2, 1.0, true, 512, 8, (10, 3)),
         Nivel::Alto => (true, true, 30, true, 2, 1.0, true, 384, 6, (6, 2)),
         Nivel::Equilibrado => (true, false, 26, true, 1, 1.0, true, 256, 4, (5, 2)),
-        // El genio va en la GPU (una malla de 200 vértices en una capa del tamaño justo): también en gráficas lentas
+        // El genio va en todos los niveles: con GPU es una malla de vértices; sin ella, C++ fila a fila (shell/src/genieitem.cpp)
         Nivel::Eficiente => (false, false, 22, true, 1, 0.85, true, 160, 2, (4, 1)),
-        Nivel::Minimo => (false, false, 18, false, 0, 0.7, false, 96, 1, (0, 0)),
+        Nivel::Minimo => (false, false, 18, false, 0, 0.7, true, 96, 1, (0, 0)),
     };
     Parametros {
         nivel: n,
@@ -541,7 +541,7 @@ pub fn parametros(n: Nivel, compositor: &str, gpu_real: bool) -> Parametros {
         translucidez: transl,
         sombras,
         animaciones: anim,
-        genio: genio && gpu_real,
+        genio,
         antialias: n >= Nivel::Equilibrado,
         texturas_mb: tex,
         capas_offscreen: capas,
@@ -765,7 +765,7 @@ mod tests {
         assert_eq!(p.simd, vec!["neon"]);
         assert!(
             j.contains("\"backend\":\"software\"")
-                && j.contains("\"genio\":false")
+                && j.contains("\"genio\":true")
                 && j.contains("\"vidrio_lente\":false")
         );
     }
@@ -909,7 +909,7 @@ mod tests {
         let s = parametros(Nivel::Alto, "sway", true);
         assert!(!s.vidrio_blur_real && s.compositor_blur == (0, 0) && !s.compositor_sombras);
         let x = parametros(Nivel::Minimo, "x11", false);
-        assert!(!x.translucidez && x.sombras == 0 && !x.genio);
+        assert!(!x.translucidez && x.sombras == 0 && x.genio);
         assert_eq!(Nivel::desde_str(" Equilibrado\n"), Some(Nivel::Equilibrado));
     }
 

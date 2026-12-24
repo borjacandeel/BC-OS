@@ -21,7 +21,8 @@ AppWindow {
         pageIn.dir = nav && fwd.length > 0 && fwd[0] === prevPage ? -1 : 1
         if (!Theme.reduced) pageIn.restart()
         if (!nav) { back = back.concat([prevPage]).slice(-20); fwd = [] } prevPage = page
-        pageFlick.contentY = 0
+        pageFlick.cancelFlick(); pageFlick.contentY = 0      // si seguía el impulso, la página nueva se abría ya desplazada
+        popMenu.up = false
         if (page === 1) Quick.scanAudio()
         else if (page === 23) Fingerprints.refresh()
         else if (page === 18) Quick.scanStorage()
@@ -273,6 +274,10 @@ AppWindow {
             anchor = src.mapToItem(popMenu, src.width, src.height / 2); cur = Math.max(0, current)
             up = true; popM.forceActiveFocus()
         }
+        // Como en macOS: se cierra al cambiar de página o de tamaño, o al pasar a otra app (se quedaba flotando, lejos de su botón)
+        onWidthChanged: up = false
+        onHeightChanged: up = false
+        Connections { target: win; function onActiveChanged() { if (!win.active) popMenu.up = false } }
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: popMenu.up = false; onWheel: (w) => w.accepted = true }
         // La opción elegida queda justo sobre el botón; sin salirse nunca de la ventana
         MenuPopup { id: popM; solid: true
@@ -421,8 +426,13 @@ AppWindow {
                         opacity: Theme.edge(sideFlick, y, height)
                         required property var modelData
                         function reveal() { if (!sel) return
-                            if (y + height + 8 > sideFlick.contentY + sideFlick.height) sideFlick.contentY = Math.min(sideFlick.contentHeight - sideFlick.height, y + height + 8 - sideFlick.height)
-                            else if (y < sideFlick.contentY) sideFlick.contentY = Math.max(0, y - 57) }
+                            const fits = (c) => y >= c && y + height + 8 <= c + sideFlick.height
+                            let c = sideFlick.contentY
+                            if (y + height + 8 > c + sideFlick.height) c = Math.min(sideFlick.contentHeight - sideFlick.height, y + height + 8 - sideFlick.height)
+                            else if (y < c) c = Math.max(0, y - 57)
+                            // Nunca a medio esconder la cuenta: dejaba un hueco vacío bajo el buscador
+                            if (c > 0 && c < 57 && win.query.trim() === "") c = fits(0) ? 0 : Math.min(57, sideFlick.contentHeight - sideFlick.height)
+                            sideFlick.contentY = c }
                         Connections { target: revealT; function onTriggered() { sr.reveal() } }
                         onSelChanged: revealT.restart()
                         readonly property bool sel: !modelData.sep && !modelData.hit && modelData.idx === (win.query.trim() === "" ? win.sidePage : win.page)
@@ -555,7 +565,7 @@ AppWindow {
                         Rectangle { x: parent.width - 14; y: 54; width: 10; height: 21; radius: 5; color: Qt.rgba(0, 0, 0, 0.55) }
                         Item { anchors.bottom: parent.bottom; width: parent.width; height: 28; clip: true
                                Rectangle { y: -30; width: parent.width; height: 58; radius: 12; color: Theme.dark ? "#1E1E21" : "#E6DFD8" }
-                               Text { x: 16; y: 14; text: qsTr("Bienvenido a BC OS"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.Bold } }
+                               Text { x: 16; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Bienvenido a BC OS"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.Bold } }
                     }
                     GSlider { anchors.right: parent.right; anchors.rightMargin: 34; y: 201; width: 219; dots: 3
                               value: Settings.glassTint; onMoved: (v) => Settings.glassTint = v }

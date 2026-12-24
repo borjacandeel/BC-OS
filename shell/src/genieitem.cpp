@@ -37,10 +37,14 @@ static inline quint32 scalePx(quint32 a, int w) {   // multiplica por w/256 (cob
     return rb | ag;
 }
 
+QTransform GenieItem::toScreen() const {
+    return m_side == GenieShape::Left ? QTransform(0, 1, -1, 0, 0, 0) : m_side == GenieShape::Right ? QTransform(0, 1, 1, 0, 0, 0) : QTransform();
+}
+
 QRect GenieItem::box() const {
     if (m_img.isNull() || m_from.width() < 2 || m_from.height() < 2) return {};
-    const GenieShape g(m_from, m_target, m_icon, m_p);
-    const int top = qMax(0, int(qFloor(g.top))), bottom = int(qCeil(g.bottom));
+    const GenieShape g(m_from, m_target, m_icon, m_p, m_side);
+    const int top = int(qFloor(g.top)), bottom = int(qCeil(g.bottom));
     const int left = int(qFloor(qMin(g.x0, g.fx))) - 2, right = int(qCeil(qMax(g.x0 + g.w, g.fx + g.fw))) + 2;
     return bottom > top && right > left ? QRect(left, top, right - left, bottom - top) : QRect();
 }
@@ -52,8 +56,8 @@ void GenieItem::paint(QPainter *painter) {
     painter->fillRect(painter->hasClipping() ? painter->clipBoundingRect() : QRectF(0, 0, width(), height()), Qt::transparent);
     painter->restore();
     if (m_img.isNull() || m_from.width() < 2 || m_from.height() < 2) return;
-    const GenieShape g(m_from, m_target, m_icon, m_p);
-    const qreal W = m_from.width(), H = m_from.height();
+    const GenieShape g(m_from, m_target, m_icon, m_p, m_side);
+    const qreal W = g.w, H = g.h;
     const QRect zone = box();
     if (zone.isEmpty()) return;
     const int left = zone.x(), top = zone.y(), right = left + zone.width(), bottom = top + zone.height();
@@ -63,7 +67,8 @@ void GenieItem::paint(QPainter *painter) {
     // muestrear por fotograma y casi sin promedios (antes hasta 12 muestras por píxel): mucho más fluido por software
     const QSize ls(qMax(1, qRound(W)), qMax(1, qRound(H)));
     if (m_small.size() != ls || m_smallKey != m_img.cacheKey()) {
-        m_small = (m_img.size() == ls ? m_img : m_img.scaled(ls, Qt::IgnoreAspectRatio, Qt::SmoothTransformation))
+        const QImage in = m_side ? m_img.transformed(toScreen().inverted()) : m_img;
+        m_small = (in.size() == ls ? in : in.scaled(ls, Qt::IgnoreAspectRatio, Qt::SmoothTransformation))
                       .convertToFormat(QImage::Format_ARGB32_Premultiplied);
         m_smallKey = m_img.cacheKey();
     }
@@ -113,5 +118,6 @@ void GenieItem::paint(QPainter *painter) {
             dst[x - left] = c;
         }
     }
+    if (m_side) painter->setTransform(toScreen(), true);
     painter->drawImage(QPointF(left, top), m_frame, QRectF(0, 0, fw, fh));
 }

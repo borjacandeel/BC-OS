@@ -43,7 +43,7 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
 - **Spotlight**: apps, archivos, cálculos y acciones.
 - **Aplicaciones**: sugerencias, categorías, cuadrícula o lista con desplazamiento continuo y búsqueda.
 - **Mission Control** con escritorios («+», arrastrar ventanas entre escritorios) y **selector de apps**.
-- Minimizar al Dock con **efecto genio**.
+- Minimizar al Dock con **efecto genio**, en todos los equipos (también sin 3D).
 - **Control Center** (Wi-Fi, Bluetooth, red, Concentración, mosaico, aspecto, captura, bloqueo, portapapeles, brillo, sonido, reproducción) y **Centro de notificaciones** (historial, tiempo, baterías y calendario).
 - **Archivos** como el Finder: barra lateral de borde a borde, vistas de iconos/lista/columnas/galería, agrupar, compartir, Vista rápida, etiquetas, pestañas, barra de ruta y búsqueda.
 - **Calendario** con día, semana, mes y año, calendarios por colores y festivos de España.
@@ -610,7 +610,7 @@ Comparación con los tiempos de macOS (fuentes públicas):
 |---|---|---|
 | Curva | muelles (SwiftUI `.smooth` por defecto, 0,5 s; `.spring` respuesta 0,55) | los mismos muelles, calculados exactos |
 | Mission Control (`expose-animation-duration`) | 0,2–0,5 s | 0,45 s |
-| Minimizar con genio / restaurar | ≈ 0,55 s / ≈ 0,48 s | 0,55 s / 0,48 s |
+| Minimizar con genio / restaurar | ≈ 0,55 s / ≈ 0,48 s | 0,60 s / 0,52 s |
 | Retardo al mostrar el Dock oculto (`autohide-delay`) | 0,5 s | 0,5 s |
 
 60 Hz; se reproduce con `python3 tools/bench/curvas.py`. Banco de fotogramas reales del shell:

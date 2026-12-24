@@ -69,8 +69,7 @@ Window {
     function minimizeAnimated() {
         if (Theme.reducedMotion) { WindowControl.minimize(); return }
         // Golden Gate: el panel hace el efecto genio hacia el Dock (captura la ventana y la minimiza)
-        // Con GPU: el panel hace el genio de verdad; por software (máquinas virtuales) la propia ventana se encoge y cae
-        // hacia el Dock dentro de su superficie, que es barato y no necesita capturas
+        // Si no puede (estilo clásico…), la propia ventana se encoge hacia el Dock dentro de su superficie
         if (Theme.gg && Render.genie && Launcher.run("bc-ctl", ["minimize"])) return
         // Su miniatura para el Dock (lo que deja ver macOS de una ventana minimizada): una imagen pequeña, una sola vez
         const k = Math.min(1, 480 / Math.max(1, frame.width))
