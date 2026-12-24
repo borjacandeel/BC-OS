@@ -28,6 +28,7 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 - **Volumen de cada app** en el Centro de control ▸ Sonido y en Ajustes ▸ Sonido; un clic en su icono la silencia.
 - **Los avisos se quitan deslizándolos** a la derecha, con el ratón o con dos dedos, y los demás suben a ocupar su sitio.
 - **Menús como los de macOS**: se manejan con flechas, letras, Intro y Esc; en Ajustes se puede pulsar, arrastrar hasta la opción y soltar; y al ir en diagonal hacia un submenú ya no se cierra.
+- **Spotlight** no se para al escribir y pone primero lo que se llama como lo que buscas («aj» → Ajustes del Sistema).
 - **Vista previa**: pellizca para ampliar justo donde están los dedos (o Ctrl y la rueda).
 - **Bloq Mayús** se avisa en los campos de contraseña, y lo que eliges en un menú parpadea antes de cerrarse.
 - Las apps sin icono propio salen con una baldosa del mismo estilo que las demás.

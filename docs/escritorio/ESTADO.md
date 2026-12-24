@@ -274,4 +274,6 @@ el modo de una salida virtual).
 - **Foco**: `Loader` es un ámbito de foco; sin `focus: true` en `popLoader`, Esc no llegaba a los paneles.
 - **`RoundView`**: recorta una imagen con la curva de la ventana usando nodos de imagen y opacidad por píxel de borde; vale con y sin gráfica.
 - **`window-shadow.png`**: la sombra sigue 5 px por debajo del marco; antes el hueco era 1 px más grande que la ventana. Lo vigila `bordes_limpios`.
+- **Spotlight**: las filas viven en un `ListModel` y solo cambian de contenido (con una lista de JS, cada tecla las rehacía); se crean cuatro y luego
+  dos por fotograma. Los iconos ajenos se dibujan en segundo plano: la primera vez cuestan 10–30 ms cada uno en un equipo lento.
 - **Cabeceras privadas de Qt**: Ubuntu define `Qt6::GuiPrivate` sin ellas; CMake prueba a compilar antes de usarlas.

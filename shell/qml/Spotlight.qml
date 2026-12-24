@@ -14,7 +14,8 @@ Item {
     width: listW + (wide ? px(300) : 0)
     Behavior on width { enabled: sp.visible; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
     // Como en macOS 27: la lista de resultados tiene un alto máximo y se desplaza por dentro
-    readonly property real listH: Math.max(wide ? px(250) : 0, Math.min(list.contentHeight, px(420)))
+    readonly property real listH: Math.max(wide ? px(250) : 0, Math.min(rowsH, px(420)))
+    readonly property real rowsH: results.slice(0, 14).reduce((h, r) => h + (r.kind === "header" ? px(26) : px(60)), 0)
     height: barH + (results.length ? px(12) + listH + px(16) : 0)
     property var results: []
     property int selected: 0
@@ -45,6 +46,11 @@ Item {
         const nq = norm(q)
         for (const a of actions) if (a.k.some(k => k.indexOf(nq) === 0 || nq.indexOf(k) === 0) || norm(a.t).indexOf(nq) >= 0) out.push({ kind: "action", title: a.t, sub: qsTr("Acción del sistema"), cmd: a.c })
         for (const f of Quick.fileResults) out.push({ kind: "file", title: f.name, sub: f.parent, path: f.path, dir: f.dir })
+        // El mejor resultado es el que se llama como lo escrito: empieza así, luego alguna palabra empieza así, luego el resto
+        const rank = r => { if (r.kind === "calc") return -1; const t = norm(r.title); return t.indexOf(nq) === 0 ? 0 : (" " + t).indexOf(" " + nq) >= 0 ? 1 : 2 }
+        let best = 0
+        for (let i = 1; i < out.length; i++) if (rank(out[i]) < rank(out[best])) best = i
+        if (best > 0) out.unshift(out.splice(best, 1)[0])
         // Secciones como en macOS: «Mejor resultado» y luego cada tipo con su encabezado
         const names = { calc: qsTr("Calculadora"), app: qsTr("Aplicaciones"), action: qsTr("Acciones"), file: qsTr("Documentos") }
         const grouped = []
@@ -194,15 +200,27 @@ Item {
             }
         }
     }
+    // Las filas se conservan al escribir y solo cambian de contenido: rehacerlas en cada tecla costaba varios fotogramas
+    ListModel { id: rows }
+    function syncRows() {
+        const n = Math.min(results.length, 14)
+        if (rows.count > n) rows.remove(n, rows.count - n)
+        for (let k = rows.count ? 2 : 4; k > 0 && rows.count < n; k--) rows.append({})
+        if (rows.count < n) moreRows.restart()
+    }
+    Timer { id: moreRows; interval: 8; onTriggered: sp.syncRows() }   // las que faltan, dos por fotograma: ninguna tecla espera
+    onResultsChanged: syncRows()
     ListView {
         id: list
         y: sp.barH + px(20); x: px(8); width: sp.listW - px(20); height: sp.listH
         clip: true; boundsBehavior: Flickable.StopAtBounds; highlightMoveDuration: Theme.tFast
         interactive: contentHeight > height
-        model: sp.results.slice(0, 14)
+        model: rows
+        cacheBuffer: px(120)
         delegate: Rectangle {
-            required property var modelData
+            id: line
             required property int index
+            readonly property var modelData: sp.results[index] || ({ kind: "header", title: "" })
             readonly property bool header: modelData.kind === "header"
             width: list.width; height: header ? px(26) : px(60); radius: px(16)
             Text { visible: parent.header; x: px(12); anchors.bottom: parent.bottom; anchors.bottomMargin: px(3); text: parent.modelData.title
@@ -210,19 +228,27 @@ Item {
             // macOS 27: la fila elegida se aclara (no se pinta en azul); título arriba y detalle gris debajo
             color: index === sp.selected && !header ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.07)) : "transparent"
             Image { visible: modelData.kind === "app"; x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width
-                    source: Theme.app(modelData.iconPath || ":/BCShell/apps/application-default.svg"); sourceSize: Qt.size(96, 96); smooth: true; mipmap: true }
-            LiveIcon { visible: live && modelData.kind === "app"; x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width; appId: modelData.id || "" }
+                    source: visible ? Theme.app(modelData.iconPath || ":/BCShell/apps/application-default.svg") : ""; sourceSize: Qt.size(96, 96); smooth: true; mipmap: true
+                    asynchronous: true }   // la primera vez hay que dibujar cada icono ajeno: hasta 30 ms por icono
+            Loader { active: line.modelData.kind === "app" && /^bc-(calendar|clock)\b/.test(line.modelData.id || ""); x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width
+                     sourceComponent: LiveIcon { width: px(40); height: width; appId: line.modelData.id || "" } }
             readonly property bool pic: modelData.kind === "file" && /\.(jpe?g|png|webp|gif|bmp|svg)$/i.test(modelData.title)
             Image { id: th; visible: parent.pic && status === Image.Ready; x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width; fillMode: Image.PreserveAspectFit
                     asynchronous: true; smooth: true; source: parent.pic ? Quick.mini(modelData.path) : ""; sourceSize: Qt.size(96, 96) }
-            Rectangle { visible: modelData.kind !== "app" && !parent.header && !th.visible; x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width; radius: px(10)
-                        color: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06)
-                        Icon { anchors.centerIn: parent; size: px(22); color: Theme.label
-                               name: modelData.kind === "file" ? (modelData.dir ? "folder-symbolic"
-                                     : /\.(jpe?g|png|webp|gif|bmp|svg)$/i.test(modelData.title) ? "folder-pictures-symbolic"
-                                     : /\.(mp3|flac|ogg|wav|m4a)$/i.test(modelData.title) ? "folder-music-symbolic"
-                                     : /\.(mp4|mkv|webm|mov)$/i.test(modelData.title) ? "folder-videos-symbolic" : "folder-documents-symbolic")
-                                   : modelData.kind === "calc" ? "view-grid-symbolic" : "preferences-system-symbolic" } }
+            Loader {
+                active: line.modelData.kind !== "app" && !line.header && !th.visible
+                x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width
+                sourceComponent: Rectangle {
+                    readonly property var r: line.modelData
+                    radius: px(10); color: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06)
+                    Icon { anchors.centerIn: parent; size: px(22); color: Theme.label
+                           name: r.kind === "file" ? (r.dir ? "folder-symbolic"
+                                 : /\.(jpe?g|png|webp|gif|bmp|svg)$/i.test(r.title) ? "folder-pictures-symbolic"
+                                 : /\.(mp3|flac|ogg|wav|m4a)$/i.test(r.title) ? "folder-music-symbolic"
+                                 : /\.(mp4|mkv|webm|mov)$/i.test(r.title) ? "folder-videos-symbolic" : "folder-documents-symbolic")
+                               : r.kind === "calc" ? "view-grid-symbolic" : "preferences-system-symbolic" }
+                }
+            }
             Column {
                 visible: !parent.header; x: px(66); anchors.verticalCenter: parent.verticalCenter; width: parent.width - px(80); spacing: px(1)
                 Text { width: parent.width; elide: Text.ElideRight; text: modelData.title; color: Theme.label; font.family: Theme.font
