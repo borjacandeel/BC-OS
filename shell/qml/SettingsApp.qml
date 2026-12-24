@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import BCShell
 
 // Ajustes del Sistema como en macOS 27: barra lateral de 275 con símbolos en teselas oscuras, «General» con tarjeta y
@@ -646,7 +647,7 @@ AppWindow {
                                 readonly property bool sel: Settings.iconStyle === modelData.v
                                 width: isT.implicitWidth; height: 52
                                 Rectangle { visible: is.sel; anchors.horizontalCenter: parent.horizontalCenter; y: -4; width: 38; height: 38; radius: 12; color: "transparent"; border.width: 3; border.color: Theme.accent }
-                                Image { anchors.horizontalCenter: parent.horizontalCenter; y: -2; width: 34; height: 34; sourceSize: Qt.size(96, 96); smooth: true; mipmap: true
+                                Image { anchors.horizontalCenter: parent.horizontalCenter; y: -2; width: 34; height: 34; sourceSize: Qt.size(34, 34); smooth: true; mipmap: true
                                         source: Quick.mini(":/BCShell/apps/system-file-manager.svg", is.modelData.v === "" ? "" : "" + AppConfig.accent) }
                                 Text { id: isT; y: 36; text: is.modelData.t; font.family: Theme.fontFamily; font.pixelSize: 11
                                        font.weight: is.sel ? Font.DemiBold : Font.Normal; color: is.sel ? Theme.textPrimary : Theme.textSecondary }
@@ -843,7 +844,12 @@ AppWindow {
                                         property bool full: false
                                         onStatusChanged: if (status === Image.Error && !full) full = true
                                         source: win.page !== 8 ? "" : full ? "file://" + parent.path : "file:///usr/share/bc/wallpapers/mini/" + modelData
-                                        sourceSize: Qt.size(340, 192); fillMode: Image.PreserveAspectCrop; asynchronous: true
+                                        // Al tamaño justo de la casilla (con la escala de la pantalla): nítida y sin reescalar al desplazar
+                                        property int px: 0
+                                        readonly property int need: win.resizing ? 0 : Math.ceil(parent.width * Math.max(1, Screen.devicePixelRatio))
+                                        onNeedChanged: if (need > 0) px = need
+                                        Component.onCompleted: if (px === 0) px = need > 0 ? need : 340
+                                        sourceSize: Qt.size(px, Math.ceil(px * 10 / 16)); fillMode: Image.PreserveAspectCrop; asynchronous: true
                                         Rectangle { anchors.fill: parent; z: -1; color: Theme.tileFill } }
                                 // Esquinas redondeadas sin máscara: un marco del color de la ventana tapa las esquinas de la foto
                                 Rectangle { anchors.fill: wimg; anchors.margins: -10; radius: 10 + (parent.sel ? 6 : 9); color: "transparent"; border.width: 10

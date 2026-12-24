@@ -388,6 +388,10 @@ bool RenderEngine::eventFilter(QObject *o, QEvent *e) {
         w->setProperty("_bcExposedSize", sz);
         w->setProperty("_bcExposeCount", w->property("_bcExposeCount").toInt() + 1);
         if (s_exposeFilter && was && now && prevSize.toSize() == sz) return true;   // repetido: nada que redibujar
+        // Cambio de tamaño por software: Qt dibuja en el acto con cada «expose» y otra vez al recolocarse los elementos.
+        // Al arrastrar un borde eran hasta 118 dibujados por segundo de la ventana entera en una pantalla de 60 Hz. Se pide
+        // un único dibujado, al ritmo de la pantalla, con el último tamaño recibido.
+        if (s_exposeFilter && was && now && software()) { w->update(); return true; }
     }
     return QObject::eventFilter(o, e);
 }

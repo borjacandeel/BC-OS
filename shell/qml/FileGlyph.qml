@@ -46,13 +46,12 @@ Item {
     }
     // Con algo dentro asoman los papeles, como en macOS
     readonly property bool full: kind === "carpeta" && special === "" && path !== "" && Quick.folderHasItems(path)
-    readonly property real dpr: Screen.devicePixelRatio > 0 ? Screen.devicePixelRatio : 1
 
     Image {
         anchors.centerIn: parent
         width: Math.min(root.width, root.height * 1.0); height: width
         source: root.special !== "" ? root.special : root.mimeIcon !== "" ? root.mimeIcon : "qrc:/BCShell/apps/" + (root.full ? "folder-full" : root.names[root.kind] || "text-x-generic") + ".svg"
-        sourceSize: Qt.size(Math.ceil(width * root.dpr / 16) * 16, Math.ceil(width * root.dpr / 16) * 16)
+        sourceSize: Qt.size(Math.round(width), Math.round(width))     // exacto (Qt lo multiplica por la escala): nítido y sin reescalar al desplazar
         asynchronous: true         // el primer dibujo de cada icono va en otro hilo; los ya vistos salen al instante de la caché
         fillMode: Image.PreserveAspectFit
         smooth: true
@@ -66,7 +65,7 @@ Item {
         x: root.emblem === "alias" ? root.width / 2 - root.height / 2 + root.height * 0.04 : root.width / 2 + root.height / 2 - width - root.height * 0.04
         y: root.height - height - root.height * 0.04
         source: root.emblem === "alias" ? "qrc:/BCShell/apps/emblem-symbolic-link.svg" : root.emblem === "lock" ? "qrc:/BCShell/apps/emblem-readonly.svg" : ""
-        sourceSize: Qt.size(Math.ceil(width * root.dpr), Math.ceil(width * root.dpr))
+        sourceSize: Qt.size(Math.ceil(width), Math.ceil(width))
         smooth: true
     }
 }

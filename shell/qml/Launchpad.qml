@@ -150,15 +150,16 @@ Item {
             width: cell.row ? cell.width : px(100); height: cell.row ? cell.height : px(97); radius: px(cell.row ? 8 : 16)
             color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.09)
         }
-        // Al pasar una app por encima, aparece el fondo de carpeta (como macOS)
-        Rectangle {
+        // Al pasar una app por encima, aparece el fondo de carpeta (como macOS). Lo que casi nunca se ve (este fondo, la
+        // cuadrícula de carpeta, ✕, icono vivo) solo se crea si hace falta: abrir con 35 apps lo creaba todo 35 veces
+        Loader { active: lp.dragApp !== null; anchors.centerIn: ic; sourceComponent: Rectangle {
             visible: opacity > 0
-            anchors.centerIn: ic; width: ic.width + px(12); height: width; radius: px(18)
+            width: ic.width + px(12); height: width; radius: px(18)
             color: Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.10)
             opacity: cell.dropHere && !cell.isFolder ? 1 : 0; scale: cell.dropHere ? 1.12 : 0.9
             Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
             Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSnappy } }
-        }
+        } }
         Item {
             id: ic
             x: cell.row ? px(10) : Math.round((cell.width - width) / 2); y: cell.row ? Math.round((cell.height - height) / 2) : px(1)
@@ -168,17 +169,19 @@ Item {
             Behavior on scale { NumberAnimation { duration: Theme.d(Theme.durHover); easing: Theme.springSmooth } }
             // Al tamaño exacto en pantalla: sin reescalar en cada fotograma del desplazamiento
             Image {
-                visible: !cell.isFolder && !live.visible; anchors.centerIn: parent; asynchronous: true
+                visible: !cell.isFolder && !live.active; anchors.centerIn: parent; asynchronous: true
                 // Los iconos traen su margen dentro: algo más grande para que el dibujo mida los 60
                 width: px(cell.row ? 32 : 68); height: width
                 sourceSize: Qt.size(width, height)
                 source: cell.app === null ? "" : (cell.app.iconPath ? Theme.app(cell.app.iconPath)
-                        : (Quick.iconPath("application-x-executable") !== "" ? Quick.mini(Quick.iconPath("application-x-executable")) : "qrc:/BCShell/apps/text-x-script.svg"))
+                        : (Theme.app(":/BCShell/apps/application-default.svg")))
             }
-            LiveIcon { id: live; visible: live.live && !cell.isFolder; anchors.centerIn: parent; width: px(cell.row ? 32 : 68); height: width; appId: cell.app !== null ? cell.app.id : "" }
+            Loader { id: live; anchors.centerIn: parent; width: px(cell.row ? 32 : 68); height: width
+                     active: cell.app !== null && !cell.isFolder && /^bc-(calendar|clock)(\.desktop)?$/.test(cell.app.id)
+                     sourceComponent: LiveIcon { appId: cell.app !== null ? cell.app.id : "" } }
             // Carpeta: cuadro translúcido con hasta 9 iconos en miniatura (3×3)
-            Rectangle {
-                visible: cell.isFolder; anchors.fill: parent; radius: Math.round(width * 0.24)
+            Loader { active: cell.isFolder; anchors.fill: parent; sourceComponent: Rectangle {
+                radius: Math.round(width * 0.24)
                 color: Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(1, 1, 1, 0.6)
                 border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.06)
                 Grid {
@@ -189,7 +192,7 @@ Item {
                                 sourceSize: Qt.size(width, height); source: modelData.iconPath ? Theme.app(modelData.iconPath) : "" }
                     }
                 }
-            }
+            } }
         }
         Text { x: cell.row ? px(50) : px(3); y: cell.row ? Math.round((cell.height - height) / 2) : px(69)
                width: cell.row ? Math.round(cell.width * 0.6) : cell.width - px(6)
@@ -197,9 +200,9 @@ Item {
                wrapMode: Text.Wrap; maximumLineCount: cell.row ? 1 : 2; lineHeight: 0.9   // los nombres largos, en dos líneas
                text: cell.entry !== null ? cell.entry.name : ""; color: Theme.label
                font.family: Theme.font; font.pixelSize: px(13); font.letterSpacing: Theme.letterSpacing }
-        Text { visible: cell.row; anchors.right: parent.right; anchors.rightMargin: px(12); y: Math.round((cell.height - height) / 2)
+        Loader { active: cell.row; anchors.right: parent.right; anchors.rightMargin: px(12); y: Math.round((cell.height - height) / 2); sourceComponent: Text {
                text: cell.app !== null ? lp.catName(cell.app.category) : cell.isFolder ? qsTr("Carpeta · %1 apps").arg(cell.entry.apps.length) : ""
-               color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(12) }
+               color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(12) } }
         MouseArea {
             id: am; anchors.fill: parent; preventStealing: lp.dragApp !== null
             property point p0
@@ -217,13 +220,12 @@ Item {
             onPressAndHold: if (lp.dragApp === null && !cell.suggestion && !cell.row) lp.editing = true
         }
         // ✕ para borrar (solo apps Flatpak)
-        Rectangle {
-            visible: lp.editing && !cell.suggestion && cell.app !== null && cell.app.flatpak === true
-            x: ic.x - px(6); y: ic.y - px(6); width: px(22); height: width; radius: width / 2
+        Loader { active: lp.editing && !cell.suggestion && cell.app !== null && cell.app.flatpak === true; x: ic.x - px(6); y: ic.y - px(6); sourceComponent: Rectangle {
+            width: px(22); height: width; radius: width / 2
             color: Theme.dark ? "#5A5A5E" : Theme.gray; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.25)
             Text { anchors.centerIn: parent; text: "✕"; color: "white"; font.pixelSize: px(11); font.weight: Font.Bold }
             MouseArea { anchors.fill: parent; anchors.margins: -px(4); onClicked: lp.removing = cell.app }
-        }
+        } }
     }
 
     Item {
@@ -415,7 +417,7 @@ Item {
                     Image {
                         id: fic; anchors.horizontalCenter: parent.horizontalCenter; y: px(6); width: px(62); height: width
                         sourceSize: Qt.size(width, height); asynchronous: true
-                        source: fc.modelData.iconPath ? Theme.app(fc.modelData.iconPath) : Quick.mini(Quick.iconPath("application-x-executable"))
+                        source: fc.modelData.iconPath ? Theme.app(fc.modelData.iconPath) : Quick.mini(":/BCShell/apps/application-default.svg")
                         opacity: lp.dragApp !== null && lp.dragApp.id === fc.modelData.id ? 0.25 : 1
                         scale: fma.pressed ? 0.9 : (fma.containsMouse ? 1.04 : 1)
                         Behavior on scale { NumberAnimation { duration: Theme.d(Theme.durHover) } }

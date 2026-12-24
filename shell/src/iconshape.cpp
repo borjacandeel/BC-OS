@@ -41,6 +41,16 @@ Shape study(const QImage &im) {
 }
 }
 
+// Dibuja el recorte «box» en «at». Al reducir, promediando todos los píxeles: QPainter solo mira los cuatro vecinos y un
+// icono de 512 px bajaba a 50 con dientes de sierra
+static void place(QPainter &p, const QRectF &at, const QImage &src, const QRect &box) {
+    const QSize to(std::max(1, int(std::ceil(at.width()))), std::max(1, int(std::ceil(at.height()))));
+    if (box.width() > to.width() * 1.1) {
+        const QImage small = src.copy(box).scaled(to, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        p.drawImage(at, small, small.rect());
+    } else p.drawImage(at, src, box);
+}
+
 QImage IconShape::plate(const QImage &icon, int side) {
     const QImage src = icon.convertToFormat(QImage::Format_ARGB32_Premultiplied);
     const Shape s = study(src);
@@ -63,7 +73,7 @@ QImage IconShape::plate(const QImage &icon, int side) {
         q.setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
         q.fillPath(path, src.pixelColor(s.box.center().x(), s.box.top() + s.box.height() / 12));
         const double grow = side * 0.013;
-        q.drawImage(body.adjusted(-grow, -grow, grow, grow), src, s.box);
+        place(q, body.adjusted(-grow, -grow, grow, grow), src, s.box);
         q.setCompositionMode(QPainter::CompositionMode_DestinationIn);
         QImage mask(side, side, QImage::Format_ARGB32_Premultiplied);
         mask.fill(Qt::transparent);
@@ -74,9 +84,12 @@ QImage IconShape::plate(const QImage &icon, int side) {
     } else {
         p.fillPath(path, g);
         QSizeF fit = QSizeF(s.box.size()).scaled(body.size() * 0.74, Qt::KeepAspectRatio);
+        // Dibujos que solo existen en pequeño (48 px o menos): casi a su tamaño, sin estirarlos hasta que se vean borrosos
+        const double most = std::max(1.2, body.width() * 0.42 / std::max(s.box.width(), s.box.height()));
+        if (fit.width() > s.box.width() * most) fit = QSizeF(s.box.size()) * most;
         QRectF at(QPointF(0, 0), fit);
         at.moveCenter(body.center());
-        p.drawImage(at, src, s.box);
+        place(p, at, src, s.box);
     }
     // Filo de luz, como el de los iconos del tema
     QLinearGradient rim(body.topLeft(), body.bottomLeft());

@@ -138,7 +138,7 @@ QString AppIndex::resolveIconUncached(const QString &name, const QStringList &ro
         roots << home + "/.local/share/icons" << "/usr/share/pixmaps";
     }
     for (const QString &r : roots)
-        for (const char *ext : {".svg", ".png"}) {
+        for (const char *ext : {".svg", ".svgz", ".png"}) {
             const QString p = r + '/' + name + ext;
             if (QFileInfo(p).isFile()) return p;
         }

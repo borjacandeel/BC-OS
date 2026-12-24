@@ -89,10 +89,20 @@ AppWindow {
         festCache[year] = r
         return r
     }
+    // Eventos por día, una sola pasada por lista (antes, cada una de las 42 casillas recorría todos los eventos)
+    property var _ix: ({ src: null })
+    function index(evs) {
+        if (_ix.src === evs) return _ix
+        const day = {}, multi = []
+        for (const e of evs) { (day[e.date] = day[e.date] || []).push(e); if (e.days > 1) multi.push({ ev: e, date: e.date, last: key(addDays(parse(e.date), e.days - 1)) }) }
+        _ix.src = evs; _ix.day = day; _ix.multi = multi
+        return _ix
+    }
     // Eventos visibles de un día: primero los de todo el día (los de varios días delante), luego por hora
     function dayEvents(k, evs, cals, fst) {
         const off = {}; for (const c of cals) if (!c.on) off[c.id] = true
-        const r = evs.filter(e => (e.date === k || (e.days > 1 && e.date < k && key(addDays(parse(e.date), e.days - 1)) >= k)) && !off[e.cal || "casa"])
+        const ix = index(evs)
+        const r = (ix.day[k] || []).concat(ix.multi.filter(e => e.date < k && e.last >= k).map(e => e.ev)).filter(e => !off[e.cal || "casa"])
         if (fst) { const n = fest(parseInt(k))[k]; if (n) r.push({ id: "f" + k, date: k, title: n, time: "", color: "#FF6961", readOnly: true }) }
         return r.sort((a, b) => (a.time ? 1 : 0) - (b.time ? 1 : 0) || (b.days || 1) - (a.days || 1) || String(a.time).localeCompare(String(b.time)))
     }
@@ -103,7 +113,7 @@ AppWindow {
         go(view === "dia" ? addDays(shown, n) : view === "semana" ? addDays(shown, 7 * n)
            : view === "ano" ? new Date(shown.getFullYear() + n, shown.getMonth(), 1) : new Date(shown.getFullYear(), shown.getMonth() + n, 1))
     }
-    function open(v, d) { if (d) shown = d; if (v !== view) { view = v; fadeIn.restart() } }
+    function open(v, d) { if (d) shown = d; if (v !== view) { body.opacity = 0; view = v } }
     // Evento nuevo en un popover que apunta al día (como el evento rápido del Calendario de macOS)
     function newEvent(item, k, hour) {
         editDate = k; titleIn.text = ""; newPop.allDay = hour === undefined; newPop.hh = hour === undefined ? 10 : hour; newPop.mm = 0; newPop.days = 1; newPop.dur = 60
@@ -152,25 +162,24 @@ AppWindow {
         signal picked(date d)
         readonly property int first: (new Date(month.getFullYear(), month.getMonth(), 1).getDay() + 6) % 7
         height: (heads ? rh : 0) + 6 * rh
-        Repeater {
-            model: mm.heads ? 7 : 0
-            T { required property int index; x: index * mm.cw; width: mm.cw; height: mm.rh; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-                text: win.dowNames[index]; color: Theme.textSecondary; font.pixelSize: mm.px; font.weight: Font.DemiBold }
+        MiniMonthItem {
+            anchors.fill: parent
+            year: mm.month.getFullYear(); month: mm.month.getMonth(); today: win.today.getFullYear() * 10000 + (win.today.getMonth() + 1) * 100 + win.today.getDate(); rowHeight: mm.rh
+            names: mm.heads ? win.dowNames : []
+            font.family: Theme.fontFamily; font.pixelSize: mm.px; font.weight: Font.DemiBold
+            primary: Theme.textPrimary; secondary: Theme.textSecondary; accent: win.todayRed
         }
-        Repeater {
-            model: 42
-            Item {
-                id: mc
-                required property int index
-                readonly property date d: new Date(mm.month.getFullYear(), mm.month.getMonth(), index - mm.first + 1)
-                readonly property bool inM: d.getMonth() === mm.month.getMonth()
-                readonly property bool isT: inM && d.toDateString() === win.today.toDateString()
-                x: (index % 7) * mm.cw; y: (mm.heads ? mm.rh : 0) + Math.floor(index / 7) * mm.rh; width: mm.cw; height: mm.rh
-                Rectangle { anchors.centerIn: parent; width: Math.min(mm.rh - 4, mm.cw - 2); height: width; radius: width / 2
-                            color: mc.isT ? win.todayRed : Theme.fillHover; visible: mc.isT || mcM.containsMouse }
-                T { anchors.centerIn: parent; text: mc.d.getDate(); font.pixelSize: mm.px; font.weight: Font.DemiBold
-                    color: mc.isT ? "white" : mc.inM && mc.index % 7 < 5 ? Theme.textPrimary : Theme.textSecondary; opacity: mc.inM ? 1 : 0.45 }
-                MouseArea { id: mcM; anchors.fill: parent; hoverEnabled: true; onClicked: mm.picked(mc.d) }
+        MouseArea {
+            id: mma
+            readonly property int row: Math.floor((mouseY - (mm.heads ? mm.rh : 0)) / mm.rh)
+            readonly property int col: Math.floor(mouseX / mm.cw)
+            readonly property bool ok: row >= 0 && row < 6 && col >= 0 && col < 7
+            readonly property date d: new Date(mm.month.getFullYear(), mm.month.getMonth(), row * 7 + col - mm.first + 1)
+            anchors.fill: parent; hoverEnabled: true; onClicked: if (ok) mm.picked(d)
+            Rectangle {
+                visible: mma.containsMouse && mma.ok && mma.d.toDateString() !== win.today.toDateString()
+                x: (mma.col + 0.5) * mm.cw - width / 2; y: (mm.heads ? mm.rh : 0) + (mma.row + 0.5) * mm.rh - height / 2
+                width: Math.min(mm.rh - 4, mm.cw - 2); height: width; radius: width / 2; color: Theme.fillHover
             }
         }
     }
@@ -268,6 +277,11 @@ AppWindow {
             id: body
             y: 52; width: parent.width; height: parent.height - 52
             sourceComponent: win.view === "mes" ? monthView : win.view === "ano" ? yearView : timeView
+            // La primera, al momento; al cambiar de vista se crea por partes entre fotogramas y entra con un fundido (de
+            // golpe eran hasta 110 ms parada en un equipo lento)
+            property bool lista: false
+            asynchronous: lista
+            onLoaded: { if (lista && !slideIn.running) fadeIn.restart(); lista = true }
         }
         // Al pasar de mes, semana… el contenido entra desde el lado hacia el que se avanza
         ParallelAnimation {

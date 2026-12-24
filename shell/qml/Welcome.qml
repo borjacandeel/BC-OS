@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import QtQuick.Shapes
 import BCShell
 
@@ -95,7 +96,7 @@ Item {
         gradient: Gradient { GradientStop { position: 0; color: "#1B2740" } GradientStop { position: 1; color: "#0A1020" } }
         clip: true
         // Golden Gate: fondo Ondas real, barra transparente y columna de widgets de vidrio
-        Image { visible: Theme.gg && kind === "mac"; anchors.fill: parent; source: Settings.wallpaper !== "" ? "file://" + Settings.wallpaper : "qrc:/BCShell/assets/wallpaper-default.png"; fillMode: Image.PreserveAspectCrop; sourceSize.width: 400 }
+        Image { visible: Theme.gg && kind === "mac"; anchors.fill: parent; source: Settings.wallpaper !== "" ? "file://" + Settings.wallpaper : "qrc:/BCShell/assets/wallpaper-default.png"; fillMode: Image.PreserveAspectCrop; sourceSize.width: Math.round(400 * Math.max(1, Screen.devicePixelRatio)) }
         Column { visible: Theme.gg && kind === "mac"; x: 5; y: 12; spacing: 3
                  Repeater { model: [36, 18, 36]; Rectangle { required property int modelData; width: 38; height: modelData; radius: 6; color: Qt.rgba(0.04, 0.05, 0.13, 0.6); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.18) } } }
         Rectangle { visible: (kind === "mac" && !Theme.gg) || kind === "minimal" || kind === "float" || kind === "tile"; width: parent.width; height: 8; color: Qt.rgba(1, 1, 1, 0.18) }
@@ -179,7 +180,7 @@ Item {
                        sel: root.machine === "fisico"; onClicked: root.pickMachine("fisico")
                        Rectangle { anchors.fill: parent; radius: 10; color: "#101626"
                            Rectangle { anchors.centerIn: parent; anchors.verticalCenterOffset: -8; width: 130; height: 82; radius: 6; color: "#05070D"; border.width: 3; border.color: "#3A4256"
-                               Image { anchors.fill: parent; anchors.margins: 3; source: Settings.wallpaper !== "" ? "file://" + Settings.wallpaper : "qrc:/BCShell/assets/wallpaper-default.png"; fillMode: Image.PreserveAspectCrop; sourceSize.width: 260 } }
+                               Image { anchors.fill: parent; anchors.margins: 3; source: Settings.wallpaper !== "" ? "file://" + Settings.wallpaper : "qrc:/BCShell/assets/wallpaper-default.png"; fillMode: Image.PreserveAspectCrop; sourceSize.width: Math.round(260 * Math.max(1, Screen.devicePixelRatio)) } }
                            Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: parent.height / 2 + 34; width: 40; height: 6; radius: 3; color: "#3A4256" } } }
             }
             // En máquina virtual: resolución de la pantalla (se aplica ya y se recuerda en cada inicio)

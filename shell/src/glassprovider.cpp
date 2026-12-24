@@ -87,11 +87,15 @@ QImage GlassProvider::blurredBackground(const QString &path, int sw, int sh, int
 }
 
 QImage GlassProvider::requestImage(const QString &id, QSize *size, const QSize &) {
-    const QStringList p = id.section('?', 0, 0).split('_');
+    QStringList p = id.section('?', 0, 0).split('_');
+    // «1.5x_…»: escala de la pantalla. Esquinas, filo y sombra se dibujan en píxeles reales (a tamaño lógico se veían
+    // blandos en Retina y con escalas de 125 y 150 %, y además Qt los estiraba en cada fotograma)
+    double sc = 1;
+    if (p.value(0).endsWith('x')) sc = qBound(1.0, p.takeFirst().chopped(1).toDouble(), 4.0);
     if (p.value(0) == "filo" && p.size() >= 7) {      // solo el filo, para el desenfoque del compositor: filo_ancho_alto_radio_borde_interior_grosor
-        QImage im(qBound(1, p[1].toInt(), 8192), qBound(1, p[2].toInt(), 8192), QImage::Format_ARGB32_Premultiplied);
+        QImage im(qBound(1, qRound(p[1].toInt() * sc), 8192), qBound(1, qRound(p[2].toInt() * sc), 8192), QImage::Format_ARGB32_Premultiplied);
         im.fill(Qt::transparent);
-        rimLight(im, p[3].toInt(), QColor::fromRgba(p[4].toUInt(nullptr, 16)), QColor::fromRgba(p[5].toUInt(nullptr, 16)), qBound(1, p[6].toInt(), 4), p.value(7) == "L");
+        rimLight(im, qRound(p[3].toInt() * sc), QColor::fromRgba(p[4].toUInt(nullptr, 16)), QColor::fromRgba(p[5].toUInt(nullptr, 16)), qBound(1, p[6].toInt(), 4), p.value(7) == "L", qMax(1, qRound(sc)));
         if (size) *size = im.size();
         return im;
     }
@@ -122,12 +126,6 @@ QImage GlassProvider::requestImage(const QString &id, QSize *size, const QSize &
     out.fill(Qt::transparent);
     QPainter pa(&out);
     pa.setRenderHint(QPainter::Antialiasing);
-    QPainterPath clip;
-    if (p.value(8) == "L") {
-        // Solo las esquinas izquierdas redondeadas (barras laterales pegadas al borde izquierdo de la ventana)
-        clip.addRoundedRect(QRectF(0, 0, w + r, h), r, r);
-        clip = clip.intersected([&] { QPainterPath q; q.addRect(0, 0, w, h); return q; }());
-    } else clip.addRoundedRect(QRectF(0, 0, w, h), r, r);
     // (sin setClipPath: QPainter no suaviza los bordes de un recorte; la forma se aplica al final con una máscara
     // dibujada con antialias, así las esquinas redondeadas no se ven pixeladas)
     // Si la superficie se sale de la pantalla (ventana más baja que el borde, barra lateral larga…), se prolonga
@@ -153,20 +151,23 @@ QImage GlassProvider::requestImage(const QString &id, QSize *size, const QSize &
     //   …_<tinte aarrggbb>_<reflejo ‰>_<sombreado ‰>_<borde>_<borde interior>_<grosor>_<sombra aarrggbb>_<capas de sombra>
     const bool mat = p.size() >= 18;
     const bool left = p.value(8) == "L";
+    const int W = mat ? qMax(1, qRound(w * sc)) : w, H = mat ? qMax(1, qRound(h * sc)) : h;
+    const double R = mat ? r * sc : r;
     auto col = [&](int i) { return QColor::fromRgba(QRgb(p.value(i).toUInt(nullptr, 16))); };
     if (mat) {
         // (el fondo de Mission Control lleva su propio oscurecido)
         if (p.value(18).isEmpty()) legible(out, col(10).lightnessF() < 0.5, p.value(9) == "M" || !RenderEngine::lensAtomic());
+        if (sc > 1) out = out.scaled(W, H, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);   // el desenfoque es suave: ampliarlo no se nota
         QPainter mp(&out);
         mp.fillRect(out.rect(), col(10));
         const double spec = qBound(0, p[11].toInt(), 1000) / 1000.0, shade = qBound(0, p[12].toInt(), 1000) / 1000.0;
         if (shade > 0) {   // campo de búsqueda de macOS 27: casi negro arriba, claro abajo
-            QLinearGradient g(0, 0, 0, h);
+            QLinearGradient g(0, 0, 0, H);
             g.setColorAt(0, QColor::fromRgbF(0, 0, 0, shade)); g.setColorAt(1, QColor::fromRgbF(0, 0, 0, 0));
             mp.fillRect(out.rect(), g);
         }
         if (spec > 0) {
-            QLinearGradient g(0, 0, 0, h);
+            QLinearGradient g(0, 0, 0, H);
             g.setColorAt(0, QColor::fromRgbF(1, 1, 1, spec)); g.setColorAt(0.35, QColor::fromRgbF(1, 1, 1, 0));
             g.setColorAt(1, QColor::fromRgbF(1, 1, 1, spec * 0.35));
             mp.fillRect(out.rect(), g);
@@ -178,11 +179,11 @@ QImage GlassProvider::requestImage(const QString &id, QSize *size, const QSize &
                 g.setColorAt(0, QColor::fromRgbF(0, 0, 0, a * 0.55)); g.setColorAt(1, QColor(0, 0, 0, 0));
                 mp.fillRect(r, g);
             };
-            const int th = int(h * 0.32), bh = int(h * 0.28), sw2 = int(w * 0.2);
-            fade(QRect(0, 0, w, th), {0, 0}, {0, double(th)}, 0.55);
-            fade(QRect(0, h - bh, w, bh), {0, double(h)}, {0, double(h - bh)}, 0.45);
-            fade(QRect(0, 0, sw2, h), {0, 0}, {double(sw2), 0}, 0.4);
-            fade(QRect(w - sw2, 0, sw2, h), {double(w), 0}, {double(w - sw2), 0}, 0.4);
+            const int th = int(H * 0.32), bh = int(H * 0.28), sw2 = int(W * 0.2);
+            fade(QRect(0, 0, W, th), {0, 0}, {0, double(th)}, 0.55);
+            fade(QRect(0, H - bh, W, bh), {0, double(H)}, {0, double(H - bh)}, 0.45);
+            fade(QRect(0, 0, sw2, H), {0, 0}, {double(sw2), 0}, 0.4);
+            fade(QRect(W - sw2, 0, sw2, H), {double(W), 0}, {double(W - sw2), 0}, 0.4);
         }
     }
     // Rectángulo entero (fondo de Mission Control): sin transparencia, Qt lo copia en vez de mezclarlo y no redibuja lo de debajo
@@ -191,7 +192,13 @@ QImage GlassProvider::requestImage(const QString &id, QSize *size, const QSize &
         return std::move(out).convertToFormat(QImage::Format_RGB32);
     }
     {
-        QImage mask(w, h, QImage::Format_ARGB32_Premultiplied);
+        QPainterPath clip;
+        if (left) {
+            // Solo las esquinas izquierdas redondeadas (barras laterales pegadas al borde izquierdo de la ventana)
+            clip.addRoundedRect(QRectF(0, 0, W + R, H), R, R);
+            clip = clip.intersected([&] { QPainterPath q; q.addRect(0, 0, W, H); return q; }());
+        } else clip.addRoundedRect(QRectF(0, 0, W, H), R, R);
+        QImage mask(W, H, QImage::Format_ARGB32_Premultiplied);
         mask.fill(Qt::transparent);
         QPainter mp(&mask);
         mp.setRenderHint(QPainter::Antialiasing);
@@ -203,13 +210,14 @@ QImage GlassProvider::requestImage(const QString &id, QSize *size, const QSize &
     }
     if (mat) {
         const int bw = qBound(0, p[15].toInt(), 4), sl = qBound(0, p[17].toInt(), 2);
-        if (bw > 0) rimLight(out, r, col(13), col(14), bw, left);
+        if (bw > 0) rimLight(out, qRound(R), col(13), col(14), bw, left, qMax(1, qRound(sc)));
         if (sl > 0 && !left) {   // sombra solo por fuera (debajo del cristal no se ve): margen de 7 a los lados y 14 abajo
-            QImage big(w + 2 * ShadowSide, h + ShadowBottom, QImage::Format_ARGB32_Premultiplied);
+            QImage big(qRound((w + 2 * ShadowSide) * sc), qRound((h + ShadowBottom) * sc), QImage::Format_ARGB32_Premultiplied);
             big.fill(Qt::transparent);
             QPainter mp(&big);
             mp.setRenderHint(QPainter::Antialiasing);
             mp.setPen(Qt::NoPen);
+            mp.scale(sc, sc);
             auto layer = [&](int side, int top, int bottom, double rr, double op) {
                 QColor c = col(16); c.setAlphaF(c.alphaF() * op);
                 mp.setBrush(c);
@@ -220,7 +228,8 @@ QImage GlassProvider::requestImage(const QString &id, QSize *size, const QSize &
             if (sl > 1) layer(6, 2, 14, r + 8, 0.12);
             layer(1, 3, 6, r + 2, 0.35);
             // El cristal tiene el interior opaco: sustituye a la sombra donde está
-            mp.drawImage(ShadowSide, 0, out);
+            mp.resetTransform();
+            mp.drawImage(qRound(ShadowSide * sc), 0, out);
             mp.end();
             out = big;
         }
@@ -258,8 +267,8 @@ void GlassProvider::legible(QImage &img, bool dark, bool saturate) {
     }
 }
 
-void GlassProvider::rimLight(QImage &img, int radius, const QColor &rim, const QColor &low, int width, bool leftOnly) {
-    // La luz llega de arriba a la izquierda: el filo brilla ahí y, por reflexión, en la esquina opuesta; a los lados, casi nada
+void GlassProvider::rimLight(QImage &img, int radius, const QColor &rim, const QColor &low, int width, bool leftOnly, int u) {
+    // «u»: píxeles reales por punto (2 en Retina). La luz llega de arriba a la izquierda: el filo brilla ahí y, por reflexión, en la esquina opuesta; a los lados, casi nada
     const int h = img.height(), w = img.width() + (leftOnly ? radius : 0);
     QPainter p(&img);
     p.setRenderHint(QPainter::Antialiasing);
@@ -281,8 +290,8 @@ void GlassProvider::rimLight(QImage &img, int radius, const QColor &rim, const Q
         p.drawRoundedRect(QRectF(k, k, w - 2 * k, h - 2 * k), rr, rr);
     };
     const bool plain = width > 1;                       // «Aumentar contraste»: borde uniforme
-    ring(rim, 0, width, plain ? 1 : 3.4, 1, plain ? 1 : 2.4);
-    ring(low, 1, 1, plain ? 1 : 2.4, 1, plain ? 1 : 1.6);
+    ring(rim, 0, width * u, plain ? 1 : 3.4, 1, plain ? 1 : 2.4);
+    ring(low, u, u, plain ? 1 : 2.4, 1, plain ? 1 : 1.6);
 }
 
 // Liquid Glass: cerca del borde el cristal actúa como una lente (curva el fondo hacia dentro, con una leve

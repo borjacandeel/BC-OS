@@ -13,8 +13,7 @@ Item {
     readonly property bool live: key === "bc-calendar" || key === "bc-clock"
     visible: live && base.status !== Image.Error   // sin su SVG base, el icono normal
     readonly property real u: width / 1024
-    readonly property real dpr: Screen.devicePixelRatio > 0 ? Screen.devicePixelRatio : 1
-    readonly property int texPx: Math.max(16, Math.ceil(width * dpr / 16) * 16)
+    readonly property int texPx: Math.max(16, Math.ceil(width / 16) * 16)
     // Medidas de los SVG base (lienzo 1024), según shell/assets/apps/LEEME-dinamicos.md
     QtObject {
         id: m

@@ -35,6 +35,9 @@ Item {
     // Los padres pueden moverse o escalarse (animaciones de entrada): se vuelve a calcular al aparecer y al asentarse
     onVisibleChanged: if (visible) { sync(); settle.restart() }
     Timer { id: settle; interval: 450; onTriggered: g.sync() }
+    // Escala de la pantalla (125 %, 150 %, Retina…): el borde, las esquinas y la sombra, en píxeles reales (menos las
+    // barras laterales mientras se arrastra la ventana, que se regeneran en cada fotograma)
+    readonly property string scale2: Screen.devicePixelRatio > 1 && !(g.leftOnly && (g.moving || g.resizing)) ? Screen.devicePixelRatio.toFixed(3) + "x_" : ""
     property int version: 0
     // Solo al cambiar el fondo de pantalla (antes con cualquier ajuste: recalculaba todo el cristal y daba tirones)
     readonly property string wallpaperNow: Settings.wallpaper
@@ -72,9 +75,10 @@ Item {
     // calcula en otro hilo y solo se muestra cuando está listo, así las animaciones (paneles que aparecen, Dock que se
     // amplía, ventanas que se mueven) no se frenan esperando al recorte. Como mucho uno cada 70 ms (16 ms moviendo).
     readonly property string want: !Quick.realBlur && g.width > 2 && g.height > 2
-        ? "image://glass/" + [g.gp.x, g.gp.y, Math.round(g.width), Math.round(g.height), Math.round(g.radius), Math.round(g.scrW), Math.round(g.scrH), g.version].join("_") + (g.leftOnly ? "_L" : g.soft ? "_P" : "_R") + (g.moving || g.resizing || !Render.lens ? "_M" : "_N") + g.material
+        ? "image://glass/" + g.scale2 + [g.gp.x, g.gp.y, Math.round(g.width), Math.round(g.height), Math.round(g.radius), Math.round(g.scrW), Math.round(g.scrH), g.version].join("_") + (g.leftOnly ? "_L" : g.soft ? "_P" : "_R") + (g.moving || g.resizing || !Render.lens ? "_M" : "_N") + g.material
         : ""
     property int front: 0
+    readonly property bool painted: !Quick.realBlur && (front === 0 ? bufA : bufB).status === Image.Ready
     property string asked: ""
     function request(u) {
         if (u === asked) return
@@ -134,7 +138,7 @@ Item {
             }
             // Filo con la luz desde arriba a la izquierda (GlassProvider::rimLight, el mismo que por software)
             Image { visible: g.rimWidth > 0; anchors.fill: parent; asynchronous: true
-                    source: g.width > 2 && g.height > 2 ? "image://glass/filo_" + [Math.round(g.width), Math.round(g.height), Math.round(g.radius), g.hex(g.rimColor, 1), g.hex(Theme.glassRimLow, 1), Math.max(1, g.rimWidth), g.leftOnly ? "L" : "R"].join("_") : "" }
+                    source: g.width > 2 && g.height > 2 ? "image://glass/" + g.scale2 + "filo_" + [Math.round(g.width), Math.round(g.height), Math.round(g.radius), g.hex(g.rimColor, 1), g.hex(Theme.glassRimLow, 1), Math.max(1, g.rimWidth), g.leftOnly ? "L" : "R"].join("_") : "" }
         }
     }
     Loader { anchors.fill: parent; active: g.glint; sourceComponent: Glint { radius: g.radius } }

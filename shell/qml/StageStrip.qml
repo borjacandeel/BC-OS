@@ -97,7 +97,7 @@ Item {
                 Image {
                     readonly property var info: Apps.infoFor(card.modelData)
                     x: -px(6); y: parent.height - px(22); width: px(30); height: width; smooth: true; mipmap: true
-                    sourceSize: Qt.size(64, 64); source: Theme.app(info.iconPath || Quick.iconPath("application-x-executable"))
+                    sourceSize: Qt.size(64, 64); source: Theme.app(info.iconPath || ":/BCShell/apps/application-default.svg")
                     LiveIcon { anchors.fill: parent; appId: card.modelData }
                 }
                 MouseArea { id: cma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: st.bring(card.modelData) }

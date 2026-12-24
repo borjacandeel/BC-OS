@@ -15,5 +15,8 @@ public:
     Q_INVOKABLE void configure(QWindow *window, const QVariantMap &opts);
     // Región que recibe el puntero (el resto de la superficie deja pasar los clics a las ventanas de debajo).
     // Rectángulo vacío = toda la superficie.
+    // Zona totalmente opaca de la ventana (sin las esquinas redondeadas): el compositor no mezcla ni dibuja lo que hay
+    // debajo. Rectángulo vacío = ninguna. Solo se aplica con el siguiente fotograma de la ventana.
+    Q_INVOKABLE void setOpaque(QWindow *window, const QRectF &r, qreal radius = 0);
     Q_INVOKABLE void setInputRect(QWindow *window, const QRect &r) { if (window && supported()) window->setMask(r.isEmpty() ? QRegion() : QRegion(r)); }
 };

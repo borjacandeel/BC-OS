@@ -43,7 +43,9 @@ Item {
     }
 
     // Fondo: escritorio desenfocado y oscurecido
-    Glass { anchors.fill: parent; radius: 0; shadow: false; rim: false; tintBoost: 0.15 - Theme.glassAdapt; vignette: true
+    readonly property bool solid: back.painted && back.opacity === 1 && width > 0
+    onSolidChanged: if (Window.window) Layer.setOpaque(Window.window, solid ? Qt.rect(0, 0, width, height) : Qt.rect(0, 0, 0, 0))
+    Glass { id: back; anchors.fill: parent; radius: 0; shadow: false; rim: false; tintBoost: 0.15 - Theme.glassAdapt; vignette: true
             // Por software, el fundido a pantalla completa es lo más caro: acaba a la mitad del gesto y el resto solo mueve ventanas
             opacity: Render.software ? Math.min(1, mc.t * 2) : mc.t }
     // Con desenfoque real no hay imagen propia: el oscurecido y la viñeta van aparte
@@ -97,7 +99,7 @@ Item {
                                 readonly property var info: Apps.infoFor(parent.modelData.appId)
                                 anchors.centerIn: parent; width: Math.min(px(18), parent.height * 0.7); height: width
                                 smooth: true; mipmap: true; sourceSize: Qt.size(64, 64); asynchronous: true
-                                source: Theme.app(info.iconPath || Quick.iconPath("application-x-executable"))
+                                source: Theme.app(info.iconPath || ":/BCShell/apps/application-default.svg")
                                 LiveIcon { anchors.fill: parent; appId: parent.parent.modelData.appId }      // día y hora de ahora
                             }
                         }
@@ -187,10 +189,10 @@ Item {
             // Icono de la app bajo cada ventana, como Mission Control de macOS
             Image {
                 readonly property var info: Apps.infoFor(modelData.appId)
-                readonly property string fallback: Quick.iconPath("application-x-executable")
+                readonly property string fallback: ":/BCShell/apps/application-default.svg"
                 anchors.horizontalCenter: parent.horizontalCenter; anchors.verticalCenter: parent.bottom
                 width: px(44); height: width; opacity: mc.t; visible: wd.front && mc.t > 0.05 && status === Image.Ready
-                sourceSize: Qt.size(Math.ceil(px(44) * Screen.devicePixelRatio), Math.ceil(px(44) * Screen.devicePixelRatio))
+                sourceSize: Qt.size(px(44), px(44))
                 smooth: true; mipmap: true; asynchronous: true
                 source: info.iconPath ? Theme.app(info.iconPath) : (fallback !== "" ? Quick.mini(fallback) : "")
                 LiveIcon { anchors.fill: parent; appId: modelData.appId }

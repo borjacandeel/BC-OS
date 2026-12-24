@@ -17,11 +17,12 @@ Item {
     property bool noFill: false
     onNameChanged: noFill = false
     readonly property string resolved: filled && !noFill && symbolic && name.indexOf("-fill-") < 0 ? name.replace("-symbolic", "-fill-symbolic") : name
-    readonly property real dpr: Screen.devicePixelRatio > 0 ? Screen.devicePixelRatio : 1
 
     Image {
         anchors.fill: parent
-        sourceSize: Qt.size(Math.ceil(root.size * root.dpr), Math.ceil(root.size * root.dpr))
+        // Qt multiplica por la escala de la pantalla lo que viene de un .svg, pero no los simbólicos («data:»): exacto en ambos
+        readonly property int px: Math.ceil(root.size * (root.symbolic && Screen.devicePixelRatio > 0 ? Screen.devicePixelRatio : 1))
+        sourceSize: Qt.size(px, px)
         fillMode: Image.PreserveAspectFit
         smooth: true
         opacity: root.symbolic ? root.color.a : 1

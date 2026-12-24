@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import BCShell
 
 // BC Tienda: buscar, instalar y quitar software con pacman.
@@ -173,7 +174,7 @@ AppWindow {
         Text { visible: at.iconFile === ""; anchors.centerIn: parent; text: at.letter; color: "white"; font.family: Theme.displayFor(26); font.pixelSize: 26; font.letterSpacing: Theme.track(26); font.weight: Font.Bold }
         // Icono real del tema (MacOS-Like) si existe: entonces la placa de color desaparece
         color: "transparent"
-        Image { visible: at.iconFile !== ""; anchors.fill: parent; anchors.margins: -2; source: at.iconFile !== "" ? Quick.mini(at.iconFile) : ""; sourceSize: Qt.size(128, 128); smooth: true }
+        Image { visible: at.iconFile !== ""; anchors.fill: parent; anchors.margins: -2; source: at.iconFile !== "" ? Quick.mini(at.iconFile) : ""; sourceSize: Qt.size(at.width + 4, at.height + 4); smooth: true }
     }
 
     Item {
@@ -193,9 +194,11 @@ AppWindow {
                 RoundGrad {
                     id: banner
                     width: parent.width; height: 190; radius: 14; horizontal: true; from: "#2C1F6B"; to: "#0A4FA8"
-                    Image { anchors.fill: parent; opacity: 0.55; asynchronous: true
+                    Image { anchors.fill: parent; opacity: 0.55; asynchronous: true; smooth: !banner.hold
                             // Redondeada en origen (sin «clip», que dejaba las esquinas de la foto fuera de la curva); solo la parte baja
-                            sourceSize: Qt.size(Math.round(banner.width), 190); source: "image://redonda/14@" + Math.round(banner.width) + "/100/:/BCShell/assets/wallpaper-default.png" }
+                            sourceSize: Qt.size(banner.px.width, 190); // En Retina el recurso incluido (1280 px) se quedaba corto: el fondo a resolución completa
+                            property bool falta: false; onStatusChanged: if (status === Image.Error) falta = true
+                            source: banner.px.width < 1 ? "" : "image://redonda/14@" + banner.px.width + "/100/" + (Screen.devicePixelRatio > 1.2 && !falta ? "/usr/share/bc/wallpapers/liquid-abismo.jpg" : ":/BCShell/assets/wallpaper-default.png") }
                     Column {
                         x: 24; anchors.verticalCenter: parent.verticalCenter; spacing: 6
                         Text { text: qsTr("APP DESTACADA"); color: Qt.rgba(1, 1, 1, 0.75); font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.Bold }

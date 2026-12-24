@@ -47,6 +47,7 @@
 #include "launcher.h"
 #include "glassprovider.h"
 #include "genieitem.h"
+#include "minimonth.h"
 #include "geniemesh.h"
 #include "desktopdata.h"
 #include "weather.h"
@@ -172,6 +173,7 @@ int main(int argc, char *argv[]) {
     qmlRegisterType<FileBrowser>("BCShell", 1, 0, "FileModel");
     qmlRegisterType<ImageLab>("BCShell", 1, 0, "ImageLab");
     qmlRegisterType<GenieItem>("BCShell", 1, 0, "GenieItem");
+    qmlRegisterType<MiniMonthItem>("BCShell", 1, 0, "MiniMonthItem");
     qmlRegisterType<GenieMesh>("BCShell", 1, 0, "GenieMesh");   // genio en la GPU
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Reminders", &reminders);
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Sounds", &sounds);
@@ -466,6 +468,22 @@ int main(int argc, char *argv[]) {
         auto hookAll = [hook] { for (QWindow *w : QGuiApplication::topLevelWindows()) if (auto *qw = qobject_cast<QQuickWindow *>(w)) hook(qw); };
         hookAll();
         auto *poll = new QTimer(&app); QObject::connect(poll, &QTimer::timeout, &app, hookAll); poll->start(100);
+        // Atascos del hilo principal: un latido cada 4 ms; si tarda más de 12, ese hueco es trabajo que retrasa el dibujo
+        // («!» en el CSV). Distingue un tirón de verdad de una animación que simplemente ha acabado.
+        auto *beat = new QTimer(&app); beat->setTimerType(Qt::PreciseTimer);
+        QObject::connect(beat, &QTimer::timeout, &app, [clock, out, mtx, last = 0.0]() mutable {
+            const double now = clock->nsecsElapsed() / 1e6;
+            if (last > 0 && now - last > 12) { QMutexLocker l(mtx); out->write(QStringLiteral("%1,!,%2\n").arg(last, 0, 'f', 2).arg(qRound64((now - last) * 1000)).toUtf8()); }
+            last = now;
+        });
+        beat->start(4);
+        // BC_PERF_MOUSE=<guion de burstmouse.h>: puntero, rueda y teclado en las mismas horas (Dock, menús, arrastrar…)
+        if (const QString mf = qEnvironmentVariable("BC_PERF_MOUSE"); !mf.isEmpty()) {
+            auto *mouse = new BurstMouse;
+            if (!mouse->load(mf, win, appMode)) { qCritical() << "BC_PERF_MOUSE: no se puede leer" << mf; return 7; }
+            auto *mt = new QTimer(&app); mt->setTimerType(Qt::PreciseTimer);
+            QObject::connect(mt, &QTimer::timeout, &app, [mouse, clock] { mouse->step(clock->elapsed()); }); mt->start(8);
+        }
         const QStringList lines = QString::fromUtf8(sf.readAll()).split('\n', Qt::SkipEmptyParts);
         for (const QString &ln : lines) {
             if (ln.startsWith('#')) continue;
@@ -474,7 +492,7 @@ int main(int argc, char *argv[]) {
             // Preciso: por encima de 2 s, Qt agrupa los temporizadores normales (hasta un 5 %) y parecían tirones
             QTimer::singleShot(ms, Qt::PreciseTimer, &app, [&app, &win, code, out, mtx, clock] {
                 if (code.trimmed() == QLatin1String("fin")) { QMutexLocker l(mtx); out->flush(); app.exit(0); return; }
-                { QMutexLocker l(mtx); out->write(QStringLiteral("%1,#,%2\n").arg(clock->nsecsElapsed() / 1e6, 0, 'f', 2).arg(QString(code).replace(',', ';')).toUtf8()); }
+                { QMutexLocker l(mtx); out->write(QStringLiteral("%1,#,%2\n").arg(clock->nsecsElapsed() / 1e6, 0, 'f', 2).arg(QString(code).replace(',', ';')).toUtf8()); out->flush(); }
                 QQmlExpression ex(QQmlEngine::contextForObject(win), win, code);
                 ex.evaluate();
                 if (ex.hasError()) qWarning() << "BC_PERF:" << ex.error().toString();

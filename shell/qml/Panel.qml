@@ -52,10 +52,11 @@ LayerWindow {
     // Widgets (reloj, calendario, uso): columna derecha del fondo, bajo la barra superior
     // Golden Gate: widgets de escritorio a la izquierda (captura de referencia)
     // Con el Organizador visual se ocultan los elementos del escritorio (como macOS)
-    // y en Mission Control se funden (allí solo cuentan las ventanas)
+    // y en Mission Control se funden (allí solo cuentan las ventanas). Sin desenfoque real, el fondo de Mission Control es
+    // opaco y ya los tapa: fundirlos además redibujaba otra pantalla completa por fotograma (de 60 fps bajaba a 50)
     // También bajo el Centro de control y el de notificaciones: sin desenfoque real asomaban nítidos entre los módulos
     DesktopIcons { visible: !UiState.classic && !UiState.stageManager && opacity > 0
-                   opacity: UiState.missionOpen || UiState.centerOpen || UiState.notifCenterOpen ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } } }
+                   opacity: (UiState.missionOpen && Quick.realBlur) || UiState.centerOpen || UiState.notifCenterOpen ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } } }
     DesktopWidgets { visible: !UiState.classic && UiState.widgets && !UiState.stageManager && opacity > 0
                      // Como macOS: con una ventana activa encima, los widgets se apagan un poco (solo su contenido: el cristal sigue
                      // entero, si no el fondo se veía a través y no se leían);
@@ -64,7 +65,7 @@ LayerWindow {
                      readonly property int focusNow: Sway.focusedId
                      property int focusSeen: -1
                      onFocusNowChanged: if (focusNow !== focusSeen) { focusSeen = focusNow; UiState.desktopClicked = false }
-                     opacity: UiState.missionOpen ? 0 : 1
+                     opacity: UiState.missionOpen && Quick.realBlur ? 0 : 1
                      apagado: !deskFocused
                      Behavior on opacity { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } } }
     Widgets {
@@ -834,7 +835,7 @@ LayerWindow {
             opacity: shotThumb.t
             Rectangle { anchors.fill: parent; anchors.margins: -3; radius: 12; color: Qt.rgba(1, 1, 1, 0.85) }
             Image { anchors.fill: parent; source: shotThumb.path !== "" ? "file://" + shotThumb.path : ""; fillMode: Image.PreserveAspectCrop
-                    sourceSize.width: 440; asynchronous: true; smooth: true }
+                    sourceSize.width: Math.round(shotThumb.width * Math.max(1, Screen.devicePixelRatio)) + 2; asynchronous: true; smooth: true }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                         onClicked: { hideT.stop(); Launcher.run("bc-shell", ["--app", "preview", "--open", shotThumb.path]); slideOut.start() } }
         }

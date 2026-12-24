@@ -3,8 +3,8 @@
 #include <QMutex>
 #include <QQuickImageProvider>
 
-// Miniaturas y dibujos de iconos guardados en disco: image://mini/<fecha>/<ruta en base64url>[/<color>]
-// (la crea QuickTools::mini; con color, el icono va tintado)
+// Miniaturas y dibujos de iconos guardados en disco: image://mini/<fecha>/<ruta en base64url>[/<color>|/encaja]
+// (la crea QuickTools::mini; con color, el icono va tintado; «encaja», reducida al tamaño pedido)
 //  · Fotos: la miniatura estándar de freedesktop (~/.cache/thumbnails, la comparten Nautilus, Thunar…). Una foto de
 //    12 Mpx tarda decenas de ms en leerse; su miniatura, menos de uno.
 //  · SVG del tema de iconos: ya dibujados al tamaño pedido (~/.cache/bc/iconos).

@@ -133,9 +133,9 @@ Item {
             }
             Image {
                 visible: !sp.isImage && !sp.isText && sp.cur !== null && sp.cur.kind === "app"
-                anchors.centerIn: parent; width: px(128); height: width; smooth: true; mipmap: true
-                source: visible ? Theme.app(sp.cur.iconPath || Quick.iconPath("application-x-executable")) : ""
-                sourceSize: Qt.size(256, 256)
+                anchors.centerIn: parent; width: px(128); height: width; smooth: true; mipmap: true; asynchronous: true
+                source: visible ? Theme.app(sp.cur.iconPath || ":/BCShell/apps/application-default.svg") : ""
+                sourceSize: Qt.size(width, height)
             }
             Icon {
                 visible: !sp.isImage && !sp.isText && sp.cur !== null && sp.cur.kind !== "app"
@@ -210,7 +210,7 @@ Item {
             // macOS 27: la fila elegida se aclara (no se pinta en azul); título arriba y detalle gris debajo
             color: index === sp.selected && !header ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.07)) : "transparent"
             Image { visible: modelData.kind === "app"; x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width
-                    source: Theme.app(modelData.iconPath || Quick.iconPath("application-x-executable")); sourceSize: Qt.size(96, 96); smooth: true; mipmap: true }
+                    source: Theme.app(modelData.iconPath || ":/BCShell/apps/application-default.svg"); sourceSize: Qt.size(96, 96); smooth: true; mipmap: true }
             LiveIcon { visible: live && modelData.kind === "app"; x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width; appId: modelData.id || "" }
             readonly property bool pic: modelData.kind === "file" && /\.(jpe?g|png|webp|gif|bmp|svg)$/i.test(modelData.title)
             Image { id: th; visible: parent.pic && status === Image.Ready; x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width; fillMode: Image.PreserveAspectFit

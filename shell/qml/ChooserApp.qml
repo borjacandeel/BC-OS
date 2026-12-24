@@ -326,8 +326,8 @@ AppWindow {
                         Rectangle { visible: thumb.status === Image.Ready; anchors.centerIn: thumb; width: thumb.paintedWidth + 4; height: thumb.paintedHeight + 4; color: "white"; radius: 2
                                     border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.15) }
                         Image { id: thumb; visible: status === Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: 8; width: 62; height: 52
-                                fillMode: Image.PreserveAspectFit; asynchronous: true; sourceSize: Qt.size(124, 104)
-                                source: cell.kind === "imagen" ? Quick.mini(cell.filePath) : "" }
+                                fillMode: Image.PreserveAspectFit; asynchronous: true; sourceSize: Qt.size(62, 52)
+                                source: cell.kind === "imagen" ? Quick.mini(cell.filePath, "encaja") : "" }
                         Rectangle {
                             anchors.horizontalCenter: parent.horizontalCenter; y: 68
                             width: Math.min(parent.width - 8, nm.implicitWidth + 8); height: nm.height + 2; radius: 4

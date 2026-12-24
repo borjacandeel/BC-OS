@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import BCShell
 
 // Recuerdos (Vista previa): tarjetas por fecha y, al abrir una, pase de diapositivas con acercamiento lento y fundidos
@@ -42,7 +43,8 @@ Item {
                         width: (col.width - (grid.columns - 1) * 16) / grid.columns; height: width * 0.72
                         Item {
                             anchors.fill: parent; clip: true
-                            Image { anchors.fill: parent; source: "file://" + card.modelData.paths[0]; sourceSize: Qt.size(640, 640); fillMode: Image.PreserveAspectCrop; asynchronous: true; autoTransform: true
+                            Image { anchors.fill: parent; source: "file://" + card.modelData.paths[0]; sourceSize: Qt.size(k, k); fillMode: Image.PreserveAspectCrop; asynchronous: true; autoTransform: true
+                                    readonly property int k: Screen.devicePixelRatio > 1.6 ? 1024 : 640
                                     scale: cm.containsMouse ? 1.05 : 1; Behavior on scale { NumberAnimation { duration: Theme.tSlower; easing: Theme.springSmooth } } }
                             Rectangle { anchors.fill: parent; gradient: Gradient { GradientStop { position: 0.45; color: "transparent" } GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.72) } } }
                         }

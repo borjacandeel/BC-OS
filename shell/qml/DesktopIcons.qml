@@ -263,7 +263,7 @@ Item {
             FileGlyph { visible: st.modelData.kind !== "imagen" || sthumb.status !== Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: desk.iconY; kind: st.modelData.kind; path: st.modelData.first; width: desk.iconS; height: desk.iconS }
             Rectangle { visible: sthumb.status === Image.Ready; anchors.centerIn: sthumb; width: sthumb.paintedWidth + px(4); height: sthumb.paintedHeight + px(4); color: "white"; radius: px(2) }
             Image { id: sthumb; visible: status === Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: px(9); width: px(56); height: px(54)
-                    fillMode: Image.PreserveAspectFit; asynchronous: true; sourceSize: Qt.size(112, 92); source: st.modelData.kind === "imagen" ? Quick.mini(st.modelData.first) : "" }
+                    fillMode: Image.PreserveAspectFit; asynchronous: true; sourceSize: Qt.size(width, height); source: st.modelData.kind === "imagen" ? Quick.mini(st.modelData.first, "encaja") : "" }
             DeskLabel { anchors.horizontalCenter: parent.horizontalCenter; y: desk.labelY; maxW: desk.cellW - px(6); pixelSize: px(13); text: st.modelData.name; light: desk.lightWall; busy: desk.busyWall }
             MouseArea { anchors.fill: parent; onClicked: desk.openStack = st.isOpen ? "" : st.modelData.key }
         }
@@ -376,7 +376,7 @@ Item {
             FileGlyph { visible: ic.kind !== "imagen" || dthumb.status !== Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: desk.iconY; kind: ic.kind; path: ic.filePath; width: desk.iconS; height: desk.iconS }
             Rectangle { visible: dthumb.status === Image.Ready; anchors.centerIn: dthumb; width: dthumb.paintedWidth + px(4); height: dthumb.paintedHeight + px(4); color: "white"; radius: px(2) }
             Image { id: dthumb; visible: status === Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: px(9); width: px(58); height: px(54)
-                    fillMode: Image.PreserveAspectFit; asynchronous: true; sourceSize: Qt.size(120, 104); source: ic.kind === "imagen" ? Quick.mini(ic.filePath) : "" }
+                    fillMode: Image.PreserveAspectFit; asynchronous: true; sourceSize: Qt.size(width, height); source: ic.kind === "imagen" ? Quick.mini(ic.filePath, "encaja") : "" }
             DeskLabel { visible: desk.renaming !== ic.index; anchors.horizontalCenter: parent.horizontalCenter; y: desk.labelY; maxW: desk.cellW - px(6); pixelSize: px(13)
                         text: ic.name; selected: desk.isSel(ic.name); light: desk.lightWall; busy: desk.busyWall }
             // Renombrar: caja opaca con anillo de enfoque, como en el Finder

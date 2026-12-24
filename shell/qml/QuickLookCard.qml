@@ -145,7 +145,7 @@ Item {
                     delegate: Rectangle {
                         required property int index
                         width: pages.width; height: pg.status === Image.Ready ? width * pg.implicitHeight / Math.max(1, pg.implicitWidth) : width * (ql.info.w > 0 ? ql.info.h / ql.info.w : 1.414); color: "white"
-                        Image { id: pg; anchors.fill: parent; asynchronous: true; sourceSize.width: Math.round(pages.width * (Screen.devicePixelRatio || 1)); source: Peek.page(ql.info.path, index + 1) }
+                        Image { id: pg; anchors.fill: parent; asynchronous: true; sourceSize.width: Math.round(pages.width); source: Peek.page(ql.info.path, index + 1) }
                         Spinner { anchors.centerIn: parent; visible: pg.status === Image.Loading; running: visible }
                     }
                 }

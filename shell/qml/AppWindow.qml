@@ -78,8 +78,12 @@ Window {
         if (!ok) minAnim.restart()
     }
     onActiveChanged: if (active) Quick.refreshWindowPos()
-    onWidthChanged: Quick.refreshWindowPos()
-    onHeightChanged: Quick.refreshWindowPos()
+    onWidthChanged: { if (sized.ready) { resizing = true; sized.restart() } Quick.refreshWindowPos() }
+    onHeightChanged: { if (sized.ready) { resizing = true; sized.restart() } Quick.refreshWindowPos() }
+    // Mientras se arrastra un borde, las imágenes hechas a medida (portadas, degradados, banderolas) se estiran y solo se
+    // vuelven a generar al parar: rehacerlas en cada paso era lo que hacía ir a tirones en Música, la Tienda y Ajustes
+    property bool resizing: false
+    Timer { id: sized; property bool ready: false; interval: 160; running: true; onTriggered: { if (!ready) Layer.setOpaque(win, win.solid, frame.radius); ready = true; win.resizing = false } }
     HoverHandler { onHoveredChanged: if (hovered) Quick.refreshWindowPos() }   // sway no avisa si otra cosa la movió
     Connections { target: win; function onActiveChanged() { if (!win.active || frame.opacity >= 0.1) return
         frame.transformOrigin = Item.Bottom
@@ -118,14 +122,16 @@ Window {
             if (!Theme.reducedMotion) expandAnim.restart()
         }
     }
+    // Lo opaco de la ventana (sin sombra ni esquinas): el compositor se ahorra mezclarla y dibujar lo que tapa, en cada fotograma
+    readonly property rect solid: frame.opacity === 1 && frame.scale === 1 && frame.color.a === 1 && win.visible && !win.compositorAnimates && frame.width > 200
+                                  ? Qt.rect(win.sh + 1, win.sh + 1, frame.width - 2, frame.height - 2) : Qt.rect(0, 0, 0, 0)
+    onSolidChanged: Layer.setOpaque(win, solid, frame.radius)
     property bool lifting: false
     Connections { target: Quick; function onWindowPosChanged() { if (win.active && Quick.trackWindow) { win.lifting = true; liftOff.restart() } } }
     Timer { id: liftOff; interval: 220; onTriggered: win.lifting = false }
     BorderImage {
         visible: win.sh > 0
         anchors.fill: parent
-        anchors.margins: win.lifting ? -4 : 0
-        Behavior on anchors.margins { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
         source: "qrc:/BCShell/assets/window-shadow.png"
         border { left: 64; right: 64; top: 64; bottom: 64 }
         opacity: win.lifting ? 1 : (win.active ? 0.85 : 0.5)

@@ -6,7 +6,7 @@
 
 // Liquid Glass sin shaders (funciona con el renderizador por software de Qt en máquinas virtuales):
 // el fondo de pantalla se desenfoca UNA vez y cada superficie de cristal pide su recorte ya redondeado.
-//   image://glass/<x>_<y>_<w>_<h>_<radio>_<anchoPantalla>_<altoPantalla>_<versión>_<L|R>_<M|N>[_<material>]
+//   image://glass/[<escala>x_]<x>_<y>_<w>_<h>_<radio>_<anchoPantalla>_<altoPantalla>_<versión>_<L|R>_<M|N>[_<material>]
 // Con material (ver requestImage), la imagen ya lleva tinte, reflejo, bordes y sombra: una sola capa por fotograma.
 // El fondo se toma de ~/.config/bc/wallpaper (o el de BC OS por defecto).
 class GlassProvider : public QQuickImageProvider {
@@ -18,7 +18,7 @@ public:
     // Legibilidad (vibrancia): donde lo de detrás es demasiado claro para el texto blanco —u oscuro para el negro— se
     // comprime su brillo conservando el color; el resto del cristal queda igual de transparente
     static void legible(QImage &img, bool dark, bool saturate);
-    static void rimLight(QImage &img, int radius, const QColor &rim, const QColor &low, int width, bool leftOnly);
+    static void rimLight(QImage &img, int radius, const QColor &rim, const QColor &low, int width, bool leftOnly, int u = 1);
     static void refract(QImage &img, int radius, bool leftOnly);
     static QImage blurred(const QImage &src, int radiusPx);   // desenfoque por reducción y ampliación sucesivas
     static QImage blurSmall(const QImage &src, int radiusPx);

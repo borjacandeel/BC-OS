@@ -325,7 +325,7 @@ Item {
         property bool minimizedWindow: false
         property string thumb: ""
         property bool flying: false        // en pleno genio: el hueco está, la miniatura aparece al llegar
-        readonly property string iconUrl: icon !== "" ? Theme.app(icon) : Quick.iconPath("application-x-executable") !== "" ? Quick.mini(Quick.iconPath("application-x-executable")) : "qrc:/BCShell/apps/text-x-script.svg"
+        readonly property string iconUrl: icon !== "" ? Theme.app(icon) : Theme.app(":/BCShell/apps/application-default.svg")
         property bool dragEnabled: false
         signal activated()
         signal context(point p)
@@ -410,7 +410,7 @@ Item {
             AppIcon { visible: cell.kind !== "" && !cell.stack && !thumbImg.on; anchors.fill: parent; kind: cell.kind; size: cell.sz
                       full: cell.trash && trashModel.count > 0 }
             Image { visible: cell.kind === "" && !cell.stack && !thumbImg.on; anchors.fill: parent; smooth: true; fillMode: Image.PreserveAspectFit
-                    sourceSize: Qt.size(Math.ceil(dock.maxIcon * Screen.devicePixelRatio / 16) * 16, Math.ceil(dock.maxIcon * Screen.devicePixelRatio / 16) * 16); mipmap: true
+                    sourceSize: Qt.size(Math.ceil(dock.maxIcon / 16) * 16, Math.ceil(dock.maxIcon / 16) * 16); mipmap: true
                     source: cell.iconUrl }
             LiveIcon { visible: live && cell.kind === "" && !cell.stack && !thumbImg.on; anchors.fill: parent; appId: cell.appIdForAttention }
             // Pila de documentos: tres hojas apiladas con el archivo más reciente arriba

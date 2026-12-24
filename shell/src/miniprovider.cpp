@@ -64,7 +64,7 @@ QImage MiniProvider::icon(const QString &path, const QSize &want, const QString 
     const QFileInfo fi(path);
     const QSize sz = want.isEmpty() ? QSize(128, 128) : want;
     const QString file = root + "/bc/iconos/" + QString::fromLatin1(QCryptographicHash::hash(
-        QStringLiteral("%1|%2|%3x%4|1%5").arg(path.startsWith(':') ? path + QCoreApplication::applicationFilePath() : fi.canonicalFilePath()).arg((path.startsWith(':') ? QFileInfo(QCoreApplication::applicationFilePath()) : fi).lastModified().toMSecsSinceEpoch()).arg(sz.width()).arg(sz.height()).arg(look.isEmpty() ? QString() : "|" + look + "|1").toUtf8(), QCryptographicHash::Sha1).toHex()) + ".png";
+        QStringLiteral("%1|%2|%3x%4|2%5").arg(path.startsWith(':') ? path + QCoreApplication::applicationFilePath() : fi.canonicalFilePath()).arg((path.startsWith(':') ? QFileInfo(QCoreApplication::applicationFilePath()) : fi).lastModified().toMSecsSinceEpoch()).arg(sz.width()).arg(sz.height()).arg(look.isEmpty() ? QString() : "|" + look + "|1").toUtf8(), QCryptographicHash::Sha1).toHex()) + ".png";
     QImage im;
     if (im.load(file, "png")) return im;
     QImageReader r(path);
@@ -88,7 +88,11 @@ QImage MiniProvider::requestImage(const QString &id, QSize *size, const QSize &r
     const QString color = id.section('/', 2, 2);
     static const QRegularExpression hex("^[0-9a-f]{6}$");
     const QString look = hex.match(color).hasMatch() ? "#" + color : foreign(path) ? QStringLiteral("f") : QString();
-    const QImage im = !look.isEmpty() || path.endsWith(".svg", Qt::CaseInsensitive) || path.endsWith(".svgz", Qt::CaseInsensitive) ? icon(path, want, m_root, look) : thumbnail(path, want, m_root);
+    QImage im = !look.isEmpty() || path.endsWith(".svg", Qt::CaseInsensitive) || path.endsWith(".svgz", Qt::CaseInsensitive) ? icon(path, want, m_root, look) : thumbnail(path, want, m_root);
+    // «encaja»: al tamaño exacto en que se va a ver. Si no, la miniatura (hasta el doble de grande) se reduce en cada
+    // fotograma del desplazamiento, y sin GPU eso era lo que hacía ir a tirones las carpetas de fotos
+    if (color == QLatin1String("encaja") && !im.isNull() && !want.isEmpty() && (im.width() > want.width() || im.height() > want.height()))
+        im = im.scaled(want, Qt::KeepAspectRatio, Qt::SmoothTransformation);
     if (size) *size = im.size();
     return im;
 }

@@ -1,8 +1,14 @@
 #include "layerhelper.h"
 #include <QScreen>
 #include <QVariant>
+#include <QtMath>
 #ifdef BC_HAVE_LAYERSHELL
 #include <LayerShellQt/Window>
+#endif
+#ifdef BC_HAVE_OPAQUE
+#include <QGuiApplication>
+#include <qpa/qplatformnativeinterface.h>
+#include <wayland-client.h>
 #endif
 
 bool LayerHelper::supported() const {
@@ -62,5 +68,32 @@ void LayerHelper::configure(QWindow *window, const QVariantMap &o) {
     if (changed("width") || changed("height")) w->setDesiredSize(QSize(o.value("width", 0).toInt(), o.value("height", 0).toInt()));
 #else
     Q_UNUSED(window); Q_UNUSED(o);
+#endif
+}
+
+void LayerHelper::setOpaque(QWindow *window, const QRectF &r, qreal radius) {
+#ifdef BC_HAVE_OPAQUE
+    // La interfaz nativa no es pública: solo con la misma versión menor de Qt con la que se compiló (no se enlaza nada
+    // privado, así que tras actualizar Qt el programa sigue arrancando; solo deja de dar esta pista al compositor)
+    static const bool same = QString::fromLatin1(qVersion()).section('.', 0, 1) == QStringLiteral("%1.%2").arg(QT_VERSION_MAJOR).arg(QT_VERSION_MINOR)
+                             && QGuiApplication::platformName().startsWith(QLatin1String("wayland")) && !qEnvironmentVariableIsSet("BC_NO_OPAQUE");
+    if (!same || !window || !window->handle()) return;
+    QPlatformNativeInterface *n = QGuiApplication::platformNativeInterface();
+    if (!n) return;
+    auto *comp = static_cast<wl_compositor *>(n->nativeResourceForIntegration("compositor"));
+    auto *surf = static_cast<wl_surface *>(n->nativeResourceForWindow("surface", window));
+    if (!comp || !surf) return;
+    // Hacia dentro: nunca se declara opaco un píxel que no lo sea del todo (escalas de 125 y 150 %)
+    const int x0 = qCeil(r.left()), y0 = qCeil(r.top()), x1 = qFloor(r.right()), y1 = qFloor(r.bottom()), k = qCeil(radius);
+    wl_region *g = nullptr;
+    if (x1 - x0 > 2 * k && y1 - y0 > 2 * k) {
+        g = wl_compositor_create_region(comp);
+        wl_region_add(g, x0, y0 + k, x1 - x0, y1 - y0 - 2 * k);
+        if (k > 0) { wl_region_add(g, x0 + k, y0, x1 - x0 - 2 * k, k); wl_region_add(g, x0 + k, y1 - k, x1 - x0 - 2 * k, k); }
+    }
+    wl_surface_set_opaque_region(surf, g);
+    if (g) wl_region_destroy(g);
+#else
+    Q_UNUSED(window); Q_UNUSED(r); Q_UNUSED(radius);
 #endif
 }
