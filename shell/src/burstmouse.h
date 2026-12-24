@@ -8,6 +8,7 @@
 //   type TEXTO       teclear (un carácter cada 110 ms) en el campo con foco
 //   key NOMBRE       Return, Escape, Space, Tab, Up, Down, Left, Right, Backspace
 //   js CÓDIGO        evaluar JavaScript en el contexto del panel
+//   shot ARCHIVO     captura de la ventana en ese momento
 // Coordenadas lógicas de la pantalla (o de la ventana en modo app). Los eventos se entregan a la superficie que hay
 // debajo, en orden de capa, como lo haría el compositor.
 #include <QCoreApplication>
@@ -82,6 +83,8 @@ public:
                     {"Tab", Qt::Key_Tab}, {"Up", Qt::Key_Up}, {"Down", Qt::Key_Down}, {"Left", Qt::Key_Left}, {"Right", Qt::Key_Right},
                     {"Backspace", Qt::Key_Backspace}};
                 key(names.value(c.a[0], 0), c.a[0] == "Space" ? QStringLiteral(" ") : QString());
+            } else if (c.op == "shot" && !c.a.isEmpty()) {
+                m_main->grabWindow().save(c.a[0]);
             } else if (c.op == "js" && !c.a.isEmpty()) {
                 QQmlExpression ex(QQmlEngine::contextForObject(m_main), m_main, c.a[0]);
                 ex.evaluate();

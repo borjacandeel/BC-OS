@@ -135,6 +135,15 @@ QtObject {
                        { label: qsTr("Notificaciones"), cmd: "app:page9" }, { label: qsTr("Sonido"), cmd: "app:page1" }, sep,
                        { label: qsTr("Teclado"), cmd: "app:page13" }, { label: qsTr("Impresoras"), cmd: "app:page27" }, { label: qsTr("Usuarios"), cmd: "app:page4" } ]),
             windowMenu(), helpMenu() ]
+        if (appId === "bc-calendar") return [
+            { title: qsTr("Archivo"), items: [
+                { label: qsTr("Evento nuevo"), key: "Ctrl+N", cmd: "app:newEvent" }, { label: qsTr("Calendario nuevo"), cmd: "app:newCalendar" },
+                { label: qsTr("Suscribirse a un calendario…"), cmd: "app:subscribe" }, sep,
+                { label: qsTr("Cuentas de internet…"), cmd: "app:accounts" }, sep, { label: qsTr("Cerrar ventana"), key: "Ctrl+W", cmd: "app:close" } ] },
+            { title: qsTr("Edición"), items: [ { label: qsTr("Deshacer"), key: "Ctrl+Z", cmd: "app:undo" }, sep, { label: qsTr("Cortar"), key: "Ctrl+X", cmd: "app:cut" }, { label: qsTr("Copiar"), key: "Ctrl+C", cmd: "app:copy" }, { label: qsTr("Pegar"), key: "Ctrl+V", cmd: "app:paste" }, sep, { label: qsTr("Buscar…"), key: "Ctrl+F", cmd: "app:search" } ] },
+            viewMenu([ { label: qsTr("Por día"), key: "Ctrl+1", cmd: "app:view-dia" }, { label: qsTr("Por semana"), key: "Ctrl+2", cmd: "app:view-semana" }, { label: qsTr("Por mes"), key: "Ctrl+3", cmd: "app:view-mes" }, { label: qsTr("Por año"), key: "Ctrl+4", cmd: "app:view-ano" }, sep,
+                       { label: qsTr("Anterior"), key: "←", cmd: "app:prev" }, { label: qsTr("Siguiente"), key: "→", cmd: "app:next" }, { label: qsTr("Ir a hoy"), key: "Ctrl+T", cmd: "app:today" }, sep, { label: qsTr("Actualizar calendarios"), key: "Ctrl+R", cmd: "app:refresh" } ]),
+            windowMenu(), helpMenu() ]
         if (appId === "bc-photos") return [
             { title: qsTr("Archivo"), items: [
                 { label: qsTr("Importar…"), key: "Ctrl+Mayús+I", cmd: "app:import" }, { label: qsTr("Nuevo álbum"), key: "Ctrl+N", cmd: "app:newAlbum" }, sep,

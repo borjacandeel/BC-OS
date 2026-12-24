@@ -87,6 +87,7 @@ public:
     static QList<int> readAlarms(const QVariant &v);
     static bool overlaps(const QString &fromA, int daysA, const QString &a, const QString &b);
     static const QStringList &fields();                               // los que viajan al servidor
+    static QVariantList holidays(int year);                           // festivos nacionales de España, como eventos
     JsonStore *store() { ready(); return m_ev; }
     JsonStore *calStore() { ready(); return m_cal; }
     void reloadForTest() { ready(); m_ev->reload(); m_cal->reload(); after(true); }

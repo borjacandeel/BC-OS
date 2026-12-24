@@ -2770,5 +2770,241 @@
       "screenshot"
     ],
     "category": "actions"
+  },
+  "at-symbol": {
+    "es": "Arroba",
+    "tags": [
+      "arroba",
+      "cuentas de internet",
+      "correo",
+      "cuenta",
+      "usuario",
+      "at",
+      "account"
+    ],
+    "category": "status"
+  },
+  "media-playlist-repeat": {
+    "es": "Repetir",
+    "tags": [
+      "repetir",
+      "repetición",
+      "bucle",
+      "flechas",
+      "recordatorio",
+      "música",
+      "repeat",
+      "loop"
+    ],
+    "category": "actions"
+  },
+  "mark-location": {
+    "es": "Lugar",
+    "tags": [
+      "lugar",
+      "ubicación",
+      "mapa",
+      "chincheta",
+      "sitio",
+      "location",
+      "pin"
+    ],
+    "category": "actions"
+  },
+  "calendar-today": {
+    "es": "Hoy",
+    "tags": [
+      "hoy",
+      "calendario",
+      "día",
+      "fecha",
+      "recordatorios",
+      "today"
+    ],
+    "category": "places"
+  },
+  "calendar-schedule": {
+    "es": "Programados",
+    "tags": [
+      "programados",
+      "calendario",
+      "agenda",
+      "fechas",
+      "recordatorios",
+      "scheduled"
+    ],
+    "category": "places"
+  },
+  "priority": {
+    "es": "Prioridad",
+    "tags": [
+      "prioridad",
+      "importante",
+      "urgente",
+      "exclamación",
+      "priority",
+      "important"
+    ],
+    "category": "actions"
+  },
+  "cart": {
+    "es": "Compra",
+    "tags": [
+      "compra",
+      "carro",
+      "supermercado",
+      "tienda",
+      "lista",
+      "cart",
+      "shopping"
+    ],
+    "category": "emblems"
+  },
+  "gift": {
+    "es": "Regalo",
+    "tags": [
+      "regalo",
+      "cumpleaños",
+      "caja",
+      "lazo",
+      "lista",
+      "gift",
+      "present"
+    ],
+    "category": "emblems"
+  },
+  "briefcase": {
+    "es": "Trabajo",
+    "tags": [
+      "maletín",
+      "trabajo",
+      "oficina",
+      "negocios",
+      "lista",
+      "briefcase",
+      "work"
+    ],
+    "category": "emblems"
+  },
+  "book": {
+    "es": "Libro",
+    "tags": [
+      "libro",
+      "lectura",
+      "leer",
+      "lista",
+      "book",
+      "reading"
+    ],
+    "category": "emblems"
+  },
+  "education": {
+    "es": "Estudios",
+    "tags": [
+      "birrete",
+      "estudios",
+      "colegio",
+      "universidad",
+      "clase",
+      "lista",
+      "education",
+      "school"
+    ],
+    "category": "emblems"
+  },
+  "pill": {
+    "es": "Medicinas",
+    "tags": [
+      "pastilla",
+      "medicina",
+      "salud",
+      "farmacia",
+      "lista",
+      "pill",
+      "medicine"
+    ],
+    "category": "emblems"
+  },
+  "fitness": {
+    "es": "Ejercicio",
+    "tags": [
+      "mancuerna",
+      "ejercicio",
+      "gimnasio",
+      "deporte",
+      "pesas",
+      "lista",
+      "fitness",
+      "gym"
+    ],
+    "category": "emblems"
+  },
+  "restaurant": {
+    "es": "Comida",
+    "tags": [
+      "cuchillo",
+      "tenedor",
+      "comida",
+      "restaurante",
+      "cubiertos",
+      "lista",
+      "restaurant",
+      "food"
+    ],
+    "category": "emblems"
+  },
+  "car": {
+    "es": "Coche",
+    "tags": [
+      "coche",
+      "automóvil",
+      "viaje",
+      "transporte",
+      "lista",
+      "car",
+      "vehicle"
+    ],
+    "category": "emblems"
+  },
+  "pet": {
+    "es": "Mascota",
+    "tags": [
+      "huella",
+      "mascota",
+      "animal",
+      "perro",
+      "gato",
+      "lista",
+      "pet",
+      "paw"
+    ],
+    "category": "emblems"
+  },
+  "tools": {
+    "es": "Herramientas",
+    "tags": [
+      "llave inglesa",
+      "herramientas",
+      "reparar",
+      "casa",
+      "arreglos",
+      "lista",
+      "tools",
+      "wrench"
+    ],
+    "category": "emblems"
+  },
+  "inbox-tray": {
+    "es": "Todos",
+    "tags": [
+      "bandeja",
+      "todos",
+      "todo",
+      "recordatorios",
+      "pila",
+      "tray",
+      "all"
+    ],
+    "category": "places"
   }
 }

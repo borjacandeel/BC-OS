@@ -51,14 +51,14 @@
       "label": "Acciones",
       "context": "Actions",
       "lote": "A",
-      "count": 79
+      "count": 82
     },
     {
       "id": "status",
       "label": "Barra de menús y estado",
       "context": "Status",
       "lote": "A",
-      "count": 67
+      "count": 68
     },
     {
       "id": "dialogs",
@@ -79,7 +79,7 @@
       "label": "Lugares y carpetas",
       "context": "Places",
       "lote": "C",
-      "count": 31
+      "count": 34
     },
     {
       "id": "mimetypes",
@@ -100,7 +100,7 @@
       "label": "Emblemas",
       "context": "Emblems",
       "lote": "C",
-      "count": 7
+      "count": 18
     }
   ],
   "icons": [
@@ -1126,6 +1126,34 @@
       "file": "dist/svg/mail-spam-symbolic.svg"
     },
     {
+      "name": "mark-location",
+      "label": "Lugar",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "mark-location-symbolic"
+      },
+      "tags": [
+        "lugar",
+        "ubicación",
+        "mapa",
+        "chincheta",
+        "sitio",
+        "location",
+        "pin"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/mark-location-symbolic.svg"
+    },
+    {
       "name": "media-playback-pause",
       "label": "Pausa",
       "category": "actions",
@@ -1171,6 +1199,35 @@
         48
       ],
       "file": "dist/svg/media-playback-start-symbolic.svg"
+    },
+    {
+      "name": "media-playlist-repeat",
+      "label": "Repetir",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "media-playlist-repeat-symbolic"
+      },
+      "tags": [
+        "repetir",
+        "repetición",
+        "bucle",
+        "flechas",
+        "recordatorio",
+        "música",
+        "repeat",
+        "loop"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/media-playlist-repeat-symbolic.svg"
     },
     {
       "name": "media-skip-backward",
@@ -1435,6 +1492,33 @@
         48
       ],
       "file": "dist/svg/preferences-system-symbolic.svg"
+    },
+    {
+      "name": "priority",
+      "label": "Prioridad",
+      "category": "actions",
+      "context": "Actions",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "priority-symbolic"
+      },
+      "tags": [
+        "prioridad",
+        "importante",
+        "urgente",
+        "exclamación",
+        "priority",
+        "important"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/priority-symbolic.svg"
     },
     {
       "name": "process-stop",
@@ -4279,6 +4363,146 @@
       "file": "dist/svg/emblem-symbolic-link.svg"
     },
     {
+      "name": "book",
+      "label": "Libro",
+      "category": "emblems",
+      "context": "Emblems",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "book-symbolic"
+      },
+      "tags": [
+        "libro",
+        "lectura",
+        "leer",
+        "lista",
+        "book",
+        "reading"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/book-symbolic.svg"
+    },
+    {
+      "name": "briefcase",
+      "label": "Trabajo",
+      "category": "emblems",
+      "context": "Emblems",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "briefcase-symbolic"
+      },
+      "tags": [
+        "maletín",
+        "trabajo",
+        "oficina",
+        "negocios",
+        "lista",
+        "briefcase",
+        "work"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/briefcase-symbolic.svg"
+    },
+    {
+      "name": "car",
+      "label": "Coche",
+      "category": "emblems",
+      "context": "Emblems",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "car-symbolic"
+      },
+      "tags": [
+        "coche",
+        "automóvil",
+        "viaje",
+        "transporte",
+        "lista",
+        "car",
+        "vehicle"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/car-symbolic.svg"
+    },
+    {
+      "name": "cart",
+      "label": "Compra",
+      "category": "emblems",
+      "context": "Emblems",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "cart-symbolic"
+      },
+      "tags": [
+        "compra",
+        "carro",
+        "supermercado",
+        "tienda",
+        "lista",
+        "cart",
+        "shopping"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/cart-symbolic.svg"
+    },
+    {
+      "name": "education",
+      "label": "Estudios",
+      "category": "emblems",
+      "context": "Emblems",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "education-symbolic"
+      },
+      "tags": [
+        "birrete",
+        "estudios",
+        "colegio",
+        "universidad",
+        "clase",
+        "lista",
+        "education",
+        "school"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/education-symbolic.svg"
+    },
+    {
       "name": "emblem-locked",
       "label": "Bloqueado",
       "category": "emblems",
@@ -4382,6 +4606,178 @@
         48
       ],
       "file": "dist/svg/emblem-system-symbolic.svg"
+    },
+    {
+      "name": "fitness",
+      "label": "Ejercicio",
+      "category": "emblems",
+      "context": "Emblems",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "fitness-symbolic"
+      },
+      "tags": [
+        "mancuerna",
+        "ejercicio",
+        "gimnasio",
+        "deporte",
+        "pesas",
+        "lista",
+        "fitness",
+        "gym"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/fitness-symbolic.svg"
+    },
+    {
+      "name": "gift",
+      "label": "Regalo",
+      "category": "emblems",
+      "context": "Emblems",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "gift-symbolic"
+      },
+      "tags": [
+        "regalo",
+        "cumpleaños",
+        "caja",
+        "lazo",
+        "lista",
+        "gift",
+        "present"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/gift-symbolic.svg"
+    },
+    {
+      "name": "pet",
+      "label": "Mascota",
+      "category": "emblems",
+      "context": "Emblems",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "pet-symbolic"
+      },
+      "tags": [
+        "huella",
+        "mascota",
+        "animal",
+        "perro",
+        "gato",
+        "lista",
+        "pet",
+        "paw"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/pet-symbolic.svg"
+    },
+    {
+      "name": "pill",
+      "label": "Medicinas",
+      "category": "emblems",
+      "context": "Emblems",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "pill-symbolic"
+      },
+      "tags": [
+        "pastilla",
+        "medicina",
+        "salud",
+        "farmacia",
+        "lista",
+        "pill",
+        "medicine"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/pill-symbolic.svg"
+    },
+    {
+      "name": "restaurant",
+      "label": "Comida",
+      "category": "emblems",
+      "context": "Emblems",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "restaurant-symbolic"
+      },
+      "tags": [
+        "cuchillo",
+        "tenedor",
+        "comida",
+        "restaurante",
+        "cubiertos",
+        "lista",
+        "restaurant",
+        "food"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/restaurant-symbolic.svg"
+    },
+    {
+      "name": "tools",
+      "label": "Herramientas",
+      "category": "emblems",
+      "context": "Emblems",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "tools-symbolic"
+      },
+      "tags": [
+        "llave inglesa",
+        "herramientas",
+        "reparar",
+        "casa",
+        "arreglos",
+        "lista",
+        "tools",
+        "wrench"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/tools-symbolic.svg"
     },
     {
       "name": "application-octet-stream",
@@ -5797,6 +6193,60 @@
       "file": "dist/svg/user-home.svg"
     },
     {
+      "name": "calendar-schedule",
+      "label": "Programados",
+      "category": "places",
+      "context": "Places",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "calendar-schedule-symbolic"
+      },
+      "tags": [
+        "programados",
+        "calendario",
+        "agenda",
+        "fechas",
+        "recordatorios",
+        "scheduled"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/calendar-schedule-symbolic.svg"
+    },
+    {
+      "name": "calendar-today",
+      "label": "Hoy",
+      "category": "places",
+      "context": "Places",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "calendar-today-symbolic"
+      },
+      "tags": [
+        "hoy",
+        "calendario",
+        "día",
+        "fecha",
+        "recordatorios",
+        "today"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/calendar-today-symbolic.svg"
+    },
+    {
       "name": "desktop-dock",
       "label": "Escritorio y Dock",
       "category": "places",
@@ -6020,6 +6470,34 @@
         48
       ],
       "file": "dist/svg/folder-videos-symbolic.svg"
+    },
+    {
+      "name": "inbox-tray",
+      "label": "Todos",
+      "category": "places",
+      "context": "Places",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "inbox-tray-symbolic"
+      },
+      "tags": [
+        "bandeja",
+        "todos",
+        "todo",
+        "recordatorios",
+        "pila",
+        "tray",
+        "all"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/inbox-tray-symbolic.svg"
     },
     {
       "name": "mail-drafts",
@@ -6367,6 +6845,34 @@
         48
       ],
       "file": "dist/svg/assistant-symbolic.svg"
+    },
+    {
+      "name": "at-symbol",
+      "label": "Arroba",
+      "category": "status",
+      "context": "Status",
+      "kind": "symbolic",
+      "viewBox": "0 0 24 24",
+      "variants": {
+        "regular": "at-symbol-symbolic"
+      },
+      "tags": [
+        "arroba",
+        "cuentas de internet",
+        "correo",
+        "cuenta",
+        "usuario",
+        "at",
+        "account"
+      ],
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        48
+      ],
+      "file": "dist/svg/at-symbol-symbolic.svg"
     },
     {
       "name": "audio-input-microphone",

@@ -125,7 +125,7 @@ Item {
     Row {
         id: measure; visible: false
         Repeater { model: card.shown
-                   Text { text: (modelData.label || "") + "        " + card.glyphs(modelData.key); font.family: Theme.font; font.pixelSize: Math.round(13 * card.s) } }
+                   Text { text: (modelData.dot ? "      " : "") + (modelData.label || "") + "        " + card.glyphs(modelData.key); font.family: Theme.font; font.pixelSize: Math.round(13 * card.s) } }
         width: { let w = 0; for (let i = 0; i < children.length; ++i) w = Math.max(w, children[i].implicitWidth || 0); return w + Math.round(56 * card.s) }
     }
 
@@ -187,7 +187,9 @@ Item {
                     opacity: row.modelData.disabled ? 0.38 : 1
                     Text { x: Math.round(7 * card.s); anchors.verticalCenter: parent.verticalCenter; text: row.modelData.checked ? "✓" : ""
                            color: parent.ink; font.family: Theme.font; font.pixelSize: Math.round(12 * card.s); font.weight: Font.DemiBold }
-                    Text { x: Math.round(22 * card.s); anchors.verticalCenter: parent.verticalCenter; text: row.modelData.label || ""
+                    Loader { active: !!row.modelData.dot; x: Math.round(23 * card.s); anchors.verticalCenter: parent.verticalCenter       // color de la opción (calendarios, listas)
+                             sourceComponent: Rectangle { width: Math.round(11 * card.s); height: width; radius: width / 2; color: row.modelData.dot } }
+                    Text { x: Math.round((row.modelData.dot ? 41 : 22) * card.s); anchors.verticalCenter: parent.verticalCenter; text: row.modelData.label || ""
                            color: parent.ink; font.family: Theme.font; font.pixelSize: Math.round(13 * card.s); font.letterSpacing: Theme.letterSpacing }
                     Text { anchors.right: parent.right; anchors.rightMargin: Math.round(9 * card.s); anchors.verticalCenter: parent.verticalCenter
                            text: row.hasSub ? "›" : card.glyphs(row.modelData.key)

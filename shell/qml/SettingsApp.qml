@@ -66,7 +66,7 @@ AppWindow {
     ]
     readonly property var keys: ({ about: 5, acerca: 5, red: 2, sonido: 1, energia: 3, usuarios: 4, aspecto: 6, dock: 7, fondo: 8, notificaciones: 9, general: 0,
                   wifi: 10, bluetooth: 11, pantallas: 12, teclado: 13, fecha: 14, accesibilidad: 15, barra: 16, actualizacion: 17,
-                  almacenamiento: 18, idioma: 19, inicio: 20, instantaneas: 21, rendimiento: 22, huella: 23, envio: 24, vpn: 25, cortafuegos: 26, impresoras: 27, copias: 28 })
+                  almacenamiento: 18, idioma: 19, inicio: 20, instantaneas: 21, rendimiento: 22, huella: 23, envio: 24, vpn: 25, cortafuegos: 26, impresoras: 27, copias: 28, cuentas: 29 })
     Component.onCompleted: {
         Monitor.active = Qt.binding(() => win.visible && (win.page === 5 || win.page === 18))
         const o = keys[AppConfig.openArg]
@@ -107,6 +107,7 @@ AppWindow {
         { idx: 13, name: qsTr("Teclado"), icon: "input-keyboard-symbolic", c: grey },
         { idx: 23, name: qsTr("Huella y contraseña"), icon: "fingerprint-symbolic", c: Theme.pink },
         { idx: 4, name: qsTr("Usuarios"), icon: "system-users-symbolic", c: Theme.blue },
+        { idx: 29, name: qsTr("Cuentas de internet"), icon: "at-symbol-symbolic", c: Theme.blue },
         { idx: 27, name: qsTr("Impresoras"), icon: "printer-symbolic", c: grey }
     ]
     // Subpáginas de «General» (g0, g1…: a qué tarjeta de enlaces pertenecen)
@@ -136,6 +137,7 @@ AppWindow {
         [22, qsTr("Motor gráfico")], [22, qsTr("Terminal")], [22, qsTr("Esquinas redondeadas")], [20, qsTr("Escritorio al iniciar sesión")], [20, qsTr("Asistente de bienvenida")],
         [25, qsTr("WireGuard")], [25, qsTr("OpenVPN")], [26, qsTr("Bloquear todas las conexiones entrantes")], [26, qsTr("Modo oculto")], [26, qsTr("Puertos permitidos")],
         [28, qsTr("Disco de copias")], [28, qsTr("Frecuencia de las copias")], [28, qsTr("Recuperar archivos")], [28, qsTr("Carpetas que no se copian")],
+        [29, qsTr("iCloud")], [29, qsTr("Google")], [29, qsTr("Nextcloud")], [29, qsTr("Suscribirse a un calendario")], [29, qsTr("Añadir una cuenta")],
         [27, qsTr("Añadir impresora")], [27, qsTr("Impresora predeterminada")], [27, qsTr("Nivel de tinta")], [27, qsTr("Cola de impresión")]
     ]
     property string query: ""
@@ -187,31 +189,6 @@ AppWindow {
                 width: Math.min(implicitWidth, Math.max(60, r2.free - x)); wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight }
         Label { id: r2v; width: Math.min(implicitWidth, r2.width * 0.6); elide: Text.ElideMiddle; anchors.right: parent.right; anchors.rightMargin: Theme.gg ? 10 : 14; anchors.verticalCenter: parent.verticalCenter
                 text: parent.value; color: Theme.textSecondary }
-    }
-    component Switch: Rectangle {
-        id: sw
-        opacity: enabled ? 1 : 0.38   // deshabilitado: atenuado, como macOS
-        Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
-        property bool on: false
-        signal toggled(bool v)
-        width: Theme.gg ? 38 : 46; height: Theme.gg ? 22 : 28; radius: height / 2
-        color: on ? (Theme.gg ? Theme.accent : "#34C759") : (Theme.lightUi ? Qt.rgba(0, 0, 0, 0.12) : Qt.rgba(1, 1, 1, 0.22))
-        Behavior on color { ColorAnimation { duration: Theme.tFast } }
-        // Tirador: al pulsar se estira hacia el centro, como el de macOS
-        Rectangle { y: 2; x: sw.on ? sw.width - width - 2 : 2; width: (sw.height - 4) * (swM.pressed ? 1.3 : 1); height: sw.height - 4; radius: height / 2; color: "white"
-                    border.width: Theme.lightUi ? 0.5 : 0; border.color: Qt.rgba(0, 0, 0, 0.15)
-                    Behavior on x { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
-                    Behavior on width { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } } }
-        // Brillo breve al activarse (como las casillas y conmutadores de macOS)
-        Rectangle { anchors.fill: parent; anchors.margins: -3; radius: height / 2; color: "transparent"; border.width: 3
-                    border.color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.45); opacity: 0
-                    SequentialAnimation on opacity { id: glow; running: false
-                        NumberAnimation { to: 1; duration: Theme.tPress } NumberAnimation { to: 0; duration: Theme.tBase; easing: Theme.springSmooth } } }
-        onOnChanged: if (on) glow.restart()
-        MouseArea { id: swM; anchors.fill: parent; enabled: sw.enabled; onClicked: sw.toggled(!sw.on) }
-        // Nombre: el texto de su fila
-        readonly property string rowName: { for (let p = parent, i = 0; p && i < 3; p = p.parent, i++) if (typeof p.label === "string" && p.label) return p.label; return "" }
-        KeyFocus { role: Accessible.CheckBox; on: sw.on; name: sw.rowName; onPress: sw.toggled(!sw.on) }
     }
     // Deslizador como el de macOS 27: pista fina y tirador en cápsula blanca con sombra
     component GSlider: Item {
@@ -302,6 +279,11 @@ AppWindow {
         }
         KeyFocus { radius: 6; role: Accessible.SpinBox; name: ts.name + " " + ts.time; onPress: ts.by(1); Keys.onUpPressed: ts.by(1); Keys.onDownPressed: ts.by(-1) }
     }
+    // Hoja de cuentas de internet: se crea al entrar en su página
+    readonly property Item accSheet: accL.item
+    Loader { id: accL; anchors.fill: parent; z: 80; active: false; readonly property bool want: win.page === 29; onWantChanged: if (want) active = true
+             Component.onCompleted: if (want) active = true
+             sourceComponent: Component { AccountSheet { topInset: win.titlebarHeight } } }
     Item {
         id: popMenu
         property bool up: false
@@ -1604,6 +1586,42 @@ AppWindow {
                                  SmallBtn { visible: bkP.leaving; text: qsTr("Dejar de usarlo"); onClicked: { bkP.leaving = false; Backup.forget() } }
                                  SmallBtn { visible: !bkP.leaving; text: bkP.adding ? qsTr("Cancelar") : qsTr("Cambiar de disco…"); onClicked: bkP.adding = !bkP.adding }
                                  SmallBtn { visible: !bkP.leaving && !bkP.adding; text: qsTr("Dejar de usar este disco…"); onClicked: bkP.leaving = true } } } }
+        } }
+
+        // 29 Cuentas de internet: calendarios y recordatorios de iCloud, Google, Nextcloud… (AccountSheet: entrar y elegir)
+        Page { idx: 29; sourceComponent: Column {
+            id: acP
+            spacing: 10
+            function services(a) { const o = []; if (a.calendars) o.push(qsTr("Calendarios")); if (a.reminders) o.push(qsTr("Recordatorios")); return o.length ? o.join(", ") : qsTr("Inactiva") }
+            function ago(iso) { const m = Math.floor((Date.now() - new Date(iso).getTime()) / 60000); return m < 1 ? qsTr("ahora mismo") : m < 60 ? qsTr("hace %1 min").arg(m) : m < 1440 ? qsTr("hace %1 h").arg(Math.floor(m / 60)) : new Date(iso).toLocaleDateString(Qt.locale(AppConfig.language), Locale.ShortFormat) }
+            Component.onCompleted: { Accounts.refresh(); if (AppConfig.demo.indexOf("cuenta-") === 0) demoA.start() }
+            Timer { id: demoA; interval: 300; onTriggered: if (AppConfig.demo === "cuenta-uso") accSheet.show(Accounts.list[0].id); else { accSheet.create(); if (AppConfig.demo === "cuenta-datos") accSheet.choose("icloud") } }
+            HeaderCard { m: win.pages.find((x) => x.idx === 29); text: qsTr("Tus calendarios y recordatorios de iCloud, Google, Nextcloud y otros servicios, siempre al día en Calendario y Recordatorios. Las contraseñas se guardan cifradas en el llavero.") }
+            Group {
+                visible: Accounts.list.length > 0
+                Repeater {
+                    model: Accounts.list
+                    Row2 {
+                        id: ar
+                        required property var modelData
+                        readonly property var m: modelData
+                        height: 58; label: ""
+                        AccountTile { x: 13; anchors.verticalCenter: parent.verticalCenter; type: ar.m.type }
+                        Column { x: 58; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 96; spacing: 2
+                                 Label { text: ar.m.name + (ar.m.user ? "  ·  " + ar.m.user : ""); width: parent.width; elide: Text.ElideRight; font.weight: Font.Medium }
+                                 Text { width: parent.width; elide: Text.ElideRight; font.family: Theme.fontFamily; font.pixelSize: 11; color: ar.m.error ? Theme.orange : Theme.textSecondary
+                                        text: ar.m.error ? Accounts.errorText(ar.m.error) : acP.services(ar.m) + (ar.m.last ? "  ·  " + acP.ago(ar.m.last) : "") } }
+                        Icon { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; name: "pan-end-symbolic"; size: 15; color: Theme.textSecondary }
+                        MouseArea { anchors.fill: parent; onClicked: accSheet.show(ar.m.id) }
+                        KeyFocus { name: ar.m.name; onPress: accSheet.show(ar.m.id) }
+                    }
+                }
+            }
+            Item { width: parent.width; height: 26
+                   Spinner { anchors.right: acS.left; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; size: 16; opacity: Accounts.syncing ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
+                   SmallBtn { id: acS; visible: Accounts.list.length > 0; anchors.right: acA.left; anchors.rightMargin: 8; text: qsTr("Sincronizar ahora"); onClicked: Accounts.sync() }
+                   SmallBtn { id: acA; anchors.right: parent.right; text: qsTr("Añadir cuenta…"); onClicked: accSheet.create() } }
+            Hint { width: parent.width; text: qsTr("Se sincroniza al cambiar algo, al abrir las apps y cada quince minutos. Sin internet se sigue trabajando igual: los cambios suben cuando vuelve la conexión.") }
         } }
 
         // 3 Energía

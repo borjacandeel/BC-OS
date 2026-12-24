@@ -186,6 +186,16 @@ static bool before(const QVariant &a, const QVariant &b) {
     const QVariantMap x = a.toMap(), y = b.toMap(); const int c = x.value("date").toString().compare(y.value("date").toString()); if (c) return c < 0;
     const int d = x.value("time").toString().compare(y.value("time").toString()); return d ? d < 0 : x.value("title").toString().localeAwareCompare(y.value("title").toString()) < 0;
 }
+// Festivos nacionales (calculados: el Viernes Santo depende de la Pascua)
+QVariantList Agenda::holidays(int y) {
+    static QHash<int, QVariantList> cache; const auto hit = cache.constFind(y); if (hit != cache.cend()) return *hit;
+    const int a = y % 19, b = y / 100, c = y % 100, d = b / 4, e = b % 4, f = (b + 8) / 25, g = (b - f + 1) / 3, h = (19 * a + b - d - g + 15) % 30, i = c / 4, k = c % 4,
+              l = (32 + 2 * e + 2 * i - h - k) % 7, m = (a + 11 * h + 22 * l) / 451, mo = (h + l - 7 * m + 114) / 31, da = (h + l - 7 * m + 114) % 31 + 1;
+    QVariantList o; const auto put = [&](const QDate &day, const QString &name) { const QString s = day.toString(kDay); o << QVariantMap{{"id", "f" + s}, {"occ", ""}, {"cal", "festivos"}, {"title", name}, {"date", s}, {"time", ""}, {"dur", 0}, {"days", 1}, {"color", "#FF6961"}, {"readOnly", true}, {"repeats", false}}; };
+    put(QDate(y, 1, 1), tr("Año Nuevo")); put(QDate(y, 1, 6), tr("Reyes")); put(QDate(y, mo, da).addDays(-2), tr("Viernes Santo")); put(QDate(y, 5, 1), tr("Día del Trabajador")); put(QDate(y, 8, 15), tr("Asunción"));
+    put(QDate(y, 10, 12), tr("Fiesta Nacional")); put(QDate(y, 11, 1), tr("Todos los Santos")); put(QDate(y, 12, 6), tr("Constitución")); put(QDate(y, 12, 8), tr("Inmaculada")); put(QDate(y, 12, 25), tr("Navidad"));
+    return cache[y] = o;
+}
 QVariantList Agenda::range(const QString &a, const QString &b, bool all) {
     ready(); QVariantList out; const QDate da = QDate::fromString(a, kDay), db = QDate::fromString(b, kDay); if (!da.isValid() || !db.isValid()) return out;
     for (const Ev &x : std::as_const(m_index)) {
@@ -210,6 +220,7 @@ QVariantList Agenda::range(const QString &a, const QString &b, bool all) {
             if (overlaps(m.value("date").toString(), m.value("days").toInt(), a, b)) out << m;
         }
     }
+    if (festivos() || all) for (int y = da.year(); y <= db.year() && y < da.year() + 60; ++y) for (const QVariant &v : holidays(y)) { const QString d = v.toMap().value("date").toString(); if (d >= a && d <= b) out << v; }
     std::sort(out.begin(), out.end(), before);
     return out;
 }

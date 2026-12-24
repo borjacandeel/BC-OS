@@ -1,6 +1,6 @@
 # SPEC — Pack de iconos BC OS (macOS minimal)
 
-Fuente de verdad del pack. Versión 0.11.0 (añade §7.14, siete apps nuevas, y §3.13; 0.10.0: §3.12, seguridad, fotos, correo y cámara; 0.9.0: §7.13, BC-cursors; 0.8.0: §7.12, Tienda, Instalador y carpeta con contenido; 0.7.0: §3.11, símbolos de imagen, envío y asistente, y §7.11, app Asistente; 0.6.0: §3.10, Ajustes ▸ General; 0.5.0: §3.9, Centro de control y Ajustes; 0.4.0: §3.7, símbolos de barra lateral a 16 px, §3.8, Tiempo y Baterías, y §7.10, volumen común del Dock; 0.3.0: §7.8, iconos propios del Dock MacOS-Like, y §7.9, cursor de espera; 0.2.0: §7.7, capas de vidrio «Golden Gate»). La parte ejecutable vive en `icons/scripts/lib/spec.mjs` (constantes) y `icons/scripts/lint.mjs` (reglas): si algo de aquí cambia, cambia también allí. Todo icono nuevo debe pasar `npm run lint` sin errores ni avisos.
+Fuente de verdad del pack. Versión 0.12.0 (añade §3.14, cuentas y recordatorios; 0.11.0: §7.14, siete apps nuevas, y §3.13; 0.10.0: §3.12, seguridad, fotos, correo y cámara; 0.9.0: §7.13, BC-cursors; 0.8.0: §7.12, Tienda, Instalador y carpeta con contenido; 0.7.0: §3.11, símbolos de imagen, envío y asistente, y §7.11, app Asistente; 0.6.0: §3.10, Ajustes ▸ General; 0.5.0: §3.9, Centro de control y Ajustes; 0.4.0: §3.7, símbolos de barra lateral a 16 px, §3.8, Tiempo y Baterías, y §7.10, volumen común del Dock; 0.3.0: §7.8, iconos propios del Dock MacOS-Like, y §7.9, cursor de espera; 0.2.0: §7.7, capas de vidrio «Golden Gate»). La parte ejecutable vive en `icons/scripts/lib/spec.mjs` (constantes) y `icons/scripts/lint.mjs` (reglas): si algo de aquí cambia, cambia también allí. Todo icono nuevo debe pasar `npm run lint` sin errores ni avisos.
 
 Originalidad: se capta la sensación de macOS (proporciones, suavidad, luz) sin copiar glifos de SF Symbols ni iconos de apps de Apple. Cada path es propio. Sin logo ni nombres de Apple.
 
@@ -153,6 +153,16 @@ En la rejilla de §3.7.
 - `photo-enhance`: varita maciza de 3 en diagonal, que sube hacia la izquierda, y tres destellos de cuatro puntas (r 5.25, 3 y 2.75) con la forma del destello de `assistant`.
 - `screenshot`: marco de selección de 15 discontinuo, con guiones y huecos en píxeles enteros a 16 px, y cruz de 6 en la esquina inferior derecha. Los guiones centrales y la cruz lo separan de `view-fullscreen`, `view-restore` y `crop`.
 - Ya cubiertos, no duplicar: tiempo de uso es `hourglass`; correo no deseado, `mail-spam`; dictado, `audio-input-microphone` (botón) o `waveform` (escuchando).
+
+### 3.14 Cuentas y Recordatorios (0.12.0)
+Se pintan de 12 a 16 px, casi siempre en blanco sobre un círculo de color, y a 21 px en las teselas de cuentas. En la rejilla de §3.7. A 12 px solo se leen las masas y los huecos de 2 o más, así que cada símbolo lleva una parte maciza grande o un contorno con pocos trazos. Los glifos para listas van en `emblems`.
+- **Hoja con anillas** (`calendar-today`, `calendar-schedule`): la misma en los dos, 16.5×15 con cabecera maciza y dos anillas de 2.25. `calendar-today`: un solo día macizo de 6×6, centrado. `calendar-schedule`: 3×2 puntos r 1.45 separados 4.5 (excepción al máximo de 1.3 de §3.2). `sidebar-calendar` no lleva anillas.
+- `inbox-tray`: bandeja maciza de boca honda y dos líneas apiladas encima. `mail-inbox` va en contorno y con una hoja.
+- `media-playlist-repeat`: dos tramos con esquina de 4.5 y puntas macizas de 4.5×6. `priority`: exclamación maciza de 3.8 que se estrecha hasta 2.5, punto r 1.95.
+- `at-symbol`: anillo r 9 abierto abajo a la derecha y letra r 3.75. `mark-location`: gota de contorno con punto r 2.4.
+- **Tapa maciza:** `gift` (tapa de 3.75 de alto), `briefcase` (solapa curva con cierre de 3), `education` (tablero en rombo; base y borla de trazo) y `pill` (mitad inferior).
+- **Macizos enteros:** `pet`, `tools` (llave fija a 45°, simétrica respecto a x+y=24, boca de 3) y `fitness` (cuatro discos y barra de 1.5 que sobresale, centrados en y=11.25). En `restaurant` solo la hoja del cuchillo.
+- **De contorno:** `book` (abierto, sin renglones), `cart` y `car` (de perfil, con ruedas macizas; de frente recuerda a otros sistemas).
 
 ## 4. Iconos color (48x48): diálogos, lugares, MIME, dispositivos
 
