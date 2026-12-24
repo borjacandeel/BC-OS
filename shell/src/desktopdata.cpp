@@ -1154,8 +1154,15 @@ bool QuickTools::roundedCorners() {
 }
 void QuickTools::copyText(const QString &text) {
     const QString exe = QStandardPaths::findExecutable("wl-copy");
-    if (exe.isEmpty() || text.isEmpty() || text.size() > 4096) return;
-    QProcess::startDetached(exe, {"--", text});
+    if (exe.isEmpty() || text.isEmpty() || text.size() > 4000000) return;
+    // Por la entrada estándar: como argumento, un texto largo no cabe (128 KB) y además se ve en la lista de procesos
+    auto *p = new QProcess(qApp);
+    QObject::connect(p, &QProcess::finished, p, &QObject::deleteLater);
+    QObject::connect(p, &QProcess::errorOccurred, p, &QObject::deleteLater);
+    p->setStandardOutputFile(QProcess::nullDevice()); p->setStandardErrorFile(QProcess::nullDevice());   // wl-copy se queda de fondo: que no retenga las tuberías
+    p->start(exe, {"--type", "text/plain;charset=utf-8"});
+    p->write(text.toUtf8());
+    p->closeWriteChannel();
 }
 static QString compPath() { return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/bc/compositor"; }
 static QString energyPath() { return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/bc/energia"; }

@@ -31,6 +31,8 @@ public:
 private:
     QMutex m_lock;
     QHash<QString, QImage> m_blur;   // un fondo desenfocado por tamaño de pantalla (multimonitor)
+    QString m_columnKey;          // columna de una barra lateral, con el brillo ya tratado (ver requestImage)
+    QImage m_column;
 };
 
 // Imágenes con las esquinas redondeadas de verdad (alfa, sin capas ni shaders): el recorte rectangular de «clip» dejaba

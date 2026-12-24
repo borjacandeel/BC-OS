@@ -191,14 +191,14 @@ AppWindow {
                 id: disc; x: 28; y: 18; width: parent.width - 56; spacing: 16
                 Text { text: qsTr("Descubrir"); color: Theme.textPrimary; font.family: Theme.displayFor(26); font.pixelSize: 26; font.letterSpacing: Theme.track(26); font.weight: Font.Bold }
                 // Destacado (banner)
-                RoundGrad {
-                    id: banner
-                    width: parent.width; height: 190; radius: 14; horizontal: true; from: "#2C1F6B"; to: "#0A4FA8"
-                    Image { anchors.fill: parent; opacity: 0.55; asynchronous: true; smooth: !banner.hold
-                            // Redondeada en origen (sin «clip», que dejaba las esquinas de la foto fuera de la curva); solo la parte baja
+                Item {
+                    width: parent.width; height: 190
+                    RoundGrad { id: banner; visible: photo.status !== Image.Ready; anchors.fill: parent; radius: 14; horizontal: true; from: "#2C1F6B"; to: "#0A4FA8" }
+                    Image { id: photo; anchors.fill: parent; asynchronous: true; smooth: !banner.hold
+                            // Foto y degradado en una sola imagen (dos capas grandes escaladas costaban el doble). Redondeada en origen (sin «clip», que dejaba las esquinas de la foto fuera de la curva); solo la parte baja
                             sourceSize: Qt.size(banner.px.width, 190); // En Retina el recurso incluido (1280 px) se quedaba corto: el fondo a resolución completa
                             property bool falta: false; onStatusChanged: if (status === Image.Error) falta = true
-                            source: banner.px.width < 1 ? "" : "image://redonda/14@" + banner.px.width + "/100/" + (Screen.devicePixelRatio > 1.2 && !falta ? "/usr/share/bc/wallpapers/liquid-abismo.jpg" : ":/BCShell/assets/wallpaper-default.png") }
+                            source: banner.px.width < 1 ? "" : "image://redonda/14@" + banner.px.width + "~2C1F6B~0A4FA8~55~150/100/" + (Screen.devicePixelRatio > 1.2 && !falta ? "/usr/share/bc/wallpapers/liquid-abismo.jpg" : ":/BCShell/assets/wallpaper-default.png") }
                     Column {
                         x: 24; anchors.verticalCenter: parent.verticalCenter; spacing: 6
                         Text { text: qsTr("APP DESTACADA"); color: Qt.rgba(1, 1, 1, 0.75); font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.Bold }
@@ -221,8 +221,8 @@ AppWindow {
                             AppTile { anchors.verticalCenter: parent.verticalCenter; letter: modelData.name.charAt(0); tint: modelData.c; icon: modelData.icon || modelData.id }
                             Column {
                                 x: 68; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 68 - 84
-                                Text { text: modelData.name; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.DemiBold; width: parent.width; elide: Text.ElideRight }
-                                Text { text: modelData.desc; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; width: parent.width; elide: Text.ElideRight; maximumLineCount: 2; wrapMode: Text.Wrap }
+                                Text { text: modelData.name; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.DemiBold; width: Math.min(implicitWidth, parent.width); elide: Text.ElideRight }   // si cabe, no se recompone al cambiar el ancho
+                                Text { text: modelData.desc; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; width: Math.min(Math.ceil(implicitWidth), parent.width); elide: Text.ElideRight; maximumLineCount: 2; wrapMode: Text.Wrap }
                             }
                             GetButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; pkg: modelData.id }
                             Rectangle { x: 68; anchors.bottom: parent.bottom; width: parent.width - 68; height: 1; color: Theme.hairline }

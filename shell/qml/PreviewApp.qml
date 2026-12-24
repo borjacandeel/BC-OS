@@ -176,9 +176,10 @@ AppWindow {
             Rectangle { anchors.fill: parent; radius: 4
                         gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(1, 1, 1, Theme.dark ? 0.04 : 0) }
                                              GradientStop { position: 1; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.06 : 0.025) } } }
-            Flickable { anchors.fill: parent; anchors.margins: 24; contentHeight: tx.height; clip: true
-                Text { id: tx; width: parent.width; wrapMode: Text.Wrap; color: Theme.textPrimary; font.family: Theme.fontMono; font.pixelSize: 12
-                       text: parent.parent.visible && win.info ? Files.textPreview(win.info.path, 100000) : "" } }
+            LongText { id: page; anchors.fill: parent; anchors.margins: 24; focus: visible
+                       text: parent.visible && win.info ? Files.textPreview(win.info.path, 1000000) : "" }
+            OverlayScroll { flick: page }
+            EdgeFade { flick: page; color: Theme.dark ? "#2A2A2C" : "#FFFFFD" }
         }
         EmptyState { visible: win.index < 0; anchors.centerIn: parent; icon: "folder-pictures-symbolic"; title: qsTr("No hay imágenes en esta carpeta") }
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; enabled: img.visible
@@ -323,8 +324,8 @@ AppWindow {
         Keys.onPressed: (e) => { if (e.text === "+") win.act("in"); else if (e.text === "-") win.act("out"); else if (e.text === "0") win.zoom = 0 }
     }
     Shortcut { sequence: "Ctrl+R"; onActivated: win.act("rot") }
-    Shortcut { sequence: "Ctrl+C"; onActivated: { if (!win.info || win.info.kind !== "imagen") return; if (tools.mode === "text") tools.copyText(); else if (tools.mode === "subject") tools.copySubject(); else tools.copyImage() } }
-    Shortcut { sequence: "Ctrl+A"; onActivated: tools.selectAll() }
+    Shortcut { sequence: "Ctrl+C"; onActivated: { if (page.lines.length) { page.copy(); return } if (!win.info || win.info.kind !== "imagen") return; if (tools.mode === "text") tools.copyText(); else if (tools.mode === "subject") tools.copySubject(); else tools.copyImage() } }
+    Shortcut { sequence: "Ctrl+A"; onActivated: page.lines.length ? page.selectAll() : tools.selectAll() }
     Shortcut { sequence: "Ctrl+Z"; onActivated: tools.undo() }
     Shortcut { sequence: "Ctrl+S"; onActivated: tools.saveEdited() }
     PopMenu { id: ctx }

@@ -668,7 +668,7 @@ void FileBrowser::setTagFilter(const QString &color) { m_tagFilter = color; load
 QString FileBrowser::textPreview(const QString &path, int maxBytes) const {
     QFile f(path);
     if (!f.open(QIODevice::ReadOnly)) return {};
-    const QByteArray b = f.read(qBound(256, maxBytes, 200000));
+    const QByteArray b = f.read(qBound(256, maxBytes, 1000000));
     if (b.contains('\0')) return {};
     return QString::fromUtf8(b);
 }

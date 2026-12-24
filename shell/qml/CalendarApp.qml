@@ -261,7 +261,7 @@ AppWindow {
     // ---- Contenido ---------------------------------------------------------------------------------------------
     Item {
         id: main
-        x: win.sidebarWidth; width: parent.width - x; height: parent.height; clip: true
+        x: win.sidebarWidth; width: parent.width - x; height: parent.height; clip: slideIn.running   // recortar siempre obliga a repasar todo el mes en cada paso al cambiar el tamaño
         T {
             x: 15; y: 6
             text: win.view === "ano" ? win.shown.getFullYear() : win.view === "dia" ? win.shown.toLocaleDateString(win.loc, Theme.dfmt("d 'de' MMMM 'de' yyyy")) : win.monthTitle(win.view === "semana" ? win.monday(win.shown) : win.shown)
@@ -318,7 +318,7 @@ AppWindow {
         Item { visible: el.band; anchors.fill: parent; clip: !el.firstDay || !el.last
                Rectangle { x: el.firstDay ? 3 : -12; width: parent.width - x + (el.last ? -3 : 12); height: parent.height; radius: height / 2; color: Qt.rgba(el.c.r, el.c.g, el.c.b, 0.27) } }
         Rectangle { visible: !el.band; x: 5; y: 3; width: 4; height: 11; radius: 2; color: el.c }
-        T { x: el.band ? 11 : 14; width: parent.width - x - 4; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; font.pixelSize: 12
+        T { x: el.band ? 11 : 14; width: Math.min(implicitWidth, parent.width - x - 4); anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; font.pixelSize: 12
             visible: el.firstDay || !el.band || el.bandStart
             text: el.ev.title; color: el.band ? (Theme.dark ? Qt.lighter(el.c, 1.15) : Qt.darker(el.c, 1.7)) : Theme.textPrimary }
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton; enabled: !el.ev.readOnly
@@ -338,6 +338,10 @@ AppWindow {
             Item {
                 id: grid
                 y: 31; width: parent.width; height: parent.height - y
+                // Fondo del fin de semana y rayas de una pieza (no por celda): al cambiar el tamaño se mueven 13 piezas y no 130
+                WeekendBg { x: Math.floor(5 * grid.width / 7); width: grid.width - x; height: grid.height; corner: !win.zoomed }
+                Repeater { model: 6; Rectangle { required property int index; x: Math.floor((index + 1) * grid.width / 7) - 1; width: 1; height: grid.height; color: win.lineColor } }
+                Repeater { model: 6; Rectangle { required property int index; y: Math.floor(index * grid.height / 6); width: grid.width; height: 1; color: win.lineColor } }
                 Repeater {
                     id: cells
                     model: 42
@@ -351,11 +355,9 @@ AppWindow {
                         readonly property string k: win.key(d)
                         readonly property var evs: win.dayEvents(k, win.events, win.calendars, win.festivos)
                         readonly property int fit: Math.max(0, Math.floor((height - 34) / 19))    // 0: ventana muy baja, solo los números
+                        readonly property int shownEvs: fit < 1 ? 0 : evs.length > fit ? Math.min(12, fit - 1) : Math.min(12, evs.length)
                         x: Math.floor((index % 7) * grid.width / 7); y: Math.floor(Math.floor(index / 7) * grid.height / 6)
                         width: Math.floor((index % 7 + 1) * grid.width / 7) - x; height: Math.floor((Math.floor(index / 7) + 1) * grid.height / 6) - y
-                        WeekendBg { visible: cell.weekend; anchors.fill: parent; corner: cell.index === 41 && !win.zoomed }
-                        Rectangle { visible: cell.index % 7 < 6; anchors.right: parent.right; width: 1; height: parent.height; color: win.lineColor }
-                        Rectangle { width: parent.width; height: 1; color: win.lineColor }
                         Rectangle { visible: cell.isToday; anchors.horizontalCenter: dn.horizontalCenter; anchors.verticalCenter: dn.verticalCenter; width: 27; height: 27; radius: 13.5; color: win.todayRed }
                         T { id: dn; anchors.right: parent.right; anchors.rightMargin: 11; y: 6
                             text: cell.d.getDate() === 1 ? cell.d.toLocaleDateString(win.loc, Theme.dfmt("d MMM")).replace(".", "") : cell.d.getDate()
@@ -363,10 +365,11 @@ AppWindow {
                         Column {
                             y: 32; width: parent.width; spacing: 2
                             Repeater {
-                                model: cell.fit < 1 ? [] : cell.evs.length > cell.fit ? cell.evs.slice(0, cell.fit - 1) : cell.evs
-                                EventLine { required property var modelData; ev: modelData; k: cell.k; width: cell.width; bandStart: cell.index % 7 === 0 }
+                                // Las líneas se crean una vez y al cambiar de alto solo se muestran u ocultan
+                                model: cell.evs.slice(0, 12)
+                                EventLine { required property var modelData; required property int index; visible: index < cell.shownEvs; ev: modelData; k: cell.k; width: cell.width; bandStart: cell.index % 7 === 0 }
                             }
-                            T { visible: cell.fit > 0 && cell.evs.length > cell.fit; x: 14; text: qsTr("%1 más…").arg(cell.evs.length - cell.fit + 1); color: Theme.textSecondary; font.pixelSize: 12
+                            T { visible: cell.fit > 0 && cell.evs.length > cell.shownEvs; x: 14; text: qsTr("%1 más…").arg(cell.evs.length - cell.shownEvs); color: Theme.textSecondary; font.pixelSize: 12
                                 MouseArea { anchors.fill: parent; onClicked: win.open("dia", cell.d) } }
                         }
                         MouseArea { anchors.fill: parent; z: -1; onDoubleClicked: win.newEvent(cell, cell.k) }

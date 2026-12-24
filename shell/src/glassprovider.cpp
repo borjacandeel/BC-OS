@@ -121,6 +121,20 @@ QImage GlassProvider::requestImage(const QString &id, QSize *size, const QSize &
         }
         blur = m_blur.value(key);
     }
+    // Barra lateral que solo cambia de alto (se arrastra el borde de la ventana): el tratamiento de brillo se hace una vez
+    // para toda la columna de pantalla y cada paso solo copia su trozo
+    const bool sat = p.value(9) == "M" || !RenderEngine::lensAtomic();
+    bool treated = false; int bx = 0;
+    if (p.value(8) == "L" && p.size() == 18 && sat && blur.format() != QImage::Format_Invalid) {
+        const bool dark = QColor::fromRgba(QRgb(p[10].toUInt(nullptr, 16))).lightnessF() < 0.5;
+        const QString ck = key + QString("|%1|%2|%3").arg(x).arg(w).arg(dark);
+        QMutexLocker l(&m_lock);
+        if (ck == m_columnKey) {                       // segunda petición seguida en el mismo sitio: merece la pena
+            const int x0 = qMax(0, x);
+            if (m_column.isNull()) { m_column = blur.copy(x0, 0, qMin(sw, x + w) - x0, blur.height()).convertToFormat(QImage::Format_RGB32); legible(m_column, dark, true); }
+            blur = m_column; bx = x0; treated = true;
+        } else { m_columnKey = ck; m_column = {}; }
+    }
     // «full»: el fondo desenfocado entero; Glass lo desplaza mientras la ventana se mueve (sin recortar en cada fotograma)
     QImage out(w, h, QImage::Format_ARGB32_Premultiplied);
     out.fill(Qt::transparent);
@@ -130,14 +144,14 @@ QImage GlassProvider::requestImage(const QString &id, QSize *size, const QSize &
     // dibujada con antialias, así las esquinas redondeadas no se ven pixeladas)
     // Si la superficie se sale de la pantalla (ventana más baja que el borde, barra lateral larga…), se prolonga
     // el borde del fondo desenfocado en vez de dejar un hueco transparente con un corte visible.
-    const QRect src(x, y, w, h), ok = src & blur.rect();
+    const QRect src(x, y, w, h), ok = src & blur.rect().translated(bx, 0);
     if (!ok.isEmpty()) {
         const int ox = ok.left() - x, oy = ok.top() - y;
-        pa.drawImage(QPoint(ox, oy), blur, ok);
+        pa.drawImage(QPoint(ox, oy), blur, ok.translated(-bx, 0));
         if (ok.bottom() < src.bottom())
-            pa.drawImage(QRect(ox, ok.bottom() + 1 - y, ok.width(), src.bottom() - ok.bottom()), blur, QRect(ok.left(), ok.bottom(), ok.width(), 1));
+            pa.drawImage(QRect(ox, ok.bottom() + 1 - y, ok.width(), src.bottom() - ok.bottom()), blur, QRect(ok.left() - bx, ok.bottom(), ok.width(), 1));
         if (ok.top() > src.top())
-            pa.drawImage(QRect(ox, 0, ok.width(), oy), blur, QRect(ok.left(), ok.top(), ok.width(), 1));
+            pa.drawImage(QRect(ox, 0, ok.width(), oy), blur, QRect(ok.left() - bx, ok.top(), ok.width(), 1));
         if (ok.right() < src.right())
             pa.drawImage(QRect(ok.right() + 1 - x, 0, src.right() - ok.right(), h), out.copy(ok.right() - x, 0, 1, h), QRect(0, 0, 1, h));
         if (ok.left() > src.left())
@@ -156,7 +170,7 @@ QImage GlassProvider::requestImage(const QString &id, QSize *size, const QSize &
     auto col = [&](int i) { return QColor::fromRgba(QRgb(p.value(i).toUInt(nullptr, 16))); };
     if (mat) {
         // (el fondo de Mission Control lleva su propio oscurecido)
-        if (p.value(18).isEmpty()) legible(out, col(10).lightnessF() < 0.5, p.value(9) == "M" || !RenderEngine::lensAtomic());
+        if (p.value(18).isEmpty() && !treated) legible(out, col(10).lightnessF() < 0.5, sat);
         if (sc > 1) out = out.scaled(W, H, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);   // el desenfoque es suave: ampliarlo no se nota
         QPainter mp(&out);
         mp.fillRect(out.rect(), col(10));
@@ -241,27 +255,26 @@ QImage GlassProvider::requestImage(const QString &id, QSize *size, const QSize &
 void GlassProvider::legible(QImage &img, bool dark, bool saturate) {
     // Curva de brillo: igual hasta «k»; desde ahí se acerca a «top» sin llegar nunca. En claro, la misma del revés.
     const double k = dark ? 0.16 : 0.12, top = dark ? 0.34 : 0.26;
-    int curve[256];
+    // ratio[l]: por cuánto se multiplica un píxel de brillo «l» (en 1/65536). Con la tabla no hay divisiones por píxel: esto
+    // se rehace en cada paso al cambiar el tamaño de una ventana con barra lateral
+    int ratio[256];
     for (int i = 0; i < 256; ++i) {
         const double y = i / 255.0;
-        curve[i] = int(255 * (y <= k ? y : k + (top - k) * (1 - std::exp(-(y - k) / (top - k)))) + 0.5);
+        const int t = int(255 * (y <= k ? y : k + (top - k) * (1 - std::exp(-(y - k) / (top - k)))) + 0.5);
+        ratio[i] = i > 0 && t < i ? ((t << 16) + i - 1) / i : 1 << 16;
     }
+    const int sat = saturate ? 358 : 256;      // 140 %, como la lente (en los niveles que no la llevan)
     for (int y = 0; y < img.height(); ++y) {
         QRgb *row = reinterpret_cast<QRgb *>(img.scanLine(y));
         for (int x = 0; x < img.width(); ++x) {
             const QRgb o = row[x];
             if (qAlpha(o) != 255) continue;           // el fondo desenfocado es opaco
-            int r = qRed(o), g = qGreen(o), b = qBlue(o), l = (54 * r + 183 * g + 19 * b) >> 8;
-            if (saturate) {      // 140 %, como la lente (en los niveles que no la llevan)
-                r = qBound(0, l + (r - l) * 7 / 5, 255); g = qBound(0, l + (g - l) * 7 / 5, 255); b = qBound(0, l + (b - l) * 7 / 5, 255);
-            }
-            if (dark) {
-                const int t = curve[l];
-                if (t < l) { r = r * t / l; g = g * t / l; b = b * t / l; }
-            } else {
-                const int d = 255 - l, t = curve[d];
-                if (t < d) { r = 255 - (255 - r) * t / d; g = 255 - (255 - g) * t / d; b = 255 - (255 - b) * t / d; }
-            }
+            int r = qRed(o), g = qGreen(o), b = qBlue(o);
+            const int l = (54 * r + 183 * g + 19 * b) >> 8;
+            r = qBound(0, l + (r - l) * sat / 256, 255); g = qBound(0, l + (g - l) * sat / 256, 255); b = qBound(0, l + (b - l) * sat / 256, 255);
+            const int f = ratio[dark ? l : 255 - l];
+            if (dark) { r = r * f >> 16; g = g * f >> 16; b = b * f >> 16; }
+            else { r = 255 - ((255 - r) * f >> 16); g = 255 - ((255 - g) * f >> 16); b = 255 - ((255 - b) * f >> 16); }
             row[x] = qRgb(r, g, b);
         }
     }
@@ -468,9 +481,12 @@ QImage RoundProvider::requestImage(const QString &id, QSize *size, const QSize &
     rd.setAutoTransform(true);
     const QSize full = rd.size();
     const QSize want = requested.width() > 0 && requested.height() > 0 ? requested : full;
-    const int radius = qRound(scaledRadius(id.section('/', 0, 0), want.width()));
+    // <radio>~<color>~<color>~<opacidad>~<ampliación en %>: la foto va mezclada con un degradado horizontal, en una sola imagen
+    const QStringList mix = id.section('/', 0, 0).split('~');
+    const int radius = qRound(scaledRadius(mix[0], want.width()));
     if (!want.isValid() || want.isEmpty()) return {};
-    if (full.isValid() && !full.isEmpty()) rd.setScaledSize(full.scaled(want, Qt::KeepAspectRatioByExpanding));
+    const QSize area = want * (mix.size() == 5 ? qBound(100, mix[4].toInt(), 300) / 100.0 : 1.0);
+    if (full.isValid() && !full.isEmpty()) rd.setScaledSize(full.scaled(area, Qt::KeepAspectRatioByExpanding));
     QImage src = rd.read();
     if (src.isNull()) return {};
     if (src.width() < want.width() || src.height() < want.height()) src = src.scaled(want, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
@@ -482,6 +498,14 @@ QImage RoundProvider::requestImage(const QString &id, QSize *size, const QSize &
     QBrush b(src);
     b.setTransform(QTransform::fromTranslate(-(src.width() - want.width()) / 2, -(src.height() - want.height()) * align / 100));
     p.setBrush(b);
+    if (mix.size() == 5) {
+        QLinearGradient g(0, 0, want.width(), 0);
+        g.setColorAt(0, QColor('#' + mix[1])); g.setColorAt(1, QColor('#' + mix[2]));
+        QImage base(want, QImage::Format_ARGB32_Premultiplied);
+        QPainter q(&base);
+        q.fillRect(base.rect(), g); q.setOpacity(qBound(0, mix[3].toInt(), 100) / 100.0); q.fillRect(base.rect(), b); q.end();
+        p.setBrush(QBrush(base));
+    }
     p.drawRoundedRect(QRectF(QPointF(0, 0), want), radius, radius);
     p.end();
     if (size) *size = want;

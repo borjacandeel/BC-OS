@@ -276,4 +276,10 @@ el modo de una salida virtual).
 - **`window-shadow.png`**: la sombra sigue 5 px por debajo del marco; antes el hueco era 1 px más grande que la ventana. Lo vigila `bordes_limpios`.
 - **Spotlight**: las filas viven en un `ListModel` y solo cambian de contenido (con una lista de JS, cada tecla las rehacía); se crean cuatro y luego
   dos por fotograma. Los iconos ajenos se dibujan en segundo plano: la primera vez cuestan 10–30 ms cada uno en un equipo lento.
+- **Cristal al redimensionar**: `GlassProvider` guarda la columna de la barra lateral ya tratada (`m_column`); cada paso solo copia su trozo.
+  `cristal_columna` comprueba que sale idéntica.
+- **`LongText`**: lista de renglones con selección propia; un `TextEdit` con todo el texto se compone entero al abrir y en cada cambio de ancho.
+- **Textos que caben**: `width: Math.min(implicitWidth, hueco)` evita recomponerlos en cada paso al cambiar el ancho.
+- **`redonda/<radio>~<color>~<color>~<opacidad>~<zoom>`**: foto y degradado en una imagen (`|` no vale: Qt lo codifica en la dirección).
+- **`Quick.copyText`** manda el texto por la entrada estándar de `wl-copy`: como argumento no caben más de 128 KB.
 - **Cabeceras privadas de Qt**: Ubuntu define `Qt6::GuiPrivate` sin ellas; CMake prueba a compilar antes de usarlas.

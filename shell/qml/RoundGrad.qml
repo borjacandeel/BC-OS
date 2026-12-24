@@ -14,8 +14,9 @@ Image {
     readonly property bool hold: Window.window !== null && Window.window.resizing === true
     property size px: Qt.size(0, 0)
     function fit() { if (width > 0 && height > 0 && (!hold || px.width === 0)) px = Qt.size(Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height))) }
-    onWidthChanged: fit()
-    onHeightChanged: fit()
+    // (después de este suceso: así ya se sabe si la ventana está cambiando de tamaño, y no se rehace al empezar a arrastrar)
+    onWidthChanged: Qt.callLater(fit)
+    onHeightChanged: Qt.callLater(fit)
     onHoldChanged: fit()
     Component.onCompleted: fit()
     smooth: !hold
