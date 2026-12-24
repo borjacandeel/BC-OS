@@ -34,29 +34,6 @@ private:
     QTimer m_timer;
 };
 
-// Recordatorios: lista local persistente (~/.local/share/bc/recordatorios.json).
-class Reminders : public QObject {
-    Q_OBJECT
-    Q_PROPERTY(QVariantList items READ items NOTIFY changed)       // [{id, title, done}]
-    Q_PROPERTY(int pending READ pending NOTIFY changed)
-public:
-    explicit Reminders(QObject *parent = nullptr, const QString &file = QString());
-    QVariantList items() const { return m_items; }
-    int pending() const;
-    Q_INVOKABLE void add(const QString &title);
-    Q_INVOKABLE void toggle(int id);
-    Q_INVOKABLE void remove(int id);
-    Q_INVOKABLE void clearDone();
-    QString file() const { return m_file; }
-signals:
-    void changed();
-private:
-    QString m_file;
-    QVariantList m_items;
-    void load();
-    void save();
-};
-
 // Widgets de otras apps: cada app deja un JSON en ~/.local/share/bc/widgets/<id>.json
 // { "title": "…", "icon": "nombre-icono", "rows": [{ "label": "…", "detail": "…", "value": 0.4, "right": "…" }] }
 // BC OS publica su propio widget «Uso del equipo» con el mismo formato.

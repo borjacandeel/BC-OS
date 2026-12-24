@@ -59,6 +59,7 @@
 #include "minimonth.h"
 #include "geniemesh.h"
 #include "desktopdata.h"
+#include "agenda.h"
 #include "weather.h"
 #include "nightlight.h"
 #include "roundview.h"
@@ -165,6 +166,7 @@ int main(int argc, char *argv[]) {
     Batteries batteries;
     Weather weather;
     Reminders reminders;
+    Agenda agenda;
     SoundPlayer sounds;
     Processes processes;
     NotesStore notesStore;
@@ -190,6 +192,7 @@ int main(int argc, char *argv[]) {
     qmlRegisterType<MiniMonthItem>("BCShell", 1, 0, "MiniMonthItem");
     qmlRegisterType<GenieMesh>("BCShell", 1, 0, "GenieMesh");   // genio en la GPU
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Reminders", &reminders);
+    qmlRegisterSingletonInstance("BCShell", 1, 0, "Agenda", &agenda);
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Sounds", &sounds);
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Processes", &processes);
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Notes", &notesStore);

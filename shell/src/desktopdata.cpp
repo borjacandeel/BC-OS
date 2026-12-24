@@ -120,63 +120,6 @@ void Batteries::refresh() {
 }
 
 // ---------------------------------------------------------------------------------------------
-Reminders::Reminders(QObject *parent, const QString &file) : QObject(parent), m_file(file) {
-    if (m_file.isEmpty()) m_file = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/bc/recordatorios.json";
-    load();
-    // La app Recordatorios y el widget del escritorio son procesos distintos: se recarga al cambiar el archivo
-    QDir().mkpath(QFileInfo(m_file).absolutePath());
-    auto *w = new QFileSystemWatcher(this);
-    w->addPath(QFileInfo(m_file).absolutePath());
-    if (QFileInfo::exists(m_file)) w->addPath(m_file);
-    // Solo avisa si la lista ha cambiado de verdad: la carpeta ~/.local/share/bc la tocan otras apps (Calendario…) y
-    // cada aviso rehacía el widget y redibujaba la capa del escritorio entera
-    auto again = [this, w] {
-        if (QFileInfo::exists(m_file) && !w->files().contains(m_file)) w->addPath(m_file);
-        const QVariantList before = m_items;
-        load();
-        if (m_items != before) emit changed();
-    };
-    connect(w, &QFileSystemWatcher::fileChanged, this, again);
-    connect(w, &QFileSystemWatcher::directoryChanged, this, again);
-}
-int Reminders::pending() const {
-    int n = 0;
-    for (const QVariant &v : m_items) if (!v.toMap().value("done").toBool()) ++n;
-    return n;
-}
-void Reminders::load() {
-    QFile f(m_file);
-    m_items.clear();
-    if (f.open(QIODevice::ReadOnly)) m_items = QJsonDocument::fromJson(f.readAll()).array().toVariantList();
-}
-void Reminders::save() {
-    QDir().mkpath(QFileInfo(m_file).absolutePath());
-    QSaveFile f(m_file);
-    if (f.open(QIODevice::WriteOnly)) { f.write(QJsonDocument(QJsonArray::fromVariantList(m_items)).toJson(QJsonDocument::Compact)); f.commit(); }
-    emit changed();
-}
-void Reminders::add(const QString &title) {
-    const QString t = title.trimmed().left(200);
-    if (t.isEmpty()) return;
-    int id = 1;
-    for (const QVariant &v : m_items) id = qMax(id, v.toMap().value("id").toInt() + 1);
-    m_items.append(QVariantMap{{"id", id}, {"title", t}, {"done", false}});
-    save();
-}
-void Reminders::toggle(int id) {
-    for (QVariant &v : m_items) { QVariantMap m = v.toMap(); if (m.value("id").toInt() == id) { m["done"] = !m.value("done").toBool(); v = m; } }
-    save();
-}
-void Reminders::remove(int id) {
-    for (int i = m_items.size() - 1; i >= 0; --i) if (m_items[i].toMap().value("id").toInt() == id) m_items.removeAt(i);
-    save();
-}
-void Reminders::clearDone() {
-    for (int i = m_items.size() - 1; i >= 0; --i) if (m_items[i].toMap().value("done").toBool()) m_items.removeAt(i);
-    save();
-}
-
-// ---------------------------------------------------------------------------------------------
 WidgetHost::WidgetHost(QObject *parent, const QString &dir) : QObject(parent), m_dir(dir) {
     if (m_dir.isEmpty()) m_dir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/bc/widgets";
     m_timer.setInterval(30000);

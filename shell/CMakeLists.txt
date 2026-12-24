@@ -28,7 +28,7 @@ target_link_libraries(bcrender PUBLIC Qt6::Core Qt6::Gui Qt6::Quick Qt6::DBus)
 qt_add_executable(bc-shell src/main.cpp src/photos.h src/photos.cpp src/photoedit.h src/photoedit.cpp src/burstmouse.h src/dragtrack.h src/nightlight.h src/nightlight.cpp src/roundview.h src/roundview.cpp src/shadowframe.h src/shadowframe.cpp src/capslock.h src/miniprovider.h src/miniprovider.cpp src/iconshape.cpp src/launcher.h src/launcher.cpp src/espera.h src/espera.cpp src/filebrowser.h src/filebrowser.cpp
     src/pamauth.h src/pamauth.cpp src/systemstatus.h src/systemstatus.cpp src/sysbus.h src/sysbus.cpp src/mpris.h src/mpris.cpp src/volumes.h src/volumes.cpp src/pointer.h src/pointer.cpp src/proc.h src/ipp.h src/ipp.cpp src/printers.h src/printers.cpp src/vpn.h src/vpn.cpp src/backup.h src/backup.cpp src/firewall.h src/firewall.cpp src/peek.h src/peek.cpp src/pulse.h src/pulse.cpp
     src/notifications.h src/notifications.cpp src/sysmonitor.h src/sysmonitor.cpp src/appindex.h src/appindex.cpp src/packagestore.h src/packagestore.cpp
-    src/swaycontrol.h src/swaycontrol.cpp src/sessionlist.h src/sessionlist.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/updatechecker.h src/updatechecker.cpp src/layerhelper.h src/layerhelper.cpp src/shellcontrol.h src/shellcontrol.cpp src/imagelab.h src/imagelab.cpp src/photos.h src/photos.cpp src/photoedit.h src/photoedit.cpp src/tinynet.h src/tinynet.cpp src/polkitagent.h src/polkitagent.cpp src/fingerprints.h src/fingerprints.cpp src/nearbyshare.h src/nearbyshare.cpp src/audiotags.h src/audiotags.cpp src/coverprovider.h src/coverprovider.cpp src/glassprovider.h src/glassprovider.cpp src/genieitem.h src/minimonth.h src/genieitem.cpp src/geniemesh.h src/geniemesh.cpp src/fileindex.h src/fileindex.cpp src/desktopdata.h src/desktopdata.cpp src/installer.h src/installer.cpp src/portal.h src/portal.cpp src/weather.h src/weather.cpp)
+    src/swaycontrol.h src/swaycontrol.cpp src/sessionlist.h src/sessionlist.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/updatechecker.h src/updatechecker.cpp src/layerhelper.h src/layerhelper.cpp src/shellcontrol.h src/shellcontrol.cpp src/imagelab.h src/imagelab.cpp src/photos.h src/photos.cpp src/photoedit.h src/photoedit.cpp src/tinynet.h src/tinynet.cpp src/polkitagent.h src/polkitagent.cpp src/fingerprints.h src/fingerprints.cpp src/nearbyshare.h src/nearbyshare.cpp src/audiotags.h src/audiotags.cpp src/coverprovider.h src/coverprovider.cpp src/glassprovider.h src/glassprovider.cpp src/genieitem.h src/minimonth.h src/genieitem.cpp src/geniemesh.h src/geniemesh.cpp src/fileindex.h src/fileindex.cpp src/desktopdata.h src/desktopdata.cpp src/agenda.h src/agenda.cpp src/ical.h src/ical.cpp src/icalmap.cpp src/installer.h src/installer.cpp src/portal.h src/portal.cpp src/weather.h src/weather.cpp)
 
 set(BC_QML_FILES
     qml/Panel.qml qml/Taskbar.qml qml/StartMenu.qml qml/Widgets.qml qml/Welcome.qml qml/SlideIn.qml qml/WindowChrome.qml qml/Osd.qml qml/ClipboardPopup.qml qml/LayerWindow.qml qml/UiState.qml qml/AppMenus.qml qml/MenuPopup.qml qml/OverlayScroll.qml qml/ForceQuit.qml qml/EmojiPicker.qml qml/Lazy.qml qml/ScreenshotPanel.qml qml/FilesApp.qml
@@ -178,6 +178,11 @@ else()
     message(WARNING "Sin Qt6 WaylandClient privado (6.10 o posterior): las apps Qt de terceros llevarán el marco de Qt")
 endif()
 
+# Cuentas de internet: sincroniza el calendario y los recordatorios (sin ventanas; termina en cuanto acaba)
+qt_add_executable(bc-cuentas src/cuentas_main.cpp src/calsync.h src/calsync.cpp src/davclient.h src/davclient.cpp src/keychain.h src/keychain.cpp src/agenda.h src/agenda.cpp src/ical.h src/ical.cpp src/icalmap.cpp)
+target_link_libraries(bc-cuentas PRIVATE Qt6::Core Qt6::Network Qt6::DBus)
+install(TARGETS bc-cuentas RUNTIME DESTINATION lib/bc)
+
 # Terminal de BC (como el Terminal de macOS): solo si está QTermWidget (paquete «qtermwidget»)
 find_package(qtermwidget6 QUIET)
 if(qtermwidget6_FOUND)
@@ -254,6 +259,10 @@ add_test(NAME fotos COMMAND tst_fotos)
 qt_add_executable(tst_copias tests/tst_copias.cpp src/backup.h src/backup.cpp src/volumes.h src/volumes.cpp src/sysbus.h src/sysbus.cpp src/proc.h src/filebrowser.h src/filebrowser.cpp src/bclocale.h src/imagelab.h src/imagelab.cpp src/tinynet.h src/tinynet.cpp)
 target_link_libraries(tst_copias PRIVATE Qt6::Core Qt6::Gui Qt6::DBus Qt6::Network Qt6::Test)
 target_compile_definitions(tst_copias PRIVATE BC_SRC="${CMAKE_CURRENT_SOURCE_DIR}")
+qt_add_executable(tst_cuentas tests/tst_cuentas.cpp src/calsync.h src/calsync.cpp src/davclient.h src/davclient.cpp src/keychain.h src/keychain.cpp src/agenda.h src/agenda.cpp src/ical.h src/ical.cpp src/icalmap.cpp)
+target_link_libraries(tst_cuentas PRIVATE Qt6::Core Qt6::Network Qt6::DBus Qt6::Test)
+target_compile_definitions(tst_cuentas PRIVATE BC_SRC="${CMAKE_CURRENT_SOURCE_DIR}")
+add_test(NAME calendario_y_cuentas COMMAND tst_cuentas)
 qt_add_executable(tst_portal tests/tst_portal.cpp src/portal.h src/portal.cpp)
 target_link_libraries(tst_portal PRIVATE Qt6::Core Qt6::DBus Qt6::Test)
 add_test(NAME portal_archivos COMMAND tst_portal)
