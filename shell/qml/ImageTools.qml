@@ -10,6 +10,11 @@ Item {
     property string mode: ""              // "" | text | subject | erase
     property var words: []
     property var subject: null            // { cutout, glow, x, y, w, h }
+    // Lo último que hubo, para que se vaya con un fundido
+    property var ws: []
+    property var cut: null
+    onWordsChanged: if (words.length) ws = words
+    onSubjectChanged: if (subject) cut = subject
     property var steps: []                // versiones con borrados, para deshacer
     property real brush: 26               // radio del pincel en puntos de pantalla
     property string message: ""
@@ -30,10 +35,10 @@ Item {
     function setMode(m) {
         if (mode === m) m = ""
         mode = m; words = []; subject = null; selA = selB = -1; stroke = []; ink.requestPaint()
-        if (m === "text") lab.readText(path)
-        else if (m === "subject") lab.liftSubject(path)
+        if (m === "text") { ws = []; lab.readText(path) }
+        else if (m === "subject") { cut = null; lab.liftSubject(path) }
     }
-    function reset() { mode = ""; words = []; subject = null; selA = selB = -1; stroke = []; steps = []; message = ""; lab.discard() }
+    function reset() { mode = ""; words = []; subject = null; selA = selB = -1; stroke = []; steps = []; message = ""; ws = []; cut = null; lab.discard() }
     function undo() { if (steps.length === 0) return; const s = steps.slice(0, -1); steps = s; edited(s.length ? s[s.length - 1] : "") }
     function save(from, suffix) { say(lab.saveCopy(from, original, suffix) ? qsTr("Guardado junto al original") : qsTr("No se pudo guardar")) }
     function saveEdited() { if (steps.length) save(steps[steps.length - 1], qsTr("retocada")) }
@@ -71,16 +76,20 @@ Item {
     }
     Rectangle { anchors.fill: parent; color: "black"; opacity: t.mode === "text" && t.words.length > 0 ? 0.30 : t.mode === "subject" && t.subject ? 0.55 : 0; visible: opacity > 0.005
                 Behavior on opacity { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } } }
+    Item {
+    anchors.fill: parent
+    opacity: t.mode === "text" && t.words.length ? 1 : 0; visible: opacity > 0
+    Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
     Repeater {
-        model: t.mode === "text" ? t.words : []
+        model: t.ws
         Rectangle {
             required property var modelData
             required property int index
             readonly property bool sel: index >= t.lo && index <= t.hi && t.lo >= 0
             // La marca llega hasta la palabra siguiente de la misma línea: la selección se ve continua
-            readonly property var next: index + 1 < t.words.length && t.words[index + 1].line === modelData.line ? t.words[index + 1] : null
+            readonly property var next: index + 1 < t.ws.length && t.ws[index + 1].line === modelData.line ? t.ws[index + 1] : null
             readonly property real pad: Math.min(4, modelData.h * t.height * 0.16)
-            readonly property bool first: index === 0 || t.words[index - 1].line !== modelData.line
+            readonly property bool first: index === 0 || !t.ws[index - 1] || t.ws[index - 1].line !== modelData.line
             readonly property real x1: next && next.x > modelData.x ? next.x * t.width : (modelData.x + modelData.w) * t.width + pad
             x: Math.round(modelData.x * t.width - (first ? pad : 0)); y: modelData.y * t.height - pad
             width: Math.round(x1) - x
@@ -88,6 +97,7 @@ Item {
             radius: next ? 0 : 3
             color: sel ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.45) : Qt.rgba(1, 1, 1, 0.20)
         }
+    }
     }
     MouseArea {
         id: textMa
@@ -107,11 +117,12 @@ Item {
     // ———— Sujeto: sube un poco, con un contorno de luz que lo recorre ————
     Item {
         id: lift
-        visible: t.mode === "subject" && t.subject !== null
+        readonly property bool on: t.mode === "subject" && t.subject !== null
+        visible: on || up > 0.01
         anchors.fill: parent
-        property real up: visible ? 1 : 0
-        Behavior on up { NumberAnimation { duration: Theme.tSlower; easing: Theme.springBouncy } }
-        Image { id: glow; anchors.fill: parent; source: t.subject ? "file://" + t.subject.glow : ""; smooth: true; opacity: 0.30 * lift.up; cache: false }
+        property real up: on ? 1 : 0
+        Behavior on up { NumberAnimation { duration: lift.on ? Theme.tSlower : Theme.tBase; easing: lift.on ? Theme.springBouncy : Theme.springSmooth } }
+        Image { id: glow; anchors.fill: parent; source: t.cut ? "file://" + t.cut.glow : ""; smooth: true; opacity: 0.30 * lift.up; cache: false }
         Item {          // banda brillante que cruza la silueta
             id: band
             property real p: -0.4
@@ -120,12 +131,13 @@ Item {
         }
         SequentialAnimation { id: sweep; NumberAnimation { target: band; property: "p"; from: -0.4; to: 1.0; duration: Theme.d(900); easing.type: Easing.InOutSine } }
         Image {
-            readonly property var s: t.subject || ({ x: 0, y: 0, w: 0, h: 0, cutout: "" })
+            id: person
+            readonly property var s: t.cut || ({ x: 0, y: 0, w: 0, h: 0, cutout: "" })
             source: s.cutout !== "" ? "file://" + s.cutout : ""; cache: false; smooth: true; mipmap: true
             x: s.x * t.width; y: s.y * t.height - 5 * lift.up; width: s.w * t.width; height: s.h * t.height
-            transform: Scale { origin.x: t.subject ? t.subject.w * t.width / 2 : 0; origin.y: t.subject ? t.subject.h * t.height : 0; xScale: 1 + 0.03 * lift.up; yScale: 1 + 0.03 * lift.up }
+            transform: Scale { origin.x: person.s.w * t.width / 2; origin.y: person.s.h * t.height; xScale: 1 + 0.03 * lift.up; yScale: 1 + 0.03 * lift.up }
         }
-        MouseArea { anchors.fill: parent; onClicked: t.setMode("") }
+        MouseArea { anchors.fill: parent; enabled: lift.on; onClicked: t.setMode("") }
     }
 
     // ———— Borrador: se pinta lo que sobra y se rellena al soltar ————

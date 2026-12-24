@@ -10,7 +10,21 @@ Item {
     property string side: "letra"             // letra | cola | ""
     signal closed()
     readonly property string path: song ? song.path : ""
-    readonly property var lines: open && path !== "" ? Music.lyrics(path) : []
+    // Lo que se ve a la derecha: cambia cuando lo anterior ya se ha apagado
+    property string shown: "letra"
+    property string shownPath: ""
+    readonly property string sideWant: (side || shown) + "|" + path
+    onSideWantChanged: if (visible && sideOn) sideSw.run(0); else take()
+    onOpenChanged: if (open) take()
+    function take() { sideSw.end(); shown = side || shown; shownPath = path; nameSw.end(); name() }
+    property string title: ""
+    property string sub: ""
+    function name() { title = song ? song.title : ""; sub = song ? [song.artist, song.album].filter(x => x).join(" — ") : "" }
+    onPathChanged: if (visible) nameSw.run(0); else name()
+    Component.onCompleted: name()
+    Swap { id: nameSw; target: names; onSwap: np.name() }
+    Swap { id: sideSw; target: sideBox; onSwap: { np.shown = np.side || np.shown; np.shownPath = np.path } }
+    readonly property var lines: visible && shownPath !== "" ? Music.lyrics(shownPath) : []
     readonly property bool timed: lines.length > 0 && lines[0].t >= 0
     readonly property int line: { if (!timed) return -1; let n = -1; for (let i = 0; i < lines.length && lines[i].t <= Music.position + 0.25; ++i) n = i; return n }
     readonly property bool wide: width > 700
@@ -45,18 +59,25 @@ Item {
             anchors.centerIn: parent; anchors.verticalCenterOffset: 14; width: left.art; spacing: 0
             transform: Translate { y: np.open ? 0 : 24; Behavior on y { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } } }
             // En pausa la portada encoge un poco, como en Música
-            CoverArt { id: cover; width: left.art; height: width; radius: 12; path: np.path; name: np.song ? np.song.album : ""
+            CoverArt { id: cover; turn: true; width: left.art; height: width; radius: 12; path: np.path; name: np.song ? np.song.album : ""
                        scale: Music.playing ? 1 : 0.88; Behavior on scale { NumberAnimation { duration: Theme.tSlower; easing: Theme.springSmooth } } }
             Item { width: 1; height: 18 }
-            Text { width: parent.width; elide: Text.ElideRight; text: np.song ? np.song.title : ""; color: "white"; font.family: Theme.displayFor(20); font.pixelSize: 20; font.letterSpacing: Theme.track(20); font.weight: Font.Bold }
-            Text { width: parent.width; elide: Text.ElideRight; text: np.song ? [np.song.artist, np.song.album].filter(x => x).join(" — ") : ""; color: Qt.rgba(1, 1, 1, 0.72); font.family: Theme.fontFamily; font.pixelSize: 14 }
+            Column {
+            id: names; width: parent.width
+            Text { width: parent.width; elide: Text.ElideRight; text: np.title; color: "white"; font.family: Theme.displayFor(20); font.pixelSize: 20; font.letterSpacing: Theme.track(20); font.weight: Font.Bold }
+            Text { width: parent.width; elide: Text.ElideRight; text: np.sub; color: Qt.rgba(1, 1, 1, 0.72); font.family: Theme.fontFamily; font.pixelSize: 14 }
+            }
             Item { width: 1; height: 12 }
             Item {
                 width: parent.width; height: 26
                 readonly property real frac: Music.duration > 0 ? Math.min(1, Music.position / Music.duration) : 0
-                Rectangle { y: 4; width: parent.width; height: sk.containsMouse ? 7 : 5; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.26)
-                            Rectangle { width: parent.width * parent.parent.frac; height: parent.height; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.9) } }
-                MouseArea { id: sk; anchors.fill: parent; anchors.margins: -4; hoverEnabled: true; onClicked: (m) => { if (Music.duration > 0) Music.seek(Music.duration * Math.max(0, Math.min(1, (m.x - 4) / parent.width))) } }
+                id: bar
+                property real hop: 0
+                NumberAnimation { id: hopTo; target: bar; property: "hop"; duration: Theme.tBase; easing: Theme.springSmooth }      // al pulsar en la barra, se desliza hasta ahí
+                Rectangle { y: 4 - (height - 5) / 2; width: parent.width; height: 5 + 2 * grow; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.26)
+                            property real grow: sk.containsMouse ? 1 : 0; Behavior on grow { NumberAnimation { duration: Theme.tFast } }
+                            Rectangle { width: parent.width * (hopTo.running ? bar.hop : bar.frac); height: parent.height; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.9) } }
+                MouseArea { id: sk; anchors.fill: parent; anchors.margins: -4; hoverEnabled: true; onClicked: (m) => { if (Music.duration > 0) { const t = Math.max(0, Math.min(1, (m.x - 4) / parent.width)); if (!Theme.reduced) { hopTo.from = bar.frac; hopTo.to = t; hopTo.restart() } Music.seek(Music.duration * t) } } }
                 Text { y: 13; text: np.mmss(Music.position); color: Qt.rgba(1, 1, 1, 0.66); font.family: Theme.fontFamily; font.pixelSize: 11 }
                 Text { y: 13; anchors.right: parent.right; text: "−" + np.mmss(Music.duration - Music.position); color: Qt.rgba(1, 1, 1, 0.66); font.family: Theme.fontFamily; font.pixelSize: 11 }
             }
@@ -64,10 +85,11 @@ Item {
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter; spacing: 34
                 Repeater {
-                    model: [ { i: "media-skip-backward-symbolic", a: "prev", t: qsTr("Anterior") }, { i: Music.playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic", a: "toggle", t: Music.playing ? qsTr("Pausa") : qsTr("Reproducir") }, { i: "media-skip-forward-symbolic", a: "next", t: qsTr("Siguiente") } ]
-                    Icon { required property var modelData; anchors.verticalCenter: parent.verticalCenter; name: modelData.i; color: "white"; size: modelData.a === "toggle" ? 40 : 28
+                    model: [ { i: "media-skip-backward-symbolic", a: "prev", t: qsTr("Anterior") }, { i: "", a: "toggle", t: "" }, { i: "media-skip-forward-symbolic", a: "next", t: qsTr("Siguiente") } ]
+                    IconFade { required property var modelData; anchors.verticalCenter: parent.verticalCenter; color: "white"
+                           name: modelData.a !== "toggle" ? modelData.i : Music.playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic"; size: modelData.a === "toggle" ? 40 : 28
                            scale: ta.pressed ? 0.88 : 1; Behavior on scale { NumberAnimation { duration: Theme.tFast } }
-                           Accessible.role: Accessible.Button; Accessible.name: modelData.t
+                           Accessible.role: Accessible.Button; Accessible.name: modelData.t || (Music.playing ? qsTr("Pausa") : qsTr("Reproducir"))
                            MouseArea { id: ta; anchors.fill: parent; anchors.margins: -8
                                        onClicked: parent.modelData.a === "toggle" ? Music.toggle() : (parent.modelData.a === "next" ? Music.next() : Music.previous()) } }
                 }
@@ -81,9 +103,11 @@ Item {
         x: np.width * 0.46; width: np.width - x - 40; y: 64; height: np.height - y - 64
         opacity: np.sideOn ? 1 : 0; visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
+        Item {
+        id: sideBox; anchors.fill: parent
         ListView {
             id: ly
-            visible: np.side === "letra"; anchors.fill: parent; clip: true; spacing: np.timed ? 14 : 6; model: np.lines
+            visible: np.shown === "letra"; anchors.fill: parent; clip: true; spacing: np.timed ? 14 : 6; model: np.lines
             header: Item { width: 1; height: np.timed ? ly.height * 0.32 : 0 }
             footer: Item { width: 1; height: np.timed ? ly.height * 0.5 : 0 }
             currentIndex: np.line
@@ -100,22 +124,23 @@ Item {
                 MouseArea { anchors.fill: parent; enabled: np.timed; onClicked: Music.seek(parent.modelData.t) }
             }
         }
-        Column { visible: np.side === "letra" && np.lines.length === 0; anchors.centerIn: parent; width: parent.width; spacing: 6
+        Column { visible: np.shown === "letra" && np.lines.length === 0; anchors.centerIn: parent; width: parent.width; spacing: 6
                  Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: qsTr("Sin letra"); color: "white"; font.family: Theme.fontFamily; font.pixelSize: 17; font.weight: Font.Bold }
                  Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; text: qsTr("Pon junto a la canción un archivo .lrc con su mismo nombre."); color: Qt.rgba(1, 1, 1, 0.7); font.family: Theme.fontFamily; font.pixelSize: 13 } }
         ListView {
             id: qv
-            visible: np.side === "cola"; anchors.fill: parent; clip: true; spacing: 4
-            model: np.side === "cola" && np.open ? Music.queue.map(i => Object.assign({ i: i }, Music.songs[i])) : []
+            visible: np.shown === "cola"; anchors.fill: parent; clip: true; spacing: 4
+            model: np.shown === "cola" && np.visible ? Music.queue.map(i => Object.assign({ i: i }, Music.songs[i])) : []
             header: Text { height: 34; text: qv.count ? qsTr("A continuación") : qsTr("No hay más canciones"); color: "white"; font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.Bold }
             delegate: Rectangle {
                 required property var modelData
-                width: qv.width; height: 48; radius: 8; color: qm.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
+                width: qv.width; height: 48; radius: 8; color: Qt.rgba(1, 1, 1, qm.containsMouse ? 0.12 : 0); Behavior on color { ColorAnimation { duration: Theme.tFast } }
                 CoverArt { x: 6; anchors.verticalCenter: parent.verticalCenter; width: 36; height: 36; radius: 6; path: modelData.path; name: modelData.album }
                 Text { x: 54; y: 7; width: parent.width - 62; elide: Text.ElideRight; text: modelData.title; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.DemiBold }
                 Text { x: 54; y: 25; width: parent.width - 62; elide: Text.ElideRight; text: modelData.artist; color: Qt.rgba(1, 1, 1, 0.66); font.family: Theme.fontFamily; font.pixelSize: 12 }
                 MouseArea { id: qm; anchors.fill: parent; hoverEnabled: true; onDoubleClicked: { const k = Music.queue.indexOf(parent.modelData.i); for (let n = 0; n <= k; ++n) Music.next() } }
             }
+        }
         }
     }
     // Abajo a la derecha: letra y cola
@@ -126,8 +151,8 @@ Item {
             Rectangle {
                 required property var modelData
                 readonly property bool on: np.side === modelData.k
-                width: bt.implicitWidth + 24; height: 28; radius: 14; color: Qt.rgba(1, 1, 1, on ? 0.92 : bm.containsMouse ? 0.24 : 0.14)
-                Text { id: bt; anchors.centerIn: parent; text: parent.modelData.t; color: parent.on ? Theme.ink : "white"; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.DemiBold }
+                width: bt.implicitWidth + 24; height: 28; radius: 14; color: Qt.rgba(1, 1, 1, on ? 0.92 : bm.containsMouse ? 0.24 : 0.14); Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                Text { id: bt; anchors.centerIn: parent; text: parent.modelData.t; color: parent.on ? Theme.ink : "white"; Behavior on color { ColorAnimation { duration: Theme.tFast } } font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.DemiBold }
                 Accessible.role: Accessible.Button; Accessible.name: modelData.t
                 MouseArea { id: bm; anchors.fill: parent; hoverEnabled: true; onClicked: np.side = parent.on ? "" : parent.modelData.k }
             }
@@ -136,7 +161,7 @@ Item {
     // Cerrar
     Rectangle {
         z: 2
-        anchors.right: parent.right; y: 14; anchors.rightMargin: 16; width: 28; height: 28; radius: 14; color: Qt.rgba(1, 1, 1, cm.containsMouse ? 0.28 : 0.16)
+        anchors.right: parent.right; y: 14; anchors.rightMargin: 16; width: 28; height: 28; radius: 14; color: Qt.rgba(1, 1, 1, cm.containsMouse ? 0.28 : 0.16); Behavior on color { ColorAnimation { duration: Theme.tFast } }
         Icon { anchors.centerIn: parent; name: "pan-down-symbolic"; size: 16; color: "white" }
         Accessible.role: Accessible.Button; Accessible.name: qsTr("Cerrar «Reproduciendo»")
         MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; onClicked: np.closed() }

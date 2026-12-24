@@ -7,7 +7,9 @@ import BCShell
 // Texto en vivo, Elevar al sujeto, Borrador (ImageTools) y Recuerdos (MemoriesView).
 AppWindow {
     id: win
-    sidebarWidth: showSidebar ? 180 : 0
+    sidebarWidth: Math.round(180 * sideT)
+    property real sideT: showSidebar ? 1 : 0        // las miniaturas entran y salen por la izquierda
+    Behavior on sideT { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
     width: 980
     height: 680
     titlebarHeight: 52
@@ -18,8 +20,15 @@ AppWindow {
     property int rot: 0
     property bool showSidebar: true
     property string editedPath: ""   // versión retocada con el Borrador (el original no se toca)
-    onIndexChanged: { editedPath = ""; tools.reset() }
-    readonly property var info: index >= 0 ? folder.infoAt(index) : null
+    // La que se ve: cambia cuando la anterior ya se ha apagado, y entra cuando está cargada
+    property int shown: -1
+    readonly property var info: shown >= 0 ? folder.infoAt(shown) : null
+    onIndexChanged: if (shown < 0) pageSw.now(0); else pageSw.run(index > shown ? 1 : -1)
+    // La siguiente se va cargando mientras se apaga la de ahora: el hueco entre una y otra casi no se ve
+    Image { visible: false; asynchronous: true; autoTransform: true; mipmap: true
+            source: { const n = win.index !== win.shown && win.index >= 0 ? folder.infoAt(win.index) : null; return n && n.kind === "imagen" ? "file://" + n.path : "" } }
+    Swap { id: pageSw; target: pages; shift: 22; busy: img.visible && img.status === Image.Loading
+           onSwap: { win.zoom = 0; win.rot = 0; win.editedPath = ""; tools.reset(); win.shown = win.index } }
 
     FileModel {
         id: folder
@@ -34,13 +43,13 @@ AppWindow {
     function step(d) {
         for (let i = index + d; i >= 0 && i < folder.count; i += d) {
             const k = folder.infoAt(i).kind
-            if (k === "imagen" || k === "texto" || k === "codigo") { index = i; zoom = 0; rot = 0; return }
+            if (k === "imagen" || k === "texto" || k === "codigo") { index = i; return }
         }
     }
 
     titlebarContent: [
         Column {
-            x: win.showSidebar ? 196 : 92; anchors.verticalCenter: parent.verticalCenter
+            x: 92 + Math.round(104 * win.sideT); anchors.verticalCenter: parent.verticalCenter
             Text { text: win.info ? win.info.name : qsTr("Vista previa"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold; width: Math.min(300, win.width - parent.x - 504); elide: Text.ElideMiddle }
             Text { text: win.info ? win.info.size + (img.status === Image.Ready ? " · " + img.sourceSize.width + "×" + img.sourceSize.height : "") : ""; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
         },
@@ -56,15 +65,14 @@ AppWindow {
                          [ { i: "view-refresh-symbolic", a: "rot", t: qsTr("Girar") }, { i: "printer-symbolic", a: "print", t: qsTr("Imprimir") }, { i: "dialog-information-symbolic", a: "info", t: qsTr("Información") } ] ]
                 Rectangle {
                     required property var modelData
-                    width: modelData.length * 34 + 8; height: 34; radius: 17; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.05)
-                    border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08)
+                    width: modelData.length * 34 + 8; height: Theme.toolH; radius: height / 2; color: Theme.toolFill; border.width: 1; border.color: Theme.toolRim
                     Row {
                         x: 4; anchors.verticalCenter: parent.verticalCenter
                         Repeater {
                             model: parent.parent.modelData
                             Rectangle {
                                 required property var modelData
-                                width: 34; height: 26; radius: 13; color: tools.mode === modelData.a ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22) : tm.containsMouse ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.06)) : "transparent"
+                                width: 34; height: 30; radius: 15; color: tools.mode === modelData.a ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22) : tm.pressed ? Theme.fillPressed : tm.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover)
                                 Behavior on color { ColorAnimation { duration: Theme.dur(Theme.durHover) } }
                                 Icon { anchors.centerIn: parent; name: modelData.i; size: 16; color: tools.mode === modelData.a ? Theme.accent : Theme.textPrimary }
                                 MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; onClicked: win.act(modelData.a) }
@@ -83,21 +91,25 @@ AppWindow {
         view.contentX = Math.max(0, Math.min(view.contentWidth - view.width, fx * frame.width - vx))
         view.contentY = Math.max(0, Math.min(view.contentHeight - view.height, fy * frame.height - vy))
     }
-    function smartZoom(vx, vy) {
-        if (zoom !== 0) { zoom = 0; return }
-        const fit = frame.fit, fx = (vx + view.contentX - frame.x) / Math.max(0.001, frame.width), fy = (vy + view.contentY - frame.y) / Math.max(0.001, frame.height)
-        zoom = Math.max(1, fit * 2.5)
-        Qt.callLater(() => { view.contentX = Math.max(0, Math.min(view.contentWidth - view.width, fx * frame.width - vx))
-                             view.contentY = Math.max(0, Math.min(view.contentHeight - view.height, fy * frame.height - vy)) })
+    function smartZoom(vx, vy) { if (zoom !== 0) glide(0, vx, vy); else glide(Math.max(1, frame.fit * 2.5), vx, vy) }
+    // Con los botones, el teclado o el doble clic, el tamaño se desliza hasta el nuevo (0 = ajustar)
+    function glide(z, vx, vy) {
+        if (Theme.reduced || !img.visible) { zoom = z; return }
+        zoomGo.stop(); zoomGo.vx = vx === undefined ? view.width / 2 : vx; zoomGo.vy = vy === undefined ? view.height / 2 : vy
+        zoomGo.goal = z; zoomGo.from = frame.s; zoomGo.to = z === 0 ? frame.fit : z; zoomGo.start()
     }
+    property real zoomNow: 0
+    onZoomNowChanged: if (zoomGo.running) zoomAt(zoomNow, zoomGo.vx, zoomGo.vy)
+    NumberAnimation { id: zoomGo; property real goal: 0; property real vx: 0; property real vy: 0
+                      target: win; property: "zoomNow"; duration: Theme.tSlow; easing: Theme.springSmooth; onFinished: win.zoom = goal }
     function act(a) {
         const fit = Math.min(view.width / Math.max(1, img.implicitWidth), view.height / Math.max(1, img.implicitHeight))
-        const cur = zoom === 0 ? fit : zoom
+        const cur = zoomGo.running ? (zoomGo.goal || fit) : zoom === 0 ? fit : zoom
         if (a === "side") showSidebar = !showSidebar
-        else if (a === "in") zoom = Math.min(8, cur * 1.25)
-        else if (a === "out") zoom = Math.max(0.05, cur / 1.25)
-        else if (a === "fit") zoom = zoom === 0 ? 1 : 0
-        else if (a === "rot") rot = (rot + 270) % 360
+        else if (a === "in") glide(Math.min(8, cur * 1.25))
+        else if (a === "out") glide(Math.max(0.05, cur / 1.25))
+        else if (a === "fit") glide(zoom === 0 ? 1 : 0)
+        else if (a === "rot") { frame.turning = true; rot = (rot + 270) % 360 }
         else if (a === "subject" || a === "erase" || a === "text") { if (win.info && win.info.kind === "imagen" && !tools.busy) tools.setMode(a) }
         else if (a === "memories") { if (memories.up) memories.close(); else { tools.setMode(""); memories.open(folder.placePath("pictures")) } }
         else if (a === "info") infoPop.shown = !infoPop.shown
@@ -107,37 +119,42 @@ AppWindow {
     // Miniaturas
     Rectangle {
         id: side
-        visible: win.showSidebar
+        visible: win.sideT > 0; x: win.sidebarWidth - 180
         y: -win.titlebarHeight; width: 180; height: parent.height + win.titlebarHeight
         color: Theme.gg ? "transparent" : Theme.sidebarFill
         SidebarGlass { anchors.fill: parent; active: win.active; z: -1 }
         Rectangle { visible: !Theme.gg; anchors.right: parent.right; width: 1; height: parent.height; color: Theme.hairline }
         ListView {
-            y: win.titlebarHeight + 8; x: 0; width: parent.width; height: parent.height - y - 8; clip: true; spacing: 6
+            currentIndex: win.index; highlightMoveDuration: win.shown < 0 ? 0 : Theme.tSlow
+            y: win.titlebarHeight + 8; x: 0; width: parent.width; height: parent.height - y - 8; clip: true
             model: folder; reuseItems: true
             delegate: Item {
                 required property int index
                 required property string kind
                 required property string filePath
                 required property string name
-                width: ListView.view.width; height: kind === "imagen" ? 120 : 0; visible: kind === "imagen"
+                width: ListView.view.width; height: kind === "imagen" ? 126 : 0; visible: kind === "imagen"
                 opacity: Theme.edge(ListView.view, y, height)
                 Rectangle { anchors.centerIn: th; width: th.paintedWidth + 8; height: th.paintedHeight + 8; radius: 6; color: "transparent"
-                            border.width: 3; border.color: win.index === index ? Theme.accent : "transparent" }
-                Image { id: th; anchors.horizontalCenter: parent.horizontalCenter; y: 6; width: parent.width - 40; height: 92; fillMode: Image.PreserveAspectFit
+                            border.width: 3; border.color: win.index === index ? Theme.accent : Theme.off(Theme.accent)
+                            Behavior on border.color { ColorAnimation { duration: Theme.tFast } } }
+                Image { id: th; opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                        anchors.horizontalCenter: parent.horizontalCenter; y: 6; width: parent.width - 40; height: 92; fillMode: Image.PreserveAspectFit
                         source: kind === "imagen" ? Quick.mini(filePath) : ""; sourceSize: Qt.size(240, 184); asynchronous: true }
                 Text { anchors.horizontalCenter: parent.horizontalCenter; y: 102; width: parent.width - 20; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideMiddle
                        text: name; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 10 }
-                MouseArea { anchors.fill: parent; onClicked: { win.index = index; win.zoom = 0; win.rot = 0 } }
+                MouseArea { anchors.fill: parent; onClicked: win.index = index }
             }
         }
     }
 
+    Item {
+    id: pages; anchors.fill: parent; z: -1
     // Imagen
     Flickable {
         id: view
         OverlayScroll { flick: view }
-        x: win.showSidebar ? side.width : 0; width: parent.width - x; height: parent.height
+        x: win.sidebarWidth; width: parent.width - x; height: parent.height
         contentWidth: Math.max(width, frame.width); contentHeight: Math.max(height, frame.height); clip: true
         boundsBehavior: Flickable.DragAndOvershootBounds
         // Imagen más grande que la ventana: mano abierta, y cerrada al arrastrarla (como Vista previa de macOS)
@@ -146,7 +163,9 @@ AppWindow {
         Item {
             id: frame
             readonly property real fit: Math.min(view.width / Math.max(1, img.implicitWidth), view.height / Math.max(1, img.implicitHeight), 1)
-            readonly property real s: win.zoom === 0 ? fit : win.zoom
+            property bool turning: false
+            property real s: win.zoom === 0 ? fit : win.zoom
+            Behavior on s { enabled: frame.turning; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
             width: (win.rot % 180 === 0 ? img.implicitWidth : img.implicitHeight) * s
             height: (win.rot % 180 === 0 ? img.implicitHeight : img.implicitWidth) * s
             x: Math.max(0, (view.width - width) / 2); y: Math.max(0, (view.height - height) / 2)
@@ -155,7 +174,7 @@ AppWindow {
                 anchors.centerIn: parent
                 width: implicitWidth * frame.s; height: implicitHeight * frame.s
                 rotation: win.rot
-                Behavior on rotation { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
+                Behavior on rotation { enabled: frame.turning; RotationAnimation { direction: RotationAnimation.Shortest; duration: Theme.tSlow; easing: Theme.springSmooth; onRunningChanged: if (!running) frame.turning = false } }
                 visible: win.info && win.info.kind === "imagen"
                 source: visible ? "file://" + (win.editedPath !== "" ? win.editedPath : win.info.path) : ""
                 asynchronous: win.editedPath === ""; smooth: true; mipmap: true; autoTransform: true
@@ -191,12 +210,6 @@ AppWindow {
                     // Zoom inteligente (doble clic): acerca a tamaño real centrado donde se pulsó; otra vez, vuelve a ajustar
                     onDoubleClicked: (m) => win.smartZoom(m.x - view.contentX, m.y - view.contentY) }
     }
-    // Fondo con la esquina inferior derecha de la ventana (las demás quedan fuera del recorte)
-    Item {
-        z: -2; x: view.x; width: view.width; height: view.height; clip: true
-        Rectangle { x: win.showSidebar ? -Theme.radiusWindow : 0; y: -Theme.radiusWindow; width: parent.width - x; height: parent.height - y
-                    radius: Theme.radiusWindow; color: Theme.dark ? "#1C1C1E" : "#ECECEE" }
-    }
     // La imagen, cuando llega a las esquinas de la ventana: recortada con su misma curva
     RoundView {
         id: rounded
@@ -206,8 +219,15 @@ AppWindow {
         readonly property real sx: frame.x - view.contentX
         visible: img.visible && img.status === Image.Ready && ey > height - radius * 0.3 && (ex > width - radius * 0.3 || (leftCorner && sx < radius * 0.3))
                  && !(Render.software && frame.s * (Screen.devicePixelRatio || 1) < 0.6)     // reducida, por software se vería peor
-        image: img; radius: Theme.radiusWindow; leftCorner: !win.showSidebar; turn: img.rotation
+        image: img; radius: Theme.radiusWindow; leftCorner: win.sideT === 0; turn: img.rotation
         place: Qt.rect(sx + (frame.width - img.width) / 2, frame.y - view.contentY + (frame.height - img.height) / 2, img.width, img.height)
+    }
+    }
+    // Fondo con la esquina inferior derecha de la ventana (las demás quedan fuera del recorte)
+    Item {
+        z: -2; x: view.x; width: view.width; height: view.height; clip: true
+        Rectangle { x: win.sideT > 0 ? -Theme.radiusWindow : 0; y: -Theme.radiusWindow; width: parent.width - x; height: parent.height - y
+                    radius: Theme.radiusWindow; color: Theme.dark ? "#1C1C1E" : "#ECECEE" }
     }
     // Pellizco en el trackpad o en la pantalla táctil: la imagen crece bajo los dedos; por debajo de su tamaño ajustado, vuelve
     Item {
@@ -222,7 +242,8 @@ AppWindow {
 
     // Botón de Texto en vivo en la esquina de la foto, como en macOS
     Rectangle {
-        visible: img.visible && tools.canRead && !memories.up
+        opacity: img.visible && tools.canRead && !memories.up ? 1 : 0; visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
         anchors.right: parent.right; anchors.rightMargin: 16; anchors.bottom: parent.bottom; anchors.bottomMargin: 16
         width: 34; height: 34; radius: 17; color: tools.mode === "text" ? Theme.accent : Qt.rgba(0.11, 0.11, 0.13, lvm.containsMouse ? 0.85 : 0.66)
         border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.18)
@@ -236,28 +257,37 @@ AppWindow {
         id: hud
         readonly property bool up: tools.mode !== "" || tools.message !== "" || tools.steps.length > 0
         visible: opacity > 0.01 && !memories.up; opacity: up ? 1 : 0
+        // Lo que enseña; al irse conserva lo último, en vez de quedarse vacía mientras se apaga
+        property string mode: ""
+        property string message: ""
+        Binding on mode { when: hud.up; value: tools.mode; restoreMode: Binding.RestoreNone }
+        Binding on message { when: hud.up; value: tools.message; restoreMode: Binding.RestoreNone }
         Behavior on opacity { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
         x: view.x + (view.width - width) / 2; anchors.bottom: parent.bottom; anchors.bottomMargin: 14
-        width: hudRow.width + 12; height: 40; radius: 20; color: Qt.rgba(0.11, 0.11, 0.13, 0.88); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.14)
+        transform: Translate { y: hud.up ? 0 : 14; Behavior on y { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } } }
+        property real wide: hudRow.width + 12
+        Behavior on wide { enabled: hud.opacity === 1; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
+        clip: Math.abs(wide - hudRow.width - 12) > 0.5
+        width: Math.round(wide); height: 40; radius: 20; color: Qt.rgba(0.11, 0.11, 0.13, 0.88); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.14)
         Row {
             id: hudRow
             anchors.centerIn: parent; spacing: 4
             component Note: Text { anchors.verticalCenter: parent.verticalCenter; leftPadding: 10; rightPadding: 10; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 12 }
             Spinner { visible: tools.busy; anchors.verticalCenter: parent.verticalCenter; size: 18; color: "white" }
             Note { visible: text !== ""
-                   text: tools.message !== "" ? tools.message
-                         : tools.busy ? (tools.mode === "text" ? qsTr("Leyendo el texto…") : tools.mode === "subject" ? qsTr("Buscando al sujeto…") : qsTr("Borrando…"))
-                         : tools.mode === "erase" && tools.steps.length === 0 ? qsTr("Pinta sobre lo que quieras quitar") : "" }
+                   text: hud.message !== "" ? hud.message
+                         : tools.busy ? (hud.mode === "text" ? qsTr("Leyendo el texto…") : hud.mode === "subject" ? qsTr("Buscando al sujeto…") : qsTr("Borrando…"))
+                         : hud.mode === "erase" && tools.steps.length === 0 ? qsTr("Pinta sobre lo que quieras quitar") : "" }
             Row {
-                visible: tools.message === "" && !tools.busy; spacing: 4
-                HudButton { visible: tools.mode === "text" && tools.words.length > 0; primary: true; icon: "edit-copy-symbolic"; text: tools.selected !== "" ? qsTr("Copiar") : qsTr("Copiar todo"); onClicked: tools.copyText() }
-                HudButton { visible: tools.mode === "text" && tools.link !== ""; text: qsTr("Abrir enlace"); onClicked: Launcher.run("xdg-open", [tools.link]) }
-                HudButton { visible: tools.mode === "text" && tools.selected !== "" && tools.link === ""; icon: "edit-find-symbolic"; text: qsTr("Buscar en internet"); onClicked: Launcher.run("xdg-open", ["https://duckduckgo.com/?q=" + encodeURIComponent(tools.selected)]) }
-                HudButton { visible: tools.mode === "subject" && tools.subject !== null; primary: true; icon: "edit-copy-symbolic"; text: qsTr("Copiar sujeto"); onClicked: tools.copySubject() }
-                HudButton { visible: tools.mode === "subject" && tools.subject !== null; icon: "document-save-symbolic"; text: qsTr("Guardar como PNG"); onClicked: tools.saveSubject() }
+                visible: hud.message === "" && !tools.busy; spacing: 4
+                HudButton { visible: hud.mode === "text" && tools.ws.length > 0; primary: true; icon: "edit-copy-symbolic"; text: tools.selected !== "" ? qsTr("Copiar") : qsTr("Copiar todo"); onClicked: tools.copyText() }
+                HudButton { visible: hud.mode === "text" && tools.link !== ""; text: qsTr("Abrir enlace"); onClicked: Launcher.run("xdg-open", [tools.link]) }
+                HudButton { visible: hud.mode === "text" && tools.selected !== "" && tools.link === ""; icon: "edit-find-symbolic"; text: qsTr("Buscar en internet"); onClicked: Launcher.run("xdg-open", ["https://duckduckgo.com/?q=" + encodeURIComponent(tools.selected)]) }
+                HudButton { visible: hud.mode === "subject" && tools.cut !== null; primary: true; icon: "edit-copy-symbolic"; text: qsTr("Copiar sujeto"); onClicked: tools.copySubject() }
+                HudButton { visible: hud.mode === "subject" && tools.cut !== null; icon: "document-save-symbolic"; text: qsTr("Guardar como PNG"); onClicked: tools.saveSubject() }
                 // Tamaño del pincel
                 Item {
-                    visible: tools.mode === "erase"; width: 130; height: 28
+                    visible: hud.mode === "erase"; width: 130; height: 28
                     Rectangle { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 5; height: 5; radius: 2.5; color: Qt.rgba(1, 1, 1, 0.7) }
                     Rectangle { x: 108; anchors.verticalCenter: parent.verticalCenter; width: 12; height: 12; radius: 6; color: Qt.rgba(1, 1, 1, 0.7) }
                     Rectangle { x: 22; anchors.verticalCenter: parent.verticalCenter; width: 78; height: 3; radius: 1.5; color: Qt.rgba(1, 1, 1, 0.3) }
@@ -267,8 +297,8 @@ AppWindow {
                                 onPressed: (m) => set(m); onPositionChanged: (m) => set(m) }
                 }
                 HudButton { visible: tools.steps.length > 0; icon: "edit-undo-symbolic"; text: qsTr("Deshacer"); onClicked: tools.undo() }
-                HudButton { visible: tools.steps.length > 0 && tools.mode !== "subject"; primary: true; icon: "document-save-symbolic"; text: qsTr("Guardar copia"); onClicked: tools.saveEdited() }
-                HudButton { visible: tools.mode !== ""; text: qsTr("OK"); onClicked: tools.setMode("") }
+                HudButton { visible: tools.steps.length > 0 && hud.mode !== "subject"; primary: true; icon: "document-save-symbolic"; text: qsTr("Guardar copia"); onClicked: tools.saveEdited() }
+                HudButton { visible: hud.mode !== ""; text: qsTr("OK"); onClicked: tools.setMode("") }
             }
         }
     }
@@ -284,7 +314,9 @@ AppWindow {
         scale: shown ? 1 : 0.96
         Behavior on opacity { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
         Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
-        x: parent.width - width - 16; y: 12; width: 270; height: hudBar.height + infoCol.height + 22
+        x: parent.width - width - 16; y: 12; width: 270; height: Math.round(tall)
+        property real tall: hudBar.height + infoCol.height + 22
+        Behavior on tall { enabled: infoPop.opacity === 1; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
         Rectangle { anchors.fill: parent; anchors.topMargin: 6; anchors.margins: -2; radius: 12; color: Qt.rgba(0, 0, 0, 0.25); z: -1 }
         Rectangle {
             anchors.fill: parent; radius: 10; color: Qt.rgba(0.11, 0.11, 0.13, 0.88)
@@ -302,7 +334,7 @@ AppWindow {
                 MouseArea { id: hudX; anchors.fill: parent; anchors.margins: -3; hoverEnabled: true; onClicked: infoPop.shown = false }
             }
             Text { anchors.centerIn: parent; text: qsTr("Información"); color: Qt.rgba(1, 1, 1, 0.75); font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.DemiBold }
-            Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Qt.rgba(1, 1, 1, 0.08) }
+            Line { y: parent.height - 1; width: parent.width; color: Qt.rgba(1, 1, 1, 0.08) }
         }
         Column {
             id: infoCol; x: 14; y: hudBar.height + 10; width: parent.width - 28; spacing: 6
@@ -322,7 +354,7 @@ AppWindow {
         Keys.onLeftPressed: memories.now ? memories.go(-1) : win.step(-1); Keys.onUpPressed: win.step(-1)
         Keys.onEscapePressed: { if (memories.up) memories.close(); else if (tools.mode !== "") tools.setMode("") }
         Keys.onSpacePressed: if (memories.now) memories.playing = !memories.playing
-        Keys.onPressed: (e) => { if (e.text === "+") win.act("in"); else if (e.text === "-") win.act("out"); else if (e.text === "0") win.zoom = 0 }
+        Keys.onPressed: (e) => { if (e.text === "+") win.act("in"); else if (e.text === "-") win.act("out"); else if (e.text === "0") win.glide(0) }
     }
     Shortcut { sequence: "Ctrl+R"; onActivated: win.act("rot") }
     Shortcut { sequence: "Ctrl+C"; onActivated: { if (page.lines.length) { page.copy(); return } if (!win.info || win.info.kind !== "imagen") return; if (tools.mode === "text") tools.copyText(); else if (tools.mode === "subject") tools.copySubject(); else tools.copyImage() } }

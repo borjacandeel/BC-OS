@@ -8,11 +8,13 @@ Rectangle {
     property string text: ""
     property int iconSize: 16
     property bool on: false            // desplegado / activado
-    property color ink: Theme.textPrimary
+    property bool dark: Theme.dark     // sobre un fondo oscuro aunque el aspecto sea claro
+    property color ink: dark ? "white" : Theme.textPrimary
+    readonly property bool odd: dark !== Theme.dark
     signal clicked()
     width: text !== "" ? lbl.implicitWidth + 28 : height; height: Theme.toolH; radius: height / 2
-    color: ma.pressed ? Theme.fillPressed : ma.containsMouse || on ? Theme.fillHover : Theme.toolFill
-    border.width: 1; border.color: Theme.toolRim
+    color: odd ? Qt.rgba(1, 1, 1, ma.pressed ? 0.24 : ma.containsMouse || on ? 0.16 : 0.08) : ma.pressed ? Theme.fillPressed : ma.containsMouse || on ? Theme.fillHover : Theme.toolFill
+    border.width: 1; border.color: odd ? Qt.rgba(1, 1, 1, 0.10) : Theme.toolRim
     opacity: enabled ? 1 : 0.4
     Behavior on color { ColorAnimation { duration: Theme.tFast } }
     Behavior on opacity { NumberAnimation { duration: Theme.tFast } }

@@ -9,7 +9,9 @@ Item {
     property real lock: 0                   // proporción fija del recorte (0 = libre)
     property string lockKey: "libre"
     readonly property var p: edit.params
-    onTabChanged: edit.cropping = tab === "recortar"
+    onTabChanged: { edit.cropping = tab === "recortar"; if (shown !== tab) { if (visible) tabSw.run(0); else tabSw.now(0) } }
+    property string shown: "ajustar"          // lo que se ve: cambia cuando lo anterior ya se ha apagado
+    Swap { id: tabSw; target: pages; onSwap: { pe.shown = pe.tab; fl.contentY = 0 } }
     function val(k) { return p[k] === undefined ? 0 : p[k] }
     readonly property real photoRatio: edit.ratio                    // con el recorte a la vista, la foto entera
     readonly property var crop: p.recorte ? p.recorte : ({ x: 0, y: 0, w: 1, h: 1 })
@@ -33,13 +35,15 @@ Item {
 
     Flickable {
         id: fl
-        anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 14; contentHeight: (pe.tab === "ajustar" ? adjust : pe.tab === "filtros" ? filt : cropCol).height + 24; clip: true; boundsBehavior: Flickable.StopAtBounds
+        anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 14; contentHeight: (pe.shown === "ajustar" ? adjust : pe.shown === "filtros" ? filt : cropCol).height + 24; clip: true; boundsBehavior: Flickable.StopAtBounds
         OverlayScroll { flick: fl }
 
+        Item {
+        id: pages; width: fl.width; height: fl.contentHeight
         // ———— Ajustar ————
         Column {
             id: adjust
-            visible: pe.tab === "ajustar"; width: fl.width; spacing: 5
+            visible: pe.shown === "ajustar"; width: fl.width; spacing: 5
             Rectangle {          // histograma
                 width: parent.width; height: 64; radius: 10; color: Qt.rgba(0, 0, 0, 0.28); clip: true
                 Repeater { model: 64
@@ -68,7 +72,7 @@ Item {
         // ———— Filtros ————
         Column {
             id: filt
-            visible: pe.tab === "filtros"; width: fl.width; spacing: 10
+            visible: pe.shown === "filtros"; width: fl.width; spacing: 10
             Grid {
                 columns: 3; spacing: 8
                 Repeater {
@@ -79,26 +83,30 @@ Item {
                         required property var modelData
                         readonly property bool on: (pe.p.filtro || "") === modelData[0]
                         width: (filt.width - 16) / 3; height: width + 20
-                        Image { width: parent.width; height: width; source: pe.visible && pe.tab === "filtros" && pe.edit.ready ? (pe.edit.path, pe.edit.thumb(fi.modelData[0])) : ""; asynchronous: true; smooth: true; fillMode: Image.PreserveAspectCrop }
-                        Rectangle { width: parent.width; height: width; color: "transparent"; border.width: fi.on ? 3 : 0; border.color: Theme.accent }
+                        Rectangle { width: parent.width; height: width; color: Qt.rgba(1, 1, 1, 0.07) }
+                        Image { opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                                width: parent.width; height: width; source: pe.visible && pe.shown === "filtros" && pe.edit.ready ? (pe.edit.path, pe.edit.thumb(fi.modelData[0])) : ""; asynchronous: true; smooth: true; fillMode: Image.PreserveAspectCrop }
+                        Rectangle { width: parent.width; height: width; color: "transparent"; border.width: 3; border.color: Theme.accent; opacity: fi.on ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
                         Text { y: parent.width + 5; width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: fi.modelData[1]; color: fi.on ? "white" : Qt.rgba(1, 1, 1, 0.65); font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: fi.on ? Font.DemiBold : Font.Normal }
                         MouseArea { anchors.fill: parent; onClicked: { pe.edit.set("filtro", fi.modelData[0]); pe.edit.commit() } }
                         KeyFocus { name: fi.modelData[1]; onPress: { pe.edit.set("filtro", fi.modelData[0]); pe.edit.commit() } }
                     }
                 }
             }
-            PhotoSlider { visible: !!pe.p.filtro; label: qsTr("Fuerza"); from: 0; value: pe.p.fuerza === undefined ? 1 : pe.p.fuerza; onMoved: (v) => pe.edit.set("fuerza", Math.max(0.01, v)); onReleased: pe.edit.commit() }
+            PhotoSlider { opacity: pe.p.filtro ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                          label: qsTr("Fuerza"); from: 0; value: pe.p.fuerza === undefined ? 1 : pe.p.fuerza; onMoved: (v) => pe.edit.set("fuerza", Math.max(0.01, v)); onReleased: pe.edit.commit() }
         }
 
         // ———— Recortar ————
         Column {
             id: cropCol
-            visible: pe.tab === "recortar"; width: fl.width; spacing: 6
+            visible: pe.shown === "recortar"; width: fl.width; spacing: 6
             component Act: Rectangle {
                 id: ac
                 property string icon; property string text; property bool on: false
                 signal clicked()
                 width: parent.width; height: 32; radius: 8; color: am.pressed ? Qt.rgba(1, 1, 1, 0.2) : am.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.08)
+                Behavior on color { ColorAnimation { duration: Theme.tFast } }
                 Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: ac.icon; size: 16; color: "white" }
                 Text { x: 36; anchors.verticalCenter: parent.verticalCenter; text: ac.text; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium }
                 MouseArea { id: am; anchors.fill: parent; hoverEnabled: true; onClicked: ac.clicked() }
@@ -118,12 +126,14 @@ Item {
                         required property var modelData
                         readonly property bool on: pe.lockKey === modelData[0]
                         width: (cropCol.width - 12) / 3; height: 30; radius: 8; color: on ? Theme.accent : rm.containsMouse ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0.08)
+                        Behavior on color { ColorAnimation { duration: Theme.tFast } }
                         Text { anchors.centerIn: parent; text: parent.modelData[1]; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium }
                         MouseArea { id: rm; anchors.fill: parent; hoverEnabled: true; onClicked: pe.setLock(parent.modelData[0], parent.modelData[2] < 0 ? pe.photoRatio : parent.modelData[2]) }
                         KeyFocus { name: parent.modelData[1]; onPress: pe.setLock(parent.modelData[0], parent.modelData[2] < 0 ? pe.photoRatio : parent.modelData[2]) }
                     }
                 }
             }
+        }
         }
     }
 }
