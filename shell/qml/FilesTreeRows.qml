@@ -33,16 +33,23 @@ Column {
                 Component.onCompleted: tree.host.subRows[tr.filePath] = trow
                 Component.onDestruction: if (tree.host.subRows[tr.filePath] === trow) delete tree.host.subRows[tr.filePath]
                 host: tree.host; width: tree.rowWidth; depth: tree.depth; name: tr.name; kind: tr.kind; path: tr.filePath; when: tr.modifiedText; size: tr.sizeText; mime: tr.mime; tags: tr.tags
-                selected: tree.host.subSel === tr.filePath; open: tr.open; odd: Math.round((tree.base + tr.y) / 20) % 2 === 1
+                selected: tree.host.subSel === tr.filePath; open: tr.open; odd: Files.groups && Math.round((tree.base + tr.y) / 20) % 2 === 1
                 onToggle: tree.host.toggleExpand(tr.filePath)
                 MouseArea { anchors.fill: parent; z: -1; acceptedButtons: Qt.LeftButton | Qt.RightButton
                             onClicked: (m) => { tree.host.selectSub(tr.filePath); if (m.button === Qt.RightButton) tree.host.subMenu(this, m.x, m.y) }
                             onDoubleClicked: tr.kind === "carpeta" ? Files.open(tr.filePath) : Quick.open(tr.filePath) }
             }
             // Recursivo por archivo (un tipo QML no puede contenerse a sí mismo directamente)
+            Item {
+            id: kids
+            property real t: tr.open ? 1 : 0
+            Behavior on t { enabled: tree.ready; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
+            width: tree.rowWidth; height: Math.round(kidsL.height * t); visible: t > 0; opacity: t; clip: t < 1
             Loader {
-                active: tr.open; visible: active
+                id: kidsL
+                active: tr.open || kids.t > 0
                 Component.onCompleted: setSource("FilesTreeRows.qml", { host: tree.host, path: tr.filePath, depth: tree.depth + 1, rowWidth: Qt.binding(() => tree.rowWidth), base: Qt.binding(() => tree.base + tr.y + 20) })
+            }
             }
         }
     }

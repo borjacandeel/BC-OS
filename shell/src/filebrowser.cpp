@@ -19,6 +19,7 @@
 #include <QLocale>
 #include <QCollator>
 #include <QRegularExpression>
+#include <QSet>
 #include <QSettings>
 #include <algorithm>
 #include <sys/xattr.h>
@@ -107,7 +108,7 @@ QString FileBrowser::sectionOf(const QFileInfo &fi) const {
 }
 
 // Nombre: carpetas primero y orden natural («Tema 2» antes que «Tema 10»). El resto mezcla carpetas y archivos, como el Finder.
-void FileBrowser::rebuild() {
+QFileInfoList FileBrowser::rebuild() {
     m_h24 = QSettings("BC-OS", "bc-shell").value("reloj24", false).toBool();
     struct Row { QFileInfo fi; QString key; double n; };
     QList<Row> rows;
@@ -133,18 +134,55 @@ void FileBrowser::rebuild() {
         const int c = col.compare(a.fi.fileName(), b.fi.fileName());
         return byName && m_desc ? c > 0 : c < 0;
     });
-    m_items.clear();
-    for (const Row &r : std::as_const(rows)) m_items << r.fi;
+    QFileInfoList out;
+    for (const Row &r : std::as_const(rows)) out << r.fi;
+    return out;
+}
+
+// Pone la lista al día. La misma carpeta (algo creado, borrado, renombrado, otro orden o un filtro) cambia fila a fila, para
+// que la vista lo anime: lo que se va se apaga, lo nuevo entra y lo demás se desliza. Otra carpeta, grupos o demasiados
+// cambios a la vez: entera.
+void FileBrowser::apply(bool whole) {
+    const QFileInfoList now = rebuild();
+    if (!whole && !m_groups && !m_items.isEmpty() && qMax(m_items.size(), now.size()) <= 400) {
+        QSet<QString> had, has;
+        for (const auto &f : std::as_const(m_items)) had << f.fileName();
+        for (const auto &f : now) has << f.fileName();
+        QList<int> gone, made;
+        for (int i = 0; i < m_items.size(); ++i) if (!has.contains(m_items[i].fileName())) gone << i;
+        for (int i = 0; i < now.size(); ++i) if (!had.contains(now[i].fileName())) made << i;
+        if (gone.size() + made.size() <= 80) {
+            // Un cambio de nombre no es quitar uno y poner otro: se queda en su sitio
+            if (gone.size() == 1 && made.size() == 1 && m_items[gone[0]].size() == now[made[0]].size() && m_items[gone[0]].lastModified() == now[made[0]].lastModified()) {
+                m_items[gone[0]] = now[made[0]];
+                emit dataChanged(index(gone[0]), index(gone[0]));
+                gone.clear();
+            }
+            for (int k = gone.size() - 1; k >= 0; --k) { beginRemoveRows({}, gone[k], gone[k]); m_items.removeAt(gone[k]); endRemoveRows(); }
+            for (int i = 0; i < now.size(); ++i) {
+                int j = i;
+                while (j < m_items.size() && m_items[j].fileName() != now[i].fileName()) ++j;
+                if (j >= m_items.size()) { beginInsertRows({}, i, i); m_items.insert(i, now[i]); endInsertRows(); continue; }
+                if (j != i) { beginMoveRows({}, j, j, {}, i); m_items.move(j, i); endMoveRows(); }
+                const bool other = m_items[i].lastModified() != now[i].lastModified() || m_items[i].size() != now[i].size();
+                m_items[i] = now[i];
+                if (other) emit dataChanged(index(i), index(i));
+            }
+            return;
+        }
+    }
+    beginResetModel();
+    m_items = now;
+    endResetModel();
 }
 
 void FileBrowser::applySort(const QString &key, bool desc, bool groups) {
     static const QStringList ok{"nombre", "clase", "fecha", "tamano", "etiquetas"};
     m_sort = ok.contains(key) ? key : ok.first();
     m_desc = desc;
+    const bool grouped = m_groups != groups;
     m_groups = groups;
-    beginResetModel();
-    rebuild();
-    endResetModel();
+    apply(grouped);
     if (m_keepSort) {
         QSettings s("BC-OS", "bc-shell");
         s.setValue("archivosOrden", m_sort); s.setValue("archivosDescendente", m_desc); s.setValue("archivosGrupos", m_groups);
@@ -209,21 +247,18 @@ void FileBrowser::load(const QString &path) {
     } else if (available && m_watch.directories().isEmpty()) {
         m_watch.addPath(clean);   // la carpeta no existía (p. ej. la papelera antes de usarla) y ya existe
     }
+    const bool other = clean != m_path || available != m_available;
     m_path = clean;
     m_available = available;
     m_appliedTag = m_tagFilter;
-    beginResetModel();
     m_all = fresh;
-    rebuild();
-    endResetModel();
+    apply(other);
     emit pathChanged();
     emit countChanged();
 }
 
 void FileBrowser::refilter() {
-    beginResetModel();
-    rebuild();
-    endResetModel();
+    apply(false);
     emit countChanged();
 }
 
