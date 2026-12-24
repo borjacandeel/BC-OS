@@ -16,7 +16,7 @@ Item {
     property real arrowW: 20
     property real arrowH: 9
     property real radius: 12
-    property real margin: 8
+    property real margin: 8 + (Window.window && Window.window.sh || 0)      // sin salirse del marco: alrededor va la sombra
     // Tamaño del contenido: el implícito del primer hijo, salvo que se fije
     property real contentWidth: inner.children.length ? inner.children[0].implicitWidth || inner.children[0].width : 0
     property real contentHeight: inner.children.length ? inner.children[0].implicitHeight || inner.children[0].height : 0
@@ -44,9 +44,10 @@ Item {
         below = h <= roomBelow || (h > roomAbove && roomBelow >= roomAbove)
         pinned = h <= (below ? roomBelow : roomAbove)
     }
-    onOpenChanged: if (open) { place(); settle.restart(); inner.forceActiveFocus() }
+    property bool settled: false        // abierta y quieta
+    onOpenChanged: if (!open) settled = false; else { place(); settle.restart(); inner.forceActiveFocus() }
     // Si el control aún se estaba moviendo (otro popover que crece, una lista que se desplaza), recolocar al asentarse
-    Timer { id: settle; interval: 320; onTriggered: pop.place() }
+    Timer { id: settle; interval: 320; onTriggered: { pop.place(); pop.settled = pop.open } }
 
     MouseArea { anchors.fill: parent; enabled: pop.open; onClicked: pop.hide(); onWheel: (w) => w.accepted = true }
 
@@ -54,6 +55,9 @@ Item {
         id: bubble
         width: pop.contentWidth + 2 * pop.padding
         height: pop.contentHeight + 2 * pop.padding + pop.ah
+        // Si lo de dentro crece o encoge ya abierto (resultados, opciones), la burbuja le sigue sin saltos
+        Behavior on width { enabled: pop.settled; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
+        Behavior on height { enabled: pop.settled; NumberAnimation { id: tall; duration: Theme.tBase; easing: Theme.springSmooth } }
         x: Math.max(pop.margin, Math.min(pop.width - width - pop.margin, pop.src.x + pop.src.width / 2 - width / 2))
         y: Math.max(pop.margin, Math.min(pop.height - height - pop.margin, pop.below ? pop.src.y + pop.src.height : pop.src.y - height))
         readonly property real tipX: Math.max(pop.radius + pop.arrowW / 2, Math.min(width - pop.radius - pop.arrowW / 2, pop.src.x + pop.src.width / 2 - x))
@@ -103,11 +107,15 @@ Item {
                 PathArc { x: sp.r; y: sp.t; radiusX: sp.r; radiusY: sp.r }
             }
         }
-        FocusScope {
-            id: inner
-            x: pop.padding; y: (pop.below ? pop.ah : 0) + pop.padding
-            width: pop.contentWidth; height: pop.contentHeight
-            Keys.onEscapePressed: pop.hide()
+        Item {
+            // Recorta solo mientras cambia de alto (con aire alrededor, para el anillo de foco de los campos)
+            x: 4; y: (pop.below ? pop.ah : 0) + 4; width: bubble.width - 8; height: bubble.height - pop.ah - 8; clip: tall.running
+            FocusScope {
+                id: inner
+                x: pop.padding - 4; y: x
+                width: pop.contentWidth; height: pop.contentHeight
+                Keys.onEscapePressed: pop.hide()
+            }
         }
     }
 }

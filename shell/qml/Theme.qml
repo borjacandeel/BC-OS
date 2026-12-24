@@ -161,6 +161,9 @@ QtObject {
     property color fill: dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06)
     readonly property color fillPressed: dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.16)
     property color fillHover: dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.10)
+    // «transparent» es negro sin opacidad: un fundido de color desde él pasa por gris. Para fundir, el mismo color sin opacidad
+    readonly property color clear: dark ? Qt.rgba(1, 1, 1, 0) : Qt.rgba(0, 0, 0, 0)
+    function off(c) { return Qt.rgba(c.r, c.g, c.b, 0) }
     property color selection: AppConfig.accent
     // Selección de texto: color propio, más claro que el de énfasis (como macOS), con el texto legible encima
     readonly property color _hl: typeof Settings !== "undefined" && Settings.highlight ? Settings.highlight : AppConfig.accent
