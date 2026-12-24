@@ -127,7 +127,8 @@ signals:
 private:
     void load(const QString &path);
     void refilter();
-    void rebuild();                 // m_items = m_all filtrado y ordenado
+    QFileInfoList rebuild();        // m_all filtrado y ordenado
+    void apply(bool whole);         // lo pone en m_items, fila a fila si es la misma carpeta
     void applySort(const QString &key, bool desc, bool groups);
     QString sectionOf(const QFileInfo &fi) const;
     QString m_sort = QStringLiteral("nombre");
