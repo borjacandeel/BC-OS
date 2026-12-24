@@ -1,0 +1,11 @@
+[Unit]
+Description=Copias de seguridad cada hora (si hay un disco elegido y toca)
+ConditionPathExists=%h/.config/bc/copias.conf
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=300
+Persistent=true
+
+[Install]
+WantedBy=timers.target

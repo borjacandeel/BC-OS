@@ -17,3 +17,6 @@ ln -sf ../bc-vbox.service "$2/usr/lib/systemd/system/multi-user.target.wants/bc-
 install -D -m644 "$1/usr/share/user-tmpfiles.d/bc-cache.conf" "$2/usr/share/user-tmpfiles.d/bc-cache.conf"
 install -d "$2/usr/lib/systemd/user/timers.target.wants"
 ln -sf ../systemd-tmpfiles-clean.timer "$2/usr/lib/systemd/user/timers.target.wants/systemd-tmpfiles-clean.timer"
+# Copias de seguridad: cada hora mira si toca (sin disco elegido, la condición lo deja en nada)
+install -D -m644 -t "$2/usr/lib/systemd/user" "$1/usr/lib/systemd/user/bc-copias.service" "$1/usr/lib/systemd/user/bc-copias.timer"
+ln -sf ../bc-copias.timer "$2/usr/lib/systemd/user/timers.target.wants/bc-copias.timer"

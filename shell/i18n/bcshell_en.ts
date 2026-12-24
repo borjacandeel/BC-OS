@@ -603,6 +603,38 @@
         <source>Cuadradas o con su proporción</source>
         <translation>Square or Original Aspect Ratio</translation>
     </message>
+    <message>
+        <source>Copias de seguridad</source>
+        <translation>Backups</translation>
+    </message>
+    <message>
+        <source>Restaurar</source>
+        <translation>Restore</translation>
+    </message>
+    <message>
+        <source>Restaurar toda la carpeta personal…</source>
+        <translation>Restore the whole home folder…</translation>
+    </message>
+    <message>
+        <source>Hacer copia ahora</source>
+        <translation>Back up now</translation>
+    </message>
+    <message>
+        <source>Mostrar archivos ocultos</source>
+        <translation>Show Hidden Files</translation>
+    </message>
+    <message>
+        <source>Copia anterior</source>
+        <translation>Previous backup</translation>
+    </message>
+    <message>
+        <source>Copia siguiente</source>
+        <translation>Next backup</translation>
+    </message>
+    <message>
+        <source>Ahora</source>
+        <translation>Now</translation>
+    </message>
 </context>
 <context>
     <name>AssistantCore</name>
@@ -1143,6 +1175,328 @@
     <message>
         <source>Permitir</source>
         <translation>Allow</translation>
+    </message>
+</context>
+<context>
+    <name>Backup</name>
+    <message>
+        <source>Primera copia de seguridad lista</source>
+        <translation>First backup complete</translation>
+    </message>
+    <message>
+        <source>A partir de ahora solo se copia lo que cambie.</source>
+        <translation>From now on only changes are copied.</translation>
+    </message>
+    <message>
+        <source>No cabe la copia de seguridad</source>
+        <translation>The backup doesn’t fit</translation>
+    </message>
+    <message>
+        <source>«%1» está lleno. Usa un disco más grande o elige carpetas que no copiar.</source>
+        <translation>“%1” is full. Use a larger disk or choose folders not to back up.</translation>
+    </message>
+    <message>
+        <source>No se puede escribir en el disco de copias</source>
+        <translation>The backup disk is not writable</translation>
+    </message>
+    <message>
+        <source>Prepáralo de nuevo en Ajustes ▸ General ▸ Copias de seguridad.</source>
+        <translation>Set it up again in Settings ▸ General ▸ Backups.</translation>
+    </message>
+    <message>
+        <source>La copia de seguridad no ha terminado</source>
+        <translation>The backup did not finish</translation>
+    </message>
+    <message>
+        <source>«%1» se ha desconectado. Seguirá por donde iba.</source>
+        <translation>“%1” was disconnected. It will continue where it left off.</translation>
+    </message>
+    <message>
+        <source>Se volverá a intentar en la próxima copia.</source>
+        <translation>It will be tried again at the next backup.</translation>
+    </message>
+    <message>
+        <source>Llevas %1 días sin copia de seguridad</source>
+        <translation>No backups for %1 days</translation>
+    </message>
+    <message>
+        <source>Conecta «%1» para que se haga sola.</source>
+        <translation>Connect “%1” and it will back up by itself.</translation>
+    </message>
+    <message>
+        <source>hoy, %1</source>
+        <translation>today, %1</translation>
+    </message>
+    <message>
+        <source>ayer, %1</source>
+        <translation>yesterday, %1</translation>
+    </message>
+    <message>
+        <source>d 'de' MMMM</source>
+        <translation>MMMM d</translation>
+    </message>
+    <message>
+        <source>d 'de' MMMM 'de' yyyy</source>
+        <translation>MMMM d, yyyy</translation>
+    </message>
+    <message>
+        <source>Sin configurar</source>
+        <translation>Not set up</translation>
+    </message>
+    <message>
+        <source>Preparando la copia…</source>
+        <translation>Preparing backup…</translation>
+    </message>
+    <message>
+        <source>Terminando…</source>
+        <translation>Finishing…</translation>
+    </message>
+    <message>
+        <source>Copiando: %1 %</source>
+        <translation>Backing up: %1%</translation>
+    </message>
+    <message>
+        <source>Copiando: %1 %, menos de 2 minutos</source>
+        <translation>Backing up: %1%, less than 2 minutes</translation>
+    </message>
+    <message>
+        <source>Copiando: %1 %, unos %2 minutos</source>
+        <translation>Backing up: %1%, about %2 minutes</translation>
+    </message>
+    <message>
+        <source>Copiando: %1 %, unas %2 horas</source>
+        <translation>Backing up: %1%, about %2 hours</translation>
+    </message>
+    <message>
+        <source>No cabe en el disco</source>
+        <translation>It doesn’t fit on the disk</translation>
+    </message>
+    <message>
+        <source>No se puede escribir en el disco</source>
+        <translation>The disk is not writable</translation>
+    </message>
+    <message>
+        <source>La última copia no terminó</source>
+        <translation>The last backup did not finish</translation>
+    </message>
+    <message>
+        <source>Última copia: %1</source>
+        <translation>Last backup: %1</translation>
+    </message>
+    <message>
+        <source>Aún no hay copias</source>
+        <translation>No backups yet</translation>
+    </message>
+    <message>
+        <source>Conecta «%1»</source>
+        <translation>Connect “%1”</translation>
+    </message>
+    <message>
+        <source>%1 · ya tiene copias de BC OS</source>
+        <translation>%1 · already has BC OS backups</translation>
+    </message>
+    <message>
+        <source>%1 · hay que borrarlo para usarlo</source>
+        <translation>%1 · must be erased to be used</translation>
+    </message>
+    <message>
+        <source>No se ha podido abrir el disco.</source>
+        <translation>The disk could not be opened.</translation>
+    </message>
+    <message>
+        <source>No se ha podido borrar el disco. Puede que otro programa lo esté usando.</source>
+        <translation>The disk could not be erased. Another program may be using it.</translation>
+    </message>
+    <message>
+        <source>El disco se ha borrado, pero no se reconoce. Desconéctalo y vuelve a conectarlo.</source>
+        <translation>The disk was erased but isn’t recognized. Unplug it and plug it in again.</translation>
+    </message>
+    <message>
+        <source>Algún programa está usando el disco. Cierra sus archivos y vuelve a intentarlo.</source>
+        <translation>A program is using the disk. Close its files and try again.</translation>
+    </message>
+    <message>
+        <source>%1, de %2</source>
+        <translation>%1, %2’s</translation>
+    </message>
+    <message>
+        <source>d MMM yyyy</source>
+        <translation>MMM d, yyyy</translation>
+    </message>
+    <message>
+        <source>No hay sitio en el equipo.</source>
+        <translation>There is no space left on this computer.</translation>
+    </message>
+    <message>
+        <source>No se ha podido recuperar «%1».</source>
+        <translation>“%1” could not be restored.</translation>
+    </message>
+    <message>
+        <source>No se ha podido mover «%1» a la papelera.</source>
+        <translation>“%1” could not be moved to the Trash.</translation>
+    </message>
+    <message>
+        <source>Antes de recuperar %1</source>
+        <translation>Before restoring %1</translation>
+    </message>
+    <message>
+        <source>No se ha podido recuperar todo.</source>
+        <translation>Not everything could be restored.</translation>
+    </message>
+</context>
+<context>
+    <name>BackupApp</name>
+    <message>
+        <source>Copias de seguridad</source>
+        <translation>Backups</translation>
+    </message>
+    <message>
+        <source>Ahora</source>
+        <translation>Now</translation>
+    </message>
+    <message>
+        <source>No hay otra versión distinta</source>
+        <translation>There is no other version</translation>
+    </message>
+    <message>
+        <source>La carpeta es igual en las demás copias</source>
+        <translation>The folder is the same in the other backups</translation>
+    </message>
+    <message>
+        <source>Recuperado</source>
+        <translation>Restored</translation>
+    </message>
+    <message>
+        <source>%1 elementos recuperados</source>
+        <translation>%1 items restored</translation>
+    </message>
+    <message>
+        <source>Más opciones</source>
+        <translation>More options</translation>
+    </message>
+    <message>
+        <source>Parar la copia</source>
+        <translation>Stop backup</translation>
+    </message>
+    <message>
+        <source>Hacer copia ahora</source>
+        <translation>Back up now</translation>
+    </message>
+    <message>
+        <source>Mostrar archivos ocultos</source>
+        <translation>Show Hidden Files</translation>
+    </message>
+    <message>
+        <source>Restaurar toda la carpeta personal…</source>
+        <translation>Restore the whole home folder…</translation>
+    </message>
+    <message>
+        <source>Ajustes de las copias…</source>
+        <translation>Backup settings…</translation>
+    </message>
+    <message>
+        <source>Carpeta personal</source>
+        <translation>Home folder</translation>
+    </message>
+    <message>
+        <source>Carpeta vacía</source>
+        <translation>Empty folder</translation>
+    </message>
+    <message>
+        <source>Esta carpeta aún no existía</source>
+        <translation>This folder didn’t exist yet</translation>
+    </message>
+    <message>
+        <source>Versión anterior distinta</source>
+        <translation>Previous different version</translation>
+    </message>
+    <message>
+        <source>Versión siguiente distinta</source>
+        <translation>Next different version</translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Restaurando…</source>
+        <translation>Restoring…</translation>
+    </message>
+    <message>
+        <source>Restaurar</source>
+        <translation>Restore</translation>
+    </message>
+    <message>
+        <source>Guarda una copia de todo</source>
+        <translation>Back up everything</translation>
+    </message>
+    <message>
+        <source>Conecta «%1»</source>
+        <translation>Connect “%1”</translation>
+    </message>
+    <message>
+        <source>Haciendo la primera copia</source>
+        <translation>Making the first backup</translation>
+    </message>
+    <message>
+        <source>Aún no hay copias</source>
+        <translation>No backups yet</translation>
+    </message>
+    <message>
+        <source>Elige un disco externo y BC OS copiará solo tus archivos y ajustes. Si borras o cambias algo sin querer, aquí podrás volver atrás.</source>
+        <translation>Choose an external disk and BC OS will back up your files and settings by itself. If you delete or change something by mistake, you can go back here.</translation>
+    </message>
+    <message>
+        <source>Última copia: %1</source>
+        <translation>Last backup: %1</translation>
+    </message>
+    <message>
+        <source>Tus copias están en ese disco.</source>
+        <translation>Your backups are on that disk.</translation>
+    </message>
+    <message>
+        <source>La primera tarda más; después solo se copia lo que cambie.</source>
+        <translation>The first one takes longer; after that only changes are copied.</translation>
+    </message>
+    <message>
+        <source>Elegir un disco…</source>
+        <translation>Choose a disk…</translation>
+    </message>
+    <message>
+        <source>Ahora hay otra versión de «%1»</source>
+        <translation>There is now another version of “%1”</translation>
+    </message>
+    <message>
+        <source>Ahora hay otra versión de %1 elementos</source>
+        <translation>There is now another version of %1 items</translation>
+    </message>
+    <message>
+        <source>Sustituir</source>
+        <translation>Replace</translation>
+    </message>
+    <message>
+        <source>Conservar los dos</source>
+        <translation>Keep both</translation>
+    </message>
+    <message>
+        <source>Si la sustituyes, la de ahora irá a la papelera.</source>
+        <translation>If you replace it, the current one will go to the Trash.</translation>
+    </message>
+    <message>
+        <source>¿Restaurar toda la carpeta personal?</source>
+        <translation>Restore the whole home folder?</translation>
+    </message>
+    <message>
+        <source>Restaurar todo</source>
+        <translation>Restore everything</translation>
+    </message>
+    <message>
+        <source>Restaurando… Puede tardar bastante</source>
+        <translation>Restoring… This may take a while</translation>
+    </message>
+    <message>
+        <source>Volverá todo a como estaba: %1. Lo que hayas creado después se queda, y lo que se sustituya se guardará aparte en una carpeta.</source>
+        <translation>Everything will go back to how it was: %1. Anything created since stays, and whatever is replaced will be kept in a separate folder.</translation>
     </message>
 </context>
 <context>
@@ -2293,6 +2647,14 @@
         <source>Salir</source>
         <translation>Quit</translation>
     </message>
+    <message>
+        <source>Fotos</source>
+        <translation>Photos</translation>
+    </message>
+    <message>
+        <source>Copias de seguridad</source>
+        <translation>Backups</translation>
+    </message>
 </context>
 <context>
     <name>EmojiPicker</name>
@@ -2939,6 +3301,10 @@
     <message>
         <source>Imprimir…</source>
         <translation>Print…</translation>
+    </message>
+    <message>
+        <source>Versiones anteriores…</source>
+        <translation>Previous versions…</translation>
     </message>
 </context>
 <context>
@@ -3770,6 +4136,25 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     </message>
 </context>
 <context>
+    <name>MenuBar</name>
+    <message>
+        <source>Parar la copia</source>
+        <translation>Stop backup</translation>
+    </message>
+    <message>
+        <source>Hacer copia ahora</source>
+        <translation>Back up now</translation>
+    </message>
+    <message>
+        <source>Explorar copias de seguridad</source>
+        <translation>Browse backups</translation>
+    </message>
+    <message>
+        <source>Ajustes de las copias…</source>
+        <translation>Backup settings…</translation>
+    </message>
+</context>
+<context>
     <name>MenuPopup</name>
     <message>
         <source>Ayuda</source>
@@ -4288,6 +4673,10 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <source>Fotos</source>
         <translation>Photos</translation>
     </message>
+    <message>
+        <source>Copias de seguridad</source>
+        <translation>Backups</translation>
+    </message>
 </context>
 <context>
     <name>NotificationCard</name>
@@ -4567,6 +4956,10 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <source>Fotos</source>
         <translation>Photos</translation>
     </message>
+    <message>
+        <source>Copias de seguridad</source>
+        <translation>Backups</translation>
+    </message>
 </context>
 <context>
     <name>PhotoEdit</name>
@@ -4829,15 +5222,24 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <name>Photos</name>
     <message numerus="yes">
         <source>%n elementos</source>
-        <translation><numerusform>%n item</numerusform><numerusform>%n items</numerusform></translation>
+        <translation>
+            <numerusform>%n item</numerusform>
+            <numerusform>%n items</numerusform>
+        </translation>
     </message>
     <message numerus="yes">
         <source>%n fotos</source>
-        <translation><numerusform>%n photo</numerusform><numerusform>%n photos</numerusform></translation>
+        <translation>
+            <numerusform>%n photo</numerusform>
+            <numerusform>%n photos</numerusform>
+        </translation>
     </message>
     <message numerus="yes">
         <source>%n vídeos</source>
-        <translation><numerusform>%n video</numerusform><numerusform>%n videos</numerusform></translation>
+        <translation>
+            <numerusform>%n video</numerusform>
+            <numerusform>%n videos</numerusform>
+        </translation>
     </message>
     <message>
         <source>Álbum sin título</source>
@@ -5549,6 +5951,10 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Quedan %1. Pulsa para ver qué ocupa sitio y liberarlo.</source>
         <translation>%1 left. Click to see what is using space and free it up.</translation>
+    </message>
+    <message>
+        <source>Copias de seguridad</source>
+        <translation>Backups</translation>
     </message>
 </context>
 <context>
@@ -7353,6 +7759,154 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Con Ctrl+P se imprime desde Archivos, Vista previa y Notas. Casi todas las impresoras de los últimos diez años funcionan sin instalar nada.</source>
         <translation>Press Ctrl+P to print from Files, Preview and Notes. Almost every printer from the last ten years works without installing anything.</translation>
+    </message>
+    <message>
+        <source>Copias de seguridad</source>
+        <translation>Backups</translation>
+    </message>
+    <message>
+        <source>Disco de copias</source>
+        <translation>Backup disk</translation>
+    </message>
+    <message>
+        <source>Frecuencia de las copias</source>
+        <translation>Backup frequency</translation>
+    </message>
+    <message>
+        <source>Recuperar archivos</source>
+        <translation>Restore files</translation>
+    </message>
+    <message>
+        <source>Carpetas que no se copian</source>
+        <translation>Folders not backed up</translation>
+    </message>
+    <message>
+        <source>Sin configurar</source>
+        <translation>Not set up</translation>
+    </message>
+    <message>
+        <source>Guarda una copia automática de tus archivos y ajustes en un disco externo. Si borras o cambias algo sin querer, podrás volver a como estaba.</source>
+        <translation>Automatically back up your files and settings to an external disk. If you delete or change something by mistake, you can go back to how it was.</translation>
+    </message>
+    <message>
+        <source>El disco no está conectado.</source>
+        <translation>The disk is not connected.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n copia(s)</source>
+        <translation><numerusform>%n backup</numerusform><numerusform>%n backups</numerusform></translation>
+    </message>
+    <message>
+        <source>la más antigua: %1</source>
+        <translation>oldest: %1</translation>
+    </message>
+    <message>
+        <source>Parar</source>
+        <translation>Stop</translation>
+    </message>
+    <message>
+        <source>Hacer copia ahora</source>
+        <translation>Back up now</translation>
+    </message>
+    <message>
+        <source>Hacer copia</source>
+        <translation>Back up</translation>
+    </message>
+    <message>
+        <source>Cada hora</source>
+        <translation>Every hour</translation>
+    </message>
+    <message>
+        <source>Cada día</source>
+        <translation>Every day</translation>
+    </message>
+    <message>
+        <source>Cada semana</source>
+        <translation>Every week</translation>
+    </message>
+    <message>
+        <source>A mano</source>
+        <translation>Manually</translation>
+    </message>
+    <message>
+        <source>Copiar también con batería</source>
+        <translation>Back up on battery power too</translation>
+    </message>
+    <message>
+        <source>Recuperar archivos de una copia</source>
+        <translation>Restore files from a backup</translation>
+    </message>
+    <message>
+        <source>Explorar copias…</source>
+        <translation>Browse backups…</translation>
+    </message>
+    <message>
+        <source>No copiar</source>
+        <translation>Do not back up</translation>
+    </message>
+    <message>
+        <source>Se copia toda la carpeta personal</source>
+        <translation>The whole home folder is backed up</translation>
+    </message>
+    <message>
+        <source>Añadir carpeta…</source>
+        <translation>Add folder…</translation>
+    </message>
+    <message>
+        <source>La papelera y los archivos temporales de las apps nunca se copian. Se guardan todas las copias del último día, una al día del último mes y una por semana de lo anterior, hasta que se llene el disco.</source>
+        <translation>The Trash and temporary app files are never backed up. All backups from the last day are kept, one a day for the last month and one a week before that, until the disk is full.</translation>
+    </message>
+    <message>
+        <source>Elige un disco</source>
+        <translation>Choose a disk</translation>
+    </message>
+    <message>
+        <source>Usar</source>
+        <translation>Use</translation>
+    </message>
+    <message>
+        <source>Borrar y usar…</source>
+        <translation>Erase and use…</translation>
+    </message>
+    <message>
+        <source>Conecta un disco externo o un USB</source>
+        <translation>Connect an external disk or USB drive</translation>
+    </message>
+    <message>
+        <source>¿Borrar todo lo que hay en «%1»?</source>
+        <translation>Erase everything on “%1”?</translation>
+    </message>
+    <message>
+        <source>Se perderán los archivos de este disco (%1) y no se podrán recuperar. Quedará preparado solo para las copias.</source>
+        <translation>All files on this disk (%1) will be lost and can’t be recovered. It will be set up for backups only.</translation>
+    </message>
+    <message>
+        <source>Borrar el disco</source>
+        <translation>Erase disk</translation>
+    </message>
+    <message>
+        <source>Preparando el disco. No lo desconectes.</source>
+        <translation>Preparing the disk. Do not unplug it.</translation>
+    </message>
+    <message>
+        <source>Mejor un disco solo para esto y, como mínimo, el doble de grande que lo que quieres guardar.</source>
+        <translation>Best to use a disk just for this, at least twice the size of what you want to back up.</translation>
+    </message>
+    <message>
+        <source>¿Dejar de usar «%1»? Las copias no se borran.</source>
+        <translation>Stop using “%1”? The backups are not deleted.</translation>
+    </message>
+    <message>
+        <source>Dejar de usarlo</source>
+        <translation>Stop using it</translation>
+    </message>
+    <message>
+        <source>Cambiar de disco…</source>
+        <translation>Change disk…</translation>
+    </message>
+    <message>
+        <source>Dejar de usar este disco…</source>
+        <translation>Stop using this disk…</translation>
     </message>
 </context>
 <context>

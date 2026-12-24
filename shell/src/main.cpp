@@ -16,6 +16,7 @@
 #include "revision.h"
 #include "peek.h"
 #include "coverprovider.h"
+#include "backup.h"
 #include "volumes.h"
 #include "firewall.h"
 #include "pointer.h"
@@ -140,7 +141,7 @@ int main(int argc, char *argv[]) {
     const bool espera = p.isSet(oEspera);
     const bool appMode = espera || !appName.isEmpty();
     if (appMode && !espera) {
-        static const QStringList known{"files", "monitor", "settings", "store", "calculator", "notes", "preview", "reminders", "calendar", "music", "photos", "installer", "chooser", "clock"};
+        static const QStringList known{"files", "monitor", "settings", "store", "calculator", "notes", "preview", "reminders", "calendar", "music", "photos", "backup", "installer", "chooser", "clock"};
         if (!known.contains(appName)) { qCritical() << "App desconocida:" << appName; return 2; }
         app.setDesktopFileName("bc-" + appName);  // app_id en sway
         app.setApplicationName("bc-" + appName);
@@ -223,6 +224,8 @@ int main(int argc, char *argv[]) {
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Printers", &printers);
     Vpn vpn;
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Vpn", &vpn);
+    Backup backup(&volumes);
+    qmlRegisterSingletonInstance("BCShell", 1, 0, "Backup", &backup);
     Firewall firewall;
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Firewall", &firewall);
     if (!appMode) { swayPtr = std::make_unique<SwayControl>(); if (!(p.isSet(oShot) || p.isSet(oCheck))) updates = std::make_unique<UpdateChecker>(); }
@@ -277,6 +280,8 @@ int main(int argc, char *argv[]) {
             auto *t = new QTimer(&app); t->setTimerType(Qt::VeryCoarseTimer);
             QObject::connect(t, &QTimer::timeout, &app, mirarDisco); t->start(10 * 60 * 1000); QTimer::singleShot(20000, &app, mirarDisco);
         }
+        QObject::connect(&backup, &Backup::notice, &notifications, [&notifications](const QString &t, const QString &b) { notifications.push(QObject::tr("Copias de seguridad"), t, b, "bc-backup", 10000); });
+        if (!(p.isSet(oShot) || p.isSet(oCheck))) backup.serve();
         if (!(p.isSet(oShot) || p.isSet(oCheck))) { volumes.setAutomount(true); notifServer.start(); shell.start(); polkit.start(); AppPool::instance()->start(); MediaLive::instance(); }
     } else {
         qmlRegisterSingletonInstance("BCShell", 1, 0, "Notifications", &notifClient);

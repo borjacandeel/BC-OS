@@ -603,6 +603,38 @@
         <source>Cuadradas o con su proporción</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Copias de seguridad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restaurar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restaurar toda la carpeta personal…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hacer copia ahora</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mostrar archivos ocultos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copia anterior</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copia siguiente</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ahora</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AssistantCore</name>
@@ -1142,6 +1174,328 @@
     </message>
     <message>
         <source>Permitir</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Backup</name>
+    <message>
+        <source>Primera copia de seguridad lista</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A partir de ahora solo se copia lo que cambie.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No cabe la copia de seguridad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>«%1» está lleno. Usa un disco más grande o elige carpetas que no copiar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se puede escribir en el disco de copias</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Prepáralo de nuevo en Ajustes ▸ General ▸ Copias de seguridad.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>La copia de seguridad no ha terminado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>«%1» se ha desconectado. Seguirá por donde iba.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Se volverá a intentar en la próxima copia.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Llevas %1 días sin copia de seguridad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Conecta «%1» para que se haga sola.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>hoy, %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ayer, %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>d &apos;de&apos; MMMM</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>d &apos;de&apos; MMMM &apos;de&apos; yyyy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sin configurar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preparando la copia…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Terminando…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copiando: %1 %</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copiando: %1 %, menos de 2 minutos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copiando: %1 %, unos %2 minutos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copiando: %1 %, unas %2 horas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No cabe en el disco</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se puede escribir en el disco</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>La última copia no terminó</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Última copia: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aún no hay copias</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Conecta «%1»</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · ya tiene copias de BC OS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · hay que borrarlo para usarlo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se ha podido abrir el disco.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se ha podido borrar el disco. Puede que otro programa lo esté usando.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>El disco se ha borrado, pero no se reconoce. Desconéctalo y vuelve a conectarlo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Algún programa está usando el disco. Cierra sus archivos y vuelve a intentarlo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, de %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>d MMM yyyy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No hay sitio en el equipo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se ha podido recuperar «%1».</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se ha podido mover «%1» a la papelera.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Antes de recuperar %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se ha podido recuperar todo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BackupApp</name>
+    <message>
+        <source>Copias de seguridad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ahora</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No hay otra versión distinta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>La carpeta es igual en las demás copias</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recuperado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 elementos recuperados</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Más opciones</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parar la copia</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hacer copia ahora</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mostrar archivos ocultos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restaurar toda la carpeta personal…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ajustes de las copias…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Carpeta personal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Carpeta vacía</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Esta carpeta aún no existía</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Versión anterior distinta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Versión siguiente distinta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restaurando…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restaurar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Guarda una copia de todo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Conecta «%1»</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Haciendo la primera copia</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aún no hay copias</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Elige un disco externo y BC OS copiará solo tus archivos y ajustes. Si borras o cambias algo sin querer, aquí podrás volver atrás.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Última copia: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tus copias están en ese disco.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>La primera tarda más; después solo se copia lo que cambie.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Elegir un disco…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ahora hay otra versión de «%1»</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ahora hay otra versión de %1 elementos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sustituir</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Conservar los dos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Si la sustituyes, la de ahora irá a la papelera.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>¿Restaurar toda la carpeta personal?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restaurar todo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restaurando… Puede tardar bastante</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Volverá todo a como estaba: %1. Lo que hayas creado después se queda, y lo que se sustituya se guardará aparte en una carpeta.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2293,6 +2647,14 @@
         <source>Salir</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Fotos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copias de seguridad</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>EmojiPicker</name>
@@ -2938,6 +3300,10 @@
     </message>
     <message>
         <source>Imprimir…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Versiones anteriores…</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3762,6 +4128,25 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
 </context>
 <context>
+    <name>MenuBar</name>
+    <message>
+        <source>Parar la copia</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hacer copia ahora</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Explorar copias de seguridad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ajustes de las copias…</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>MenuPopup</name>
     <message>
         <source>Ayuda</source>
@@ -4280,6 +4665,10 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <source>Fotos</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Copias de seguridad</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>NotificationCard</name>
@@ -4557,6 +4946,10 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Fotos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copias de seguridad</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5549,6 +5942,10 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Quedan %1. Pulsa para ver qué ocupa sitio y liberarlo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copias de seguridad</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -7353,6 +7750,157 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Con Ctrl+P se imprime desde Archivos, Vista previa y Notas. Casi todas las impresoras de los últimos diez años funcionan sin instalar nada.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copias de seguridad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disco de copias</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frecuencia de las copias</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recuperar archivos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Carpetas que no se copian</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sin configurar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Guarda una copia automática de tus archivos y ajustes en un disco externo. Si borras o cambias algo sin querer, podrás volver a como estaba.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>El disco no está conectado.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n copia(s)</source>
+        <translation>
+            <numerusform>%n copia</numerusform>
+            <numerusform>%n copias</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>la más antigua: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hacer copia ahora</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hacer copia</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cada hora</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cada día</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cada semana</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A mano</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copiar también con batería</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recuperar archivos de una copia</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Explorar copias…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No copiar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Se copia toda la carpeta personal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir carpeta…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>La papelera y los archivos temporales de las apps nunca se copian. Se guardan todas las copias del último día, una al día del último mes y una por semana de lo anterior, hasta que se llene el disco.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Elige un disco</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Usar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Borrar y usar…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Conecta un disco externo o un USB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>¿Borrar todo lo que hay en «%1»?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Se perderán los archivos de este disco (%1) y no se podrán recuperar. Quedará preparado solo para las copias.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Borrar el disco</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preparando el disco. No lo desconectes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mejor un disco solo para esto y, como mínimo, el doble de grande que lo que quieres guardar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>¿Dejar de usar «%1»? Las copias no se borran.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dejar de usarlo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cambiar de disco…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dejar de usar este disco…</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

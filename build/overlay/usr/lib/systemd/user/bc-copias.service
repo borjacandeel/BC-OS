@@ -1,0 +1,13 @@
+[Unit]
+Description=Copia de seguridad de la carpeta personal
+Documentation=file:///usr/bin/bc-copias
+ConditionPathExists=%h/.config/bc/copias.conf
+ConditionUser=!@system
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/bc-copias hacer
+Nice=19
+IOSchedulingClass=idle
+CPUWeight=20
+TimeoutStopSec=20

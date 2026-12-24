@@ -222,6 +222,10 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
     <td width="50%"><img src="docs/escritorio/capturas/67-fotos.jpg" alt="Fotos: la biblioteca"><br><sub><b>Fotos</b>: años, meses o todas; favoritas, álbumes, vídeos y Recuerdos.</sub></td>
     <td width="50%"><img src="docs/escritorio/capturas/68-fotos-editar.jpg" alt="Fotos: editar una foto"><br><sub><b>Editar</b>: luz, color, filtros y recorte, con el original siempre a salvo.</sub></td>
   </tr>
+  <tr>
+    <td width="50%"><img src="docs/escritorio/capturas/69-copias.jpg" alt="Copias de seguridad: volver a una versión anterior"><br><sub><b>Copias de seguridad</b>: vuelve atrás en el tiempo y recupera lo que borraste.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/70-copias-ajustes.jpg" alt="Ajustes de las copias de seguridad"><br><sub><b>Automáticas</b>: cada hora, en un disco externo, y solo lo que cambia.</sub></td>
+  </tr>
 </table>
 
 <sub>Capturas del shell real dibujado en el anfitrión de desarrollo, con usuario, archivos y eventos inventados. Las de varias ventanas se componen pegando cada ventana sobre el escritorio. Las fotos de ejemplo son de dominio público (<a href="https://scikit-image.org/docs/stable/api/skimage.data.html">scikit-image</a>).</sub>

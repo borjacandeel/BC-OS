@@ -38,6 +38,7 @@ QString Launcher::bcAppName(const QString &kind) {
     if (kind == "vista") return "preview";
     if (kind == "musica") return "music";
     if (kind == "fotos") return "photos";
+    if (kind == "copias") return "backup";
     return {};
 }
 

@@ -1272,14 +1272,17 @@ AppWindow {
                 one && /\.(zip|tar|tgz|gz|xz|zst|bz2|7z|rar)$/i.test(name) ? [{ label: qsTr("Descomprimir"), cmd: "unzip" }] : [], [
                 { label: qsTr("Duplicar"), cmd: "dup" }, { label: qsTr("Vista rápida"), cmd: "ql", disabled: !one }].concat(win.selPaths().some(p => Printers.canPrint(p)) ? [{ label: qsTr("Imprimir…"), cmd: "print" }] : [], [{ sep: true },
                 { label: qsTr("Copiar"), cmd: "copy" }, paste, { label: qsTr("Compartir"), items: shareItems().slice(0, 1).concat([{ label: qsTr("Copiar la ruta"), cmd: "copyPath" }]) }, { sep: true },
-                { label: qsTr("Etiquetas…"), cmd: "tags" }]))
+                { label: qsTr("Etiquetas…"), cmd: "tags" }], one && backed() ? [{ label: qsTr("Versiones anteriores…"), cmd: "older" }] : []))
             return [{ label: qsTr("Nueva carpeta"), cmd: "new" }, paste, { sep: true }, order, { label: qsTr("Usar grupos"), cmd: "sort-grupos", checked: Files.groups }, { sep: true },
+                    ...(backed() ? [{ label: qsTr("Versiones anteriores…"), cmd: "olderDir" }] : []),
                     { label: qsTr("Visualización"), items: [["icons", qsTr("Como iconos")], ["list", qsTr("Como lista")], ["columns", qsTr("Como columnas")], ["gallery", qsTr("Como galería")]].map(v => ({ label: v[1], cmd: "view-" + v[0], checked: win.view === v[0] })) },
                     { label: win.previewPane ? qsTr("Ocultar vista previa") : qsTr("Mostrar vista previa"), cmd: "preview" },
                     { label: Files.showHidden ? qsTr("Ocultar archivos ocultos") : qsTr("Mostrar archivos ocultos"), cmd: "hidden" },
                     { label: win.pathBar ? qsTr("Ocultar barra de ruta") : qsTr("Mostrar barra de ruta"), cmd: "path" },
                     { label: win.statusBar ? qsTr("Ocultar barra de estado") : qsTr("Mostrar barra de estado"), cmd: "status" }]
         }
+        // Hay copias de seguridad de lo que se está viendo
+        function backed() { return Backup.configured && Files.path.indexOf(Files.placePath("home")) === 0 }
         property var info: null
         function act(a) {
             const paths = win.selPaths()
@@ -1299,6 +1302,8 @@ AppWindow {
             else if (a === "zip") Files.compress(paths)
             else if (a === "unzip") Files.extract(paths[0])
             else if (a === "info") { if (paths.length === 1) info = Quick.fileInfo(paths[0]) }
+            else if (a === "older") Launcher.run("bc-shell", ["--app", "backup", "--open", paths[0]])
+            else if (a === "olderDir") Launcher.run("bc-shell", ["--app", "backup", "--open", Files.path])
             else if (a === "nearby") win.sendNearby(paths)
             else if (a === "print") printSheet.files(paths)
             else if (a === "restore") Files.restoreAt(win.current)

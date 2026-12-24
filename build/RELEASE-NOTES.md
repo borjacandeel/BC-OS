@@ -5,6 +5,7 @@ Llegan también a los equipos instalados con `sudo bc-actualizar` (después, rei
 Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en máquinas virtuales.
 
 **Nuevo**
+- **Copias de seguridad** en un disco externo (Ajustes ▸ General): se hacen solas cada hora y solo guardan lo que cambia. En la app nueva vuelves atrás en el tiempo, carpeta a carpeta, y recuperas archivos borrados o versiones antiguas; lo que se sustituye va a la papelera. También en Archivos, con el botón derecho ▸ «Versiones anteriores…», y en la barra de menús.
 - **Fondo de serie nuevo: «Abismo»**, con el logo BC tallado en cristal, y otros nueve de la colección «Liquid Glass» (cinco oscuros y cinco claros, 4K). Quien no eligió fondo lo recibe al actualizar; quien eligió uno lo conserva.
 - **Discos USB, tarjetas y CD**: se montan solos y salen en el escritorio y en Archivos ▸ Ubicaciones, con botón de expulsar. También las carpetas compartidas de la máquina virtual. Con la pantalla bloqueada no se monta nada, y los discos internos (el de Windows, por ejemplo) no se tocan.
 - **Vista rápida como la de macOS**: un clic elige el archivo y Espacio lo enseña por encima de todas las ventanas, creciendo desde su icono. Flechas para pasar de uno a otro, ⌥Espacio a pantalla completa, y varios a la vez con su índice. Enseña imágenes, PDF, vídeo, audio, texto, código y carpetas, también en el escritorio.

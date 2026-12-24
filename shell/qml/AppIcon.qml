@@ -25,7 +25,8 @@ Item {
         notas: "accessories-notes",
         calculadora: "accessories-calculator",
         vista: "multimedia-photo-viewer",
-        fotos: "bc-photos"
+        fotos: "bc-photos",
+        copias: "bc-backup"
     })
 
     Image {

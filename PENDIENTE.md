@@ -16,13 +16,15 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [~] V42. (creador, 2026-12-24: «mete todo») Lo que macOS tiene y BC OS no, en este orden; cada parte se publica con su antes y después:
   - [x] V42.1 Ajustes ▸ Impresoras, VPN y Cortafuegos (falta probar con una impresora física y una VPN real; el creador vio feo el icono del cortafuegos: rediseñado)
   - [x] V42.2 App Fotos: biblioteca por fechas, álbumes, favoritos y edición básica (falta probar con una foto HEIC real y una cámara por USB; los iconos de las siete apps nuevas, rehechos como los de macOS: «asimílalos más»)
-  - [~] V42.3 Copias de seguridad tipo Time Machine en un disco externo, y recuperar archivos antiguos
-  - [ ] V42.4 Calendario y Recordatorios sincronizados (CalDAV: Google, iCloud, Nextcloud)
+  - [x] V42.3 Copias de seguridad en un disco externo, y recuperar archivos antiguos (falta probar con un disco USB físico)
+  - [ ] V42.3b Cifrar el disco de copias (LUKS): necesita probarse en QEMU
+  - [~] V42.4 Calendario y Recordatorios sincronizados (CalDAV: Google, iCloud, Nextcloud)
   - [ ] V42.5 App Contraseñas, con códigos de verificación
   - [ ] V42.6 App Cámara
   - [ ] V42.7 Correo y Contactos (creador, 2026-12-24: «cliente de correo a lo macOS también, igualito»: tres columnas, buzones, conversaciones, barra y gestos como Mail)
   - [ ] V42.8 Dictado sin internet
   - [ ] V42.9 Tiempo de uso, con límites por app
+- [~] V44. (creador, 2026-12-24: «lanza un subagente también que perfile todos los detalles visuales uno a uno, píxel a píxel, y animaciones; no quiero golpes secos, todo fluido») Subagente de pulido en su propia copia del código (rama local `pulido-visual`): ningún cambio de estado sin transición, alineación y bordes al píxel en todas las apps y el panel, en oscuro y claro y a 100, 150 y 200 %.
 - [ ] V43. (creador, 2026-12-24) «Y optimiza más»: medir arranque, memoria y fotogramas con todo lo nuevo de V41-V42 dentro, y bajar lo que haya subido y lo que se pueda; con tabla de antes y después.
 - [x] V40. (creador, 2026-12-24) «Que en el Finder salgan las unidades externas conectadas, como en macOS». Ya estaba (V14: Ubicaciones con expulsar, y en el escritorio); vuelto a comprobar con dos unidades simuladas. Ajustado: dentro de una unidad, la barra de ruta empieza en ella («FOTOS › Verano»), no en «BC OS › run › media…». **Falta verlo con un USB real.**
 - [x] V39. (creador, 2026-12-24: «hazlo tú todo») Redimensionar a un cuarto de potencia (sway 1.9): Tienda 45 → 75–84 fps (peor fotograma 94 → ~22 ms), Ajustes 54 → 74, Monitor 63, Calendario ~60, Música 53–59; con el sway 1.12 de Arch, 0 fotogramas perdidos en 8 de 9 apps (Monitor, 3; antes 6). Mission Control: cerrar 52 → 57 y abrir 53 → 56; miniaturas de cada ventana entera aunque esté tapada o fuera de la pantalla (sway ≥ 1.11; probado con el sway 1.12 y el grim 1.5 reales). Archivos: ⌘Z deshace lo pegado, lo pegado queda elegido y avisa si falla; al arrastrar junto a un borde la carpeta avanza sola; arrastrar deprisa un archivo ya no desplaza la carpeta. Vista rápida: textos largos al instante. Residuo conocido: parón suelto de ~95 ms en 1 de cada 6 pruebas con sway 1.9.

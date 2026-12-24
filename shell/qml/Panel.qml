@@ -460,6 +460,9 @@ LayerWindow {
                 else if (arg.indexOf("minimize:") === 0) root.minimizeGenie(parseInt(arg.substring(9)))
                 else if (arg.indexOf("close:") === 0) root.closeAnimated(parseInt(arg.substring(6)))
                 else if (arg.indexOf("restore:") === 0) root.restoreGenie(parseInt(arg.substring(8)))
+                else if (arg.indexOf("backup:") === 0) { const c = arg.slice(7)
+                    if (c === "start") Backup.start(); else if (c === "stop") Backup.stop()
+                    else if (c === "open") root.launch("copias", qsTr("Copias de seguridad")); else Launcher.run("bc-shell", ["--app", "settings", "--open", "copias"]) }
                 else if (arg === "about") { if (UiState.classic) Notifications.push("BC OS", qsTr("BC OS"), Monitor.osName + " · " + Monitor.arch, "", 4000)
                                             else Launcher.run("bc-shell", ["--app", "settings", "--open", "about"]) }
             }

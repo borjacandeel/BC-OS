@@ -327,6 +327,17 @@ el modo de una salida virtual).
 - `build/lib/extras.sh`: lista única de estas piezas para la imagen y el paquete.
 - Comprobado: impresora IPP simulada (buscar, añadir, imprimir, pausar, cancelar y quitar), NetworkManager real aislado (importar WireGuard y OpenVPN, contraseña, fallo de conexión) y reglas en una red aislada. Sin comprobar: impresora física y túnel VPN conectado a un servidor de verdad.
 
+## Copias de seguridad (2026-12-24)
+
+- **Motor:** `bc-copias` (rsync + jq). Cada copia es una carpeta normal, `Copias de BC OS/<equipo>/<usuario>/<fecha>/Carpeta personal`, y lo que no cambia se enlaza (`--link-dest`): no ocupa otra vez y se puede leer en cualquier Linux sin BC OS. Mientras se hace se llama `….parcial`, y si se corta sigue por donde iba.
+- **Cuándo:** `bc-copias.timer` (usuario, cada hora) y al conectar el disco; el motor decide si toca (hora, día, semana o a mano) y si hay corriente. Prioridad mínima de procesador y disco.
+- **Cuántas:** todas las del último día, una al día del último mes y una por semana de lo anterior. Disco lleno: se quita la más antigua, nunca la última.
+- **No se copia:** cachés, papelera, Flatpak (se guarda la lista de apps instaladas) ni las carpetas que elija el usuario.
+- **Disco:** ext4, btrfs, xfs o f2fs tal como estén; los demás hay que borrarlos (udisks, con aviso en rojo, nombre y tamaño). Solo se ofrecen discos externos.
+- **Recuperar** (`src/backup`): primero se copia entero al lado y después se cambia; lo de ahora va a la papelera, o se conservan los dos.
+- **App:** nueve tarjetas que se reciclan (cada una se queda con su copia mientras se ve), con las vecinas ya leídas; por eso no hay saltos al avanzar.
+- Comprobado: ext4 real de 60 MB (lleno, sin sitio, limpieza por antigüedad) y de 1,5 GB (progreso, parar, seguir y batería), 8 pruebas en `tst_copias` y borrado de disco contra un udisks simulado. Sin comprobar: un disco USB físico. Pendiente: cifrar el disco de copias.
+
 ## Fotos (2026-12-24)
 
 - `src/photos`: la biblioteca son los archivos de Imágenes y Vídeos; no se copian ni se mueven. Índice en `~/.cache/bc/fotos.idx` (fecha EXIF, medidas, duración) y solo se vuelve a leer lo que cambia. Favoritas y álbumes, en `~/.local/share/bc/fotos/biblioteca.json`.

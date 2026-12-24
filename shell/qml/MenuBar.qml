@@ -226,6 +226,20 @@ Item {
             onClicked: UiState.openCenterPanel("wifi")
             Icon { anchors.centerIn: parent; size: Math.round(Theme.barIconPx * bar.s); color: bar.ink; name: "network-vpn-symbolic" }
         }
+        // Copias de seguridad (cuando hay un disco elegido): estado, copiar ahora y volver atrás
+        BarItem {
+            id: bkI
+            Timer { running: AppConfig.demo === "copias"; interval: 1200; onTriggered: bkI.clicked(bkI.mapToItem(bar, 0, 0).x) }     // capturas
+            visible: Backup.configured && (!bar.overflow || bar.expanded)
+            width: rightRow.cell
+            onClicked: (x) => UiState.openContextMenu([{ label: Backup.summary, disabled: true }, { sep: true },
+                Backup.running ? { label: qsTr("Parar la copia"), cmd: "bc:backup:stop" } : { label: qsTr("Hacer copia ahora"), cmd: "bc:backup:start", disabled: !Backup.present },
+                { label: qsTr("Explorar copias de seguridad"), cmd: "bc:backup:open", disabled: !Backup.present }, { sep: true }, { label: qsTr("Ajustes de las copias…"), cmd: "bc:backup:settings" }], Qt.point(x, bar.height))
+            Icon { anchors.centerIn: parent; size: Math.round(Theme.barIconPx * bar.s); color: bar.ink; name: "document-revert-symbolic"; opacity: Backup.present || Backup.running ? 1 : 0.5 }
+            // Copiando: una barra fina con lo que lleva (sin animación continua: la barra no gasta nada)
+            Rectangle { visible: Backup.running; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: Math.round(4 * bar.s); width: Math.round(16 * bar.s); height: 2; radius: 1; color: Qt.rgba(bar.ink.r, bar.ink.g, bar.ink.b, 0.3)
+                        Rectangle { height: 2; radius: 1; width: Math.max(2, parent.width * (Backup.state.pct || 0) / 100); color: bar.ink } }
+        }
         // Red
         BarItem {
             width: rightRow.cell

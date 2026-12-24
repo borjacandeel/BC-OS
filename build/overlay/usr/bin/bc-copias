@@ -1,0 +1,145 @@
+#!/usr/bin/env bash
+# Copias de seguridad de la carpeta personal en un disco externo, con historial.
+#   bc-copias hacer [--ya]   copia si toca (la lanza bc-copias.timer cada hora); --ya: ahora mismo
+#   bc-copias parar          la detiene; la siguiente sigue por donde iba
+#   bc-copias lista          fechas de las copias que hay, de la más antigua a la más nueva
+#   bc-copias carpeta        dónde están (vacío si el disco no está conectado)
+# Cada copia es una carpeta completa y se puede abrir sin BC OS; lo que no ha cambiado no vuelve a ocupar (enlaces duros).
+# Se guardan todas las de un día, una por día durante un mes y una por semana después, hasta llenar el disco.
+# Ajustes: ~/.config/bc/copias.conf (DISCO, EQUIPO, CADA, BATERIA, EXCLUIR…). Estado: ~/.local/state/bc/copias.json
+set -uo pipefail
+export LC_ALL=C.UTF-8
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/bc/copias.conf"
+ST="${XDG_STATE_HOME:-$HOME/.local/state}/bc"; JS="$ST/copias.json"
+RAIZ="Copias de BC OS"; DENTRO="Carpeta personal"
+conf() { sed -n "s/^$1=//p" "$CONF" 2>/dev/null | tail -n1; }
+
+DISCO="$(conf DISCO)"; EQUIPO="$(conf EQUIPO)"; CADA="$(conf CADA)"
+[ -n "$EQUIPO" ] || EQUIPO="$(cat /etc/hostname 2>/dev/null || uname -n)"
+EQUIPO="${EQUIPO//\//-}"; USUARIO="$(id -un)"; M=""; MONTADO=0
+
+disco() {   # deja en M dónde está montado el disco; con «montar», lo monta si hace falta
+  [ -n "$DISCO" ] || return 1
+  if [ -n "${BC_COPIAS_DISCO:-}" ]; then M="$BC_COPIAS_DISCO"; [ -d "$M" ]; return; fi
+  M="$(findmnt -rnfo TARGET -S "UUID=$DISCO" 2>/dev/null | head -n1)"; M="$(printf '%b' "$M")"
+  [ -n "$M" ] && return 0
+  [ "${1:-}" = montar ] && [ -e "/dev/disk/by-uuid/$DISCO" ] || return 1
+  udisksctl mount --no-user-interaction -b "/dev/disk/by-uuid/$DISCO" >/dev/null 2>&1 || return 1
+  M="$(printf '%b' "$(findmnt -rnfo TARGET -S "UUID=$DISCO" | head -n1)")"; MONTADO=1; [ -n "$M" ]
+}
+copias() { ls -1 "$1" 2>/dev/null | grep -xE '[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}\.[0-9]{2}\.[0-9]{2}' | sort; }
+sitio() { df -B1 --output="$2" "$1" 2>/dev/null | tail -n1 | tr -d ' '; }
+
+ESTADO=preparando; PCT=0; HECHO=0; VEL=0; RESTA=0; INI="$(date +%s)"; ERROR=""; OMITIDOS=0
+json() {   # estado para la app, en una sola escritura
+  local d="${B:-}" p="" u="" n=0 l=0 t=0
+  if [ -n "$d" ] && [ -d "$d" ]; then p="$(copias "$d" | head -n1)"; u="$(copias "$d" | tail -n1)"; n="$(copias "$d" | wc -l)"; fi
+  if [ -n "$M" ] && [ -d "$M" ]; then l="$(sitio "$M" avail)"; t="$(sitio "$M" size)"
+  elif [ -s "$JS" ]; then   # sin disco se conserva lo último que se supo
+    { read -r p; read -r u; read -r n; read -r l; read -r t; } < <(jq -r '.primera,.ultima,.n,.libre,.total' "$JS" 2>/dev/null) || true
+  fi
+  mkdir -p "$ST"
+  jq -cn --arg e "$ESTADO" --arg err "$ERROR" --arg p "${p:-}" --arg u "${u:-}" --argjson pct "${PCT:-0}" --argjson h "${HECHO:-0}" --argjson v "${VEL:-0}" --argjson r "${RESTA:-0}" \
+     --argjson i "$INI" --argjson a "$(date +%s)" --argjson n "${n:-0}" --argjson l "${l:-0}" --argjson t "${t:-0}" --argjson o "${OMITIDOS:-0}" --argjson pid $$ \
+     '{estado:$e,error:$err,pct:$pct,hecho:$h,velocidad:$v,resta:$r,inicio:$i,ahora:$a,primera:$p,ultima:$u,n:$n,libre:$l,total:$t,omitidos:$o,pid:$pid}' > "$JS.$$" && mv -f "$JS.$$" "$JS"
+}
+fin() { local e="$1"; ESTADO="$e"; json; [ "$MONTADO" = 1 ] && udisksctl unmount --no-user-interaction -b "/dev/disk/by-uuid/$DISCO" >/dev/null 2>&1; return 0; }
+
+toca() {   # ¿ha pasado ya el tiempo elegido desde la última?
+  local u s cada
+  case "${CADA:-hora}" in manual) return 1;; semana) cada=604800;; dia) cada=86400;; *) cada=3600;; esac
+  u="$(copias "$B" | tail -n1)"; [ -n "$u" ] || return 0
+  s="$(date -d "${u:0:10} ${u:11:2}:${u:14:2}:${u:17:2}" +%s 2>/dev/null)" || return 0
+  [ $(( $(date +%s) - s )) -ge $(( cada - 300 )) ]
+}
+con_corriente() {
+  [ "$(conf BATERIA)" = si ] && return 0
+  local f bat=0
+  for f in "${BC_ENERGIA:-/sys/class/power_supply}"/*; do
+    case "$(cat "$f/type" 2>/dev/null)" in Mains) [ "$(cat "$f/online" 2>/dev/null)" = 1 ] && return 0;; Battery) [ "$(cat "$f/scope" 2>/dev/null)" = Device ] || bat=1;; esac
+  done
+  [ "$bat" = 0 ]
+}
+quitar() { [ -n "$1" ] && [[ "$1" == "$B/"* ]] && { chmod -R u+rwX "$1" 2>/dev/null; rm -rf --one-file-system -- "$1"; }; }
+aclarar() {   # las que sobran según su antigüedad; la última nunca
+  local hoy; hoy="$(date +%s)"
+  copias "$B" | sort -r | while IFS= read -r c; do
+    local s k e; s="$(date -d "${c:0:10} ${c:11:2}:${c:14:2}:${c:17:2}" +%s 2>/dev/null)" || continue
+    e=$(( hoy - s ))
+    if [ $e -lt 86400 ]; then k="$c"; elif [ $e -lt 2678400 ]; then k="${c:0:10}"; else k="$(date -d "${c:0:10}" +%G-%V)"; fi
+    if [ "$k" = "${visto:-}" ]; then printf '%s\n' "$c"; fi; visto="$k"
+  done | while IFS= read -r c; do quitar "$B/$c"; done
+}
+
+descendientes() { local p IFS=$' \n\t'; for p in $(pgrep -P "$1"); do echo "$p"; descendientes "$p"; done; }
+soltar() {   # para rsync y espera a que sus procesos terminen de guardar lo que llevaban
+  [ "$RS" -gt 0 ] || return 0
+  local h i IFS=$' \n\t'     # la señal llega en medio de «IFS= read», con el separador vacío
+  h="$(descendientes "$RS")"; kill "$RS" 2>/dev/null; wait "$RS" 2>/dev/null
+  for i in $(seq 80); do kill -0 $h 2>/dev/null || break; sleep 0.1; done
+}
+hacer() {
+  local ya="${1:-}" ult par nombre rc err aviso="${XDG_RUNTIME_DIR:-$ST}/bc-copias.ya"
+  [ -e "$aviso" ] && { rm -f "$aviso"; ya=--ya; }      # «Hacer copia ahora» en Ajustes
+  [ -n "$DISCO" ] || { echo "Elige antes un disco en Ajustes ▸ General ▸ Copias de seguridad" >&2; return 2; }
+  exec 9>"${XDG_RUNTIME_DIR:-$ST}/bc-copias.lock"; flock -n 9 || { echo "Ya hay una copia en marcha"; return 0; }
+  # Sin el disco no se toca nada; se avisa en la app
+  if ! disco montar; then B=""; [ "$ya" = --ya ] && ERROR=sin-disco; ESTADO=sin-disco; json; return 0; fi
+  B="$M/$RAIZ/$EQUIPO/$USUARIO"
+  if [ "$ya" != --ya ]; then { toca && con_corriente; } || { ESTADO=bien; [ -s "$JS" ] && [ "$(jq -r .estado "$JS" 2>/dev/null)" = error ] || json; [ "$MONTADO" = 1 ] && fin bien; return 0; }; fi
+  if ! mkdir -p "$B" 2>/dev/null || [ ! -w "$B" ]; then ERROR=sin-permiso; fin error; return 1; fi
+  RS=0      # al parar se espera a que rsync suelte el disco: así se puede expulsar y la siguiente copia empieza bien
+  trap 'soltar; ERROR=""; fin parada; exit 0' TERM INT
+  ult="$(copias "$B" | tail -n1)"; nombre="$(date '+%Y-%m-%d %H.%M.%S')"; par="$B/$nombre.parcial"
+  # Una copia que se quedó a medias se aprovecha
+  local vieja; vieja="$(ls -1d "$B"/*.parcial 2>/dev/null | tail -n1)"; [ -n "$vieja" ] && mv "$vieja" "$par"
+  mkdir -p "$par/$DENTRO"; ESTADO=preparando; json
+  local ex; ex="$(mktemp)"; {
+    printf '%s\n' '- /.cache/' '- /.local/share/Trash/' '- /.local/share/flatpak/' '- /.local/state/bc/copias.json*' '- /.var/app/*/cache/' '- /.mozilla/firefox/*/cache2/' '- /.npm/_cacache/' '- /.gvfs' '- *.importando' '- /.xsession-errors*' '- lost+found/'
+    sed -n 's/^EXCLUIR=//p' "$CONF" | while IFS= read -r p; do p="${p#"$HOME"}"; p="${p%/}"; [ -n "$p" ] && printf -- '- %s\n' "$(printf '%s' "$p" | sed 's/[][*?\\]/\\&/g')"; done
+  } > "$ex"
+  local a=(-aHAX -x --numeric-ids --no-devices --no-specials --delete --delete-excluded --partial-dir=.bc-a-medias --no-inc-recursive --info=progress2,stats1 --outbuf=L --exclude-from="$ex")
+  [ -n "$ult" ] && a+=(--link-dest="$B/$ult/$DENTRO/")
+  err="$(mktemp)"
+  while :; do
+    ESTADO=copiando; : > "$err"; mkfifo "$err.f"
+    # En un sistema de archivos sin atributos (o sin permiso) se copia sin ellos
+    rsync "${a[@]}" "$HOME/" "$par/$DENTRO/" > "$err.f" 2>"$err" 9>&- & RS=$!
+    local ant=0 l ahora
+    while IFS= read -r -d $'\r' l || [ -n "$l" ]; do
+      l="${l##*$'\n'}"
+      if [[ "$l" =~ ^\ *([0-9,]+)\ +([0-9]+)%\ +([0-9.]+)([kMG]?)B/s\ +([0-9]+):([0-9]+):([0-9]+) ]]; then
+        ahora=$SECONDS; [ "$ahora" = "$ant" ] && continue; ant=$ahora
+        HECHO="${BASH_REMATCH[1]//,/}"; PCT="${BASH_REMATCH[2]}"; RESTA=$(( 10#${BASH_REMATCH[5]} * 3600 + 10#${BASH_REMATCH[6]} * 60 + 10#${BASH_REMATCH[7]} ))
+        VEL="$(awk -v n="${BASH_REMATCH[3]}" -v u="${BASH_REMATCH[4]}" 'BEGIN{print int(n*(u=="G"?1e9:u=="M"?1e6:u=="k"?1e3:1))}')"; json
+      fi; l=""
+    done < "$err.f"
+    wait $RS; rc=$?; RS=0; rm -f "$err.f"
+    if grep -q "No space left on device\|Disk quota exceeded" "$err"; then
+      # Disco lleno: se quita la más antigua y se sigue por donde iba; la última siempre se queda
+      ESTADO=limpiando; json; local v; v="$(copias "$B" | head -n1)"
+      if [ -n "$v" ] && [ "$v" != "$ult" ]; then quitar "$B/$v"; continue; fi
+      ERROR=sin-sitio; rm -f "$err" "$ex"; fin error; return 1
+    fi
+    break
+  done
+  case $rc in
+    0|24) ;;
+    23) OMITIDOS="$(grep -c "Permission denied\|failed to\|cannot" "$err")";;     # archivos de otro usuario: se saltan
+    *) ERROR="$( [ -d "$M/$RAIZ" ] && echo copia || echo desconectado)"; tail -n5 "$err" >&2; rm -f "$err" "$ex"; fin error; return 1;;
+  esac
+  rm -f "$err" "$ex"
+  { command -v pacman >/dev/null && { echo "# pacman"; pacman -Qqe; }; command -v flatpak >/dev/null && { echo "# flatpak"; flatpak list --app --columns=application 2>/dev/null; }; } > "$par/Apps instaladas.txt" 2>/dev/null
+  sync -f "$par" 2>/dev/null
+  mv "$par" "$B/$nombre" && touch "$B/$nombre"
+  ESTADO=limpiando; PCT=100; json; aclarar
+  ERROR=""; fin bien
+}
+
+case "${1:-}" in
+  hacer) hacer "${2:-}";;
+  parar) systemctl --user stop bc-copias.service 2>/dev/null; p="$(jq -r 'select(.estado|IN("preparando","copiando","limpiando"))|.pid' "$JS" 2>/dev/null)"; [ -n "$p" ] && grep -q bc-copias "/proc/$p/cmdline" 2>/dev/null && kill "$p"; exit 0;;
+  lista) disco && copias "$M/$RAIZ/$EQUIPO/$USUARIO";;
+  carpeta) disco && printf '%s\n' "$M/$RAIZ/$EQUIPO/$USUARIO";;
+  *) sed -n '2,6s/^# \{0,1\}//p' "$0"; exit 2;;
+esac

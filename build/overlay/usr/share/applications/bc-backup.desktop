@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Copias de seguridad
+Name[en]=Backups
+GenericName=Copias de seguridad
+GenericName[en]=Backups
+Comment=Vuelve a versiones anteriores de tus archivos y recupéralos
+Comment[en]=Go back to earlier versions of your files and restore them
+Keywords=copia;seguridad;recuperar;restaurar;versiones;disco;backup;restore;versions;
+Exec=bc-shell --app backup
+Icon=bc-backup
+Categories=System;Utility;Archiving;
+StartupNotify=false

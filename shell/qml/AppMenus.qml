@@ -8,7 +8,7 @@ import QtQuick
 QtObject {
     readonly property var names: ({
         "bc-files": qsTr("Archivos"), "bc-monitor": qsTr("Monitor de Actividad"), "bc-settings": qsTr("Ajustes del Sistema"),
-        "bc-installer": qsTr("Instalar BC OS"), "bc-store": qsTr("Tienda"), "bc-calculator": qsTr("Calculadora"), "bc-notes": qsTr("Notas"), "bc-preview": qsTr("Vista previa"), "bc-photos": qsTr("Fotos"), "bc-reminders": qsTr("Recordatorios"), "bc-calendar": qsTr("Calendario"), "bc-clock": qsTr("Reloj"), "bc-music": qsTr("Música"), "foot": qsTr("Terminal"), "Alacritty": qsTr("Terminal"), "com.mitchellh.ghostty": qsTr("Terminal"),
+        "bc-installer": qsTr("Instalar BC OS"), "bc-store": qsTr("Tienda"), "bc-calculator": qsTr("Calculadora"), "bc-notes": qsTr("Notas"), "bc-preview": qsTr("Vista previa"), "bc-photos": qsTr("Fotos"), "bc-backup": qsTr("Copias de seguridad"), "bc-reminders": qsTr("Recordatorios"), "bc-calendar": qsTr("Calendario"), "bc-clock": qsTr("Reloj"), "bc-music": qsTr("Música"), "foot": qsTr("Terminal"), "Alacritty": qsTr("Terminal"), "com.mitchellh.ghostty": qsTr("Terminal"),
         "firefox": qsTr("Firefox"), "": qsTr("Archivos")
     })
     function nameFor(appId) {
@@ -149,6 +149,14 @@ QtObject {
             viewMenu([
                 { label: qsTr("Años"), key: "Ctrl+1", cmd: "app:mode-anios" }, { label: qsTr("Meses"), key: "Ctrl+2", cmd: "app:mode-meses" }, { label: qsTr("Todas las fotos"), key: "Ctrl+3", cmd: "app:mode-todas" }, sep,
                 { label: qsTr("Aumentar"), key: "Ctrl++", cmd: "app:zoomIn" }, { label: qsTr("Reducir"), key: "Ctrl+-", cmd: "app:zoomOut" }, { label: qsTr("Cuadradas o con su proporción"), cmd: "app:aspect" } ]),
+            windowMenu(), helpMenu() ]
+        if (appId === "bc-backup") return [
+            { title: qsTr("Archivo"), items: [
+                { label: qsTr("Restaurar"), key: "Ctrl+Intro", cmd: "app:restore" }, { label: qsTr("Restaurar toda la carpeta personal…"), cmd: "app:all" }, sep,
+                { label: qsTr("Hacer copia ahora"), cmd: "app:backup" }, sep, { label: qsTr("Cerrar ventana"), key: "Ctrl+W", cmd: "app:close" } ] },
+            viewMenu([ { label: qsTr("Mostrar archivos ocultos"), key: "Ctrl+H", cmd: "app:hidden" } ]),
+            { title: qsTr("Ir"), items: [
+                { label: qsTr("Copia anterior"), key: "Re Pág", cmd: "app:older" }, { label: qsTr("Copia siguiente"), key: "Av Pág", cmd: "app:newer" }, { label: qsTr("Ahora"), key: "Fin", cmd: "app:now" } ] },
             windowMenu(), helpMenu() ]
         if (appId === "bc-monitor") return [
             { title: qsTr("Archivo"), items: [ { label: qsTr("Cerrar ventana"), key: "Ctrl+W", cmd: "app:close" } ] },
