@@ -17,13 +17,12 @@ AppWindow {
     property var fwd: []
     property bool nav: false
     onPageChanged: {
-        // Transición como macOS: la página nueva entra con un leve desplazamiento lateral y fundido (hacia la
-        // izquierda al ir adelante, a la derecha con «atrás»). Solo opacidad y traslación: la GPU no redibuja nada.
-        pageIn.dir = nav && fwd.length > 0 && fwd[0] === prevPage ? -1 : 1
-        if (!Theme.reduced) pageIn.restart()
+        // Transición como macOS: la página que estaba se apaga y la nueva entra con un leve desplazamiento lateral (hacia
+        // la izquierda al ir adelante, a la derecha con «atrás»). Solo opacidad y traslación: la GPU no redibuja nada.
+        const dir = nav && fwd.length > 0 && fwd[0] === prevPage ? -1 : 1
         if (!nav) { back = back.concat([prevPage]).slice(-20); fwd = [] } prevPage = page
-        pageFlick.cancelFlick(); pageFlick.contentY = 0      // si seguía el impulso, la página nueva se abría ya desplazada
         popMenu.up = false
+        if (ready) pageSw.run(dir); else drawn = page
         if (page === 1) Quick.scanAudio()
         else if (page === 23) Fingerprints.refresh()
         else if (page === 18) Quick.scanStorage()
@@ -31,9 +30,10 @@ AppWindow {
         if (page === 2 || page === 25) Vpn.refresh()
     }
     property int prevPage: page
+    property int drawn: 0        // la que se ve: `page` cambia al pulsar; esta, cuando la anterior ya se ha apagado
     function goBack() { if (!back.length) return; nav = true; fwd = [page].concat(fwd); const p = back[back.length - 1]; back = back.slice(0, -1); page = p; nav = false }
     function goFwd() { if (!fwd.length) return; nav = true; back = back.concat([page]); const p = fwd[0]; fwd = fwd.slice(1); page = p; nav = false }
-    readonly property string pageName: { const f = pages.concat(subs).find(x => x.idx === page); return f ? f.name : "" }
+    readonly property string pageName: { const f = pages.concat(subs).find(x => x.idx === drawn); return f ? f.name : "" }
     // Página de la barra lateral a la que pertenece la actual (las subpáginas marcan «General»)
     readonly property int sidePage: { const s = subs.find(x => x.idx === page); return s ? s.up || 0 : page }
     // Barra de herramientas: cápsula ‹ › y título de la sección, a la derecha de la barra lateral
@@ -50,18 +50,19 @@ AppWindow {
                     width: 36; height: 36
                     Rectangle { anchors.fill: parent; anchors.margins: 3; radius: height / 2; color: nbM.pressed ? Theme.fillPressed : Theme.fillHover; opacity: nbM.containsMouse && nb.on ? 1 : 0
                                 Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
-                    Icon { anchors.centerIn: parent; name: nb.icon; size: 20; color: Theme.textPrimary; opacity: nb.on ? 1 : 0.38 }
+                    Icon { anchors.centerIn: parent; name: nb.icon; size: 20; color: Theme.textPrimary; opacity: nb.on ? 1 : 0.38; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
                     MouseArea { id: nbM; anchors.fill: parent; hoverEnabled: true; onClicked: if (nb.on) nb.go() }
                 }
                 NavBtn { icon: "pan-start-symbolic"; on: win.back.length > 0; onGo: win.goBack() }
-                Rectangle { anchors.centerIn: parent; width: 1; height: 18; color: Theme.hairline }
+                Line { vertical: true; x: 36; y: 9; height: 18 }
                 NavBtn { x: 37; icon: "pan-end-symbolic"; on: win.fwd.length > 0; onGo: win.goFwd() }
             }
             // En «General» el título ya está en la tarjeta: solo aparece aquí al desplazarla, como en macOS
             Text { x: 85; anchors.verticalCenter: parent.verticalCenter; text: win.pageName; color: Theme.textPrimary
                    font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.Bold
-                   opacity: win.page === 0 && pageFlick.contentY < 100 ? 0 : 1
-                   Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
+                   property real seen: win.drawn === 0 && pageFlick.contentY < 100 ? 0 : 1
+                   Behavior on seen { enabled: !pageSw.running; NumberAnimation { duration: Theme.tFast } }
+                   opacity: seen * pageFlick.opacity }
         }
     ]
     readonly property var keys: ({ about: 5, acerca: 5, red: 2, sonido: 1, energia: 3, usuarios: 4, aspecto: 6, dock: 7, fondo: 8, notificaciones: 9, general: 0,
@@ -71,7 +72,7 @@ AppWindow {
         Monitor.active = Qt.binding(() => win.visible && (win.page === 5 || win.page === 18))
         const o = keys[AppConfig.openArg]
         if (o !== undefined) win.page = o
-        ready = true
+        win.drawn = win.page; ready = true
         // Al abrir directamente en una subpágina, «atrás» lleva a la suya
         win.back = win.sidePage !== win.page ? [win.sidePage] : []
         if (AppConfig.demo === "ajustes-menu") demoT.start()
@@ -153,6 +154,11 @@ AppWindow {
         return out
     }
 
+    // Lo dibujado en la barra: al empezar o dejar de buscar cambia con un fundido; escribiendo, al momento
+    property var rows: pages
+    property bool finding: false
+    Swap { id: sideSw; target: sideFlick; onSwap: { win.finding = win.query.trim() !== ""; win.rows = win.shown; glide.stop(); sideFlick.contentY = 0; revealT.restart() } }
+
     component Label: Text {
         color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: Theme.gg ? 13 : 15
     }
@@ -174,8 +180,19 @@ AppWindow {
         // Separador salvo en la primera fila visible del grupo
         readonly property bool firstVis: { if (!grouped) return true; const ch = parent.children
             for (let i = 0; i < ch.length; i++) if (ch[i].visible) return ch[i] === r2; return true }
-        width: parent.width; height: Theme.gg ? 38 : 44; radius: Theme.gg ? 10 : 12; color: grouped ? "transparent" : Theme.tileFill
-        Rectangle { visible: r2.grouped && !r2.firstVis; x: 10; width: parent.width - 20; height: 1; color: Theme.hairline }
+        // Una fila que aparece o se va se despliega o se pliega: `shown` en vez de visible y `rowH` en vez de height
+        // (con `arrive`, nace plegada: filas nuevas de un Repeater con Keyed)
+        property bool shown: true
+        property bool arrive: false
+        property real rowH: Theme.gg ? 38 : 44
+        property bool born: false
+        property bool live: false
+        property real t: shown && (born || !arrive) ? 1 : 0
+        Behavior on t { enabled: r2.live && r2.parent !== null && r2.parent.visible; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
+        Component.onCompleted: { live = true; born = true }
+        width: parent ? parent.width : 0; height: Math.round(rowH * t); visible: t > 0.001; opacity: Math.min(1, t * 1.15); clip: t < 1
+        radius: Theme.gg ? 10 : 12; color: grouped ? "transparent" : Theme.tileFill
+        Line { visible: r2.grouped && !r2.firstVis; x: 10; width: parent.width - 20 }
         // La etiqueta usa el sitio que deja libre el control de la derecha y, si no cabe, pasa a una segunda línea
         readonly property real free: { let m = width - 10 - (value ? Math.min(r2v.implicitWidth, width * 0.6) + 14 : 0)
             for (let i = 0; i < children.length; i++) { const c = children[i]
@@ -218,6 +235,8 @@ AppWindow {
         Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
         property real value: 0
         property int dots: 0           // puntos de referencia bajo la pista, sin encajar (deslizador de Liquid Glass)
+        property real at: Math.max(0, Math.min(1, value))
+        Behavior on at { enabled: gs.ticks > 1; NumberAnimation { duration: Theme.tPress; easing.type: Easing.OutQuad } }
         property int ticks: 0          // marcas de graduación bajo la pista (como macOS); con marcas, el valor encaja en ellas
         signal moved(real v)
         height: 22
@@ -235,8 +254,8 @@ AppWindow {
         }
         Rectangle { id: gtr; anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 4; radius: 2
                     color: Theme.lightUi ? Qt.rgba(0, 0, 0, 0.10) : Qt.rgba(1, 1, 1, 0.16)
-            Rectangle { width: Math.max(0, Math.min(1, gs.value)) * parent.width; height: parent.height; radius: 2; color: Theme.accent } }
-        Rectangle { x: Math.max(0, Math.min(1, gs.value)) * (gs.width - width); anchors.verticalCenter: parent.verticalCenter
+            Rectangle { width: gs.at * parent.width; height: parent.height; radius: 2; color: Theme.accent } }
+        Rectangle { x: gs.at * (gs.width - width); anchors.verticalCenter: parent.verticalCenter
                     width: 22; height: 16; radius: 8; color: "white"; border.width: 0.5; border.color: Qt.rgba(0, 0, 0, 0.18)
                     Rectangle { z: -1; x: 0; y: 1; width: parent.width; height: parent.height; radius: 8; color: Qt.rgba(0, 0, 0, 0.12) } }
         MouseArea { anchors.fill: parent; anchors.margins: -6
@@ -264,6 +283,7 @@ AppWindow {
                      color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 } }
         Rectangle { id: pbC; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20; radius: 10
                     color: pbM.pressed ? Theme.fillPressed : Theme.lightUi ? Qt.rgba(0, 0, 0, pbM.containsMouse ? 0.10 : 0.06) : Qt.rgba(1, 1, 1, pbM.containsMouse ? 0.16 : 0.10)
+                    Behavior on color { ColorAnimation { duration: Theme.tFast } }
             Icon { anchors.horizontalCenter: parent.horizontalCenter; y: 1; name: "pan-up-symbolic"; size: 11; color: Theme.textPrimary }
             Icon { anchors.horizontalCenter: parent.horizontalCenter; y: 8; name: "pan-down-symbolic"; size: 11; color: Theme.textPrimary } }
         // Como en macOS: se puede pulsar y soltar (el menú se queda) o pulsar, arrastrar hasta la opción y soltar ahí
@@ -292,7 +312,8 @@ AppWindow {
             Rectangle {
                 required property int modelData; required property int index
                 x: ts.width - 21; y: 2 + index * 10; width: 18; height: 10; radius: 4
-                color: tsM.pressed ? Theme.fillPressed : tsM.containsMouse ? (Theme.lightUi ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.14)) : "transparent"
+                color: tsM.pressed ? Theme.fillPressed : tsM.containsMouse ? (Theme.lightUi ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.14)) : Theme.clear
+                Behavior on color { ColorAnimation { duration: Theme.tPress } }
                 Icon { anchors.centerIn: parent; name: index ? "pan-down-symbolic" : "pan-up-symbolic"; size: 11; color: Theme.textPrimary }
                 MouseArea { id: tsM; anchors.fill: parent; hoverEnabled: true; onPressed: { ts.by(modelData); tsR.interval = 400; tsR.start() } onReleased: tsR.stop(); onCanceled: tsR.stop() }
                 Timer { id: tsR; repeat: true; onTriggered: { interval = 70; ts.by(modelData) } }
@@ -306,7 +327,7 @@ AppWindow {
         property var cb: null
         property point anchor: Qt.point(0, 0)
         property int cur: 0
-        parent: win.contentItem; anchors.fill: parent; z: 900; visible: up
+        parent: win.contentItem; anchors.fill: parent; z: 900; visible: popM.opacity > 0.01
         function show(src, options, current, f) {
             cb = f
             popM.items = options.map((o, i) => ({ label: o, checked: i === current, cmd: String(i) }))
@@ -317,19 +338,44 @@ AppWindow {
         onWidthChanged: up = false
         onHeightChanged: up = false
         Connections { target: win; function onActiveChanged() { if (!win.active) popMenu.up = false } }
-        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: popMenu.up = false; onWheel: (w) => w.accepted = true }
+        MouseArea { anchors.fill: parent; enabled: popMenu.up; acceptedButtons: Qt.AllButtons; onPressed: popMenu.up = false; onWheel: (w) => w.accepted = true }
         // La opción elegida queda justo sobre el botón; sin salirse nunca de la ventana
         MenuPopup { id: popM; solid: true
+                    enabled: popMenu.up; opacity: popMenu.up ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: Theme.d(popMenu.up ? Theme.durMenuOpen : Theme.durMenuClose) } }
                     x: Math.max(win.sh + 8, Math.min(popMenu.width - win.sh - 8 - width, popMenu.anchor.x + 8 - width))
                     y: Math.max(win.sh + 8, Math.min(popMenu.height - win.sh - 8 - height, popMenu.anchor.y - pad - (popMenu.cur + 0.5) * itemH))
                     onActivated: (c) => { popMenu.up = false; if (popMenu.cb) popMenu.cb(parseInt(c)) }
                     Keys.onEscapePressed: popMenu.up = false }
     }
+    // Marca de la opción elegida
+    component Tick: Text {
+        property bool on: false
+        opacity: on ? 1 : 0; visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+        text: "✓"; color: Theme.accent; font.pixelSize: 14; font.weight: Font.Bold
+    }
+    // Aviso de error: se despliega al llegar y se pliega, aún con su texto, al irse
+    component Fault: Desplegable {
+        property string text: ""
+        open: text !== ""
+        onTextChanged: if (text !== "") ftT.text = text
+        Hint { id: ftT; width: parent.width; color: Theme.red }
+    }
     // Título de sección sobre un grupo (como en Ajustes de macOS)
     component Section: Text {
         id: sec
         // La primera de la página va pegada arriba; las demás dejan el aire de macOS (57 entre tarjetas)
-        readonly property bool firstVis: { const ch = parent ? parent.children : []; for (let i = 0; i < ch.length; i++) if (ch[i].visible) return ch[i] === sec; return false }
+        readonly property bool firstVis: {
+            for (let me = sec, p = parent, n = 0; p && n < 2; n++) {
+                const ch = p.children; let f = null
+                for (let i = 0; i < ch.length && !f; i++) if (ch[i].visible) f = ch[i]
+                if (f !== me) return false
+                if (p.objectName !== "plegable") return true
+                me = p.parent; p = me.parent
+            }
+            return false
+        }
         leftPadding: 10; topPadding: firstVis ? 4 : 21
         color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold
     }
@@ -339,12 +385,13 @@ AppWindow {
         property string text
         signal clicked()
         width: sbT.implicitWidth + 22; height: 24; radius: 6
-        color: sbM.pressed ? Theme.fillHover : (Theme.lightUi ? "white" : Qt.rgba(1, 1, 1, 0.12))
+        color: sbM.pressed ? Theme.fillPressed : Theme.lightUi ? (sbM.containsMouse ? "#F4F4F6" : "white") : Qt.rgba(1, 1, 1, sbM.containsMouse ? 0.17 : 0.12)
+        Behavior on color { ColorAnimation { duration: Theme.tPress } }
         border.width: Theme.lightUi ? 0.5 : 0; border.color: Qt.rgba(0, 0, 0, 0.15)
         Text { id: sbT; anchors.centerIn: parent; text: sb.text; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
         scale: sbM.pressed ? 0.96 : 1
         Behavior on scale { NumberAnimation { duration: Theme.tPress } }
-        MouseArea { id: sbM; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: sb.clicked() }
+        MouseArea { id: sbM; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: sb.clicked() }
         KeyFocus { name: sb.text; onPress: sb.clicked() }
     }
     // Tesela casi negra con el símbolo en color, como los iconos de Ajustes de macOS 27
@@ -393,8 +440,9 @@ AppWindow {
         property var m: ({})
         property string note
         readonly property bool first: { const ch = parent ? parent.children : []; for (let i = 0; i < ch.length; i++) if (ch[i].visible && ch[i].m) return ch[i] === lr; return true }
-        width: parent ? parent.width : 0; height: 49; radius: 12; color: lrM.pressed ? Theme.fillHover : "transparent"
-        Rectangle { visible: !lr.first; x: 10; width: parent.width - 20; height: 1; color: Theme.hairline }
+        width: parent ? parent.width : 0; height: 49; radius: 12; color: lrM.pressed ? Theme.fillHover : Theme.clear
+        Behavior on color { ColorAnimation { duration: Theme.tPress } }
+        Line { visible: !lr.first; x: 10; width: parent.width - 20 }
         SymTile { x: 13; anchors.verticalCenter: parent.verticalCenter; size: 22; m: lr.m }
         Label { x: 48; anchors.verticalCenter: parent.verticalCenter; text: lr.m.name || "" }
         Label { anchors.right: lrC.left; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; text: lr.note; color: Theme.textSecondary }
@@ -426,13 +474,14 @@ AppWindow {
                 id: q
                 cursorDelegate: TextCursor {}
                 x: 28; width: parent.width - 54; anchors.verticalCenter: parent.verticalCenter; color: Theme.textPrimary; clip: true
-                font.family: Theme.fontFamily; font.pixelSize: 13; onTextChanged: { win.query = text; sideFlick.contentY = 0 }
+                font.family: Theme.fontFamily; font.pixelSize: 13; onTextChanged: { const was = win.query.trim() !== ""; win.query = text; if (was !== (text.trim() !== "")) sideSw.run(0); else { win.rows = win.shown; glide.stop(); sideFlick.contentY = 0 } }
                 selectByMouse: true; selectionColor: Theme.textSelection
                 Keys.onEscapePressed: text = ""
                 Keys.onReturnPressed: if (win.query.trim() !== "" && win.shown.length) win.page = win.shown[0].idx
                 Text { x: 1; visible: !parent.text; text: qsTr("Buscar"); color: Theme.textSecondary; font: parent.font }
             }
-            Icon { visible: q.text !== ""; anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter; name: "process-stop-symbolic"; size: 14; color: Theme.textSecondary
+            Icon { visible: opacity > 0; opacity: q.text !== "" ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                   anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter; name: "process-stop-symbolic"; size: 14; color: Theme.textSecondary
                    MouseArea { anchors.fill: parent; anchors.margins: -5; onClicked: q.text = "" } }
         }
         Flickable {
@@ -440,6 +489,7 @@ AppWindow {
             x: 9; y: 48; width: 238; height: parent.height - y - 1; clip: true
             onHeightChanged: revealT.restart()
             Timer { id: revealT; interval: 30 }   // con las medidas ya asentadas
+            NumberAnimation { id: glide; target: sideFlick; property: "contentY"; duration: Theme.tSlow; easing: Theme.springSmooth }
             contentHeight: sideCol.height + 10; boundsBehavior: Flickable.DragAndOvershootBounds
             Column {
                 id: sideCol
@@ -448,18 +498,19 @@ AppWindow {
                 Rectangle {
                     id: acc
                     opacity: Theme.edge(sideFlick, y, height)
-                    visible: win.query.trim() === ""
+                    visible: !win.finding
                     width: parent.width; height: 48; radius: 8
-                    color: win.page === 4 && um.pressed ? Theme.tileFill : "transparent"
+                    color: um.pressed ? Theme.tileFill : Theme.clear
+                    Behavior on color { ColorAnimation { duration: Theme.tPress } }
                     readonly property var me: Users.users.find(u => u.name === Sessions.currentUserName()) || Users.users[0]
                     Avatar { x: 6; y: 1; user: acc.me ? acc.me.name : ""; display: acc.me ? acc.me.display : "" }
                     Label { x: 52; y: 4; width: parent.width - 58; elide: Text.ElideRight; text: acc.me ? acc.me.display : ""; font.weight: Font.Bold }
                     Text { x: 52; y: 22; text: qsTr("Cuenta de BC OS"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
                     MouseArea { id: um; anchors.fill: parent; onClicked: win.page = 4 }
                 }
-                Item { width: 1; height: win.query.trim() === "" ? 9 : 4 }
+                Item { width: 1; height: win.finding ? 4 : 9 }
                 Repeater {
-                    model: win.shown
+                    model: win.rows
                     Item {
                         id: sr
                         opacity: Theme.edge(sideFlick, y, height)
@@ -470,42 +521,41 @@ AppWindow {
                             if (y + height + 8 > c + sideFlick.height) c = Math.min(sideFlick.contentHeight - sideFlick.height, y + height + 8 - sideFlick.height)
                             else if (y < c) c = Math.max(0, y - 57)
                             // Nunca a medio esconder la cuenta: dejaba un hueco vacío bajo el buscador
-                            if (c > 0 && c < 57 && win.query.trim() === "") c = fits(0) ? 0 : Math.min(57, sideFlick.contentHeight - sideFlick.height)
-                            sideFlick.contentY = c }
+                            if (c > 0 && c < 57 && !win.finding) c = fits(0) ? 0 : Math.min(57, sideFlick.contentHeight - sideFlick.height)
+                            if (Math.abs(c - sideFlick.contentY) < 1) return
+                            if (win.ready && win.visible && !win.resizing) { glide.to = c; glide.restart() } else sideFlick.contentY = c }
                         Connections { target: revealT; function onTriggered() { sr.reveal() } }
                         onSelChanged: revealT.restart()
-                        readonly property bool sel: !modelData.sep && !modelData.hit && modelData.idx === (win.query.trim() === "" ? win.sidePage : win.page)
+                        readonly property bool sel: !modelData.sep && !modelData.hit && modelData.idx === (win.finding ? win.page : win.sidePage)
                         width: parent.width; height: modelData.sep ? 13 : modelData.hit ? 26 : 32
                         Rectangle {
                             visible: !modelData.sep
                             anchors.fill: parent; radius: 8
-                            color: parent.sel ? (win.active ? Theme.accent : Theme.tileFill) : modelData.hit && ma.containsMouse ? Theme.tileFill : "transparent"
+                            color: parent.sel ? (win.active ? Theme.accent : Theme.tileFill) : modelData.hit && ma.containsMouse ? Theme.tileFill : win.active ? Theme.off(Theme.accent) : Theme.clear
+                            Behavior on color { ColorAnimation { duration: Theme.tFast } }
                             SymTile { visible: !modelData.hit; x: 9; anchors.verticalCenter: parent.verticalCenter; m: modelData }
                             Label { x: 36; width: parent.width - 42; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: modelData.name || ""
                                     font.pixelSize: modelData.hit ? 12 : 13; font.weight: parent.parent.sel ? Font.DemiBold : modelData.hit ? Font.Normal : Font.Medium
-                                    color: parent.parent.sel && win.active ? "white" : modelData.hit ? Theme.textSecondary : Theme.textPrimary }
+                                    color: parent.parent.sel && win.active ? "white" : modelData.hit ? Theme.textSecondary : Theme.textPrimary
+                                    Behavior on color { ColorAnimation { duration: Theme.tFast } } }
                             MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; onPressed: win.page = modelData.idx }
                         }
                     }
                 }
-                Label { visible: win.shown.length === 0; width: parent.width; topPadding: 24; horizontalAlignment: Text.AlignHCenter; text: qsTr("Sin resultados"); color: Theme.textSecondary }
+                Label { visible: win.rows.length === 0; width: parent.width; topPadding: 24; horizontalAlignment: Text.AlignHCenter; text: qsTr("Sin resultados"); color: Theme.textSecondary }
             }
         }
         OverlayScroll { flick: sideFlick; edge: -24; insetTop: 0; insetBottom: 3 }
     }
 
-    ParallelAnimation {
-        id: pageIn
-        property int dir: 1
-        NumberAnimation { target: pageShift; property: "x"; from: 18 * pageIn.dir; to: 0; duration: Theme.tBase; easing: Theme.springSmooth }
-        NumberAnimation { target: pageFlick; property: "opacity"; from: 0.25; to: 1; duration: Theme.tBase; easing: Theme.springSmooth }
-    }
+    Swap { id: pageSw; target: pageFlick; shift: 18
+           onSwap: { win.drawn = win.page; pageFlick.cancelFlick(); pageFlick.contentY = 0 } }      // si seguía el impulso, la página nueva se abría ya desplazada
     // Cada panel se crea la primera vez que se entra en él y después se conserva (antes se creaban los 25 al abrir)
     component Page: Loader {
         property int idx
         readonly property bool want: win.ready && win.page === idx
         y: 11; width: parent ? parent.width : 0
-        visible: win.page === idx
+        visible: win.drawn === idx
         active: false
         onWantChanged: if (want) active = true
     }
@@ -513,7 +563,6 @@ AppWindow {
         id: pageFlick
         EdgeFade { flick: pageFlick }
         x: win.sidebarWidth + 20; y: 1; width: parent.width - x - 20; height: parent.height - y - 1
-        transform: Translate { id: pageShift }
         // Alto de la página visible (todas las páginas son hijas directas): así cualquier página larga se desplaza
         contentHeight: { let h = height; const ch = contentItem.children; for (let i = 0; i < ch.length; i++) if (ch[i].visible) h = Math.max(h, ch[i].y + ch[i].height + 20); return h }
         clip: true
@@ -566,7 +615,7 @@ AppWindow {
                                 required property var modelData
                                 readonly property bool sel: Settings.appearance === modelData.v
                                 width: 68; height: 66
-                                Rectangle { visible: ap.sel; x: -3; y: -3; width: 74; height: 52; radius: 12; color: Theme.accent }
+                                Rectangle { opacity: ap.sel ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } x: -3; y: -3; width: 74; height: 52; radius: 12; color: Theme.accent }
                                 Desk { night: ap.modelData.v === "dark" }
                                 Item { visible: ap.modelData.v === "auto"; x: 34; width: 34; height: 46; clip: true; Desk { x: -34; night: true } }
                                 Text { anchors.horizontalCenter: parent.horizontalCenter; y: 50; text: ap.modelData.t; font.family: Theme.fontFamily; font.pixelSize: 11
@@ -579,13 +628,14 @@ AppWindow {
                 // Liquid Glass: vista previa sobre el fondo con barra de cristal y deslizador transparente ↔ tintado
                 Item {
                     width: parent.width; height: 232
-                    Rectangle { x: 10; width: parent.width - 20; height: 1; color: Theme.hairline }
+                    Line { x: 10; width: parent.width - 20 }
                     Label { x: 10; y: 12; text: qsTr("Liquid Glass") }
                     Rectangle {
                         id: lgPrev
                         anchors.right: parent.right; y: 11; width: 284; height: 180; radius: 12; color: "#33415C"
-                        Image { anchors.fill: parent; asynchronous: true; smooth: true; sourceSize: Qt.size(284, 180)   // Qt lo multiplica por la escala de la pantalla
-                                source: win.page !== 6 ? "" : "image://redonda/12@284/50/" + (Settings.wallpaper !== "" ? Settings.wallpaper : ":/BCShell/assets/wallpaper-default.png") }
+                        Image { opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
+                                anchors.fill: parent; asynchronous: true; smooth: true; sourceSize: Qt.size(284, 180)   // Qt lo multiplica por la escala de la pantalla
+                                source: win.drawn !== 6 ? "" : "image://redonda/12@284/50/" + (Settings.wallpaper !== "" ? Settings.wallpaper : ":/BCShell/assets/wallpaper-default.png") }
                         component Pill: Rectangle {
                             // Tinta del cristal: oscura si el cristal está tintado o el aspecto es claro (fondo claro detrás)
                             readonly property color ink: Theme.dark ? "white" : Theme.ink
@@ -636,9 +686,9 @@ AppWindow {
                             default property alias face: scF.data
                             signal clicked()
                             width: 24; height: 46
-                            Rectangle { visible: sc.sel; x: -4; y: -4; width: 32; height: 32; radius: 16; color: "transparent"; border.width: 3; border.color: sc.ring }
-                            Item { id: scF; width: 24; height: 24; scale: sc.sel ? 0.92 : 1 }
-                            Text { visible: sc.sel; anchors.horizontalCenter: parent.horizontalCenter; y: 28; text: sc.name; color: Theme.textSecondary
+                            Rectangle { opacity: sc.sel ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } x: -4; y: -4; width: 32; height: 32; radius: 16; color: "transparent"; border.width: 3; border.color: sc.ring }
+                            Item { id: scF; width: 24; height: 24; scale: sc.sel ? 0.92 : 1; Behavior on scale { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } } }
+                            Text { opacity: sc.sel ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } anchors.horizontalCenter: parent.horizontalCenter; y: 28; text: sc.name; color: Theme.textSecondary
                                    font.family: Theme.fontFamily; font.pixelSize: 11 }
                             MouseArea { anchors.fill: parent; onClicked: sc.clicked() }
                         }
@@ -684,7 +734,7 @@ AppWindow {
                                 required property var modelData
                                 readonly property bool sel: Settings.iconStyle === modelData.v
                                 width: isT.implicitWidth; height: 52
-                                Rectangle { visible: is.sel; anchors.horizontalCenter: parent.horizontalCenter; y: -4; width: 38; height: 38; radius: 12; color: "transparent"; border.width: 3; border.color: Theme.accent }
+                                Rectangle { opacity: is.sel ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } anchors.horizontalCenter: parent.horizontalCenter; y: -4; width: 38; height: 38; radius: 12; color: "transparent"; border.width: 3; border.color: Theme.accent }
                                 Image { anchors.horizontalCenter: parent.horizontalCenter; y: -2; width: 34; height: 34; sourceSize: Qt.size(34, 34); smooth: true; mipmap: true
                                         source: Quick.mini(":/BCShell/apps/system-file-manager.svg", is.modelData.v === "" ? "" : "" + AppConfig.accent) }
                                 Text { id: isT; y: 36; text: is.modelData.t; font.family: Theme.fontFamily; font.pixelSize: 11
@@ -695,7 +745,7 @@ AppWindow {
                         }
                     }
                 }
-                Hint { visible: Settings.iconStyle === "tintado"; padding: 10; topPadding: 0; text: qsTr("Los iconos toman el color de énfasis.") }
+                Desplegable { open: Settings.iconStyle === "tintado"; Hint { padding: 10; topPadding: 0; text: qsTr("Los iconos toman el color de énfasis.") } }
             }
             Group {
                 // Estilo de los widgets: cuatro miniaturas, como «Estilo de los iconos y widgets»
@@ -714,7 +764,7 @@ AppWindow {
                                 readonly property color sun: modelData.s || Qt.darker(Theme.accent, 1.5)
                                 readonly property color cloud: modelData.n || Theme.accent
                                 width: wsT.implicitWidth; height: 52
-                                Rectangle { visible: ws.sel; anchors.horizontalCenter: parent.horizontalCenter; y: -4; width: 38; height: 38; radius: 12; color: "transparent"; border.width: 3; border.color: Theme.accent }
+                                Rectangle { opacity: ws.sel ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } anchors.horizontalCenter: parent.horizontalCenter; y: -4; width: 38; height: 38; radius: 12; color: "transparent"; border.width: 3; border.color: Theme.accent }
                                 RoundGrad { anchors.horizontalCenter: parent.horizontalCenter; width: 30; height: 30; radius: 8; from: ws.modelData.a; to: ws.modelData.b
                                     Rectangle { x: 14; y: 7; width: 9; height: 9; radius: 4.5; color: ws.sun }
                                     Rectangle { x: 6; y: 15; width: 18; height: 8; radius: 4; color: ws.cloud }
@@ -754,7 +804,8 @@ AppWindow {
                 readonly property var inkNames: [qsTr("Negro"), qsTr("Blanco"), qsTr("Rojo"), qsTr("Naranja"), qsTr("Amarillo"), qsTr("Verde"), qsTr("Azul"), qsTr("Morado"), qsTr("Rosa"), qsTr("Gris")]
                 // Muestra sobre claro y oscuro, a su tamaño real
                 Item {
-                    width: parent.width; height: Math.max(76, Pointer.size * 4 / 3 + 28)
+                    width: parent.width; height: Math.max(76, Pointer.size * 4 / 3 + 28); clip: true
+                    Behavior on height { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
                     Row {
                         anchors.fill: parent; anchors.margins: 10; spacing: 8
                         Repeater { model: ["#FFFFFF", "#1C1C1E", "#3D7BD9"]
@@ -764,7 +815,7 @@ AppWindow {
                                                  Image { required property string modelData; visible: Pointer.size < 60 || modelData === "default"; width: Pointer.size * 4 / 3; height: width; sourceSize: Qt.size(width * 2, width * 2); source: { Pointer.fill; Pointer.outline; return Pointer.image(modelData) } } } } } }
                     }
                 }
-                Row2 { label: qsTr("Tamaño del puntero"); height: 46
+                Row2 { label: qsTr("Tamaño del puntero"); rowH: 46
                        Row { anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; spacing: 8
                              Hint { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Normal") }
                              GSlider { width: 190; ticks: ptr.sizes.length; value: { let b = 0; for (let i = 0; i < ptr.sizes.length; i++) if (ptr.sizes[i] <= Pointer.size) b = i; return b / (ptr.sizes.length - 1) }
@@ -774,8 +825,8 @@ AppWindow {
                        PopSel { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; options: ptr.inkNames; dots: ptr.inks; current: Math.max(0, ptr.inks.indexOf(Pointer.outline || "#FFFFFF")); onPicked: (i) => Pointer.outline = ptr.inks[i] } }
                 Row2 { label: qsTr("Color del relleno")
                        PopSel { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; options: ptr.inkNames; dots: ptr.inks; current: Math.max(0, ptr.inks.indexOf(Pointer.fill || "#000000")); onPicked: (i) => Pointer.fill = ptr.inks[i] } }
-                Row2 { visible: Pointer.custom; label: qsTr("Volver al puntero normal"); SmallBtn { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Restaurar"); onClicked: Pointer.reset() } }
-                SwRow { visible: Quick.realBlur; label: qsTr("Agitar el puntero del ratón para localizarlo"); on: Settings.shakeCursor; onToggled: (v) => Settings.shakeCursor = v }
+                Row2 { shown: Pointer.custom; label: qsTr("Volver al puntero normal"); SmallBtn { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Restaurar"); onClicked: Pointer.reset() } }
+                SwRow { shown: Quick.realBlur; label: qsTr("Agitar el puntero del ratón para localizarlo"); on: Settings.shakeCursor; onToggled: (v) => Settings.shakeCursor = v }
             }
         } }
 
@@ -785,7 +836,7 @@ AppWindow {
             Group {
                 SwRow { label: qsTr("Mostrar Spotlight"); on: Settings.barSpotlight; onToggled: (v) => Settings.barSpotlight = v }
                 SwRow { label: qsTr("Mostrar la fuente de entrada"); on: Settings.barLayout; onToggled: (v) => Settings.barLayout = v }
-                SwRow { visible: SystemStatus.hasBattery; label: qsTr("Mostrar el porcentaje de la batería"); on: Settings.barPercent; onToggled: (v) => Settings.barPercent = v }
+                SwRow { shown: SystemStatus.hasBattery; label: qsTr("Mostrar el porcentaje de la batería"); on: Settings.barPercent; onToggled: (v) => Settings.barPercent = v }
             }
             Section { text: qsTr("Reloj") }
             Group {
@@ -821,7 +872,7 @@ AppWindow {
                                  options: [qsTr("Efecto genio"), qsTr("Efecto escala")]
                                  current: Settings.minimizeEffect === "escala" ? 1 : 0
                                  onPicked: (i) => Settings.minimizeEffect = i === 1 ? "escala" : "genio" } }
-                Row2 { label: qsTr("Arrastrar ventanas a los bordes de la pantalla para organizarlas en mosaico"); value: ""; visible: Quick.realBlur
+                Row2 { label: qsTr("Arrastrar ventanas a los bordes de la pantalla para organizarlas en mosaico"); value: ""; shown: Quick.realBlur
                        Switch { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
                                 on: Settings.edgeTiling; onToggled: (v) => Settings.edgeTiling = v } }
                 Row2 { label: qsTr("Ampliación"); value: ""
@@ -834,9 +885,7 @@ AppWindow {
                        Switch { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
                                 on: Settings.dockShowRecent; onToggled: (v) => Settings.dockShowRecent = v } }
                 Row2 { label: qsTr("Restablecer las apps del Dock"); value: ""
-                       Rectangle { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; width: 110; height: 26; radius: 8; color: Theme.tileFill
-                                   Text { anchors.centerIn: parent; text: qsTr("Restablecer"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
-                                   MouseArea { anchors.fill: parent; onClicked: Settings.dockApps = [] } } }
+                       SmallBtn { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Restablecer"); onClicked: Settings.dockApps = [] } }
             }
             Section { text: qsTr("Widgets") }
             Group {
@@ -844,10 +893,9 @@ AppWindow {
                        Switch { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
                                 on: Settings.widgets; onToggled: (v) => Settings.widgets = v } }
                 Row2 { label: qsTr("Volver a colocar los widgets en su columna"); value: ""
-                       Rectangle { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; width: 110; height: 26; radius: 8; color: Theme.tileFill
-                                   Text { anchors.centerIn: parent; text: qsTr("Colocar"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
-                                   MouseArea { anchors.fill: parent; onClicked: { let l = {}; try { l = JSON.parse(Settings.widgetLayout || "{}") } catch (e) {}
-                                                                                 for (const k of ["baterias", "app", "recordatorios", "tiempo", "calendario", "reloj", "musica", "fotos"]) delete l[k]; Settings.widgetLayout = JSON.stringify(l) } } } }
+                       SmallBtn { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Colocar")
+                                  onClicked: { let l = {}; try { l = JSON.parse(Settings.widgetLayout || "{}") } catch (e) {}
+                                                                                 for (const k of ["baterias", "app", "recordatorios", "tiempo", "calendario", "reloj", "musica", "fotos"]) delete l[k]; Settings.widgetLayout = JSON.stringify(l) } } }
             }
             Hint { width: parent.width; text: qsTr("Otras apps pueden añadir su widget dejando un archivo JSON en ~/.local/share/bc/widgets/.") }
             Section { text: qsTr("Esquinas activas") }
@@ -904,22 +952,26 @@ AppWindow {
                                 readonly property string path: "/usr/share/bc/wallpapers/" + modelData
                                 readonly property bool sel: Settings.wallpaper === path || (Settings.wallpaper === "" && modelData === "liquid-abismo.jpg")
                                 width: wallGrid.cellW; height: Math.round(width * 9 / 16); clip: true; color: "transparent"
-                                Image { id: wimg; anchors.fill: parent; anchors.margins: parent.sel ? 5 : 0   // Miniatura precalculada (400 px); si falta, el fondo entero
+                                property real pick: sel ? 1 : 0
+                                Behavior on pick { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
+                                Rectangle { anchors.fill: wimg; color: Theme.tileFill }
+                                Image { id: wimg; anchors.fill: parent; anchors.margins: 5 * parent.pick
+                                        opacity: status === Image.Ready ? 1 : 0
+                                        Behavior on opacity { NumberAnimation { duration: Theme.tBase } }   // Miniatura precalculada (400 px); si falta, el fondo entero
                                         property bool full: false
                                         onStatusChanged: if (status === Image.Error && !full) full = true
-                                        source: win.page !== 8 ? "" : full ? "file://" + parent.path : "file:///usr/share/bc/wallpapers/mini/" + modelData
+                                        source: win.drawn !== 8 ? "" : full ? "file://" + parent.path : "file:///usr/share/bc/wallpapers/mini/" + modelData
                                         // Al tamaño justo de la casilla (con la escala de la pantalla): nítida y sin reescalar al desplazar
                                         property int px: 0
                                         readonly property int need: win.resizing ? 0 : Math.ceil(parent.width * Math.max(1, Screen.devicePixelRatio))
                                         onNeedChanged: if (need > 0) px = need
                                         Component.onCompleted: if (px === 0) px = need > 0 ? need : 340
-                                        sourceSize: Qt.size(px, Math.ceil(px * 10 / 16)); fillMode: Image.PreserveAspectCrop; asynchronous: true
-                                        Rectangle { anchors.fill: parent; z: -1; color: Theme.tileFill } }
+                                        sourceSize: Qt.size(px, Math.ceil(px * 10 / 16)); fillMode: Image.PreserveAspectCrop; asynchronous: true }
                                 // Esquinas redondeadas sin máscara: un marco del color de la ventana tapa las esquinas de la foto
-                                Rectangle { anchors.fill: wimg; anchors.margins: -10; radius: 10 + (parent.sel ? 6 : 9); color: "transparent"; border.width: 10
+                                Rectangle { anchors.fill: wimg; anchors.margins: -10; radius: 10 + 9 - 3 * parent.pick; color: "transparent"; border.width: 10
                                             border.color: Theme.gg && !win.active ? Theme.windowBgInactive : Theme.windowFill }
                                 // Elegido: anillo del color de acento separado de la foto, como macOS
-                                Rectangle { anchors.fill: parent; radius: 12; color: "transparent"; border.width: 3; border.color: Theme.accent; visible: parent.sel }
+                                Rectangle { anchors.fill: parent; radius: 12; color: "transparent"; border.width: 3; border.color: Theme.accent; visible: opacity > 0; opacity: parent.pick }
                                 MouseArea { anchors.fill: parent; onClicked: Settings.wallpaper = (modelData === "liquid-abismo.jpg" ? "" : parent.path) }
                             }
                         }
@@ -948,16 +1000,19 @@ AppWindow {
             }
             Hint { visible: !SystemStatus.hasWifi; text: qsTr("Este equipo no tiene adaptador Wi-Fi.") }
             Section { visible: SystemStatus.hasWifi; text: qsTr("Redes conocidas y cercanas") }
+            Desplegable { open: SystemStatus.hasWifi && SystemStatus.wifiEnabled
             Rectangle {
-                visible: SystemStatus.hasWifi && SystemStatus.wifiEnabled
                 width: parent.width; height: Math.max(44, wl.height + 8); radius: 12; color: Theme.cardBg
                 Column {
                     id: wl; x: 4; y: 4; width: parent.width - 8
+                    Keyed { id: kWifi; list: Quick.networks; key: "ssid"; linger: Theme.tSlow }
                     Repeater {
-                        model: Quick.networks
+                        model: kWifi.model
+                        Desplegable { id: wd; required property string k; required property bool out; open: !out; arrive: !kWifi.quiet
                         Rectangle {
-                            required property var modelData
-                            width: wl.width; height: 36; radius: 8; color: wm.containsMouse ? Theme.fillHover : "transparent"
+                            readonly property var modelData: kWifi.map[wd.k]
+                            width: wl.width; height: 36; radius: 8; color: wm.containsMouse ? Theme.fillHover : Theme.clear
+                            Behavior on color { ColorAnimation { duration: Theme.tFast } }
                             Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; size: 16; color: Theme.textPrimary
                                    name: Icons.networkIcon(true, false, SystemStatus.signalBars(modelData.signal)) }
                             Label { x: 36; anchors.verticalCenter: parent.verticalCenter; text: modelData.ssid; font.weight: modelData.active ? Font.DemiBold : Font.Normal }
@@ -965,22 +1020,22 @@ AppWindow {
                                    text: modelData.active ? qsTr("Conectado") : "" }
                             Icon { visible: modelData.secure && !modelData.active; anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; name: Icons.lock; size: 14; color: Theme.textSecondary }
                             MouseArea { id: wm; anchors.fill: parent; hoverEnabled: true
-                                        onClicked: if (!modelData.active) { if (modelData.secure) { wpw.ssid = modelData.ssid; wpw.visible = true; wpwIn.forceActiveFocus() } else Quick.connectWifi(modelData.ssid) } }
-                        }
+                                        onClicked: if (!modelData.active) { if (modelData.secure) { wpw.ssid = modelData.ssid; wpw.open = true; wpwIn.forceActiveFocus() } else Quick.connectWifi(modelData.ssid) } }
+                        } }
                     }
-                    Hint { visible: Quick.networks.length === 0; padding: 10; text: Quick.busy ? qsTr("Buscando redes…") : qsTr("No se encontraron redes") }
+                    Desplegable { open: Quick.networks.length === 0; Hint { padding: 10; text: Quick.busy ? qsTr("Buscando redes…") : qsTr("No se encontraron redes") } }
                 }
-            }
+            } }
+            Desplegable { id: wpw; open: false; property string ssid
             Rectangle {
-                id: wpw; visible: false; property string ssid
                 width: parent.width; height: 40; radius: 12; color: Theme.cardBg; border.width: 2; border.color: Theme.accent
                 TextInput {
                     cursorDelegate: TextCursor {}
                     id: wpwIn; anchors.fill: parent; anchors.leftMargin: 12; verticalAlignment: TextInput.AlignVCenter; echoMode: TextInput.Password
                             color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13
-                            onAccepted: { Quick.connectWifi(wpw.ssid, text); text = ""; wpw.visible = false }
+                            onAccepted: { Quick.connectWifi(wpw.ssid, text); text = ""; wpw.open = false }
                             Text { x: 2; visible: !parent.text; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Contraseña de «%1»").arg(wpw.ssid); color: Theme.textSecondary; font: parent.font } }
-            }
+            } }
         } }
 
         // 11 Bluetooth
@@ -994,29 +1049,30 @@ AppWindow {
                                 on: SystemStatus.bluetoothOn; onToggled: (v) => { SystemStatus.setBluetooth(v); if (v) Quick.scanBluetooth() } } }
             }
             Hint { visible: !SystemStatus.bluetoothAvailable; text: qsTr("Este equipo no tiene adaptador Bluetooth.") }
-            Section { visible: SystemStatus.bluetoothOn; text: qsTr("Dispositivos") }
+            Desplegable { open: SystemStatus.bluetoothOn
+            Section { text: qsTr("Dispositivos") }
             Rectangle {
-                visible: SystemStatus.bluetoothOn
                 width: parent.width; height: Math.max(44, bl.height + 8); radius: 12; color: Theme.cardBg
                 Column {
                     id: bl; x: 4; y: 4; width: parent.width - 8
+                    Keyed { id: kBt; list: Quick.btDevices; key: "mac"; linger: Theme.tSlow }
                     Repeater {
-                        model: Quick.btDevices
+                        model: kBt.model
+                        Desplegable { id: bd; required property string k; required property bool out; open: !out; arrive: !kBt.quiet
                         Rectangle {
-                            required property var modelData
-                            width: bl.width; height: 36; radius: 8; color: bm2.containsMouse ? Theme.fillHover : "transparent"
+                            readonly property var modelData: kBt.map[bd.k]
+                            width: bl.width; height: 36; radius: 8; color: bm2.containsMouse ? Theme.fillHover : Theme.clear
+                            Behavior on color { ColorAnimation { duration: Theme.tFast } }
                             Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: "bluetooth-active-symbolic"; size: 16; color: modelData.connected ? Theme.accent : Theme.textSecondary }
                             Label { x: 36; anchors.verticalCenter: parent.verticalCenter; text: modelData.name }
-                            Rectangle { anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter
-                                        width: bt2.implicitWidth + 20; height: 24; radius: 6; color: Theme.fill
-                                        Text { id: bt2; anchors.centerIn: parent; text: modelData.connected ? qsTr("Desconectar") : qsTr("Conectar"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
-                                        MouseArea { anchors.fill: parent; onClicked: Quick.toggleBluetoothDevice(modelData.mac, !modelData.connected) } }
+                            SmallBtn { anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter
+                                       text: modelData.connected ? qsTr("Desconectar") : qsTr("Conectar"); onClicked: Quick.toggleBluetoothDevice(modelData.mac, !modelData.connected) }
                             MouseArea { id: bm2; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.NoButton }
-                        }
+                        } }
                     }
-                    Hint { visible: Quick.btDevices.length === 0; padding: 10; text: Quick.busy ? qsTr("Buscando dispositivos…") : qsTr("No hay dispositivos") }
+                    Desplegable { open: Quick.btDevices.length === 0; Hint { padding: 10; text: Quick.busy ? qsTr("Buscando dispositivos…") : qsTr("No hay dispositivos") } }
                 }
-            }
+            } }
         } }
 
         // 12 Pantallas (como macOS: monitor con el fondo actual y la resolución en una lista agrupada)
@@ -1033,7 +1089,8 @@ AppWindow {
                 Rectangle {
                     id: mon; anchors.horizontalCenter: parent.horizontalCenter; y: 8; width: 280; height: 160; radius: 10; color: "#0B0B0D"
                     border.width: 4; border.color: Theme.lightUi ? "#C7C7CC" : "#3A3A3C"
-                    Image { anchors.fill: parent; anchors.margins: 4; fillMode: Image.PreserveAspectCrop; sourceSize.width: 560; asynchronous: true
+                    Image { opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
+                            anchors.fill: parent; anchors.margins: 4; fillMode: Image.PreserveAspectCrop; sourceSize.width: 560; asynchronous: true
                             source: Settings.wallpaper !== "" ? "file://" + Settings.wallpaper : "qrc:/BCShell/assets/wallpaper-default.png" }
                 }
                 Rectangle { anchors.horizontalCenter: parent.horizontalCenter; anchors.top: mon.bottom; width: 70; height: 10; radius: 2
@@ -1054,8 +1111,8 @@ AppWindow {
                         required property string modelData
                         label: modelData === "auto" ? qsTr("Automática (recomendada)") : modelData.replace("x", " × ")
                         value: ""
-                        Text { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter
-                               visible: dispPage.chosen === modelData; text: "✓"; color: Theme.accent; font.pixelSize: 14; font.weight: Font.Bold }
+                        Tick { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter
+                               on: dispPage.chosen === modelData }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                                     onClicked: { Quick.setDisplayMode(modelData); dispPage.chosen = modelData; hzTimer.restart() } }
                     }
@@ -1077,11 +1134,11 @@ AppWindow {
                         readonly property bool on: dispPage.chosen === modelData.m && dispPage.esc === modelData.e
                         label: modelData.t
                         value: ""
-                        Text { anchors.right: parent.right; anchors.rightMargin: parent.on ? 36 : 14; anchors.verticalCenter: parent.verticalCenter
+                        Text { anchors.right: parent.right; anchors.rightMargin: parent.on ? 36 : 14; Behavior on anchors.rightMargin { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } } anchors.verticalCenter: parent.verticalCenter
                                text: qsTr("parece %1 · %2").arg(modelData.l.replace("x", " × ")).arg(modelData.m.replace("x", " × "))
                                color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
-                        Text { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter
-                               visible: parent.on; text: "✓"; color: Theme.accent; font.pixelSize: 14; font.weight: Font.Bold }
+                        Tick { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter
+                               on: parent.on }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                                     onClicked: { dispPage.esc = modelData.e; Quick.setUiScale(modelData.e)
                                                  Quick.setDisplayMode(modelData.m); dispPage.chosen = modelData.m; hzTimer.restart() } }
@@ -1133,8 +1190,10 @@ AppWindow {
                 }
                 Row2 {
                     id: nightHours
-                    readonly property var h: Settings.nightSchedule.split("-")
-                    visible: h.length === 2; label: qsTr("Horario"); value: ""
+                    readonly property var now: Settings.nightSchedule.split("-")
+                    property var h: ["22:00", "07:00"]                                // al plegarse, sigue la última
+                    onNowChanged: if (now.length === 2) h = now
+                    shown: now.length === 2; label: qsTr("Horario"); value: ""
                     Row {
                         anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; spacing: 8
                         Label { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Desde"); color: Theme.textSecondary }
@@ -1189,10 +1248,10 @@ AppWindow {
                                  { k: "it", t: qsTr("Italiano") }, { k: "pt", t: qsTr("Portugués") } ]
                         Rectangle {
                             required property var modelData
-                            width: kl.width; height: 32; radius: 8; color: km2.containsMouse ? Theme.fillHover : "transparent"
+                            width: kl.width; height: 32; radius: 8; color: km2.containsMouse ? Theme.fillHover : Theme.clear
+                            Behavior on color { ColorAnimation { duration: Theme.tFast } }
                             Label { x: 12; anchors.verticalCenter: parent.verticalCenter; text: modelData.t }
-                            Text { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; visible: kl.parent.parent.current === modelData.k
-                                   text: "✓"; color: Theme.accent; font.pixelSize: 14; font.weight: Font.Bold }
+                            Tick { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; on: kl.parent.parent.current === modelData.k }
                             MouseArea { id: km2; anchors.fill: parent; hoverEnabled: true
                                         onClicked: if (Quick.setKeyboardLayout(modelData.k)) kl.parent.parent.current = modelData.k }
                         }
@@ -1237,16 +1296,16 @@ AppWindow {
                    text: qsTr("No se detecta ningún dispositivo de audio (PipeWire).") }
             Group {
                 visible: SystemStatus.audioAvailable
+                Keyed { id: kOut; list: Quick.audioOutputs; linger: Theme.tSlow }
                 Repeater {
-                    model: Quick.audioOutputs
-                    Row2 { id: ao; required property var modelData; label: ""; value: ""
+                    model: kOut.model
+                    Row2 { id: ao; required property string k; required property bool out; readonly property var modelData: kOut.map[k]; shown: !out; arrive: !kOut.quiet; label: ""; value: ""
                            Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; name: ao.modelData.icon; size: 16; color: Theme.textPrimary }
                            Label { x: 38; width: parent.width - 80; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: ao.modelData.name }
-                           Text { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; visible: ao.modelData.active
-                                  text: "✓"; color: Theme.accent; font.pixelSize: 14; font.weight: Font.Bold }
+                           Tick { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; on: ao.modelData.active }
                            MouseArea { anchors.fill: parent; onClicked: Quick.setAudioOutput(ao.modelData.id) } }
                 }
-                Row2 { visible: Quick.audioOutputs.length === 0; label: qsTr("No hay salidas de audio"); value: "" }
+                Row2 { shown: Quick.audioOutputs.length === 0; label: qsTr("No hay salidas de audio"); value: "" }
             }
             Group {
                 visible: SystemStatus.audioAvailable
@@ -1257,12 +1316,13 @@ AppWindow {
                        Icon { anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; name: "audio-volume-high-symbolic"; size: 16; color: Theme.textSecondary } }
                 SwRow { label: qsTr("Silenciar"); on: SystemStatus.muted; onToggled: SystemStatus.toggleMute() }
             }
-            Section { visible: Quick.audioApps.length > 0; text: qsTr("Volumen de las apps") }
+            Desplegable { open: Quick.audioApps.length > 0
+            Section { text: qsTr("Volumen de las apps") }
             Group {
-                visible: Quick.audioApps.length > 0
+                Keyed { id: kApps; list: Quick.audioApps; linger: Theme.tSlow }
                 Repeater {
-                    model: Quick.audioApps.length                   // número, no lista: al arrastrar no se rehace la fila
-                    Row2 { id: sa; required property int index; readonly property var a: Quick.audioApps[index] || ({ id: "", name: "", icon: "", volume: 0, muted: false })
+                    model: kApps.model                   // por clave: al arrastrar no se rehace la fila
+                    Row2 { id: sa; required property string k; required property bool out; readonly property var a: kApps.map[k]; shown: !out; arrive: !kApps.quiet
                            label: ""; value: ""
                            NotifIcon { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 22; app: sa.a.name; icon: sa.a.icon }
                            Label { x: 40; width: parent.width - 340; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: sa.a.name; textFormat: Text.PlainText }
@@ -1272,7 +1332,7 @@ AppWindow {
                                   MouseArea { anchors.fill: parent; anchors.margins: -5; onClicked: Quick.toggleAppMute(sa.a.id) }
                                   KeyFocus { name: (sa.a.muted ? qsTr("Activar el sonido de %1") : qsTr("Silenciar %1")).arg(sa.a.name); onPress: Quick.toggleAppMute(sa.a.id) } } }
                 }
-            }
+            } }
         } }
 
         // 2 Red
@@ -1282,29 +1342,26 @@ AppWindow {
                 Row2 { label: qsTr("Estado"); value: SystemStatus.online ? qsTr("Conectado") : qsTr("Sin conexión") }
                 Row2 { label: qsTr("Conexión"); value: SystemStatus.connection !== "" ? SystemStatus.connection : "—" }
                 Row2 { label: qsTr("Tipo"); value: SystemStatus.wired ? qsTr("Ethernet") : (SystemStatus.hasWifi ? qsTr("Wi-Fi") : "—") }
-                Row2 { visible: SystemStatus.hasWifi; label: qsTr("Intensidad de señal"); value: SystemStatus.signal >= 0 ? SystemStatus.signal + " %" : "—" }
+                Row2 { shown: SystemStatus.hasWifi; label: qsTr("Intensidad de señal"); value: SystemStatus.signal >= 0 ? SystemStatus.signal + " %" : "—" }
             }
             NetInfo { id: netInfo; active: win.visible && win.page === 2 }
+            Keyed { id: kNet; list: netInfo.list; key: "device"; linger: Theme.tSlow }
             Repeater {
-                model: netInfo.list
-                delegate: Column {
+                model: kNet.model
+                delegate: Desplegable {
                     id: ng
-                    required property var modelData
-                    width: parent.width; spacing: 10
+                    required property string k; required property bool out
+                    readonly property var modelData: kNet.map[k]
+                    open: !out; arrive: !kNet.quiet
+                    Keyed { id: kRows; list: netInfo.rows(ng.modelData); key: "k"; linger: Theme.tSlow }
                     Section { text: ng.modelData.wired ? qsTr("Ethernet") : qsTr("Wi-Fi") }
-                    Group { Repeater { model: netInfo.rows(ng.modelData)
-                                       Row2 { id: nrow; required property var modelData; label: modelData.k; value: nc.running ? qsTr("Copiado") : modelData.v
+                    Group { Repeater { model: kRows.model
+                                       Row2 { id: nrow; required property string k; required property bool out; readonly property var modelData: kRows.map[k]; shown: !out; arrive: !kRows.quiet; label: modelData.k; value: nc.running ? qsTr("Copiado") : modelData.v
                                               Timer { id: nc; interval: 1200 }
                                               MouseArea { anchors.fill: parent; onClicked: { Quick.copyText(nrow.modelData.v); nc.restart() } } } } }
                 }
             }
-            Rectangle {
-                visible: SystemStatus.hasWifi
-                width: parent.width; height: 44; radius: 12; color: Theme.cardBg
-                Label { x: 14; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Wi-Fi") }
-                Switch { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter
-                         on: SystemStatus.wifiEnabled; onToggled: (v) => SystemStatus.setWifi(v) }
-            }
+            Group { visible: SystemStatus.hasWifi; SwRow { label: qsTr("Wi-Fi"); on: SystemStatus.wifiEnabled; onToggled: (v) => SystemStatus.setWifi(v) } }
             Item { width: 1; height: 8 }
             Group {
                 LinkRow { m: win.pages.find((x) => x.idx === 25); note: { const a = Vpn.list.find((v) => v.active); return a ? a.name : Vpn.list.length ? qsTr("Sin conexión") : "" } }
@@ -1319,17 +1376,23 @@ AppWindow {
             Component.onCompleted: Vpn.refresh()
             property var ask: null                    // {uuid, name}: pide usuario y contraseña
             property string gone: ""                  // VPN que se pide confirmar para borrar
+            property var asked: null                  // la última por la que se preguntó: su nombre sigue mientras se pliega
+            property string goneName: ""
+            onAskChanged: if (ask) asked = ask
+            onGoneChanged: if (gone !== "") goneName = (Vpn.list.find((v) => v.uuid === gone) || {}).name || ""
+            Keyed { id: kVpn; list: Vpn.list; key: "uuid"; linger: Theme.tSlow }
             Connections { target: Vpn; function onNeedCredentials(uuid, name, user) { vpnP.ask = { uuid: uuid, name: name }; vUser.text = user; vPass.text = ""; (user === "" ? vUser : vPass).input.forceActiveFocus() } }
             HeaderCard { m: win.pages.find((x) => x.idx === 25); text: qsTr("Conéctate a la red del trabajo o navega con un proveedor de VPN. Solo hace falta el archivo que te den: .conf (WireGuard) u .ovpn (OpenVPN).") }
+            Desplegable { open: Vpn.list.length > 0
             Group {
-                visible: Vpn.list.length > 0
                 Repeater {
-                    model: Vpn.list
+                    model: kVpn.model
                     Row2 {
                         id: vr
-                        required property var modelData
-                        height: 52; label: ""
-                        Rectangle { x: 12; anchors.verticalCenter: parent.verticalCenter; width: 9; height: 9; radius: 4.5; color: vr.modelData.active ? Theme.green : Theme.fillPressed }
+                        required property string k; required property bool out
+                        readonly property var modelData: kVpn.map[k]
+                        shown: !out; arrive: !kVpn.quiet; rowH: 52; label: ""
+                        Rectangle { x: 12; anchors.verticalCenter: parent.verticalCenter; width: 9; height: 9; radius: 4.5; color: vr.modelData.active ? Theme.green : Theme.fillPressed; Behavior on color { ColorAnimation { duration: Theme.tBase } } }
                         Column { x: 32; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 210
                                  Label { text: vr.modelData.name; width: parent.width; elide: Text.ElideRight }
                                  Text { text: vr.modelData.kind + " · " + (vr.modelData.busy ? qsTr("Conectando…") : vr.modelData.active ? qsTr("Conectado") : qsTr("Sin conexión")); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 } }
@@ -1344,24 +1407,25 @@ AppWindow {
                               Switch { anchors.verticalCenter: parent.verticalCenter; readonly property string label: vr.modelData.name; on: vr.modelData.active; onToggled: (v) => Vpn.toggle(vr.modelData.uuid, v) } }
                     }
                 }
-            }
+            } }
             // Borrar pide confirmación en la misma página
-            Group { visible: vpnP.gone !== ""
-                    Row2 { height: 44; label: qsTr("¿Eliminar «%1»?").arg((Vpn.list.find((v) => v.uuid === vpnP.gone) || {}).name || "")
+            Desplegable { open: vpnP.gone !== ""
+            Group { Row2 { rowH: 44; label: qsTr("¿Eliminar «%1»?").arg(vpnP.goneName)
                            Row { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; spacing: 8
                                  SmallBtn { text: qsTr("Cancelar"); onClicked: vpnP.gone = "" }
-                                 SmallBtn { text: qsTr("Eliminar"); onClicked: { Vpn.remove(vpnP.gone); vpnP.gone = "" } } } } }
-            Section { visible: vpnP.ask !== null; text: qsTr("Entrar en «%1»").arg(vpnP.ask ? vpnP.ask.name : "") }
+                                 SmallBtn { text: qsTr("Eliminar"); onClicked: { Vpn.remove(vpnP.gone); vpnP.gone = "" } } } } } }
+            Desplegable { open: vpnP.ask !== null
+            Section { text: qsTr("Entrar en «%1»").arg(vpnP.asked ? vpnP.asked.name : "") }
             Rectangle {
-                visible: vpnP.ask !== null; width: parent.width; height: vAsk.height + 24; radius: 12; color: Theme.cardBg
+                width: parent.width; height: vAsk.height + 24; radius: 12; color: Theme.cardBg
                 Column { id: vAsk; x: 12; y: 12; width: parent.width - 24; spacing: 8
                          SheetField { id: vUser; labelW: 110; label: qsTr("Usuario"); onAccepted: vPass.input.forceActiveFocus(); onRejected: vpnP.ask = null }
                          SheetField { id: vPass; labelW: 110; label: qsTr("Contraseña"); input.echoMode: TextInput.Password; onAccepted: vGo.clicked(); onRejected: vpnP.ask = null }
                          Row { anchors.right: parent.right; spacing: 8
                                SmallBtn { text: qsTr("Cancelar"); onClicked: vpnP.ask = null }
                                SmallBtn { id: vGo; text: qsTr("Conectar"); onClicked: if (vUser.text !== "" && vpnP.ask) { Vpn.setCredentials(vpnP.ask.uuid, vUser.text, vPass.text); vPass.text = ""; vpnP.ask = null } } } }
-            }
-            Hint { visible: Vpn.error !== ""; width: parent.width; color: Theme.red; text: Vpn.error }
+            } }
+            Fault { text: Vpn.error }
             Row { anchors.right: parent.right; spacing: 8; SmallBtn { text: qsTr("Añadir con un archivo…"); onClicked: Vpn.chooseFile(qsTr("Archivo de la VPN")) } }
             Hint { width: parent.width; text: qsTr("Mientras está conectada, aparece un símbolo en la barra de menús. Las contraseñas se guardan en el equipo y solo las lee el sistema.") }
         } }
@@ -1373,33 +1437,33 @@ AppWindow {
             HeaderCard { m: win.subs.find((x) => x.idx === 26); text: qsTr("Decide qué puede entrar en este equipo desde la red. Lo que tú abres (webs, descargas, juegos) funciona siempre.") }
             Group { SwRow { enabled: !Firewall.busy && !Firewall.custom; label: qsTr("Cortafuegos"); on: Firewall.on; onToggled: (v) => Firewall.set("on", v) } }
             Hint { visible: Firewall.custom; width: parent.width; text: qsTr("Este equipo tiene reglas propias en /etc/nftables.conf: BC OS no las cambia.") }
+            Desplegable { open: Firewall.on && !Firewall.custom
             Group {
-                visible: Firewall.on && !Firewall.custom
                 SwRow { enabled: !Firewall.busy; label: qsTr("Bloquear todas las conexiones entrantes"); on: Firewall.blockAll; onToggled: (v) => Firewall.set("blockAll", v) }
                 SwRow { enabled: !Firewall.busy; label: qsTr("Modo oculto (no responde a quien busque equipos en la red)"); on: Firewall.stealth; onToggled: (v) => Firewall.set("stealth", v) }
-            }
-            Section { visible: Firewall.on && !Firewall.custom && !Firewall.blockAll; text: qsTr("Permitir conexiones a") }
+            } }
+            Desplegable { open: Firewall.on && !Firewall.custom && !Firewall.blockAll
+            Section { text: qsTr("Permitir conexiones a") }
             Group {
-                visible: Firewall.on && !Firewall.custom && !Firewall.blockAll
                 Repeater {
                     model: [["envio", qsTr("Envío cercano"), qsTr("solo desde tu red")], ["ssh", qsTr("Inicio de sesión remoto (SSH)"), ""], ["red", qsTr("Impresoras y equipos de la red local"), ""]]
                     SwRow { required property var modelData; enabled: !Firewall.busy; label: modelData[1] + (modelData[2] ? " (" + modelData[2] + ")" : ""); on: Firewall.services.indexOf(modelData[0]) >= 0; onToggled: (v) => Firewall.setService(modelData[0], v) }
                 }
             }
-            Section { visible: Firewall.on && !Firewall.custom && !Firewall.blockAll; text: qsTr("Puertos permitidos") }
+            Section { text: qsTr("Puertos permitidos") }
             Group {
-                visible: Firewall.on && !Firewall.custom && !Firewall.blockAll
+                Keyed { id: kPort; list: Firewall.ports; key: ""; linger: Theme.tSlow }
                 Repeater {
-                    model: Firewall.ports
-                    Row2 { id: pr; required property string modelData; label: modelData.split("/")[0] + "  ·  " + modelData.split("/")[1].toUpperCase()
+                    model: kPort.model
+                    Row2 { id: pr; required property string k; required property bool out; readonly property string modelData: k; shown: !out; arrive: !kPort.quiet; label: modelData.split("/")[0] + "  ·  " + modelData.split("/")[1].toUpperCase()
                            SmallBtn { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Quitar"); onClicked: Firewall.removePort(pr.modelData) } }
                 }
-                Row2 { height: 46; label: qsTr("Añadir puerto")
+                Row2 { rowH: 46; label: qsTr("Añadir puerto")
                        Row { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; spacing: 8
                              SheetField { id: pField; width: 120; hint: "8080"; onAccepted: pAdd.clicked() }
                              PopSel { id: pKind; anchors.verticalCenter: parent.verticalCenter; options: ["TCP", "UDP"]; current: 0; onPicked: (i) => current = i }
                              SmallBtn { id: pAdd; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Añadir"); onClicked: if (Firewall.addPort(pField.text, pKind.current ? "udp" : "tcp")) pField.text = "" } } }
-            }
+            } }
             Hint { width: parent.width; text: qsTr("Los cambios piden la contraseña de administrador. Un rango se escribe con guion: 5000-5010.") }
         } }
 
@@ -1416,21 +1480,24 @@ AppWindow {
             Connections { target: Printers; function onAdded(name) { prP.adding = false; prP.open = name } }
             Hint { visible: !Printers.available; width: parent.width; text: qsTr("El servicio de impresión no está en marcha. Actualiza el sistema con «sudo bc-actualizar» y reinicia.") }
             Section { visible: Printers.available; text: qsTr("Impresoras") }
+            Desplegable { open: Printers.available && !Printers.list.length
             Rectangle {
-                visible: Printers.available && !Printers.list.length; width: parent.width; height: 132; radius: 12; color: Theme.cardBg
+                width: parent.width; height: 132; radius: 12; color: Theme.cardBg
                 Icon { anchors.horizontalCenter: parent.horizontalCenter; y: 26; name: "printer-symbolic"; size: 40; color: Theme.textSecondary }
                 Label { anchors.horizontalCenter: parent.horizontalCenter; y: 82; text: qsTr("No hay impresoras"); font.weight: Font.DemiBold }
                 Hint { anchors.horizontalCenter: parent.horizontalCenter; y: 102; text: qsTr("Las de tu red y las USB se añaden con un clic.") }
-            }
+            } }
+            Keyed { id: kPr; list: Printers.list; key: "name"; linger: Theme.tSlow }
             Repeater {
-                model: Printers.list
+                model: kPr.model
+                Desplegable { id: pd; required property string k; required property bool out; open: !out; arrive: !kPr.quiet
                 Group {
                     id: pg
-                    required property var modelData
+                    readonly property var modelData: kPr.map[pd.k]
                     readonly property var m: modelData
                     readonly property bool wide: prP.open === m.name
                     Row2 {
-                        height: 58; label: ""
+                        rowH: 58; label: ""
                         Icon { x: 14; anchors.verticalCenter: parent.verticalCenter; name: "printer-symbolic"; size: 28; color: Theme.textPrimary }
                         Column { x: 56; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 200; spacing: 2
                                  Label { text: pg.m.title; width: parent.width; elide: Text.ElideRight; font.weight: Font.Medium }
@@ -1442,40 +1509,43 @@ AppWindow {
                         MouseArea { anchors.fill: parent; onClicked: prP.open = pg.wide ? "" : pg.m.name }
                         KeyFocus { name: pg.m.title; onPress: prP.open = pg.wide ? "" : pg.m.name }
                     }
-                    Row2 { visible: pg.wide && pg.m.model !== "" && pg.m.model !== pg.m.title; label: qsTr("Modelo"); value: pg.m.model }
+                    Row2 { shown: pg.wide && pg.m.model !== "" && pg.m.model !== pg.m.title; label: qsTr("Modelo"); value: pg.m.model }
                     // Tinta o tóner: una barra por color
-                    Row2 { visible: pg.wide && pg.m.inks.length > 0; height: 64; label: qsTr("Nivel de tinta")
+                    Row2 { shown: pg.wide && pg.m.inks.length > 0; rowH: 64; label: qsTr("Nivel de tinta")
                            Row { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; spacing: 12
-                                 Repeater { model: pg.wide ? pg.m.inks : []
+                                 Repeater { model: pg.m.inks
                                             Item { id: ink; required property var modelData; width: 14; height: 48
                                                    Rectangle { width: 14; height: 34; radius: 5; color: Theme.lightUi ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.12); border.width: 1; border.color: Theme.hairline
                                                        Rectangle { x: 2; width: 10; anchors.bottom: parent.bottom; anchors.bottomMargin: 2; height: Math.max(3, 30 * ink.modelData.level / 100); radius: 3; color: ink.modelData.color
                                                                    border.width: ink.modelData.color.toUpperCase() === "#000000" && Theme.dark ? 1 : 0; border.color: Qt.rgba(1, 1, 1, 0.35) } }
                                                    Text { anchors.horizontalCenter: parent.horizontalCenter; y: 37; text: ink.modelData.level; color: ink.modelData.level <= 10 ? Theme.red : Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 9 }
                                                    Tip { text: ink.modelData.name } } } } }
-                    Repeater { model: pg.wide ? Printers.jobs.filter((j) => j.printer === pg.m.name) : []
-                               Row2 { id: jr; required property var modelData; label: modelData.title || qsTr("Documento")
+                    Keyed { id: kJob; list: pg.wide ? Printers.jobs.filter((j) => j.printer === pg.m.name) : []; linger: Theme.tSlow }
+                    Repeater { model: kJob.model
+                               Row2 { id: jr; required property string k; required property bool out; readonly property var modelData: kJob.map[k]; shown: !out; arrive: !kJob.quiet; label: modelData.title || qsTr("Documento")
                                       Label { anchors.right: jx.left; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: jr.modelData.state; color: Theme.textSecondary }
                                       SmallBtn { id: jx; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Cancelar"); onClicked: Printers.cancelJob(jr.modelData.id) } } }
-                    Row2 { visible: pg.wide; height: 46; label: prP.gone === pg.m.name ? qsTr("¿Eliminar esta impresora?") : ""
-                           Row { visible: prP.gone !== pg.m.name; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; spacing: 8
+                    Row2 { shown: pg.wide; rowH: 46; label: prP.gone === pg.m.name ? qsTr("¿Eliminar esta impresora?") : ""
+                           Row { visible: opacity > 0; opacity: prP.gone !== pg.m.name ? 1 : 0; enabled: opacity === 1; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; spacing: 8
                                  SmallBtn { visible: !pg.m.isDefault; text: qsTr("Usar como predeterminada"); onClicked: Printers.setDefault(pg.m.name) }
                                  SmallBtn { text: qsTr("Página de prueba"); onClicked: Printers.testPage(pg.m.name) }
                                  SmallBtn { text: pg.m.state === "parada" ? qsTr("Reanudar") : qsTr("Pausar"); onClicked: Printers.setPaused(pg.m.name, pg.m.state !== "parada") }
                                  SmallBtn { text: qsTr("Eliminar…"); onClicked: prP.gone = pg.m.name } }
-                           Row { visible: prP.gone === pg.m.name; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; spacing: 8
+                           Row { visible: opacity > 0; opacity: prP.gone === pg.m.name ? 1 : 0; enabled: opacity === 1; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; spacing: 8
                                  SmallBtn { text: qsTr("Cancelar"); onClicked: prP.gone = "" }
                                  SmallBtn { text: qsTr("Eliminar"); onClicked: { Printers.remove(pg.m.name); prP.gone = "" } } } }
-                }
+                } }
             }
-            Row { visible: Printers.available && !prP.adding; anchors.right: parent.right; SmallBtn { text: qsTr("Añadir impresora…"); onClicked: { prP.adding = true; Printers.scan() } } }
+            Desplegable { open: Printers.available && !prP.adding
+            Row { anchors.right: parent.right; SmallBtn { text: qsTr("Añadir impresora…"); onClicked: { prP.adding = true; Printers.scan() } } } }
             // Añadir: las que se encuentran en la red y por USB, o la dirección a mano
-            Section { visible: prP.adding; text: qsTr("Impresoras cercanas") }
+            Desplegable { open: prP.adding
+            Section { text: qsTr("Impresoras cercanas") }
             Group {
-                visible: prP.adding
+                Keyed { id: kNew; list: Printers.found; key: "title"; linger: Theme.tSlow }
                 Repeater {
-                    model: Printers.found
-                    Row2 { id: fr; required property var modelData; height: 48; label: ""
+                    model: kNew.model
+                    Row2 { id: fr; required property string k; required property bool out; readonly property var modelData: kNew.map[k]; shown: !out; arrive: !kNew.quiet; rowH: 48; label: ""
                            Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; name: fr.modelData.usb ? "drive-removable-media-usb-symbolic" : "printer-symbolic"; size: 20; color: Theme.textPrimary }
                            Column { x: 44; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 150
                                     Label { width: parent.width; elide: Text.ElideRight; text: fr.modelData.title }
@@ -1483,14 +1553,14 @@ AppWindow {
                            Spinner { anchors.right: parent.right; anchors.rightMargin: 22; anchors.verticalCenter: parent.verticalCenter; size: 16; visible: Printers.adding === fr.modelData.title }
                            SmallBtn { visible: Printers.adding !== fr.modelData.title; opacity: Printers.adding === "" ? 1 : 0.4; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Añadir"); onClicked: Printers.add(fr.modelData) } }
                 }
-                Row2 { visible: Printers.scanning; label: qsTr("Buscando impresoras…"); Spinner { anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; size: 16 } }
-                Row2 { visible: !Printers.scanning && !Printers.found.length; label: qsTr("No se ha encontrado ninguna"); SmallBtn { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Buscar otra vez"); onClicked: Printers.scan() } }
-                Row2 { height: 46; label: qsTr("Dirección IP o nombre")
+                Row2 { shown: Printers.scanning; label: qsTr("Buscando impresoras…"); Spinner { anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; size: 16 } }
+                Row2 { shown: !Printers.scanning && !Printers.found.length; label: qsTr("No se ha encontrado ninguna"); SmallBtn { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Buscar otra vez"); onClicked: Printers.scan() } }
+                Row2 { rowH: 46; label: qsTr("Dirección IP o nombre")
                        Row { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; spacing: 8
                              SheetField { id: ipF; width: 190; hint: "192.168.1.50"; onAccepted: Printers.addAddress(text) }
                              SmallBtn { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Añadir"); onClicked: Printers.addAddress(ipF.text) } } }
-            }
-            Hint { visible: Printers.error !== ""; width: parent.width; color: Theme.red; text: Printers.error }
+            } }
+            Fault { text: Printers.error }
             Hint { visible: Printers.available; width: parent.width; text: qsTr("Con Ctrl+P se imprime desde Archivos, Vista previa y Notas. Casi todas las impresoras de los últimos diez años funcionan sin instalar nada.") }
         } }
 
@@ -1499,9 +1569,9 @@ AppWindow {
             spacing: 10
             Group {
                 Row2 { label: qsTr("Fuente de alimentación"); value: SystemStatus.hasBattery ? qsTr("Batería") : qsTr("Corriente eléctrica") }
-                Row2 { visible: SystemStatus.hasBattery; label: qsTr("Carga"); value: SystemStatus.batteryPercent + " %" }
-                Row2 { visible: SystemStatus.hasBattery; label: qsTr("Estado"); value: SystemStatus.batteryCharging ? qsTr("Cargando") : qsTr("Descargando") }
-                Row2 { visible: SystemStatus.hasBacklight; label: qsTr("Brillo de pantalla"); value: Math.round(SystemStatus.brightness * 100) + " %" }
+                Row2 { shown: SystemStatus.hasBattery; label: qsTr("Carga"); value: SystemStatus.batteryPercent + " %" }
+                Row2 { shown: SystemStatus.hasBattery; label: qsTr("Estado"); value: SystemStatus.batteryCharging ? qsTr("Cargando") : qsTr("Descargando") }
+                Row2 { shown: SystemStatus.hasBacklight; label: qsTr("Brillo de pantalla"); value: Math.round(SystemStatus.brightness * 100) + " %" }
             }
             // Inactividad, como macOS: apagar la pantalla (se bloquea) y reposo; con batería y con corriente por separado
             component EnergyRow: Row2 {
@@ -1582,7 +1652,7 @@ AppWindow {
                 Connections { target: Quick; function onUpdatesChecked(lines, ok) { upd.list = lines; upd.state = !ok ? "error" : (lines.length ? "hay" : "al-dia") } }
                 Row2 { label: qsTr("BC OS"); value: qsTr("Versión %1").arg(Quick.systemVersion()) }
                 // Tras actualizar: lo del arranque, controladores y servicios se aplica al reiniciar
-                Row2 { visible: Quick.rebootPending(); label: qsTr("Reinicia para terminar de aplicar la actualización"); value: ""
+                Row2 { shown: Quick.rebootPending(); label: qsTr("Reinicia para terminar de aplicar la actualización"); value: ""
                        SmallBtn { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
                                   text: qsTr("Reiniciar"); onClicked: Launcher.run("systemctl", ["reboot"]) } }
                 Row2 { label: upd.state === "buscando" ? qsTr("Buscando actualizaciones…")
@@ -1591,16 +1661,17 @@ AppWindow {
                               : upd.state === "error" ? qsTr("No se pudo comprobar (¿sin conexión?)") : qsTr("Actualizaciones de software")
                        value: ""
                        SmallBtn { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
-                                  visible: upd.state !== "buscando"
+                                  visible: opacity > 0; opacity: upd.state !== "buscando" ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                                   text: upd.state === "hay" ? qsTr("Actualizar ahora") : qsTr("Buscar actualizaciones")
                                   onClicked: { if (upd.state === "hay") Launcher.run("bc-terminal", ["--actualizar"]); else { upd.state = "buscando"; Quick.checkUpdates() } } } }
                 // Detalle (como el panel de Actualización de software de macOS): paquete y versión nueva
+                Keyed { id: kUpd; list: upd.state === "hay" ? upd.list.slice(0, 8) : []; key: ""; linger: Theme.tSlow }
                 Repeater {
-                    model: upd.state === "hay" ? upd.list.slice(0, 8) : []
-                    Row2 { required property string modelData
-                           label: modelData.split(" ")[0]; value: modelData.split(" ").slice(1).join(" ") }
+                    model: kUpd.model
+                    Row2 { required property string k; required property bool out; shown: !out; arrive: !kUpd.quiet
+                           label: k.split(" ")[0]; value: k.split(" ").slice(1).join(" ") }
                 }
-                Row2 { visible: upd.state === "hay" && upd.list.length > 8; label: qsTr("y %1 más").arg(upd.list.length - 8); value: "" }
+                Row2 { shown: upd.state === "hay" && upd.list.length > 8; label: qsTr("y %1 más").arg(upd.list.length - 8); value: "" }
                 Row2 { label: qsTr("Novedades de esta versión"); value: ""
                        SmallBtn { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
                                   text: qsTr("Ver…"); onClicked: Launcher.run("bc-ctl", ["whatsnew"]) } }
@@ -1617,9 +1688,8 @@ AppWindow {
                     delegate: Row2 {
                         required property var modelData
                         label: modelData.name; value: ""
-                        Text { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter
-                               visible: Sessions.runningId === modelData.id || envNote.chosen === modelData.id
-                               text: "✓"; color: Theme.accent; font.pixelSize: 14; font.weight: Font.Bold }
+                        Tick { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter
+                               on: Sessions.runningId === modelData.id || envNote.chosen === modelData.id }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                                     onClicked: if (Sessions.remember(Sessions.currentUserName(), modelData.id)) { envNote.chosen = modelData.id
                                         envNote.text = qsTr("Se usará «%1» la próxima vez que inicies sesión.").arg(modelData.name) } }
@@ -1640,8 +1710,8 @@ AppWindow {
             spacing: 10
             Group {
                 id: snapGroup
-                property var list: win.page === 21 ? Quick.snapshots() : []
-                Row2 { visible: snapGroup.list.length === 0; label: qsTr("Todavía no hay instantáneas"); value: "" }
+                property var list: win.drawn === 21 ? Quick.snapshots() : []
+                Row2 { shown: snapGroup.list.length === 0; label: qsTr("Todavía no hay instantáneas"); value: "" }
                 Repeater {
                     model: snapGroup.list.slice(0, 5)
                     delegate: Row2 {
@@ -1676,7 +1746,7 @@ AppWindow {
                 // Terminal: Ghostty (por GPU) o la de BC (por CPU); automática = Ghostty si hay GPU de verdad
                 Row2 { id: termRow; label: qsTr("Terminal"); value: ""
                        property string cur: Quick.terminalPref()
-                       visible: Quick.hasProgram("ghostty")
+                       shown: Quick.hasProgram("ghostty")
                        PopSel { anchors.right: parent.right; anchors.rightMargin: 13; anchors.verticalCenter: parent.verticalCenter
                                  options: [qsTr("Automática"), "Ghostty", qsTr("Terminal de BC")]
                                  current: termRow.cur === "ghostty" ? 1 : (termRow.cur === "bc" ? 2 : 0)
@@ -1711,7 +1781,7 @@ AppWindow {
             Section { text: qsTr("Acceso remoto") }
             Group {
                 SwRow { label: qsTr("Inicio de sesión remoto (SSH)"); on: Quick.remoteLogin; onToggled: (v) => Quick.setRemoteLogin(v) }
-                Row2 { readonly property string ip: Quick.remoteLogin ? ((Quick.netInfo()[0] || {}).ip || "") : ""; visible: ip !== ""; label: qsTr("Para entrar desde otro equipo"); value: "ssh " + Sessions.currentUserName() + "@" + ip }
+                Row2 { readonly property string ip: Quick.remoteLogin ? ((Quick.netInfo()[0] || {}).ip || "") : ""; shown: ip !== ""; label: qsTr("Para entrar desde otro equipo"); value: "ssh " + Sessions.currentUserName() + "@" + ip }
             }
             Hint { width: parent.width; text: qsTr("Permite entrar en este equipo con un terminal desde otro. Usa una contraseña segura antes de activarlo.") }
         } }
@@ -1724,19 +1794,20 @@ AppWindow {
             HeaderCard { m: win.pages.find((x) => x.idx === 23); text: qsTr("Autoriza instalaciones y cambios del sistema con el dedo o con tu contraseña.") }
             Section { text: qsTr("Huellas") }
             Group {
+                Keyed { id: kFin; list: Fingerprints.fingers; key: ""; linger: Theme.tSlow }
                 Repeater {
-                    model: Fingerprints.fingers
-                    Row2 { id: fr; required property string modelData; label: Fingerprints.nameOf(modelData); value: ""
+                    model: kFin.model
+                    Row2 { id: fr; required property string k; required property bool out; readonly property string modelData: k; shown: !out; arrive: !kFin.quiet; label: Fingerprints.nameOf(modelData); value: ""
                            SmallBtn { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Eliminar"); onClicked: Fingerprints.remove(fr.modelData) } }
                 }
                 Row2 {
-                    visible: Fingerprints.enrolling === "" && fpPage.free.length > 0; label: Fingerprints.available ? qsTr("Añadir huella") : qsTr("Este equipo no tiene lector de huellas compatible"); value: ""
-                    opacity: Fingerprints.available ? 1 : 0.6
+                    shown: Fingerprints.enrolling === "" && fpPage.free.length > 0; label: Fingerprints.available ? qsTr("Añadir huella") : qsTr("Este equipo no tiene lector de huellas compatible"); value: ""
                     SmallBtn { visible: Fingerprints.available; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Añadir…"); onClicked: Fingerprints.enroll(fpPage.free[0]) }
                 }
                 // Registro: la huella se va llenando con cada toque
+                Desplegable { open: Fingerprints.enrolling !== ""
                 Item {
-                    visible: Fingerprints.enrolling !== ""; width: parent.width; height: visible ? 176 : 0
+                    width: parent.width; height: 176
                     Item {
                         width: 76; height: 76; anchors.horizontalCenter: parent.horizontalCenter; y: 16
                         Icon { anchors.fill: parent; name: "fingerprint-symbolic"; size: 76; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.15) }
@@ -1746,9 +1817,9 @@ AppWindow {
                     Text { anchors.horizontalCenter: parent.horizontalCenter; y: 102; text: Fingerprints.nameOf(Fingerprints.enrolling); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold }
                     Text { anchors.horizontalCenter: parent.horizontalCenter; y: 121; text: Fingerprints.hint !== "" ? Fingerprints.hint : qsTr("Apoya el dedo en el lector"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                     SmallBtn { anchors.horizontalCenter: parent.horizontalCenter; y: 143; text: qsTr("Cancelar"); onClicked: Fingerprints.cancel() }
-                }
+                } }
             }
-            Hint { visible: Fingerprints.enrolling === "" && Fingerprints.hint !== ""; width: parent.width; text: Fingerprints.hint }
+            Desplegable { open: Fingerprints.enrolling === "" && Fingerprints.hint !== ""; Hint { width: parent.width; text: Fingerprints.hint } }
             Section { text: qsTr("Contraseña") }
             Group {
                 Row2 { label: qsTr("Contraseña de inicio de sesión"); value: ""
@@ -1803,25 +1874,29 @@ AppWindow {
             Group {
                 Item {
                     width: parent.width; height: 86
-                    Label { x: 14; y: 12; text: qsTr("Disco de arranque"); font.weight: Font.Bold }
-                    Label { anchors.right: parent.right; anchors.rightMargin: 14; y: 12; color: Theme.textSecondary
+                    Label { x: 10; y: 12; text: qsTr("Disco de arranque"); font.weight: Font.Bold }
+                    Label { anchors.right: parent.right; anchors.rightMargin: 10; y: 12; color: Theme.textSecondary
                             text: qsTr("%1 usados de %2").arg(Monitor.formatBytes(Monitor.diskUsed)).arg(Monitor.formatBytes(Monitor.diskTotal)) }
                     Rectangle {
-                        x: 14; y: 38; width: parent.width - 28; height: 22; radius: 6; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08)
+                        x: 10; y: 38; width: parent.width - 20; height: 22; radius: 6; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08)
+                        Keyed { id: kDisk; list: disk.list; key: "k" }
                         Row { x: 2; y: 2; spacing: 1
-                              Repeater { model: disk.list
-                                         Rectangle { required property var modelData; required property int index
-                                                     readonly property real w: Monitor.diskTotal > 0 ? modelData.b / Monitor.diskTotal * (disk.width - 32 - 8) : 0
+                              move: Transition { NumberAnimation { property: "x"; duration: Theme.tSlower; easing: Theme.springSmooth } }
+                              Repeater { model: kDisk.model
+                                         Rectangle { id: seg; required property string k; readonly property var modelData: kDisk.map[k]
+                                                     property bool born: false; Component.onCompleted: born = true      // cada tramo crece hasta su sitio
+                                                     property real w: born && Monitor.diskTotal > 0 ? modelData.b / Monitor.diskTotal * (disk.width - 24 - 8) : 0
+                                                     Behavior on w { enabled: !win.resizing; NumberAnimation { duration: Theme.tSlower; easing: Theme.springSmooth } }
                                                      width: Math.max(2, w); height: 18; radius: Math.min(4, width / 2); color: modelData.c } } }
                     }
-                    Label { x: 14; y: 64; font.pixelSize: 11; color: Theme.textSecondary; text: disk.sizes === null ? qsTr("Calculando…") : qsTr("%1 disponibles").arg(Monitor.formatBytes(Monitor.diskTotal - Monitor.diskUsed)) }
+                    Label { x: 10; y: 64; font.pixelSize: 11; color: Theme.textSecondary; text: disk.sizes === null ? qsTr("Calculando…") : qsTr("%1 disponibles").arg(Monitor.formatBytes(Monitor.diskTotal - Monitor.diskUsed)) }
                 }
             }
+            Desplegable { open: disk.sizes !== null
             Group {
-                visible: disk.sizes !== null
                 Repeater {
-                    model: disk.list
-                    Row2 { id: dr; required property var modelData; label: ""; value: Monitor.formatBytes(modelData.b); height: 42
+                    model: kDisk.model
+                    Row2 { id: dr; required property string k; readonly property var modelData: kDisk.map[k]; label: ""; value: Monitor.formatBytes(modelData.b); rowH: 42; arrive: !kDisk.quiet
                            // Lo que se puede liberar de una vez, a la izquierda de su tamaño; pide confirmarlo con otro clic
                            SmallBtn { id: lib; visible: modelData.k === "papelera" || modelData.k === "paquetes"
                                       property bool seguro: false
@@ -1835,7 +1910,7 @@ AppWindow {
                            SymTile { x: 13; anchors.verticalCenter: parent.verticalCenter; size: 22; m: ({ icon: dr.modelData.i, c: dr.modelData.c }) }
                            Label { x: 48; anchors.verticalCenter: parent.verticalCenter; text: dr.modelData.t } }
                 }
-            }
+            } }
         } }
 
         // 19 Idioma y región
