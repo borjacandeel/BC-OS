@@ -53,7 +53,7 @@ Item {
     // calculaban decenas para nada. Al aparecer se hace en el momento, para que no salga el texto sin su cristal
     // (los muy grandes, que tardarían, se preparan antes como siempre)
     property bool seen: false
-    Component.onCompleted: { seen = visible; sync(); bufA.asynchronous = false; bufA.source = want; asked = want; bufA.asynchronous = true; hurry() }
+    Component.onCompleted: { seen = visible; sync(); bufA.asynchronous = false; put(bufA, want); asked = want; bufA.asynchronous = true; hurry() }
     // Recién aparecido (o con otro contenido, como un menú): el recorte se hace en el momento. En segundo plano, durante los
     // primeros fotogramas se veía el de antes estirado, o solo media tarjeta
     property bool fresh: false
@@ -66,7 +66,7 @@ Item {
         const back = front === 0 ? bufB : bufA
         asked = want
         if (back.source == want) { if (back.status === Image.Ready) { flip(1 - front); return } back.source = "" }
-        back.asynchronous = false; back.source = want; back.asynchronous = true
+        back.asynchronous = false; put(back, want); back.asynchronous = true
     }
     // Los padres pueden moverse o escalarse (animaciones de entrada): se vuelve a calcular al aparecer y al asentarse
     onVisibleChanged: if (visible) { const first = !seen; if (first) { fresh = true; seen = true } sync(); if (first && width * height <= 420000) loadNow(); settle.restart(); hurry() }
@@ -116,13 +116,16 @@ Item {
     property int front: 0
     readonly property bool painted: !Quick.realBlur && (front === 0 ? bufA : bufB).status === Image.Ready
     property string asked: ""
+    // Cada recorte lleva la medida con la que se pidió: si cambian las sombras (calidad automática), el que se ve no encoge
+    // antes de que llegue el nuevo
+    function put(b, u) { b.side = mSide; b.foot = mBottom; b.source = u }
     function request(u) {
         if (u === asked) return
         if (mixGo.running) { if (!moving && !resizing) return; mixGo.complete() }      // el de antes aún se ve debajo
         asked = u
         const back = front === 0 ? bufB : bufA
         if (back.source == u && back.status === Image.Ready) { flip(1 - front); return }
-        back.source = u
+        put(back, u)
     }
     onWantChanged: { if (fresh) Qt.callLater(loadNow); else if (!throttle.running) Qt.callLater(ask); else throttle.pending = true }
     function ask() { request(want); throttle.restart() }       // con todo lo que cambia a la vez ya puesto (posición, tamaño, colores)
@@ -131,7 +134,8 @@ Item {
     Image {
         id: bufA
         visible: !Quick.realBlur && (g.front === 0 || mixGo.running); opacity: g.front === 0 ? g.mix : g.under
-        x: -g.mSide; width: g.width + 2 * g.mSide; height: g.height + g.mBottom
+        property int side: 0; property int foot: 0
+        x: -side; width: g.width + 2 * side; height: g.height + foot
         cache: false; asynchronous: true; smooth: true   // suavizado: sin bloques al escalar (HiDPI, paneles que se escalan al abrir)
         onStatusChanged: if (status === Image.Ready && source == g.asked) g.flip(0)
     }
@@ -139,7 +143,8 @@ Item {
         id: bufB
         z: g.front === 1 ? 0 : -1
         visible: !Quick.realBlur && (g.front === 1 || mixGo.running); opacity: g.front === 1 ? g.mix : g.under
-        x: -g.mSide; width: g.width + 2 * g.mSide; height: g.height + g.mBottom
+        property int side: 0; property int foot: 0
+        x: -side; width: g.width + 2 * side; height: g.height + foot
         cache: false; asynchronous: true; smooth: true   // suavizado: sin bloques al escalar (HiDPI, paneles que se escalan al abrir)
         onStatusChanged: if (status === Image.Ready && source == g.asked) g.flip(1)
     }

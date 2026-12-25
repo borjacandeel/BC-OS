@@ -32,7 +32,7 @@ Item {
         property bool shown: false
         asynchronous: root.symbolic && !shown && !root.now
         onStatusChanged: if (status === Image.Ready) shown = true; else if (status === Image.Error && root.filled && !root.noFill) root.noFill = true
-        source: root.name === "" ? ""
+        source: root.resolved === "" ? ""
               : root.symbolic ? "image://icono/" + root.resolved + "/" + root.hex(root.color)
               : "qrc:/BCShell/icons/" + root.name + ".svg"
     }

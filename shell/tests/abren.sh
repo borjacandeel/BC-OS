@@ -44,10 +44,12 @@ captura|UiState.screenshotOpen=true
 selector|UiState.switcherOpen=true
 bloqueo|UiState.locked=true
 bienvenida|UiState.welcomeOpen=true
+calidad|Render.setQuality("alto");Qt.createQmlObject('import QtQuick;import BCShell;Item{id:r;width:220;height:160;function im(){for(let n=0;n<g.children.length;++n){const c=g.children[n];if(String(c.source).startsWith("image://glass")&&c.visible)return c.width} return 0} Glass{id:g;anchors.fill:parent} Timer{interval:350;running:true;onTriggered:{const w=r.im();Render.setQuality("minimo");if(w<=220)console.log("ENCOGE: sin sombra que medir",w);else if(r.im()!==w)console.log("ENCOGE",w,r.im())}}}',contentItem)
 J
+# «calidad»: al bajar la calidad sola, el vidrio que se ve no encoge antes de tener su imagen nueva
 # Algo grande con contenido que sigue transparente cuando ya tendría que verse: una transición que se quedó a medias
 BLANCO='(function f(i) { if (i.opacity < 0.02 && i.visible && i.width > 250 && i.height > 150 && i.children.length > 0) console.log("EN BLANCO", i, i.width, i.height, i.children.length); for (let n = 0; n < i.children.length; ++n) f(i.children[n]) })(contentItem)'; export BLANCO
-MAL='EN BLANCO|qrc:/|is not a type|failed to load|ReferenceError|TypeError|Cannot (assign|override)|unavailable|loop detected|Unable to assign'; export MAL
+MAL='EN BLANCO|ENCOGE|Failed to get image|qrc:/|is not a type|failed to load|ReferenceError|TypeError|Cannot (assign|override)|unavailable|loop detected|Unable to assign'; export MAL
 # El inicio de sesión, junto al escritorio: si no arranca, nadie puede entrar
 G="$(dirname "$1")/bc-greeter"; if [ -x "$G" ]; then
   ln "$G" "$T/bc-greeter" 2>/dev/null || cp "$G" "$T/bc-greeter"; G="$T/bc-greeter"

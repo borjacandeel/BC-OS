@@ -397,7 +397,7 @@ AppWindow {
                     readonly property bool corner: (index % grid.cols) === grid.cols - 1 && grid.contentY + grid.height - y > 0 && grid.contentY + grid.height - y < height + 16
                     Rectangle { visible: im.opacity < 1 && !c.corner; anchors.fill: parent; anchors.margins: 1; color: Theme.tileFill }
                     Loader { active: c.corner && im.status === Image.Ready
-                             sourceComponent: RoundView { width: grid.width - c.x; height: grid.contentY + grid.height - c.y; radius: Theme.radiusWindow - 1 + grid.nudge; image: im
+                             sourceComponent: RoundView { opacity: im.opacity; width: grid.width - c.x; height: grid.contentY + grid.height - c.y; radius: Theme.radiusWindow - 1 + grid.nudge; image: im
                                                           place: Qt.rect(im.x + (im.width - im.paintedWidth) / 2, im.y + (im.height - im.paintedHeight) / 2, im.paintedWidth, im.paintedHeight) } }
                     Item { anchors.fill: parent; opacity: c.corner ? 0 : 1        // apagada, no oculta: su textura sigue al día
                     Image {
