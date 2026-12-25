@@ -31,7 +31,8 @@ Item {
         width: 460; height: 430; anchors.horizontalCenter: parent.horizontalCenter; y: Math.round((parent.height - height) * 0.42 + (1 - t) * 14); opacity: t
         ShadowFrame { anchors.fill: parent; anchors.margins: -32 }
         Rectangle { anchors.fill: parent; anchors.margins: -1; radius: Theme.dialogRadius + 1; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.5 : 0.14) }
-        Rectangle { anchors.fill: parent; radius: Theme.dialogRadius; color: Theme.popupFill; border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.14), Qt.rgba(1, 1, 1, 0.6)) }
+        readonly property color base: Qt.rgba(Theme.popupFill.r, Theme.popupFill.g, Theme.popupFill.b, 1)      // opaca: el degradado de las ondas no deja escalón
+        Rectangle { anchors.fill: parent; radius: Theme.dialogRadius; color: card.base; border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.14), Qt.rgba(1, 1, 1, 0.6)) }
         MouseArea { anchors.fill: parent }
         Text { x: 22; y: 18; text: qsTr("Envío cercano"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 17; font.weight: Font.Bold }
         Text { x: 22; y: 41; width: parent.width - 80; elide: Text.ElideMiddle; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12
@@ -57,8 +58,8 @@ Item {
                 }
             }
             // Las ondas se pierden por abajo en vez de cortarse en una línea
-            Rectangle { visible: card.t >= 1; y: parent.height - height; width: parent.width; height: 64      // en el fundido se notaría la doble capa
-                        gradient: Gradient { GradientStop { position: 0; color: Theme.off(Theme.popupFill) } GradientStop { position: 1; color: Theme.popupFill } } }
+            Rectangle { visible: card.t >= 1; x: 1; y: parent.height - height; width: parent.width - 2; height: 64      // en el fundido se notaría la doble capa
+                        gradient: Gradient { GradientStop { position: 0; color: Theme.off(card.base) } GradientStop { position: 1; color: card.base } } }
             Rectangle { x: radar.cx - 32; y: radar.cy - 32; width: 64; height: 64; radius: 32; color: Theme.accent
                         Icon { anchors.centerIn: parent; name: "nearby-share-symbolic"; size: 34; color: "white" } }
             Text { x: 0; y: radar.cy + 42; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: Nearby.alias; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
