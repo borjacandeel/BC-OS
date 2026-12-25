@@ -14,6 +14,7 @@ AppWindow {
     height: 680
     titlebarHeight: 52
     edgeFade: !memories.up
+    edgeBlur: view.contentY > 1 || !img.visible ? 1 : 0; Behavior on edgeBlur { NumberAnimation { duration: Theme.tFast } }
     title: info ? info.name : qsTr("Vista previa")
     property int index: -1
     property real zoom: 0            // 0 = ajustar a la ventana

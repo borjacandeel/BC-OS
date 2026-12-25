@@ -329,7 +329,7 @@ Item {
                                    AppCell { required property var modelData; required property int index
                                              width: Math.floor(px(787.5) / 7); height: px(102); suggestion: true; pos: index; entry: ({ kind: "app", app: modelData, name: modelData.name }) } }
                     }
-                    Rectangle { visible: lp.showSuggested; x: px(1); y: px(111); width: px(787); height: 1; color: Theme.tone(Qt.rgba(1, 1, 1, 0.22), Qt.rgba(0, 0, 0, 0.14)) }
+                    Line { visible: lp.showSuggested; x: px(1); y: px(111); width: px(787); color: Theme.tone(Qt.rgba(1, 1, 1, 0.22), Qt.rgba(0, 0, 0, 0.14)) }
                 }
                 footer: Item { width: 1; height: px(14) }
                 delegate: AppCell { required property string k; required property int index

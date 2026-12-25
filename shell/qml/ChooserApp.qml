@@ -109,13 +109,14 @@ AppWindow {
     }
     onCloseRequested: cancel()
 
-    component Head: Text { x: 18; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.Bold; height: 26; verticalAlignment: Text.AlignBottom; bottomPadding: 4 }
+    component Head: Text { x: 18; opacity: Theme.edge(sideFlick, y, height); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.Bold; height: 26; verticalAlignment: Text.AlignBottom; bottomPadding: 4 }
     component Place: Rectangle {
         id: pl
         property string icon
         property string label
         property string target
         x: 10; width: win.sideW - 20; height: 32; radius: 8
+        opacity: Theme.edge(sideFlick, y, height)
         readonly property bool on: win.dest === target
         color: on ? Theme.tone(Qt.rgba(1, 1, 1, 0.13), Qt.rgba(0, 0, 0, 0.08)) : ph.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.14) : Theme.clear
         Behavior on color { ColorAnimation { duration: Theme.tFast } }
@@ -142,10 +143,12 @@ AppWindow {
         FontMetrics { id: popFm; font.family: Theme.fontFamily; font.pixelSize: 13 }
         readonly property real natural: { let w = 0; for (const it of items) w = Math.max(w, popFm.advanceWidth(it.text)); return w }
         width: Math.max(180, natural + 66); height: popCol.height + 10; radius: 10
-        color: Theme.tone(Qt.rgba(0.17, 0.17, 0.19, 0.97), Qt.rgba(0.98, 0.98, 0.99, 0.97))
+        color: Theme.tone(Qt.rgba(0.17, 0.17, 0.19, 1), Qt.rgba(0.98, 0.98, 0.99, 1))
         border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.11), Qt.rgba(0, 0, 0, 0.1))
         z: 50
-        Rectangle { z: -1; anchors.fill: parent; anchors.margins: -1; anchors.topMargin: 3; radius: parent.radius + 1; color: Qt.rgba(0, 0, 0, 0.18) }
+        // La misma sombra en dos capas que los demás menús de las apps (una sola, más oscura, parecía un borde doble abajo)
+        Rectangle { z: -2; x: -5; y: 2; width: parent.width + 10; height: parent.height + 8; radius: parent.radius + 4; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.16 : 0.05) }
+        Rectangle { z: -1; x: -1; y: 1; width: parent.width + 2; height: parent.height + 3; radius: parent.radius + 1; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.28 : 0.09) }
         scale: up ? 1 : 0.96
         Behavior on scale { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
         Column {
@@ -193,11 +196,11 @@ AppWindow {
             Rectangle {
                 id: pathBtn
                 anchors.verticalCenter: parent.verticalCenter
-                width: Math.min(254, ptT.implicitWidth + 54); height: 28; radius: 8
+                width: ptT.width + 54; height: 28; radius: 8
                 color: pathMa.containsMouse || win.pathMenu ? Theme.tileFill : Theme.off(Theme.tileFill)
                 Behavior on color { ColorAnimation { duration: Theme.tFast } }
                 Icon { id: ptI; x: 8; anchors.verticalCenter: parent.verticalCenter; name: "folder"; size: 16; color: Theme.accent }
-                Text { id: ptT; x: 30; anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 190); elide: Text.ElideMiddle
+                Text { id: ptT; x: 30; anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 190, Math.max(60, win.width - 2 * win.sh - win.sideW - 384)); elide: Text.ElideMiddle      // en ventanas estrechas cede sitio al buscador
                        text: Files.crumbs.length ? (Files.crumbs[Files.crumbs.length - 1].name || qsTr("Inicio")) : "/"
                        color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 14; font.weight: Font.DemiBold }
                 Text { anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; text: "⌄"; color: Theme.textSecondary; font.pixelSize: 12 }
@@ -209,7 +212,7 @@ AppWindow {
             Segmented { anchors.verticalCenter: parent.verticalCenter; current: win.view; onPicked: (k) => win.view = k
                         options: [ { k: "icons", icon: "view-grid-symbolic" }, { k: "list", icon: "view-list-symbolic" } ] }
             Rectangle {
-                width: Math.max(30, Math.min(200, win.width - 2 * win.sh - win.sideW - 470)); height: Theme.toolH; radius: height / 2; color: Theme.toolFill; border.width: 1; border.color: Theme.toolRim
+                width: Math.max(110, Math.min(200, win.width - 2 * win.sh - win.sideW - 220 - pathBtn.width)); height: Theme.toolH; radius: height / 2; color: Theme.toolFill; border.width: 1; border.color: Theme.toolRim
                 anchors.verticalCenter: parent.verticalCenter
                 Icon { x: 11; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 14; color: Theme.textSecondary }
                 FieldInset { radius: parent.radius; focused: search.activeFocus }
@@ -245,8 +248,14 @@ AppWindow {
             y: -win.titlebarHeight; width: win.sideW; height: parent.height + win.titlebarHeight
             color: Theme.gg ? "transparent" : Theme.sidebarFill
             SidebarGlass { anchors.fill: parent; active: win.active; z: -1 }
+            Flickable {
+                id: sideFlick
+                OverlayScroll { flick: sideFlick }
+                y: win.titlebarHeight + 4; width: parent.width; height: parent.height - y - Theme.radiusWindow * 0.6
+                contentHeight: sideCol.height; clip: true; boundsBehavior: contentHeight > height ? Flickable.DragAndOvershootBounds : Flickable.StopAtBounds
             Column {
-                y: win.titlebarHeight + 4; width: parent.width
+                id: sideCol
+                width: parent.width
                 Head { text: qsTr("Favoritos") }
                 Place { icon: Icons.home; label: qsTr("Inicio"); target: Files.placePath("home") }
                 Place { icon: Icons.desktop; label: qsTr("Escritorio"); target: Files.placePath("desktop") }
@@ -256,6 +265,7 @@ AppWindow {
                 Place { icon: Icons.music; label: qsTr("Música"); target: Files.placePath("music") }
                 Head { text: qsTr("Ubicaciones") }
                 Place { icon: "computer-symbolic"; label: qsTr("Este equipo"); target: "/" }
+            }
             }
         }
 
@@ -439,7 +449,7 @@ AppWindow {
         }
         PopList {
             up: win.pathMenu
-            x: main.x + 92; y: -6
+            x: main.x + 91; y: 2
             transformOrigin: Item.Top
             // De la carpeta actual hacia la raíz, como el menú de ruta del panel de macOS
             list: Files.crumbs.slice().reverse().map(c => ({ text: c.name || (c.home ? qsTr("Inicio") : "/"), icon: c.home ? Icons.home : "folder", path: c.path }))

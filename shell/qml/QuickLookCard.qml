@@ -98,13 +98,11 @@ Item {
     function mix(a, b) { return a + (b - a) * t }
 
     Rectangle { anchors.fill: parent; visible: opacity > 0; color: "black"; opacity: Math.min(ql.t, ql.fullT) }
-    Rectangle {      // sombra suave, sin desenfoque (barata también sin GPU)
-        visible: opacity > 0; anchors.fill: card; anchors.margins: -1; radius: card.radius + 1; color: "transparent"; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.45); opacity: card.opacity * (1 - ql.fullT)
-    }
-    Repeater {
-        model: 9
-        Rectangle { required property int index; visible: opacity > 0; opacity: Math.max(0, ql.t - 0.9) * 10 * (1 - ql.fullT) * (0.17 - index * 0.018); color: "transparent"; border.width: 3; border.color: "black"
-                    x: card.x - (index + 1) * 3; y: card.y - (index + 1) * 3 + 6; width: card.width + (index + 1) * 6; height: card.height + (index + 1) * 6; radius: card.radius + (index + 1) * 3 }
+    // La sombra de las ventanas (barata también sin GPU). Antes eran nueve aros: dejaban una franja sin sombra bajo la tarjeta y,
+    // al 125 y al 150 %, se veían uno a uno
+    ShadowFrame { visible: opacity > 0; anchors.fill: card; anchors.margins: -32; opacity: Math.max(0, ql.t - 0.8) * 5 * (1 - ql.fullT) }
+    Rectangle {      // filo
+        visible: opacity > 0; anchors.fill: card; anchors.margins: -1; radius: card.radius + 1; color: "transparent"; border.width: 1; border.color: Theme.tone(Qt.rgba(0, 0, 0, 0.45), Qt.rgba(0, 0, 0, 0.16)); opacity: card.opacity * (1 - ql.fullT)
     }
     Rectangle {
         id: card

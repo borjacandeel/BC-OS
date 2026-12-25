@@ -309,18 +309,19 @@ AppWindow {
                 [qsTr("Exposición"), pv.meta.exposure], [qsTr("Fecha de la foto"), pv.meta.taken], [qsTr("Modificado"), pv.info.modified]
             ].filter(r => !!r[1])
             readonly property real infoH: pv.big ? 30 : infoCol.height + 8
+            readonly property real roomH: Math.max(0, height - infoH - 8)        // en una ventana baja, el dibujo encoge o se quita: quedaba debajo del texto
             property string was: ""
             onInfoChanged: { const p = pv.info ? pv.info.path || "" : ""; if (p === was) return; was = p; if (!pv.big && !Theme.reduced) prevIn.restart() }
             NumberAnimation { id: prevIn; target: pv; property: "opacity"; from: 0.2; to: 1; duration: Theme.tBase; easing.type: Easing.OutQuad }
             Text { visible: !pv.info; anchors.centerIn: parent; text: qsTr("Selecciona un elemento"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 13 }
-            Image { id: pim; visible: !!pv.info && pv.info.kind === "imagen"; opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } anchors.top: parent.top; anchors.horizontalCenter: parent.horizontalCenter
-                    width: parent.width; height: parent.height - pv.infoH - 8; fillMode: Image.PreserveAspectFit; asynchronous: true
+            Image { id: pim; visible: !!pv.info && pv.info.kind === "imagen" && pv.roomH > 30; opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } anchors.top: parent.top; anchors.horizontalCenter: parent.horizontalCenter
+                    width: parent.width; height: pv.roomH; fillMode: Image.PreserveAspectFit; asynchronous: true
                     source: visible ? "file://" + pv.info.path : ""; sourceSize: Qt.size(1200, 1200) }
-            Rectangle { visible: !!pv.info && (pv.info.kind === "texto" || pv.info.kind === "codigo"); width: parent.width; height: parent.height - pv.infoH - 8; radius: 8; color: Theme.tileFill; clip: true
+            Rectangle { visible: !!pv.info && (pv.info.kind === "texto" || pv.info.kind === "codigo") && pv.roomH > 30; width: parent.width; height: pv.roomH; radius: 8; color: Theme.tileFill; clip: true
                         Text { anchors.fill: parent; anchors.margins: 10; text: visible && pv.info ? Files.textPreview(pv.info.path, 6000) : ""; color: Theme.textPrimary
-                               font.family: Theme.fontMono; font.pixelSize: 11; wrapMode: Text.Wrap } }
-            FileGlyph { visible: !!pv.info && pv.info.kind !== "imagen" && pv.info.kind !== "texto" && pv.info.kind !== "codigo"; anchors.horizontalCenter: parent.horizontalCenter; y: parent.height * 0.2
-                        kind: pv.info ? pv.info.kind : "archivo"; path: pv.info ? pv.info.path || "" : ""; width: 128; height: 108 }
+                               font.family: Theme.fontMono; font.pixelSize: 11; wrapMode: Text.Wrap; elide: Text.ElideRight } }
+            FileGlyph { visible: !!pv.info && pv.info.kind !== "imagen" && pv.info.kind !== "texto" && pv.info.kind !== "codigo" && pv.roomH > 30; anchors.horizontalCenter: parent.horizontalCenter; y: Math.round(Math.min(parent.height * 0.2, (pv.roomH - height) / 2))
+                        kind: pv.info ? pv.info.kind : "archivo"; path: pv.info ? pv.info.path || "" : ""; height: Math.round(Math.min(108, pv.roomH)); width: Math.round(height * 128 / 108) }
             Column {
                 id: infoCol
                 visible: !!pv.info && !pv.big; anchors.bottom: parent.bottom; width: parent.width; spacing: 2
@@ -872,13 +873,13 @@ AppWindow {
                                 Behavior on color { ColorAnimation { duration: Theme.tPress } }
                                 FileGlyph { x: 4; anchors.verticalCenter: parent.verticalCenter; kind: parent.kind; path: parent.name; width: 16; height: 14 }
                                 Text { x: 26; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 44; visible: !parent.editing; text: parent.name; elide: Text.ElideMiddle; color: win.current === parent.index ? "white" : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
-                                Text { visible: parent.isDir; anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; text: "›"; color: Theme.textSecondary; font.pixelSize: 14 }
+                                Text { visible: parent.isDir; anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; text: "›"; color: win.current === parent.index ? "white" : Theme.textSecondary; font.pixelSize: 14 }
                                 MouseArea { anchors.fill: parent; onClicked: (m) => win.pick(parent.index, 0); onDoubleClicked: Files.activate(parent.index) }
                             }
                         }
                     }
                     Item {
-                        width: Math.max(260, colFlick.width - 230 - colRow.anc.length * 230); height: parent.height
+                        width: Math.max(Math.min(260, Math.max(200, colFlick.width - 230)), colFlick.width - 230 - colRow.anc.length * 230); height: parent.height
                         Preview { anchors.fill: parent; anchors.margins: 16; info: win.live === "columns" ? win.sel : null }
                     }
                 }
@@ -915,7 +916,7 @@ AppWindow {
                         orientation: ListView.Horizontal; spacing: 8; clip: true; model: win.live === "gallery" ? Files : null; reuseItems: true
                         currentIndex: win.current
                         preferredHighlightBegin: width / 2 - 38; preferredHighlightEnd: width / 2 + 38
-                        highlightRangeMode: win.current < 0 ? ListView.NoHighlightRange : ListView.ApplyRange; highlightMoveDuration: Theme.tSlow; highlightFollowsCurrentItem: true
+                        highlightRangeMode: ListView.ApplyRange; highlightMoveDuration: Theme.tSlow; highlightFollowsCurrentItem: true
                         delegate: Rectangle {
                             required property int index
                             required property string kind
@@ -1055,6 +1056,11 @@ AppWindow {
                         if (win.nPicked === 1 && win.sel) out.push({ name: win.sel.name, path: "", icon: "", kind: win.sel.kind, file: win.sel.path })
                         return out
                     }
+                    // Lo que no cabe se funde con el fondo por la izquierda, en vez de quedar una palabra partida
+                    Rectangle { z: 1; y: 1; width: 34; height: parent.height - 1; opacity: Math.max(0, Math.min(1, -crumbRow.x / 12)); visible: opacity > 0
+                                readonly property color c: win.active ? Theme.windowBg : Theme.windowBgInactive
+                                gradient: Gradient { orientation: Gradient.Horizontal; GradientStop { position: 0; color: Qt.rgba(pathFade.c.r, pathFade.c.g, pathFade.c.b, 1) } GradientStop { position: 0.3; color: Qt.rgba(pathFade.c.r, pathFade.c.g, pathFade.c.b, 0.85) } GradientStop { position: 1; color: Qt.rgba(pathFade.c.r, pathFade.c.g, pathFade.c.b, 0) } }
+                                id: pathFade }
                     Row {
                         id: crumbRow
                         x: Math.min(12, parent.width - width - 12); height: 28; spacing: 5
@@ -1415,7 +1421,7 @@ AppWindow {
             else if (a === "hidden") Files.showHidden = !Files.showHidden
             else if (a === "zip") Files.compress(paths)
             else if (a === "unzip") Files.extract(paths[0])
-            else if (a === "info") { if (paths.length === 1) info = Quick.fileInfo(paths[0]) }
+            else if (a === "info") { if (paths.length === 1) { const i = Quick.fileInfo(paths[0]); i.file = paths[0]; info = i } }
             else if (a === "older") Launcher.run("bc-shell", ["--app", "backup", "--open", paths[0]])
             else if (a === "olderDir") Launcher.run("bc-shell", ["--app", "backup", "--open", Files.path])
             else if (a === "nearby") win.sendNearby(paths)
@@ -1430,26 +1436,34 @@ AppWindow {
             else if (a.indexOf("sort-") === 0) win.sortBy(a.substring(5))
         }
         // «Obtener información» (⌘I)
-        Rectangle {
-            visible: fx.info !== null && fx.info.name !== undefined
-            z: 65; width: 300; height: infoC.height + 32; anchors.centerIn: parent; radius: Theme.sheetRadius
-            color: Theme.popupFill; border.width: 1; border.color: Theme.hairline
+        Item {
+            id: infoBox
+            readonly property bool on: fx.info !== null && fx.info.name !== undefined
+            property var inf: null                                  // se apaga con lo que decía
+            Binding on inf { when: infoBox.on; value: fx.info; restoreMode: Binding.RestoreNone }
+            opacity: on ? 1 : 0; visible: opacity > 0; enabled: on
+            Behavior on opacity { NumberAnimation { duration: infoBox.on ? Theme.tFast : Theme.tPress } }
+            transform: Translate { y: (1 - infoBox.opacity) * -6 }
+            z: 65; width: 300; height: infoC.height + 32; x: Math.round((parent.width - width) / 2); y: Math.max(6, Math.round((parent.height - height) / 2))
+            ShadowFrame { anchors.fill: parent; anchors.margins: -32; opacity: 0.7 }
+            Rectangle { anchors.fill: parent; radius: Theme.sheetRadius; color: Qt.rgba(Theme.popupFill.r, Theme.popupFill.g, Theme.popupFill.b, 1); border.width: 1; border.color: Theme.hairline }     // opaca: los iconos de detrás se traslucían
             MouseArea { anchors.fill: parent }
             Column {
                 id: infoC; x: 16; y: 16; width: parent.width - 32; spacing: 7
                 Row { spacing: 10
-                      FileGlyph { width: 32; height: 32; kind: fx.info && win.sel ? win.sel.kind : ""; path: fx.info ? fx.info.path : "" }
-                      Column { Text { width: infoC.width - 66; elide: Text.ElideMiddle; text: fx.info ? fx.info.name : ""; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold }
-                               Text { text: fx.info ? fx.info.size : ""; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 } } }
-                Rectangle { width: parent.width; height: 1; color: Theme.hairline }
+                      FileGlyph { width: 32; height: 32; kind: infoBox.inf ? Files.infoForPath(infoBox.inf.file).kind || "" : ""; path: infoBox.inf ? infoBox.inf.file : "" }
+                      Column { Text { width: infoC.width - 66; elide: Text.ElideMiddle; text: infoBox.inf ? infoBox.inf.name : ""; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold }
+                               Text { text: infoBox.inf ? infoBox.inf.size : ""; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 } } }
+                Line { width: parent.width }
                 Repeater {
-                    model: fx.info ? [[qsTr("Clase"), fx.info.kind], [qsTr("Ubicación"), fx.info.path], [qsTr("Creado"), fx.info.created], [qsTr("Modificado"), fx.info.modified]] : []
+                    model: infoBox.inf ? [[qsTr("Clase"), infoBox.inf.kind], [qsTr("Ubicación"), infoBox.inf.path], [qsTr("Creado"), infoBox.inf.created], [qsTr("Modificado"), infoBox.inf.modified]] : []
                     Row { required property var modelData; spacing: 8
                           Text { width: 76; text: modelData[0]; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; horizontalAlignment: Text.AlignRight }
-                          Text { width: infoC.width - 84; text: modelData[1] || ""; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 11; wrapMode: Text.WrapAnywhere } }
+                          Text { width: infoC.width - 84; text: modelData[1] || ""; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 11; wrapMode: Text.Wrap } }
                 }
             }
-            Rectangle { x: parent.width - 28; y: 10; width: 18; height: 18; radius: 9; color: ixm.containsMouse ? Theme.fillHover : Theme.tileFill
+            Rectangle { x: parent.width - 28; y: 10; width: 18; height: 18; radius: 9; color: ixm.pressed ? Theme.fillPressed : ixm.containsMouse ? Theme.fillHover : Theme.tileFill
+                        Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
                         Icon { anchors.centerIn: parent; name: Icons.closeX; size: 9; color: Theme.textSecondary }
                         MouseArea { id: ixm; anchors.fill: parent; hoverEnabled: true; onClicked: fx.info = null } }
         }

@@ -61,7 +61,7 @@ AppWindow {
         // Pestañas (control segmentado centrado, como en macOS)
         Segmented {
             id: tabs      // en ventanas estrechas se aparta del botón de la izquierda y el buscador encoge
-            anchors.horizontalCenter: parent.horizontalCenter; anchors.horizontalCenterOffset: Math.max(60, 292 + width / 2 - parent.width / 2); anchors.verticalCenter: parent.verticalCenter
+            anchors.horizontalCenter: parent.horizontalCenter; anchors.horizontalCenterOffset: Math.max(60, 296 + width / 2 - parent.width / 2); anchors.verticalCenter: parent.verticalCenter
             current: win.tab; onPicked: (k) => win.pick(k)
             options: [ { k: "cpu", t: qsTr("CPU") }, { k: "mem", t: qsTr("Memoria") }, { k: "disk", t: qsTr("Disco") }, { k: "net", t: qsTr("Red") } ]
         },

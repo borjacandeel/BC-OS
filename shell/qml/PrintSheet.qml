@@ -46,7 +46,7 @@ FileSheet {
     PopMenu { id: menu }
 
     component Lbl: Text { color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
-    component Line: Item {
+    component Entry: Item {
         id: ln
         property string label
         default property alias content: slot.data
@@ -54,7 +54,7 @@ FileSheet {
         width: parent ? parent.width : 0; height: 34
         Lbl { x: 12; anchors.verticalCenter: parent.verticalCenter; text: ln.label; width: Math.min(implicitWidth, ln.width * 0.5); elide: Text.ElideRight }
         Row { id: slot; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; spacing: 8 }
-        Rectangle { visible: ln.rule; x: 12; width: parent.width - 24; height: 1; color: Theme.hairline }
+        Line { visible: ln.rule; x: 12; width: parent.width - 24 }
     }
     // Valor con ⌃⌄ que abre un menú
     component Choice: Item {
@@ -91,7 +91,8 @@ FileSheet {
         // Vista previa
         Rectangle {
             id: paperBox
-            width: 236; height: 318; radius: 10; color: Theme.tone(Qt.rgba(0, 0, 0, 0.28), Qt.rgba(0, 0, 0, 0.07))
+            width: 236; height: Math.max(130, Math.min(318, Math.max(ps.looseH - 40, right.height - 40))); radius: 10      // en una ventana baja, la página se hace más pequeña
+             color: Theme.tone(Qt.rgba(0, 0, 0, 0.28), Qt.rgba(0, 0, 0, 0.07))
             // Dos hojas: la de ahora se queda hasta que la otra está lista, y entonces se cruzan (antes se quedaba en blanco)
             property bool second: false
             property real mix: 1                 // la nueva aparece encima de la de antes, que se va cuando ya no se ve
@@ -107,7 +108,9 @@ FileSheet {
                 property bool on: false
                 anchors.fill: parent; anchors.margins: 14; fillMode: Image.PreserveAspectFit; asynchronous: true; cache: false; mipmap: true
                 z: on ? 1 : 0; opacity: status !== Image.Ready ? 0 : on ? paperBox.mix : paperBox.mix < 1 ? 1 : 0; visible: opacity > 0
-                Rectangle { z: -1; anchors.centerIn: parent; anchors.verticalCenterOffset: 2; width: parent.paintedWidth + 3; height: parent.paintedHeight + 4; radius: 2; color: Qt.rgba(0, 0, 0, 0.20) }
+                // Sombra de la hoja en tres capas: una sola se veía como un filo gris a la derecha y abajo
+                Repeater { model: 3
+                           Rectangle { required property int index; z: -1; anchors.centerIn: parent; anchors.verticalCenterOffset: 1 + index; width: parent.paintedWidth + 1 + index * 4; height: parent.paintedHeight + 1 + index * 4; radius: 1 + index * 2; color: Qt.rgba(0, 0, 0, 0.09 - index * 0.02) } }
             }
             Sheet { id: sheetA; on: !paperBox.second; onStatusChanged: if (status === Image.Ready && paperBox.second) paperBox.second = false }
             Sheet { id: sheetB; on: paperBox.second; onStatusChanged: if (status === Image.Ready && !paperBox.second) paperBox.second = true }
@@ -136,29 +139,29 @@ FileSheet {
                 width: parent.width; height: c1.height; radius: 10; color: Theme.gg ? Theme.cardBg : Theme.tileFill
                 Column {
                     id: c1; width: parent.width
-                    Line { label: qsTr("Impresora")
+                    Entry { label: qsTr("Impresora")
                            Choice { options: Printers.list.map(p => [p.name, p.title]).concat([["+", qsTr("Añadir impresora…")]]); current: ps.printer ? ps.printer.name : ""; empty: qsTr("Ninguna")
                                     onPicked: (k) => { if (k === "+") Launcher.run("bc-shell", ["--app", "settings", "--open", "impresoras"]); else ps.chosen = k } } }
-                    Desplegable { open: ps.printer !== null && ps.printer.state === "parada" || (ps.printer !== null && ps.printer.note !== qsTr("Lista")); Line { rule: true; label: qsTr("Estado"); Lbl { color: Theme.textSecondary; text: ps.printer ? ps.printer.note : "" } } }
-                    Line { label: qsTr("Copias"); Stepper { from: 1; to: 999; value: ps.copies; onEdited: (v) => ps.copies = v } }
+                    Desplegable { open: ps.printer !== null && ps.printer.state === "parada" || (ps.printer !== null && ps.printer.note !== qsTr("Lista")); Entry { rule: true; label: qsTr("Estado"); Lbl { color: Theme.textSecondary; text: ps.printer ? ps.printer.note : "" } } }
+                    Entry { label: qsTr("Copias"); Stepper { from: 1; to: 999; value: ps.copies; onEdited: (v) => ps.copies = v } }
                 }
             }
             Rectangle {
                 width: parent.width; height: c2.height; radius: 10; color: Theme.gg ? Theme.cardBg : Theme.tileFill
                 Column {
                     id: c2; width: parent.width
-                    Line { label: qsTr("Páginas")
+                    Entry { label: qsTr("Páginas")
                            Segmented { scale: 0.86; transformOrigin: Item.Right; options: [{ k: "todas", t: qsTr("Todas") }, { k: "algunas", t: qsTr("Algunas") }]; current: ps.range === "" && !rangeIn.forced ? "todas" : "algunas"
                                        onPicked: (k) => { if (k === "todas") { rangeIn.forced = false; ps.range = ""; rangeIn.text = "" } else { rangeIn.forced = true; rangeIn.input.forceActiveFocus() } } } }
-                    Desplegable { open: rangeIn.forced; Line { rule: true; label: qsTr("Cuáles")
+                    Desplegable { open: rangeIn.forced; Entry { rule: true; label: qsTr("Cuáles")
                            SheetField { id: rangeIn; property bool forced: false; width: 150; hint: "1-3, 5"; onEdited: ps.range = text; onAccepted: if (ps.okEnabled) ps.accepted(); onRejected: ps.hide() } } }
-                    Desplegable { open: ps.printer !== null && ps.printer.color; Line { rule: true; label: qsTr("Blanco y negro"); Tog { name: qsTr("Blanco y negro"); on: ps.mono; onToggled: (v) => ps.mono = v } } }
-                    Desplegable { open: ps.printer !== null && ps.printer.duplex; Line { rule: true; label: qsTr("Doble cara"); Tog { name: qsTr("Doble cara"); on: ps.duplex; onToggled: (v) => ps.duplex = v } } }
-                    Desplegable { open: ps.papers.length > 0; Line { rule: true; label: qsTr("Tamaño del papel"); Choice { options: ps.papers; current: ps.paperNow; onPicked: (k) => ps.paper = k } } }
+                    Desplegable { open: ps.printer !== null && ps.printer.color; Entry { rule: true; label: qsTr("Blanco y negro"); Tog { name: qsTr("Blanco y negro"); on: ps.mono; onToggled: (v) => ps.mono = v } } }
+                    Desplegable { open: ps.printer !== null && ps.printer.duplex; Entry { rule: true; label: qsTr("Doble cara"); Tog { name: qsTr("Doble cara"); on: ps.duplex; onToggled: (v) => ps.duplex = v } } }
+                    Desplegable { open: ps.papers.length > 0; Entry { rule: true; label: qsTr("Tamaño del papel"); Choice { options: ps.papers; current: ps.paperNow; onPicked: (k) => ps.paper = k } } }
                 }
             }
             Desplegable { id: tail; open: now !== ""
-            Lbl { width: parent.width; wrapMode: Text.WordWrap; font.pixelSize: 12; color: ps.problem !== "" ? Theme.red : Theme.textSecondary
+            Lbl { width: parent.width; leftPadding: 12; rightPadding: 12; wrapMode: Text.WordWrap; font.pixelSize: 12; color: ps.problem !== "" ? Theme.red : Theme.textSecondary
                   Binding on text { when: tail.now !== ""; value: tail.now; restoreMode: Binding.RestoreNone } }
             readonly property string now: ps.problem !== "" ? ps.problem : ps.sending ? qsTr("Enviando a la impresora…") : !Printers.list.length ? qsTr("No hay ninguna impresora. Puedes guardarlo como PDF o añadir una en Ajustes ▸ Impresoras.") : "" }
         }

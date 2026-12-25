@@ -229,7 +229,7 @@ Item {
                         text: !dev ? "" : (dev.percent < 0 ? qsTr("Corriente") : dev.percent + " %"); font.weight: Font.Medium; font.pixelSize: root.px(Theme.widgetSmallPx) }
                 MiniBattery { id: mini; visible: dev !== null && dev.percent >= 0; percent: dev ? dev.percent : 0
                               anchors.right: parent.right; anchors.rightMargin: root.px(20); anchors.verticalCenter: parent.verticalCenter }
-                Rectangle { visible: index < Math.min(6, batW.devs.length) - 1; x: root.px(Theme.batteryTextX); anchors.bottom: parent.bottom; width: parent.width - x; height: 1; color: Theme.separator }
+                Line { visible: index < Math.min(6, batW.devs.length) - 1; x: root.px(Theme.batteryTextX); anchors.bottom: parent.bottom; width: parent.width - x; color: Theme.separator }
             }
         }
     }
@@ -299,7 +299,7 @@ Item {
             IconFade { anchors.centerIn: parent; name: remW.adding ? "window-close-symbolic" : "view-list-symbolic"; size: root.px(16); color: Theme.label }
             MouseArea { id: lbMa; anchors.fill: parent; hoverEnabled: true; onClicked: { remW.adding = !remW.adding; if (remW.adding) input.forceActiveFocus() } }
         }
-        Rectangle { x: root.px(Theme.widgetPad); y: root.px(50); width: parent.width - 2 * root.px(Theme.widgetPad); height: 1; color: Theme.separator }
+        Line { x: root.px(Theme.widgetPad); y: root.px(50); width: parent.width - 2 * root.px(Theme.widgetPad); color: Theme.separator }
         Text {
             readonly property int more: remW.list.length - remW.shown
             property int last: 1

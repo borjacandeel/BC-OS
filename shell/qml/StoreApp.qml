@@ -105,9 +105,17 @@ AppWindow {
         color: Theme.gg ? "transparent" : Theme.sidebarFill
         SidebarGlass { anchors.fill: parent; active: win.active; z: -1 }
         Rectangle { visible: !Theme.gg; anchors.right: parent.right; width: 1; height: parent.height; color: Theme.hairline }
+        // En una ventana baja las secciones se desplazan (antes quedaban fuera, sin forma de llegar a ellas)
+        Flickable {
+            id: sideFlick
+            OverlayScroll { flick: sideFlick }
+            y: win.titlebarHeight; width: parent.width; height: parent.height - y - (Store.flatpakAvailable ? 52 : Theme.radiusWindow * 0.6); topMargin: 6
+            contentHeight: sideCol.height; clip: true; boundsBehavior: contentHeight > height ? Flickable.DragAndOvershootBounds : Flickable.StopAtBounds
         Column {
-            y: win.titlebarHeight + 6; x: 10; width: parent.width - 20; spacing: 2
+            id: sideCol
+            x: 10; width: parent.width - 20; spacing: 2
             Rectangle {
+                opacity: Theme.edge(sideFlick, y, height)
                 width: parent.width; height: 28; radius: 14; color: Theme.tileFill
                 Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 14; color: Theme.textSecondary }
                 FieldInset { radius: parent.radius; focused: field.activeFocus }   // hundido y anillo de foco, como macOS
@@ -126,6 +134,7 @@ AppWindow {
                 property string icon
                 property string label
                 width: parent ? parent.width : 200; height: 32; radius: 8
+                opacity: Theme.edge(sideFlick, y, height)
                 readonly property bool on: win.section === sec
                 color: on ? Theme.tone(Qt.rgba(1, 1, 1, 0.13), Qt.rgba(0, 0, 0, 0.08)) : sm.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.14) : Theme.clear
                 Behavior on color { ColorAnimation { duration: Theme.tFast } }
@@ -135,7 +144,7 @@ AppWindow {
                 KeyFocus { name: si.label; onPress: win.go(si.sec) }
             }
             SideItem { sec: "discover"; icon: "starred-fill-symbolic"; label: qsTr("Descubrir") }
-            Text { leftPadding: 8; topPadding: 10; bottomPadding: 4; text: qsTr("Categorías"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.Bold }
+            Text { opacity: Theme.edge(sideFlick, y, height); leftPadding: 8; topPadding: 10; bottomPadding: 4; text: qsTr("Categorías"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.Bold }
             Repeater {
                 model: win.categories
                 SideItem { required property var modelData; sec: "cat:" + modelData.k; label: modelData.t
@@ -146,6 +155,7 @@ AppWindow {
             Item { width: 1; height: 10 }
             SideItem { sec: "installed"; icon: "folder-download-symbolic"; label: qsTr("Instaladas") }
             SideItem { sec: "updates"; icon: "view-refresh-symbolic"; label: qsTr("Actualizaciones") }
+        }
         }
         // Origen del software
         Segmented {
@@ -241,9 +251,9 @@ AppWindow {
                             width: (disc.width - 18 * (featGrid.columns - 1)) / featGrid.columns; height: 76
                             AppTile { anchors.verticalCenter: parent.verticalCenter; letter: modelData.name.charAt(0); tint: modelData.c; icon: modelData.icon || modelData.id }
                             Column {
-                                x: 68; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 68 - 84
+                                x: 68; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 68 - 92
                                 Text { text: modelData.name; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.DemiBold; width: Math.min(implicitWidth, parent.width); elide: Text.ElideRight }   // si cabe, no se recompone al cambiar el ancho
-                                Text { text: modelData.desc; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; width: Math.min(Math.ceil(implicitWidth), parent.width); elide: Text.ElideRight; maximumLineCount: 2; wrapMode: Text.Wrap }
+                                Text { text: modelData.desc; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; width: parent.width; elide: Text.ElideRight; maximumLineCount: 2; wrapMode: Text.Wrap }
                             }
                             GetButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; pkg: modelData.id }
                             Line { x: 68; y: parent.height - 1; width: parent.width - 68; visible: index < win.featured.length - ((win.featured.length - 1) % featGrid.columns + 1) }

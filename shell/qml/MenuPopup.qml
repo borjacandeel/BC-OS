@@ -11,7 +11,11 @@ Item {
     property bool sub: false
     property bool solid: false          // dentro de la ventana de una app: fondo casi opaco (el cristal enseñaría el escritorio)
     signal activated(string cmd)
-    readonly property real s: Theme.s
+    // Dentro de una app va al tamaño de la app, no al de la barra (en pantallas pequeñas salía con la letra a 9 px junto a textos
+    // de 13), y solo se encoge si no cabe en la ventana
+    readonly property real s: !solid ? Theme.s : Math.max(0.7, Math.min(1, room / natural))
+    readonly property real room: Window.window ? Window.window.height - 2 * (Window.window.sh || 0) - 12 : 800
+    readonly property real natural: { let h = 2 * Theme.menuPad; for (const m of shown) h += m.sep ? 11 : m.search ? 34 : Theme.menuItemH; return h }
     readonly property int itemH: Math.round(Theme.menuItemH * s)
     readonly property int pad: Math.round(Theme.menuPad * s)
     property int openSub: -1
@@ -180,10 +184,10 @@ Item {
                         Text { x: 2; visible: !parent.text; text: qsTr("Buscar"); color: Theme.labelTertiary; font: parent.font }
                     }
                 }
-                Rectangle {
+                Line {
                     visible: row.modelData.sep === true
                     anchors.verticalCenter: parent.verticalCenter
-                    x: Math.round(12 * card.s); width: parent.width - Math.round(24 * card.s); height: 1; color: Theme.separator
+                    x: Math.round(12 * card.s); width: parent.width - Math.round(24 * card.s); color: Theme.separator
                 }
                 Rectangle {
                     visible: !row.modelData.sep && !row.modelData.search

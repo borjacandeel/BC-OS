@@ -16,7 +16,7 @@ Item {
     Connections { target: Fingerprints; enabled: u.scan; function onVerified(ok) { if (ok) Passwords.opened(); else shake.restart() } }
     Connections { target: Passwords; function onStateChanged() { if (Passwords.state === "cerrada" && Passwords.error === "clave") { shake.restart(); pw.selectAll(); pw.forceActiveFocus() } else if (Passwords.state === "abierta") pw.text = "" } }
     Column {
-        anchors.centerIn: parent; anchors.verticalCenterOffset: u.small ? 0 : -18; width: Math.min(320, parent.width - 40); spacing: u.small ? 8 : 10
+        anchors.centerIn: parent; anchors.verticalCenterOffset: u.small ? 0 : -18; width: Math.min(360, parent.width - 40); spacing: u.small ? 8 : 10
         AppIcon { anchors.horizontalCenter: parent.horizontalCenter; kind: "contrasenas"; size: u.small ? 48 : 84 }
         Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; topPadding: u.small ? 0 : 6; text: qsTr("Contraseñas está cerrada"); color: Theme.textPrimary; font.family: Theme.displayFor(u.small ? 15 : 22); font.pixelSize: u.small ? 15 : 22; font.letterSpacing: Theme.track(u.small ? 15 : 22); font.weight: Font.Bold }
         Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; bottomPadding: 6; color: Passwords.error !== "" && Passwords.error !== "clave" ? Theme.red : Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: u.small ? 12 : 13

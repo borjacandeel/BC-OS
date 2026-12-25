@@ -102,7 +102,7 @@ Item {
                     Column { id: rc; y: ap.px(4); width: parent.width
                         Repeater { model: msg.d.rows
                             Item { required property var modelData; required property int index; width: rc.width; height: ap.px(modelData.sub ? 44 : 34)
-                                Rectangle { visible: parent.index > 0; x: ap.px(26); width: parent.width - x; height: 1; color: Theme.separator }
+                                Line { visible: parent.index > 0; x: ap.px(26); width: parent.width - x; color: Theme.separator }
                                 Rectangle { x: ap.px(6); y: ap.px(3); width: parent.width - 2 * x; height: parent.height - 2 * y; radius: ap.px(11); color: Qt.rgba(0.5, 0.5, 0.5, rm.pressed ? 0.3 : rm.containsMouse ? 0.2 : 0); Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } } }
                                 Rectangle { visible: !!modelData.color; x: ap.px(14); anchors.verticalCenter: parent.verticalCenter; width: ap.px(4); height: parent.height - ap.px(16); radius: width / 2; color: modelData.color || "transparent" }
                                 Icon { visible: !modelData.color; x: ap.px(11); anchors.verticalCenter: parent.verticalCenter; size: ap.px(17); color: modelData.dir ? Theme.accent : Theme.labelSecondary; name: modelData.dir ? "folder-symbolic" : "folder-documents-symbolic" }

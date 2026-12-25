@@ -291,7 +291,7 @@ AppWindow {
                             required property var modelData
                             required property int index
                             width: sumCol.width; height: 36
-                            Rectangle { visible: index > 0; x: 12; width: parent.width - 24; height: 1; color: Theme.hairline }
+                            Line { visible: index > 0; x: 12; width: parent.width - 24; color: Theme.hairline }
                             Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: modelData.k; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
                             Text { anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; width: parent.width * 0.6
                                    horizontalAlignment: Text.AlignRight; elide: Text.ElideMiddle; text: modelData.v; color: Theme.textSecondary

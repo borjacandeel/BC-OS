@@ -17,6 +17,7 @@ Window {
     // Fundido bajo la barra de herramientas (desactivar en apps con un fondo continuo, como la Calculadora)
     property real veil: 0                       // una hoja abierta (0–1): el degradado de la barra se quita, no asoma sobre el velo
     property bool edgeFade: true
+    property real edgeBlur: 1           // 0: solo la línea, sin difuminar lo de debajo (una foto quieta que empieza justo ahí)
     // Posición en pantalla (sway) para que el cristal de las barras laterales recorte el fondo correcto
     // Sombra de ventana tipo macOS dibujada por la propia app (sway por software no hace sombras; Hyprland sí)
     readonly property int sh: Theme.gg && !Quick.realBlur && !win.zoomed && win.visibility !== Window.FullScreen && win.visibility !== Window.Maximized ? 32 : 0
@@ -183,10 +184,10 @@ Window {
             Behavior on y { enabled: frame.fs; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
             HoverHandler { id: tbHover; onHoveredChanged: if (frame.fs) { if (hovered) hideBar.stop(); else hideBar.restart() } }
             Rectangle { visible: frame.fs; anchors.fill: parent; color: Theme.gg ? frame.color : "transparent"; z: -1
-                        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.separator } }
+                        Line { anchors.bottom: parent.bottom; width: parent.width; color: Theme.separator } }
             color: Theme.gg ? "transparent" : Qt.rgba(1, 1, 1, 0.04)
             // Golden Gate: sin línea bajo la barra de herramientas; el contenido se funde bajo ella («scroll edge effect»)
-            Rectangle { visible: !Theme.gg; anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.hairline }
+            Line { visible: !Theme.gg; anchors.bottom: parent.bottom; width: parent.width; color: Theme.hairline }
             MouseArea { id: tlHover; x: 0; width: 90; height: parent.height; hoverEnabled: true; acceptedButtons: Qt.NoButton; z: 2 }
             MouseArea {
                 anchors.fill: parent
@@ -235,7 +236,7 @@ Window {
             // Línea finísima bajo la barra, solo sobre el contenido (macOS 27)
             Line { width: parent.width; color: Theme.tone(Qt.rgba(1, 1, 1, 0.05), "#E5E5E5") }
             gradient: Gradient {
-                GradientStop { position: 0.0; color: Qt.rgba(frame.color.r, frame.color.g, frame.color.b, 0.85) }
+                GradientStop { position: 0.0; color: Qt.rgba(frame.color.r, frame.color.g, frame.color.b, 0.85 * win.edgeBlur) }
                 GradientStop { position: 1.0; color: Qt.rgba(frame.color.r, frame.color.g, frame.color.b, 0) }
             }
         }
@@ -259,10 +260,10 @@ Window {
             anchors.fill: parent; anchors.margins: 1; radius: Math.max(0, frame.radius - 1); color: "transparent"
             border.width: 1; border.color: Qt.rgba(1, 1, 1, win.active ? 0.05 : 0.03)
         }
-        Rectangle {
+        Line {
             visible: Theme.gg && !frame.fs; z: 10
-            x: frame.radius; width: parent.width - 2 * frame.radius; y: 1; height: 1
-            opacity: win.active ? 1 : 0.45
+            x: frame.radius; width: parent.width - 2 * frame.radius; y: Math.round(k) / k      // en el primer punto entero bajo el filo
+            opacity: win.active ? 0.9985 : 0.45
             Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durHover) } }
             gradient: Gradient {
                 orientation: Gradient.Horizontal
