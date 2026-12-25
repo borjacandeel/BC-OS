@@ -132,7 +132,7 @@ Item {
         TextInput {
             id: field
             property int back: 0
-            x: ap.px(16); width: parent.width - ap.px(56); height: parent.height; verticalAlignment: TextInput.AlignVCenter; clip: true; selectByMouse: true; maximumLength: 400
+            x: ap.px(16); width: parent.width - ap.px(Dictation.supported ? 88 : 56); height: parent.height; verticalAlignment: TextInput.AlignVCenter; clip: true; selectByMouse: true; maximumLength: 400
             color: Theme.label; selectionColor: Theme.selection; selectedTextColor: color; font.family: Theme.font; font.pixelSize: ap.px(14); cursorDelegate: TextCursor { }
             focus: true
             Keys.onEscapePressed: ap.done()
@@ -141,6 +141,13 @@ Item {
             Keys.onUpPressed: { const l = []; for (let i = 0; i < ap.core.log.count; i++) if (ap.core.log.get(i).yo) l.push(ap.core.log.get(i).texto); if (l.length) { back = Math.min(l.length, back + 1); text = l[l.length - back] } }
             Text { x: 3; visible: field.text === ""; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Pregunta o pide algo"); color: Theme.labelTertiary; font: field.font }
         }
+        // Preguntar hablando (Dictado)
+        Rectangle { visible: Dictation.supported; anchors.right: parent.right; anchors.rightMargin: ap.px(37); anchors.verticalCenter: parent.verticalCenter; width: ap.px(28); height: width; radius: width / 2
+                    readonly property bool live: Dictation.state !== ""
+                    color: live ? Theme.accent : dictM.pressed ? Theme.fillPressed : dictM.containsMouse ? Theme.fillHover : Theme.clear
+                    Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                    Icon { anchors.centerIn: parent; name: "audio-input-microphone-symbolic"; size: ap.px(16); color: parent.live ? "white" : Theme.labelSecondary; Behavior on color { ColorAnimation { duration: Theme.tFast } } }
+                    MouseArea { id: dictM; anchors.fill: parent; hoverEnabled: true; onClicked: { Dictation.toggle(); field.forceActiveFocus() } } }
         Rectangle { anchors.right: parent.right; anchors.rightMargin: ap.px(5); anchors.verticalCenter: parent.verticalCenter; width: ap.px(28); height: width; radius: width / 2; color: field.text.trim() !== "" ? Theme.accent : Qt.rgba(0.5, 0.5, 0.5, 0.22)
                     Icon { anchors.centerIn: parent; name: "go-up-symbolic"; size: ap.px(15); color: field.text.trim() !== "" ? "white" : Theme.labelTertiary } MouseArea { anchors.fill: parent; onClicked: field.accepted() } }
     }

@@ -84,6 +84,7 @@ signals:
     void workspacesChanged();
     void layoutChanged();
     void snapChanged();
+    void controlTapped();        // la tecla Control, pulsada y soltada sola
     // Una app pide atención (ventana «urgente»: mensaje nuevo, descarga terminada…): el Dock rebota su icono
     void attention(const QString &appId);
 

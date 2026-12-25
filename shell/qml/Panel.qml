@@ -345,6 +345,7 @@ LayerWindow {
             else if (name === "close") root.closeAnimated(Sway.focusedId)
             else if (name === "forcequit") UiState.run("bc:forcequit")
             else if (name === "emoji") UiState.run("bc:emoji")
+            else if (name === "dictation") UiState.run("bc:dictation")
             else if (name === "screenshot") { const o = UiState.screenshotOpen; UiState.closePopups(); UiState.screenshotOpen = !o }
             else if (name === "screensaver") { if (!UiState.locked && !UiState.welcomeOpen) { UiState.closePopups(); UiState.screensaver = true } }
             else if (name === "whatsnew") { UiState.closePopups(); root.newsOpen = true }
@@ -839,6 +840,21 @@ LayerWindow {
         }
     }
 
+    // Dictado: cápsula sobre el Dock; escribe donde esté el cursor y no toma el teclado
+    LayerWindow {
+        id: dictWin
+        layer: "overlay"; edges: ["bottom"]; absolute: true; scope: "bc-dictado"
+        margins: [0, 0, UiState.win ? UiState.taskH + 6 : UiState.classic ? Math.round(100 * root.u) : dockWin.side || Settings.dockAutohide ? 18 : dockWin.exclusive + 2, 0]
+        width: 720; height: 84
+        readonly property real pw: dictL.item ? dictL.item.pillW : 0
+        inputRect: Qt.rect(Math.round((width - pw) / 2), 14, pw, 56)
+        shown: dictL.item !== null && !dictL.item.gone && !UiState.locked
+        Loader { id: dictL; active: false; anchors.fill: parent; sourceComponent: DictationPill { onSettings: Launcher.launch("ajustes", "dictado") } }
+        Component.onCompleted: { Dictation.watch(); if (AppConfig.demo.indexOf("dictado") === 0) { dictL.active = true; Dictation.demo(AppConfig.demo.split("-")[1] || "") } }
+    }
+    Connections { target: UiState; function onDictationAsked() { dictL.active = true; Dictation.toggle() } function onLockedChanged() { if (UiState.locked && dictL.active) Dictation.cancel() } }
+    Connections { target: Sway; function onControlTapped() { if (!UiState.locked) Dictation.controlTap() } }
+    Connections { target: Dictation; function onStateChanged() { if (Dictation.state !== "") dictL.active = true } }
     // Miniatura flotante de captura (como macOS): entra deslizándose abajo a la derecha, 5 s, pulsar = Vista previa
     LayerWindow {
         id: shotThumb

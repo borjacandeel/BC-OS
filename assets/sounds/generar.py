@@ -34,4 +34,7 @@ save("volume", tone(880, 0.07, 0.025, (1, .1)), 0.35)
 save("screenshot", cat(tone(2400, 0.03, 0.008, (1,)), tone(1800, 0.05, 0.012, (1,)), gap=0.06), 0.4)
 # Error: nota grave doble
 save("error", cat(tone(330, 0.12, 0.06), tone(294, 0.2, 0.1), gap=0.02), 0.4)
+# Dictado: dos notas suaves que suben al empezar y bajan al acabar
+save("dictado-on", cat(tone(784, 0.07, 0.05, (1, .15)), tone(1174.7, 0.22, 0.08, (1, .15))), 0.28)
+save("dictado-off", cat(tone(1174.7, 0.07, 0.05, (1, .15)), tone(784, 0.22, 0.08, (1, .15))), 0.28)
 print("sonidos en", out)

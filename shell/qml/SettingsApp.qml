@@ -65,7 +65,7 @@ AppWindow {
                    opacity: seen * pageFlick.opacity }
         }
     ]
-    readonly property var keys: ({ about: 5, acerca: 5, red: 2, sonido: 1, energia: 3, usuarios: 4, aspecto: 6, dock: 7, fondo: 8, notificaciones: 9, general: 0,
+    readonly property var keys: ({ dictado: 13, about: 5, acerca: 5, red: 2, sonido: 1, energia: 3, usuarios: 4, aspecto: 6, dock: 7, fondo: 8, notificaciones: 9, general: 0,
                   wifi: 10, bluetooth: 11, pantallas: 12, teclado: 13, fecha: 14, accesibilidad: 15, barra: 16, actualizacion: 17,
                   almacenamiento: 18, idioma: 19, inicio: 20, instantaneas: 21, rendimiento: 22, huella: 23, envio: 24, vpn: 25, cortafuegos: 26, impresoras: 27, copias: 28, cuentas: 29 })
     Component.onCompleted: {
@@ -139,7 +139,7 @@ AppWindow {
         [25, qsTr("WireGuard")], [25, qsTr("OpenVPN")], [26, qsTr("Bloquear todas las conexiones entrantes")], [26, qsTr("Modo oculto")], [26, qsTr("Puertos permitidos")],
         [28, qsTr("Disco de copias")], [28, qsTr("Frecuencia de las copias")], [28, qsTr("Recuperar archivos")], [28, qsTr("Carpetas que no se copian")],
         [29, qsTr("iCloud")], [29, qsTr("Google")], [29, qsTr("Nextcloud")], [29, qsTr("Suscribirse a un calendario")], [29, qsTr("Añadir una cuenta")],
-        [27, qsTr("Añadir impresora")], [27, qsTr("Impresora predeterminada")], [27, qsTr("Nivel de tinta")], [27, qsTr("Cola de impresión")]
+        [27, qsTr("Añadir impresora")], [27, qsTr("Impresora predeterminada")], [27, qsTr("Nivel de tinta")], [27, qsTr("Cola de impresión")], [13, qsTr("Dictado")], [13, qsTr("Escribir con la voz")], [13, qsTr("Puntuación automática")]
     ]
     property string query: ""
     function norm(x) { return x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") }
@@ -535,6 +535,9 @@ AppWindow {
     Swap { id: pageSw; target: pageFlick; shift: 18
            onSwap: { win.drawn = win.page; pageFlick.cancelFlick(); pageFlick.contentY = 0 } }      // si seguía el impulso, la página nueva se abría ya desplazada
     // Cada panel se crea la primera vez que se entra en él y después se conserva (antes se creaban los 25 al abrir)
+    // Abierta desde otra app en una sección concreta: la página baja hasta ella
+    function revealIn(it) { const y = it.mapToItem(pageFlick.contentItem, 0, 0).y; toSect.to = Math.max(0, Math.min(pageFlick.contentHeight - pageFlick.height, y - 14)); toSect.restart() }
+    NumberAnimation { id: toSect; target: pageFlick; property: "contentY"; duration: Theme.tSlow; easing: Theme.springSmooth }
     component Page: Loader {
         property int idx
         readonly property bool want: win.ready && win.page === idx
@@ -1243,6 +1246,51 @@ AppWindow {
                 }
             }
             Hint { width: parent.width; text: qsTr("La distribución se aplica al momento y se recuerda al iniciar sesión. Atajos: Súper+F1.") }
+            // Dictado
+            Section { id: dictS; text: qsTr("Dictado")
+                      // Abierta desde el propio dictado: la página baja hasta aquí
+                      Timer { interval: 60; running: AppConfig.openArg === "dictado"; onTriggered: win.revealIn(dictS) } }
+            Group {
+                Row2 { label: qsTr("Escribir con la voz"); shown: Dictation.supported
+                       Switch { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; on: Dictation.on; onToggled: (v) => Dictation.on = v } }
+                Row2 { label: qsTr("Dictado no está instalado en este equipo"); shown: !Dictation.supported }
+                Row2 { label: qsTr("Idioma"); shown: Dictation.supported
+                       PopSel { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
+                                options: Dictation.langs.map(l => l.name); current: Dictation.langs.findIndex(l => l.id === Dictation.lang); onPicked: (i) => Dictation.lang = Dictation.langs[i].id } }
+                Row2 { label: Dictation.progress < 0 ? qsTr("Preparando el idioma…") : qsTr("Descargando el idioma…"); shown: Dictation.loading !== ""
+                       Rectangle { id: dBar; anchors.right: dStop.left; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; width: 150; height: 6; radius: 3; color: Theme.fill
+                                   Rectangle { height: 6; radius: 3; color: Theme.accent; width: Math.max(6, parent.width * (Dictation.progress < 0 ? 1 : Dictation.progress)); opacity: Dictation.progress < 0 ? 0.55 : 1
+                                               Behavior on width { NumberAnimation { duration: Theme.tBase; easing.type: Easing.OutQuad } } Behavior on opacity { NumberAnimation { duration: Theme.tBase } } } }
+                       PushBtn { id: dStop; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Cancelar"); enabled: Dictation.progress >= 0; onClicked: Dictation.stopInstall() } }
+                Row2 { label: qsTr("Micrófono"); shown: Dictation.supported && Dictation.on
+                       PopSel { id: dMic; property var list: []; Component.onCompleted: list = Dictation.microphones(); anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
+                                options: list.map(m => m.name); current: Math.max(0, list.findIndex(m => m.id === Dictation.mic)); onPicked: (i) => Dictation.mic = list[i].id } }
+                Row2 { label: qsTr("Empezar al pulsar Control dos veces"); shown: Dictation.supported && Dictation.on
+                       Switch { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; on: Dictation.doubleControl; onToggled: (v) => Dictation.doubleControl = v } }
+                Row2 { label: qsTr("Puntuación automática"); shown: Dictation.supported && Dictation.on
+                       Switch { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; on: Dictation.punctuation; onToggled: (v) => Dictation.punctuation = v } }
+                // Idiomas descargados que no se usan: ocupan sitio
+                Keyed { id: dHave; list: Dictation.langs.filter(l => l.installed && l.id !== Dictation.lang); key: "id" }
+                Repeater { model: dHave.model
+                    Row2 { required property var r; required property bool out; arrive: !dHave.quiet; shown: !out; label: r.name; value: ""
+                           Label { anchors.right: dDel.left; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Descargado"); color: Theme.textSecondary }
+                           PushBtn { id: dDel; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Eliminar"); onClicked: Dictation.remove(r.id) } } }
+            }
+            Fault { width: parent.width; text: Dictation.problem === "red" ? qsTr("No se ha podido descargar. Comprueba la conexión.") : Dictation.problem === "sitio" ? qsTr("No hay sitio suficiente en el disco.") : Dictation.problem === "archivo" ? qsTr("La descarga ha llegado dañada. Vuelve a intentarlo.") : "" }
+            Hint { width: parent.width; text: qsTr("Escribe en cualquier app donde tengas el cursor. Lo que dices no sale de este equipo ni se guarda: solo se descarga el idioma, una vez (unos %1 MB). También se empieza con Súper+F5 o en Edición ▸ Empezar a dictar.").arg((Dictation.langs.find(l => l.id === Dictation.lang) || { mb: 40 }).mb) }
+            Section { text: qsTr("Signos que puedes decir"); visible: Dictation.supported }
+            Flow {
+                width: parent.width; spacing: 6; visible: Dictation.supported
+                Repeater {
+                    // Un solo ejemplo de cada signo, el más corto, y los de uso diario delante
+                    model: { const c = Dictation.commands(), say = {}, order = [".", ",", "?", "¿", "!", "¡", ":", ";", "…", "\n", "\n\n", "(", ")", "«", "»"]
+                             for (let i = 0; i + 1 < c.length; i += 2) { const k = c[i + 1] === ".\n" ? "" : c[i + 1]; if (k !== "" && (!say[k] || c[i].length < say[k].length - 4)) say[k] = c[i] }
+                             return order.concat(Object.keys(say).filter(k => order.indexOf(k) < 0)).filter(k => say[k]).map(k => ({ say: say[k], mark: k === "\n" ? "↵" : k === "\n\n" ? "¶" : k })) }
+                    Rectangle { required property var modelData; width: sm.x + sm.width + 12; height: 28; radius: 14; color: Theme.gg ? Theme.cardBg : Theme.tileFill
+                                Label { id: ss; x: 12; anchors.verticalCenter: parent.verticalCenter; text: modelData.say }
+                                Label { id: sm; x: ss.x + ss.width + 8; anchors.verticalCenter: parent.verticalCenter; text: modelData.mark; color: Theme.accent; font.weight: Font.DemiBold } }
+                }
+            }
         } }
 
         // 14 Fecha y hora

@@ -14,7 +14,7 @@ case "$1" in
   power)    m=Power; a="$2"; set -- s "$a" ;;
   focus)    [ -n "$2" ] || exit 2; m=Action; a="focus:$2"; set -- s "$a" ;;   # trae delante la ventana de esa app
   thumb)    [ -f "$2" ] || exit 2; m=Action; a="thumb:$2"; set -- s "$a" ;;   # miniatura flotante de una captura
-  spotlight|assistant|mission|switcher|switcher-back|launchpad|notifications|minimize|restore|zoom|close|appearance|desktop|forcequit|emoji|screenshot|recording-on|recording-off|screensaver|screensaver-off|whatsnew) m=Action; a="$1"; set -- s "$a" ;;
+  spotlight|assistant|mission|switcher|switcher-back|launchpad|notifications|minimize|restore|zoom|close|appearance|desktop|forcequit|emoji|dictation|screenshot|recording-on|recording-off|screensaver|screensaver-off|whatsnew) m=Action; a="$1"; set -- s "$a" ;;
   *) echo "uso: bc-ctl launcher|center|lock|tiling|welcome|style <mac|win|minimal>|option <clave> <valor>|power <poweroff|reboot|suspend|logout>" >&2; exit 2 ;;
 esac
 exec busctl --user call org.bcos.Shell /org/bcos/Shell org.bcos.Shell "$m" "$@"

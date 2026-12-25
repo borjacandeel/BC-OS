@@ -20,6 +20,7 @@
 #include "mail.h"
 #include "mailwatch.h"
 #include "contacts.h"
+#include "dictation.h"
 #include "richedit.h"
 #include "coverprovider.h"
 #include "backup.h"
@@ -205,6 +206,7 @@ int main(int argc, char *argv[]) {
     qmlRegisterType<CameraView>("BCShell", 1, 0, "CameraView");
     qmlRegisterSingletonType<Mail>("BCShell", 1, 0, "Mail", [](QQmlEngine *, QJSEngine *) { return new Mail; });
     qmlRegisterSingletonType<Contacts>("BCShell", 1, 0, "Contacts", [](QQmlEngine *, QJSEngine *) { return new Contacts; });
+    qmlRegisterSingletonType<Dictation>("BCShell", 1, 0, "Dictation", [](QQmlEngine *, QJSEngine *) { return new Dictation; });
     qmlRegisterSingletonType<MailWatch>("BCShell", 1, 0, "MailWatch", [](QQmlEngine *, QJSEngine *) { return new MailWatch; });
     qmlRegisterType<HtmlView>("BCShell", 1, 0, "HtmlView");
     qmlRegisterType<RichEdit>("BCShell", 1, 0, "RichEdit");

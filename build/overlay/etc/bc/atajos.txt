@@ -20,6 +20,7 @@ Aplicaciones
   Súper+Mayús+N         Centro de notificaciones
   Súper+Mayús+C         Centro de control
   Súper+Mayús+V         Historial del portapapeles
+  Ctrl dos veces        Dictado: escribe lo que digas (también Súper+F5)
   Ctrl+Súper+Q          Bloquear pantalla
   Súper+Mayús+E         Cerrar sesión
   Súper+F1              Esta lista

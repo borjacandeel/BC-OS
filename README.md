@@ -53,6 +53,7 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
 - **Cuentas de internet**: correo, contactos y calendarios de iCloud, Google, Nextcloud y cualquier servidor compatible (IMAP, CardDAV y CalDAV), sincronizados en los dos sentidos, y calendarios por suscripción. Los recordatorios, con Nextcloud y CalDAV (Apple y Google no los abren).
 - **Correo** como el Mail de macOS: buzones, lista y conversación en tres columnas, con iCloud, Gmail, Yahoo, el trabajo o tu propio dominio (IMAP). Deslizar para eliminar o marcar, banderas de colores, VIP, búsqueda, varios mensajes a la vez, texto con formato, adjuntos, deshacer el envío, enviar más tarde y darse de baja de boletines. Las imágenes de internet no se cargan sin permiso y todo se lee también sin conexión.
 - **Contactos**: la gente de iCloud, Google y Nextcloud, sincronizada en los dos sentidos (CardDAV), con fotos, listas, cumpleaños (también en Calendario), repetidos que se juntan y un código QR para pasar la ficha al móvil. Sus fotos salen en Correo.
+- **Dictado**: pulsa Control dos veces y habla; el texto aparece donde tengas el cursor, en cualquier app. Funciona **sin internet**: tu voz no sale del equipo ni se guarda. Pone solo los puntos, las comas y las cifras («a las ocho y media» → «a las 8:30»), entiende signos hablados («coma», «nueva línea») y viene en siete idiomas (unos 40 MB cada uno, se descargan una vez).
 - **Cámara**: fotos, tira de cuatro y vídeo con sonido, con 16 efectos en directo, temporizador, ampliación, espejo y cuadrícula; lee códigos QR (se conecta a la Wi-Fi, abre la web o guarda el código de verificación). Funciona con cualquier cámara USB o integrada compatible con Linux, en x86 y ARM, y se apaga sola al minimizar o bloquear.
 - **Contraseñas**: claves y códigos de verificación cifrados en el llavero, contraseñas de las Wi-Fi guardadas con su código QR, avisos de las fáciles, repetidas o filtradas, e importación de Firefox y de archivos CSV. Se abre con la huella o tu contraseña y se cierra sola.
 - **Ajustes del Sistema** como macOS 27: General con subpáginas, Almacenamiento, Accesibilidad, Barra de menús, Aspecto, Escritorio y Dock, Pantallas…
@@ -249,7 +250,7 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
   </tr>
   <tr>
     <td width="50%"><img src="docs/escritorio/capturas/80-contactos.jpg" alt="Contactos y los cumpleaños en Calendario"><br><sub><b>Contactos</b>: fichas con foto, listas y cumpleaños, que salen también en Calendario.</sub></td>
-    <td width="50%"></td>
+    <td width="50%"><img src="docs/escritorio/capturas/81-dictado.jpg" alt="Dictado escribiendo en Notas lo que se dice"><br><sub><b>Dictado</b>: Control dos veces y habla. Sin internet y en cualquier app.</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/escritorio/capturas/76-camara.jpg" alt="Cámara con la bandeja de efectos en directo"><br><sub><b>Cámara</b>: fotos, tiras de cuatro y vídeo, con efectos en directo.</sub></td>

@@ -122,3 +122,5 @@ gnome-keyring
 sqlite
 litehtml
 gumbo-parser
+# Dictado sin internet: reconoce la voz (el idioma se descarga al activarlo)
+vosk-api

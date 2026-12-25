@@ -120,6 +120,7 @@ QtObject {
     // cmd: "sway:<orden>" (sobre la ventana enfocada), "app:<acción>" (app de BC enfocada),
     //      "bc:<acción>" (panel): launcher, lock, center, tiling, about, power:<acción>.
     // Lo atiende Panel.qml (así este singleton no depende del resto del módulo).
+    signal dictationAsked()
     function run(cmd) {
         const i = cmd.indexOf(":")
         const kind = cmd.substring(0, i), arg = cmd.substring(i + 1)
@@ -134,6 +135,7 @@ QtObject {
             else if (arg === "clipboard") toggleClipboard()
             else if (arg === "widgetGallery") { closePopups(); widgetGalleryOpen = true }
             else if (arg === "forcequit") { closePopups(); forceQuitOpen = true }
+            else if (arg === "dictation") { closePopups(); dictationAsked() }
             else if (arg === "emoji") { const o = emojiOpen; closePopups(); emojiOpen = !o }
             else if (arg.indexOf("power:") === 0) openPower(arg.substring(6))
             else command(kind, arg)

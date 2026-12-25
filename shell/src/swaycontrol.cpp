@@ -76,7 +76,11 @@ SwayControl::SwayControl(QObject *parent) : QObject(parent) {
     connect(&m_events, &QProcess::readyReadStandardOutput, this, [this] {
         const QByteArray d = m_events.readAllStandardOutput();
         // sway: {"change": "urgent", "container": {"urgent": true, "app_id": …}}
+        bool news = false;
         for (const QByteArray &line : d.split('\n')) {
+            // Atajos: solo interesa Control pulsado solo (dictado); no cambian ninguna ventana, así que no hay que releerlas
+            if (line.contains("\"binding\"")) { if (line.contains("nop bc-control")) emit controlTapped(); continue; }
+            news = news || !line.trimmed().isEmpty();
             if (!line.contains("\"change\"") || !line.contains("urgent")) continue;
             const QJsonObject ev = QJsonDocument::fromJson(line).object();
             if (ev.value("change").toString() != "urgent") continue;
@@ -86,12 +90,12 @@ SwayControl::SwayControl(QObject *parent) : QObject(parent) {
                 emit attention(id.isEmpty() ? c.value("window_properties").toObject().value("class").toString() : id);
             }
         }
-        m_debounce.start();
+        if (news) m_debounce.start();
     });
     connect(&m_events, &QProcess::finished, this, [this] {
-        QTimer::singleShot(2000, this, [this] { m_events.start(m_exe, {"-t", "subscribe", "-m", "-r", "[\"window\",\"workspace\",\"input\"]"}); });
+        QTimer::singleShot(2000, this, [this] { m_events.start(m_exe, {"-t", "subscribe", "-m", "-r", "[\"window\",\"workspace\",\"input\",\"binding\"]"}); });
     });
-    m_events.start(m_exe, {"-t", "subscribe", "-m", "-r", "[\"window\",\"workspace\",\"input\"]"});
+    m_events.start(m_exe, {"-t", "subscribe", "-m", "-r", "[\"window\",\"workspace\",\"input\",\"binding\"]"});
     QTimer::singleShot(300, this, &SwayControl::refresh);
 }
 
@@ -363,6 +367,7 @@ void SwayControl::hyprConnect() {
             }
             // Botón izquierdo pulsado / soltado (atajos de ratón «no consumidores» de hyprland.lua): mosaico al arrastrar
             if (line.startsWith("custom>>bc-boton-")) { line.trimmed().endsWith('1') ? snapPress() : snapRelease(); continue; }
+            if (line.startsWith("custom>>bc-control")) { emit controlTapped(); continue; }
             if (line.startsWith("custom>>bc-agitar")) { shakeCursor(); continue; }
             if (!line.startsWith("openwindow>>")) continue;
             const QList<QByteArray> f = line.mid(12).split(',');

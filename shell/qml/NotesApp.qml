@@ -23,7 +23,7 @@ AppWindow {
     function toRich(t) {
         const lines = t.split("\n")
         let h = "<p style='font-size:" + (noteSize + 8) + "px; font-weight:700; margin-bottom:6px'>" + esc(lines[0] || "") + "</p>"
-        for (let i = 1; i < lines.length; ++i) h += "<p>" + (esc(lines[i]) || "&nbsp;") + "</p>"
+        for (let i = 1; i < lines.length; ++i) h += "<p style='margin:0 0 3px 0'>" + (esc(lines[i]) || "&nbsp;") + "</p>"
         return h
     }
     // `current` es la elegida en la lista; `shown`, la que está escrita en el editor (llega tras un fundido corto)

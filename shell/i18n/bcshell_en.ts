@@ -1484,6 +1484,10 @@
         <source>Buscar repetidos…</source>
         <translation>Look for Duplicates…</translation>
     </message>
+    <message>
+        <source>Empezar a dictar</source>
+        <translation>Start Dictation</translation>
+    </message>
 </context>
 <context>
     <name>AskSheet</name>
@@ -3394,7 +3398,10 @@
     </message>
     <message numerus="yes">
         <source>¿Eliminar %n contacto(s)?</source>
-        <translation><numerusform>Delete %n contact?</numerusform><numerusform>Delete %n contacts?</numerusform></translation>
+        <translation>
+            <numerusform>Delete %n contact?</numerusform>
+            <numerusform>Delete %n contacts?</numerusform>
+        </translation>
     </message>
     <message>
         <source>También puedes quitarlo solo de la lista «%1».</source>
@@ -3410,7 +3417,10 @@
     </message>
     <message numerus="yes">
         <source>%n contacto(s) eliminado(s)</source>
-        <translation><numerusform>Contact deleted</numerusform><numerusform>%n contacts deleted</numerusform></translation>
+        <translation>
+            <numerusform>Contact deleted</numerusform>
+            <numerusform>%n contacts deleted</numerusform>
+        </translation>
     </message>
     <message>
         <source>casa</source>
@@ -3534,7 +3544,10 @@
     </message>
     <message numerus="yes">
         <source>%n contacto(s) importado(s)</source>
-        <translation><numerusform>Contact imported</numerusform><numerusform>%n contacts imported</numerusform></translation>
+        <translation>
+            <numerusform>Contact imported</numerusform>
+            <numerusform>%n contacts imported</numerusform>
+        </translation>
     </message>
     <message>
         <source>Contactos exportados</source>
@@ -3550,7 +3563,10 @@
     </message>
     <message numerus="yes">
         <source>%n contacto(s) repetido(s)</source>
-        <translation><numerusform>%n duplicate contact</numerusform><numerusform>%n duplicate contacts</numerusform></translation>
+        <translation>
+            <numerusform>%n duplicate contact</numerusform>
+            <numerusform>%n duplicate contacts</numerusform>
+        </translation>
     </message>
     <message>
         <source>%1. Se junta cada uno en una sola ficha, con todos sus datos.</source>
@@ -3566,7 +3582,10 @@
     </message>
     <message numerus="yes">
         <source>%n contacto(s) combinado(s)</source>
-        <translation><numerusform>%n contact merged</numerusform><numerusform>%n contacts merged</numerusform></translation>
+        <translation>
+            <numerusform>%n contact merged</numerusform>
+            <numerusform>%n contacts merged</numerusform>
+        </translation>
     </message>
     <message>
         <source>Lista nueva</source>
@@ -3618,11 +3637,17 @@
     </message>
     <message numerus="yes">
         <source>%n seleccionado(s)</source>
-        <translation><numerusform>%n selected</numerusform><numerusform>%n selected</numerusform></translation>
+        <translation>
+            <numerusform>%n selected</numerusform>
+            <numerusform>%n selected</numerusform>
+        </translation>
     </message>
     <message numerus="yes">
         <source>%n contacto(s)</source>
-        <translation><numerusform>%n contact</numerusform><numerusform>%n contacts</numerusform></translation>
+        <translation>
+            <numerusform>%n contact</numerusform>
+            <numerusform>%n contacts</numerusform>
+        </translation>
     </message>
     <message>
         <source>Buscar</source>
@@ -3730,7 +3755,10 @@
     </message>
     <message numerus="yes">
         <source>(%n año(s))</source>
-        <translation><numerusform>(%n year old)</numerusform><numerusform>(%n years old)</numerusform></translation>
+        <translation>
+            <numerusform>(%n year old)</numerusform>
+            <numerusform>(%n years old)</numerusform>
+        </translation>
     </message>
     <message>
         <source>notas</source>
@@ -3750,7 +3778,10 @@
     </message>
     <message numerus="yes">
         <source>%n contacto(s) seleccionado(s)</source>
-        <translation><numerusform>%n contact selected</numerusform><numerusform>%n contacts selected</numerusform></translation>
+        <translation>
+            <numerusform>%n contact selected</numerusform>
+            <numerusform>%n contacts selected</numerusform>
+        </translation>
     </message>
     <message>
         <source>Escribir…</source>
@@ -4387,6 +4418,76 @@
     <message>
         <source>Guarda fotos en Imágenes</source>
         <translation>Save photos to Pictures</translation>
+    </message>
+</context>
+<context>
+    <name>Dictation</name>
+    <message>
+        <source>Español</source>
+        <translation>Spanish</translation>
+    </message>
+    <message>
+        <source>Inglés</source>
+        <translation>English</translation>
+    </message>
+    <message>
+        <source>Catalán</source>
+        <translation>Catalan</translation>
+    </message>
+    <message>
+        <source>Francés</source>
+        <translation>French</translation>
+    </message>
+    <message>
+        <source>Italiano</source>
+        <translation>Italian</translation>
+    </message>
+    <message>
+        <source>Portugués</source>
+        <translation>Portuguese</translation>
+    </message>
+    <message>
+        <source>Alemán</source>
+        <translation>German</translation>
+    </message>
+    <message>
+        <source>Automático</source>
+        <translation>Automatic</translation>
+    </message>
+    <message>
+        <source>quedamos el viernes a las 8:30 en la cabaña</source>
+        <translation>let’s meet on Friday at 8:30 at the cabin</translation>
+    </message>
+</context>
+<context>
+    <name>DictationPill</name>
+    <message>
+        <source>No se encuentra ningún micrófono</source>
+        <translation>No microphone found</translation>
+    </message>
+    <message>
+        <source>No se oye nada. ¿Está silenciado el micrófono?</source>
+        <translation>Can’t hear anything. Is the microphone muted?</translation>
+    </message>
+    <message>
+        <source>Descargando el idioma…</source>
+        <translation>Downloading language…</translation>
+    </message>
+    <message>
+        <source>Activa Dictado para escribir con la voz</source>
+        <translation>Turn on Dictation to type with your voice</translation>
+    </message>
+    <message>
+        <source>Dictado no está disponible en este equipo</source>
+        <translation>Dictation isn’t available on this computer</translation>
+    </message>
+    <message>
+        <source>Te escucho…</source>
+        <translation>Listening…</translation>
+    </message>
+    <message>
+        <source>Activar…</source>
+        <translation>Turn On…</translation>
     </message>
 </context>
 <context>
@@ -6514,7 +6615,10 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     </message>
     <message numerus="yes">
         <source>%n mensaje(s)</source>
-        <translation><numerusform>%n message</numerusform><numerusform>%n messages</numerusform></translation>
+        <translation>
+            <numerusform>%n message</numerusform>
+            <numerusform>%n messages</numerusform>
+        </translation>
     </message>
     <message>
         <source>Filtrado por: no leídos</source>
@@ -6522,11 +6626,17 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     </message>
     <message numerus="yes">
         <source>%n conversación(es)</source>
-        <translation><numerusform>%n conversation</numerusform><numerusform>%n conversations</numerusform></translation>
+        <translation>
+            <numerusform>%n conversation</numerusform>
+            <numerusform>%n conversations</numerusform>
+        </translation>
     </message>
     <message numerus="yes">
         <source>%n sin leer</source>
-        <translation><numerusform>%n unread</numerusform><numerusform>%n unread</numerusform></translation>
+        <translation>
+            <numerusform>%n unread</numerusform>
+            <numerusform>%n unread</numerusform>
+        </translation>
     </message>
     <message>
         <source>Rojo</source>
@@ -6758,11 +6868,17 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     </message>
     <message numerus="yes">
         <source>%n conversación(es) seleccionada(s)</source>
-        <translation><numerusform>%n conversation selected</numerusform><numerusform>%n conversations selected</numerusform></translation>
+        <translation>
+            <numerusform>%n conversation selected</numerusform>
+            <numerusform>%n conversations selected</numerusform>
+        </translation>
     </message>
     <message numerus="yes">
         <source>%n mensaje(s) seleccionado(s)</source>
-        <translation><numerusform>%n message selected</numerusform><numerusform>%n messages selected</numerusform></translation>
+        <translation>
+            <numerusform>%n message selected</numerusform>
+            <numerusform>%n messages selected</numerusform>
+        </translation>
     </message>
     <message>
         <source>Tu correo, en un solo sitio</source>
@@ -6858,7 +6974,10 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     </message>
     <message numerus="yes">
         <source>%n archivo(s) en Descargas</source>
-        <translation><numerusform>%n file in Downloads</numerusform><numerusform>%n files in Downloads</numerusform></translation>
+        <translation>
+            <numerusform>%n file in Downloads</numerusform>
+            <numerusform>%n files in Downloads</numerusform>
+        </translation>
     </message>
     <message>
         <source>No se ha podido guardar</source>
@@ -7005,7 +7124,10 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     </message>
     <message numerus="yes">
         <source>%n adjunto(s)</source>
-        <translation><numerusform>%n attachment</numerusform><numerusform>%n attachments</numerusform></translation>
+        <translation>
+            <numerusform>%n attachment</numerusform>
+            <numerusform>%n attachments</numerusform>
+        </translation>
     </message>
     <message>
         <source>Guardar todos</source>
@@ -8155,7 +8277,10 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     </message>
     <message numerus="yes">
         <source>Y %n mensaje(s) más</source>
-        <translation><numerusform>And %n more message</numerusform><numerusform>And %n more messages</numerusform></translation>
+        <translation>
+            <numerusform>And %n more message</numerusform>
+            <numerusform>And %n more messages</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -12082,6 +12207,62 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Tus calendarios, recordatorios, contactos y correo de iCloud, Google, Nextcloud y otros servicios, siempre al día en sus apps. Las contraseñas se guardan cifradas en el llavero.</source>
         <translation>Your calendars, reminders, contacts and mail from iCloud, Google, Nextcloud and other services, always up to date in their apps. Passwords are stored encrypted in the keychain.</translation>
+    </message>
+    <message>
+        <source>Dictado</source>
+        <translation>Dictation</translation>
+    </message>
+    <message>
+        <source>Escribir con la voz</source>
+        <translation>Type with your voice</translation>
+    </message>
+    <message>
+        <source>Puntuación automática</source>
+        <translation>Auto-punctuation</translation>
+    </message>
+    <message>
+        <source>Dictado no está instalado en este equipo</source>
+        <translation>Dictation isn’t installed on this computer</translation>
+    </message>
+    <message>
+        <source>Preparando el idioma…</source>
+        <translation>Preparing language…</translation>
+    </message>
+    <message>
+        <source>Descargando el idioma…</source>
+        <translation>Downloading language…</translation>
+    </message>
+    <message>
+        <source>Micrófono</source>
+        <translation>Microphone</translation>
+    </message>
+    <message>
+        <source>Empezar al pulsar Control dos veces</source>
+        <translation>Start by pressing Control twice</translation>
+    </message>
+    <message>
+        <source>Descargado</source>
+        <translation>Downloaded</translation>
+    </message>
+    <message>
+        <source>No se ha podido descargar. Comprueba la conexión.</source>
+        <translation>Couldn’t download. Check your connection.</translation>
+    </message>
+    <message>
+        <source>No hay sitio suficiente en el disco.</source>
+        <translation>There isn’t enough disk space.</translation>
+    </message>
+    <message>
+        <source>La descarga ha llegado dañada. Vuelve a intentarlo.</source>
+        <translation>The download arrived damaged. Try again.</translation>
+    </message>
+    <message>
+        <source>Escribe en cualquier app donde tengas el cursor. Lo que dices no sale de este equipo ni se guarda: solo se descarga el idioma, una vez (unos %1 MB). También se empieza con Súper+F5 o en Edición ▸ Empezar a dictar.</source>
+        <translation>Types in any app where the cursor is. What you say never leaves this computer and isn’t stored: only the language is downloaded, once (about %1 MB). You can also start with Super+F5 or from Edit ▸ Start Dictation.</translation>
+    </message>
+    <message>
+        <source>Signos que puedes decir</source>
+        <translation>Marks you can say</translation>
     </message>
 </context>
 <context>

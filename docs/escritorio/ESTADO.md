@@ -327,6 +327,16 @@ el modo de una salida virtual).
 - `build/lib/extras.sh`: lista única de estas piezas para la imagen y el paquete.
 - Comprobado: impresora IPP simulada (buscar, añadir, imprimir, pausar, cancelar y quitar), NetworkManager real aislado (importar WireGuard y OpenVPN, contraseña, fallo de conexión) y reglas en una red aislada. Sin comprobar: impresora física y túnel VPN conectado a un servidor de verdad.
 
+## Dictado sin internet (2026-12-25)
+
+- **Motor:** Vosk (`vosk-api`, Apache 2.0; existe en Arch x86_64 y ARM64) en un proceso aparte, `bc-dictado` (`src/dictado_main.cpp`), que carga `libvosk` y `libpulse-simple` con `dlopen` y solo vive mientras se dicta: el panel no gasta nada el resto del tiempo. Si falta la biblioteca, Dictado lo dice y no aparece en los menús.
+- **Idiomas:** `src/dictation` los baja de alphacephei.com a `~/.local/share/bc/dictado/<idioma>`, con el tamaño y el SHA-256 fijados en el código; si no coinciden, no se instala nada.
+- **De palabras a texto** (`src/speechtext`): signos por las pausas (0,3 s coma, 0,75 s punto), interrogaciones, cifras, horas, fechas, teléfonos, euros y porcentajes, y signos hablados por idioma. `tst_dictado`.
+- **Escribir:** `wtype` en Wayland y `xdotool` en X11, una frase cada vez y en orden. La cápsula (`DictationPill.qml`) es una capa que no toma el teclado: el cursor sigue en la app.
+- **Control dos veces:** sway y Hyprland avisan al panel cuando se pulsa y se suelta Control solo (`nop bc-control` / evento `bc-control`); dos avisos en menos de 0,4 s empiezan o acaban. Con Control+C no salta.
+- **Privacidad:** la voz no se guarda ni sale del equipo, y al bloquear la pantalla se corta.
+- Comprobado: grabación real de 20 s en español de principio a fin en una sesión sway (listo en 0,25 s; 58 s de voz se reconocen en menos de 4 s; 137 MB solo mientras se dicta). Sin comprobar: un micrófono físico y Hyprland con teclado real.
+
 ## Correo y Contactos (2026-12-25)
 
 - **Piezas:** la app (`MailApp.qml`, `src/mail`) lee y escribe solo en la base local; `bc-cuentas correo` (`src/mailsync`, un hilo por cuenta) habla con los servidores. Sin la app abierta, `bc-cuentas.timer` lo lanza cada quince minutos (`correo una-vez`).

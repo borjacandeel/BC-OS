@@ -11,6 +11,7 @@
 #include <QUrl>
 
 static QImage readCover(const QString &path, int limit = 1200) {
+    if (path.isEmpty()) return {};
     static const QStringList images{"jpg", "jpeg", "png", "webp", "gif", "bmp"};
     if (images.contains(QFileInfo(path).suffix().toLower())) {
         QImageReader r(path);

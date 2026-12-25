@@ -41,6 +41,7 @@ QtObject {
             { label: qsTr("Pegar"), key: "Ctrl+V", cmd: "app:paste" }, { label: qsTr("Seleccionar todo"), key: "Ctrl+A", cmd: "app:selectAll" }, sep,
             { label: qsTr("Consultar en el diccionario"), key: "Ctrl+Súper+D", cmd: "app:lookUp" },
             { label: qsTr("Historial del portapapeles"), key: "Súper+Mayús+V", cmd: "bc:clipboard" },
+            { label: qsTr("Empezar a dictar"), key: "Súper+F5", cmd: "bc:dictation" },
             { label: qsTr("Emoji y símbolos"), key: "Ctrl+Súper+Espacio", cmd: "bc:emoji" } ] }
         return { title: qsTr("Edición"), items: [
             { label: qsTr("Deshacer"), key: "Ctrl+Z", cmd: keys("-M ctrl z -m ctrl") },
@@ -51,7 +52,9 @@ QtObject {
             { label: qsTr("Seleccionar todo"), key: "Ctrl+A", cmd: keys("-M ctrl a -m ctrl") }, sep,
             { label: qsTr("Buscar"), items: [ { label: qsTr("Buscar…"), key: "Ctrl+F", cmd: keys("-M ctrl f -m ctrl") },
                                               { label: qsTr("Buscar siguiente"), key: "Ctrl+G", cmd: keys("-M ctrl g -m ctrl") } ] },
-            { label: qsTr("Historial del portapapeles"), key: "Súper+Mayús+V", cmd: "bc:clipboard" } ] }
+            { label: qsTr("Historial del portapapeles"), key: "Súper+Mayús+V", cmd: "bc:clipboard" },
+            { label: qsTr("Empezar a dictar"), key: "Súper+F5", cmd: "bc:dictation" },
+            { label: qsTr("Emoji y símbolos"), key: "Ctrl+Súper+Espacio", cmd: "bc:emoji" } ] }
     }
     function windowMenu() {
         return { title: qsTr("Ventana"), items: [

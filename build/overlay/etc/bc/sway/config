@@ -100,6 +100,10 @@ bindsym $mod+m exec bc-ctl minimize
 bindsym Ctrl+Alt+Escape exec bc-ctl forcequit
 # Emoji y símbolos (⌃⌘Espacio en macOS)
 bindsym Ctrl+$mod+space exec bc-ctl emoji
+# Dictado: Control dos veces seguidas (como macOS; el panel oye este aviso) o Súper+F5
+bindsym --release Control_L nop bc-control
+bindsym --release Control_R nop bc-control
+bindsym $mod+F5 exec bc-ctl dictation
 bindsym $mod+Shift+m scratchpad show
 bindsym $mod+Shift+f floating toggle
 bindsym $mod+Shift+space exec bc-wm-mode toggle

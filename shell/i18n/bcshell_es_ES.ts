@@ -1484,6 +1484,10 @@
         <source>Buscar repetidos…</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Empezar a dictar</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AskSheet</name>
@@ -2088,11 +2092,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>d 'de' MMMM</source>
+        <source>d &apos;de&apos; MMMM</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>d 'de' MMMM 'de' yyyy</source>
+        <source>d &apos;de&apos; MMMM &apos;de&apos; yyyy</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4413,6 +4417,76 @@
     </message>
     <message>
         <source>Guarda fotos en Imágenes</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Dictation</name>
+    <message>
+        <source>Español</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inglés</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Catalán</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Francés</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Italiano</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Portugués</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Alemán</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Automático</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>quedamos el viernes a las 8:30 en la cabaña</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DictationPill</name>
+    <message>
+        <source>No se encuentra ningún micrófono</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se oye nada. ¿Está silenciado el micrófono?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Descargando el idioma…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Activa Dictado para escribir con la voz</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dictado no está disponible en este equipo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Te escucho…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Activar…</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -11025,7 +11099,7 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Esta pantalla usa el framebuffer de la UEFI y su resolución la fija la máquina virtual. En VirtualBox, con la máquina apagada: VBoxManage setextradata "BC OS" VBoxInternal2/EfiGraphicsResolution 1920x1080</source>
+        <source>Esta pantalla usa el framebuffer de la UEFI y su resolución la fija la máquina virtual. En VirtualBox, con la máquina apagada: VBoxManage setextradata &quot;BC OS&quot; VBoxInternal2/EfiGraphicsResolution 1920x1080</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -12124,6 +12198,62 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Tus calendarios, recordatorios, contactos y correo de iCloud, Google, Nextcloud y otros servicios, siempre al día en sus apps. Las contraseñas se guardan cifradas en el llavero.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dictado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Escribir con la voz</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Puntuación automática</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dictado no está instalado en este equipo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preparando el idioma…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Descargando el idioma…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Micrófono</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Empezar al pulsar Control dos veces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Descargado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se ha podido descargar. Comprueba la conexión.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No hay sitio suficiente en el disco.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>La descarga ha llegado dañada. Vuelve a intentarlo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Escribe en cualquier app donde tengas el cursor. Lo que dices no sale de este equipo ni se guarda: solo se descarga el idioma, una vez (unos %1 MB). También se empieza con Súper+F5 o en Edición ▸ Empezar a dictar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Signos que puedes decir</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
