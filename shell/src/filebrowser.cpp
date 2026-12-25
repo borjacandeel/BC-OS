@@ -796,6 +796,12 @@ QVariantMap FileBrowser::infoForPath(const QString &path) const {
             {"mime", classText(fi)}};
 }
 
+QVariantList FileBrowser::rowsOf(const QString &kind) const {
+    QVariantList l;
+    for (int i = 0; i < m_items.size(); ++i) if (kindFor(m_items.at(i)) == kind) l << i;
+    return l;
+}
+
 QVariantMap FileBrowser::infoAt(int row) const {
     if (row < 0 || row >= m_items.size()) return {};
     const QFileInfo &fi = m_items.at(row);

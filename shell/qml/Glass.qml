@@ -31,7 +31,11 @@ Item {
     property bool resizing: false
     onWidthChanged: { sync(); resizing = true; still.restart() }
     onHeightChanged: { sync(); resizing = true; still.restart() }
-    Component.onCompleted: { sync(); bufA.asynchronous = false; bufA.source = want; asked = want; bufA.asynchronous = true; hurry() }
+    // Lo que aún no se ha visto (los nombres del Dock, un aviso que no ha salido) no pide su cristal: al arrancar se
+    // calculaban decenas para nada. Al aparecer se hace en el momento, para que no salga el texto sin su cristal
+    // (los muy grandes, que tardarían, se preparan antes como siempre)
+    property bool seen: false
+    Component.onCompleted: { seen = visible; sync(); bufA.asynchronous = false; bufA.source = want; asked = want; bufA.asynchronous = true; hurry() }
     // Recién aparecido (o con otro contenido, como un menú): el recorte se hace en el momento. En segundo plano, durante los
     // primeros fotogramas se veía el de antes estirado, o solo media tarjeta
     property bool fresh: false
@@ -46,7 +50,7 @@ Item {
         back.asynchronous = false; back.source = want; back.asynchronous = true
     }
     // Los padres pueden moverse o escalarse (animaciones de entrada): se vuelve a calcular al aparecer y al asentarse
-    onVisibleChanged: if (visible) { sync(); settle.restart(); hurry() }
+    onVisibleChanged: if (visible) { const first = !seen; if (first) { fresh = true; seen = true } sync(); if (first && width * height <= 420000) loadNow(); settle.restart(); hurry() }
     Timer { id: settle; interval: 450; onTriggered: g.sync() }
     // Escala de la pantalla (125 %, 150 %, Retina…): el borde, las esquinas y la sombra, en píxeles reales (menos las
     // barras laterales mientras se arrastra la ventana, que se regeneran en cada fotograma)
@@ -87,7 +91,7 @@ Item {
     // Fondo desenfocado recortado (GlassProvider). Doble búfer con carga en segundo plano: el recorte nuevo se
     // calcula en otro hilo y solo se muestra cuando está listo, así las animaciones (paneles que aparecen, Dock que se
     // amplía, ventanas que se mueven) no se frenan esperando al recorte. Como mucho uno cada 70 ms (16 ms moviendo).
-    readonly property string want: !Quick.realBlur && g.width > 2 && g.height > 2
+    readonly property string want: (g.seen || g.width * g.height > 420000) && !Quick.realBlur && g.width > 2 && g.height > 2
         ? "image://glass/" + g.scale2 + [g.gp.x, g.gp.y, Math.round(g.width), Math.round(g.height), Math.round(g.radius), Math.round(g.scrW), Math.round(g.scrH), g.version].join("_") + (g.leftOnly ? "_L" : g.soft ? "_P" : "_R") + (g.moving || g.resizing || !Render.lens ? "_M" : "_N") + g.material
         : ""
     property int front: 0
