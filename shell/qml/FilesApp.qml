@@ -120,7 +120,7 @@ AppWindow {
         let a = AppConfig.openArg
         const m = /^(icons|list|columns|gallery):(.*)$/.exec(a)
         if (m) { view = m[1]; a = m[2] }
-        if (a === "trash") Files.openTrash(); else if (a === "recientes") { recents = true; recentList = Quick.recentFiles() } else if (a !== "") Files.open(a)
+        if (a === "trash") Files.openTrash(); else if (a === "recientes") { recents = true; recentList = Quick.recentFiles() } else if (a.startsWith("disco:")) Volumes.open(a.substring(6)); else if (a !== "") Files.open(a)
         drawn = mode; ready = true
         if (AppConfig.demo === "vista-rapida" || AppConfig.demo === "seleccion") qlDemo.start()
     }
@@ -139,6 +139,8 @@ AppWindow {
     Connections {
         target: Volumes
         function onOpened(id, path) { Files.open(path) }
+        function onPasswordNeeded(id, name, wrong) { diskLoader.active = true; diskLoader.item.ask(id, name, wrong) }
+        function onUnlocked(id) { if (diskLoader.item) diskLoader.item.done(id) }
         function onChanged() { if (win.onVolume !== "" && !Volumes.list.some(v => v.path === win.onVolume)) { const p = win.onVolume; win.onVolume = ""; win.leaveVolume(p) } else win.findVolume() }
     }
     function findVolume() { const v = Volumes.list.find(v => v.path !== "" && (Files.path === v.path || Files.path.startsWith(v.path + "/"))); win.onVolume = v ? v.path : "" }
@@ -267,6 +269,7 @@ AppWindow {
                 property string dropPath: ""
                 property bool isTrash: false
                 property bool ejectable: false    // unidad externa: botón de expulsar a la derecha
+                property bool closed: false       // disco cifrado sin abrir: candado sobre el símbolo
                 signal ejected()
                 property string dot: ""           // etiqueta de color en lugar de símbolo
                 signal hit()
@@ -285,6 +288,8 @@ AppWindow {
                      : on ? Theme.tone(Qt.rgba(1, 1, 1, 0.13), Qt.rgba(0, 0, 0, 0.08)) : phov.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.14) : Theme.clear
                 border.width: win.dropItem === pl ? 1.5 : 0; border.color: Theme.accent
                 Icon { visible: pl.dot === ""; x: 10; anchors.verticalCenter: parent.verticalCenter; name: pl.icon; size: 18; color: win.active ? pl.tint : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
+                Rectangle { x: 20; y: pl.height / 2 + 1; width: 11; height: 11; radius: 5.5; color: Theme.sidebarBgActive; visible: scale > 0; scale: pl.closed ? 1 : 0; Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSnappy } }
+                            Icon { anchors.centerIn: parent; name: "system-lock-screen-fill-symbolic"; size: 9; color: win.active ? pl.tint : Theme.textSecondary } }
                 Rectangle { visible: pl.dot !== ""; x: 13; anchors.verticalCenter: parent.verticalCenter; width: 12; height: 12; radius: 6; color: pl.dot || "transparent" }
                 Text { x: 36; width: parent.width - 42 - (pl.ejectable ? 26 : 0); elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: pl.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Medium }
                 MouseArea { id: phov; anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton
@@ -505,7 +510,7 @@ AppWindow {
                     Place { required property string k
                             readonly property var modelData: kVol.map[k]
                             arrive: !kVol.quiet
-                            icon: win.volumeIcon(modelData.kind)
+                            icon: win.volumeIcon(modelData.kind); closed: modelData.locked === true
                             label: modelData.name; ejectable: modelData.canEject; dropPath: modelData.path
                             on: modelData.path !== "" && !win.recents && !Files.inTrash && (Files.path === modelData.path || Files.path.startsWith(modelData.path + "/"))
                             onHit: { win.recents = false; win.tagFilter = ""; Files.setTagFilter(""); Volumes.open(modelData.id) }
@@ -1543,6 +1548,8 @@ AppWindow {
         }
         Loader { id: gotoLoader; anchors.fill: parent; z: 60; active: false
                  sourceComponent: GoToSheet { topInset: win.titlebarHeight; onRejected: { open = false; fx.forceActiveFocus() } } }
+        Loader { id: diskLoader; anchors.fill: parent; z: 60; active: false
+                 sourceComponent: DiskSheet { topInset: win.titlebarHeight; onRejected: { open = false; fx.forceActiveFocus() } } }
         function goToFolder() { gotoLoader.active = true; gotoLoader.item.begin() }
     }
 }

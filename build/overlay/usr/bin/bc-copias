@@ -6,7 +6,8 @@
 #   bc-copias carpeta        dónde están (vacío si el disco no está conectado)
 # Cada copia es una carpeta completa y se puede abrir sin BC OS; lo que no ha cambiado no vuelve a ocupar (enlaces duros).
 # Se guardan todas las de un día, una por día durante un mes y una por semana después, hasta llenar el disco.
-# Ajustes: ~/.config/bc/copias.conf (DISCO, EQUIPO, CADA, BATERIA, EXCLUIR…). Estado: ~/.local/state/bc/copias.json
+# Con el disco cifrado (CIFRADO=uuid de LUKS), la contraseña sale del llavero del usuario y nunca se escribe en ningún archivo.
+# Ajustes: ~/.config/bc/copias.conf (DISCO, CIFRADO, EQUIPO, CADA, BATERIA, EXCLUIR…). Estado: ~/.local/state/bc/copias.json
 set -uo pipefail
 export LC_ALL=C.UTF-8
 CONF="${XDG_CONFIG_HOME:-$HOME/.config}/bc/copias.conf"
@@ -14,18 +15,31 @@ ST="${XDG_STATE_HOME:-$HOME/.local/state}/bc"; JS="$ST/copias.json"
 RAIZ="Copias de BC OS"; DENTRO="Carpeta personal"
 conf() { sed -n "s/^$1=//p" "$CONF" 2>/dev/null | tail -n1; }
 
-DISCO="$(conf DISCO)"; EQUIPO="$(conf EQUIPO)"; CADA="$(conf CADA)"
+DISCO="$(conf DISCO)"; CIFRADO="$(conf CIFRADO)"; ABIERTO=0; PU="${BC_DISCOS:-/dev/disk/by-uuid}"; EQUIPO="$(conf EQUIPO)"; CADA="$(conf CADA)"
 [ -n "$EQUIPO" ] || EQUIPO="$(cat /etc/hostname 2>/dev/null || uname -n)"
 EQUIPO="${EQUIPO//\//-}"; USUARIO="$(id -un)"; M=""; MONTADO=0
 
 disco() {   # deja en M dónde está montado el disco; con «montar», lo monta si hace falta
   [ -n "$DISCO" ] || return 1
   if [ -n "${BC_COPIAS_DISCO:-}" ]; then M="$BC_COPIAS_DISCO"; [ -d "$M" ]; return; fi
-  M="$(findmnt -rnfo TARGET -S "UUID=$DISCO" 2>/dev/null | head -n1)"; M="$(printf '%b' "$M")"
-  [ -n "$M" ] && return 0
-  [ "${1:-}" = montar ] && [ -e "/dev/disk/by-uuid/$DISCO" ] || return 1
-  udisksctl mount --no-user-interaction -b "/dev/disk/by-uuid/$DISCO" >/dev/null 2>&1 || return 1
-  M="$(printf '%b' "$(findmnt -rnfo TARGET -S "UUID=$DISCO" | head -n1)")"; MONTADO=1; [ -n "$M" ]
+  montado && return 0
+  [ "${1:-}" = montar ] || return 1
+  abrir || return 1
+  [ -e "$PU/$DISCO" ] || return 1
+  # Al abrirse, puede que ya lo haya montado el escritorio: entonces se queda como está
+  if udisksctl mount --no-user-interaction -b "$PU/$DISCO" >/dev/null 2>&1; then MONTADO=1; fi
+  montado
+}
+montado() { M="$(printf '%b' "$(findmnt -rnfo TARGET -S "UUID=$DISCO" 2>/dev/null | head -n1)")"; [ -n "$M" ]; }
+abrir() {   # disco cifrado y cerrado: se abre con la contraseña que guarda el llavero
+  [ -n "$CIFRADO" ] && [ ! -e "$PU/$DISCO" ] && [ -e "$PU/$CIFRADO" ] || return 0
+  local i; secret-tool lookup application bc-os account "$CIFRADO" what disco 2>/dev/null |
+    udisksctl unlock --no-user-interaction -b "$PU/$CIFRADO" --key-file /dev/stdin >/dev/null 2>&1 || return 1
+  ABIERTO=1; for i in $(seq 30); do [ -e "$PU/$DISCO" ] && return 0; sleep 0.1; done; return 1
+}
+soltar_disco() {   # deja el disco como estaba
+  [ "$MONTADO" = 1 ] && udisksctl unmount --no-user-interaction -b "$PU/$DISCO" >/dev/null 2>&1
+  [ "$MONTADO" = 1 ] && [ "$ABIERTO" = 1 ] && udisksctl lock --no-user-interaction -b "$PU/$CIFRADO" >/dev/null 2>&1; return 0
 }
 copias() { ls -1 "$1" 2>/dev/null | grep -xE '[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}\.[0-9]{2}\.[0-9]{2}' | sort; }
 sitio() { df -B1 --output="$2" "$1" 2>/dev/null | tail -n1 | tr -d ' '; }
@@ -43,7 +57,7 @@ json() {   # estado para la app, en una sola escritura
      --argjson i "$INI" --argjson a "$(date +%s)" --argjson n "${n:-0}" --argjson l "${l:-0}" --argjson t "${t:-0}" --argjson o "${OMITIDOS:-0}" --argjson pid $$ \
      '{estado:$e,error:$err,pct:$pct,hecho:$h,velocidad:$v,resta:$r,inicio:$i,ahora:$a,primera:$p,ultima:$u,n:$n,libre:$l,total:$t,omitidos:$o,pid:$pid}' > "$JS.$$" && mv -f "$JS.$$" "$JS"
 }
-fin() { local e="$1"; ESTADO="$e"; json; [ "$MONTADO" = 1 ] && udisksctl unmount --no-user-interaction -b "/dev/disk/by-uuid/$DISCO" >/dev/null 2>&1; return 0; }
+fin() { local e="$1"; ESTADO="$e"; json; soltar_disco; }
 
 toca() {   # ¿ha pasado ya el tiempo elegido desde la última?
   local u s cada

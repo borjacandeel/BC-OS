@@ -2218,6 +2218,14 @@
         <source>No se ha podido recuperar todo.</source>
         <translation>Not everything could be restored.</translation>
     </message>
+    <message>
+        <source>%1 · cifrado: ábrelo para usarlo</source>
+        <translation>%1 · encrypted: open it to use it</translation>
+    </message>
+    <message>
+        <source>Disco cifrado «%1»</source>
+        <translation>Encrypted disk “%1”</translation>
+    </message>
 </context>
 <context>
     <name>BackupApp</name>
@@ -4510,6 +4518,37 @@
     <message>
         <source>Activar…</source>
         <translation>Turn On…</translation>
+    </message>
+</context>
+<context>
+    <name>DiskSheet</name>
+    <message>
+        <source>«%1» está cifrado</source>
+        <translation>“%1” is encrypted</translation>
+    </message>
+    <message>
+        <source>Abrir</source>
+        <translation>Open</translation>
+    </message>
+    <message>
+        <source>Escribe la contraseña del disco para ver lo que lleva dentro.</source>
+        <translation>Enter the disk password to see what’s inside.</translation>
+    </message>
+    <message>
+        <source>Contraseña</source>
+        <translation>Password</translation>
+    </message>
+    <message>
+        <source>No es esa. Prueba otra vez.</source>
+        <translation>That’s not it. Try again.</translation>
+    </message>
+    <message>
+        <source>Abriendo…</source>
+        <translation>Opening…</translation>
+    </message>
+    <message>
+        <source>Recordar en el llavero</source>
+        <translation>Remember in keychain</translation>
     </message>
 </context>
 <context>
@@ -7700,6 +7739,10 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Reproducir</source>
         <translation>Play</translation>
+    </message>
+    <message>
+        <source>Sin resultados</source>
+        <translation>No results</translation>
     </message>
 </context>
 <context>
@@ -12587,6 +12630,38 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <source>%1 · %2 hilos</source>
         <translation>%1 · %2 threads</translation>
     </message>
+    <message>
+        <source>«%1» está cifrado</source>
+        <translation>“%1” is encrypted</translation>
+    </message>
+    <message>
+        <source>No es esa. Prueba otra vez.</source>
+        <translation>That’s not it. Try again.</translation>
+    </message>
+    <message>
+        <source>Abrir</source>
+        <translation>Open</translation>
+    </message>
+    <message>
+        <source>Cifrar las copias</source>
+        <translation>Encrypt backups</translation>
+    </message>
+    <message>
+        <source>Ocho letras o más</source>
+        <translation>Eight characters or more</translation>
+    </message>
+    <message>
+        <source>Repítela</source>
+        <translation>Repeat it</translation>
+    </message>
+    <message>
+        <source>Las dos contraseñas no son iguales.</source>
+        <translation>The two passwords don’t match.</translation>
+    </message>
+    <message>
+        <source>Sin ella nadie podrá abrir las copias, tampoco tú: guárdala bien. En este equipo se queda en el llavero y no hay que volver a escribirla.</source>
+        <translation>Without it nobody can open the backups, not even you: keep it safe. On this computer it stays in the keychain, so you won’t need to type it again.</translation>
+    </message>
 </context>
 <context>
     <name>Spotlight</name>
@@ -13175,6 +13250,22 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Algún programa la está usando. Cierra sus archivos y vuelve a intentarlo.</source>
         <translation>An app is using it. Close its files and try again.</translation>
+    </message>
+    <message>
+        <source>Disco cifrado de %1</source>
+        <translation>%1 encrypted disk</translation>
+    </message>
+    <message>
+        <source>«%1» está cifrado</source>
+        <translation>“%1” is encrypted</translation>
+    </message>
+    <message>
+        <source>Ábrelo en Archivos para escribir su contraseña.</source>
+        <translation>Open it in Files to enter its password.</translation>
+    </message>
+    <message>
+        <source>Disco cifrado «%1»</source>
+        <translation>Encrypted disk “%1”</translation>
     </message>
 </context>
 <context>

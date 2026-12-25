@@ -2218,6 +2218,14 @@
         <source>No se ha podido recuperar todo.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>%1 · cifrado: ábrelo para usarlo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disco cifrado «%1»</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>BackupApp</name>
@@ -4509,6 +4517,37 @@
     </message>
     <message>
         <source>Activar…</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DiskSheet</name>
+    <message>
+        <source>«%1» está cifrado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Abrir</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Escribe la contraseña del disco para ver lo que lleva dentro.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contraseña</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No es esa. Prueba otra vez.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Abriendo…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recordar en el llavero</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -7691,6 +7730,10 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Reproducir</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sin resultados</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -12579,6 +12622,38 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <source>%1 · %2 hilos</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>«%1» está cifrado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No es esa. Prueba otra vez.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Abrir</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cifrar las copias</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ocho letras o más</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Repítela</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Las dos contraseñas no son iguales.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sin ella nadie podrá abrir las copias, tampoco tú: guárdala bien. En este equipo se queda en el llavero y no hay que volver a escribirla.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Spotlight</name>
@@ -13166,6 +13241,22 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Algún programa la está usando. Cierra sus archivos y vuelve a intentarlo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disco cifrado de %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>«%1» está cifrado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ábrelo en Archivos para escribir su contraseña.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disco cifrado «%1»</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

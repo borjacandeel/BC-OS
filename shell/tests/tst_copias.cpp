@@ -19,10 +19,16 @@ public:
         if (m.member() == "GetManagedObjects") return c.send(m.createReply(QVariant::fromValue(objs)));
         calls << m.path() + " " + m.member() + (m.member() == "Format" ? " " + m.arguments().value(0).toString() : QString());
         if (m.member() == fail) return c.send(m.createErrorReply("org.freedesktop.UDisks2.Error.Failed", "no"));
-        if (m.member() == "Format") { auto &b = objs[QDBusObjectPath(m.path())][QStringLiteral("org.freedesktop.UDisks2.Block")]; b["IdType"] = "ext4"; b["IdUUID"] = "nuevo-uuid"; }
+        const QString B = "org.freedesktop.UDisks2.Block", E = "org.freedesktop.UDisks2.Encrypted", in = m.path() + "_dentro";
+        if (m.member() == "Lock") { objs.remove(objs[QDBusObjectPath(m.path())][E]["CleartextDevice"].value<QDBusObjectPath>()); objs[QDBusObjectPath(m.path())].remove(E); }
+        opts = m.member() == "Format" ? qdbus_cast<QVariantMap>(m.arguments().value(1)) : opts;
+        if (m.member() == "Format" && opts.contains("encrypt.passphrase")) {       // como udisks: queda cifrado y abierto, con el volumen dentro
+            auto &o = objs[QDBusObjectPath(m.path())]; o[B]["IdType"] = "crypto_LUKS"; o[B]["IdUsage"] = "crypto"; o[B]["IdUUID"] = "luks-uuid"; o.remove("org.freedesktop.UDisks2.Filesystem"); o[E] = {{"CleartextDevice", QVariant::fromValue(QDBusObjectPath(in))}};
+            objs[QDBusObjectPath(in)] = {{B, {{"CryptoBackingDevice", QVariant::fromValue(QDBusObjectPath(m.path()))}, {"IdType", "ext4"}, {"IdUsage", "filesystem"}, {"IdUUID", "dentro-uuid"}, {"Size", 63000000000ULL}}}, {"org.freedesktop.UDisks2.Filesystem", {{"Size", 63000000000ULL}}}};
+        } else if (m.member() == "Format") { auto &b = objs[QDBusObjectPath(m.path())][QStringLiteral("org.freedesktop.UDisks2.Block")]; b["IdType"] = "ext4"; b["IdUUID"] = "nuevo-uuid"; }
         return c.send(m.createReply());
     }
-    QDBusConnection bus; DbusObjects objs; QStringList calls; QString fail;
+    QDBusConnection bus; DbusObjects objs; QStringList calls; QString fail; QVariantMap opts;
 };
 
 class T : public QObject {
@@ -131,7 +137,28 @@ private slots:
         u.fail = "Format"; b.erase(ex); QCOMPARE(b.preparing(), ex); QTRY_VERIFY(!b.error().isEmpty()); QVERIFY(b.preparing().isEmpty()); QVERIFY(!b.configured());
         u.fail.clear(); u.calls.clear(); b.erase(ex); QTRY_VERIFY_WITH_TIMEOUT(b.configured(), 8000);
         QCOMPARE(u.calls, (QStringList{ex + " Format ext4", ex + " Mount"})); QVERIFY(get(home() + "/.config/bc/copias.conf").contains("DISCO=nuevo-uuid\n")); QVERIFY(b.error().isEmpty());
-        b.forget(); QVERIFY(!QFileInfo::exists(home() + "/.config/bc/copias.conf")); QVERIFY(QFileInfo::exists(own())); conf();     // las copias se quedan en el disco
+        QVERIFY(!u.opts.contains("encrypt.passphrase")); QVERIFY(!b.encrypted());
+        b.forget(); QVERIFY(!QFileInfo::exists(home() + "/.config/bc/copias.conf")); QVERIFY(QFileInfo::exists(own()));     // las copias se quedan en el disco
+        // Cifrado: la contraseña va a udisks y al llavero, nunca a los ajustes; y lo que se usa es el volumen de dentro
+        u.calls.clear(); b.erase(ex, "clave larga"); QTRY_VERIFY_WITH_TIMEOUT(b.configured(), 8000); const QByteArray c = get(home() + "/.config/bc/copias.conf");
+        QCOMPARE(u.calls, (QStringList{ex + " Format ext4", ex + "_dentro Mount"})); QCOMPARE(u.opts.value("encrypt.passphrase").toString(), QString("clave larga")); QCOMPARE(u.opts.value("encrypt.type").toString(), QString("luks2"));
+        QVERIFY(c.contains("DISCO=dentro-uuid\n")); QVERIFY(c.contains("CIFRADO=luks-uuid\n")); QVERIFY(!c.contains("clave larga")); QVERIFY(b.encrypted());
+        // Volver a borrar uno cifrado y abierto: se cierra y se formatea el disco, no el volumen de dentro
+        b.forget(); b.setWatching(true); QTRY_VERIFY(!b.disks().isEmpty() && b.disks()[0].toMap().value("id").toString() == ex + "_dentro");
+        u.calls.clear(); b.erase(ex + "_dentro"); QTRY_VERIFY_WITH_TIMEOUT(b.configured(), 8000); QCOMPARE(u.calls, (QStringList{ex + " Lock", ex + " Format ext4", ex + " Mount"}));
+        b.forget(); conf();
+    }
+    // El motor abre solo el disco cifrado con la contraseña del llavero, y lo deja como estaba
+    void motorCifrado() {
+        if (QStandardPaths::findExecutable("rsync").isEmpty() || QStandardPaths::findExecutable("jq").isEmpty()) QSKIP("Faltan rsync o jq");
+        const QString bin = m_dir.filePath("bin"), log = m_dir.filePath("ordenes");
+        const auto tool = [&](const char *n, const QByteArray &body) { put(bin + "/" + n, "#!/bin/bash\n" + body); QFile(bin + "/" + n).setPermissions(QFile::Permissions(0x7755)); };
+        tool("udisksctl", "k=; for a in \"$@\"; do [ \"$p\" = --key-file ] && k=$(cat \"$a\"); p=$a; done; echo \"$1 ${@: -1} $k\" >> '" + log.toUtf8() + "'; exit 1\n");
+        tool("secret-tool", "[ \"$*\" = 'lookup application bc-os account luks-de-prueba what disco' ] && printf 'clave larga'\n");
+        conf("CIFRADO=luks-de-prueba\n"); QProcess p; QProcessEnvironment e = QProcessEnvironment::systemEnvironment(); e.remove("BC_COPIAS_DISCO"); e.insert("PATH", bin + ":" + e.value("PATH")); e.insert("BC_DISCOS", m_dir.filePath("uuid"));
+        put(m_dir.filePath("uuid/luks-de-prueba"), ""); p.setProcessEnvironment(e);
+        p.start("bash", {BC_SRC "/../build/overlay/usr/bin/bc-copias", "hacer", "--ya"}); QVERIFY(p.waitForFinished(30000));
+        QCOMPARE(QString::fromUtf8(get(log)).trimmed(), QString("unlock /dev/stdin clave larga")); QVERIFY(get(home() + "/.local/state/bc/copias.json").contains("sin-disco")); conf();
     }
     void motor() {
         if (QStandardPaths::findExecutable("rsync").isEmpty() || QStandardPaths::findExecutable("jq").isEmpty()) QSKIP("Faltan rsync o jq");

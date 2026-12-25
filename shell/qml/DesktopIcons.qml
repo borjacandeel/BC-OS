@@ -357,7 +357,7 @@ Item {
             }
         }
     }
-    Connections { target: Volumes; function onOpened(id, path) { Launcher.launch("archivos", path) } }
+    Connections { target: Volumes; function onOpened(id, path) { Launcher.launch("archivos", path) } function onPasswordNeeded(id, name, wrong) { if (!wrong) Launcher.launch("archivos", "disco:" + id) } }
     Repeater {
         id: icons
         model: fm

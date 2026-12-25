@@ -7,6 +7,9 @@
 #include <QDBusObjectPath>
 #include <QDBusReply>
 #include <QEventLoop>
+#include <QPointer>
+#include <QCoreApplication>
+#include <QThreadPool>
 #include <QTimer>
 
 struct Secret { QDBusObjectPath session; QByteArray params, value; QString type; };
@@ -76,6 +79,16 @@ QString Keychain::read(const Attrs &a, QString *error) {
         if (r.type() != QDBusMessage::ErrorMessage && !r.arguments().isEmpty()) return QString::fromUtf8(qdbus_cast<Secret>(r.arguments().at(0)).value);
     }
     return {};
+}
+void Keychain::ask(QObject *who, const Attrs &a, std::function<void(const QString &)> done) {
+    QPointer<QObject> w(who);
+    QThreadPool::globalInstance()->start([w, a, done] {
+        const QString v = read(a);
+        QMetaObject::invokeMethod(qApp, [w, v, done] { if (w) done(v); }, Qt::QueuedConnection);
+    });
+}
+void Keychain::keep(const QString &label, const Attrs &a, const QString &secret) {
+    QThreadPool::globalInstance()->start([label, a, secret] { write(label, a, secret); });
 }
 bool Keychain::write(const QString &label, const Attrs &a, const QString &secret, QString *error) {
     const QString s = session(error); if (s.isEmpty()) return false;

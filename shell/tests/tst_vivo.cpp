@@ -223,6 +223,30 @@ private slots:
         QCOMPARE(l[1].toMap().value("name").toString(), QString("Mac Compartida"));
         QCOMPARE(l[1].toMap().value("canEject").toBool(), false);
     }
+    // Disco cifrado: cerrado sale con candado; abierto sale lo de dentro, que cuelga del mismo disco; el del sistema, nunca
+    void unidadesCifradas() {
+        const auto path = [](const char *p) { return QVariant::fromValue(QDBusObjectPath(p)); };
+        const auto drive = [](bool rem) { return DbusIfaces{{"org.freedesktop.UDisks2.Drive", {{"Removable", rem}, {"ConnectionBus", rem ? "usb" : ""}, {"CanPowerOff", rem}}}}; };
+        const auto luks = [&](const char *id, const char *d, const char *clear) {
+            return DbusIfaces{{"org.freedesktop.UDisks2.Block", {{"Drive", path(d)}, {"CryptoBackingDevice", path("/")}, {"IdUsage", "crypto"}, {"IdType", "crypto_LUKS"}, {"IdUUID", id}, {"Size", quint64(64000000000)}}},
+                              {"org.freedesktop.UDisks2.Encrypted", {{"CleartextDevice", path(clear)}}}}; };
+        const auto clear = [&](const char *id, const char *label, const char *back, const QByteArrayList &mp) {
+            return DbusIfaces{{"org.freedesktop.UDisks2.Block", {{"Drive", path("/")}, {"CryptoBackingDevice", path(back)}, {"IdUsage", "filesystem"}, {"IdType", "ext4"}, {"IdLabel", label}, {"IdUUID", id}, {"Size", quint64(63000000000)}}},
+                              {"org.freedesktop.UDisks2.Filesystem", {{"MountPoints", QVariant::fromValue(mp)}}}}; };
+        DbusObjects o;
+        o[QDBusObjectPath("/d/usb")] = drive(true); o[QDBusObjectPath("/d/dos")] = drive(true); o[QDBusObjectPath("/d/sis")] = drive(true); o[QDBusObjectPath("/d/int")] = drive(false);
+        o[QDBusObjectPath("/b/sdb1")] = luks("L1", "/d/usb", "/");
+        o[QDBusObjectPath("/b/sdc1")] = luks("L2", "/d/dos", "/b/dm0"); o[QDBusObjectPath("/b/dm0")] = clear("C2", "Copias BC OS", "/b/sdc1", {QByteArray("/run/media/ana/Copias\0", 22)});
+        o[QDBusObjectPath("/b/sdd2")] = luks("L3", "/d/sis", "/b/dm1"); o[QDBusObjectPath("/b/dm1")] = clear("C3", "sistema", "/b/sdd2", {QByteArray("/\0", 2)});
+        o[QDBusObjectPath("/b/sda3")] = luks("L4", "/d/int", "/");
+        const QVariantList l = Volumes::read(o, {});
+        QCOMPARE(l.size(), 2);
+        const QVariantMap a = l[0].toMap(), b = l[1].toMap();
+        QCOMPARE(a.value("name").toString(), QString("Copias BC OS")); QCOMPARE(a.value("locked").toBool(), false);
+        QCOMPARE(a.value("drive").toString(), QString("/d/dos")); QCOMPARE(a.value("crypt").toString(), QString("/b/sdc1")); QVERIFY(a.value("mounted").toBool());
+        QCOMPARE(b.value("locked").toBool(), true); QCOMPARE(b.value("id").toString(), QString("/b/sdb1")); QCOMPARE(b.value("uuid").toString(), QString("L1")); QCOMPARE(b.value("mounted").toBool(), false);
+        QVERIFY(b.value("name").toString().startsWith("Disco cifrado"));
+    }
 };
 int main(int argc, char **argv) {
     qputenv("DBUS_SYSTEM_BUS_ADDRESS", qgetenv("DBUS_SESSION_BUS_ADDRESS"));
