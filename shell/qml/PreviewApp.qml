@@ -12,6 +12,7 @@ AppWindow {
     Behavior on sideT { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
     width: 980
     height: 680
+    minimumWidth: 740 + 2 * sh; minimumHeight: 420 + 2 * sh      // el nombre del archivo y los botones, sin pisarse
     titlebarHeight: 52
     edgeFade: !memories.up
     edgeBlur: view.contentY > 1 || !img.visible ? 1 : 0; Behavior on edgeBlur { NumberAnimation { duration: Theme.tFast } }
@@ -52,7 +53,7 @@ AppWindow {
         Column {
             x: 92 + Math.round(104 * win.sideT); anchors.verticalCenter: parent.verticalCenter
             Text { text: win.info ? win.info.name : qsTr("Vista previa"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold; width: Math.min(300, win.width - parent.x - 504); elide: Text.ElideMiddle }
-            Text { text: win.info ? win.info.size + (img.status === Image.Ready ? " · " + img.sourceSize.width + "×" + img.sourceSize.height : "") : ""; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
+            Text { text: win.info ? win.info.size + (img.status === Image.Ready ? " · " + img.sourceSize.width + "×" + img.sourceSize.height : "") : ""; color: Theme.textSecondary; width: Math.min(300, win.width - parent.x - 504); elide: Text.ElideRight; font.family: Theme.fontFamily; font.pixelSize: 11 }
         },
         // Botones agrupados en cápsulas de vidrio, como la barra de herramientas de macOS 27 (misma medida que Archivos)
         Row {
@@ -75,7 +76,7 @@ AppWindow {
                                 required property var modelData
                                 width: 34; height: 30; radius: 15; color: tools.mode === modelData.a ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22) : tm.pressed ? Theme.fillPressed : tm.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover)
                                 Behavior on color { ColorAnimation { duration: Theme.dur(Theme.durHover) } }
-                                Icon { anchors.centerIn: parent; name: modelData.i; size: 16; color: tools.mode === modelData.a ? Theme.accent : Theme.textPrimary }
+                                Icon { anchors.centerIn: parent; name: modelData.i; size: 16; color: tools.mode === modelData.a ? Theme.accentText : Theme.textPrimary }
                                 MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; onClicked: win.act(modelData.a) }
                                 Tip { text: modelData.t }
                             }
@@ -196,12 +197,8 @@ AppWindow {
         Rectangle {
             visible: win.info && (win.info.kind === "texto" || win.info.kind === "codigo")
             anchors.centerIn: parent; width: Math.min(parent.width - 60, 760); height: parent.height - 40; color: Theme.tone("#2A2A2C", "#FFFFFD"); radius: 4
-            // Hoja de papel iluminada: sombra en dos capas (contacto y difusa) y un leve degradado de luz de arriba abajo
-            Rectangle { z: -1; anchors.fill: parent; anchors.margins: -1; anchors.topMargin: 1; anchors.bottomMargin: -2; radius: 6; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.45 : 0.14) }
-            Rectangle { z: -2; anchors.fill: parent; anchors.margins: -6; anchors.topMargin: 0; anchors.bottomMargin: -12; radius: 10; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.22 : 0.06) }
-            Rectangle { anchors.fill: parent; radius: 4
-                        gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(1, 1, 1, Theme.dark ? 0.04 : 0) }
-                                             GradientStop { position: 1; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.06 : 0.025) } } }
+            // Hoja de papel, con la sombra de las ventanas más tenue (el papel, liso: el fundido del texto es de su mismo color)
+            ShadowFrame { z: -1; anchors.fill: parent; anchors.margins: -32; opacity: Theme.dark ? 0.6 : 0.35 }
             LongText { id: page; anchors.fill: parent; anchors.margins: 24; focus: visible
                        text: parent.visible && win.info ? Files.textPreview(win.info.path, 1000000) : "" }
             OverlayScroll { flick: page }
@@ -323,9 +320,9 @@ AppWindow {
         x: parent.width - width - 16; y: 12; width: 270; height: Math.round(tall)
         property real tall: hudBar.height + infoCol.height + 22
         Behavior on tall { enabled: infoPop.opacity === 1; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
-        Rectangle { anchors.fill: parent; anchors.topMargin: 6; anchors.margins: -2; radius: 12; color: Qt.rgba(0, 0, 0, 0.25); z: -1 }
+        ShadowFrame { z: -1; anchors.fill: parent; anchors.margins: -32; opacity: 0.6 }
         Rectangle {
-            anchors.fill: parent; radius: 10; color: Qt.rgba(0.11, 0.11, 0.13, 0.88)
+            anchors.fill: parent; radius: 10; color: Qt.rgba(0.11, 0.11, 0.13, 0.97)
             border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.14)
         }
         Item {
