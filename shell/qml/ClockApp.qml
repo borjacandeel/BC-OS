@@ -7,7 +7,7 @@ AppWindow {
     id: win
     width: 860
     height: 600
-    minimumWidth: 580 + 2 * sh
+    minimumWidth: 580 + 2 * sh; minimumHeight: 480 + 2 * sh       // en menos, los botones del temporizador quedan fuera
     titlebarHeight: 52
     title: qsTr("Reloj")
     property string tab: AppConfig.openArg === "cronometro" || AppConfig.openArg === "temporizador" ? AppConfig.openArg : "mundial"
@@ -15,7 +15,7 @@ AppWindow {
     property string drawn: tab
     onTabChanged: if (drawn !== tab) { const o = ["mundial", "cronometro", "temporizador"]; pageSw.run(o.indexOf(tab) > o.indexOf(drawn) ? 1 : -1) }
     Swap { id: pageSw; target: page; shift: 20; onSwap: win.drawn = win.tab }
-    readonly property color go: Theme.dark ? Theme.green : "#1E9E3E"          // en claro, el verde del sistema no se lee sobre blanco
+    readonly property color go: Theme.dark ? Theme.green : "#168035"          // en claro, el verde del sistema no se lee sobre blanco
     readonly property color wait: Theme.dark ? Theme.orange : "#C46A00"
     // Hora fija (--fixed-time) para capturas; si no, la actual
     function nowMs() { return AppConfig.fixedTime !== "" ? new Date(AppConfig.fixedTime).getTime() + (Date.now() - started) : Date.now() }
@@ -158,8 +158,12 @@ AppWindow {
         add: Transition { enabled: !kc.quiet; NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.tSlow } NumberAnimation { property: "scale"; from: 0.9; to: 1; duration: Theme.tSlow; easing: Theme.springSmooth } }
         remove: Transition { enabled: !kc.quiet; NumberAnimation { property: "opacity"; to: 0; duration: Theme.tFast } NumberAnimation { property: "scale"; to: 0.9; duration: Theme.tFast } }
         displaced: Transition { enabled: !kc.quiet; NumberAnimation { properties: "x,y"; duration: Theme.tSlow; easing: Theme.springSmooth } NumberAnimation { properties: "opacity,scale"; to: 1; duration: Theme.tFast } }
-        anchors.fill: parent; anchors.margins: 24
-        cellWidth: Math.floor(width / Math.max(1, Math.floor(width / 200))); cellHeight: 240
+        // Con muchas ciudades se desplaza bajo la barra y se funde en los bordes (se partía contra el filo de la ventana)
+        anchors.fill: parent; leftMargin: 24; rightMargin: 24; topMargin: 24; bottomMargin: 8; clip: contentHeight > height - 32
+        EdgeFade { flick: worldGrid; visible: worldGrid.visible }
+        OverlayScroll { flick: worldGrid }
+        readonly property real roomW: width - 48
+        cellWidth: Math.floor(roomW / Math.max(1, Math.floor(roomW / 200))); cellHeight: 240
         model: kc.model
         delegate: Item {
             required property string k
@@ -323,9 +327,13 @@ AppWindow {
         Column {
             width: 220; spacing: 6
             Text { text: qsTr("Añadir ciudad"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.DemiBold }
+            // Dentro de un Item propio: la barra de desplazamiento y el fundido pasan a ser hermanos de la lista, y en la columna
+            // ocupaban otro tanto (el globo salía el doble de alto, por fuera de la ventana)
+            Item { width: parent.width; height: 260
             ListView {
                 id: cityList
-                width: parent.width; height: 260; clip: true
+                anchors.fill: parent; clip: true
+                EdgeFade { flick: cityList; color: Theme.tone(Qt.rgba(0.16, 0.16, 0.18, 1), Qt.rgba(0.98, 0.98, 0.99, 1)) }
                 OverlayScroll { flick: cityList }
                 model: win.catalog.filter(c => !win.cities.some(x => x.z === c.z))
                 delegate: Rectangle {
@@ -334,6 +342,7 @@ AppWindow {
                     Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: modelData.n; color: chm.containsMouse ? "white" : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
                     MouseArea { id: chm; anchors.fill: parent; hoverEnabled: true; onClicked: { win.addCity(modelData); cityPop.hide() } }
                 }
+            }
             }
         }
     }

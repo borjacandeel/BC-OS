@@ -8,7 +8,7 @@ AppWindow {
     sidebarWidth: 240
     width: 980
     height: 620
-    minimumWidth: 720 + 2 * sh
+    minimumWidth: 770 + 2 * sh; minimumHeight: 420 + 2 * sh      // en menos no caben los botones y el buscador, ni el globo de letra
     titlebarHeight: 52
     title: qsTr("Notas")
     property string folder: "notas"           // notas | eliminadas
