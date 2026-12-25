@@ -27,6 +27,7 @@ target_link_libraries(bcrender PUBLIC Qt6::Core Qt6::Gui Qt6::Quick Qt6::DBus)
 
 qt_add_executable(bc-shell src/main.cpp src/photos.h src/photos.cpp src/photoedit.h src/photoedit.cpp src/burstmouse.h src/dragtrack.h src/nightlight.h src/nightlight.cpp src/roundview.h src/roundview.cpp src/shadowframe.h src/shadowframe.cpp src/capslock.h src/miniprovider.h src/miniprovider.cpp src/iconshape.cpp src/launcher.h src/launcher.cpp src/espera.h src/espera.cpp src/filebrowser.h src/filebrowser.cpp
     src/camera.h src/camera.cpp src/camfx.h src/camfx.cpp
+    src/html/page.h src/htmlview.h src/htmlview.cpp src/mime.h src/mime.cpp src/db.h src/db.cpp src/mailstore.h src/mailstore.cpp
     src/passwords.h src/passwords.cpp src/otp.h src/otp.cpp src/qrcode.h src/qrcode.cpp src/firefoxdata.h src/firefoxdata.cpp src/keychain.h src/keychain.cpp src/pamauth.h src/pamauth.cpp src/systemstatus.h src/systemstatus.cpp src/sysbus.h src/sysbus.cpp src/mpris.h src/mpris.cpp src/volumes.h src/volumes.cpp src/pointer.h src/pointer.cpp src/proc.h src/ipp.h src/ipp.cpp src/printers.h src/printers.cpp src/vpn.h src/vpn.cpp src/backup.h src/backup.cpp src/firewall.h src/firewall.cpp src/peek.h src/peek.cpp src/pulse.h src/pulse.cpp
     src/notifications.h src/notifications.cpp src/sysmonitor.h src/sysmonitor.cpp src/appindex.h src/appindex.cpp src/packagestore.h src/packagestore.cpp
     src/swaycontrol.h src/swaycontrol.cpp src/sessionlist.h src/sessionlist.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/updatechecker.h src/updatechecker.cpp src/layerhelper.h src/layerhelper.cpp src/shellcontrol.h src/shellcontrol.cpp src/imagelab.h src/imagelab.cpp src/photos.h src/photos.cpp src/photoedit.h src/photoedit.cpp src/tinynet.h src/tinynet.cpp src/polkitagent.h src/polkitagent.cpp src/fingerprints.h src/fingerprints.cpp src/nearbyshare.h src/nearbyshare.cpp src/audiotags.h src/audiotags.cpp src/coverprovider.h src/coverprovider.cpp src/glassprovider.h src/glassprovider.cpp src/genieitem.h src/minimonth.h src/genieitem.cpp src/geniemesh.h src/geniemesh.cpp src/fileindex.h src/fileindex.cpp src/desktopdata.h src/desktopdata.cpp src/agenda.h src/agenda.cpp src/accounts.h src/accounts.cpp src/ical.h src/ical.cpp src/icalmap.cpp src/installer.h src/installer.cpp src/portal.h src/portal.cpp src/weather.h src/weather.cpp)
@@ -271,6 +272,23 @@ add_test(NAME contrasenas COMMAND tst_claves)
 qt_add_executable(tst_camara tests/tst_camara.cpp src/camera.h src/camera.cpp src/camfx.h src/camfx.cpp src/photoedit.h src/photoedit.cpp src/imagelab.h src/imagelab.cpp src/tinynet.h src/tinynet.cpp)
 target_link_libraries(tst_camara PRIVATE Qt6::Core Qt6::Gui Qt6::Quick Qt6::Test ${CMAKE_DL_LIBS})
 add_test(NAME camara COMMAND tst_camara)
+# Mensajes con formato (Correo): litehtml va en un módulo aparte, que solo se carga al abrir el primero
+find_package(litehtml CONFIG QUIET)
+if(litehtml_FOUND)
+    qt_add_library(bc-html MODULE src/html/lite.cpp src/html/page.h)
+    set_target_properties(bc-html PROPERTIES PREFIX "" OUTPUT_NAME bc-html CXX_STANDARD 20 AUTOMOC OFF)
+    target_link_libraries(bc-html PRIVATE Qt6::Core Qt6::Gui litehtml)
+    find_path(LITEHTML_INC litehtml/html.h)
+    target_include_directories(bc-html SYSTEM PRIVATE ${LITEHTML_INC})
+    target_link_options(bc-html PRIVATE -Wl,--no-undefined)
+    install(TARGETS bc-html LIBRARY DESTINATION lib/bc)
+else()
+    message(WARNING "litehtml no encontrado: Correo enseñará los mensajes con el formato básico de Qt")
+endif()
+qt_add_executable(tst_html tests/tst_html.cpp src/html/page.h src/htmlview.h src/htmlview.cpp)
+target_link_libraries(tst_html PRIVATE Qt6::Core Qt6::Gui Qt6::Quick Qt6::Network Qt6::Test)
+add_test(NAME html COMMAND tst_html)
+
 # Correo: mensajes MIME, IMAP y SMTP (contra un servidor de juguete), base local, conversaciones y búsqueda
 qt_add_executable(tst_correo tests/tst_correo.cpp src/mailsync.h src/mailsync.cpp src/mailstore.h src/mailstore.cpp src/db.h src/db.cpp src/imap.h src/imap.cpp src/mime.h src/mime.cpp)
 target_link_libraries(tst_correo PRIVATE Qt6::Core Qt6::Network Qt6::Test ${CMAKE_DL_LIBS})
