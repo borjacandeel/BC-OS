@@ -12,13 +12,14 @@ Item {
     property alias spacing: col.spacing
     property bool open: true
     property bool arrive: false         // nace plegado y se abre
+    property bool still: false          // cambia sin moverse (mientras se cambia de ficha: still: ficha.running)
     property bool cut: true             // recortar mientras se mueve (no, con piezas sueltas de vidrio: se apagan antes de solaparse)
     property real gap: parent && parent.spacing !== undefined ? parent.spacing : 0
     readonly property bool moving: t > 0 && t < 1
     property bool born: false
     property bool live: false
     property real t: open && (born || !arrive) ? 1 : 0
-    Behavior on t { enabled: d.live && d.parent !== null && d.parent.visible; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
+    Behavior on t { enabled: d.live && !d.still && d.parent !== null && d.parent.visible; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
     Component.onCompleted: { live = true; born = true }
     width: parent ? parent.width : 0
     height: Math.round(t * (col.height + gap) - gap)

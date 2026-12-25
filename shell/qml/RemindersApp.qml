@@ -181,7 +181,7 @@ AppWindow {
     titlebarContent: [
         Row {
             anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter; spacing: 6
-            ToolBtn { id: moreBtn; icon: "view-more-symbolic"; visible: win.cur !== null || win.drawn === "hecho"; on: ctx.up && ctx.cb === win.more
+            ToolBtn { id: moreBtn; icon: "view-more-symbolic"; shown: win.cur !== null || win.drawn === "hecho"; on: ctx.up && ctx.cb === win.more
                       onClicked: ctx.drop(moreBtn, win.cur ? [{ label: qsTr("Ver completados"), checked: win.showDone, cmd: "done" }, { label: qsTr("Ordenar por"), items: [["", qsTr("Manualmente")], ["fecha", qsTr("Fecha")], ["prio", qsTr("Prioridad")], ["titulo", qsTr("Título")]].map(x => ({ label: x[1], checked: win.sort === x[0], cmd: "sort:" + x[0] })) }, win.sepr,
                                                                       { label: qsTr("Editar la lista…"), cmd: "edit" }, { label: qsTr("Borrar los completados…"), cmd: "clear", disabled: win.doneHere === 0 }]
                                                                    : [{ label: qsTr("Borrar los completados…"), cmd: "clear", disabled: win.doneHere === 0 }], win.more, true) }
@@ -230,7 +230,7 @@ AppWindow {
                             width: (win.sidebarWidth - 28) / 2; height: 66; radius: 12; opacity: Theme.edge(sf, y, height)
                             color: on ? modelData.c : tm.containsMouse ? Theme.tone(Qt.rgba(1, 1, 1, 0.13), "white") : Theme.tone(Qt.rgba(1, 1, 1, 0.09), Qt.rgba(1, 1, 1, 0.8))
                             Behavior on color { ColorAnimation { duration: Theme.tFast } }
-                            scale: tm.pressed ? 0.97 : 1; Behavior on scale { NumberAnimation { duration: Theme.tPress } }
+                            scale: tm.pressed ? 0.97 : 1; Behavior on scale { NumberAnimation { duration: Theme.tPress; easing.type: Easing.OutCubic } }
                             Rectangle { x: 9; y: 9; width: 28; height: 28; radius: 14; color: tile.on ? "white" : tile.modelData.c; Behavior on color { ColorAnimation { duration: Theme.tFast } }
                                         Icon { anchors.centerIn: parent; name: tile.modelData.i; size: 16; color: tile.on ? tile.modelData.c : "white"; Behavior on color { ColorAnimation { duration: Theme.tPress } } } }
                             TextFade { visible: tile.modelData.k !== "hecho"; anchors.right: parent.right; anchors.rightMargin: 11; y: 7; align: Text.AlignRight; text: win.counts[tile.modelData.k] || 0; color: tile.on ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.displayFor(22); font.pixelSize: 22; font.letterSpacing: Theme.track(22); font.weight: Font.Bold }
@@ -498,7 +498,7 @@ AppWindow {
         Item {
             visible: opacity > 0; opacity: win.drag && win.dropAt >= 0 ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tPress } }
             x: 50 + (win.dropIn ? 30 : 0); width: parent.width - x - 24; y: lv.y + win.dropY - 1; height: 2
-            Behavior on y { NumberAnimation { duration: Theme.tPress } } Behavior on x { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
+            Behavior on y { NumberAnimation { duration: Theme.tPress; easing.type: Easing.OutCubic } } Behavior on x { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
             Rectangle { x: 3; width: parent.width - 3; height: 2; radius: 1; color: Theme.accent }
             Rectangle { x: -4; y: -3; width: 8; height: 8; radius: 4; color: Theme.clear; border.width: 2; border.color: Theme.accent }
         }

@@ -123,7 +123,7 @@ Item {
                 width: 30; height: 30; radius: 15
                 color: pw.text.length > 0 ? Qt.rgba(1, 1, 1, 0.9) : goMa.containsMouse ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(1, 1, 1, 0.18)
                 scale: goMa.pressed ? 0.9 : 1
-                Behavior on scale { NumberAnimation { duration: Theme.tPress } }
+                Behavior on scale { NumberAnimation { duration: Theme.tPress; easing.type: Easing.OutCubic } }
                 Behavior on color { ColorAnimation { duration: Theme.tFast } }
                 // La flecha en claro y en oscuro, una encima de la otra: se funden a la vez que el botón
                 Item {

@@ -183,7 +183,7 @@ AppWindow {
         opacity: win.working ? 0.5 : 1
         Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
         scale: gbM.pressed ? 0.94 : 1
-        Behavior on scale { NumberAnimation { duration: Theme.tPress } }
+        Behavior on scale { NumberAnimation { duration: Theme.tPress; easing.type: Easing.OutCubic } }
         Word { id: g0; opacity: 1 - gb.t; text: qsTr("Obtener"); color: gb.onBanner ? "#0A64D6" : Theme.accentText; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
         Word { id: g1; opacity: gb.t; text: qsTr("Quitar"); color: gb.onBanner ? "#3C3C43" : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
         MouseArea { id: gbM; anchors.fill: parent; enabled: !win.working; hoverEnabled: true; onClicked: win.ask(gb.installed ? "remove" : "install", gb.pkg) }

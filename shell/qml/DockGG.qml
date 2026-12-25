@@ -338,7 +338,7 @@ Item {
             onXChanged: pub(); onWidthChanged: pub()
             Component.onCompleted: pub()
             scale: UiState.trashHover ? 1.18 : 1
-            Behavior on scale { NumberAnimation { duration: Theme.tFast } }
+            Behavior on scale { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic } }
             onActivated: dock.launch("papelera", qsTr("Papelera"))
             onContext: (p) => UiState.openContextMenu([{ label: qsTr("Abrir"), cmd: "bc:trash:open" }, { label: qsTr("Vaciar papelera…"), cmd: "bc:trash:empty" }], p)
         }

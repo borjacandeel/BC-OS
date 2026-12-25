@@ -207,7 +207,7 @@ AppWindow {
         anchors.fill: parent
         TabularText {
             anchors.horizontalCenter: parent.horizontalCenter; y: 40
-            text: win.fmt(win.swMs, true); color: Theme.textPrimary
+            text: win.fmt(win.swMs, true); soft: !win.swRunning; color: Theme.textPrimary
             font.family: Theme.displayFor(86); font.pixelSize: 86; font.letterSpacing: Theme.track(86); font.weight: Font.Light
         }
         Row {
@@ -238,7 +238,7 @@ AppWindow {
                 Behavior on ink { ColorAnimation { duration: Theme.tBase } }
                 Line { width: parent.width }
                 Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Vuelta %1").arg(lap.k); color: parent.ink; font.family: Theme.fontFamily; font.pixelSize: 14 }
-                TabularText { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: win.fmt(lap.modelData, true); color: lap.ink; font.family: Theme.fontFamily; font.pixelSize: 14 }
+                TabularText { soft: false; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: win.fmt(lap.modelData, true); color: lap.ink; font.family: Theme.fontFamily; font.pixelSize: 14 }
             }
         }
     }

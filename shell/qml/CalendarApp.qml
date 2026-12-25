@@ -285,9 +285,16 @@ AppWindow {
             readonly property date d: new Date(mm.month.getFullYear(), mm.month.getMonth(), row * 7 + col - mm.first + 1)
             anchors.fill: parent; hoverEnabled: true; onClicked: if (ok) mm.picked(d)
             Rectangle {
-                opacity: mma.containsMouse && mma.ok && mma.d.toDateString() !== win.today.toDateString() ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: Theme.tPress } }
-                x: (mma.col + 0.5) * mm.cw - width / 2; y: (mm.heads ? mm.rh : 0) + (mma.row + 0.5) * mm.rh - height / 2
+                id: spot
+                readonly property bool lit: mma.containsMouse && mma.ok && mma.d.toDateString() !== win.today.toDateString()
+                property point at: Qt.point(0, 0)           // donde estaba: al salir se apaga ahí, y de un día a otro se desliza
+                readonly property int cell: lit ? mma.row * 7 + mma.col : -1
+                onCellChanged: if (cell >= 0) at = Qt.point((mma.col + 0.5) * mm.cw - width / 2, (mm.heads ? mm.rh : 0) + (mma.row + 0.5) * mm.rh - height / 2)
+                opacity: lit ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                x: at.x; y: at.y
+                Behavior on x { enabled: spot.opacity > 0; NumberAnimation { duration: Theme.tPress; easing.type: Easing.OutCubic } }
+                Behavior on y { enabled: spot.opacity > 0; NumberAnimation { duration: Theme.tPress; easing.type: Easing.OutCubic } }
                 width: Math.min(mm.rh - 4, mm.cw - 2); height: width; radius: width / 2; color: Theme.fillHover
             }
         }
@@ -485,7 +492,7 @@ AppWindow {
         property real px: 0
         property real py: 0
         visible: !!win.drag; x: px - (win.drag ? win.drag.ox : 0); y: py - (win.drag ? win.drag.oy : 0); width: win.drag ? win.drag.w : 0; height: 17; z: 20; scale: win.drag ? 1.03 : 1
-        Behavior on scale { NumberAnimation { duration: Theme.tFast } }
+        Behavior on scale { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic } }
         readonly property color c: win.drag ? win.drag.ev.color : "transparent"
         Rectangle { x: 1; y: 3; width: parent.width - 2; height: 18; radius: 9; color: Qt.rgba(0, 0, 0, 0.22) }
         Rectangle { x: 3; width: parent.width - 6; height: 17; radius: 8.5; color: Qt.tint(Theme.windowBg, Qt.rgba(dp.c.r, dp.c.g, dp.c.b, 0.6)) }
@@ -772,7 +779,7 @@ AppWindow {
                         readonly property int from: o ? Math.max(0, o.s) : 0
                         x: o ? tv.cx(o.col) + 2 : 0; width: tv.cw - 7; y: 6 + from / 60 * tv.hh + 1; height: o ? Math.max(18, Math.min(1440 - from, o.dur - (from - o.s)) / 60 * tv.hh - 2) : 0
                         label: o ? win.hm(o.s) + " – " + win.hm(o.s + o.dur) : ""
-                        Behavior on y { enabled: !!hoursIt.mv && !hoursIt.mv.size; NumberAnimation { duration: Theme.tPress } }
+                        Behavior on y { enabled: !!hoursIt.mv && !hoursIt.mv.size; NumberAnimation { duration: Theme.tPress; easing.type: Easing.OutCubic } }
                         Behavior on x { enabled: !!hoursIt.mv; NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
                     }
                     // El que se está escribiendo

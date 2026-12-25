@@ -186,7 +186,7 @@ AppWindow {
                     readonly property bool on: Camera.effect === modelData
                     width: 104; height: 100
                     Rectangle { x: -1; y: 5; width: 106; height: 72; radius: 13; color: "transparent"; border.width: 2; border.color: "white"; opacity: fxi.on ? 1 : 0; scale: fxi.on ? 1 : 0.94; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSnappy } } }
-                    CameraView { x: 3; y: 9; width: 98; height: 64; radius: 9; sample: true; effect: fxi.modelData; source: tray.visible ? Camera : null; scale: fxm.pressed ? 0.95 : 1; Behavior on scale { NumberAnimation { duration: Theme.tFast } } }
+                    CameraView { x: 3; y: 9; width: 98; height: 64; radius: 9; sample: true; effect: fxi.modelData; source: tray.visible ? Camera : null; scale: fxm.pressed ? 0.95 : 1; Behavior on scale { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic } } }
                     TextFade { y: 81; width: parent.width; elide: Text.ElideRight; text: win.names[fxi.modelData] || fxi.modelData; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: fxi.on ? Font.Bold : Font.Medium; color: fxi.on ? "white" : Qt.rgba(1, 1, 1, 0.75); Behavior on color { ColorAnimation { duration: Theme.tPress } } }
                     MouseArea { id: fxm; anchors.fill: parent; onClicked: Camera.effect = fxi.modelData }
                     KeyFocus { name: win.names[fxi.modelData] || ""; on: fxi.on; onPress: Camera.effect = fxi.modelData }
@@ -245,7 +245,7 @@ AppWindow {
                 Rectangle { anchors.fill: parent; anchors.margins: -2; radius: 14; color: "white"; opacity: pic.ready ? 0.95 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } } }
                 CameraView { id: pic; anchors.fill: parent; radius: 12; sample: true }
                 Icon { visible: win.lastVideo && pic.ready; anchors.centerIn: parent; name: "media-playback-start-symbolic"; size: 20; color: "white" }
-                scale: thM.pressed ? 0.94 : 1; Behavior on scale { NumberAnimation { duration: Theme.tFast } }
+                scale: thM.pressed ? 0.94 : 1; Behavior on scale { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic } }
                 SequentialAnimation { id: popA; NumberAnimation { target: thumb; property: "scale"; to: 1.12; duration: Theme.tFast } NumberAnimation { target: thumb; property: "scale"; to: 1; duration: Theme.tBase; easing: Theme.springBouncy } }
                 MouseArea { id: thM; anchors.fill: parent; onClicked: win.openLast() }
                 KeyFocus { name: qsTr("Ver la última"); onPress: win.openLast() }

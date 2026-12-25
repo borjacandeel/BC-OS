@@ -26,17 +26,25 @@ Row {
         if (wrap) { const span = to - from + stepSize; v = from + ((((v - from) % span) + span) % span) }
         v = Math.max(from, Math.min(to, Math.round(v / stepSize) * stepSize))
         v = Number(v.toFixed(decimals))
-        if (v !== value) { value = v; edited(v) }
+        if (v !== value) { stepping = true; value = v; stepping = false; edited(v) }
         field.text = text(value)
     }
     function step(n) { set(value + n * stepSize) }
-    onValueChanged: if (!field.activeFocus) field.text = text(value)
+    property bool stepping: false
+    onValueChanged: if (!field.activeFocus || stepping) { const t = text(value); if (t !== field.text) { was.text = field.text; turn.restart(); field.text = t } }
+    // La cifra nueva entra mientras se apaga la de antes (al escribirla, no)
+    ParallelAnimation {
+        id: turn
+        NumberAnimation { target: was; property: "opacity"; from: 1; to: 0; duration: Theme.tFast; easing.type: Easing.OutQuad }
+        NumberAnimation { target: field; property: "opacity"; from: 0; to: 1; duration: Theme.tFast; easing.type: Easing.OutQuad }
+    }
 
     Rectangle {
         width: st.fieldWidth; height: 24; radius: 6
         color: Theme.tone(Qt.rgba(1, 1, 1, 0.08), "white")
         border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.11), Qt.rgba(0, 0, 0, 0.12))
         FieldInset { radius: parent.radius; focused: field.activeFocus }
+        Text { id: was; anchors.fill: field; opacity: 0; visible: opacity > 0; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; color: field.color; font: field.font }
         TextInput {
             id: field
             cursorDelegate: TextCursor {}

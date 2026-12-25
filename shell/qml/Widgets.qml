@@ -67,7 +67,7 @@ Column {
                 Text { text: modelData.n; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
                 Rectangle { x: 70; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 70; height: 8; radius: 4; color: Qt.rgba(1, 1, 1, 0.12)
                             Rectangle { width: parent.width * Math.max(0, Math.min(1, modelData.f)); height: parent.height; radius: 4; color: modelData.c
-                                        Behavior on width { NumberAnimation { duration: Theme.tSlow } } } }
+                                        Behavior on width { NumberAnimation { duration: Theme.tSlow; easing.type: Easing.OutCubic } } } }
             }
         }
     }

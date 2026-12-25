@@ -14,6 +14,9 @@ Item {
     property int elide: Text.ElideNone  // con elide o wrap, el ancho lo pone quien lo usa
     property int wrap: Text.NoWrap
     property int lines: 1000
+    property int least: 10             // con fit, lo menos que encoge
+    property bool tabular: false       // cifras de ancho fijo
+    property bool low: false           // pegado abajo en vez de centrado (cifras grandes que encogen)
     property int time: Theme.tFast
     property bool quiet: false          // mientras valga true, cambia sin fundir (al reutilizar una fila)
     readonly property bool bound: elide !== Text.ElideNone || wrap !== Text.NoWrap
@@ -32,24 +35,32 @@ Item {
     property int wa: Font.Normal
     property int wb: Font.Normal
     property bool ready: false
+    property Item last: null
+    readonly property bool still: now.opacity === 1
+    onStillChanged: if (still) put()
     onTextChanged: put()
     onFontChanged: put()
     function put() {
         const w = font.weight
         if (!ready || (text === (second ? b : a) && w === (second ? wb : wa))) return
         if (!visible || quiet || Theme.reduced) { if (second) { b = text; wb = w } else { a = text; wa = w } return }
-        now.last = now.width; ld.active = true
+        if (now.opacity < 1 && last !== null) {          // otro cambio a medio fundido: si el nuevo aún no se ve, se cambia ahí; si ya se ve, espera
+            if (now.opacity < 0.25) { if (second) { b = text; wb = w } else { a = text; wa = w } }
+            return
+        }
+        last = now; now.last = now.width; ld.active = true
         if (second) { a = text; wa = w; second = false } else { b = text; wb = w; second = true }
     }
     Component.onCompleted: { a = text; wa = font.weight; ready = true }
     component Side: Text {
         readonly property bool mine: f.now === this
         property real last: 0            // el que se va conserva su ancho: no se parte mientras se apaga
-        anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+        anchors.verticalCenter: parent && !f.low ? parent.verticalCenter : undefined; anchors.bottom: parent && f.low ? parent.bottom : undefined
+        Component.onCompleted: if (f.tabular) Theme.tabular(this)
         width: f.fit > 0 ? f.fit : !f.bound ? implicitWidth : mine ? f.width : last
         x: f.align === Text.AlignLeft ? 0 : f.align === Text.AlignRight ? f.width - width : (f.width - width) / 2
         horizontalAlignment: f.align; elide: f.elide; wrapMode: f.wrap; maximumLineCount: f.lines
-        fontSizeMode: f.fit > 0 ? Text.HorizontalFit : Text.FixedSize; minimumPixelSize: 10
+        fontSizeMode: f.fit > 0 ? Text.HorizontalFit : Text.FixedSize; minimumPixelSize: f.least
         color: f.color; visible: opacity > 0
         font.family: f.font.family; font.pixelSize: f.font.pixelSize > 0 ? f.font.pixelSize : 13; font.letterSpacing: f.font.letterSpacing; font.italic: f.font.italic; font.strikeout: f.font.strikeout; font.underline: f.font.underline
         Behavior on opacity { NumberAnimation { duration: f.time; easing.type: Easing.OutQuad } }

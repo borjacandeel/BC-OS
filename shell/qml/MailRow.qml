@@ -32,7 +32,7 @@ Item {
     readonly property real reach: width * 0.52
     Rectangle {
         visible: li.dx > 0; x: 8; y: 2; height: parent.height - 5; width: Math.max(0, li.dx - 6); radius: 10; color: Theme.blue; clip: true
-        Icon { anchors.verticalCenter: parent.verticalCenter; x: Math.max(14, parent.width / 2 - 10); name: li.r.unread ? "mail-read-symbolic" : "mail-unread-symbolic"; size: 20; color: "white"; scale: Math.min(1, li.dx / 60) }
+        IconFade { anchors.verticalCenter: parent.verticalCenter; x: Math.max(14, parent.width / 2 - 10); name: li.r.unread ? "mail-read-symbolic" : "mail-unread-symbolic"; size: 20; color: "white"; scale: Math.min(1, li.dx / 60) }
     }
     Row {
         visible: li.dx < 0; anchors.right: parent.right; anchors.rightMargin: 9; y: 2; height: parent.height - 5; spacing: 4; layoutDirection: Qt.RightToLeft

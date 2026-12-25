@@ -13,7 +13,8 @@ Item {
     property bool busy: false           // lo nuevo aún se está creando (Loader asíncrono): entra cuando acabe
     property int dir: 0
     property bool waiting: false
-    readonly property bool running: leave.running || enter.running || waiting
+    property bool changing: false       // mientras se cambia: lo que lleve su propia animación (Desplegable.still) va directo
+    readonly property bool running: leave.running || enter.running || waiting || changing
     readonly property bool leaving: leave.running       // aún se ve lo de antes
     signal swap()
     visible: false; width: 0; height: 0
@@ -25,12 +26,12 @@ Item {
     function run(d) {
         dir = d || 0
         if (Theme.reduced || !target) { change(); return }
-        if (waiting) { swap(); return }
+        if (waiting) { changing = true; swap(); changing = false; return }
         enter.stop()
         if (!leave.running) leave.start()
     }
     function now(d) { if (target) { leave.stop(); enter.stop(); dir = d || 0; target.opacity = 0; change() } }     // cambia ya; solo entra lo nuevo
-    function change() { swap(); if (busy) { target.opacity = 0; waiting = true } else come() }
+    function change() { changing = true; swap(); changing = false; if (busy) { target.opacity = 0; waiting = true } else come() }
     function come() {
         waiting = false
         tr.x = vertical ? 0 : shift * dir; tr.y = vertical ? shift * dir : 0

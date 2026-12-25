@@ -17,6 +17,8 @@ Item {
     onSubjectChanged: if (subject) cut = subject
     property var steps: []                // versiones con borrados, para deshacer
     property real brush: 26               // radio del pincel en puntos de pantalla
+    property bool brushHeld: false        // se arrastra el regulador: el tamaño va con el dedo; si no, llega solo
+    Behavior on brush { enabled: !t.brushHeld; NumberAnimation { duration: Theme.tBase; easing.type: Easing.OutCubic } }
     property string message: ""
     readonly property alias busy: lab.busy
     readonly property bool canRead: lab.canRead
@@ -26,8 +28,8 @@ Item {
         id: lab
         onTextReady: (p, w) => { if (p !== t.path || t.mode !== "text") return; t.words = t.level(w); if (w.length === 0) t.say(qsTr("No se ha encontrado texto en esta imagen")) }
         onSubjectReady: (p, c, g, b) => { if (p !== t.path || t.mode !== "subject") return; t.subject = { cutout: c, glow: g, x: b.x, y: b.y, w: b.width, h: b.height }; sweep.restart() }
-        onErased: (p, r) => { if (p !== t.path) return; t.steps = t.steps.concat([r]); stroke = []; ink.requestPaint(); t.edited(r) }
-        onFailed: (p, m) => { t.stroke = []; ink.requestPaint(); t.say(m); if (t.mode !== "erase") t.mode = "" }
+        onErased: (p, r) => { if (p !== t.path) return; t.steps = t.steps.concat([r]); inkOut.restart(); t.edited(r) }
+        onFailed: (p, m) => { inkOut.restart(); t.say(m); if (t.mode !== "erase") t.mode = "" }
     }
     function say(m) { message = m; msgT.restart() }
     Timer { id: msgT; interval: 3200; onTriggered: t.message = "" }
@@ -145,9 +147,12 @@ Item {
     Canvas {
         id: ink
         anchors.fill: parent; visible: t.mode === "erase"
-        opacity: lab.busy ? pulse.v : 0.75
-        QtObject { id: pulse; property real v: 0.75
+        opacity: pulse.v * pulse.k
+        QtObject { id: pulse; property real v: 0.75; property real k: 1
                    SequentialAnimation on v { running: lab.busy && t.mode === "erase"; loops: Animation.Infinite; NumberAnimation { to: 0.35; duration: 420; easing.type: Easing.InOutSine } NumberAnimation { to: 0.75; duration: 420; easing.type: Easing.InOutSine } } }
+        // Lo pintado se apaga mientras aparece la foto retocada
+        NumberAnimation { id: inkOut; target: pulse; property: "k"; to: 0; duration: Theme.tBase; easing.type: Easing.OutQuad; onFinished: { t.stroke = []; ink.requestPaint(); fresh.start() } }
+        Timer { id: fresh; interval: 50; onTriggered: { pulse.k = 1; pulse.v = 0.75 } }
         onPaint: {
             const c = getContext("2d"); c.clearRect(0, 0, width, height)
             const p = t.stroke; if (p.length < 2) return
@@ -161,11 +166,11 @@ Item {
         id: ema
         anchors.fill: parent; enabled: t.mode === "erase" && !lab.busy; hoverEnabled: t.mode === "erase"; preventStealing: true
         cursorShape: Qt.BlankCursor
-        onPressed: (m) => { t.stroke = [m.x / width, m.y / height]; ink.requestPaint() }
+        onPressed: (m) => { inkOut.stop(); fresh.stop(); pulse.k = 1; pulse.v = 0.75; t.stroke = [m.x / width, m.y / height]; ink.requestPaint() }
         onPositionChanged: (m) => { if (!pressed) return; t.stroke = t.stroke.concat([m.x / width, m.y / height]); ink.requestPaint() }
         onReleased: if (t.stroke.length) lab.erase(t.path, [{ r: t.brush / width, pts: t.stroke }])
         onWheel: (w) => t.brush = Math.max(6, Math.min(90, t.brush + (w.angleDelta.y > 0 ? 3 : -3)))
-        Rectangle { visible: ema.containsMouse && ema.enabled; x: ema.mouseX - t.brush; y: ema.mouseY - t.brush; width: 2 * t.brush; height: width; radius: t.brush; color: Qt.rgba(1, 1, 1, 0.12); border.width: 1.5; border.color: "white" }
+        Rectangle { visible: opacity > 0; opacity: ema.containsMouse && ema.enabled ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } x: ema.mouseX - t.brush; y: ema.mouseY - t.brush; width: 2 * t.brush; height: width; radius: t.brush; color: Qt.rgba(1, 1, 1, 0.12); border.width: 1.5; border.color: "white" }
     }
     Component.onDestruction: lab.discard()
 }

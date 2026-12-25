@@ -25,6 +25,8 @@ AppWindow {
     readonly property bool newestTop: ui.newestTop !== false
     readonly property real zoom: ui.zoom || 1
     readonly property bool none: Mail.accounts.length === 0
+    property real lit: none ? 0 : 1         // al quitar la última cuenta o poner la primera, un estado se funde con el otro
+    Behavior on lit { enabled: win.mine; NumberAnimation { duration: Theme.tSlow; easing.type: Easing.OutQuad } }
 
     // ---- Qué se ve -------------------------------------------------------------------------------------------
     property string box: "entrada"
@@ -123,7 +125,7 @@ AppWindow {
     Timer { id: demo; interval: 120; onTriggered: { const d = AppConfig.demo; if (d.indexOf("correo-") !== 0) return; const n = 0; if (d === "correo-escribir") win.write({ to: [], subject: "" }); else if (d === "correo-buscar") find.text = "factura"; else { const r = Mail.list.at(n); if (r.key !== undefined) win.pick(r.key, 0); if (d === "correo-responder") reply2.start() } } }
     Timer { id: reply2; interval: 500; onTriggered: win.answer("responder") }
 
-    Keyed { id: accKeys; list: Mail.accounts; key: "id" }
+    Keyed { id: accKeys; list: Mail.accounts; key: "id"; linger: Theme.tSlow }
     Keyed { id: cardKeys; list: win.ids.map(i => ({ id: "" + i })); key: "id"; scope: () => "" + win.shown }
     component T: Text { color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
     component TF: TextFade { align: Text.AlignLeft; font.family: Theme.fontFamily; font.pixelSize: 13 }      // cambia fundiéndose (cifras, negrita de lo elegido)
@@ -194,7 +196,7 @@ AppWindow {
             ToolBtn { icon: "compose-symbolic"; onClicked: win.act("new"); Tip { text: qsTr("Mensaje nuevo") } }
         },
         Column {
-            x: win.sidebarWidth + 18; anchors.verticalCenter: parent.verticalCenter; opacity: win.none ? 0 : listBox.opacity; width: listCol.width - 118
+            x: win.sidebarWidth + 18; anchors.verticalCenter: parent.verticalCenter; opacity: win.lit * listBox.opacity; width: listCol.width - 118
             TF { width: parent.width; elide: Text.ElideRight; text: Mail.query !== "" ? qsTr("Resultados") : Mail.title(Mail.box); font.pixelSize: 15; font.weight: Font.Bold; font.letterSpacing: Theme.track(15) }
             TF { width: parent.width; elide: Text.ElideRight; color: Theme.textSecondary; font.pixelSize: 11; text: Mail.query !== "" ? (Mail.searching ? qsTr("Buscando también en el servidor…") : qsTr("%n mensaje(s)", "", Mail.list.count)) : Mail.onlyUnread ? qsTr("Filtrado por: no leídos") : win.countText() }
         }
@@ -233,10 +235,13 @@ AppWindow {
                 }
                 Repeater {
                     model: accKeys.model
-                    Column {
+                    Desplegable {
                         id: ac
                         required property string k
-                        readonly property var a: { for (const x of Mail.accounts) if (x.id === k) return x; return ({ boxes: [] }) }
+                        required property bool out
+                        open: !out; arrive: !accKeys.quiet; spacing: 0
+                        readonly property var kept: ({ a: { boxes: [] } })          // al quitarla, sigue diciendo lo mismo mientras se pliega
+                        readonly property var a: { for (const x of Mail.accounts) if (x.id === k) return kept.a = x; return kept.a }
                         width: tree.width
                         property Keyed keyed: Keyed { id: bk; list: ac.a.boxes || []; key: "key" }
                         Heading { t: ac.a.name || ""; k: ac.k; warn: !!ac.a.error; onMenuAsked: (src, x, y) => menu.at(src, x, y, win.accountItems(ac.a), (c) => win.accountDo(ac.a, c)); onWarned: accs.show(ac.k) }
@@ -334,7 +339,7 @@ AppWindow {
     // ---- Lista -----------------------------------------------------------------------------------------------
     Item {
         id: listCol
-        x: win.sidebarWidth; width: win.none ? parent.width - x : Math.max(290, Math.min(380, (win.width - 2 * win.sh) * 0.28)); height: parent.height; visible: !win.none
+        x: win.sidebarWidth; width: Math.max(290, Math.min(380, (win.width - 2 * win.sh) * 0.28)); height: parent.height; opacity: win.lit; visible: win.lit > 0; enabled: !win.none
         Line { vertical: true; anchors.right: parent.right; y: -win.titlebarHeight; height: parent.height + win.titlebarHeight }
         Item {
             id: scope
@@ -408,7 +413,7 @@ AppWindow {
     // ---- Lectura ---------------------------------------------------------------------------------------------
     Flickable {
         id: reader
-        x: listCol.x + listCol.width; width: parent.width - x; height: parent.height; visible: !win.none; contentHeight: Math.max(height, thread.height + 30); clip: true; boundsBehavior: Flickable.StopAtBounds
+        x: listCol.x + listCol.width; width: parent.width - x; height: parent.height; opacity: win.lit; visible: win.lit > 0; enabled: !win.none; contentHeight: Math.max(height, thread.height + 30); clip: true; boundsBehavior: Flickable.StopAtBounds
         OverlayScroll { flick: reader }
         MouseArea { width: reader.width; height: reader.contentHeight; onClicked: keys.forceActiveFocus() }
         Item {
@@ -446,7 +451,7 @@ AppWindow {
 
     // ---- Sin cuentas ------------------------------------------------------------------------------------------
     Column {
-        visible: win.none && win.mine; anchors.horizontalCenter: parent.horizontalCenter; anchors.horizontalCenterOffset: win.sidebarWidth / 2; y: Math.max(20, (parent.height - height) / 2 - 30); width: 380; spacing: 18
+        opacity: win.mine ? 1 - win.lit : 0; visible: opacity > 0; enabled: win.none; anchors.horizontalCenter: parent.horizontalCenter; anchors.horizontalCenterOffset: win.sidebarWidth / 2; y: Math.max(20, (parent.height - height) / 2 - 30); width: 380; spacing: 18
         Image { anchors.horizontalCenter: parent.horizontalCenter; width: 92; height: 92; sourceSize: Qt.size(92, 92); source: "qrc:/BCShell/apps/bc-mail.svg"; smooth: true }
         Column { width: parent.width; spacing: 6
                  T { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: qsTr("Tu correo, en un solo sitio"); font.family: Theme.displayFor(24); font.pixelSize: 24; font.letterSpacing: Theme.track(24); font.weight: Font.Bold }

@@ -21,7 +21,7 @@ AppWindow {
     property bool hidden: false
     property rect fromIcon: Qt.rect(0, 0, 0, 0)                                          // icono del que sale la vista rápida
     property real shown: ready ? 1 : 0
-    Behavior on shown { NumberAnimation { duration: Theme.tSlow } }
+    Behavior on shown { NumberAnimation { duration: Theme.tSlow; easing.type: Easing.OutCubic } }
     property string toast: ""
     readonly property bool ready: Backup.present && Backup.copies.length > 0
     readonly property var now: lists[id + "|" + rel]
@@ -222,7 +222,7 @@ AppWindow {
                     y: Math.round(line.height - 10 - index * line.step); height: here ? 3 : 2; radius: 1; antialiasing: false
                     width: (index === 0 ? 26 : 16) + 18 * near + (here ? 8 : 0)
                     color: here ? Theme.red : "white"; opacity: here ? 1 : 0.45 + 0.5 * near
-                    Behavior on width { NumberAnimation { duration: Theme.tFast } }
+                    Behavior on width { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic } }
                 }
             }
             // Meses: junto a su primera copia, si caben sin pisarse
@@ -264,7 +264,7 @@ AppWindow {
                        : !Backup.present ? (Backup.lastText !== "" ? qsTr("Última copia: %1").arg(Backup.lastText) : qsTr("Tus copias están en ese disco.")) : Backup.running ? Backup.summary : qsTr("La primera tarda más; después solo se copia lo que cambie.") }
             Item { width: 1; height: 6 }
             Rectangle { visible: Backup.present && Backup.running; anchors.horizontalCenter: parent.horizontalCenter; width: 280; height: 6; radius: 3; color: Qt.rgba(1, 1, 1, 0.18)
-                        Rectangle { width: Math.max(6, parent.width * (Backup.state.pct || 0) / 100); height: 6; radius: 3; color: Theme.accent; Behavior on width { NumberAnimation { duration: Theme.tSlow } } } }
+                        Rectangle { width: Math.max(6, parent.width * (Backup.state.pct || 0) / 100); height: 6; radius: 3; color: Theme.accent; Behavior on width { NumberAnimation { duration: Theme.tSlow; easing.type: Easing.OutCubic } } } }
             Pill { visible: !Backup.configured || (Backup.present && !Backup.running); anchors.horizontalCenter: parent.horizontalCenter; primary: true; text: Backup.configured ? qsTr("Hacer copia ahora") : qsTr("Elegir un disco…")
                    onClicked: { if (Backup.configured) Backup.start(); else { Launcher.run("bc-shell", ["--app", "settings", "--open", "copias"]); win.closeRequested() } } }
         }

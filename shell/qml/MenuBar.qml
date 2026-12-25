@@ -136,7 +136,7 @@ Item {
             onClicked: bar.expanded = !bar.expanded
             Icon { anchors.centerIn: parent; name: "menubar-overflow-symbolic"; size: Math.round((Theme.barIconPx - 2) * bar.s); color: bar.ink
                    rotation: bar.expanded ? 180 : 0
-                   Behavior on rotation { NumberAnimation { duration: Theme.d(Theme.durHover * 2) } } }
+                   Behavior on rotation { NumberAnimation { duration: Theme.d(Theme.durHover * 2); easing.type: Easing.OutCubic } } }
         }
         // Mosaico (función propia de BC OS, integrada como un icono de estado más). En Golden Gate solo se ve
         // mientras está activo, como la luna de Concentración; se activa desde el Centro de control.

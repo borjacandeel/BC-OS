@@ -293,7 +293,7 @@ Item {
     component Plate: Rectangle {
         property real t: 0
         anchors.horizontalCenter: parent.horizontalCenter; y: px(1); width: px(70); height: px(68); radius: px(8)
-        Behavior on t { NumberAnimation { duration: Theme.tFast } }
+        Behavior on t { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic } }
         visible: t > 0
         color: Qt.rgba(1, 1, 1, 0.16 * Math.min(1, t) + 0.12 * Math.max(0, t - 1)); border.width: 1
         border.color: Qt.rgba(1, 1, 1, 0.3 * Math.min(1, t) + 0.4 * Math.max(0, t - 1))

@@ -181,7 +181,7 @@ Item {
     property var hint: null
     onGuidingChanged: if (guiding) hint = guiding
     property real hintT: guiding ? 1 : 0
-    Behavior on hintT { NumberAnimation { duration: Theme.tFast } }
+    Behavior on hintT { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic } }
     Rectangle { opacity: root.hintT; visible: opacity > 0; x: root.hint ? root.hint.x : 0; y: root.hint ? root.hint.y : 0; width: root.hint ? root.hint.w : 0; height: root.hint ? root.hint.h : 0
                 Behavior on x { enabled: root.hintT > 0; NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
                 Behavior on y { enabled: root.hintT > 0; NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
@@ -267,7 +267,7 @@ Item {
                 Rectangle {
                     visible: modelData.hasValue; y: root.px(19); width: parent.width; height: root.px(4); radius: height / 2; color: Qt.rgba(Theme.label.r, Theme.label.g, Theme.label.b, 0.14)
                     Rectangle { width: parent.width * Math.max(0, Math.min(1, modelData.value)); height: parent.height; radius: parent.radius; color: Theme.label
-                                Behavior on width { NumberAnimation { duration: Theme.tBase } } }
+                                Behavior on width { NumberAnimation { duration: Theme.tBase; easing.type: Easing.OutCubic } } }
                 }
             }
         }

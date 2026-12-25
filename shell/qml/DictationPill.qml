@@ -52,7 +52,7 @@ Item {
             Rectangle {
                 anchors.centerIn: parent; width: 40; height: 40; radius: 20; scale: micM.pressed ? 0.92 : 1
                 color: p.live ? Theme.accent : Theme.fill
-                Behavior on color { ColorAnimation { duration: Theme.tBase } } Behavior on scale { NumberAnimation { duration: Theme.tFast } }
+                Behavior on color { ColorAnimation { duration: Theme.tBase } } Behavior on scale { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic } }
                 IconFade { anchors.centerIn: parent; name: p.lastError !== "" && p.shownNote !== "" && p.lastError !== "modelo" ? "microphone-sensitivity-muted-symbolic" : "audio-input-microphone-symbolic"; size: 20; color: p.live ? "white" : Theme.label; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
             }
             MouseArea { id: micM; anchors.fill: parent; onClicked: p.live ? Dictation.finish() : Dictation.begin() }

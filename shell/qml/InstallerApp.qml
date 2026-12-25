@@ -111,7 +111,7 @@ AppWindow {
                                 color: index === win.page ? Theme.accent : index < win.page ? Theme.textSecondary : Theme.off(Theme.textSecondary)
                                 border.width: 1; border.color: index > win.page ? Theme.textSecondary : Theme.off(Theme.textSecondary)
                                 Behavior on color { ColorAnimation { duration: Theme.tBase } } Behavior on border.color { ColorAnimation { duration: Theme.tBase } } }
-                    Text { text: modelData; color: index === win.page ? Theme.textPrimary : Theme.textSecondary; font.family: Theme.fontFamily
+                    TextFade { text: modelData; align: Text.AlignLeft; color: index === win.page ? Theme.textPrimary : Theme.textSecondary; font.family: Theme.fontFamily
                            font.pixelSize: 13; font.weight: index === win.page ? Font.Bold : Font.Normal
                            Behavior on color { ColorAnimation { duration: Theme.tBase } } }
                 }

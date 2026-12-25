@@ -152,7 +152,7 @@ Item {
                 // Pila: las tarjetas de detrás asoman por abajo, cada vez más estrechas
                 Repeater {
                     model: 2
-                    Rectangle { required property int index; property real t: index < slot.modelData.more ? 1 : 0; Behavior on t { NumberAnimation { duration: Theme.tBase } }
+                    Rectangle { required property int index; property real t: index < slot.modelData.more ? 1 : 0; Behavior on t { NumberAnimation { duration: Theme.tBase; easing.type: Easing.OutCubic } }
                                 opacity: card.opacity * t; visible: opacity > 0; z: -1 - index; x: px(14 + 12 * index); width: card.width - 2 * x; height: px(40); y: card.height - height + px(8 + 6 * index); radius: px(18)
                                 color: Theme.tone(Qt.rgba(0.16, 0.16, 0.17, index ? 0.55 : 0.8), Qt.rgba(1, 1, 1, index ? 0.45 : 0.7)); border.width: 1; border.color: Theme.toolRim }
                 }

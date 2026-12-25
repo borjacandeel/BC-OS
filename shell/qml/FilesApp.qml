@@ -716,7 +716,7 @@ AppWindow {
                                 readonly property bool on: Files.sortKey === modelData.k
                                 x: { let s = 0; for (let i = 0; i < index; ++i) s += win.colW[i]; return s }
                                 width: win.colW[index]; height: 28; visible: width > 0; clip: true
-                                Text { x: hc.index ? 7 : 45; width: parent.width - x - (hc.on ? 20 : 4); anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight
+                                TextFade { align: Text.AlignLeft; x: hc.index ? 7 : 45; width: parent.width - x - (hc.on ? 20 : 4); anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight
                                        text: hc.modelData.t; color: hc.on ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: hc.on ? Font.Bold : Font.Medium }
                                 Icon { visible: opacity > 0; opacity: hc.on ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } Behavior on rotation { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
                                        anchors.right: parent.right; anchors.rightMargin: 5; anchors.verticalCenter: parent.verticalCenter; name: "pan-down-symbolic"; size: 12; color: Theme.textPrimary
@@ -1086,7 +1086,7 @@ AppWindow {
                                 Component.onCompleted: { warm = true; born = true }
                                 width: (crumbIn.width + 5) * t; height: parent.height; opacity: t; clip: t < 1
                                 Row { id: crumbIn; spacing: 5; height: parent.height
-                                Icon { visible: crumb.index > 0; name: Icons.chevronRight; size: 10; color: Theme.textSecondary; anchors.verticalCenter: parent.verticalCenter }
+                                Icon { visible: parseInt(crumb.k) > 0; name: Icons.chevronRight; size: 10; color: Theme.textSecondary; anchors.verticalCenter: parent.verticalCenter }
                                 Icon { visible: crumb.modelData.icon !== ""; name: crumb.modelData.icon; size: 13; color: Theme.textSecondary; anchors.verticalCenter: parent.verticalCenter }
                                 FileGlyph { visible: crumb.modelData.icon === ""; width: 15; height: 15; kind: crumb.modelData.kind || "carpeta"; path: crumb.modelData.file || crumb.modelData.path; anchors.verticalCenter: parent.verticalCenter }
                                 Text { text: crumb.modelData.name; width: Math.min(implicitWidth, 180); elide: Text.ElideMiddle; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.Medium; anchors.verticalCenter: parent.verticalCenter

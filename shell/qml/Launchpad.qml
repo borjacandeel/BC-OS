@@ -456,7 +456,7 @@ Item {
                         source: fc.modelData.iconPath ? Theme.app(fc.modelData.iconPath) : Quick.mini(":/BCShell/apps/application-default.svg")
                         opacity: lp.dragApp !== null && lp.dragApp.id === fc.modelData.id ? 0.25 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                         scale: fma.pressed ? 0.9 : (fma.containsMouse ? 1.04 : 1)
-                        Behavior on scale { NumberAnimation { duration: Theme.d(Theme.durHover) } }
+                        Behavior on scale { NumberAnimation { duration: Theme.d(Theme.durHover); easing.type: Easing.OutCubic } }
                     }
                     Text { anchors.horizontalCenter: parent.horizontalCenter; anchors.top: fic.bottom; anchors.topMargin: px(8); width: parent.width - px(8)
                            horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; wrapMode: Text.Wrap; maximumLineCount: 2; lineHeight: 0.9; text: fc.modelData.name; color: Theme.label

@@ -54,7 +54,7 @@ Rectangle {
             width: 32; height: 28; radius: 8; anchors.verticalCenter: parent.verticalCenter
             color: tileMa.containsMouse ? Qt.rgba(1, 1, 1, 0.22) : (Sway.tiling ? Qt.rgba(0.18, 0.48, 0.96, 0.55) : Qt.rgba(1, 1, 1, 0.12))
             Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
-            Icon { anchors.centerIn: parent; name: Sway.tiling ? "view-grid-symbolic" : "window-restore-symbolic"; size: 18 }
+            IconFade { anchors.centerIn: parent; name: Sway.tiling ? "view-grid-symbolic" : "window-restore-symbolic"; size: 18 }
             MouseArea { id: tileMa; anchors.fill: parent; hoverEnabled: true; onClicked: Sway.toggleTiling() }
         }
         Icon { name: Icons.networkIcon(SystemStatus.online, SystemStatus.wired, SystemStatus.signalBars(SystemStatus.signal)); size: 20; anchors.verticalCenter: parent.verticalCenter }

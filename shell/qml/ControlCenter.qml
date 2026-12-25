@@ -54,7 +54,7 @@ Rectangle {
         Text { x: 64; y: 2; text: row.available ? row.label : row.label + " · " + row.unavailableText; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 16 }
         Rectangle { id: track; x: 65; y: 33; width: 227; height: 5; radius: 2.5; color: Qt.rgba(1, 1, 1, 0.14)
             Rectangle { width: row.value * parent.width; height: parent.height; radius: 2.5; color: Theme.accent
-                        Behavior on width { NumberAnimation { duration: Theme.tPress } } }
+                        Behavior on width { NumberAnimation { duration: Theme.tPress; easing.type: Easing.OutCubic } } }
             Rectangle { x: row.value * parent.width - 11; y: -8.5; width: 22; height: 22; radius: 11; color: "#e8eaf0"
                         border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.25) }
             MouseArea { x: -10; y: -14; width: parent.width + 20; height: 34; enabled: row.available
@@ -108,7 +108,7 @@ Rectangle {
                 readonly property bool on: UiState.mode === modelData.id
                 width: (cc.width - 32 - 16) / 3; height: 57; radius: Theme.radiusTile
                 color: on ? Theme.accent : (ma2.containsMouse ? Qt.rgba(1, 1, 1, 0.11) : Theme.tileFill)
-                Text { anchors.centerIn: parent; text: modelData.name; color: Theme.white; font.family: Theme.fontFamily; font.pixelSize: 14; font.weight: on ? Font.DemiBold : Font.Normal }
+                TextFade { anchors.centerIn: parent; text: modelData.name; color: Theme.white; font.family: Theme.fontFamily; font.pixelSize: 14; font.weight: on ? Font.DemiBold : Font.Normal }
                 MouseArea { id: ma2; anchors.fill: parent; hoverEnabled: true
                             onClicked: { const m = on ? "" : modelData.id; UiState.mode = m; Settings.mode = m } }
             }

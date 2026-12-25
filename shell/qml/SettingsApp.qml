@@ -61,7 +61,7 @@ AppWindow {
             Text { x: 85; anchors.verticalCenter: parent.verticalCenter; text: win.pageName; color: Theme.textPrimary
                    font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.Bold
                    property real seen: win.carded(win.drawn) && pageFlick.contentY < 100 ? 0 : 1
-                   Behavior on seen { enabled: !pageSw.running; NumberAnimation { duration: Theme.tFast } }
+                   Behavior on seen { enabled: !pageSw.running; NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic } }
                    opacity: seen * pageFlick.opacity }
         }
     ]
@@ -173,6 +173,7 @@ AppWindow {
     component Label: Text {
         color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: Theme.gg ? 13 : 15
     }
+    component LabelF: TextFade { align: Text.AlignLeft; font.family: Theme.fontFamily; font.pixelSize: Theme.gg ? 13 : 15 }      // cambia fundiéndose
     component Hint: Text {
         leftPadding: Theme.gg && parent && parent.objectName !== "grp" && x === 0 ? 10 : 0
         color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: Theme.gg ? 12 : 13; wrapMode: Text.WordWrap
@@ -209,7 +210,7 @@ AppWindow {
             for (let i = 0; i < children.length; i++) { const c = children[i]
                 if (c !== r2l && c !== r2v && c.visible && c.width > 0 && c.width < width - 40 && c.x > width * 0.3) m = Math.min(m, c.x - 8) }
             return m }
-        TextFade { id: r2l; x: Theme.gg ? 10 : 14; anchors.verticalCenter: parent.verticalCenter; text: parent.label; font.family: Theme.fontFamily; font.pixelSize: Theme.gg ? 13 : 15
+        TextFade { id: r2l; align: Text.AlignLeft; x: Theme.gg ? 10 : 14; anchors.verticalCenter: parent.verticalCenter; text: parent.label; font.family: Theme.fontFamily; font.pixelSize: Theme.gg ? 13 : 15
                 width: Math.min(implicitWidth, Math.max(60, r2.free - x)); height: implicitHeight; align: Text.AlignLeft; wrap: Text.Wrap; lines: 2; elide: Text.ElideRight }
         TextFade { id: r2v; width: Math.min(implicitWidth, r2.width * 0.6); height: implicitHeight; align: Text.AlignRight; elide: Text.ElideMiddle; font.family: Theme.fontFamily; font.pixelSize: Theme.gg ? 13 : 15; anchors.right: parent.right; anchors.rightMargin: Theme.gg ? 10 : 14; anchors.verticalCenter: parent.verticalCenter
                 text: parent.value; color: Theme.textSecondary }
@@ -296,7 +297,7 @@ AppWindow {
         function by(n) { const p = time.split(":"), m = (((+p[0]) * 60 + (+p[1]) + n * 15) % 1440 + 1440) % 1440
                          picked(String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0")) }
         width: 72; height: 24; radius: 6; color: Theme.tone(Qt.rgba(1, 1, 1, 0.08), "white"); border.width: 1; border.color: Theme.hairline
-        Label { x: 9; anchors.verticalCenter: parent.verticalCenter; text: ts.time }
+        LabelF { x: 9; anchors.verticalCenter: parent.verticalCenter; text: ts.time; tabular: true }
         Repeater {
             model: [1, -1]
             Rectangle {
@@ -394,7 +395,7 @@ AppWindow {
         border.width: Theme.lightUi ? 1 : 0; border.color: Qt.rgba(0, 0, 0, 0.1)
         TextFade { id: sbT; anchors.centerIn: parent; text: sb.text; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
         scale: sbM.pressed ? 0.96 : 1
-        Behavior on scale { NumberAnimation { duration: Theme.tPress } }
+        Behavior on scale { NumberAnimation { duration: Theme.tPress; easing.type: Easing.OutCubic } }
         MouseArea { id: sbM; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: sb.clicked() }
         KeyFocus { name: sb.text; onPress: sb.clicked() }
     }
@@ -1389,7 +1390,7 @@ AppWindow {
                            NotifIcon { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 22; app: sa.a.name; icon: sa.a.icon }
                            Label { x: 40; width: parent.width - 340; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: sa.a.name; textFormat: Text.PlainText }
                            GSlider { anchors.right: parent.right; anchors.rightMargin: 38; anchors.verticalCenter: parent.verticalCenter; width: 220; value: sa.a.muted ? 0 : sa.a.volume; onMoved: (v) => Quick.setAppVolume(sa.a.id, v) }
-                           Icon { anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; size: 16; color: Theme.textSecondary
+                           IconFade { anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; size: 16; color: Theme.textSecondary
                                   name: sa.a.muted ? "audio-volume-muted-symbolic" : "audio-volume-high-symbolic"
                                   MouseArea { anchors.fill: parent; anchors.margins: -5; onClicked: Quick.toggleAppMute(sa.a.id) }
                                   KeyFocus { name: (sa.a.muted ? qsTr("Activar el sonido de %1") : qsTr("Silenciar %1")).arg(sa.a.name); onPress: Quick.toggleAppMute(sa.a.id) } } }
@@ -1658,7 +1659,7 @@ AppWindow {
                            color: Backup.state.estado === "error" && !Backup.running ? Theme.orange : Theme.textSecondary }
                     Item { visible: Backup.running; width: parent.width; height: 14
                            Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 6; radius: 3; color: Theme.tone(Qt.rgba(1, 1, 1, 0.13), Qt.rgba(0, 0, 0, 0.09))
-                                       Rectangle { height: 6; radius: 3; color: Theme.accent; width: Math.max(6, parent.width * (Backup.state.pct || 0) / 100); Behavior on width { NumberAnimation { duration: Theme.tSlow } } } } }
+                                       Rectangle { height: 6; radius: 3; color: Theme.accent; width: Math.max(6, parent.width * (Backup.state.pct || 0) / 100); Behavior on width { NumberAnimation { duration: Theme.tSlow; easing.type: Easing.OutCubic } } } } }
                     Text { visible: !Backup.running && Backup.present && Backup.state.total > 0; width: parent.width; font.family: Theme.fontFamily; font.pixelSize: 12; color: Theme.textSecondary
                            text: qsTr("%1 disponibles de %2").arg(Monitor.formatBytes(Backup.state.libre || 0)).arg(Monitor.formatBytes(Backup.state.total || 0)) }
                     Text { visible: !Backup.present && Backup.lastText !== "" && Backup.state.estado !== "error"; width: parent.width; font.family: Theme.fontFamily; font.pixelSize: 12; color: Theme.textSecondary; text: qsTr("El disco no está conectado.") }
@@ -1820,7 +1821,7 @@ AppWindow {
                 }
                 Hint { width: parent.width; text: qsTr("Los lunes llega un aviso con la media de la semana anterior. El código evita saltarse los límites o cambiarlos sin querer.") }
                 Item { width: parent.width; height: 26
-                       TextFade { x: 10; anchors.verticalCenter: parent.verticalCenter; text: usP.sure ? qsTr("¿Borrar todo lo apuntado?") : ""; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                       TextFade { align: Text.AlignLeft; x: 10; anchors.verticalCenter: parent.verticalCenter; text: usP.sure ? qsTr("¿Borrar todo lo apuntado?") : ""; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                        Row { anchors.right: parent.right; spacing: 8
                              SmallBtn { visible: usP.sure; text: qsTr("Cancelar"); onClicked: usP.sure = false }
                              SmallBtn { text: usP.sure ? qsTr("Borrar") : qsTr("Borrar el historial…"); onClicked: if (usP.sure) { Usage.clear(); usP.sure = false } else usP.sure = true }
@@ -1850,8 +1851,9 @@ AppWindow {
             // Lo que enseñan la leyenda y la lista: al cambiar de día o de dato se funde; con datos nuevos del mismo día, se actualiza al momento
             property var shown: rep
             property string kind: what
-            onRepChanged: if (!acSw.leaving) { shown = rep; kind = what }
-            Swap { id: acSw; target: acD; shift: 18; onSwap: { acT.shown = acT.rep; acT.kind = acT.what; acT.all = false } }
+            property bool weekly: week
+            onRepChanged: if (!acSw.leaving) { shown = rep; kind = what; weekly = week }
+            Swap { id: acSw; target: acD; shift: 18; onSwap: { acT.shown = acT.rep; acT.kind = acT.what; acT.weekly = acT.week; acT.all = false } }
             Item { id: acH; readonly property bool tight: width < acA.width + acB.width + 12
                    width: parent.width; height: tight ? Theme.toolH * 2 + 8 : Theme.toolH
                    Segmented { id: acA; options: [{ k: "uso", t: qsTr("Uso") }, { k: "avisos", t: qsTr("Notificaciones") }, { k: "consultas", t: qsTr("Consultas") }]; current: acT.what; onPicked: (k) => { if (k !== acT.what) { acT.what = k; acSw.run(0) } } }
@@ -1861,10 +1863,10 @@ AppWindow {
                 Row { anchors.right: parent.right; anchors.rightMargin: 10; y: 12; spacing: 6
                       ToolBtn { height: 26; iconSize: 15; icon: "pan-start-symbolic"; enabled: acT.back; onClicked: acT.go(-1) }
                       ToolBtn { height: 26; iconSize: 15; icon: "pan-end-symbolic"; enabled: acT.ahead; onClicked: acT.go(1) } }
-                TextFade { x: 14; y: 13; text: acT.title; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                TextFade { align: Text.AlignLeft; x: 14; y: 13; text: acT.title; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                 Row { id: acN; x: 14; y: 30; spacing: 12
                       TextFade { id: acV; text: acT.text(acT.week ? acT.rep.average : acT.rep.total); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 24; font.letterSpacing: Theme.track(24); font.weight: Font.DemiBold }
-                      Label { id: acU; visible: acT.week; anchors.verticalCenter: parent.verticalCenter; text: qsTr("al día"); color: Theme.textSecondary }
+                      Label { id: acU; visible: acT.weekly; anchors.verticalCenter: parent.verticalCenter; text: qsTr("al día"); color: Theme.textSecondary }
                       UseTrend { visible: acT.week && !!acT.rep.known && !!acT.rep.percent; anchors.verticalCenter: parent.verticalCenter; rep: acT.rep; room: acH.width - 28 - acV.width - acU.width - 24 } }
                 UsageChart { x: 14; y: 80; width: parent.width - 24; height: 170; rep: acT.rep; week: acT.week; time: acT.what === "uso"
                              onPicked: (i) => { const d = new Date(acT.rep.from); d.setDate(d.getDate() + i); acT.day = d; acT.week = false; acSw.run(1) } }
@@ -2309,7 +2311,7 @@ AppWindow {
                 Item {
                     width: parent.width; height: 86
                     Label { x: 10; y: 12; text: qsTr("Disco de arranque"); font.weight: Font.Bold }
-                    Label { anchors.right: parent.right; anchors.rightMargin: 10; y: 12; color: Theme.textSecondary
+                    LabelF { align: Text.AlignRight; anchors.right: parent.right; anchors.rightMargin: 10; y: 12; color: Theme.textSecondary
                             text: qsTr("%1 usados de %2").arg(Monitor.formatBytes(Monitor.diskUsed)).arg(Monitor.formatBytes(Monitor.diskTotal)) }
                     Rectangle {
                         x: 10; y: 38; width: parent.width - 20; height: 22; radius: 6; color: Theme.tone(Qt.rgba(1, 1, 1, 0.10), Qt.rgba(0, 0, 0, 0.08))
@@ -2323,7 +2325,7 @@ AppWindow {
                                                      Behavior on w { enabled: !win.resizing; NumberAnimation { duration: Theme.tSlower; easing: Theme.springSmooth } }
                                                      width: Math.max(2, w); height: 18; radius: Math.min(4, width / 2); color: modelData.c } } }
                     }
-                    Label { x: 10; y: 64; font.pixelSize: 11; color: Theme.textSecondary; text: disk.sizes === null ? qsTr("Calculando…") : qsTr("%1 disponibles").arg(Monitor.formatBytes(Monitor.diskTotal - Monitor.diskUsed)) }
+                    LabelF { x: 10; y: 64; font.pixelSize: 11; color: Theme.textSecondary; text: disk.sizes === null ? qsTr("Calculando…") : qsTr("%1 disponibles").arg(Monitor.formatBytes(Monitor.diskTotal - Monitor.diskUsed)) }
                 }
             }
             Desplegable { open: disk.sizes !== null

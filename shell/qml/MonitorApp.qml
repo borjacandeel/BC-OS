@@ -130,15 +130,18 @@ AppWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     Repeater {
                         model: table.cols
-                        Text {
+                        Item {
                             required property var modelData
-                            width: hdr.width * modelData.w; leftPadding: 8; elide: Text.ElideRight
+                            width: hdr.width * modelData.w; height: 22
+                          TextFade {
+                            readonly property var modelData: parent.modelData
+                            readonly property bool word: modelData.k === "name" || modelData.k === "user"
+                            x: 8; width: parent.width - 20; height: 22; elide: Text.ElideRight; quiet: !win.active || list.moving
                             text: row.modelData ? win.cell(row.modelData, modelData.k) : ""
-                            horizontalAlignment: modelData.k === "name" || modelData.k === "user" ? Text.AlignLeft : Text.AlignRight
-                            rightPadding: 12
+                            align: word ? Text.AlignLeft : Text.AlignRight; tabular: !word
                             color: row.modelData && row.modelData.pid === win.selPid ? "white" : (modelData.k === "name" ? Theme.textPrimary : Theme.textSecondary); Behavior on color { ColorAnimation { duration: Theme.tPress } }
                             font.family: Theme.fontFamily; font.pixelSize: 12
-                            Component.onCompleted: if (modelData.k !== "name" && modelData.k !== "user") Theme.tabular(this)
+                          }
                         }
                     }
                 }
@@ -162,7 +165,7 @@ AppWindow {
             property color c: Theme.textPrimary
             spacing: 8
             Text { width: win.narrow ? 110 : 150; text: parent.k; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12; horizontalAlignment: Text.AlignRight }
-            Text { text: parent.v; color: parent.c; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.DemiBold; Component.onCompleted: Theme.tabular(this) }
+            TextFade { text: parent.v; align: Text.AlignLeft; tabular: true; color: parent.c; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.DemiBold }
         }
         Item {
         id: panelBody; anchors.fill: parent

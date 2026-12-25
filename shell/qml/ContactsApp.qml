@@ -123,9 +123,9 @@ AppWindow {
     titlebarContent: [
         Row {
             anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; spacing: 8; enabled: !win.modal; opacity: win.modal ? 0.45 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
-            ToolBtn { id: moreBtn; icon: "share-symbolic"; visible: !!win.full.id && !win.editing && win.many.length < 2; onClicked: ctx.drop(moreBtn, [{ label: qsTr("Mostrar código QR…"), cmd: "qr" }, { label: qsTr("Enviar por correo…"), cmd: "mail" }, { sep: true }, { label: qsTr("Exportar tarjeta…"), cmd: "export" }], (c) => win.act(c), true); Tip { text: qsTr("Compartir") } }
-            ToolBtn { text: qsTr("Cancelar"); visible: win.editing; onClicked: win.setEdit(false) }
-            ToolBtn { text: win.editing ? qsTr("Guardar") : qsTr("Editar"); visible: win.has && !win.full.ro && win.many.length < 2; on: win.editing; onClicked: win.editing ? win.done() : win.setEdit(true) }
+            ToolBtn { id: moreBtn; icon: "share-symbolic"; shown: !!win.full.id && !win.editing && win.many.length < 2; onClicked: ctx.drop(moreBtn, [{ label: qsTr("Mostrar código QR…"), cmd: "qr" }, { label: qsTr("Enviar por correo…"), cmd: "mail" }, { sep: true }, { label: qsTr("Exportar tarjeta…"), cmd: "export" }], (c) => win.act(c), true); Tip { text: qsTr("Compartir") } }
+            ToolBtn { text: qsTr("Cancelar"); shown: win.editing; onClicked: win.setEdit(false) }
+            ToolBtn { text: win.editing ? qsTr("Guardar") : qsTr("Editar"); shown: win.has && !win.full.ro && win.many.length < 2; on: win.editing; onClicked: win.editing ? win.done() : win.setEdit(true) }
         },
         ToolBtn { id: plusBtn; x: win.sidebarWidth + listCol.width - width - 10; anchors.verticalCenter: parent.verticalCenter; icon: "list-add-symbolic"; enabled: !win.modal; opacity: win.modal ? 0.45 : 1
                   onClicked: ctx.drop(plusBtn, [{ label: qsTr("Contacto nuevo"), cmd: "new" }, { label: qsTr("Lista nueva…"), cmd: "newList" }, { sep: true }, { label: qsTr("Añadir una cuenta…"), cmd: "account" }, { label: qsTr("Importar un archivo…"), cmd: "import" }], (c) => win.act(c), true); Tip { text: qsTr("Añadir") } },
@@ -393,7 +393,7 @@ AppWindow {
         Rectangle { anchors.fill: parent; radius: 14; color: am.pressed ? Theme.fillPressed : am.containsMouse && ac.can ? Theme.tone(Qt.rgba(1, 1, 1, 0.16), "white") : Theme.tone(Qt.rgba(1, 1, 1, 0.1), Qt.rgba(1, 1, 1, 0.72)); Behavior on color { ColorAnimation { duration: Theme.tFast } } border.width: Theme.dark ? 0 : 0.5; border.color: Theme.hairline }
         Icon { anchors.horizontalCenter: parent.horizontalCenter; y: 9; name: ac.icon; size: 19; color: ac.can ? Theme.accentText : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
         T { anchors.horizontalCenter: parent.horizontalCenter; y: 33; text: ac.text; font.pixelSize: 11; color: ac.can ? Theme.accentText : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
-        scale: am.pressed && can ? 0.96 : 1; Behavior on scale { NumberAnimation { duration: Theme.tPress } }
+        scale: am.pressed && can ? 0.96 : 1; Behavior on scale { NumberAnimation { duration: Theme.tPress; easing.type: Easing.OutCubic } }
         MouseArea { id: am; anchors.fill: parent; hoverEnabled: true; enabled: ac.can; onClicked: ac.clicked() }
         KeyFocus { name: ac.text; onPress: if (ac.can) ac.clicked() }
     }

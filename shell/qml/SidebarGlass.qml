@@ -17,7 +17,7 @@ Item {
         tintColor: Quick.realBlur ? (sb.active ? Theme.sidebarBg : Theme.windowBgInactive) : sb.active ? Theme.sidebarBgTo : Theme.windowBgInactiveTo
         tintBoost: Theme.dark ? Math.max(0.32, 0.46 - Theme.glassAdapt) : 0.5   // en oscuro el tinte ya sube solo sobre fondos claros
     }
-    Rectangle { visible: Theme.gg && Settings.increaseContrast; anchors.right: parent.right; width: 1; height: parent.height; color: Theme.separator }
+    Rectangle { visible: Theme.gg && Theme.firm > 0; opacity: Theme.firm; anchors.right: parent.right; width: 1; height: parent.height; color: Theme.separator }
     Rectangle { visible: !Theme.gg; anchors.fill: parent; color: Theme.sidebarFill }
     Rectangle { visible: !Theme.gg; anchors.right: parent.right; width: 1; height: parent.height; color: Theme.hairline }
 }

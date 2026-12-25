@@ -61,7 +61,7 @@ Rectangle {
                 x: pic.width + 11; width: parent.width - x - side.width - 10; spacing: 1
                 Row {
                     spacing: 5; width: parent.width
-                    T { id: who; text: c.m.who || ""; font.weight: Font.DemiBold; font.pixelSize: 13; width: Math.min(implicitWidth, parent.width - 24); font.underline: wm.containsMouse
+                    T { id: who; text: c.m.who || ""; font.weight: Font.DemiBold; font.pixelSize: 13; width: Math.min(implicitWidth, parent.width - 24) ; Under { on: wm.containsMouse }
                         MouseArea { id: wm; anchors.fill: parent; hoverEnabled: true; onClicked: c.person(who, c.m.who, c.m.mail) } }
                     Icon { anchors.verticalCenter: parent.verticalCenter; visible: !!c.m.vip; name: "starred-fill-symbolic"; size: 11; color: "#F5B400" }
                 }

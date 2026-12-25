@@ -96,7 +96,7 @@ Item {
                         Canvas {
                             id: ring; anchors.fill: parent; opacity: dv.s === "enviando" || dv.s === "esperando" || dv.s === "hecho" ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
                             property real p: dv.s === "hecho" ? 1 : dv.prog; property real spin: 0
-                            Behavior on p { NumberAnimation { duration: Theme.tBase } }
+                            Behavior on p { NumberAnimation { duration: Theme.tBase; easing.type: Easing.OutCubic } }
                             NumberAnimation on spin { running: dv.s === "esperando"; from: 0; to: Math.PI * 2; duration: 1100; loops: Animation.Infinite }
                             onPChanged: requestPaint(); onSpinChanged: requestPaint(); onVisibleChanged: requestPaint()
                             onPaint: { const c = getContext("2d"); c.clearRect(0, 0, width, height); c.lineWidth = 3; c.lineCap = "round"; const m = width / 2, r = m - 1.6

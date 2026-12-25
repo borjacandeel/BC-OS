@@ -61,7 +61,7 @@ Item {
     property real inT: card.ready ? 1 : 0
     Behavior on inT { NumberAnimation { duration: ql.open ? Theme.tFast : Theme.tPress; easing.type: Easing.OutQuad } }
     property real wholeT: sized ? 1 : 0                    // al redimensionar, las imágenes pequeñas pasan a llenar la ventana
-    Behavior on wholeT { NumberAnimation { duration: Theme.tFast } }
+    Behavior on wholeT { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic } }
     property color ink: full ? "white" : Theme.textPrimary
     Behavior on ink { enabled: ql.t > 0.9; ColorAnimation { duration: Theme.tBase } }
 

@@ -25,6 +25,10 @@ Item {
     function show(id) { cid = id; manual = askAddress = false; again = false; sure = false; error = ""; step = drawn = "uso"; type = Accounts.get(id).type || "caldav"; open = true; forceActiveFocus() }
     function close() { open = false; Accounts.cancel() }
     function go(st, d) { step = st; sw.run(d) }
+    property var turn: null                 // otro cambio dentro del mismo paso (escribir los servidores, confirmar): con el mismo fundido
+    function shift(f) { turn = f; sw.run(0) }
+    property string errorSeen: ""
+    onErrorChanged: if (error !== "") errorSeen = error
     function choose(t) { type = t; error = ""; manual = false; person.text = ""; addr.text = ""; inH.text = ""; outH.text = ""; server.text = ""; user.text = ""; pass.text = ""; if (t === "google" && Accounts.google) { go("espera", 1); Accounts.browse("google") } else { go("datos", 1); focusT.restart() } }
     function enter() {
         error = ""
@@ -88,14 +92,14 @@ Item {
         Switch { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; on: op.on; onToggled: (v) => op.toggled(v) }
         Line { anchors.bottom: parent.bottom; width: parent.width }
     }
-    Swap { id: sw; target: page; shift: 26; onSwap: s.drawn = s.step }
+    Swap { id: sw; target: page; shift: 26; onSwap: { s.drawn = s.step; const f = s.turn; s.turn = null; if (f) f() } }
     Rectangle {
         id: card
         width: Math.min(420, s.width - 24); height: page.height + 40; radius: Theme.sheetRadius
         anchors.horizontalCenter: parent.horizontalCenter
         y: s.open ? 20 : -40
         Behavior on y { NumberAnimation { duration: Theme.d(Theme.durSheet); easing: Theme.springSmooth } }
-        Behavior on height { enabled: s.open; NumberAnimation { id: tall; duration: Theme.tSlow; easing: Theme.springSmooth } }
+        Behavior on height { enabled: s.open && sw.running; NumberAnimation { id: tall; duration: Theme.tSlow; easing: Theme.springSmooth } }
         color: Qt.rgba(Theme.windowBg.r, Theme.windowBg.g, Theme.windowBg.b, 1)
         Rectangle { anchors.fill: parent; radius: parent.radius; color: Theme.popupFill; border.width: 1; border.color: Theme.hairline }
         MouseArea { anchors.fill: parent }
@@ -153,12 +157,12 @@ Item {
                              onAccepted: s.enter(); onRejected: s.close() }
                 SheetField { id: inH; visible: s.drawn === "datos" && s.letters && s.manual && !s.again; labelW: 92; label: qsTr("Entrada"); hint: "imap.ejemplo.com"; onAccepted: outH.input.forceActiveFocus(); onRejected: s.close() }
                 SheetField { id: outH; visible: inH.visible; labelW: 92; label: qsTr("Salida"); hint: "smtp.ejemplo.com"; onAccepted: s.enter(); onRejected: s.close() }
-                T { visible: s.drawn === "datos" && s.letters && !s.manual && !s.again; x: 92; text: qsTr("Escribir los servidores a mano…"); color: Theme.accent; font.pixelSize: 12; font.underline: mnM.containsMouse
-                    MouseArea { id: mnM; anchors.fill: parent; anchors.margins: -4; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { s.manual = true; inH.input.forceActiveFocus() } } KeyFocus { name: parent.text; onPress: mnM.clicked(null) } }
-                T { visible: s.drawn === "datos" && !s.askAddress && (s.type === "icloud" || s.type === "google"); x: 92; text: qsTr("Crear una contraseña de app…"); color: Theme.accent; font.pixelSize: 12; font.underline: lkM.containsMouse
+                T { visible: s.drawn === "datos" && s.letters && !s.manual && !s.again; x: 92; text: qsTr("Escribir los servidores a mano…"); color: Theme.accent; font.pixelSize: 12; Under { on: mnM.containsMouse }
+                    MouseArea { id: mnM; anchors.fill: parent; anchors.margins: -4; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: s.shift(() => { s.manual = true; inH.input.forceActiveFocus() }) } KeyFocus { name: parent.text; onPress: mnM.clicked(null) } }
+                T { visible: s.drawn === "datos" && !s.askAddress && (s.type === "icloud" || s.type === "google"); x: 92; text: qsTr("Crear una contraseña de app…"); color: Theme.accent; font.pixelSize: 12; Under { on: lkM.containsMouse }
                     MouseArea { id: lkM; anchors.fill: parent; anchors.margins: -4; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Quick.open(s.type === "icloud" ? "https://account.apple.com/account/manage" : "https://myaccount.google.com/apppasswords") }
                     KeyFocus { name: parent.text; onPress: lkM.clicked(null) } }
-                T { visible: s.drawn === "datos" && s.error !== ""; width: parent.width; text: s.error; color: Theme.red; font.pixelSize: 12 }
+                Desplegable { open: s.drawn === "datos" && s.error !== ""; T { width: parent.width; text: s.errorSeen; color: Theme.red; font.pixelSize: 12 } }
 
                 // 3. Mientras se entra
                 Column {
@@ -177,7 +181,7 @@ Item {
                     Opt { visible: !s.letters; text: qsTr("Calendarios"); on: s.acc.calendars === true; onToggled: (v) => Accounts.set(s.cid, { calendars: v }) }
                     Opt { visible: !s.letters && s.type !== "ics" && s.type !== "icloud" && s.type !== "google"; text: qsTr("Recordatorios"); on: s.acc.reminders === true; onToggled: (v) => Accounts.set(s.cid, { reminders: v }) }
                 }
-                T { visible: s.drawn === "uso" && s.error !== ""; width: parent.width; text: s.error; color: Theme.red; font.pixelSize: 12 }
+                Desplegable { open: s.drawn === "uso" && s.error !== ""; T { width: parent.width; text: s.errorSeen; color: Theme.red; font.pixelSize: 12 } }
                 T { visible: s.drawn === "uso" && s.sure; width: parent.width; font.pixelSize: 12; color: Theme.textSecondary; text: s.letters ? qsTr("Sus mensajes dejarán de verse en este equipo. En el servidor no se borra nada.") : qsTr("Su correo, contactos, calendarios y recordatorios dejarán de verse en este equipo. En el servidor no se borra nada.") }
 
                 Item {
@@ -185,11 +189,11 @@ Item {
                     Row {
                         anchors.bottom: parent.bottom; spacing: 8
                         Btn { visible: s.drawn === "datos" && !s.again; text: qsTr("Atrás"); onClicked: { s.error = ""; if (s.askAddress) { s.askAddress = false; s.go("uso", -1); return } s.go("elegir", -1) } }
-                        Btn { visible: s.drawn === "uso" && s.acc.name !== undefined; danger: true; text: s.sure ? qsTr("Eliminar") : qsTr("Eliminar cuenta…"); onClicked: if (!s.sure) s.sure = true; else { const id = s.cid; s.open = false; Accounts.remove(id) } }
+                        Btn { visible: s.drawn === "uso" && s.acc.name !== undefined; danger: true; text: s.sure ? qsTr("Eliminar") : qsTr("Eliminar cuenta…"); onClicked: if (!s.sure) s.shift(() => s.sure = true); else { const id = s.cid; s.open = false; Accounts.remove(id) } }
                     }
                     Row {
                         anchors.right: parent.right; anchors.bottom: parent.bottom; spacing: 8
-                        Btn { visible: s.drawn !== "uso" || s.sure; text: qsTr("Cancelar"); onClicked: if (s.sure) s.sure = false; else s.close() }
+                        Btn { visible: s.drawn !== "uso" || s.sure; text: qsTr("Cancelar"); onClicked: if (s.sure) s.shift(() => s.sure = false); else s.close() }
                         Btn { visible: s.drawn === "uso" && !s.sure && s.acc.error === "clave"; text: qsTr("Volver a entrar…"); onClicked: { s.again = true; s.error = ""; s.go("datos", 1); focusT.restart() } }
                         Btn { visible: s.drawn === "datos"; primary: true; text: s.type === "ics" ? qsTr("Suscribirse") : s.type === "nextcloud" && !s.again ? qsTr("Continuar") : qsTr("Entrar"); onClicked: s.enter()
                               enabled: s.again ? pass.text !== "" : s.askAddress ? addr.text.trim() !== "" : s.letters ? addr.text.trim() !== "" && pass.text !== "" && (!s.manual || inH.text.trim() !== "" && outH.text.trim() !== "") : (!server.visible || server.text.trim() !== "") && (!user.visible || user.text.trim() !== "") && (!pass.visible || pass.text !== "") }

@@ -32,7 +32,7 @@ Column {
     ParallelAnimation {
         id: arrive
         NumberAnimation { target: es; property: "opacity"; to: 1; duration: Theme.tBase }
-        NumberAnimation { target: sym; property: "scale"; from: 0.86; to: 1; duration: Theme.tSlow; easing: Theme.springSmooth }
+        NumberAnimation { target: sym; property: "scale"; from: Render.scaleAnimations ? 0.86 : 1; to: 1; duration: Theme.tSlow; easing: Theme.springSmooth }
     }
     Item {
         id: sym

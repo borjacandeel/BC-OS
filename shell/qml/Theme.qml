@@ -308,6 +308,9 @@ QtObject {
     // si no, volvía a empezar en cada fotograma y se quedaba atrás (letras claras sobre claro). Se marca tras el propio cambio,
     // para que lo que se mueva por el clic conserve su duración.
     // Color suelto con versión oscura y clara: tone(oscuro, claro) también pasa de uno a otro
+    property real firm: Settings.increaseContrast ? 1 : 0        // «Aumentar contraste», que también llega con un fundido
+    Behavior on firm { enabled: colorFade; NumberAnimation { duration: tSlow; easing.type: Easing.InOutQuad } }
+    function blend(a, b, k) { return Qt.rgba(a.r + (b.r - a.r) * k, a.g + (b.g - a.g) * k, a.b + (b.b - a.b) * k, a.a + (b.a - a.a) * k) }
     property real night: dark ? 1 : 0
     Behavior on night { enabled: colorFade; NumberAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
     function tone(d, l) {

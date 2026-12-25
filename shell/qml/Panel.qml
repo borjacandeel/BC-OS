@@ -1235,7 +1235,7 @@ LayerWindow {
                                         Text { anchors.horizontalCenter: parent.horizontalCenter; y: Theme.px(88); text: modelData.t; color: Theme.label; font.family: Theme.font; font.pixelSize: Theme.px(13); font.weight: Font.DemiBold }
                                         Rectangle {
                                             anchors.horizontalCenter: parent.horizontalCenter; y: Theme.px(114); width: Theme.px(26); height: width; radius: width / 2
-                                            id: gab; property real t: parent.on ? 1 : 0; Behavior on t { NumberAnimation { duration: Theme.tFast } }
+                                            id: gab; property real t: parent.on ? 1 : 0; Behavior on t { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic } }
                                             color: Theme.fill
                                             Rectangle { anchors.fill: parent; radius: width / 2; color: Theme.accent; opacity: 1 - gab.t; visible: opacity > 0 }
                                             // «+» que al ponerlo pierde el palo vertical y queda en «−»

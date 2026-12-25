@@ -179,7 +179,7 @@ Item {
                                onDropped: (d) => { const id = d.source.winId; Sway.moveToWorkspace(id, sp.k); if (!mc.current || mc.current.name !== sp.k) mc.sent(id) } }
                     MouseArea { id: spMa; anchors.fill: parent; hoverEnabled: true; onClicked: { Sway.switchWorkspace(sp.k); mc.close() } }
                 }
-                Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Escritorio %1").arg(sp.modelData.num >= 0 ? sp.modelData.num : sp.modelData.name)
+                TextFade { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Escritorio %1").arg(sp.modelData.num >= 0 ? sp.modelData.num : sp.modelData.name)
                        color: "white"; font.family: Theme.font; font.pixelSize: px(12); font.weight: sp.modelData.focused ? Font.DemiBold : Font.Normal }
               }
             }

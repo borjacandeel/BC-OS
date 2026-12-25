@@ -5,7 +5,8 @@ import BCShell
 Rectangle {
     id: sw
     opacity: enabled ? 1 : 0.38   // deshabilitado: atenuado, como macOS
-    Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+    // Una espera breve (se guarda el cambio) no llega a atenuarlo: evita un parpadeo
+    Behavior on opacity { SequentialAnimation { PauseAnimation { duration: sw.enabled ? 0 : Theme.tBase } NumberAnimation { duration: Theme.tFast } } }
     property bool on: false
     signal toggled(bool v)
     width: Theme.gg ? 38 : 46; height: Theme.gg ? 22 : 28; radius: height / 2

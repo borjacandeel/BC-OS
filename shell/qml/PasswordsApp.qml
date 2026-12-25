@@ -53,15 +53,17 @@ AppWindow {
     function choose(id) { if (id === sel && id === shown) return; leave(() => { sel = id; keys.forceActiveFocus(); if (shown === id) return; if (shown === "" && id === "") return; cardSw.run(0) }) }
     Swap { id: cardSw; target: card; onSwap: { win.editing = win.nextEdit; win.nextEdit = false; win.shown = win.sel; body.contentY = 0; if (win.editing) edit.load(); else if (!find.activeFocus) keys.forceActiveFocus() } }
     property bool nextEdit: false
-    readonly property var row: { for (const r of (wifi ? Passwords.wifi : Passwords.items)) if (r.id === shown) return r; return null }
-    readonly property var full: { Passwords.rev; return shown !== "" && !wifi && free ? Passwords.get(shown) : ({}) }
+    // La ficha manda por lo que enseña, no por la lista en la que se está: si no, al pasar a otra lista se quedaba vacía de golpe
+    readonly property bool ofNet: shown !== "" && Passwords.wifi.some(r => r.id === shown)
+    readonly property var row: { for (const r of (ofNet ? Passwords.wifi : Passwords.items)) if (r.id === shown) return r; return null }
+    readonly property var full: { Passwords.rev; return shown !== "" && !ofNet && free ? Passwords.get(shown) : ({}) }
 
     // Si se está editando y hay cambios, se pregunta antes de irse
     function leave(f) {
         if (!editing || !edit.dirty()) { if (editing) { editing = false } f(); return }
         ask.ask(qsTr("¿Guardar los cambios?"), qsTr("Has cambiado esta contraseña y aún no la has guardado."), [{ k: "si", t: qsTr("Guardar") }, { k: "no", t: qsTr("Descartar"), danger: true }], (k) => { if (k === "si") edit.save(); editing = false; f() })
     }
-    function setEdit(on) { if (on === editing) return; if (on && (!row || wifi || row.deleted)) return; nextEdit = on; cardSw.run(0) }
+    function setEdit(on) { if (on === editing) return; if (on && (!row || ofNet || row.deleted)) return; nextEdit = on; cardSw.run(0) }
     function copy(text, secret, what) { Passwords.copy(text, secret); hud.say(what) }
     function openSite() { const s = (full.sites || [])[0]; if (s) Quick.open(s.indexOf("://") > 0 ? s : "https://" + s) }
     function remove(ids) {
@@ -106,12 +108,12 @@ AppWindow {
     titlebarContent: [
         Row {
             anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; spacing: 8; enabled: !win.modal; opacity: !win.free ? 0 : win.modal ? 0.45 : 1; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
-            ToolBtn { text: qsTr("Cancelar"); visible: win.editing; onClicked: win.setEdit(false) }
-            ToolBtn { text: win.editing ? qsTr("Guardar") : qsTr("Editar"); visible: !!win.row && !win.wifi && !win.row.deleted; on: win.editing; onClicked: { if (win.editing) { edit.save(); win.setEdit(false) } else win.setEdit(true) } }
+            ToolBtn { text: qsTr("Cancelar"); shown: win.editing; onClicked: win.setEdit(false) }
+            ToolBtn { text: win.editing ? qsTr("Guardar") : qsTr("Editar"); shown: !!win.row && !win.ofNet && !win.row.deleted; on: win.editing; onClicked: { if (win.editing) { edit.save(); win.setEdit(false) } else win.setEdit(true) } }
         },
         Row {
             x: win.sidebarWidth + listCol.width - width - 10; anchors.verticalCenter: parent.verticalCenter; spacing: 6; enabled: !win.modal; opacity: !win.free ? 0 : win.modal ? 0.45 : 1; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
-            ToolBtn { id: sortBtn; icon: "view-sort-ascending-symbolic"; visible: win.view === "todas" || win.view === "codigos"; onClicked: ctx.drop(sortBtn, [["titulo", qsTr("Título")], ["web", qsTr("Sitio web")], ["cambio", qsTr("Fecha de cambio")], ["alta", qsTr("Fecha de creación")]].map(o => ({ label: o[1], cmd: o[0], checked: win.sort === o[0] })), (c) => { win.saveUi({ sort: c }) }, true)
+            ToolBtn { id: sortBtn; icon: "view-sort-ascending-symbolic"; shown: win.view === "todas" || win.view === "codigos"; onClicked: ctx.drop(sortBtn, [["titulo", qsTr("Título")], ["web", qsTr("Sitio web")], ["cambio", qsTr("Fecha de cambio")], ["alta", qsTr("Fecha de creación")]].map(o => ({ label: o[1], cmd: o[0], checked: win.sort === o[0] })), (c) => { win.saveUi({ sort: c }) }, true)
                       Tip { text: qsTr("Ordenar") } }
             ToolBtn { icon: "list-add-symbolic"; onClicked: win.act("new"); Tip { text: qsTr("Contraseña nueva") } }
         },
@@ -156,7 +158,7 @@ AppWindow {
                         width: (win.sidebarWidth - 28) / 2; height: 66; radius: 12
                         color: on ? md.c : tm.containsMouse ? Theme.tone(Qt.rgba(1, 1, 1, 0.13), "white") : Theme.tone(Qt.rgba(1, 1, 1, 0.09), Qt.rgba(1, 1, 1, 0.8))
                         Behavior on color { ColorAnimation { duration: Theme.tFast } }
-                        scale: tm.pressed ? 0.97 : 1; Behavior on scale { NumberAnimation { duration: Theme.tPress } }
+                        scale: tm.pressed ? 0.97 : 1; Behavior on scale { NumberAnimation { duration: Theme.tPress; easing.type: Easing.OutCubic } }
                         Rectangle { x: 9; y: 9; width: 28; height: 28; radius: 14; color: tile.on ? "white" : tile.md.c; Behavior on color { ColorAnimation { duration: Theme.tFast } }
                                     IconFade { anchors.centerIn: parent; name: tile.md.i; size: 16; color: tile.on ? tile.md.c : "white"; Behavior on color { ColorAnimation { duration: Theme.tPress } } } }
                         Text { anchors.right: parent.right; anchors.rightMargin: 11; y: 7; text: win.counts[tile.md.k] || 0; color: tile.on ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.displayFor(22); font.pixelSize: 22; font.letterSpacing: Theme.track(22); font.weight: Font.Bold }
@@ -250,20 +252,26 @@ AppWindow {
                     width: parent.width; spacing: 16; visible: !!win.row && !win.editing
                     Row {
                         spacing: 14; x: 4
-                        SiteTile { row: win.row || ({}); size: 56; glyph: win.wifi ? "network-wireless-signal-excellent-symbolic" : "" }
+                        SiteTile { row: win.row || ({}); size: 56; glyph: win.ofNet ? "network-wireless-signal-excellent-symbolic" : "" }
                         Column {
                             anchors.verticalCenter: parent.verticalCenter; width: card.width - 78; spacing: 2
                             Text { width: parent.width; elide: Text.ElideRight; text: win.row ? win.row.title : ""; color: Theme.textPrimary; font.family: Theme.displayFor(24); font.pixelSize: 24; font.letterSpacing: Theme.track(24); font.weight: Font.Bold }
                             T { width: parent.width; elide: Text.ElideRight; color: Theme.textSecondary; font.pixelSize: 12
-                                text: !win.row ? "" : win.wifi ? (win.row.used > 0 ? qsTr("Última conexión: %1").arg(win.date(win.row.used)) : qsTr("Red guardada")) : win.row.deleted ? qsTr("Eliminada el %1").arg(win.date(win.row.deleted)) : qsTr("Cambiada el %1").arg(win.date(win.row.modified)) }
+                                text: !win.row ? "" : win.ofNet ? (win.row.used > 0 ? qsTr("Última conexión: %1").arg(win.date(win.row.used)) : qsTr("Red guardada")) : win.row.deleted ? qsTr("Eliminada el %1").arg(win.date(win.row.deleted)) : qsTr("Cambiada el %1").arg(win.date(win.row.modified)) }
                         }
                     }
                     // Aviso de seguridad
+                    Desplegable {
+                        id: alertBox
+                        readonly property var found: win.row && !win.row.deleted && win.row.issues || []
+                        property var seen: []
+                        onFoundChanged: if (found.length) seen = found
+                        open: found.length > 0; still: cardSw.running
                     Rectangle {
                         id: alert
-                        readonly property var is: win.row && !win.row.deleted && win.row.issues || []
+                        readonly property var is: alertBox.seen
                         readonly property bool bad: is.indexOf("filtrada") >= 0
-                        visible: is.length > 0; width: parent.width; height: alC.height + 26; radius: 12; color: Theme.tone(Qt.rgba(1, 1, 1, 0.06), Qt.rgba(0, 0, 0, 0.035))
+                        width: parent.width; height: alC.height + 26; radius: 12; color: Theme.tone(Qt.rgba(1, 1, 1, 0.06), Qt.rgba(0, 0, 0, 0.035))
                         Icon { x: 14; y: 13; name: "dialog-warning-symbolic"; size: 20; color: alert.bad ? Theme.red : Theme.orange; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
                         Column {
                             id: alC
@@ -276,41 +284,42 @@ AppWindow {
                                   PushBtn { text: qsTr("No avisar más"); onClicked: Passwords.save({ id: win.shown, ignore: true }) } }
                         }
                     }
+                    }
                     Rectangle {
                         width: parent.width; height: fields.height; radius: 12; color: Theme.tone(Qt.rgba(1, 1, 1, 0.06), Qt.rgba(0, 0, 0, 0.035))
                         Column {
                             id: fields
                             width: parent.width
-                            Field { visible: !win.wifi && !!win.full.user; label: qsTr("Nombre de usuario"); value: win.full.user || ""
+                            Field { visible: !win.ofNet && !!win.full.user; label: qsTr("Nombre de usuario"); value: win.full.user || ""
                                     actions: [{ label: qsTr("Copiar el usuario"), cmd: "copy" }, { label: qsTr("Mostrar en grande"), cmd: "big" }]; onAct: (c) => c === "copy" ? win.copy(value, false, qsTr("Usuario copiado")) : big.show(value) }
-                            Field { visible: !win.wifi && !!win.full.password; first: !win.full.user; secret: true; label: qsTr("Contraseña"); value: win.full.password || ""
+                            Field { visible: !win.ofNet && !!win.full.password; first: !win.full.user; secret: true; label: qsTr("Contraseña"); value: win.full.password || ""
                                     actions: [{ label: qsTr("Copiar la contraseña"), cmd: "copy" }, { label: qsTr("Mostrar en grande"), cmd: "big" }]; onAct: (c) => c === "copy" ? win.copy(value, true, qsTr("Contraseña copiada")) : big.show(value) }
-                            Field { id: codeF; readonly property var c: win.row && win.row.hasCode && !win.wifi ? win.codeOf(win.shown) : ({})
+                            Field { id: codeF; readonly property var c: win.row && win.row.hasCode && !win.ofNet ? win.codeOf(win.shown) : ({})
                                     visible: !!c.code; first: !win.full.user && !win.full.password; label: qsTr("Código de verificación"); value: win.spaced(c.code); code: c; hint: c.left <= 8 && c.next ? qsTr("Después: %1").arg(win.spaced(c.next)) : ""
                                     actions: [{ label: qsTr("Copiar el código"), cmd: "copy" }, { label: qsTr("Mostrar en grande"), cmd: "big" }, { label: qsTr("Código QR para otro equipo…"), cmd: "qr" }]
                                     onAct: (k) => k === "copy" ? win.copy(c.code, true, qsTr("Código copiado")) : k === "big" ? big.show(c.code) : qrBox.show(Passwords.readCode(win.full.otp).url, win.row.title, qsTr("Escanéalo con la app de códigos del otro equipo. Quien tenga este código QR podrá crear los tuyos.")) }
-                            Repeater { model: win.wifi ? 0 : (win.full.sites || []).length
+                            Repeater { model: win.ofNet ? 0 : (win.full.sites || []).length
                                        Field { required property int index; readonly property string site: (win.full.sites || [])[index] || ""; first: index === 0 && !win.full.user && !win.full.password; label: index ? "" : qsTr("Sitio web"); value: site.replace(/^https?:\/\//, "").replace(/\/$/, ""); link: true
                                                actions: [{ label: qsTr("Abrir la web"), cmd: "open" }, { label: qsTr("Copiar la dirección"), cmd: "copy" }]; onAct: (c) => c === "copy" ? win.copy(site, false, qsTr("Dirección copiada")) : Quick.open(site.indexOf("://") > 0 ? site : "https://" + site) } }
-                            Field { visible: !win.wifi && !!win.full.notes; label: qsTr("Notas"); value: win.full.notes || ""; tall: true; actions: [{ label: qsTr("Copiar las notas"), cmd: "copy" }]; onAct: win.copy(value, true, qsTr("Notas copiadas")) }
+                            Field { visible: !win.ofNet && !!win.full.notes; label: qsTr("Notas"); value: win.full.notes || ""; tall: true; actions: [{ label: qsTr("Copiar las notas"), cmd: "copy" }]; onAct: win.copy(value, true, qsTr("Notas copiadas")) }
                             // Wi-Fi: la contraseña se pide al sistema al ir a verla
-                            Field { visible: win.wifi; first: true; label: qsTr("Red"); value: win.row && win.wifi ? win.row.title : ""; actions: [{ label: qsTr("Copiar el nombre"), cmd: "copy" }]; onAct: win.copy(value, false, qsTr("Nombre copiado")) }
-                            Field { visible: win.wifi; label: qsTr("Seguridad"); value: win.row && win.wifi ? (win.row.security || qsTr("Sin contraseña")) : "" }
-                            Field { visible: win.wifi && !!(win.row && win.row.security); secret: true; label: qsTr("Contraseña"); value: win.net.id === win.shown ? win.net.password : ""; stars: true; onPeek: if (win.net.id !== win.shown) win.askNet("ver")
+                            Field { visible: win.ofNet; first: true; label: qsTr("Red"); value: win.row && win.ofNet ? win.row.title : ""; actions: [{ label: qsTr("Copiar el nombre"), cmd: "copy" }]; onAct: win.copy(value, false, qsTr("Nombre copiado")) }
+                            Field { visible: win.ofNet; label: qsTr("Seguridad"); value: win.row && win.ofNet ? (win.row.security || qsTr("Sin contraseña")) : "" }
+                            Field { visible: win.ofNet && !!(win.row && win.row.security); secret: true; label: qsTr("Contraseña"); value: win.net.id === win.shown ? win.net.password : ""; stars: true; onPeek: if (win.net.id !== win.shown) win.askNet("ver")
                                     actions: [{ label: qsTr("Copiar la contraseña"), cmd: "copy" }, { label: qsTr("Mostrar en grande"), cmd: "big" }]; onAct: (c) => win.askNet(c) }
                         }
                     }
                     Row {
                         spacing: 10
-                        PushBtn { visible: win.wifi && !!(win.row && win.row.security !== "802.1X"); text: qsTr("Mostrar código QR"); onClicked: win.askNet("qr") }
-                        PushBtn { visible: !win.wifi && !!win.row && !win.row.hasCode && !win.row.deleted; text: qsTr("Configurar código…"); onClicked: coder.setup(win.shown) }
-                        PushBtn { visible: !win.wifi && !!win.row && win.row.deleted > 0; primary: true; text: qsTr("Recuperar"); onClicked: win.restore(win.shown) }
-                        PushBtn { visible: !win.wifi && !!win.row && win.row.deleted > 0; danger: true; text: qsTr("Eliminar"); onClicked: win.remove([win.shown]) }
+                        PushBtn { visible: win.ofNet && !!(win.row && win.row.security !== "802.1X"); text: qsTr("Mostrar código QR"); onClicked: win.askNet("qr") }
+                        PushBtn { visible: !win.ofNet && !!win.row && !win.row.hasCode && !win.row.deleted; text: qsTr("Configurar código…"); onClicked: coder.setup(win.shown) }
+                        PushBtn { visible: !win.ofNet && !!win.row && win.row.deleted > 0; primary: true; text: qsTr("Recuperar"); onClicked: win.restore(win.shown) }
+                        PushBtn { visible: !win.ofNet && !!win.row && win.row.deleted > 0; danger: true; text: qsTr("Eliminar"); onClicked: win.remove([win.shown]) }
                     }
                 }
                 Editor { id: edit; width: parent.width; visible: !!win.row && win.editing }
             }
-            EmptyState { shown: win.free && !win.row && cardSw.target.opacity === 1 && win.rows.length > 0; parent: body; anchors.centerIn: parent; anchors.verticalCenterOffset: -20; icon: win.wifi ? "network-wireless-signal-excellent-symbolic" : "dialog-password-symbolic"; title: qsTr("Nada seleccionado"); note: win.wifi ? qsTr("Elige una red para ver su contraseña.") : qsTr("Elige una contraseña para verla.") }
+            EmptyState { shown: win.free && !win.row && cardSw.target.opacity === 1 && win.rows.length > 0; parent: body; anchors.centerIn: parent; anchors.verticalCenterOffset: -20; icon: win.ofNet ? "network-wireless-signal-excellent-symbolic" : "dialog-password-symbolic"; title: qsTr("Nada seleccionado"); note: win.ofNet ? qsTr("Elige una red para ver su contraseña.") : qsTr("Elige una contraseña para verla.") }
         }
     }
     UnlockView { anchors.fill: parent; anchors.topMargin: -win.titlebarHeight; z: 5; opacity: win.free ? 0 : 1; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } } }
@@ -485,9 +494,9 @@ AppWindow {
         if (a === "close") { closeRequested(); return }
         if (!free) return
         if (a === "lock") Passwords.lock(); else if (a === "new") leave(() => adder.create()); else if (a === "search") find.forceActiveFocus(); else if (a === "prefs") prefs.toggle(prefBtn)
-        else if (a === "edit") setEdit(true); else if (a === "save") { if (editing) { edit.save(); setEdit(false) } } else if (a === "trash") { if (row && !wifi) remove([row.id]) }
-        else if (a === "copyUser") { if (full.user) copy(full.user, false, qsTr("Usuario copiado")) } else if (a === "copyPass") { if (wifi) { if (row) askNet("copy") } else if (full.password) copy(full.password, true, qsTr("Contraseña copiada")) }
-        else if (a === "copyCode") { const c = row && !wifi ? codeOf(row.id).code : ""; if (c) copy(c, true, qsTr("Código copiado")) } else if (a === "site") openSite()
+        else if (a === "edit") setEdit(true); else if (a === "save") { if (editing) { edit.save(); setEdit(false) } } else if (a === "trash") { if (row && !ofNet) remove([row.id]) }
+        else if (a === "copyUser") { if (full.user) copy(full.user, false, qsTr("Usuario copiado")) } else if (a === "copyPass") { if (ofNet) { if (row) askNet("copy") } else if (full.password) copy(full.password, true, qsTr("Contraseña copiada")) }
+        else if (a === "copyCode") { const c = row && !ofNet ? codeOf(row.id).code : ""; if (c) copy(c, true, qsTr("Código copiado")) } else if (a === "site") openSite()
         else if (a === "firefox") brought.firefox(); else if (a === "import") Passwords.chooseImport(qsTr("Elige el archivo con las contraseñas"))
         else if (a === "export") ask.ask(qsTr("¿Exportar todas las contraseñas?"), qsTr("El archivo no va cifrado: cualquiera que lo abra podrá leerlas. Bórralo en cuanto lo hayas usado."), [{ k: "si", t: qsTr("Exportar…"), danger: true }], () => Passwords.chooseExport(qsTr("Exportar contraseñas"), qsTr("Contraseñas") + ".csv"))
         else if (a.indexOf("view-") === 0) go(a.slice(5))

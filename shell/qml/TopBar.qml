@@ -72,7 +72,7 @@ Rectangle {
             width: 32; height: 28; radius: 8
             anchors.verticalCenter: parent.verticalCenter
             color: tileArea.containsMouse ? Qt.rgba(1, 1, 1, 0.22) : (Sway.tiling ? Qt.rgba(0.18, 0.48, 0.96, 0.55) : Qt.rgba(1, 1, 1, 0.12))
-            Icon { anchors.centerIn: parent; name: Sway.tiling ? "view-grid-symbolic" : "window-restore-symbolic"; size: 18 }
+            IconFade { anchors.centerIn: parent; name: Sway.tiling ? "view-grid-symbolic" : "window-restore-symbolic"; size: 18 }
             MouseArea { id: tileArea; anchors.fill: parent; hoverEnabled: true; onClicked: Sway.toggleTiling() }
         }
         Icon { name: Icons.networkIcon(SystemStatus.online, SystemStatus.wired, SystemStatus.signalBars(SystemStatus.signal))

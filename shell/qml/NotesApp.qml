@@ -36,7 +36,7 @@ AppWindow {
         editor.cursorPosition = editor.length
         if (other) { flick.contentY = 0; if (find.open) find.update() }
     }
-    Swap { id: sw; target: flick; onSwap: win.load() }
+    Swap { id: sw; target: flick; onSwap: { win.load(); if (win.fresh) { win.fresh = false; editor.forceActiveFocus() } } }
     function pick(f) { saveNow(); if (f === folder) return; listSw.run(0); folder = f; open(list.length ? list[0].id : "") }
     property bool loading: false
     function saveNow() { if (shown !== "" && !editor.readOnly && dirty) { Notes.save(shown, editor.getText(0, editor.length).replace(/\u2029/g, "\n").replace(/\u00a0/g, "")); dirty = false } }
@@ -46,7 +46,8 @@ AppWindow {
     property string noteFamily: letra.family || Theme.fontFamily
     property int noteSize: letra.size || 14
     function setLetra(f, z) { noteFamily = f; noteSize = z; Quick.writeData("notas-letra", JSON.stringify({ family: f, size: z })); if (current !== "") load() }
-    function newNote() { if (folder !== "notas") { listSw.run(0); folder = "notas" } saveNow(); current = Notes.create(); sw.now(0); editor.forceActiveFocus() }
+    function newNote() { if (folder !== "notas") { listSw.run(0); folder = "notas" } saveNow(); fresh = true; current = Notes.create(); sw.run(0) }
+    property bool fresh: false
     function printNote() {
         if (current === "") return
         saveNow()

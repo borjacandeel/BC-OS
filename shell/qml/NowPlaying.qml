@@ -75,7 +75,7 @@ Item {
                 property real hop: 0
                 NumberAnimation { id: hopTo; target: bar; property: "hop"; duration: Theme.tBase; easing: Theme.springSmooth }      // al pulsar en la barra, se desliza hasta ahí
                 Rectangle { y: 4 - (height - 5) / 2; width: parent.width; height: 5 + 2 * grow; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.26)
-                            property real grow: sk.containsMouse ? 1 : 0; Behavior on grow { NumberAnimation { duration: Theme.tFast } }
+                            property real grow: sk.containsMouse ? 1 : 0; Behavior on grow { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic } }
                             Rectangle { width: parent.width * (hopTo.running ? bar.hop : bar.frac); height: parent.height; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.9) } }
                 MouseArea { id: sk; anchors.fill: parent; anchors.margins: -4; hoverEnabled: true; onClicked: (m) => { if (Music.duration > 0) { const t = Math.max(0, Math.min(1, (m.x - 4) / parent.width)); if (!Theme.reduced) { hopTo.from = bar.frac; hopTo.to = t; hopTo.restart() } Music.seek(Music.duration * t) } } }
                 Text { y: 13; text: np.mmss(Music.position); color: Qt.rgba(1, 1, 1, 0.66); font.family: Theme.fontFamily; font.pixelSize: 11 }
@@ -88,7 +88,7 @@ Item {
                     model: [ { i: "media-skip-backward-symbolic", a: "prev", t: qsTr("Anterior") }, { i: "", a: "toggle", t: "" }, { i: "media-skip-forward-symbolic", a: "next", t: qsTr("Siguiente") } ]
                     IconFade { required property var modelData; anchors.verticalCenter: parent.verticalCenter; color: "white"
                            name: modelData.a !== "toggle" ? modelData.i : Music.playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic"; size: modelData.a === "toggle" ? 40 : 28
-                           scale: ta.pressed ? 0.88 : 1; Behavior on scale { NumberAnimation { duration: Theme.tFast } }
+                           scale: ta.pressed ? 0.88 : 1; Behavior on scale { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic } }
                            Accessible.role: Accessible.Button; Accessible.name: modelData.t || (Music.playing ? qsTr("Pausa") : qsTr("Reproducir"))
                            MouseArea { id: ta; anchors.fill: parent; anchors.margins: -8
                                        onClicked: parent.modelData.a === "toggle" ? Music.toggle() : (parent.modelData.a === "next" ? Music.next() : Music.previous()) } }

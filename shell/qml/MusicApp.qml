@@ -195,7 +195,7 @@ AppWindow {
                 readonly property real w: shelf.cellWidth - 20
                 width: shelf.cellWidth; height: shelf.cellHeight
                 CoverArt { id: ca; width: card.w; height: card.w; artist: win.sec === "artists"; radius: artist ? card.w / 2 : 10; path: card.modelData.songs[0].path; name: card.modelData.name
-                           scale: cm.pressed ? 0.98 : 1; Behavior on scale { NumberAnimation { duration: Theme.tFast } } }
+                           scale: cm.pressed ? 0.98 : 1; Behavior on scale { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic } } }
                 Rectangle { visible: !ca.artist; width: card.w; height: card.w; radius: 10; color: Qt.rgba(0, 0, 0, cm.pressed ? 0.25 : cm.containsMouse || pm.containsMouse ? 0.14 : 0); border.width: 1; border.color: Theme.hairline; Behavior on color { ColorAnimation { duration: Theme.tFast } } }
                 Text { y: card.w + 7; width: card.w; elide: Text.ElideRight; horizontalAlignment: ca.artist ? Text.AlignHCenter : Text.AlignLeft; text: card.modelData.name; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.DemiBold }
                 Text { y: card.w + 25; width: card.w; elide: Text.ElideRight; horizontalAlignment: ca.artist ? Text.AlignHCenter : Text.AlignLeft; text: card.modelData.sub; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
@@ -247,7 +247,7 @@ AppWindow {
                 Line { x: 46; width: parent.width - 58; visible: tr.index > 0 }
                 Text { width: 32; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: tr.index + 1; opacity: tr.on ? 0 : 1; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 13 }
                 Text { width: 32; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: Music.playing ? "♪" : "‖"; opacity: tr.on ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } color: win.red; font.family: Theme.fontFamily; font.pixelSize: 13 }
-                Text { x: 46; width: parent.width - x - 14 - (al.visible ? al.width + 12 : 0); anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: tr.modelData.title; color: tr.on ? win.red : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tFast } } font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: tr.on ? Font.DemiBold : Font.Normal }
+                TextFade { align: Text.AlignLeft; x: 46; width: parent.width - x - 14 - (al.visible ? al.width + 12 : 0); anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: tr.modelData.title; color: tr.on ? win.red : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tFast } } font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: tr.on ? Font.DemiBold : Font.Normal }
                 Text { id: al; visible: win.sec === "artists"; anchors.right: parent.right; anchors.rightMargin: 14; width: Math.min(implicitWidth, parent.width * 0.4); anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: tr.modelData.album; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                 MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; onDoubleClicked: win.playGroup(win.alb, tr.index) }
             }

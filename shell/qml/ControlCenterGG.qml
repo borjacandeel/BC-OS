@@ -54,7 +54,7 @@ Item {
         id: duo
         property string name; property real size; property bool on: false; property color off: Theme.label; property color lit: "white"
         property real t: on ? 1 : 0
-        Behavior on t { NumberAnimation { duration: Theme.tFast } }
+        Behavior on t { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic } }
         width: size; height: size
         Icon { name: duo.name; size: duo.size; color: duo.off; opacity: 1 - duo.t; visible: opacity > 0 }
         Icon { name: duo.name; size: duo.size; color: duo.lit; opacity: duo.t; visible: opacity > 0 }
@@ -503,7 +503,7 @@ Item {
                         Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
                         Icon { x: px(8); anchors.verticalCenter: parent.verticalCenter; size: px(15); color: modelData.active ? Theme.selection : Theme.label; Behavior on color { ColorAnimation { duration: Theme.tPress } }
                                name: Icons.networkIcon(true, false, SystemStatus.signalBars(modelData.signal)) }
-                        Text { x: px(32); anchors.verticalCenter: parent.verticalCenter; text: modelData.ssid; color: Theme.label; font.family: Theme.font
+                        TextFade { align: Text.AlignLeft; x: px(32); anchors.verticalCenter: parent.verticalCenter; text: modelData.ssid; color: Theme.label; font.family: Theme.font
                                font.pixelSize: px(13); font.weight: modelData.active ? Font.DemiBold : Font.Normal; width: parent.width - px(70); elide: Text.ElideRight }
                         Icon { visible: modelData.secure; anchors.right: parent.right; anchors.rightMargin: px(10); anchors.verticalCenter: parent.verticalCenter; name: Icons.lock; size: px(13); color: Theme.labelSecondary }
                         MouseArea { id: wma; anchors.fill: parent; hoverEnabled: true
@@ -555,7 +555,7 @@ Item {
                                     color: modelData.active ? Theme.selection : Theme.fill
                                     Behavior on color { ColorAnimation { duration: Theme.tFast } }
                                     Duo { anchors.centerIn: parent; name: modelData.icon; size: px(14); on: modelData.active === true } }
-                        Text { x: px(42); anchors.verticalCenter: parent.verticalCenter; width: parent.width - px(50); elide: Text.ElideRight; text: modelData.name; color: Theme.label
+                        TextFade { align: Text.AlignLeft; x: px(42); anchors.verticalCenter: parent.verticalCenter; width: parent.width - px(50); elide: Text.ElideRight; text: modelData.name; color: Theme.label
                                font.family: Theme.font; font.pixelSize: px(13); font.weight: modelData.active ? Font.DemiBold : Font.Normal }
                         MouseArea { id: aum; anchors.fill: parent; hoverEnabled: true; onClicked: Quick.setAudioOutput(modelData.id) }
                     } }

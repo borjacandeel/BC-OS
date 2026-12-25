@@ -80,7 +80,7 @@ Item {
         border.width: 1; border.color: Theme.hairline
         Behavior on color { ColorAnimation { duration: Theme.tFast } }
         property real t: sel ? 1 : 0            // elegida: el borde de color y la marca se funden
-        Behavior on t { NumberAnimation { duration: Theme.tFast } }
+        Behavior on t { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic } }
         Rectangle { anchors.fill: parent; radius: parent.radius; color: "transparent"; border.width: 2; border.color: Theme.accent; opacity: cardRoot.t; visible: opacity > 0 }
         KeyFocus { role: Accessible.RadioButton; on: cardRoot.sel; name: cardRoot.title; onPress: cardRoot.clicked() }
         Item { id: pv; x: 10; y: 10; width: parent.width - 20; height: 140; clip: true }

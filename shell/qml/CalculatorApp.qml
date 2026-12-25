@@ -61,13 +61,12 @@ AppWindow {
 
     // Fondo de toda la ventana (también bajo la barra de título) con las esquinas de la ventana
     Rectangle { anchors.fill: parent; anchors.topMargin: -win.titlebarHeight; radius: Theme.radiusWindow; color: Theme.tone("#2A2A2C", "#E6E6E8") }
-    Text {
+    TextFade {
         id: screen
         anchors.right: parent.right; anchors.rightMargin: 18; y: keys.y - 80
-        width: parent.width - 36; horizontalAlignment: Text.AlignRight
+        width: parent.width - 36; align: Text.AlignRight; fit: width; least: 14; low: true; tabular: true; time: Theme.tPress
         text: win.shown(win.display); color: Theme.textPrimary; font.family: Theme.fontFamily; font.weight: Font.Light
-        font.pixelSize: 48; font.letterSpacing: Theme.track(52); fontSizeMode: Text.HorizontalFit; minimumPixelSize: 14; height: 66; verticalAlignment: Text.AlignBottom
-        Component.onCompleted: Theme.tabular(this)
+        font.pixelSize: 48; font.letterSpacing: Theme.track(52); height: 66
     }
     Grid {
         id: keys

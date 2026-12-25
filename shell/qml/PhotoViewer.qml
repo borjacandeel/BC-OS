@@ -164,7 +164,7 @@ Item {
         // Ver
         // De ver a editar, los botones se funden
         property real e: pv.editing ? 1 : 0
-        Behavior on e { enabled: pv.t === 1; NumberAnimation { duration: Theme.tBase } }
+        Behavior on e { enabled: pv.t === 1; NumberAnimation { duration: Theme.tBase; easing.type: Easing.OutCubic } }
         Cap { opacity: 1 - bar.e; visible: opacity > 0; x: 96; anchors.verticalCenter: parent.verticalCenter; TB { icon: "go-previous-symbolic"; tip: qsTr("Volver"); onHit: pv.close() } }
         Column {
             opacity: 1 - bar.e; visible: opacity > 0; anchors.verticalCenter: parent.verticalCenter

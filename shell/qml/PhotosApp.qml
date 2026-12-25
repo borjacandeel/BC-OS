@@ -70,7 +70,9 @@ AppWindow {
     }
     function undo() { if (Files.undo()) { toast = ""; Photos.scan() } }
     function openAt(row) { if (row < 0 || row >= Photos.count) return; setSel({ [Photos.at(row).path]: true }); cur = row; anchorRow = row; viewer.show(row, grid.cellRect(row)) }
-    function newAlbum(l) { const id = Photos.newAlbum("", l || []); clear(); Photos.section = "album:" + id; place = Photos.section; recuerdos = false; memories.up = false; renaming = id }
+    function newAlbum(l) { const id = Photos.newAlbum("", l || []); go("album:" + id); renaming = id }
+    function flipFit() { after = () => fit = !fit; viewSw.run(0) }
+    function dropAlbum(id) { if (place === "album:" + id) { place = "todas"; after = () => { clear(); Photos.deleteAlbum(id) }; viewSw.run(0) } else { clear(); Photos.deleteAlbum(id) } }
     property string renaming: ""
     function slides(l) { const f = l.filter(p => !/\.(mp4|mov|m4v|mkv|webm|avi)$/i.test(p)); if (f.length) memories.play({ title: heading, subtitle: Photos.range(0, Photos.count - 1), paths: f.slice(0, 200), count: f.length }) }
 
@@ -126,7 +128,7 @@ AppWindow {
     Connections { target: AppActions; function onActionInvoked(a) {
         const l = viewer.open ? [viewer.it.path] : win.paths()
         if (a === "import") Photos.choose(qsTr("Importar")); else if (a === "newAlbum") win.newAlbum(l); else if (a === "undo") { if (viewer.editing) viewer.editor.undo(); else win.undo() } else if (a === "selectAll") win.selectAll()
-        else if (a.startsWith("mode-")) { win.go("todas"); win.mode = a.slice(5) } else if (a === "zoomIn") grid.zoom(1.25); else if (a === "zoomOut") grid.zoom(0.8); else if (a === "aspect") win.fit = !win.fit
+        else if (a.startsWith("mode-")) { win.go("todas"); win.mode = a.slice(5) } else if (a === "zoomIn") grid.zoom(1.25); else if (a === "zoomOut") grid.zoom(0.8); else if (a === "aspect") win.flipFit()
         else if (a === "slides") win.slides(l.length > 1 ? l : Array.from({ length: Math.min(200, Photos.count) }, (_, i) => Photos.at(i).path))
         else if (a === "rotate") { if (viewer.open) viewer.turn(); else for (const p of l) turner.rotateFile(p) }
         else if (l.length && ["edit", "fav", "nearby", "copy", "show", "print", "wall", "trash"].indexOf(a) >= 0) win.act(a, l)
@@ -163,7 +165,7 @@ AppWindow {
                     MouseArea { id: sizeM; property bool drag: false; property real x0: 0; anchors.fill: parent; preventStealing: true; function put(x) { grid.resize(80 + 280 * Math.max(0, Math.min(1, (x - 9) / (width - 18)))) } onPressed: (m) => { x0 = m.x; put(m.x) } onPositionChanged: (m) => { if (Math.abs(m.x - x0) > 2) drag = true; put(m.x) } onReleased: drag = false; onCanceled: drag = false }
                     KeyFocus { name: qsTr("Tamaño de las miniaturas"); onPress: {} Keys.onLeftPressed: grid.zoom(0.85); Keys.onRightPressed: grid.zoom(1.18) }
                 }
-                ToolBtn { opacity: win.live === "todas" && !win.recuerdos ? 1 : 0; visible: opacity > 0; icon: win.fit ? "view-restore-symbolic" : "view-fullscreen-symbolic"; onClicked: win.fit = !win.fit; Tip { text: win.fit ? qsTr("Miniaturas cuadradas") : qsTr("Miniaturas con su proporción") } }
+                ToolBtn { opacity: win.live === "todas" && !win.recuerdos ? 1 : 0; visible: opacity > 0; icon: win.fit ? "view-restore-symbolic" : "view-fullscreen-symbolic"; onClicked: win.flipFit(); Tip { text: win.fit ? qsTr("Miniaturas cuadradas") : qsTr("Miniaturas con su proporción") } }
                 ToolBtn { id: addBtn; icon: "list-add-symbolic"; Tip { text: qsTr("Añadir") }
                           onClicked: menu.drop(addBtn, [{ label: qsTr("Importar…"), cmd: "i" }, { sep: true }, { label: qsTr("Nuevo álbum"), cmd: "n" }, { label: qsTr("Nuevo álbum con la selección"), cmd: "s", disabled: win.nSel === 0 }], (c) => { if (c === "i") Photos.choose(qsTr("Importar")); else win.newAlbum(c === "s" ? win.paths() : []) }, true) }
                 Rectangle {
@@ -234,11 +236,11 @@ AppWindow {
         Behavior on color { ColorAnimation { duration: Theme.tFast } }
         border.width: over ? 1.5 : 0; border.color: Theme.accent
         Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: sr.icon; size: 18; color: win.active ? Theme.accentText : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
-        Text { visible: !sr.editing; x: 36; width: parent.width - 44; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: sr.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
+        Text { opacity: sr.editing ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } x: 36; width: parent.width - 44; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: sr.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
         MouseArea { id: srM; anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: (m) => { if (m.button === Qt.RightButton) sr.context(srM); else sr.hit() } onDoubleClicked: if (sr.drop !== "" && sr.drop !== "fav") win.renaming = sr.drop }
         KeyFocus { name: sr.label; onPress: sr.hit() }
         Loader {
-            active: sr.editing; x: 32; width: parent.width - 38; height: 22; anchors.verticalCenter: parent.verticalCenter
+            active: sr.editing || opacity > 0; opacity: sr.editing ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } x: 32; width: parent.width - 38; height: 22; anchors.verticalCenter: parent.verticalCenter
             sourceComponent: Rectangle {
                 radius: 5; color: Theme.tone("#1E1E1E", "white"); border.width: 2; border.color: Theme.accent
                 TextInput { cursorDelegate: TextCursor {} anchors.fill: parent; anchors.leftMargin: 5; anchors.rightMargin: 5; verticalAlignment: TextInput.AlignVCenter; clip: true; text: sr.label; color: Theme.textPrimary; selectionColor: Theme.textSelection; selectedTextColor: Theme.textPrimary
@@ -276,7 +278,7 @@ AppWindow {
                            SRow { required property string k; required out; arrive: !kAlb.quiet; readonly property var modelData: kAlb.map[k]; icon: "photo-album-symbolic"; label: modelData.name; drop: modelData.id; editing: win.renaming === modelData.id; on: win.place === "album:" + modelData.id
                                   onHit: win.go("album:" + modelData.id); onRenamed: (t) => Photos.renameAlbum(modelData.id, t)
                                   onContext: (m) => menu.at(m, m.mouseX, m.mouseY, [{ label: qsTr("Renombrar"), cmd: "r" }, { label: qsTr("Pase de diapositivas"), cmd: "s", disabled: modelData.count === 0 }, { sep: true }, { label: qsTr("Eliminar álbum"), cmd: "d" }], (c) => {
-                                      const id = modelData.id; if (c === "r") win.renaming = id; else if (c === "d") { win.clear(); Photos.deleteAlbum(id) } else { win.go("album:" + id, true); Qt.callLater(() => win.slides(Array.from({ length: Photos.count }, (_, i) => Photos.at(i).path))) } }) } }
+                                      const id = modelData.id; if (c === "r") win.renaming = id; else if (c === "d") win.dropAlbum(id); else { win.go("album:" + id, true); Qt.callLater(() => win.slides(Array.from({ length: Photos.count }, (_, i) => Photos.at(i).path))) } }) } }
                 Text { property real t: Photos.albums.length === 0 ? 1 : 0; Behavior on t { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
                        visible: t > 0; opacity: t; height: Math.round(implicitHeight * t); x: 20; width: side.width - 40; topPadding: 2; wrapMode: Text.Wrap; text: qsTr("Crea un álbum con + o arrastra fotos hasta aquí"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
             }
@@ -365,7 +367,6 @@ AppWindow {
                 }
                 function zoom(k) { let v = win.target; const c = cols; for (let i = 0; i < 12 && Math.max(2, Math.round(width / v)) === c && v >= 80 && v <= 360; ++i) v *= k > 1 ? 1.06 : 0.94; resize(v) }
                 NumberAnimation { id: soft; target: grid; property: "opacity"; from: 0.3; to: 1; duration: Theme.tSlow; easing.type: Easing.OutQuad }      // sin GPU no se amplía: un fundido
-                Connections { target: win; function onFitChanged() { if (!Theme.reduced && grid.visible) soft.restart() } }
                 NumberAnimation { id: pop; target: grid; property: "scale"; to: 1; duration: Theme.tSlow; easing: Theme.springSmooth }
                 function cellRect(row) {
                     const it = itemAtIndex(row); if (!it || !visible) return Qt.rect(0, 0, 0, 0)
@@ -411,8 +412,8 @@ AppWindow {
                     Item {
                         opacity: (c.fav || ma.containsMouse) && !win.device && grid.cellWidth > 70 ? 1 : 0; visible: opacity > 0; Behavior on opacity { enabled: !grid.moving; NumberAnimation { duration: Theme.tFast } }
                         x: 5; y: parent.height - 27; width: 22; height: 22
-                        Icon { anchors.centerIn: parent; anchors.horizontalCenterOffset: 0.5; anchors.verticalCenterOffset: 1; name: c.fav ? "heart-fill-symbolic" : "heart-symbolic"; size: 16; color: Qt.rgba(0, 0, 0, 0.45) }
-                        Icon { anchors.centerIn: parent; name: c.fav ? "heart-fill-symbolic" : "heart-symbolic"; size: 16; color: "white" }
+                        IconFade { anchors.centerIn: parent; anchors.horizontalCenterOffset: 0.5; anchors.verticalCenterOffset: 1; name: c.fav ? "heart-fill-symbolic" : "heart-symbolic"; size: 16; color: Qt.rgba(0, 0, 0, 0.45) }
+                        IconFade { anchors.centerIn: parent; name: c.fav ? "heart-fill-symbolic" : "heart-symbolic"; size: 16; color: "white" }
                     }
                     Rectangle { visible: opacity > 0; opacity: c.on ? 1 : 0; Behavior on opacity { enabled: !grid.moving; NumberAnimation { duration: Theme.tPress } }
                                 anchors.fill: parent; color: "transparent"; border.width: 3; border.color: win.active ? Theme.accent : Theme.textSecondary; Behavior on border.color { ColorAnimation { duration: Theme.tFast } }
@@ -462,7 +463,7 @@ AppWindow {
                         Rectangle { anchors.fill: parent; color: Theme.tileFill }
                         Image { opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
                                 anchors.fill: parent; asynchronous: true; smooth: true; fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(1024, 1024); source: Quick.mini(card.modelData.cover, "encaja")
-                                scale: gm.containsMouse ? 1.04 : 1; Behavior on scale { enabled: Render.scaleAnimations; NumberAnimation { duration: Theme.tSlower; easing: Theme.springSmooth } } }
+                                scale: gm.containsMouse && Render.scaleAnimations ? 1.04 : 1; Behavior on scale { NumberAnimation { duration: Theme.tSlower; easing: Theme.springSmooth } } }
                         Rectangle { width: parent.width; height: 90; gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(0, 0, 0, 0.5) } GradientStop { position: 1; color: "transparent" } } }
                         Text { x: 16; y: 12; width: parent.width - 32; elide: Text.ElideRight; text: card.modelData.title; color: "white"; font.family: Theme.fontFamily; font.pixelSize: win.drawn === "anios" ? 28 : 21; font.weight: Font.Bold }
                         Text { x: 16; y: win.drawn === "anios" ? 46 : 38; text: win.drawn === "anios" ? card.modelData.sub : card.modelData.sub + " · " + card.modelData.count; color: Qt.rgba(1, 1, 1, 0.85); font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium }

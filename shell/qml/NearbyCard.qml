@@ -45,7 +45,7 @@ Item {
     }
     Rectangle {      // progreso
         opacity: nc.calm && nc.drawn === "recibiendo" ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } x: nc.px(64); y: nc.px(60); width: parent.width - x - nc.px(40); height: nc.px(6); radius: height / 2; color: Theme.tone(Qt.rgba(1, 1, 1, 0.18), Qt.rgba(0, 0, 0, 0.12))
-        Rectangle { height: parent.height; radius: height / 2; width: Math.max(height, parent.width * (nc.i.progress || 0)); color: Theme.accent; Behavior on width { NumberAnimation { duration: Theme.tBase } } }
+        Rectangle { height: parent.height; radius: height / 2; width: Math.max(height, parent.width * (nc.i.progress || 0)); color: Theme.accent; Behavior on width { NumberAnimation { duration: Theme.tBase; easing.type: Easing.OutCubic } } }
     }
     component B: Rectangle {
         id: b; property string text; property bool main: false; signal clicked()
