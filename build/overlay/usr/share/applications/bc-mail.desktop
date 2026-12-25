@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=Correo
+Name[en]=Mail
+GenericName=Correo electrónico
+GenericName[en]=Email
+Comment=Lee y escribe correo de iCloud, Gmail, tu trabajo o tu propio dominio
+Comment[en]=Read and write email from iCloud, Gmail, work or your own domain
+Keywords=correo;email;mail;mensaje;bandeja;gmail;icloud;imap;adjunto;
+Exec=bc-shell --app mail --open %u
+Icon=bc-mail
+Categories=Network;Email;Office;
+MimeType=x-scheme-handler/mailto;
+StartupNotify=false
+Actions=nuevo;
+
+[Desktop Action nuevo]
+Name=Mensaje nuevo
+Name[en]=New message
+Exec=bc-shell --app mail --open escribir

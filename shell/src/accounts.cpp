@@ -32,7 +32,7 @@ void Accounts::run(const QStringList &args, const QByteArray &input) {
         while (m_job && m_job->canReadLine()) {
             const QVariantMap o = QJsonDocument::fromJson(m_job->readLine()).object().toVariantMap();
             if (o.contains("open")) { const QUrl u(o.value("open").toString()); emit opened(u.toString()); QDesktopServices::openUrl(u); }
-            else if (o.contains("ok") && !m_told) { m_told = true; emit done(o.value("ok").toBool(), o.value("id").toString(), o.value("error").toString());
+            else if (o.contains("ok") && !m_told) { m_told = true; m_found = {{"imap", o.value("imap")}, {"smtp", o.value("smtp")}, {"where", o.value("where")}, {"cert", o.value("cert")}, {"said", o.value("said")}, {"mailError", o.value("mailError")}}; emit foundChanged(); m_acc->reload(); emit done(o.value("ok").toBool(), o.value("id").toString(), o.value("error").toString());
                 if (o.value("ok").toBool() && o.contains("id")) QProcess::startDetached("systemctl", {"--user", "start", "bc-cuentas.timer"}); }      // la primera cuenta: que empiece ya a sincronizar sola
         }
     });
@@ -45,8 +45,9 @@ void Accounts::browse(const QString &type, const QString &server) { run(type == 
 void Accounts::password(const QString &id, const QString &p) { run({"clave", id}, QJsonDocument(QJsonObject{{"password", p}}).toJson(QJsonDocument::Compact)); }
 void Accounts::set(const QString &id, const QVariantMap &c) {
     ready(); bool sync = false;
-    if (m_acc->edit([&](QVariantList &l) { const int i = rowOf(l, id); if (i < 0) return false; QVariantMap m = l[i].toMap(); for (const char *k : {"name", "calendars", "reminders"}) if (c.contains(k)) { sync |= QLatin1String(k) != QLatin1String("name"); m[k] = c.value(k); } l[i] = m; return true; })) { emit changed(); if (sync) this->sync(); }
+    if (m_acc->edit([&](QVariantList &l) { const int i = rowOf(l, id); if (i < 0) return false; QVariantMap m = l[i].toMap(); for (const char *k : {"name", "calendars", "reminders", "contacts", "mail", "address", "sender"}) if (c.contains(k)) { sync |= QStringList{"calendars", "reminders", "contacts"}.contains(QLatin1String(k)); m[k] = c.value(k); } l[i] = m; return true; })) { emit changed(); if (sync) this->sync(); }
 }
+void Accounts::mailOn(const QString &id, const QString &address) { run({"correo-si", id, address}, {}); }
 void Accounts::remove(const QString &id) { run({"baja", id}, {}); }
 void Accounts::cancel() { if (!m_job) return; m_told = true; m_job->kill(); }
 void Accounts::sync() {
@@ -66,7 +67,7 @@ void Accounts::check() {
     for (const QVariant &v : list()) { const QVariantMap m = v.toMap(); const QString id = m.value("id").toString(); if (m.value("error") != "clave") { m_warned.removeAll(id); continue; } if (m_warned.contains(id)) continue; m_warned << id; emit signInNeeded(id, m.value("name").toString()); }
 }
 void Accounts::watchErrors() { ready(); m_warn = true; check(); }
-QString Accounts::typeName(const QString &t) { return t == "icloud" ? QStringLiteral("iCloud") : t == "google" ? QStringLiteral("Google") : t == "nextcloud" ? QStringLiteral("Nextcloud") : t == "ics" ? tr("Calendario por suscripción") : tr("Otra cuenta CalDAV"); }
+QString Accounts::typeName(const QString &t) { return t == "icloud" ? QStringLiteral("iCloud") : t == "google" ? QStringLiteral("Google") : t == "nextcloud" ? QStringLiteral("Nextcloud") : t == "ics" ? tr("Calendario por suscripción") : t == "correo" ? tr("Otra cuenta de correo") : tr("Otra cuenta CalDAV"); }
 QString Accounts::errorText(const QString &e) {
     if (e.isEmpty()) return {};
     if (e == "clave") return tr("El usuario o la contraseña no son correctos.");
@@ -84,6 +85,12 @@ QString Accounts::errorText(const QString &e) {
     if (e == "no-es-calendario") return tr("Esa dirección no es de un calendario.");
     if (e == "no-es-nextcloud") return tr("En esa dirección no hay un Nextcloud.");
     if (e == "caducado" || e == "cancelado") return tr("No se ha terminado de iniciar sesión en el navegador.");
+    if (e == "direccion") return tr("Escribe tu dirección de correo entera.");
+    if (e == "sin-servidores") return tr("No encuentro los servidores de correo de esa dirección. Escríbelos aquí: suelen estar en la ayuda de tu proveedor.");
+    if (e == "microsoft") return tr("Outlook y Hotmail ya no dejan entrar con contraseña desde otras apps de correo. De momento solo se pueden usar en la web.");
+    if (e == "clave-app") return tr("Para el correo hace falta una contraseña de aplicación. Elimina la cuenta y vuelve a añadirla con una.");
+    if (e == "sin-imap" || e == "sin-correo") return tr("Esa cuenta no tiene el correo por IMAP activado.");
+    if (e == "sin-smtp") return tr("El servidor de salida no deja enviar con esta cuenta.");
     if (e == "programa") return tr("Falta el programa que sincroniza las cuentas. Actualiza el sistema con «sudo bc-actualizar».");
     if (e.startsWith("servidor")) return tr("El servidor ha fallado (%1). Se volverá a intentar.").arg(e.section(' ', 1));
     return tr("No se ha podido completar.");

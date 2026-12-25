@@ -1,14 +1,20 @@
 #include "mail.h"
 #include "agenda.h"
 #include "htmlview.h"
+#include <QClipboard>
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QGuiApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLocalServer>
+#include <QLocalSocket>
+#include <QMimeData>
 #include <QMimeDatabase>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
@@ -54,6 +60,13 @@ Mail::Mail(QObject *p) : QObject(p), m_acc(new JsonStore(JsonStore::dir() + "/cu
     HtmlView::cid = &Mail::cidData; const QVariantMap c = readJson(prefsFile()); m_vips = c.value("vips").toStringList(); m_group = c.value("threaded", true).toBool();
     m_list.details = [this](const QList<MailThread> &l, QHash<qint64, QVariantMap> &o) { look(l, o); }; m_late.setSingleShot(true); m_late.setInterval(60); connect(&m_late, &QTimer::timeout, this, [this] { boxes(); rows(false); emit conversationChanged(); });
     m_tick.setInterval(200); connect(&m_tick, &QTimer::timeout, this, [this] { outbox(); }); connect(m_acc, &JsonStore::changed, this, [this] { boxes(); if (!m_p && m_started) start(); }); m_acc->watch();
+}
+bool Mail::claim(const QString &arg) {
+    const QString d = qEnvironmentVariable("XDG_RUNTIME_DIR"), door = (d.isEmpty() ? QDir::tempPath() : d) + "/bc-correo-" + QString::number(qHash(MailStore::dir(), 7) & 0xffffffff, 16); QLocalSocket s; s.connectToServer(door); if (s.waitForConnected(300)) { s.write(arg.toUtf8() + '\n'); s.waitForBytesWritten(500); s.disconnectFromServer(); return false; }
+    m_door = new QLocalServer(this); m_door->setSocketOptions(QLocalServer::UserAccessOption); QLocalServer::removeServer(door); m_door->listen(door); connect(m_door, &QLocalServer::newConnection, this, [this] { while (QLocalSocket *c = m_door->nextPendingConnection()) { connect(c, &QLocalSocket::readyRead, c, [this, c] { while (c->canReadLine()) emit asked(QString::fromUtf8(c->readLine()).trimmed()); }); connect(c, &QLocalSocket::disconnected, c, &QObject::deleteLater); } }); return true;
+}
+QVariantMap Mail::mailto(const QString &u) {
+    const QUrl url(u); const QUrlQuery q(url); QVariantMap o; const auto get = [&](const char *k) { return q.queryItemValue(k, QUrl::FullyDecoded).replace("\r\n", "\n"); }; o["to"] = parse(url.path(QUrl::FullyDecoded) + (q.hasQueryItem("to") ? ',' + get("to") : QString())); o["cc"] = parse(get("cc")); o["bcc"] = parse(get("bcc")); o["subject"] = get("subject").simplified(); const QString b = get("body"); if (!b.isEmpty()) o["html"] = b.toHtmlEscaped().replace("\n", "<br>"); return o;
 }
 Mail::~Mail() { if (m_p) { m_p->disconnect(this); m_p->closeWriteChannel(); m_p->waitForFinished(1); m_p->setParent(nullptr); } }      // termina él solo de enviar lo que quede
 void Mail::start() {
@@ -184,6 +197,8 @@ void Mail::erase(const QVariantList &l) {
     for (auto &u : m_undo) u.l.erase(std::remove_if(u.l.begin(), u.l.end(), [&](const Was &w) { return ids.contains(w.id); }), u.l.end()); m_undo.erase(std::remove_if(m_undo.begin(), m_undo.end(), [](const Undo &u) { return u.l.isEmpty(); }), m_undo.end()); emit undoChanged(); for (auto a = by.constBegin(); a != by.constEnd(); ++a) tell({{"c", "ops"}, {"a", a.key()}}); boxes(); rows(false); emit conversationChanged();
 }
 void Mail::emptyBox(const QString &use) { QList<qint64> ids; for (const qint64 b : boxIds(use)) m_s->db.each("SELECT id FROM msg WHERE box=?", {b}, [&](const Db::Row &r) { ids << r.n(0); }); if (!ids.isEmpty()) erase(asList(ids)); }
+void Mail::seenAll(const QString &k) { QList<qint64> ids; for (const qint64 b : boxIds(k)) m_s->db.each("SELECT id FROM msg WHERE box=? AND (flags&1)=0", {b}, [&](const Db::Row &r) { ids << r.n(0); }); setSeen(asList(ids), true); }
+void Mail::copy(const QString &t) { QGuiApplication::clipboard()->setText(t); }
 void Mail::undo() {
     if (m_undo.isEmpty()) return; const Undo u = m_undo.takeLast(); QList<qint64> moved, flags; m_s->db.whole([&] { for (const Was &w : u.l) { const MailItem m = m_s->item(w.id); if (!m.id) continue; if (m.box != w.box) moved << w.id; if (m.flags != w.flags || m.color != w.color) flags << w.id; m_s->db.run("UPDATE msg SET box=?, flags=?, color=? WHERE id=?", {w.box, w.flags, w.color, w.id}); } if (!moved.isEmpty()) perAccount(*m_s, moved, "move", {}); if (!flags.isEmpty()) perAccount(*m_s, flags, "flags", {{"mask", int(MailStore::Flagged | MailStore::Seen | MailStore::Junk)}, {"color", true}}); return true; });
     emit undoChanged(); QList<qint64> all = moved + flags; if (!all.isEmpty()) changed(all, moved.size());
@@ -235,6 +250,13 @@ QString Mail::rich(QQuickTextDocument *qd) const {
     }
     close(0); static const QRegularExpression tail("(<div><br></div>)+$"); return o.remove(tail);
 }
+void Mail::choose(const QString &token, bool images) {
+    QJsonObject r{{"mode", "open"}, {"title", images ? tr("Elige una imagen") : tr("Elige los archivos")}, {"multiple", true}, {"folder", QStandardPaths::writableLocation(images ? QStandardPaths::PicturesLocation : QStandardPaths::DocumentsLocation)}}; if (images) r["filters"] = QJsonArray{QJsonObject{{"name", tr("Imágenes")}, {"globs", QJsonArray{"*.png", "*.jpg", "*.jpeg", "*.webp", "*.gif", "*.svg"}}}};
+    auto *p = new QProcess(this); connect(p, &QProcess::finished, this, [this, p, token](int code, QProcess::ExitStatus) { QStringList l; for (const QString &x : QString::fromUtf8(p->readAllStandardOutput()).split('\n')) if (x.startsWith("file://")) l << QUrl(x.trimmed()).toLocalFile(); p->deleteLater(); if (code == 0 && !l.isEmpty()) emit chosen(token, l); });
+    p->start(QCoreApplication::applicationFilePath(), {"--app", "chooser", "--open", QString::fromUtf8(QJsonDocument(r).toJson(QJsonDocument::Compact))});
+}
+QStringList Mail::clipboardFiles() { QStringList o; const QMimeData *m = QGuiApplication::clipboard()->mimeData(); if (m) for (const QUrl &u : m->urls()) if (u.isLocalFile()) o << u.toLocalFile(); return o; }
+QString Mail::clipboardText() { return QGuiApplication::clipboard()->text(); }
 QVariantMap Mail::fileInfo(const QString &p) const { const QString f = p.startsWith("file:") ? QUrl(p).toLocalFile() : p; const QFileInfo i(f); if (!i.isFile() || !i.isReadable()) return {}; static const QMimeDatabase db; const QString t = db.mimeTypeForFile(i).name(); return {{"path", i.absoluteFilePath()}, {"name", i.fileName()}, {"size", double(i.size())}, {"type", t}, {"kind", kindOf(t, i.fileName())}}; }
 QByteArray Mail::build(const QVariantMap &m, MailOut *out, bool draft) {
     const QVariantMap a = account(m.value("account").toString()); MailDraft d; d.from = {a.value("sender").toString(), a.value("address").toString()}; d.to = MailStore::people(m.value("to").toList()); d.cc = MailStore::people(m.value("cc").toList()); d.bcc = MailStore::people(m.value("bcc").toList()); d.subject = m.value("subject").toString().simplified(); d.date = QDateTime::currentDateTime(); d.id = Mime::newId(d.from.mail);

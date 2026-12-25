@@ -352,7 +352,7 @@ bool CalSync::subscription(const QVariantMap &acc) {
 bool CalSync::all(const QString &only) {
     bool good = true; m_acc.reload(); const QVariantList list = m_acc.list();
     for (const QVariant &v : list) {
-        QVariantMap a = v.toMap(); const QString id = a.value("id").toString(); if (!only.isEmpty() && id != only) continue;
+        QVariantMap a = v.toMap(); const QString id = a.value("id").toString(); if (!only.isEmpty() && id != only) continue; if (a.value("type") == "correo") continue;      // solo de correo: lo lleva «bc-cuentas correo»
         m_err.clear(); m_ag.store()->reload(); m_ag.calStore()->reload(); m_re.store()->reload(); m_re.listStore()->reload();
         if (a.value("type") == "ics") { subscription(a); state(id, m_err); good &= m_err.isEmpty(); continue; }
         if (const QString e = login(a); !e.isEmpty()) { state(id, e); good = false; continue; }

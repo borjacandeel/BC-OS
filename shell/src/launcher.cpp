@@ -41,6 +41,8 @@ QString Launcher::bcAppName(const QString &kind) {
     if (kind == "copias") return "backup";
     if (kind == "contrasenas") return "passwords";
     if (kind == "camara") return "camera";
+    if (kind == "correo") return "mail";
+    if (kind == "contactos") return "contacts";
     return {};
 }
 

@@ -16,6 +16,9 @@
 #include "revision.h"
 #include "peek.h"
 #include "camera.h"
+#include "htmlview.h"
+#include "mail.h"
+#include "richedit.h"
 #include "coverprovider.h"
 #include "backup.h"
 #include "passwords.h"
@@ -147,7 +150,7 @@ int main(int argc, char *argv[]) {
     const bool espera = p.isSet(oEspera);
     const bool appMode = espera || !appName.isEmpty();
     if (appMode && !espera) {
-        static const QStringList known{"files", "monitor", "settings", "store", "calculator", "notes", "preview", "reminders", "calendar", "music", "photos", "backup", "passwords", "camera", "installer", "chooser", "clock"};
+        static const QStringList known{"files", "monitor", "settings", "store", "calculator", "notes", "preview", "reminders", "calendar", "music", "photos", "backup", "passwords", "camera", "mail", "contacts", "installer", "chooser", "clock"};
         if (!known.contains(appName)) { qCritical() << "App desconocida:" << appName; return 2; }
         app.setDesktopFileName("bc-" + appName);  // app_id en sway
         app.setApplicationName("bc-" + appName);
@@ -198,6 +201,9 @@ int main(int argc, char *argv[]) {
     qmlRegisterType<QrCode>("BCShell", 1, 0, "QrCode");
     qmlRegisterSingletonType<Camera>("BCShell", 1, 0, "Camera", [](QQmlEngine *, QJSEngine *) { return new Camera; });
     qmlRegisterType<CameraView>("BCShell", 1, 0, "CameraView");
+    qmlRegisterSingletonType<Mail>("BCShell", 1, 0, "Mail", [](QQmlEngine *, QJSEngine *) { return new Mail; });
+    qmlRegisterType<HtmlView>("BCShell", 1, 0, "HtmlView");
+    qmlRegisterType<RichEdit>("BCShell", 1, 0, "RichEdit");
     qmlRegisterType<GenieItem>("BCShell", 1, 0, "GenieItem");
     qmlRegisterType<MiniMonthItem>("BCShell", 1, 0, "MiniMonthItem");
     qmlRegisterType<GenieMesh>("BCShell", 1, 0, "GenieMesh");   // genio en la GPU
@@ -378,6 +384,7 @@ int main(int argc, char *argv[]) {
         return part;
     };
     auto grabComposite = [&]() -> QImage {
+        if (appMode && qEnvironmentVariableIsSet("BC_SHOT_ULTIMA")) { QQuickWindow *w = BurstMouse::last(win); return qEnvironmentVariable("BC_SHOT_MATTE") == QLatin1String("1") ? matte(w) : w->grabWindow(); }
         if (appMode && qEnvironmentVariable("BC_SHOT_MATTE") == QLatin1String("1")) return matte(win);
         QImage img = win->grabWindow();
         // Captura compuesta: sin layer-shell (pruebas) cada superficie del panel es una ventana aparte;

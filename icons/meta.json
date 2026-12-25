@@ -3006,5 +3006,127 @@
       "all"
     ],
     "category": "places"
+  },
+  "format-text": {
+    "es": "Formato de texto",
+    "tags": [
+      "formato",
+      "texto",
+      "letra",
+      "tipografía",
+      "correo",
+      "format",
+      "font"
+    ],
+    "category": "actions"
+  },
+  "format-text-bold": {
+    "es": "Negrita",
+    "tags": [
+      "negrita",
+      "formato",
+      "texto",
+      "bold"
+    ],
+    "category": "actions"
+  },
+  "format-text-italic": {
+    "es": "Cursiva",
+    "tags": [
+      "cursiva",
+      "formato",
+      "texto",
+      "italic"
+    ],
+    "category": "actions"
+  },
+  "format-text-underline": {
+    "es": "Subrayado",
+    "tags": [
+      "subrayado",
+      "formato",
+      "texto",
+      "underline"
+    ],
+    "category": "actions"
+  },
+  "format-text-strikethrough": {
+    "es": "Tachado",
+    "tags": [
+      "tachado",
+      "formato",
+      "texto",
+      "strikethrough"
+    ],
+    "category": "actions"
+  },
+  "insert-link": {
+    "es": "Insertar enlace",
+    "tags": [
+      "enlace",
+      "vínculo",
+      "cadena",
+      "eslabón",
+      "link",
+      "url"
+    ],
+    "category": "actions"
+  },
+  "view-list-bullet": {
+    "es": "Lista con puntos",
+    "tags": [
+      "lista",
+      "puntos",
+      "viñetas",
+      "formato",
+      "bullet",
+      "list"
+    ],
+    "category": "actions"
+  },
+  "view-list-ordered": {
+    "es": "Lista numerada",
+    "tags": [
+      "lista",
+      "números",
+      "numerada",
+      "formato",
+      "ordered",
+      "list"
+    ],
+    "category": "actions"
+  },
+  "format-justify-left": {
+    "es": "Alinear a la izquierda",
+    "tags": [
+      "alinear",
+      "izquierda",
+      "párrafo",
+      "align",
+      "left"
+    ],
+    "category": "actions"
+  },
+  "format-justify-center": {
+    "es": "Centrar",
+    "tags": [
+      "alinear",
+      "centrar",
+      "párrafo",
+      "align",
+      "center"
+    ],
+    "category": "actions"
+  },
+  "format-justify-right": {
+    "es": "Alinear a la derecha",
+    "tags": [
+      "alinear",
+      "derecha",
+      "párrafo",
+      "align",
+      "right"
+    ],
+    "category": "actions"
   }
 }

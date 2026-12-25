@@ -310,7 +310,7 @@ Item {
                 cellIndex: dock.items.length + slot
                 gone: out
                 readonly property var info: Apps.infoFor(modelData.appId)
-                kind: modelData.appId.indexOf("bc-") === 0 ? ({ "bc-files": "archivos", "bc-settings": "ajustes", "bc-monitor": "monitor", "bc-store": "tienda", "bc-notes": "notas", "bc-calculator": "calculadora", "bc-preview": "vista", "bc-music": "musica", "bc-photos": "fotos", "bc-backup": "copias", "bc-passwords": "contrasenas", "bc-camera": "camara" })[modelData.appId] || "" : ""
+                kind: modelData.appId.indexOf("bc-") === 0 ? ({ "bc-files": "archivos", "bc-settings": "ajustes", "bc-monitor": "monitor", "bc-store": "tienda", "bc-notes": "notas", "bc-calculator": "calculadora", "bc-preview": "vista", "bc-music": "musica", "bc-photos": "fotos", "bc-backup": "copias", "bc-passwords": "contrasenas", "bc-camera": "camara", "bc-mail": "correo", "bc-contacts": "contactos" })[modelData.appId] || "" : ""
                 icon: info.iconPath || ""; name: modelData.title; minimizedWindow: true
                 thumb: UiState.minShots[modelData.id] || ""
                 flying: UiState.genieId === modelData.id

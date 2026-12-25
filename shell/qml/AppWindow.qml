@@ -28,6 +28,12 @@ Window {
     Binding { target: Quick; property: "trackWindow"; value: Theme.gg && win.active }
     signal closeRequested()
     property bool canClose: true
+    property var beforeClose: null              // () => bool: preguntar antes de cerrar (false: aún no)
+    // Apps con varias ventanas (Correo): cerrar esta no cierra la app, y las órdenes de la barra de menús van a la última activa
+    property bool quits: true
+    property bool front: true
+    signal gone()
+    function bye() { if (quits) { Qt.quit(); return } win.visible = false; frame.opacity = 1; frame.scale = 1; gone() }
     visible: true
     color: "transparent"
     flags: Qt.FramelessWindowHint
@@ -39,12 +45,12 @@ Window {
     // veía a tirones y más lento.
     readonly property bool compositorAnimates: typeof Quick !== "undefined" && Quick.realBlur
     onClosing: (c) => { c.accepted = false; win.closeRequested() }
-    onCloseRequested: { if (!canClose) { Sounds.play("error"); return } if (Theme.reducedMotion || win.compositorAnimates) Qt.quit(); else closeAnim.start() }
+    onCloseRequested: { if (!canClose) { Sounds.play("error"); return } if (beforeClose && !beforeClose()) return; if (Theme.reducedMotion || win.compositorAnimates) bye(); else closeAnim.start() }
     ParallelAnimation {
         id: closeAnim
         NumberAnimation { target: frame; property: "scale"; to: !Render.scaleAnimations ? 1 : (Theme.gg ? 0.92 : 0.94); duration: Theme.gg ? Theme.durWindowClose : 140; easing: Theme.springSmooth }
         NumberAnimation { target: frame; property: "opacity"; to: 0; duration: Theme.gg ? Theme.durWindowClose : 140 }
-        onFinished: Qt.quit()
+        onFinished: win.bye()
     }
 
     // Expandir / restaurar (pantalla completa o maximizar): la ventana «crece» hasta su nuevo tamaño en vez de saltar
@@ -63,6 +69,7 @@ Window {
     Connections {
         target: AppActions
         function onActionInvoked(a) {
+            if (!win.front) return
             if (a === "close") win.closeRequested()
             else if (a === "fullscreen") WindowControl.toggleFullscreen()
             else if (a === "minimize") win.minimizeAnimated()

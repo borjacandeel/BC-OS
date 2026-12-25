@@ -61,4 +61,23 @@ private:
     void quit() { if (m_sender) { m_sender->finish(); m_sender->wait(); } QCoreApplication::processEvents(); for (auto *w : std::as_const(m_workers)) w->stop(); qDeleteAll(m_workers); m_workers.clear(); QCoreApplication::processEvents(); writeState(); m_lock.unlock(); QCoreApplication::exit(0); }
 };
 }
+// ---- Alta de cuentas ----------------------------------------------------------------------------------------------------------------------------
+static QString mailLabel(const QVariantMap &a) { return "BC OS: " + a.value("name").toString() + " (" + a.value("user").toString() + ")"; }
+// Una cuenta solo de correo: se buscan los servidores por la dirección, se prueba a entrar y a enviar, y se guarda
+QVariantMap mailAdd(QVariantMap a, const QString &key) {
+    const QString address = a.value("address").toString().trimmed(); a["user"] = a.value("user").toString().trimmed().isEmpty() ? address : a.value("user").toString().trimmed(); a["address"] = address; a["mail"] = true; a["type"] = "correo"; JsonStore acc(JsonStore::dir() + "/cuentas.json");
+    for (const QVariant &v : acc.list()) { const QVariantMap o = v.toMap(); if (o.value("mail").toBool() && (o.value("address").toString().isEmpty() ? o.value("user") : o.value("address")).toString().compare(address, Qt::CaseInsensitive) == 0) return {{"ok", false}, {"error", "repetida"}}; }
+    const bool manual = a.contains("imap"); if (!manual) { const QVariantMap f = MailSetup::find(address); if (f.contains("error")) return {{"ok", false}, {"error", f.value("error")}, {"where", "buscar"}}; a["imap"] = f.value("in"); a["smtp"] = f.value("out"); }
+    const QVariantMap r = MailSetup::test(MailAccount::from(a), key); if (!r.value("ok").toBool()) { QVariantMap o = r; o["ok"] = false; o["imap"] = a.value("imap"); o["smtp"] = a.value("smtp"); return o; }
+    a["id"] = JsonStore::newId(); a["calendars"] = a["reminders"] = a["contacts"] = false; if (a.value("name").toString().isEmpty()) { const QString d = address.section('@', 1), n = d.section('.', 0, 0); static const QHash<QString, QString> known{{"gmail", "Gmail"}, {"yahoo", "Yahoo"}, {"icloud", "iCloud"}, {"me", "iCloud"}, {"gmx", "GMX"}, {"aol", "AOL"}, {"zoho", "Zoho"}, {"fastmail", "Fastmail"}, {"proton", "Proton"}, {"ionos", "IONOS"}}; a["name"] = known.value(n, d); } a["person"] = a.value("sender"); a.remove("password");
+    QString e; if (!CalSync::saveSecret(a.value("id").toString(), mailLabel(a), key, &e)) return {{"ok", false}, {"error", e.isEmpty() ? QStringLiteral("sin-llavero") : e}}; if (!acc.edit([&](QVariantList &l) { l << a; return true; })) return {{"ok", false}, {"error", "disco"}};
+    return {{"ok", true}, {"id", a.value("id")}, {"name", a.value("name")}};
+}
+// iCloud, Google…: ¿la contraseña que ya se ha puesto vale también para el correo? (→ activa el correo de esa cuenta)
+QVariantMap mailTurn(const QString &id, const QString &address, QString key) {
+    JsonStore acc(JsonStore::dir() + "/cuentas.json"); QVariantMap a; for (const QVariant &v : acc.list()) if (v.toMap().value("id") == id) a = v.toMap(); if (a.isEmpty()) return {{"ok", false}, {"error", "sin-cuenta"}}; if (!address.isEmpty()) a["address"] = address; a["mail"] = true;
+    const MailAccount m = MailAccount::from(a); if (a.value("oauth").toBool()) return {{"ok", false}, {"error", "clave-app"}}; if (a.value("type") == "icloud") { static const QStringList own{"icloud.com", "me.com", "mac.com"}; if (!own.contains(m.address.section('@', 1).toLower())) return {{"ok", false}, {"error", "direccion"}}; } if (!m.valid()) return {{"ok", false}, {"error", "sin-correo"}};
+    if (key.isEmpty()) key = CalSync::secret(id); const QVariantMap r = MailSetup::test(m, key); if (!r.value("ok").toBool()) return r; acc.edit([&](QVariantList &l) { for (QVariant &v : l) { QVariantMap c = v.toMap(); if (c.value("id") != id) continue; c["mail"] = true; if (!address.isEmpty()) c["address"] = address; v = c; } return true; }); return {{"ok", true}, {"id", id}};
+}
+QVariantMap mailKey(const QVariantMap &a, const QString &key) { const QVariantMap r = MailSetup::test(MailAccount::from(a), key); if (!r.value("ok").toBool()) return r; QString e; if (!CalSync::saveSecret(a.value("id").toString(), mailLabel(a), key, &e)) return {{"ok", false}, {"error", e.isEmpty() ? QStringLiteral("sin-llavero") : e}}; return {{"ok", true}, {"id", a.value("id")}}; }
 int mailMain(bool once) { signal(SIGPIPE, SIG_IGN); MailMain m(once); return m.start(); }

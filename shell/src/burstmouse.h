@@ -9,6 +9,7 @@
 //   key NOMBRE       Return, Escape, Space, Tab, Up, Down, Left, Right, Backspace
 //   js CÓDIGO        evaluar JavaScript en el contexto del panel
 //   shot ARCHIVO     captura de la ventana en ese momento
+//   win ultima|principal   a qué ventana de la app van las órdenes (la última abierta, por ejemplo la de redactar)
 // Coordenadas lógicas de la pantalla (o de la ventana en modo app). Los eventos se entregan a la superficie que hay
 // debajo, en orden de capa, como lo haría el compositor.
 #include <QCoreApplication>
@@ -88,6 +89,8 @@ public:
                 key(names.value(last, last.size() == 1 ? last[0].toUpper().unicode() : 0), last == "Space" ? QStringLiteral(" ") : QString(), mods);
             } else if (c.op == "shot" && !c.a.isEmpty()) {
                 m_main->grabWindow().save(c.a[0]);
+            } else if (c.op == "win" && !c.a.isEmpty()) {
+                if (!m_first) m_first = m_main; m_main = c.a[0] == "ultima" ? last(m_first) : m_first.data(); m_over = nullptr;
             } else if (c.op == "js" && !c.a.isEmpty()) {
                 QQmlExpression ex(QQmlEngine::contextForObject(m_main), m_main, c.a[0]);
                 ex.evaluate();
@@ -103,6 +106,9 @@ public:
         } else if (!m_started) moveTo();
         m_started = true;
     }
+
+    // la última ventana normal que se ha abierto (o la principal, si no hay más)
+    static QQuickWindow *last(QQuickWindow *main) { QQuickWindow *r = main; for (QWindow *w : QGuiApplication::topLevelWindows()) if (auto *q = qobject_cast<QQuickWindow *>(w); q && q != main && q->isVisible() && !q->transientParent() && q->width() > 200) r = q; return r; }
 
 private:
     QQuickWindow *hit(QPointF g, QPointF &local) const {
@@ -160,7 +166,7 @@ private:
     }
 
     QList<Cmd> m_cmds;
-    QQuickWindow *m_main = nullptr;
+    QQuickWindow *m_main = nullptr; QPointer<QQuickWindow> m_first;
     bool m_app = false, m_moving = false, m_started = false;
     QPointF m_pos{-50, -50}, m_from, m_to;
     qint64 m_t0 = 0; qreal m_dur = 0;

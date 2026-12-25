@@ -148,7 +148,7 @@ void MailStore::outFailed(qint64 m, const QString &e, qint64 again) { db.run("UP
 // ---- Conversaciones ------------------------------------------------------------------------------------------------------------------
 QList<MailThread> MailStore::threads(const QList<qint64> &boxes, int must, int mustNot, bool group, int limit, const QStringList &from) {
     QList<MailThread> l; if (boxes.isEmpty()) return l; QVariantList a; for (const qint64 b : boxes) a << b;
-    QByteArray q = "SELECT thread, id, " + QByteArray(group ? "max(date), count(*), sum((flags&1)=0), max(flags&2)" : "date, 1, (flags&1)=0, flags&2") + " FROM msg WHERE box IN " + in(boxes.size()) + " AND (flags&32)=0";
+    QByteArray q = "SELECT thread, id, " + QByteArray(group ? "max(date), count(*), sum((flags&1)=0), sum((flags&2)=2)" : "date, 1, (flags&1)=0, flags&2") + " FROM msg WHERE box IN " + in(boxes.size()) + " AND (flags&32)=0";
     if (must) q += " AND (flags&" + QByteArray::number(must) + ")=" + QByteArray::number(must); if (mustNot) q += " AND (flags&" + QByteArray::number(mustNot) + ")=0"; if (!from.isEmpty()) { q += " AND mail COLLATE NOCASE IN " + in(from.size()); for (const QString &f : from) a << f; }
     q += group ? " GROUP BY thread ORDER BY max(date) DESC, id DESC" : " ORDER BY date DESC, id DESC"; if (limit) q += " LIMIT " + QByteArray::number(limit);
     db.each(q, a, [&](const Db::Row &r) { MailThread t; t.thread = r.n(0); t.id = r.n(1); t.date = r.n(2); t.count = int(r.n(3)); t.unseen = int(r.n(4)); t.flagged = int(r.n(5)); l << t; }); return l;
@@ -160,7 +160,7 @@ QList<MailThread> MailStore::search(const QString &text, const QList<qint64> &bo
         for (const auto &k : {std::pair{"de:", "who"}, {"from:", "who"}, {"para:", "people"}, {"to:", "people"}, {"asunto:", "subject"}, {"subject:", "subject"}}) if (lw.startsWith(QLatin1String(k.first))) { col = QLatin1String(k.second); w = w.mid(int(qstrlen(k.first))); }
         w.remove('"'); if (!w.isEmpty()) words << (col.isEmpty() ? QString() : col + " : ") + '"' + w + "\"*"; };
     for (const QChar c : text) { if (c == '"') { quote = !quote; continue; } if (c.isSpace() && !quote) put(); else cur += c; } put();
-    QList<MailThread> l; if (boxes.isEmpty() || (words.isEmpty() && !must && !mustNot && !files)) return l; QVariantList a; QByteArray q = "SELECT thread, id, " + QByteArray(group ? "max(date), count(*), sum((flags&1)=0), max(flags&2)" : "date, 1, (flags&1)=0, flags&2") + " FROM msg WHERE (flags&32)=0";
+    QList<MailThread> l; if (boxes.isEmpty() || (words.isEmpty() && !must && !mustNot && !files)) return l; QVariantList a; QByteArray q = "SELECT thread, id, " + QByteArray(group ? "max(date), count(*), sum((flags&1)=0), sum((flags&2)=2)" : "date, 1, (flags&1)=0, flags&2") + " FROM msg WHERE (flags&32)=0";
     if (!words.isEmpty()) { q += " AND id IN (SELECT rowid FROM fts WHERE fts MATCH ?)"; a << words.join(" AND "); } if (files) q += " AND files>0"; if (must) q += " AND (flags&" + QByteArray::number(must) + ")=" + QByteArray::number(must); if (mustNot) q += " AND (flags&" + QByteArray::number(mustNot) + ")=0";
     q += " AND box IN " + in(boxes.size()); for (const qint64 b : boxes) a << b; q += group ? " GROUP BY thread ORDER BY max(date) DESC" : " ORDER BY date DESC"; q += " LIMIT " + QByteArray::number(limit);
     db.each(q, a, [&](const Db::Row &r) { MailThread t; t.thread = r.n(0); t.id = r.n(1); t.date = r.n(2); t.count = int(r.n(3)); t.unseen = int(r.n(4)); t.flagged = int(r.n(5)); l << t; }); return l;

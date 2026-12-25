@@ -27,7 +27,7 @@ Item {
         vista: "multimedia-photo-viewer",
         fotos: "bc-photos",
         copias: "bc-backup",
-        contrasenas: "bc-passwords", camara: "bc-camera"
+        contrasenas: "bc-passwords", camara: "bc-camera", correo: "bc-mail", contactos: "bc-contacts"
     })
 
     Image {

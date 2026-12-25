@@ -7,6 +7,7 @@
 #include <memory>
 
 class JsonStore;
+class QLocalServer;
 class QQuickTextDocument;
 
 // La lista de mensajes o conversaciones. Solo se leen de la base las filas que se ven; al cambiar algo, cada fila se mueve a su sitio.
@@ -55,6 +56,9 @@ public:
     ~Mail() override;
     QVariantList accounts() const { return m_accounts; } QVariantMap totals() const { return m_totals; } MailList *list() { return &m_list; } QString box() const { return m_box; } int unread() const { return m_unread; }
     bool busy() const { return !m_busy.isEmpty(); } QString progress() const { return m_progress; } bool searching() const { return m_searching > 0; } bool onlyUnread() const { return m_only; } void setOnlyUnread(bool o); bool threaded() const { return m_group; } void setThreaded(bool t); QString query() const { return m_query; } QString undoable() const { return m_undo.isEmpty() ? QString() : m_undo.last().label; } QStringList vips() const { return m_vips; } QVariantMap outgoing() const { return m_outgoing; }
+    Q_INVOKABLE bool claim(const QString &arg);                                // una sola app de correo: si ya hay otra abierta, se le pasa el encargo y esta se va
+    Q_INVOKABLE static QString scratch() { return folder(); }                  // lo pegado o arrastrado mientras se escribe
+    Q_INVOKABLE static QVariantMap mailto(const QString &url);                 // mailto:… → {to, cc, bcc, subject, html}
     Q_INVOKABLE void start();                                                  // la app se abre
     Q_INVOKABLE void open(const QString &box);                                 // entrada | vip | marcados | hoy | sinleer | borradores | enviados | noDeseado | papelera | archivo | salida | b:<id> | c:<n> (color)
     Q_INVOKABLE void search(const QString &text, bool everywhere = false);
@@ -68,6 +72,7 @@ public:
     Q_INVOKABLE QVariantList members(const QVariantList &keys);                // de las filas elegidas a sus mensajes en este buzón
     Q_INVOKABLE void setSeen(const QVariantList &ids, bool seen); Q_INVOKABLE void flag(const QVariantList &ids, int color);      // −1: quitar; 0–6: rojo, naranja, amarillo, verde, azul, morado, gris
     Q_INVOKABLE void archive(const QVariantList &ids); Q_INVOKABLE void trash(const QVariantList &ids); Q_INVOKABLE void junk(const QVariantList &ids, bool yes); Q_INVOKABLE void move(const QVariantList &ids, double box); Q_INVOKABLE void erase(const QVariantList &ids);
+    Q_INVOKABLE void seenAll(const QString &box); Q_INVOKABLE static void copy(const QString &text);
     Q_INVOKABLE void undo(); Q_INVOKABLE QVariantList targets(const QVariantList &ids);      // buzones a los que se puede mover
     Q_INVOKABLE void emptyBox(const QString &use);
     Q_INVOKABLE void createBox(const QString &account, const QString &name); Q_INVOKABLE void renameBox(double id, const QString &name); Q_INVOKABLE void removeBox(double id);
@@ -84,16 +89,20 @@ public:
     Q_INVOKABLE QString rich(QQuickTextDocument *doc) const;                   // lo escrito, en HTML limpio
     Q_INVOKABLE void saveDraft(const QVariantMap &m); Q_INVOKABLE void dropDraft(double id);
     Q_INVOKABLE void send(const QVariantMap &m); Q_INVOKABLE QVariantMap undoSend(); Q_INVOKABLE void retry(double id);
+    Q_INVOKABLE void choose(const QString &token, bool images);                // panel Abrir → chosen(token, rutas)
+    Q_INVOKABLE static QStringList clipboardFiles(); Q_INVOKABLE static QString clipboardText();
     Q_INVOKABLE QVariantMap fileInfo(const QString &path) const;
     Q_INVOKABLE void saveAccount(const QString &id, const QVariantMap &c);     // sender, signature
     Q_INVOKABLE void seenNew();                                                // la entrada está a la vista
     static QByteArray cidData(qint64 message, const QByteArray &cid);
 signals:
+    void chosen(const QString &token, const QStringList &paths);
+    void asked(const QString &arg);                                            // otra ventana ha pedido algo (abrir un mensaje, escribir a alguien)
     void boxesChanged(); void boxChanged(); void busyChanged(); void undoChanged(); void vipsChanged(); void outgoingChanged();
     void bodyReady(double id, bool ok, const QString &error); void conversationChanged(); void fileProgress(double id, const QString &section, double done); void fileReady(double id, const QString &section, const QString &path, bool ok);
     void sent(bool ok, const QString &error, const QString &said); void draftSaved(double id, const QString &token); void unsubscribed(bool ok); void refused(const QString &said); void searched();
 private:
     struct Was { qint64 id, box; int flags, color; }; struct Undo { QString label; QList<Was> l; };
-    std::unique_ptr<MailStore> m_s; JsonStore *m_acc; MailList m_list; QProcess *m_p = nullptr; QTimer m_late, m_tick; QVariantList m_accounts; QVariantMap m_totals, m_outgoing; QString m_box = "entrada", m_query, m_progress; int m_unread = 0, m_searching = 0, m_q = 0; bool m_only = false, m_group = true, m_started = false, m_everywhere = false; QSet<QString> m_busy; QHash<QString, QString> m_errors; QStringList m_vips, m_mine; QList<Undo> m_undo; QHash<qint64, bool> m_asked;
+    std::unique_ptr<MailStore> m_s; JsonStore *m_acc; MailList m_list; QProcess *m_p = nullptr; QLocalServer *m_door = nullptr; QTimer m_late, m_tick; QVariantList m_accounts; QVariantMap m_totals, m_outgoing; QString m_box = "entrada", m_query, m_progress; int m_unread = 0, m_searching = 0, m_q = 0; bool m_only = false, m_group = true, m_started = false, m_everywhere = false; QSet<QString> m_busy; QHash<QString, QString> m_errors; QStringList m_vips, m_mine; QList<Undo> m_undo; QHash<qint64, bool> m_asked;
     void tell(const QVariantMap &c); void heard(const QByteArray &line); void boxes(); void rows(bool reset); QList<qint64> boxIds(const QString &key) const; void look(const QList<MailThread> &l, QHash<qint64, QVariantMap> &out); static QList<qint64> nums(const QVariantList &l); void remember(const QString &label, const QList<qint64> &ids); void changed(const QList<qint64> &ids, bool structure); void moveTo(const QString &label, const QList<qint64> &ids, const std::function<qint64(const MailItem &)> &where); QVariantMap account(const QString &id) const; void outbox(); QByteArray build(const QVariantMap &m, MailOut *out, bool draft); static QString folder();
 };
