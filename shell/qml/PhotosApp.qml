@@ -174,9 +174,9 @@ AppWindow {
                     property real t: win.recuerdos ? 0 : 1; Behavior on t { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
                     visible: t > 0; opacity: t; width: (wide ? 190 : Theme.toolH) * t; height: Theme.toolH; radius: height / 2; clip: true
                     color: lupa.containsMouse && !wide ? Theme.fillHover : Theme.toolFill; border.width: 1; border.color: Theme.toolRim
-                    Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                    Behavior on color { ColorAnimation { duration: Theme.cFast } }
                     Behavior on width { enabled: searchBox.t === 1; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
-                    Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 16; color: searchBox.wide ? Theme.textSecondary : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+                    Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 16; color: searchBox.wide ? Theme.textSecondary : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
                     FieldInset { on: searchBox.wide; radius: parent.radius; focused: search.activeFocus }
                     TextInput {
                         id: search
@@ -185,7 +185,7 @@ AppWindow {
                         color: Theme.textPrimary; selectionColor: Theme.textSelection; selectedTextColor: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13
                         onTextEdited: Photos.query = text
                         Keys.onEscapePressed: { text = ""; Photos.query = ""; fx.forceActiveFocus() }
-                        Text { x: 2; visible: !search.text; opacity: searchBox.wide ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } text: qsTr("Fecha, nombre o carpeta"); color: Theme.textSecondary; font: search.font }
+                        FieldHint { x: 2; opacity: searchBox.wide ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } text: qsTr("Fecha, nombre o carpeta"); color: Theme.textSecondary; font: search.font }
                     }
                     MouseArea { id: lupa; anchors.fill: parent; hoverEnabled: true; visible: !searchBox.wide; onClicked: search.forceActiveFocus() }
                     Item { opacity: search.text !== "" ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
@@ -215,7 +215,7 @@ AppWindow {
         width: side.width; height: 30
         Text { x: 18; anchors.bottom: parent.bottom; anchors.bottomMargin: 5; text: hd.text; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.DemiBold }
         Item { visible: hd.add !== ""; anchors.right: parent.right; anchors.rightMargin: 14; anchors.bottom: parent.bottom; anchors.bottomMargin: 1; width: 22; height: 22
-               Icon { anchors.centerIn: parent; name: "list-add-symbolic"; size: 14; color: adM.containsMouse ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+               Icon { anchors.centerIn: parent; name: "list-add-symbolic"; size: 14; color: adM.containsMouse ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
                MouseArea { id: adM; anchors.fill: parent; hoverEnabled: true; onClicked: hd.hit() }
                KeyFocus { name: hd.add; onPress: hd.hit() } Tip { text: hd.add } }
     }
@@ -233,9 +233,9 @@ AppWindow {
         Component.onCompleted: { warm = true; born = true }
         height: Math.round(32 * t); opacity: t; clip: t < 1
         color: over ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.28) : on ? Theme.tone(Qt.rgba(1, 1, 1, 0.13), Qt.rgba(0, 0, 0, 0.08)) : srM.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.14) : Theme.clear
-        Behavior on color { ColorAnimation { duration: Theme.tFast } }
+        Behavior on color { ColorAnimation { duration: Theme.cFast } }
         border.width: over ? 1.5 : 0; border.color: Theme.accent
-        Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: sr.icon; size: 18; color: win.active ? Theme.accentText : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+        Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: sr.icon; size: 18; color: win.active ? Theme.accentText : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
         Text { opacity: sr.editing ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } x: 36; width: parent.width - 44; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: sr.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
         MouseArea { id: srM; anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: (m) => { if (m.button === Qt.RightButton) sr.context(srM); else sr.hit() } onDoubleClicked: if (sr.drop !== "" && sr.drop !== "fav") win.renaming = sr.drop }
         KeyFocus { name: sr.label; onPress: sr.hit() }
@@ -406,17 +406,18 @@ AppWindow {
                         anchors.fill: parent; anchors.margins: win.fit ? 6 : 1; asynchronous: true; cache: true; smooth: c.px !== grid.wantPx || win.fit; fillMode: win.fit ? Image.PreserveAspectFit : Image.PreserveAspectCrop
                         sourceSize: Qt.size(c.px, c.px); source: c.px > 0 ? (c.stamp, Quick.mini(c.path, win.fit ? "encaja" : "recorta")) : ""
                     } }
-                    Rectangle { visible: c.video; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 6; width: tt.implicitWidth + 24; height: 18; radius: 9; color: Qt.rgba(0, 0, 0, 0.55)
+                    Rectangle { visible: c.video && opacity > 0; opacity: im.opacity; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 6; width: tt.implicitWidth + 24; height: 18; radius: 9; color: Qt.rgba(0, 0, 0, 0.55)
                                 Icon { x: 6; anchors.verticalCenter: parent.verticalCenter; name: "media-playback-start-symbolic"; size: 9; color: "white" }
                                 Text { id: tt; x: 18; anchors.verticalCenter: parent.verticalCenter; text: c.time || qsTr("Vídeo"); color: "white"; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.DemiBold } }
                     Item {
-                        opacity: (c.fav || ma.containsMouse) && !win.device && grid.cellWidth > 70 ? 1 : 0; visible: opacity > 0; Behavior on opacity { enabled: !grid.moving; NumberAnimation { duration: Theme.tFast } }
+                        property real k: (c.fav || ma.containsMouse) && !win.device && grid.cellWidth > 70 ? 1 : 0; Behavior on k { enabled: !grid.moving; NumberAnimation { duration: Theme.tFast } }
+                        opacity: k * im.opacity; visible: opacity > 0      // entra con su foto
                         x: 5; y: parent.height - 27; width: 22; height: 22
                         IconFade { anchors.centerIn: parent; anchors.horizontalCenterOffset: 0.5; anchors.verticalCenterOffset: 1; name: c.fav ? "heart-fill-symbolic" : "heart-symbolic"; size: 16; color: Qt.rgba(0, 0, 0, 0.45) }
                         IconFade { anchors.centerIn: parent; name: c.fav ? "heart-fill-symbolic" : "heart-symbolic"; size: 16; color: "white" }
                     }
                     Rectangle { visible: opacity > 0; opacity: c.on ? 1 : 0; Behavior on opacity { enabled: !grid.moving; NumberAnimation { duration: Theme.tPress } }
-                                anchors.fill: parent; color: "transparent"; border.width: 3; border.color: win.active ? Theme.accent : Theme.textSecondary; Behavior on border.color { ColorAnimation { duration: Theme.tFast } }
+                                anchors.fill: parent; color: "transparent"; border.width: 3; border.color: win.active ? Theme.accent : Theme.textSecondary; Behavior on border.color { ColorAnimation { duration: Theme.cFast } }
                                 Rectangle { anchors.fill: parent; anchors.margins: 3; color: "transparent"; border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.75) } }
                     MouseArea {
                         id: ma

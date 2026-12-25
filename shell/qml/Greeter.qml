@@ -136,7 +136,7 @@ Window {
             height: 26; width: sesT.implicitWidth + 34; radius: 13
             Behavior on width { enabled: win.enter === 1; NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
             color: sesM.pressed ? Qt.rgba(1, 1, 1, 0.3) : sesM.containsMouse ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.12)
-            Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+            Behavior on color { ColorAnimation { duration: Theme.cHover } }
             border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.16)
             opacity: win.eBottom * (1 - win.out)
             TextFade { id: sesT; anchors.centerIn: parent; anchors.horizontalCenterOffset: -5
@@ -162,9 +162,9 @@ Window {
                 Rectangle {
                     width: 38; height: 38; radius: 19
                     color: Qt.rgba(1, 1, 1, index === win.userIndex ? 0.9 : usm.pressed ? 0.36 : usm.containsMouse ? 0.28 : 0.18)
-                    Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                    Behavior on color { ColorAnimation { duration: Theme.cFast } }
                     Avatar { anchors.centerIn: parent; width: 34; user: modelData.name; display: modelData.display
-                             from: "transparent"; to: "transparent"; ink: index === win.userIndex ? Theme.midnight : Theme.white; Behavior on ink { ColorAnimation { duration: Theme.tFast } } }
+                             from: "transparent"; to: "transparent"; ink: index === win.userIndex ? Theme.midnight : Theme.white; Behavior on ink { ColorAnimation { duration: Theme.cFast } } }
                     MouseArea { id: usm; anchors.fill: parent; hoverEnabled: true; onClicked: { win.userIndex = index; panel.clear(); panel.focusField() } }
                 }
             }
@@ -188,7 +188,7 @@ Window {
                         width: 40; height: 40; radius: 20
                         color: pbm.pressed ? Qt.rgba(1, 1, 1, 0.36) : pbm.containsMouse ? Qt.rgba(1, 1, 1, 0.26) : Qt.rgba(1, 1, 1, 0.14)
                         border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.18)
-                        Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                        Behavior on color { ColorAnimation { duration: Theme.cFast } }
                         Icon { anchors.centerIn: parent; name: modelData.i; size: 18; color: Theme.white }
                         MouseArea { id: pbm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: dialog.open(modelData.a) }
                     }
@@ -200,7 +200,7 @@ Window {
         Rectangle {
             visible: false
             x: parent.width - width - 14; y: 9; width: 28; height: 28; radius: 14
-            color: pwm.containsMouse ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0); Behavior on color { ColorAnimation { duration: Theme.tPress } } opacity: win.eBottom * (1 - win.out)
+            color: pwm.containsMouse ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0); Behavior on color { ColorAnimation { duration: Theme.cPress } } opacity: win.eBottom * (1 - win.out)
             Icon { anchors.centerIn: parent; name: Icons.shutdown; size: 16; color: Theme.white }
             MouseArea { id: pwm; anchors.fill: parent; hoverEnabled: true; onClicked: pwMenu.visible = !pwMenu.visible }
         }
@@ -211,7 +211,7 @@ Window {
                 model: [ { t: qsTr("Suspender"), a: "suspend" }, { t: qsTr("Reiniciar…"), a: "reboot" }, { t: qsTr("Apagar…"), a: "poweroff" } ]
                 Rectangle {
                     required property var modelData
-                    width: 170; height: 30; radius: 8; color: mi.containsMouse ? Theme.accent : Qt.rgba(0.12, 0.12, 0.16, 0.86); Behavior on color { ColorAnimation { duration: Theme.tPress } }
+                    width: 170; height: 30; radius: 8; color: mi.containsMouse ? Theme.accent : Qt.rgba(0.12, 0.12, 0.16, 0.86); Behavior on color { ColorAnimation { duration: Theme.cPress } }
                     Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: modelData.t; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 13 }
                     MouseArea { id: mi; anchors.fill: parent; hoverEnabled: true; onClicked: { pwMenu.visible = false; dialog.open(modelData.a) } }
                 }

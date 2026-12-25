@@ -37,10 +37,11 @@ Rectangle {
     width: parent ? parent.width : 600; height: Math.round(box.height)
     radius: 14; color: alone ? Theme.clear : Theme.tone(Qt.rgba(1, 1, 1, 0.055), "white"); border.width: alone ? 0 : 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.07), Qt.rgba(0, 0, 0, 0.07))
     clip: grow.running
-    Behavior on height { enabled: c.shown && c.ready2; NumberAnimation { id: grow; duration: Theme.tSlow; easing: Theme.springSmooth } }
+    Behavior on height { enabled: c.ready2; NumberAnimation { id: grow; duration: Theme.tSlow; easing: Theme.springSmooth } }
     property bool ready2: false
     onShownChanged: if (shown) settle.restart()
     Timer { id: settle; interval: 60; onTriggered: c.ready2 = true }
+    Timer { interval: 330; running: !c.shown; onTriggered: c.ready2 = true }       // tarda en llegar: la página ya se ve, así que entra fundido y la tarjeta crece
     function people(l) { return (l || []).map(a => a.n || a.m).join(", ") }
     function stamp(t) { const d = new Date(t * 1000), n = AppConfig.fixedTime !== "" ? new Date(AppConfig.fixedTime) : new Date(), l = Qt.locale(AppConfig.language), h = Theme.hour(d.toLocaleTimeString(l, "HH:mm")); return d.toDateString() === n.toDateString() ? qsTr("Hoy, %1").arg(h) : d.toLocaleDateString(l, Theme.dfmt(d.getFullYear() === n.getFullYear() ? "d MMM" : "d MMM yyyy")) + ", " + h }
     function size(b) { return b < 1000 ? qsTr("%1 bytes").arg(b) : b < 1e6 ? Math.round(b / 1000) + " kB" : (b / 1e6).toLocaleString(Qt.locale(AppConfig.language), "f", 1) + " MB" }
@@ -72,7 +73,7 @@ Rectangle {
                     T { id: toL; text: qsTr("Para:"); font.pixelSize: 12; color: Theme.textSecondary }
                     T { id: toT
                         readonly property string all: c.people((c.m.to || []).concat(c.m.cc || []))
-                        width: Math.min(implicitWidth, parent.width - toL.width - 4); font.pixelSize: 12; text: all || qsTr("(sin destinatarios)"); wrapMode: c.allTo ? Text.Wrap : Text.NoWrap; color: tm.containsMouse ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                        width: Math.min(implicitWidth, parent.width - toL.width - 4); font.pixelSize: 12; text: all || qsTr("(sin destinatarios)"); wrapMode: c.allTo ? Text.Wrap : Text.NoWrap; color: tm.containsMouse ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cFast } }
                         MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; onClicked: { const l = (c.m.to || []).concat(c.m.cc || []); if (l.length === 1) c.person(toT, l[0].n || l[0].m, l[0].m); else c.allTo = !c.allTo } } }
                 }
             }
@@ -90,7 +91,7 @@ Rectangle {
                         spacing: 0; visible: opacity > 0; opacity: over.hovered && c.wide && !c.alone ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                         Repeater {
                             model: [["trash", "user-trash-symbolic", qsTr("Eliminar")], ["reply", "mail-reply-symbolic", qsTr("Responder")], ["replyAll", "mail-reply-all-symbolic", qsTr("Responder a todos")], ["forward", "mail-forward-symbolic", qsTr("Reenviar")]]
-                            Rectangle { required property var modelData; width: 26; height: 20; radius: 7; color: qm.pressed ? Theme.fillPressed : qm.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.tPress } }
+                            Rectangle { required property var modelData; width: 26; height: 20; radius: 7; color: qm.pressed ? Theme.fillPressed : qm.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.cPress } }
                                         Icon { anchors.centerIn: parent; name: modelData[1]; size: 14; color: Theme.textSecondary } MouseArea { id: qm; anchors.fill: parent; hoverEnabled: true; onClicked: c.act(modelData[0]) } Tip { text: modelData[2] } }
                         }
                     }
@@ -110,6 +111,7 @@ Rectangle {
                 width: parent.width; height: c.failed !== "" && !c.m.ready ? fc.height + 40 : Math.max(view.height, c.m.ready && view.ready ? 0 : 90)
                 HtmlView {
                     id: view
+                    opacity: ready ? 1 : 0; Behavior on opacity { enabled: c.ready2; NumberAnimation { duration: Theme.tSlow; easing.type: Easing.OutQuad } }
                     width: parent.width
                     family: Theme.fontFamily; px: 14; zoom: c.zoom; dark: Theme.dark; accent: Theme.accent; message: c.m.id || 0; html: c.wide && c.m.ready ? c.m.html : ""; remote: c.images || c.ownImages
                     viewHeight: c.flick ? c.flick.height : 900
@@ -124,7 +126,7 @@ Rectangle {
                          PushBtn { anchors.horizontalCenter: parent.horizontalCenter; visible: c.failed !== "falta"; text: qsTr("Reintentar"); onClicked: { c.failed = ""; Mail.want(c.mid) } } }
             }
             Rectangle {
-                visible: view.quoted && !view.quotes; width: vm.implicitWidth + 24; height: 24; radius: 12; color: vmM.pressed ? Theme.fillPressed : vmM.containsMouse ? Theme.fillHover : Theme.toolFill; Behavior on color { ColorAnimation { duration: Theme.tPress } }
+                visible: view.quoted && !view.quotes; width: vm.implicitWidth + 24; height: 24; radius: 12; color: vmM.pressed ? Theme.fillPressed : vmM.containsMouse ? Theme.fillHover : Theme.toolFill; Behavior on color { ColorAnimation { duration: Theme.cPress } }
                 T { id: vm; anchors.centerIn: parent; text: qsTr("Ver más"); font.pixelSize: 12; font.weight: Font.Medium; color: Theme.textSecondary }
                 MouseArea { id: vmM; anchors.fill: parent; hoverEnabled: true; onClicked: view.quotes = true }
                 KeyFocus { name: vm.text; onPress: view.quotes = true }

@@ -89,7 +89,7 @@ Item {
                         Image { opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                                 width: parent.width; height: width; source: pe.visible && pe.shown === "filtros" && pe.edit.ready ? (pe.edit.path, pe.edit.thumb(fi.modelData[0])) : ""; asynchronous: true; smooth: true; fillMode: Image.PreserveAspectCrop }
                         Rectangle { width: parent.width; height: width; color: "transparent"; border.width: 3; border.color: Theme.accent; opacity: fi.on ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
-                        TextFade { y: parent.width + 5; width: parent.width; elide: Text.ElideRight; text: fi.modelData[1]; color: fi.on ? "white" : Qt.rgba(1, 1, 1, 0.65); Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: fi.on ? Font.DemiBold : Font.Normal }
+                        TextFade { y: parent.width + 5; width: parent.width; elide: Text.ElideRight; text: fi.modelData[1]; color: fi.on ? "white" : Qt.rgba(1, 1, 1, 0.65); Behavior on color { ColorAnimation { duration: Theme.cPress } } font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: fi.on ? Font.DemiBold : Font.Normal }
                         MouseArea { anchors.fill: parent; onClicked: { pe.edit.set("filtro", fi.modelData[0]); pe.edit.commit() } }
                         KeyFocus { name: fi.modelData[1]; onPress: { pe.edit.set("filtro", fi.modelData[0]); pe.edit.commit() } }
                     }
@@ -108,7 +108,7 @@ Item {
                 property string icon; property string text; property bool on: false
                 signal clicked()
                 width: parent.width; height: 32; radius: 8; color: am.pressed ? Qt.rgba(1, 1, 1, 0.2) : am.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.08)
-                Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                Behavior on color { ColorAnimation { duration: Theme.cFast } }
                 Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: ac.icon; size: 16; color: "white" }
                 Text { x: 36; anchors.verticalCenter: parent.verticalCenter; text: ac.text; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium }
                 MouseArea { id: am; anchors.fill: parent; hoverEnabled: true; onClicked: ac.clicked() }
@@ -128,7 +128,7 @@ Item {
                         required property var modelData
                         readonly property bool on: pe.lockKey === modelData[0]
                         width: (cropCol.width - 12) / 3; height: 30; radius: 8; color: on ? Theme.accent : rm.containsMouse ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0.08)
-                        Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                        Behavior on color { ColorAnimation { duration: Theme.cFast } }
                         Text { anchors.centerIn: parent; text: parent.modelData[1]; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium }
                         MouseArea { id: rm; anchors.fill: parent; hoverEnabled: true; onClicked: pe.setLock(parent.modelData[0], parent.modelData[2] < 0 ? pe.photoRatio : parent.modelData[2]) }
                         KeyFocus { name: parent.modelData[1]; onPress: pe.setLock(parent.modelData[0], parent.modelData[2] < 0 ? pe.photoRatio : parent.modelData[2]) }

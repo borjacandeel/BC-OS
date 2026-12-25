@@ -87,7 +87,7 @@ Popover {
         TextInput { id: fi; cursorDelegate: TextCursor {} anchors.fill: parent; verticalAlignment: TextInput.AlignVCenter; clip: true; readOnly: ed.ro; activeFocusOnTab: true
                     color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; selectionColor: Theme.textSelection; selectedTextColor: Theme.textPrimary; selectByMouse: true
                     onAccepted: ed.hide(); Keys.onEscapePressed: { ed.drop = true; ed.hide() } }
-        T { visible: fi.text === ""; anchors.verticalCenter: parent.verticalCenter; text: fd.hint; color: Theme.textSecondary; font: fi.font }
+        FieldHint { anchors.verticalCenter: parent.verticalCenter; text: fd.hint; color: Theme.textSecondary; font: fi.font }
     }
     component R: Item {
         id: rr
@@ -103,8 +103,8 @@ Popover {
         property bool on: false
         signal clicked()
         width: 24; height: 24; radius: 12; color: on ? Theme.accent : smM.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover)
-        Behavior on color { ColorAnimation { duration: Theme.tFast } }
-        T { anchors.centerIn: parent; text: sm.text; font.pixelSize: 11; font.weight: Font.DemiBold; color: sm.on ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+        Behavior on color { ColorAnimation { duration: Theme.cFast } }
+        T { anchors.centerIn: parent; text: sm.text; font.pixelSize: 11; font.weight: Font.DemiBold; color: sm.on ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
         MouseArea { id: smM; anchors.fill: parent; hoverEnabled: true; onClicked: sm.clicked() }
         KeyFocus { role: Accessible.CheckBox; on: sm.on; name: sm.text; onPress: sm.clicked() }
     }
@@ -196,7 +196,7 @@ Popover {
                 Keys.onEscapePressed: { ed.drop = true; ed.hide() }
                 Keys.onTabPressed: (e) => { nextItemInFocusChain().forceActiveFocus(); e.accepted = true }
                 onCursorRectangleChanged: { const r = cursorRectangle; if (r.y < nf.contentY) nf.contentY = r.y; else if (r.y + r.height + 6 > nf.contentY + nf.height) nf.contentY = r.y + r.height + 6 - nf.height }
-                T { visible: notes.text === ""; text: qsTr("Añadir notas"); color: Theme.textSecondary }
+                FieldHint { text: qsTr("Añadir notas"); color: Theme.textSecondary }
             }
         }
         // Invitados: quién va y quién no
@@ -218,7 +218,7 @@ Popover {
                 anchors.right: parent.right; anchors.bottom: parent.bottom; spacing: 8
                 Rectangle {
                     visible: !ed.fresh; width: 26; height: 26; radius: 13; color: trM.pressed ? Theme.fillPressed : trM.containsMouse ? Theme.fillHover : Theme.toolFill
-                    Behavior on color { ColorAnimation { duration: Theme.tPress } }
+                    Behavior on color { ColorAnimation { duration: Theme.cPress } }
                     Icon { anchors.centerIn: parent; name: "user-trash-symbolic"; size: 14; color: Theme.red }
                     MouseArea { id: trM; anchors.fill: parent; hoverEnabled: true; onClicked: { ed.drop = true; const e = ed.ev; ed.hide(); ed.erase(e) } }
                     KeyFocus { name: qsTr("Eliminar evento"); onPress: trM.clicked(null) }
@@ -226,7 +226,7 @@ Popover {
                 }
                 Rectangle {
                     width: Math.max(72, okT.implicitWidth + 26); height: 26; radius: 13; color: tIn.text.trim() === "" ? Theme.fillPressed : okM.pressed ? Theme.accentSelected : Theme.accent
-                    Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                    Behavior on color { ColorAnimation { duration: Theme.cFast } }
                     T { id: okT; anchors.centerIn: parent; text: ed.fresh ? qsTr("Añadir") : qsTr("Listo"); color: "white"; font.weight: Font.DemiBold }
                     MouseArea { id: okM; anchors.fill: parent; enabled: tIn.text.trim() !== ""; onClicked: ed.hide() }
                     KeyFocus { name: okT.text; onPress: if (okM.enabled) ed.hide() }

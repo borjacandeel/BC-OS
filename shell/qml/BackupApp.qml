@@ -171,8 +171,8 @@ AppWindow {
                                         FileGlyph { anchors.horizontalCenter: parent.horizontalCenter; y: 6; width: 62; height: 62; kind: fi.modelData.kind; path: fi.modelData.path; visible: !th.shown }
                                         Image { id: th; readonly property bool shown: status === Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: 6; width: 70; height: 62; asynchronous: true; fillMode: Image.PreserveAspectFit; sourceSize: Qt.size(70, 62)
                                                 source: fi.modelData.kind === "imagen" ? Quick.mini(fi.modelData.path) : "" }
-                                        Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: 74; width: Math.min(parent.width - 6, nm.implicitWidth + 12); height: 19; radius: 5; color: fi.on ? Theme.accent : Theme.off(Theme.accent); Behavior on color { ColorAnimation { duration: Theme.tPress } }
-                                                    Text { id: nm; anchors.centerIn: parent; width: Math.min(implicitWidth, fi.width - 16); elide: Text.ElideMiddle; text: fi.modelData.name; color: fi.on ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 12 } }
+                                        Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: 74; width: Math.min(parent.width - 6, nm.implicitWidth + 12); height: 19; radius: 5; color: fi.on ? Theme.accent : Theme.off(Theme.accent); Behavior on color { ColorAnimation { duration: Theme.cPress } }
+                                                    Text { id: nm; anchors.centerIn: parent; width: Math.min(implicitWidth, fi.width - 16); elide: Text.ElideMiddle; text: fi.modelData.name; color: fi.on ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.cPress } } font.family: Theme.fontFamily; font.pixelSize: 12 } }
                                         Text { anchors.horizontalCenter: parent.horizontalCenter; y: 94; text: fi.modelData.dir ? "" : fi.modelData.size; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 10 }
                                         MouseArea { anchors.fill: parent; enabled: card.front; onPressed: (m) => { keys.forceActiveFocus(); const o = fi.mapToItem(stage, (fi.width - 62) / 2, 6); win.fromIcon = Qt.rect(o.x, o.y, 62, 62); win.pick(fi.modelData.name, m.modifiers) } onDoubleClicked: win.open(fi.modelData) }
                                     }
@@ -287,7 +287,7 @@ AppWindow {
         signal clicked()
         width: Math.max(104, pt.implicitWidth + 34); height: 34; radius: 17; opacity: enabled ? 1 : 0.4
         color: primary ? (pm.pressed ? Theme.accentSelected : Theme.accent) : pm.pressed ? Qt.rgba(1, 1, 1, 0.32) : pm.containsMouse ? Qt.rgba(1, 1, 1, 0.25) : Qt.rgba(1, 1, 1, 0.18)
-        Behavior on color { ColorAnimation { duration: Theme.tFast } } Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+        Behavior on color { ColorAnimation { duration: Theme.cFast } } Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
         Text { id: pt; anchors.centerIn: parent; text: pi.text; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: pi.primary ? Font.DemiBold : Font.Medium }
         MouseArea { id: pm; anchors.fill: parent; hoverEnabled: true; onClicked: pi.clicked() }
         KeyFocus { name: pi.text; onPress: pi.clicked() }

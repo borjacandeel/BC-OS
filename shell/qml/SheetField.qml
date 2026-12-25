@@ -20,7 +20,7 @@ Item {
         id: box
         x: f.labelW; width: parent.width - x; height: 30; radius: 8; color: Theme.tileFill; border.width: 1; border.color: Theme.hairline
         FieldInset { radius: parent.radius; focused: input.activeFocus }
-        Text { visible: input.text === "" && f.hint !== ""; x: 9; width: parent.width - 18; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: f.hint; color: Theme.textSecondary; font: input.font }
+        FieldHint { when: f.hint !== ""; x: 9; width: parent.width - 18; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: f.hint; field: input; font: input.font }
         TextInput {
             id: input
             cursorDelegate: TextCursor {}

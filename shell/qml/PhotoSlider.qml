@@ -20,12 +20,12 @@ Item {
     Rectangle {
         id: track
         anchors.fill: parent; radius: 8; color: Qt.rgba(1, 1, 1, m.containsMouse || m.pressed ? 0.12 : 0.08); clip: true
-        Behavior on color { ColorAnimation { duration: Theme.tFast } }
+        Behavior on color { ColorAnimation { duration: Theme.cFast } }
         Rectangle { x: Math.min(s.zero, s.at) * parent.width; width: Math.abs(s.at - s.zero) * parent.width; height: parent.height; color: Qt.rgba(1, 1, 1, 0.13); radius: s.zero === 0 ? 8 : 0 }
         Rectangle { visible: s.zero > 0; x: Math.round(s.zero * parent.width); width: 1; y: 6; height: parent.height - 12; color: Qt.rgba(1, 1, 1, 0.22) }
-        Rectangle { x: Math.max(1, Math.min(parent.width - 3, s.at * parent.width - 1)); width: 2; height: parent.height; radius: 1; color: s.value !== 0 ? Theme.accent : Qt.rgba(1, 1, 1, 0.55); Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+        Rectangle { x: Math.max(1, Math.min(parent.width - 3, s.at * parent.width - 1)); width: 2; height: parent.height; radius: 1; color: s.value !== 0 ? Theme.accent : Qt.rgba(1, 1, 1, 0.55); Behavior on color { ColorAnimation { duration: Theme.cPress } } }
         Text { x: 10; anchors.verticalCenter: parent.verticalCenter; text: s.label; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium }
-        Text { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: s.shown; color: Qt.rgba(1, 1, 1, s.value !== 0 ? 0.95 : 0.5); Behavior on color { ColorAnimation { duration: Theme.tPress } }
+        Text { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: s.shown; color: Qt.rgba(1, 1, 1, s.value !== 0 ? 0.95 : 0.5); Behavior on color { ColorAnimation { duration: Theme.cPress } }
                font.family: Theme.fontFamily; font.pixelSize: 12 }
     }
     KeyFocus { name: s.label; onPress: {}

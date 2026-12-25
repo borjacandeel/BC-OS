@@ -48,14 +48,14 @@ Popover {
                 Keys.onEscapePressed: pop.hide()
                 Keys.onTabPressed: (e) => { url.forceActiveFocus(); e.accepted = true }
                 onCursorRectangleChanged: { const r = cursorRectangle; if (r.y < nf.contentY) nf.contentY = r.y; else if (r.y + r.height + 6 > nf.contentY + nf.height) nf.contentY = r.y + r.height + 6 - nf.height }
-                T { visible: notes.text === ""; text: qsTr("Añadir notas"); color: Theme.textSecondary }
+                FieldHint { text: qsTr("Añadir notas"); color: Theme.textSecondary }
             }
         }
         Item {
             width: parent.width; height: 24
-            TextInput { id: url; cursorDelegate: TextCursor {} width: parent.width - 28; height: parent.height; verticalAlignment: TextInput.AlignVCenter; clip: true; activeFocusOnTab: true; color: pop.link !== "" ? Theme.accent : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 13
+            TextInput { id: url; cursorDelegate: TextCursor {} width: parent.width - 28; height: parent.height; verticalAlignment: TextInput.AlignVCenter; clip: true; activeFocusOnTab: true; color: pop.link !== "" ? Theme.accent : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.cPress } } font.family: Theme.fontFamily; font.pixelSize: 13
                         selectionColor: Theme.textSelection; selectByMouse: true; onAccepted: pop.hide(); Keys.onEscapePressed: pop.hide()
-                        T { visible: url.text === ""; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Añadir una dirección web"); color: Theme.textSecondary } }
+                        FieldHint { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Añadir una dirección web"); color: Theme.textSecondary } }
             Icon { visible: pop.link !== ""; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; name: "go-next-symbolic"; size: 14; color: Theme.accent
                    MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: Quick.open(pop.link) } }
         }

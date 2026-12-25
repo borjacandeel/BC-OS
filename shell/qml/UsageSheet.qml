@@ -81,9 +81,9 @@ Item {
                             required property int index
                             readonly property bool cur: lim.day === index
                             width: lim.inner / 7; height: 52
-                            Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: 30; height: 30; radius: 15; color: dd.cur ? Theme.accent : ddM.containsMouse ? Theme.fillHover : Theme.tileFill; Behavior on color { ColorAnimation { duration: Theme.tFast } }
-                                        Text { anchors.centerIn: parent; text: Theme.dayLetter(dd.index); color: dd.cur ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Medium } }
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; y: 35; text: Usage.span(lim.min[dd.index] * 60).replace(" min", "′"); color: dd.cur ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 11 }
+                            Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: 30; height: 30; radius: 15; color: dd.cur ? Theme.accent : ddM.containsMouse ? Theme.fillHover : Theme.tileFill; Behavior on color { ColorAnimation { duration: Theme.cFast } }
+                                        Text { anchors.centerIn: parent; text: Theme.dayLetter(dd.index); color: dd.cur ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.cPress } } font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Medium } }
+                            Text { anchors.horizontalCenter: parent.horizontalCenter; y: 35; text: Usage.span(lim.min[dd.index] * 60).replace(" min", "′"); color: dd.cur ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } font.family: Theme.fontFamily; font.pixelSize: 11 }
                             MouseArea { id: ddM; anchors.fill: parent; hoverEnabled: true; onClicked: lim.day = dd.index }
                             KeyFocus { role: Accessible.RadioButton; on: dd.cur; name: Theme.dayName(dd.index); onPress: lim.day = dd.index }
                         } }

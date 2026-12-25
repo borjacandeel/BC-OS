@@ -398,6 +398,14 @@ el modo de una salida virtual).
 - **Recordatorios** (`RemindersApp.qml`, `ReminderInfo.qml`): las filas viven en `FluidList`, que solo mueve lo que cambia. Las fechas escritas las entiende `asistente.js`, el mismo del Asistente.
 - Comprobado: 15 pruebas en `tst_cuentas` (dos equipos contra un servidor simulado, conflictos, sin conexión), servidores reales Radicale y sabre/dav (la base de Nextcloud), llavero real abierto por PAM sin preguntar, aviso en vivo en el panel y recorridos con guion en las dos apps. Sin comprobar: una cuenta de verdad de iCloud, Google o Nextcloud, y el temporizador en una sesión instalada.
 
+## Nada de golpe (2026-12-25)
+
+- **Regla:** todo lo que aparece, desaparece o cambia lleva su transición; ningún cambio de una pantalla entera cabe en un fotograma. Para comprobarlo no vale la vista: `tools/bench/golpes.py`.
+- **Cómo mide:** `bc-shell` dibuja a paso fijo (`BC_PASO`, 1/60 s exacto por fotograma, `src/pasofijo.h`), así que la misma escena da siempre los mismos fotogramas en cualquier equipo. Un guion (`src/burstmouse.h`) mueve, pulsa, teclea y arrastra, o recorre solo todo lo pulsable (`explora`). Es un golpe si una zona estaba quieta, cambia y se queda quieta en menos de 50 ms, o si un solo fotograma se lleva más del 55 % de una animación. Las letras que se teclean se cuentan aparte. Hay que recorrer con el Qt de Arch: el 6.4 da golpes falsos en los textos.
+- **Piezas:** `Swap` (página por página), `Keyed`/`FluidList` (listas que conservan sus filas), `TextFade`, `CountText`, `IconFade`, `PicFade` (una imagen por otra), `FadeImage` (la que llega tarde), `FieldHint` (el texto gris de los campos), `Desplegable`. Para colores, `Theme.tone/mix/blend`, que siguen el fundido entre claro y oscuro; nunca `Theme.dark ? a : b`.
+- **Trampas de Qt:** un `Behavior` lee su duración y su `enabled` antes de que cambie el estado del que dependen (usar `targetValue`). En Qt 6.12, una animación en marcha cuya duración pasa a 0 muere sin avisar (ni `onFinished` ni `running`): por eso `Theme.d()` devuelve como mínimo 1 ms. `scale: 0` deja un punto de un píxel sin gráfica: hay que ocultarlo.
+- **Pruebas:** `qml_qt_nuevo` caza esas trampas en el código; `apps_abren` abre 111 pantallas (apps, páginas de Ajustes, paneles y estados) y falla con cualquier error de QML o si una queda en blanco; `build-repo.sh` la repite con el Qt de Arch antes de publicar.
+
 ## Qt nuevo de Arch (2026-12-24)
 
 Aquí y en la CI se compila con Qt 6.4–6.8; los paquetes, con el de Arch (6.11 o 6.12), que es más estricto. Dos fallos de ese tipo dejaron sin publicar [bc] desde c3d6097: un `id: gc` (tapa un global de JavaScript) y un `append({…})` ambiguo. La prueba `qml_qt_nuevo` caza los primeros; antes de subir algo grande, compilar también con Qt 6.12. En la carpeta de compilación de 6.12 el panel no carga (el `qt.conf` que escribe CMake pone dos veces el módulo): hay que probar lo instalado.

@@ -52,8 +52,8 @@ Item {
             Rectangle {
                 anchors.centerIn: parent; width: 40; height: 40; radius: 20; scale: micM.pressed ? 0.92 : 1
                 color: p.live ? Theme.accent : Theme.fill
-                Behavior on color { ColorAnimation { duration: Theme.tBase } } Behavior on scale { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic } }
-                IconFade { anchors.centerIn: parent; name: p.lastError !== "" && p.shownNote !== "" && p.lastError !== "modelo" ? "microphone-sensitivity-muted-symbolic" : "audio-input-microphone-symbolic"; size: 20; color: p.live ? "white" : Theme.label; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+                Behavior on color { ColorAnimation { duration: Theme.cBase } } Behavior on scale { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic } }
+                IconFade { anchors.centerIn: parent; name: p.lastError !== "" && p.shownNote !== "" && p.lastError !== "modelo" ? "microphone-sensitivity-muted-symbolic" : "audio-input-microphone-symbolic"; size: 20; color: p.live ? "white" : Theme.label; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
             }
             MouseArea { id: micM; anchors.fill: parent; onClicked: p.live ? Dictation.finish() : Dictation.begin() }
         }
@@ -81,7 +81,7 @@ Item {
                 id: line
                 anchors.verticalCenter: parent.verticalCenter; width: parent.width; elide: p.hint ? Text.ElideRight : Text.ElideLeft; maximumLineCount: 1
                 text: p.said; color: p.hint ? Theme.labelSecondary : Theme.label; font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.Medium
-                Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                Behavior on color { ColorAnimation { duration: Theme.cFast } }
             }
         }
         Row {
@@ -93,7 +93,7 @@ Item {
                 readonly property var have: Dictation.langs.filter(l => l.installed)
                 visible: have.length > 1 && p.shownNote === ""; anchors.verticalCenter: parent.verticalCenter; width: Math.max(30, chipT.implicitWidth + 14); height: 22; radius: 11
                 color: chipM.pressed ? Theme.fillPressed : chipM.containsMouse ? Theme.fillHover : Theme.fill
-                Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                Behavior on color { ColorAnimation { duration: Theme.cFast } }
                 TextFade { id: chipT; anchors.centerIn: parent; text: Dictation.lang.toUpperCase(); color: Theme.label; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.DemiBold }
                 MouseArea { id: chipM; anchors.fill: parent; hoverEnabled: true
                             onClicked: { const i = chip.have.findIndex(l => l.id === Dictation.lang); Dictation.cancel(); Dictation.lang = chip.have[(i + 1) % chip.have.length].id; Dictation.begin() } }
@@ -101,7 +101,7 @@ Item {
             PushBtn { id: go; visible: p.offer && Dictation.loading === ""; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Activar…"); primary: true; onClicked: { p.noteOn = false; p.settings() } }
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter; width: 28; height: 28; radius: 14; color: xM.pressed ? Theme.fillPressed : xM.containsMouse ? Theme.fillHover : Theme.fill
-                Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                Behavior on color { ColorAnimation { duration: Theme.cFast } }
                 IconFade { anchors.centerIn: parent; name: p.live && p.shownNote === "" ? "object-select-symbolic" : "window-close-symbolic"; size: 14; color: Theme.label }
                 MouseArea { id: xM; anchors.fill: parent; hoverEnabled: true; onClicked: { if (p.live) Dictation.finish(); else p.noteOn = false } }
             }

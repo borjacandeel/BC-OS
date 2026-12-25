@@ -280,11 +280,11 @@ AppWindow {
                 property bool live: false
                 Component.onCompleted: { live = true; born = true }
                 height: Math.round(32 * t); clip: t < 1
-                Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                Behavior on color { ColorAnimation { duration: Theme.cFast } }
                 color: win.dropItem === pl && !win.blink ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.28)
                      : on ? Theme.tone(Qt.rgba(1, 1, 1, 0.13), Qt.rgba(0, 0, 0, 0.08)) : phov.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.14) : Theme.clear
                 border.width: win.dropItem === pl ? 1.5 : 0; border.color: Theme.accent
-                Icon { visible: pl.dot === ""; x: 10; anchors.verticalCenter: parent.verticalCenter; name: pl.icon; size: 18; color: win.active ? pl.tint : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+                Icon { visible: pl.dot === ""; x: 10; anchors.verticalCenter: parent.verticalCenter; name: pl.icon; size: 18; color: win.active ? pl.tint : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
                 Rectangle { visible: pl.dot !== ""; x: 13; anchors.verticalCenter: parent.verticalCenter; width: 12; height: 12; radius: 6; color: pl.dot || "transparent" }
                 Text { x: 36; width: parent.width - 42 - (pl.ejectable ? 26 : 0); elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: pl.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Medium }
                 MouseArea { id: phov; anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton
@@ -292,7 +292,7 @@ AppWindow {
                 Rectangle {
                     visible: pl.ejectable; anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter
                     width: 22; height: 22; radius: 6; color: ejM.pressed ? Theme.fill : ejM.containsMouse ? Qt.rgba(0.5, 0.5, 0.5, 0.16) : Theme.clear
-                    Behavior on color { ColorAnimation { duration: Theme.tPress } }
+                    Behavior on color { ColorAnimation { duration: Theme.cPress } }
                     EjectGlyph { anchors.centerIn: parent; width: 11; height: 11; color: Theme.textSecondary }
                     MouseArea { id: ejM; anchors.fill: parent; hoverEnabled: true; onClicked: pl.ejected() }
                 }
@@ -357,7 +357,7 @@ AppWindow {
                         x: index * 36; width: 36; height: 34
                         required property var modelData; required property int index
                         Icon { anchors.centerIn: parent; name: modelData.name; size: 16; color: Theme.textPrimary; opacity: modelData.on ? 1 : 0.38; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
-                        Rectangle { z: -1; anchors.fill: parent; anchors.margins: 3; radius: height / 2; color: nvM.pressed ? Theme.fillPressed : Theme.fillHover; Behavior on color { ColorAnimation { duration: Theme.tPress } } opacity: nvM.containsMouse && parent.modelData.on ? 1 : 0
+                        Rectangle { z: -1; anchors.fill: parent; anchors.margins: 3; radius: height / 2; color: nvM.pressed ? Theme.fillPressed : Theme.fillHover; Behavior on color { ColorAnimation { duration: Theme.cPress } } opacity: nvM.containsMouse && parent.modelData.on ? 1 : 0
                                     Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
                         MouseArea { id: nvM; anchors.fill: parent; hoverEnabled: true; enabled: modelData.on; onClicked: win.go(() => parent.modelData.act === 0 ? Files.back() : Files.forward()) }
                         Tip { text: modelData.act === 0 ? qsTr("Atrás") : qsTr("Adelante") }
@@ -383,7 +383,7 @@ AppWindow {
                 signal hit()
                 width: 37; height: Theme.toolH
                 Rectangle { anchors.centerIn: parent; width: 31; height: 28; radius: 14; color: cbm.pressed ? Theme.fillPressed : cbm.containsMouse && cb.on ? Theme.fillHover : Theme.off(Theme.fillHover)
-                            Behavior on color { ColorAnimation { duration: Theme.tFast } } }
+                            Behavior on color { ColorAnimation { duration: Theme.cFast } } }
                 Icon { anchors.centerIn: parent; name: cb.icon; size: 17; color: Theme.textPrimary; opacity: cb.on ? 1 : 0.38; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
                 MouseArea { id: cbm; anchors.fill: parent; hoverEnabled: true; enabled: cb.on; onClicked: cb.hit() }
                 Tip { text: cb.tip }
@@ -395,9 +395,9 @@ AppWindow {
                 property string arrow: "pan-down-symbolic"
                 signal hit()
                 width: 47; height: Theme.toolH; radius: height / 2; color: mbm.pressed ? Theme.fillPressed : mbm.containsMouse ? Theme.fillHover : Theme.toolFill
-                Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                Behavior on color { ColorAnimation { duration: Theme.cFast } }
                 border.width: 1; border.color: Theme.toolRim
-                Icon { x: 8; anchors.verticalCenter: parent.verticalCenter; name: mb.icon; size: 17; color: Theme.textPrimary }
+                IconFade { x: 8; anchors.verticalCenter: parent.verticalCenter; name: mb.icon; size: 17; color: Theme.textPrimary }
                 Icon { x: 28; anchors.verticalCenter: parent.verticalCenter; name: mb.arrow; size: 12; color: Theme.textPrimary }
                 MouseArea { id: mbm; anchors.fill: parent; hoverEnabled: true; onPressed: mb.hit() }
                 Tip { text: mb.tip }
@@ -423,9 +423,9 @@ AppWindow {
                 property bool wide: search.activeFocus || search.text !== ""
                 width: wide ? Math.max(120, Math.min(220, win.width - 2 * win.sh - win.sideW - 430)) : Theme.toolH; height: Theme.toolH; radius: height / 2
                 color: slupa.containsMouse && !wide ? Theme.fillHover : Theme.toolFill; border.width: 1; border.color: Theme.toolRim; clip: true
-                Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                Behavior on color { ColorAnimation { duration: Theme.cFast } }
                 Behavior on width { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
-                Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 16; color: searchBox.wide ? Theme.textSecondary : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+                Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 16; color: searchBox.wide ? Theme.textSecondary : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
                 FieldInset { on: searchBox.wide; radius: parent.radius; focused: search.activeFocus }   // hundido y anillo de foco, como macOS
                 TextInput {
                     cursorDelegate: TextCursor {}
@@ -436,7 +436,7 @@ AppWindow {
                     color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13
                     selectionColor: Theme.textSelection; selectedTextColor: color; clip: true
                     Keys.onEscapePressed: { Files.filter = ""; win.searchAll = false; fx.forceActiveFocus() }
-                    Text { x: 2; visible: !search.text; opacity: searchBox.wide ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } text: qsTr("Buscar"); color: Theme.textSecondary; font: search.font }
+                    FieldHint { x: 2; opacity: searchBox.wide ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } text: qsTr("Buscar"); color: Theme.textSecondary; font: search.font }
                 }
                 MouseArea { id: slupa; anchors.fill: parent; hoverEnabled: true; visible: !searchBox.wide; onClicked: search.forceActiveFocus() }
                 Item {
@@ -565,7 +565,7 @@ AppWindow {
                             Rectangle { x: 4; anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; radius: 8; visible: opacity > 0; opacity: win.tabs.length > 1 && (tabHov.containsMouse || txm.containsMouse) ? 1 : 0
                                         Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                                         color: txm.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover)
-                                        Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                                        Behavior on color { ColorAnimation { duration: Theme.cFast } }
                                         Icon { anchors.centerIn: parent; name: Icons.closeX; size: 9; color: Theme.textSecondary }
                                         MouseArea { id: txm; anchors.fill: parent; hoverEnabled: true; onClicked: win.closeTab(index) } }
                         }
@@ -573,7 +573,7 @@ AppWindow {
                 }
                 Rectangle {
                     x: parent.width - 36; y: 2; width: 28; height: 28; radius: 14; color: addTab.pressed ? Theme.fillPressed : addTab.containsMouse ? Theme.fillHover : Theme.toolFill
-                    Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                    Behavior on color { ColorAnimation { duration: Theme.cFast } }
                     border.width: 1; border.color: Theme.toolRim
                     Icon { anchors.centerIn: parent; name: "list-add-symbolic"; size: 14; color: Theme.textPrimary }
                     MouseArea { id: addTab; anchors.fill: parent; hoverEnabled: true; onClicked: win.newTab() }
@@ -593,8 +593,8 @@ AppWindow {
                     Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         width: st.implicitWidth + 16; height: 22; radius: 11; color: win.searchAll === modelData.all ? Theme.accent : Theme.tileFill
-                        Behavior on color { ColorAnimation { duration: Theme.tFast } }
-                        Text { id: st; anchors.centerIn: parent; text: modelData.t; color: win.searchAll === modelData.all ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 12 }
+                        Behavior on color { ColorAnimation { duration: Theme.cFast } }
+                        Text { id: st; anchors.centerIn: parent; text: modelData.t; color: win.searchAll === modelData.all ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.cPress } } font.family: Theme.fontFamily; font.pixelSize: 12 }
                         MouseArea { anchors.fill: parent; onClicked: { win.searchAll = modelData.all; if (modelData.all) Quick.searchFiles(Files.filter) } }
                     }
                 }
@@ -667,10 +667,12 @@ AppWindow {
                         // El elemento que se arrastra se queda atenuado en su sitio (como en el Finder)
                         property real fade: 1
                         GridView.onReused: fade = 1
-                        opacity: fade * (win.movedPath === cell.filePath ? 0 : win.drag && win.drag.path === cell.filePath ? 0.45 : cell.name[0] === "." ? 0.55 : 1)
+                        property real held: win.movedPath === cell.filePath ? 0 : win.drag && win.drag.path === cell.filePath ? 0.45 : 1
+                        Behavior on held { NumberAnimation { duration: Theme.tFast } }
+                        opacity: fade * held * (cell.name[0] === "." ? 0.55 : 1)
                         Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: 2; width: 76; height: 72; radius: 8
                                     color: win.dropItem === cell && !win.blink ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22) : cell.on ? Theme.tone(Qt.rgba(1, 1, 1, 0.13), Qt.rgba(0, 0, 0, 0.08)) : Theme.clear
-                                    Behavior on color { ColorAnimation { duration: Theme.tPress } }
+                                    Behavior on color { ColorAnimation { duration: Theme.cPress } }
                                     border.width: win.dropItem === cell && !win.blink ? 1.5 : 0; border.color: Theme.accent }
                         FileGlyph { visible: cell.kind !== "imagen" || thumb.opacity < 1; opacity: cell.kind !== "imagen" ? 1 : 1 - thumb.opacity; kind: cell.kind; path: cell.filePath; anchors.horizontalCenter: parent.horizontalCenter; y: 6; width: 64; height: 64 }
                         // Miniatura de las imágenes (como Finder), con borde blanco fino y sombra
@@ -679,7 +681,7 @@ AppWindow {
                         Image { id: thumb; opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } anchors.horizontalCenter: parent.horizontalCenter; y: 9; width: 64; height: 58
                                 fillMode: Image.PreserveAspectFit; asynchronous: true; sourceSize: Qt.size(64, 58)
                                 source: cell.kind === "imagen" ? Quick.mini(cell.filePath, "encaja") : "" }
-                        DeskLabel { id: nm; anchors.horizontalCenter: parent.horizontalCenter; y: 78; maxW: grid.cellWidth - 8; pixelSize: 12; text: cell.name; selected: cell.on; plain: true; fill: Theme.accent; visible: rename.path !== cell.filePath }
+                        DeskLabel { id: nm; anchors.horizontalCenter: parent.horizontalCenter; y: 78; maxW: grid.cellWidth - 8; pixelSize: 12; text: cell.name; selected: cell.on; plain: true; fill: Theme.accent; visible: rename.path !== cell.filePath || rename.opacity < 1 }
                         Row { visible: cell.tags.length > 0; anchors.horizontalCenter: parent.horizontalCenter; y: 68; spacing: -3
                               Repeater { model: cell.tags; Rectangle { required property string modelData; width: 9; height: 9; radius: 4.5; color: win.tagColors[modelData] || "gray"; border.width: 1; border.color: Theme.windowBg } } }
                         MouseArea {
@@ -717,7 +719,7 @@ AppWindow {
                                 x: { let s = 0; for (let i = 0; i < index; ++i) s += win.colW[i]; return s }
                                 width: win.colW[index]; height: 28; visible: width > 0; clip: true
                                 TextFade { align: Text.AlignLeft; x: hc.index ? 7 : 45; width: parent.width - x - (hc.on ? 20 : 4); anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight
-                                       text: hc.modelData.t; color: hc.on ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: hc.on ? Font.Bold : Font.Medium }
+                                       text: hc.modelData.t; color: hc.on ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: hc.on ? Font.Bold : Font.Medium }
                                 Icon { visible: opacity > 0; opacity: hc.on ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } Behavior on rotation { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
                                        anchors.right: parent.right; anchors.rightMargin: 5; anchors.verticalCenter: parent.verticalCenter; name: "pan-down-symbolic"; size: 12; color: Theme.textPrimary
                                        rotation: Files.sortDesc ? 0 : 180 }
@@ -849,7 +851,7 @@ AppWindow {
                                     required property bool isDir
                                     readonly property bool onPath: (Files.path + "/").indexOf(filePath + "/") === 0
                                     width: ListView.view.width; height: 22; radius: 6; color: onPath ? Theme.tileFill : Theme.clear
-                                    Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                                    Behavior on color { ColorAnimation { duration: Theme.cFast } }
                                     FileGlyph { x: 4; anchors.verticalCenter: parent.verticalCenter; kind: parent.kind; path: parent.filePath; width: 16; height: 14 }
                                     Text { x: 26; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 44; text: parent.name; elide: Text.ElideMiddle; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                                     Text { visible: parent.isDir; anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; text: "›"; color: Theme.textSecondary; font.pixelSize: 14 }
@@ -874,7 +876,7 @@ AppWindow {
                                 required property string kind
                                 required property bool isDir
                                 width: ListView.view.width; height: 22; radius: 6; color: win.current !== index ? Theme.off(Theme.accent) : editing ? Theme.tileFill : Theme.accent
-                                Behavior on color { ColorAnimation { duration: Theme.tPress } }
+                                Behavior on color { ColorAnimation { duration: Theme.cPress } }
                                 FileGlyph { x: 4; anchors.verticalCenter: parent.verticalCenter; kind: parent.kind; path: parent.name; width: 16; height: 14 }
                                 Text { x: 26; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 44; visible: !parent.editing; text: parent.name; elide: Text.ElideMiddle; color: win.current === parent.index ? "white" : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                                 Text { visible: parent.isDir; anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; text: "›"; color: win.current === parent.index ? "white" : Theme.textSecondary; font.pixelSize: 14 }
@@ -930,7 +932,7 @@ AppWindow {
                             scale: on ? 1.1 : 1
                             Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
                             border.width: 2.5; border.color: on ? Theme.accent : Theme.off(Theme.accent)
-                            Behavior on border.color { ColorAnimation { duration: Theme.tFast } }
+                            Behavior on border.color { ColorAnimation { duration: Theme.cFast } }
                             Image { opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                                     anchors.fill: parent; anchors.margins: 4; visible: parent.kind === "imagen"; source: visible ? Quick.mini(parent.filePath) : ""
                                     sourceSize: Qt.size(72, 72); fillMode: Image.PreserveAspectCrop; asynchronous: true }
@@ -972,7 +974,7 @@ AppWindow {
                                             required property var modelData
                                             width: 104; height: 108; radius: 8
                                             color: rma.containsMouse ? Theme.tileFill : Theme.clear
-                                            Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                                            Behavior on color { ColorAnimation { duration: Theme.cFast } }
                                             readonly property bool audio: /\.(mp3|ogg|oga|opus|flac|wav|m4a|aac)$/i.test(modelData.name)
                                             FileGlyph { visible: parent.modelData.kind !== "imagen" && !parent.audio; anchors.horizontalCenter: parent.horizontalCenter; y: 2; width: 60; height: 60; scale: 0.8; kind: parent.modelData.kind || "texto"; path: parent.modelData.name || "" }
                                             Image { visible: parent.audio; anchors.horizontalCenter: parent.horizontalCenter; y: 6; width: 54; height: 54; sourceSize: Qt.size(108, 108)
@@ -981,7 +983,7 @@ AppWindow {
                                             Rectangle {
                                                 visible: parent.modelData.kind === "imagen"; anchors.horizontalCenter: parent.horizontalCenter; y: 8
                                                 width: thumb.paintedWidth + 6; height: thumb.paintedHeight + 6; color: "white"; radius: 2
-                                                Image { id: thumb; anchors.centerIn: parent; width: 58; height: 46; fillMode: Image.PreserveAspectFit; asynchronous: true
+                                                FadeImage { id: thumb; anchors.centerIn: parent; width: 58; height: 46; fillMode: Image.PreserveAspectFit
                                                         sourceSize: Qt.size(58, 46); source: parent.visible ? Quick.mini(parent.parent.modelData.path, "encaja") : "" }
                                             }
                                             Text { x: 4; y: 66; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; maximumLineCount: 2; wrapMode: Text.Wrap
@@ -1005,7 +1007,7 @@ AppWindow {
                         required property var modelData
                         required property int index
                         width: ListView.view.width; height: 28; radius: 6; color: rh.containsMouse ? Theme.tileFill : Theme.clear
-                        Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                        Behavior on color { ColorAnimation { duration: Theme.cFast } }
                         Icon { x: 8; anchors.verticalCenter: parent.verticalCenter; name: modelData.dir ? "folder-symbolic" : "document-open-symbolic"; size: 14; color: Theme.textSecondary }
                         Text { x: 30; anchors.verticalCenter: parent.verticalCenter; text: modelData.name; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12; width: parent.width * 0.5; elide: Text.ElideMiddle }
                         Text { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData.parent; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; width: parent.width * 0.4; horizontalAlignment: Text.AlignRight; elide: Text.ElideLeft }
@@ -1177,9 +1179,9 @@ AppWindow {
             visible: win.drag !== null
             x: win.dragPos.x - 32; y: win.dragPos.y - 30
             width: 64; height: 56
-            FileGlyph { anchors.fill: parent; visible: !win.drag || win.drag.kind !== "imagen" || pthumb.status !== Image.Ready
+            FileGlyph { anchors.fill: parent; visible: opacity > 0; opacity: 1 - pthumb.opacity
                         kind: win.drag ? win.drag.kind : ""; path: win.drag ? win.drag.path : "" }
-            Image { id: pthumb; anchors.fill: parent; anchors.margins: 3; fillMode: Image.PreserveAspectFit; asynchronous: true; sourceSize: Qt.size(128, 112)
+            FadeImage { id: pthumb; anchors.fill: parent; anchors.margins: 3; fillMode: Image.PreserveAspectFit; sourceSize: Qt.size(128, 112)
                     source: win.drag && win.drag.kind === "imagen" ? Quick.mini(win.drag.path) : "" }
             opacity: 0.85
             Rectangle {   // nombre bajo el icono, como en el Finder
@@ -1192,7 +1194,7 @@ AppWindow {
             Rectangle {
                 x: parent.width - 14; y: -6; width: 20; height: 20; radius: 10
                 color: Theme.green; border.width: 1.5; border.color: "white"
-                scale: win.dragCopy && !win.dropTrash ? 1 : 0
+                scale: win.dragCopy && !win.dropTrash ? 1 : 0; visible: scale > 0
                 Behavior on scale { NumberAnimation { duration: Theme.tFast; easing: Theme.springSnappy } }
                 Rectangle { anchors.centerIn: parent; width: 10; height: 2; radius: 1; color: "white" }
                 Rectangle { anchors.centerIn: parent; width: 2; height: 10; radius: 1; color: "white" }
@@ -1476,7 +1478,7 @@ AppWindow {
                 }
             }
             Rectangle { x: parent.width - 28; y: 10; width: 18; height: 18; radius: 9; color: ixm.pressed ? Theme.fillPressed : ixm.containsMouse ? Theme.fillHover : Theme.tileFill
-                        Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                        Behavior on color { ColorAnimation { duration: Theme.cHover } }
                         Icon { anchors.centerIn: parent; name: Icons.closeX; size: 9; color: Theme.textSecondary }
                         MouseArea { id: ixm; anchors.fill: parent; hoverEnabled: true; onClicked: fx.info = null } }
         }

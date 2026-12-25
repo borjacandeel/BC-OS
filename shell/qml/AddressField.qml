@@ -41,8 +41,8 @@ Item {
                 readonly property bool on: a.chosen === index
                 readonly property bool ok: Mail.valid(modelData.m)
                 width: Math.min(flow.width, ct.implicitWidth + 20); height: 24; radius: 12
-                color: on ? (ok ? Theme.accent : Theme.red) : ok ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, cm.containsMouse ? 0.28 : Theme.mix(0.24, 0.15)) : Qt.rgba(1, 0.23, 0.19, 0.18); Behavior on color { ColorAnimation { duration: Theme.tFast } }
-                Text { id: ct; anchors.centerIn: parent; width: Math.min(implicitWidth, chip.width - 18); elide: Text.ElideRight; text: chip.modelData.n || chip.modelData.m; color: chip.on ? "white" : chip.ok ? Theme.tone(Qt.lighter(Theme.accent, 1.35), Qt.darker(Theme.accent, 1.3)) : Theme.red; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 13 }
+                color: on ? (ok ? Theme.accent : Theme.red) : ok ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, cm.containsMouse ? 0.28 : Theme.mix(0.24, 0.15)) : Qt.rgba(1, 0.23, 0.19, 0.18); Behavior on color { ColorAnimation { duration: Theme.cFast } }
+                Text { id: ct; anchors.centerIn: parent; width: Math.min(implicitWidth, chip.width - 18); elide: Text.ElideRight; text: chip.modelData.n || chip.modelData.m; color: chip.on ? "white" : chip.ok ? Theme.tone(Qt.lighter(Theme.accent, 1.35), Qt.darker(Theme.accent, 1.3)) : Theme.red; Behavior on color { ColorAnimation { duration: Theme.cPress } } font.family: Theme.fontFamily; font.pixelSize: 13 }
                 MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; onClicked: { a.chosen = chip.index; a.forceActiveFocus() } onDoubleClicked: { const t = chip.modelData.m; a.drop(chip.index); tx.text = t; tx.forceActiveFocus(); tx.selectAll() } }
                 Tip { text: chip.modelData.n ? chip.modelData.m : "" }
                 NumberAnimation on scale { from: 0.85; to: 1; duration: Theme.tBase; easing: Theme.springSnappy; running: !Theme.reduced && a.visible }
@@ -105,8 +105,8 @@ Item {
                     readonly property bool on: a.at === index
                     width: parent.width; height: 42
                     Face { x: 8; anchors.verticalCenter: parent.verticalCenter; size: 28; name: h.modelData.n; mail: h.modelData.m }
-                    Text { x: 46; y: h.modelData.n ? 5 : 13; width: parent.width - 54; elide: Text.ElideRight; text: h.modelData.n || h.modelData.m; color: h.on ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Medium }
-                    Text { x: 46; y: 22; visible: !!h.modelData.n; width: parent.width - 54; elide: Text.ElideRight; text: h.modelData.m; color: h.on ? Qt.rgba(1, 1, 1, 0.8) : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 11 }
+                    Text { x: 46; y: h.modelData.n ? 5 : 13; width: parent.width - 54; elide: Text.ElideRight; text: h.modelData.n || h.modelData.m; color: h.on ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.cPress } } font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Medium }
+                    Text { x: 46; y: 22; visible: !!h.modelData.n; width: parent.width - 54; elide: Text.ElideRight; text: h.modelData.m; color: h.on ? Qt.rgba(1, 1, 1, 0.8) : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } font.family: Theme.fontFamily; font.pixelSize: 11 }
                     MouseArea { anchors.fill: parent; hoverEnabled: true; onEntered: a.at = h.index; onClicked: { a.choose(h.index); tx.forceActiveFocus() } }
                 }
             }

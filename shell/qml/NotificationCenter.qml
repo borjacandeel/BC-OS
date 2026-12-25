@@ -78,10 +78,10 @@ Item {
         signal clicked()
         width: chipM2.width + px(20); height: px(24); radius: height / 2; border.width: strong ? 0 : 1; border.color: Theme.toolRim
         color: strong ? (chipM.pressed ? Qt.darker(Theme.accent, 1.15) : Theme.accent) : Theme.chip(chipM.containsMouse)
-        Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+        Behavior on color { ColorAnimation { duration: Theme.cHover } }
         Behavior on width { enabled: chip.visible; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
         TextMetrics { id: chipM2; font: chipT.font; text: chip.text }
-        TextFade { id: chipT; anchors.centerIn: parent; text: chip.text; color: chip.strong ? "white" : Theme.tone("#B8B8BC", "#5A5A5E"); Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.font; font.pixelSize: px(12); font.weight: Font.Medium }
+        TextFade { id: chipT; anchors.centerIn: parent; text: chip.text; color: chip.strong ? "white" : Theme.tone("#B8B8BC", "#5A5A5E"); Behavior on color { ColorAnimation { duration: Theme.cPress } } font.family: Theme.font; font.pixelSize: px(12); font.weight: Font.Medium }
         MouseArea { id: chipM; anchors.fill: parent; hoverEnabled: true; onClicked: chip.clicked() }
         KeyFocus { name: chip.text; onPress: chip.clicked() }
     }
@@ -89,7 +89,7 @@ Item {
         id: cr
         signal clicked()
         width: px(20); height: width; radius: width / 2; color: Theme.chip(crM.containsMouse); border.width: 1; border.color: Theme.toolRim
-        Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+        Behavior on color { ColorAnimation { duration: Theme.cHover } }
         Icon { anchors.centerIn: parent; name: "window-close-symbolic"; size: Math.round(cr.width * 0.6); color: Theme.tone("white", Theme.ink) }
         MouseArea { id: crM; anchors.fill: parent; anchors.margins: -px(3); hoverEnabled: true; onClicked: cr.clicked() }
         KeyFocus { name: qsTr("Cerrar"); onPress: cr.clicked() }
@@ -206,7 +206,7 @@ Item {
                                     onTextChanged: cityWait.restart()
                                     onAccepted: if (Weather.results.length) cityRep.pick(Weather.results[0])
                                     Keys.onEscapePressed: UiState.cityEdit = false
-                                    Text { x: 2; visible: !parent.text; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Buscar una ciudad"); color: Theme.labelSecondary; font: parent.font } }
+                                    FieldHint { x: 2; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Buscar una ciudad"); color: Theme.labelSecondary; font: parent.font } }
                         Timer { id: cityWait; interval: 350; onTriggered: Weather.search(cityIn.text) } }
                     Repeater {
                         id: cityRep
@@ -214,7 +214,7 @@ Item {
                         model: kCity.model
                         delegate: Desplegable { id: cd; required property string k; required property bool out; open: !out; arrive: !kCity.quiet
                         Rectangle { id: crow; readonly property var modelData: kCity.map[cd.k].c; width: cityCol.width; height: px(32); radius: px(9); color: crowM.pressed ? Theme.fillPressed : crowM.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover)
-                                    Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                                    Behavior on color { ColorAnimation { duration: Theme.cHover } }
                                     Text { x: px(10); anchors.verticalCenter: parent.verticalCenter; width: parent.width - px(20); elide: Text.ElideRight; textFormat: Text.PlainText; color: Theme.label; font.family: Theme.font; font.pixelSize: px(13)
                                            text: crow.modelData.name + (crow.modelData.detail ? " · " + crow.modelData.detail : "") }
                                     MouseArea { id: crowM; anchors.fill: parent; hoverEnabled: true; onClicked: cityRep.pick(crow.modelData) } } }
@@ -262,7 +262,7 @@ Item {
                         model: kAdd.model
                         Desplegable { id: ad; required property string k; required property bool out; open: !out; arrive: !kAdd.quiet
                         Rectangle { id: ar; readonly property var modelData: kAdd.map[ad.k]; width: addCol.width; height: px(34); radius: px(Theme.widgetRadius - 6); color: arM.pressed ? Theme.fillPressed : arM.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover)
-                                    Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                                    Behavior on color { ColorAnimation { duration: Theme.cHover } }
                                     Icon { x: px(8); anchors.verticalCenter: parent.verticalCenter; name: ar.modelData.i; size: px(17); color: Theme.label }
                                     Text { x: px(34); anchors.verticalCenter: parent.verticalCenter; text: ar.modelData.t; color: Theme.label; font.family: Theme.font; font.pixelSize: px(13) }
                                     Rectangle { visible: ar.modelData.k !== ""; anchors.right: parent.right; anchors.rightMargin: px(8); anchors.verticalCenter: parent.verticalCenter; width: px(20); height: width; radius: width / 2; color: Theme.green
@@ -297,7 +297,7 @@ Item {
             Rectangle { x: px(17); y: px(16); width: px(30); height: width; radius: width / 2; color: Theme.accent
                         Icon { anchors.centerIn: parent; name: "view-list-symbolic"; size: px(15); color: "white" } }
             Text { x: px(17); y: px(96); text: Reminders.pending; color: Theme.label; font.family: Theme.font; font.pixelSize: px(26); font.letterSpacing: Theme.track(px(28)); font.weight: Font.Bold }
-            Text { x: px(17); y: px(132); text: qsTr("Recordatorios"); color: Theme.lightUi ? Qt.darker(Theme.accent, 1.25) : Theme.accentText; font.family: Theme.font; font.pixelSize: px(14); font.weight: Font.DemiBold }
+            Text { x: px(17); y: px(132); text: qsTr("Recordatorios"); color: Theme.tone(Theme.accentText, Theme.gg ? Qt.darker(Theme.accent, 1.25) : Theme.accentText); font.family: Theme.font; font.pixelSize: px(14); font.weight: Font.DemiBold }
             Column {
                 x: px(140); y: px(16); spacing: px(10)
                 Repeater {

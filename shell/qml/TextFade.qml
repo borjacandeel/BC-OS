@@ -37,7 +37,7 @@ Item {
     property bool ready: false
     property Item last: null
     readonly property bool still: now.opacity === 1
-    onStillChanged: if (still) put()
+    onStillChanged: if (still) Qt.callLater(put)       // al momento, «still» se mordería la cola
     onTextChanged: put()
     onFontChanged: put()
     function put() {

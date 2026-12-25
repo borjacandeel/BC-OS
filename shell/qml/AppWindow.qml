@@ -158,7 +158,7 @@ Window {
         border.width: 1
         // Mezclado con el fondo: en Qt 6.12 el relleno no llega bajo el borde y uno translúcido dejaba ver el escritorio
         border.color: Qt.tint(color, Theme.blend(Theme.gg ? Theme.tone(Qt.rgba(1, 1, 1, 0.14), Qt.rgba(0, 0, 0, 0.16)) : Theme.hairline, Theme.tone(Qt.rgba(1, 1, 1, 0.6), Qt.rgba(0, 0, 0, 0.55)), Theme.firm))
-        Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+        Behavior on color { ColorAnimation { duration: Theme.cHover } }
         clip: true
         // Por software se abre solo con fundido: escalar toda la ventana en cada fotograma cuesta mucha CPU
         scale: !Render.scaleAnimations || win.compositorAnimates ? 1 : (Theme.gg ? 0.94 : 0.97)
@@ -207,7 +207,7 @@ Window {
                         width: d; height: d; radius: d / 2
                         // Como macOS: al pulsar se oscurece; los símbolos aparecen con un fundido al acercar el puntero
                         color: tlMa.pressed ? Qt.darker(modelData.c, 1.28) : (!Theme.gg || win.active || tlHover.containsMouse ? modelData.c : Theme.trafficInactive)
-                        Behavior on color { ColorAnimation { duration: Theme.tPress } }
+                        Behavior on color { ColorAnimation { duration: Theme.cPress } }
                         Text { anchors.centerIn: parent; opacity: Theme.gg && tlHover.containsMouse ? 1 : 0; visible: opacity > 0; text: modelData.g; color: Qt.rgba(0, 0, 0, tlMa.pressed ? 0.75 : 0.55)
                                Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                                font.pixelSize: parent.d - 2; font.weight: Font.Black }
@@ -258,9 +258,9 @@ Window {
         //    atenúa con la ventana inactiva, como el reflejo de las ventanas de macOS
         //  · volumen: la barra de herramientas recibe un leve degradado de luz de arriba abajo
         Rectangle {
-            visible: Theme.gg && Theme.dark && !frame.fs && win.visibility !== Window.Maximized; z: 10
+            visible: Theme.gg && Theme.night > 0 && !frame.fs && win.visibility !== Window.Maximized; z: 10
             anchors.fill: parent; anchors.margins: 1; radius: Math.max(0, frame.radius - 1); color: "transparent"
-            border.width: 1; border.color: Qt.rgba(1, 1, 1, win.active ? 0.05 : 0.03); Behavior on border.color { ColorAnimation { duration: Theme.tFast } }
+            border.width: 1; border.color: Qt.rgba(1, 1, 1, lit * Theme.night); property real lit: win.active ? 0.05 : 0.03; Behavior on lit { NumberAnimation { duration: Theme.tFast } }
         }
         Line {
             visible: Theme.gg && !frame.fs; z: 10

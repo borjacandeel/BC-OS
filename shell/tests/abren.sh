@@ -1,13 +1,56 @@
 #!/bin/sh
-# abren.sh <bc-shell> — cada app de BC OS y cada panel de Ajustes se abre de verdad y sin errores de QML.
+# abren.sh <bc-shell> — cada app, cada página de Ajustes y cada superficie del panel se abren de verdad, sin un solo aviso de QML
+# y sin una página que se quede en blanco (transparente). build-repo.sh la pasa también con el Qt de Arch antes de publicar.
 # Se ejecuta desde una carpeta aparte: junto a la compilación, Qt 6.12 lee el módulo de esa carpeta y no el integrado.
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; ln "$1" "$T/bc-shell" 2>/dev/null || cp "$1" "$T/bc-shell"
 export HOME="$T/h" XDG_RUNTIME_DIR="$T/r" QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software BC_INSTALL_TEST=1 BC_SHOT_DELAY=400 T
-mkdir -p "$HOME" "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"
-{ for a in files notes calendar reminders music clock store monitor calculator preview installer; do echo "$a -"; done
+mkdir -p "$HOME/Documentos" "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"; echo Hola >"$HOME/Documentos/Nota.txt"; cp "$(dirname "$0")/../../assets/wallpapers/liquid-abismo.jpg" "$HOME/Foto.jpg" 2>/dev/null
+# nombre|estado de muestra|JavaScript|opciones
+{ for a in files notes calendar reminders music clock store monitor calculator preview installer photos backup passwords camera mail contacts; do echo "$a||--app $a"; done
   for p in general sonido red energia usuarios about aspecto dock fondo notificaciones wifi bluetooth pantallas teclado fecha accesibilidad barra \
-           actualizacion almacenamiento idioma inicio instantaneas rendimiento huella envio; do echo "settings $p"; done; } |
-xargs -P4 -L1 sh -c 'n=$0-$1; o=$1; [ "$o" = - ] && o=
-  timeout 30 "$T/bc-shell" --app "$0" ${o:+--open "$o"} --lang es_ES --screenshot "$T/$n.png" >"$T/$n.log" 2>&1
-  [ -s "$T/$n.png" ] && ! grep -E "is not a type|failed to load|ReferenceError|TypeError|Cannot (assign|override)|unavailable|Binding loop" "$T/$n.log" >"$T/$n.mal" && exit 0
-  echo "FALLA $n"; cat "$T/$n.mal" 2>/dev/null; exit 1'
+           actualizacion almacenamiento idioma inicio instantaneas rendimiento huella envio vpn cortafuegos impresoras copias cuentas uso actividad limites inactividad permitidas; do
+      echo "ajustes-$p||--app settings --open $p"; done
+  echo "vista-imagen||--app preview --open $HOME/Foto.jpg"; echo "vista-texto||--app preview --open $HOME/Documentos/Nota.txt"
+  echo 'elegir||--app chooser --open {"mode":"open","folder":"'"$HOME"'"}'; echo 'guardar||--app chooser --open {"mode":"save","name":"Carta.txt","folder":"'"$HOME"'"}'
+  for d in evento-nuevo calendario-editar; do echo "$d|$d|--app calendar"; done
+  for d in recordatorio-nuevo lista-nueva; do echo "$d|$d|--app reminders"; done
+  for d in reloj-cronometro reloj-temporizador; do echo "$d|$d|--app clock"; done
+  for d in musica-canciones musica-disco musica-sonando; do echo "$d|$d|--app music"; done
+  for d in ajustes-buscar ajustes-menu; do echo "$d|$d|--app settings"; done; echo "impresora-nueva|impresora-nueva|--app settings --open impresoras"
+  for d in uso-codigo uso-limite; do echo "$d|$d|--app settings --open uso"; done; for d in cuenta-datos cuenta-uso; do echo "$d|$d|--app settings --open cuentas"; done
+  for d in vista-rapida seleccion; do echo "$d|$d|--app files --open $HOME"; done
+  echo "panel||--panel"; for d in autorizar-huella autorizar-clave launchpad-editar launchpad-menu launchpad-carpeta launchpad-buscar center-edit inicio spotlight-q ayuda win uso-tapa uso-avisos; do echo "panel-$d|$d|--panel"; done; } >"$T/apps"
+cat >"$T/panel" <<'J'
+centro|UiState.centerOpen=true
+centro-wifi|UiState.centerOpen=true;UiState.centerPanel="wifi"
+centro-bluetooth|UiState.centerOpen=true;UiState.centerPanel="bluetooth"
+centro-concentracion|UiState.centerOpen=true;UiState.centerPanel="focus"
+notificaciones|UiState.notifCenterOpen=true
+ciudad|UiState.notifCenterOpen=true;UiState.cityEdit=true
+spotlight|UiState.spotlightOpen=true
+launchpad|UiState.launcherOpen=true
+mission|UiState.missionOpen=true
+portapapeles|UiState.clipboardOpen=true
+emojis|UiState.emojiOpen=true
+asistente|UiState.assistantOpen=true
+galeria|UiState.widgetGalleryOpen=true
+menu|UiState.menu="system"
+forzar|UiState.forceQuitOpen=true
+apagar|UiState.openPower("poweroff")
+pila|UiState.stackOpen=true
+mosaico|UiState.tilePop={x:300,y:90}
+contextual|UiState.openContextMenu([{label:"Abrir",cmd:""},{label:"Más",sub:[{label:"Uno",cmd:""}]}],Qt.point(400,300))
+captura|UiState.screenshotOpen=true
+selector|UiState.switcherOpen=true
+bloqueo|UiState.locked=true
+bienvenida|UiState.welcomeOpen=true
+J
+# Algo grande con contenido que sigue transparente cuando ya tendría que verse: una transición que se quedó a medias
+BLANCO='(function f(i) { if (i.opacity < 0.02 && i.visible && i.width > 250 && i.height > 150 && i.children.length > 0) console.log("EN BLANCO", i, i.width, i.height, i.children.length); for (const c of i.children) f(c) })(contentItem)'; export BLANCO
+MAL='EN BLANCO|qrc:/|is not a type|failed to load|ReferenceError|TypeError|Cannot (assign|override)|unavailable|loop detected|Unable to assign'; export MAL
+{ while IFS='|' read -r n d o; do printf '%s\0%s\0\0%s\0' "$n" "$d" "$o"; done <"$T/apps"; while IFS='|' read -r n j; do printf 'panel-%s\0\0%s\0--panel\0' "$n" "$j"; done <"$T/panel"; } |
+xargs -0 -P4 -n4 sh -c 'n=$0; d=$1; j=$2; mkdir -p "$T/r-$n"; chmod 700 "$T/r-$n"; export XDG_RUNTIME_DIR="$T/r-$n"
+  [ -n "$d" ] && export BC_DEMO="$d"; case "$3" in --app*) j=$BLANCO; export BC_SHOT_DELAY=1200;; esac; [ -n "$j" ] && export BC_BURST=x:4 BC_BURST_MS=150 BC_BURST_JS="$j"
+  timeout 40 "$T/bc-shell" $3 --lang es_ES --screenshot "$T/$n.png" >"$T/$n.log" 2>&1
+  r=0; { [ -s "$T/$n.png" ] || [ -n "$(ls "$T/$n"* | grep -v log)" ]; } || r=1; grep -E "$MAL" "$T/$n.log" >"$T/$n.mal" && r=1
+  [ $r = 0 ] && exit 0; echo "FALLA $n"; sort "$T/$n.mal" | uniq -c | head -8; exit 1'

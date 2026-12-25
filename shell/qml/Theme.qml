@@ -49,7 +49,7 @@ QtObject {
 
     // Movimiento
     readonly property bool reducedMotion: AppConfig.reducedMotion || Settings.reducedMotion
-    function dur(ms) { return reducedMotion ? 0 : Math.round(ms * Render.animScale) }
+    function dur(ms) { return d(ms) }
     readonly property int easing: Easing.OutCubic
 
 // ============================================================================================
@@ -249,10 +249,19 @@ QtObject {
     readonly property bool reduced: AppConfig.reducedMotion || Settings.reducedMotion
     // Cifras tabulares (tnum de Inter) donde Qt lo permite (6.6+): columnas y contadores sin «bailar»
     function tabular(t) { if (t && t.font && t.font.features !== undefined) t.font.features = { "tnum": 1 } }
-    function d(ms) { return reduced ? 0 : Math.round(ms * Render.animScale) }   // BC Adaptive Renderer: duraciones según el nivel
+    // BC Adaptive Renderer: duraciones según el nivel. Ojo: en Qt 6.12, si una duración pasa a 0 con la animación en marcha, esta
+    // muere sin avisar (ni onFinished ni running) y lo que esperaba a que acabase se queda a medias: que ninguna dependa de «turning»
+    function d(ms) { return reduced ? 0 : Math.max(1, Math.round(ms * Render.animScale)) }
     // Cinco tiempos para todo lo que no tiene uno propio más abajo: pulsar, rápido, normal, lento y muy lento
-    readonly property int tPress: turning ? 0 : d(90)
-    readonly property int tFast: turning ? 0 : d(140)
+    readonly property int tPress: d(90)
+    readonly property int tFast: d(140)
+    // Los mismos, solo para ColorAnimation: al cambiar de claro a oscuro el tema ya funde cada color, y una animación encima (aunque
+    // sea de 1 ms) vuelve a empezar en cada fotograma y no avanza hasta el final. Con 0, el color va con el tema
+    readonly property int cPress: turning ? 0 : tPress
+    readonly property int cFast: turning ? 0 : tFast
+    readonly property int cBase: turning ? 0 : tBase
+    readonly property int cSlow: turning ? 0 : tSlow
+    readonly property int cHover: turning ? 0 : d(durHover)
     readonly property int tBase: d(210)
     readonly property int tSlow: d(280)
     readonly property int tSlower: d(420)
@@ -284,7 +293,7 @@ QtObject {
     readonly property int durLock: 320
     readonly property int durUnlock: 280
     readonly property int durAppearance: 260
-    readonly property int durHover: turning ? 0 : 120
+    readonly property int durHover: 120
 
     // Curvas (Easing de Qt). Springs de AppKit aproximados con OutBack/OutCubic.
     readonly property int easeStandard: Easing.OutCubic
@@ -312,7 +321,7 @@ QtObject {
     // Color suelto con versión oscura y clara: tone(oscuro, claro) también pasa de uno a otro
     property real firm: Settings.increaseContrast ? 1 : 0        // «Aumentar contraste», que también llega con un fundido
     Behavior on firm { enabled: colorFade; NumberAnimation { duration: tSlow; easing.type: Easing.InOutQuad } }
-    function blend(a, b, k) { return Qt.rgba(a.r + (b.r - a.r) * k, a.g + (b.g - a.g) * k, a.b + (b.b - a.b) * k, a.a + (b.a - a.a) * k) }
+    function blend(a, b, k) { if (typeof a === "string") a = Qt.color(a); if (typeof b === "string") b = Qt.color(b); return Qt.rgba(a.r + (b.r - a.r) * k, a.g + (b.g - a.g) * k, a.b + (b.b - a.b) * k, a.a + (b.a - a.a) * k) }
     property real night: dark ? 1 : 0
     Behavior on night { enabled: colorFade; NumberAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
     function tone(d, l) {
@@ -323,8 +332,9 @@ QtObject {
     }
     function mix(d, l) { return l + (d - l) * night }       // lo mismo con un número (una opacidad)
     property bool turning: false
+    property bool born: false; Component.onCompleted: born = true        // el primer valor no es un cambio
     function turn() { if (colorFade) { turning = true; turned.restart() } }
-    onDarkChanged: Qt.callLater(turn)
+    onDarkChanged: if (born) Qt.callLater(turn)
     readonly property PauseAnimation turned: PauseAnimation { duration: t.tSlower + 40; onFinished: t.turning = false }
     Behavior on midnight { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
     Behavior on white { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }

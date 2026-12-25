@@ -26,7 +26,7 @@ Rectangle {
         width: 109; height: 127; radius: Theme.radiusTile
         opacity: tile.available ? 1 : 0.5
         color: ta.containsMouse ? Qt.rgba(1, 1, 1, 0.11) : Theme.tileFill
-        Behavior on color { ColorAnimation { duration: Theme.tFast } }
+        Behavior on color { ColorAnimation { duration: Theme.cFast } }
         Icon { anchors.horizontalCenter: parent.horizontalCenter; y: 24; name: tile.iconPath; size: 38
                color: tile.active ? tile.iconColor : Theme.textSecondary }
         Text { anchors.horizontalCenter: parent.horizontalCenter; y: 68; text: tile.label

@@ -27,6 +27,9 @@ sh "pacman -S --needed --noconfirm --disable-sandbox $DEPS fakeroot qt6-base qt6
 cp -a "$TOP/shell" "$W/src-shell"
 sh "cd /tmp/bcrepo/src-shell && rm -rf build && cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBC_LTO=ON -DCMAKE_INSTALL_PREFIX=/usr \
     && cmake --build build && DESTDIR=/tmp/bcrepo/stage/bc-shell cmake --install build"
+# Todo se abre, sin avisos y sin páginas en blanco, con el Qt de Arch (ci.yml solo prueba con el 6.4): si no, no se publica
+install -D -m644 -t "$W/assets/wallpapers" "$TOP/assets/wallpapers/liquid-abismo.jpg"
+sh "cd /tmp/bcrepo/src-shell && sh tests/abren.sh build/bc-shell"
 
 # --- bc-core ----------------------------------------------------------------------------------
 CO="$TOP/core/target/release"; [ -x "$CO/bc-daemon" ] || CO="$TOP/core/target/aarch64-unknown-linux-gnu/release"

@@ -32,8 +32,8 @@ Item {
     // De una foto a otra: la nueva entra con un paso corto hacia donde se avanza
     property real slide: 0
     property real seen: 1
-    ParallelAnimation { id: turnTo; NumberAnimation { target: pv; property: "slide"; to: 0; duration: Theme.tSlow; easing: Theme.springSmooth } NumberAnimation { target: pv; property: "seen"; from: 0.25; to: 1; duration: Theme.tBase; easing.type: Easing.OutQuad } }
-    function go(d) { const n = row + d; if (n < 0 || n >= Photos.count || editing) return; if (!Theme.reduced && d) { slide = d > 0 ? 22 : -22; turnTo.restart() } row = n; z1 = 1; px = 0; py = 0; strip.sync(false) }
+    ParallelAnimation { id: turnTo; NumberAnimation { target: pv; property: "slide"; to: 0; duration: Theme.tSlow; easing: Theme.springSmooth } NumberAnimation { target: pv; property: "seen"; from: 0; to: 1; duration: Theme.tBase; easing.type: Easing.OutQuad } }
+    function go(d) { const n = row + d; if (n < 0 || n >= Photos.count || editing) return; was.hold(true); if (!Theme.reduced && d) { slide = d > 0 ? 22 : -22; turnTo.restart() } row = n; z1 = 1; px = 0; py = 0; strip.sync(false) }
     function startEdit() { if (!has || it.video) return; z1 = 1; px = 0; py = 0; infoOn = false; edit.open(it.path); panel.tab = "ajustar"; panel.lock = 0; panel.lockKey = "libre"; editing = true }
     function stopEdit(keep) { if (keep) edit.save(); else { editing = false; edit.cropping = false; edit.open("") } }
     function turn() { if (has && !it.video) { want = it.path; edit.rotateFile(it.path) } }
@@ -50,10 +50,11 @@ Item {
     Timer { id: refresh; interval: 1500; onTriggered: { pv.want = ""; edit.open("") } }
 
     // Fondo, con las esquinas de la ventana
-    Rectangle { anchors.fill: parent; radius: Theme.radiusWindow; opacity: Math.min(1, pv.t * 1.6); color: pv.editing ? "#161618" : Theme.tone("#1c1c1e", "#ffffff"); Behavior on color { ColorAnimation { duration: Theme.tSlow } } }
+    Rectangle { anchors.fill: parent; radius: Theme.radiusWindow; opacity: Math.min(1, pv.t * 1.6); color: pv.editing ? "#161618" : Theme.tone("#1c1c1e", "#ffffff"); Behavior on color { ColorAnimation { duration: Theme.cSlow } } }
     MouseArea { anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.AllButtons; onWheel: (w) => w.accepted = true }
 
-    readonly property color ink: editing || Theme.dark ? "white" : "#1c1c1e"
+    property real edK: editing ? 1 : 0; Behavior on edK { NumberAnimation { duration: Theme.tBase; easing.type: Easing.InOutQuad } }
+    readonly property color ink: Theme.blend(Theme.tone("#ffffff", "#1c1c1e"), Qt.rgba(1, 1, 1, 1), edK)
     readonly property real panelW: 284
 
     // ———— La foto ————
@@ -70,6 +71,24 @@ Item {
         readonly property real most: live || !pv.has || !pv.it.w ? 1e6 : pv.it.w * 2 / Math.max(1, Screen.devicePixelRatio)
         readonly property real fw: Math.max(1, Math.min(most, width - 2 * pad, (height - 2 * pad) * ratio))
         readonly property real fh: fw / ratio
+        // La foto de antes, que se apaga donde estaba mientras entra la nueva (al pasar, al borrar y al girarla)
+        Image {
+            id: was
+            property var last: null                 // lo último que se vio entero, con su tamaño
+            property bool held: false
+            function note() { last = { src: big.source, side: big.side, w: pv.has ? pv.it.w : 0, h: pv.has ? pv.it.h : 0 } }
+            function hold(now) {                     // now: aún está puesta la de antes; si no, se calcula dónde estaba
+                if (pv.t < 1 || !pv.open || pv.editing || Theme.reduced || !last) return
+                if (now) { held = true; Qt.callLater(() => was.held = false); x = pic.x; y = pic.y; width = pic.width; height = pic.height }
+                else { if (held || !(last.w > 0 && last.h > 0)) return; const r = last.w / last.h, f = Math.min(last.w * 2 / Math.max(1, Screen.devicePixelRatio), stage.width, stage.height * r)
+                       width = f; height = f / r; x = (stage.width - width) / 2; y = (stage.height - height) / 2; if (!turnTo.running) pv.seen = 0; turnTo.restart() }
+                sourceSize = Qt.size(last.side, last.side); source = last.src; out.restart()
+            }
+            fillMode: Image.PreserveAspectFit; smooth: true; visible: opacity > 0; opacity: 0
+            NumberAnimation { id: out; target: was; property: "opacity"; from: 1; to: 0; duration: Theme.tSlow; easing.type: Easing.InOutQuad; onFinished: was.source = "" }
+        }
+        readonly property string shownKey: pv.has ? pv.it.path + pv.it.stamp : ""
+        onShownKeyChanged: if (shownKey !== "") was.hold(false)
         Item {
             id: pic
             readonly property real ex: (stage.width - width1) / 2 + pv.px + pv.slide
@@ -86,14 +105,15 @@ Item {
             height: pv.t >= 1 ? snap(height1) : pv.origin.height + (height1 - pv.origin.height) * pv.t
             opacity: (!pv.open && pv.origin.width === 0 ? pv.t : 1) * pv.seen
             // Miniatura (ya hecha) mientras llega la grande; al crecer solo se dibuja ella
-            Image { anchors.fill: parent; visible: big.opacity < 1 || pv.t < 1; fillMode: Image.PreserveAspectCrop; asynchronous: false; smooth: true; sourceSize: Qt.size(512, 512); source: pv.has ? (pv.it.stamp, Quick.mini(pv.it.path, "encaja")) : "" }
+            Image { id: mini; anchors.fill: parent; visible: big.opacity < 1 || pv.t < 1; fillMode: Image.PreserveAspectCrop; asynchronous: false; smooth: true; sourceSize: Qt.size(512, 512); source: pv.has ? (pv.it.stamp, Quick.mini(pv.it.path, "encaja")) : "" }
             Image {
                 id: big
                 anchors.fill: parent; opacity: status === Image.Ready && pv.t >= 1 ? 1 : 0; visible: opacity > 0 && !stage.live; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
-                fillMode: Image.PreserveAspectFit; asynchronous: true; smooth: true; cache: false
+                fillMode: Image.PreserveAspectFit; asynchronous: true; smooth: true         // con caché: la que se va la aprovecha para apagarse entera
+                onStatusChanged: if (status === Image.Ready) was.note()
                 readonly property int side: Math.min(2400, Math.ceil(Math.max(stage.width, stage.height) * Math.max(1, Screen.devicePixelRatio) / 200) * 200)
                 sourceSize: Qt.size(side, side)
-                source: !pv.has || pv.t < 1 && !pv.open ? "" : pv.it.video ? Peek.frame(pv.it.path) : (pv.it.stamp, Peek.image(pv.it.path, 0) )
+                source: !pv.has || pv.t < 1 && !pv.open ? "" : pv.it.video ? Peek.frame(pv.it.path) : Peek.image(pv.it.path, 0, pv.it.stamp)
             }
             // Ampliada: la foto con todos sus píxeles
             Image { anchors.fill: parent; visible: status === Image.Ready && pv.z1 > 1.05 && !stage.live; fillMode: Image.PreserveAspectFit; asynchronous: true; autoTransform: true; smooth: pv.z1 * stage.fw < 2 * sourceSize.width; cache: false
@@ -101,7 +121,7 @@ Item {
             Image { anchors.fill: parent; visible: stage.live; fillMode: Image.PreserveAspectFit; cache: false; smooth: true; source: visible ? (cmp.pressed ? edit.before : edit.preview) : "" }
             PhotoCrop { anchors.fill: parent; visible: stage.live && panel.tab === "recortar"; crop: panel.crop; lock: panel.lock; onMoved: (c) => edit.set("recorte", c); onReleased: edit.commit() }
             Rectangle {
-                visible: pv.has && pv.it.video && pv.t >= 1; anchors.centerIn: parent; width: 76; height: 76; radius: 38; color: play.pressed ? Qt.rgba(0, 0, 0, 0.7) : Qt.rgba(0, 0, 0, 0.45); Behavior on color { ColorAnimation { duration: Theme.tPress } } border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.35)
+                opacity: pv.has && pv.it.video && pv.t >= 1 ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } anchors.centerIn: parent; width: 76; height: 76; radius: 38; color: play.pressed ? Qt.rgba(0, 0, 0, 0.7) : Qt.rgba(0, 0, 0, 0.45); Behavior on color { ColorAnimation { duration: Theme.cPress } } border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.35)
                 Icon { anchors.centerIn: parent; anchors.horizontalCenterOffset: 2; name: "media-playback-start-symbolic"; size: 32; color: "white" }
                 MouseArea { id: play; z: 2; anchors.fill: parent; onClicked: Launcher.run("mpv", ["--", pv.it.path]) }
             }
@@ -141,7 +161,7 @@ Item {
     // ———— Barra ————
     component Cap: Rectangle {
         default property alias kids: capRow.data
-        width: capRow.width + 8; height: Theme.toolH; radius: height / 2; color: pv.editing || Theme.dark ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(0, 0, 0, 0.05); border.width: 1; border.color: pv.editing || Theme.dark ? Qt.rgba(1, 1, 1, 0.1) : Qt.rgba(0, 0, 0, 0.08)
+        width: capRow.width + 8; height: Theme.toolH; radius: height / 2; color: Theme.blend(Theme.tone(Qt.rgba(1, 1, 1, 0.09), Qt.rgba(0, 0, 0, 0.05)), Qt.rgba(1, 1, 1, 0.09), pv.edK); border.width: 1; border.color: Theme.blend(Theme.tone(Qt.rgba(1, 1, 1, 0.1), Qt.rgba(0, 0, 0, 0.08)), Qt.rgba(1, 1, 1, 0.1), pv.edK)
         Row { id: capRow; x: 4; anchors.verticalCenter: parent.verticalCenter }
     }
     component TB: Rectangle {
@@ -149,7 +169,7 @@ Item {
         property string icon; property string tip; property color c: pv.ink; property bool on: false
         signal hit()
         width: 36; height: 28; radius: 14; color: tbm.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.4) : tbm.containsMouse || on ? Qt.rgba(0.5, 0.5, 0.5, 0.22) : Qt.rgba(0.5, 0.5, 0.5, 0); opacity: enabled ? 1 : 0.35
-        Behavior on color { ColorAnimation { duration: Theme.tFast } }
+        Behavior on color { ColorAnimation { duration: Theme.cFast } }
         Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
         IconFade { anchors.centerIn: parent; name: tb.icon; size: 16; color: tb.c }
         MouseArea { id: tbm; anchors.fill: parent; hoverEnabled: true; onClicked: tb.hit() }
@@ -200,7 +220,7 @@ Item {
                 TB { icon: "photo-enhance-symbolic"; tip: qsTr("Mejorar"); onHit: edit.enhance() }
             }
             Rectangle {
-                width: okT.implicitWidth + 32; height: Theme.toolH; radius: height / 2; color: okM.pressed ? Qt.darker(Theme.accent, 1.15) : Theme.accent; Behavior on color { ColorAnimation { duration: Theme.tPress } } opacity: edit.ready && !edit.saving ? 1 : 0.6; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                width: okT.implicitWidth + 32; height: Theme.toolH; radius: height / 2; color: okM.pressed ? Qt.darker(Theme.accent, 1.15) : Theme.accent; Behavior on color { ColorAnimation { duration: Theme.cPress } } opacity: edit.ready && !edit.saving ? 1 : 0.6; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                 Text { id: okT; anchors.centerIn: parent; text: edit.saving ? qsTr("Guardando…") : qsTr("OK"); color: "white"; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.DemiBold }
                 MouseArea { id: okM; anchors.fill: parent; enabled: edit.ready && !edit.saving; onClicked: pv.stopEdit(true) }
                 KeyFocus { name: qsTr("OK"); onPress: pv.stopEdit(true) }

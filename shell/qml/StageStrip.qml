@@ -86,7 +86,7 @@ Item {
                 Rectangle {
                     id: thumb
                     anchors.fill: parent; radius: px(10); color: Theme.fill; clip: true
-                    Image { anchors.fill: parent; anchors.margins: px(2); fillMode: Image.PreserveAspectFit; asynchronous: true
+                    FadeImage { anchors.fill: parent; anchors.margins: px(2); fillMode: Image.PreserveAspectFit
                             sourceSize.width: 300; source: st.shots[card.modelData] || "" }
                     transform: Rotation { origin.x: 0; origin.y: thumb.height / 2; axis { x: 0; y: 1; z: 0 }
                                           angle: cma.containsMouse ? 8 : 22

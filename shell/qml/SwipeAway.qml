@@ -32,8 +32,8 @@ Item {
     NumberAnimation { id: back; target: sw.card; property: "x"; to: 0; duration: Theme.tBase; easing: Theme.springSmooth }
     ParallelAnimation {
         id: out
-        NumberAnimation { target: sw.card; property: "x"; to: sw.card.width + 30; duration: Theme.reducedMotion ? 0 : 200; easing.type: Easing.OutCubic }
-        NumberAnimation { target: sw.card; property: "opacity"; to: 0; duration: Theme.reducedMotion ? 0 : 180 }
+        NumberAnimation { target: sw.card; property: "x"; to: sw.card.width + 30; duration: Theme.d(200); easing.type: Easing.OutCubic }
+        NumberAnimation { target: sw.card; property: "opacity"; to: 0; duration: Theme.d(180) }
         onFinished: sw.gone()
     }
 }

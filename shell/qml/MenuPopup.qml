@@ -181,7 +181,7 @@ Item {
                         Component.onCompleted: if (row.modelData.search) forceActiveFocus()
                         Keys.onEscapePressed: UiState.closePopups()
                         Keys.onReturnPressed: if (card.hits.length) card.activated(card.hits[0].cmd)
-                        Text { x: 2; visible: !parent.text; text: qsTr("Buscar"); color: Theme.hint; font: parent.font }
+                        FieldHint { x: 2; text: qsTr("Buscar"); color: Theme.hint; font: parent.font }
                     }
                 }
                 Line {
@@ -194,7 +194,7 @@ Item {
                     anchors.fill: parent
                     radius: Math.round(8 * card.s)
                     readonly property bool hot: (card.current === row.index || card.openSub === row.index || card.hotIndex === row.index || blinkA.running) && !(blinkA.running && blinkA.off) && !row.modelData.disabled
-                    color: hot ? Theme.selection : Theme.off(Theme.selection); Behavior on color { ColorAnimation { duration: Theme.d(50) } }
+                    color: hot ? Theme.selection : Theme.off(Theme.selection); Behavior on color { ColorAnimation { duration: Theme.turning ? 0 : Theme.d(50) } }
                     readonly property color ink: hot ? "#FFFFFF" : Theme.label
                     opacity: row.modelData.disabled ? 0.38 : 1
                     Text { x: Math.round(7 * card.s); anchors.verticalCenter: parent.verticalCenter; text: row.modelData.checked ? "✓" : ""

@@ -67,7 +67,7 @@ Row {
         anchors.verticalCenter: parent.verticalCenter
         width: 15; height: 22; radius: 6
         color: Theme.tone(Qt.rgba(1, 1, 1, 0.12), "white")
-        border.width: Theme.lightUi ? 1 : 0; border.color: Qt.rgba(0, 0, 0, 0.12)
+        Rectangle { anchors.fill: parent; radius: parent.radius; color: "transparent"; border.width: 1; border.color: Theme.tone(Qt.rgba(0, 0, 0, 0), Qt.rgba(0, 0, 0, 0.12)); visible: border.color.a > 0 }
         Line { x: 2; y: 11; width: parent.width - 4 }
         Repeater {
             model: [1, -1]
@@ -75,7 +75,7 @@ Row {
                 required property int modelData
                 required property int index
                 y: index * 11; width: 15; height: 11
-                Rectangle { anchors.fill: parent; anchors.margins: 1; radius: 4; color: arr.pressed ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+                Rectangle { anchors.fill: parent; anchors.margins: 1; radius: 4; color: arr.pressed ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.cPress } } }
                 Canvas {
                     anchors.centerIn: parent; width: 7; height: 4
                     property color ink: Theme.textPrimary

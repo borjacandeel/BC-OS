@@ -74,7 +74,7 @@ Item {
         property bool danger: false
         signal clicked()
         width: Math.max(92, bt.implicitWidth + 30); height: 28; radius: 14
-        color: primary && enabled ? (bm.pressed ? Theme.accentSelected : Theme.accent) : bm.pressed ? Theme.fillHover : Theme.tileFill; Behavior on color { ColorAnimation { duration: Theme.tPress } }
+        color: primary && enabled ? (bm.pressed ? Theme.accentSelected : Theme.accent) : bm.pressed ? Theme.fillHover : Theme.tileFill; Behavior on color { ColorAnimation { duration: Theme.cPress } }
         opacity: enabled ? 1 : 0.45
         Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
         Text { id: bt; anchors.centerIn: parent; text: b.text; color: b.primary && b.enabled ? "white" : b.danger ? Theme.red : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: b.primary ? Font.DemiBold : Font.Normal }
@@ -121,7 +121,7 @@ Item {
                             required property var modelData
                             required property int index
                             width: parent.width; height: 50; radius: 10; color: prM.pressed ? Theme.fillHover : prM.containsMouse ? Theme.tileFill : Theme.clear
-                            Behavior on color { ColorAnimation { duration: Theme.tPress } }
+                            Behavior on color { ColorAnimation { duration: Theme.cPress } }
                             Line { visible: pr.index > 0; x: 50; width: parent.width - 50 }
                             AccountTile { x: 6; anchors.verticalCenter: parent.verticalCenter; type: pr.modelData[0] }
                             T { x: 50; y: 8; text: Accounts.typeName(pr.modelData[0]); font.weight: Font.Medium }

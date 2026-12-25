@@ -1144,7 +1144,7 @@ LayerWindow {
                                         anchors.right: parent.left; anchors.rightMargin: Theme.px(2); anchors.verticalCenter: parent.verticalCenter
                                         width: Math.min(Theme.px(240), lab.implicitWidth + Theme.px(18)); height: Theme.px(22); radius: height / 2
                                         color: fm.pressed ? Theme.accentSelected : fm.containsMouse ? Theme.accent : Qt.rgba(0.12, 0.12, 0.14, 0.82)
-                                        Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                                        Behavior on color { ColorAnimation { duration: Theme.cHover } }
                                         Text { id: lab; anchors.centerIn: parent; width: Math.min(implicitWidth, Theme.px(222)); text: fi.fname; elide: Text.ElideMiddle
                                                color: "white"; font.family: Theme.font; font.pixelSize: Theme.px(12); font.weight: Font.Medium }
                                     }
@@ -1212,7 +1212,7 @@ LayerWindow {
                             Glass { anchors.fill: parent; radius: Theme.px(24); tintBoost: 0.35; originY: UiState.topInset }
                             MouseArea { anchors.fill: parent }
                             Text { x: Theme.px(24); y: Theme.px(16); text: qsTr("Widgets"); color: Theme.label; font.family: Theme.font; font.pixelSize: Theme.px(17); font.letterSpacing: Theme.track(Theme.px(18)); font.weight: Font.Bold }
-                            Rectangle { anchors.right: parent.right; anchors.rightMargin: Theme.px(18); y: Theme.px(14); width: Theme.px(64); height: Theme.px(26); radius: height / 2; color: okm.pressed ? Theme.accentSelected : Theme.accent; Behavior on color { ColorAnimation { duration: Theme.tPress } }
+                            Rectangle { anchors.right: parent.right; anchors.rightMargin: Theme.px(18); y: Theme.px(14); width: Theme.px(64); height: Theme.px(26); radius: height / 2; color: okm.pressed ? Theme.accentSelected : Theme.accent; Behavior on color { ColorAnimation { duration: Theme.cPress } }
                                         Text { anchors.centerIn: parent; text: qsTr("Listo"); color: "white"; font.family: Theme.font; font.pixelSize: Theme.px(12); font.weight: Font.Bold }
                                         MouseArea { id: okm; anchors.fill: parent; onClicked: UiState.closePopups() } }
                             Row {
@@ -1227,7 +1227,7 @@ LayerWindow {
                                         readonly property bool on: gallery.act.indexOf(modelData.k) >= 0
                                         width: (gallery.width - Theme.px(48) - 7 * Theme.px(14)) / 8; height: Theme.px(150)
                                         Rectangle { anchors.fill: parent; radius: Theme.px(18); color: gam.pressed ? Theme.fillPressed : gam.containsMouse ? Theme.fillHover : Theme.fill; border.width: 1; border.color: Theme.separator
-                                                    Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } } }
+                                                    Behavior on color { ColorAnimation { duration: Theme.cHover } } }
                                         Rectangle { anchors.fill: parent; radius: Theme.px(18); color: "transparent"; border.width: 2; border.color: Theme.accent; opacity: parent.on ? 1 : 0; visible: opacity > 0
                                                     Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
                                         Icon { anchors.horizontalCenter: parent.horizontalCenter; y: Theme.px(30); name: modelData.i; size: Theme.px(40); color: Theme.label }
@@ -1268,7 +1268,7 @@ LayerWindow {
                             component TileBtn: Rectangle {
                                 property string how; property var cells: []   // [x, y, w, h] en fracciones del icono
                                 width: Theme.px(40); height: Theme.px(32); radius: Theme.px(8); color: tb.pressed ? Theme.fillPressed : tb.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover)
-                                Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                                Behavior on color { ColorAnimation { duration: Theme.cHover } }
                                 Rectangle {
                                     anchors.centerIn: parent; width: Theme.px(26); height: Theme.px(20); radius: Theme.px(4); color: "transparent"
                                     border.width: Theme.px(2); border.color: Theme.label
@@ -1295,8 +1295,8 @@ LayerWindow {
                                       TileBtn { how: "rightq"; cells: [[0.33, 0, 0.67, 1]] } }
                                 Line { width: Theme.px(208); color: Theme.separator }
                                 Rectangle {
-                                    width: Theme.px(208); height: Theme.px(26); radius: Theme.px(6); color: fsm.containsMouse ? Theme.accent : Theme.off(Theme.accent); Behavior on color { ColorAnimation { duration: Theme.tPress } }
-                                    Text { x: Theme.px(8); anchors.verticalCenter: parent.verticalCenter; text: qsTr("Pantalla completa"); color: fsm.containsMouse ? "white" : Theme.label; Behavior on color { ColorAnimation { duration: Theme.tPress } }
+                                    width: Theme.px(208); height: Theme.px(26); radius: Theme.px(6); color: fsm.containsMouse ? Theme.accent : Theme.off(Theme.accent); Behavior on color { ColorAnimation { duration: Theme.cPress } }
+                                    Text { x: Theme.px(8); anchors.verticalCenter: parent.verticalCenter; text: qsTr("Pantalla completa"); color: fsm.containsMouse ? "white" : Theme.label; Behavior on color { ColorAnimation { duration: Theme.cPress } }
                                            font.family: Theme.font; font.pixelSize: Theme.px(13) }
                                     MouseArea { id: fsm; anchors.fill: parent; hoverEnabled: true; onClicked: { UiState.closePopups(); Sway.toggleFullscreen(Sway.focusedId) } }
                                 }

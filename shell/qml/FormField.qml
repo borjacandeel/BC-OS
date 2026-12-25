@@ -23,7 +23,7 @@ Item {
     Rectangle {
         x: f.labelW; width: parent.width - x; height: parent.height; radius: 8; color: Theme.tileFill; border.width: 1; border.color: Theme.hairline
         FieldInset { radius: parent.radius; focused: input.activeFocus }
-        Text { visible: input.text === "" && input.preeditText === "" && f.hint !== ""; x: 9; y: 15 - height / 2; width: parent.width - 18 - slot.width; elide: Text.ElideRight; text: f.hint; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 13 }
+        FieldHint { when: f.hint !== ""; x: 9; y: 15 - height / 2; width: parent.width - 18 - slot.width; elide: Text.ElideRight; text: f.hint; field: input; font: input.font }
         Flickable {
             id: fl
             x: 9; width: parent.width - 18 - (slot.width > 0 ? slot.width + 2 : 0); height: parent.height; contentWidth: width; contentHeight: f.area ? input.contentHeight + 14 : height; clip: true; interactive: f.area && contentHeight > height; boundsBehavior: Flickable.StopAtBounds

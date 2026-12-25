@@ -154,9 +154,9 @@ Item {
                        text: sp.isText && sp.seen ? Files.textPreview(sp.seen.path, 1500) : ""
                        font.family: Theme.fontMono || "monospace"; font.pixelSize: px(10); lineHeight: 1.15 }
             }
-            Image {
+            FadeImage {
                 visible: !sp.isImage && !sp.isText && sp.seen !== null && sp.seen.kind === "app"
-                anchors.centerIn: parent; width: px(128); height: width; smooth: true; mipmap: true; asynchronous: true
+                anchors.centerIn: parent; width: px(128); height: width; smooth: true; mipmap: true
                 source: visible ? Theme.app(sp.seen.iconPath || ":/BCShell/apps/application-default.svg") : ""
                 sourceSize: Qt.size(width, height)
             }
@@ -197,7 +197,7 @@ Item {
         Keys.onReturnPressed: sp.run(sp.results[sp.selected])
         Keys.onDownPressed: sp.stepSel(1)
         Keys.onUpPressed: sp.stepSel(-1)
-        Text { x: 2; visible: field.text.length === 0; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Búsqueda Spotlight"); color: Theme.hint; font: field.font }
+        FieldHint { x: 2; still: sp.still; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Búsqueda Spotlight"); color: Theme.hint; font: field.font }
     }
     // Accesos de la barra vacía (como en Tahoe/Golden Gate): Aplicaciones, Archivos, Acciones y Portapapeles
     Row {
@@ -212,12 +212,49 @@ Item {
             Rectangle {
                 required property var modelData
                 width: px(34); height: width; radius: width / 2; color: qa.pressed ? Theme.fillPressed : qa.containsMouse ? Theme.fillHover : Theme.fill
-                Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                Behavior on color { ColorAnimation { duration: Theme.cHover } }
                 Icon { anchors.centerIn: parent; name: modelData.i; size: px(16); color: Theme.label }
                 MouseArea { id: qa; anchors.fill: parent; hoverEnabled: true
                             onClicked: { if (modelData.c === "actions") { sp.results = sp.actions.map(a => ({ kind: "action", title: a.t, sub: qsTr("Acción del sistema"), cmd: a.c })); sp.selected = 0 }
                                          else { sp.done(); UiState.run(modelData.c) } } }
             }
+        }
+    }
+    component Hit: Item {
+        id: hit
+        property var modelData
+        readonly property bool header: modelData.kind === "header"
+        visible: opacity > 0
+        Text { visible: hit.header; x: px(12); anchors.bottom: parent.bottom; anchors.bottomMargin: px(3); text: hit.modelData.title
+               color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(11); font.weight: Font.Bold }
+        FadeImage { visible: hit.modelData.kind === "app"
+                x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width
+                source: visible ? Theme.app(hit.modelData.iconPath || ":/BCShell/apps/application-default.svg") : ""; sourceSize: Qt.size(96, 96); smooth: true; mipmap: true }   // aparte: la primera vez hay que dibujar cada icono ajeno, hasta 30 ms por icono
+        Loader { active: hit.modelData.kind === "app" && /^bc-(calendar|clock)\b/.test(hit.modelData.id || ""); x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width
+                 sourceComponent: LiveIcon { width: px(40); height: width; appId: hit.modelData.id || "" } }
+        readonly property bool pic: modelData.kind === "file" && /\.(jpe?g|png|webp|gif|bmp|svg)$/i.test(modelData.title)
+        FadeImage { id: th; visible: hit.pic && opacity > 0; x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width; fillMode: Image.PreserveAspectFit
+                smooth: true; source: hit.pic ? Quick.mini(hit.modelData.path) : ""; sourceSize: Qt.size(96, 96) }
+        Loader {
+            active: hit.modelData.kind !== "app" && !hit.header && (!hit.pic || th.opacity < 1); opacity: hit.pic ? 1 - th.opacity : 1
+            x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width
+            sourceComponent: Rectangle {
+                readonly property var r: hit.modelData
+                radius: px(10); color: Theme.tone(Qt.rgba(1, 1, 1, 0.10), Qt.rgba(0, 0, 0, 0.06))
+                Icon { anchors.centerIn: parent; size: px(22); color: Theme.label
+                       name: r.kind === "file" ? (r.dir ? "folder-symbolic"
+                             : /\.(jpe?g|png|webp|gif|bmp|svg)$/i.test(r.title) ? "folder-pictures-symbolic"
+                             : /\.(mp3|flac|ogg|wav|m4a)$/i.test(r.title) ? "folder-music-symbolic"
+                             : /\.(mp4|mkv|webm|mov)$/i.test(r.title) ? "folder-videos-symbolic" : "folder-documents-symbolic")
+                           : r.kind === "calc" ? "view-grid-symbolic" : "preferences-system-symbolic" }
+            }
+        }
+        Column {
+            visible: !hit.header; x: px(66); anchors.verticalCenter: parent.verticalCenter; width: parent.width - px(80); spacing: px(1)
+            Text { width: parent.width; elide: Text.ElideRight; text: hit.modelData.title; color: Theme.label; font.family: Theme.font
+                   font.pixelSize: px(hit.modelData.kind === "calc" ? 20 : 16); font.weight: hit.modelData.kind === "calc" ? Font.DemiBold : Font.Normal }
+            Text { visible: text !== ""; width: parent.width; elide: Text.ElideRight
+                   text: hit.modelData.sub || ""; color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(13) }
         }
     }
     // Las filas se conservan al escribir y solo cambian de contenido: rehacerlas en cada tecla costaba varios fotogramas
@@ -246,44 +283,33 @@ Item {
         delegate: Rectangle {
             id: line
             required property int index
-            readonly property var modelData: sp.drawn[index] || ({ kind: "header", title: "" })
+            readonly property var none: ({ kind: "header", title: "" })
+            readonly property var modelData: sp.drawn[index] || none
+            property var a: null
+            property var b: null
+            property bool second: false
+            property bool twice: false
+            function same(x, y) { return !!x && x.kind === y.kind && x.title === y.title && x.sub === y.sub && x.path === y.path && x.id === y.id }
+            function put() {
+                const d = modelData, now = second ? b : a
+                if (!now || same(now, d) || d === none) { if (d !== none || !now) { if (second) b = d; else a = d } return }
+                if (turn.running) return                    // a medio fundir: el último entra al acabar
+                twice = true
+                if (second) { a = d; second = false } else { b = d; second = true }
+            }
+            onModelDataChanged: put()
+            Component.onCompleted: put()
+            Connections { target: turn; function onRunningChanged() { if (!turn.running) Qt.callLater(line.put) } }
             readonly property bool header: modelData.kind === "header"
             width: list.width; height: header ? px(26) : px(60); radius: px(16)
-            Text { visible: parent.header; x: px(12); anchors.bottom: parent.bottom; anchors.bottomMargin: px(3); text: parent.modelData.title
-                   color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(11); font.weight: Font.Bold }
+            Behavior on height { enabled: line.twice; NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic } }
             // macOS 27: la fila elegida se aclara (no se pinta en azul); título arriba y detalle gris debajo
             color: index === sp.selected && !header ? Theme.tone(Qt.rgba(1, 1, 1, 0.12), Qt.rgba(0, 0, 0, 0.07)) : Theme.tone(Qt.rgba(1, 1, 1, 0), Qt.rgba(0, 0, 0, 0))
-            Behavior on color { ColorAnimation { duration: Theme.tPress } }
-            Image { visible: modelData.kind === "app"; opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
-                    x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width
-                    source: visible ? Theme.app(modelData.iconPath || ":/BCShell/apps/application-default.svg") : ""; sourceSize: Qt.size(96, 96); smooth: true; mipmap: true
-                    asynchronous: true }   // la primera vez hay que dibujar cada icono ajeno: hasta 30 ms por icono
-            Loader { active: line.modelData.kind === "app" && /^bc-(calendar|clock)\b/.test(line.modelData.id || ""); x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width
-                     sourceComponent: LiveIcon { width: px(40); height: width; appId: line.modelData.id || "" } }
-            readonly property bool pic: modelData.kind === "file" && /\.(jpe?g|png|webp|gif|bmp|svg)$/i.test(modelData.title)
-            Image { id: th; visible: parent.pic && status === Image.Ready; x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width; fillMode: Image.PreserveAspectFit
-                    asynchronous: true; smooth: true; source: parent.pic ? Quick.mini(modelData.path) : ""; sourceSize: Qt.size(96, 96) }
-            Loader {
-                active: line.modelData.kind !== "app" && !line.header && !th.visible
-                x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width
-                sourceComponent: Rectangle {
-                    readonly property var r: line.modelData
-                    radius: px(10); color: Theme.tone(Qt.rgba(1, 1, 1, 0.10), Qt.rgba(0, 0, 0, 0.06))
-                    Icon { anchors.centerIn: parent; size: px(22); color: Theme.label
-                           name: r.kind === "file" ? (r.dir ? "folder-symbolic"
-                                 : /\.(jpe?g|png|webp|gif|bmp|svg)$/i.test(r.title) ? "folder-pictures-symbolic"
-                                 : /\.(mp3|flac|ogg|wav|m4a)$/i.test(r.title) ? "folder-music-symbolic"
-                                 : /\.(mp4|mkv|webm|mov)$/i.test(r.title) ? "folder-videos-symbolic" : "folder-documents-symbolic")
-                               : r.kind === "calc" ? "view-grid-symbolic" : "preferences-system-symbolic" }
-                }
-            }
-            Column {
-                visible: !parent.header; x: px(66); anchors.verticalCenter: parent.verticalCenter; width: parent.width - px(80); spacing: px(1)
-                Text { width: parent.width; elide: Text.ElideRight; text: modelData.title; color: Theme.label; font.family: Theme.font
-                       font.pixelSize: px(modelData.kind === "calc" ? 20 : 16); font.weight: modelData.kind === "calc" ? Font.DemiBold : Font.Normal }
-                Text { visible: text !== ""; width: parent.width; elide: Text.ElideRight
-                       text: modelData.sub || ""; color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(13) }
-            }
+            Behavior on color { ColorAnimation { duration: Theme.cPress } }
+            // Al cambiar de resultado, el de antes se apaga mientras entra el nuevo (de golpe, la lista parpadeaba en cada tecla)
+            Hit { anchors.fill: parent; modelData: line.a || line.none; opacity: line.second ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutQuad } } }
+            Loader { anchors.fill: parent; active: line.twice; opacity: line.second ? 1 : 0; Behavior on opacity { NumberAnimation { id: turn; duration: Theme.tFast; easing.type: Easing.OutQuad } }
+                     sourceComponent: Hit { modelData: line.b || line.none } }
             MouseArea { anchors.fill: parent; hoverEnabled: true; enabled: !parent.header; onEntered: sp.selected = index; onClicked: sp.run(modelData) }
         }
     }

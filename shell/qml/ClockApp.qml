@@ -12,7 +12,7 @@ AppWindow {
     title: qsTr("Reloj")
     property string tab: AppConfig.openArg === "cronometro" || AppConfig.openArg === "temporizador" ? AppConfig.openArg : "mundial"
     // Lo que se ve: cambia cuando la página anterior ya se ha apagado
-    property string drawn: tab
+    property string drawn: ""
     onTabChanged: if (drawn !== tab) { const o = ["mundial", "cronometro", "temporizador"]; pageSw.run(o.indexOf(tab) > o.indexOf(drawn) ? 1 : -1) }
     Swap { id: pageSw; target: page; shift: 20; onSwap: win.drawn = win.tab }
     readonly property color go: Theme.tone(Theme.green, "#168035")          // en claro, el verde del sistema no se lee sobre blanco
@@ -55,7 +55,7 @@ AppWindow {
         const h = Math.abs(t.diffMin) / 60, hs = Number.isInteger(h) ? h : (Theme.english ? h.toFixed(1) : h.toFixed(1).replace(".", ","))
         return day + ", " + (t.diffMin > 0 ? "+" : "−") + qsTr("%1 h").arg(hs)
     }
-    Component.onCompleted: load()
+    Component.onCompleted: { drawn = tab; load() }
 
     // ---- Cronómetro (tiempo acumulado mientras corre) ----------------------------------------------
     property bool swRunning: false
@@ -189,13 +189,13 @@ AppWindow {
         signal clicked()
         width: 86; height: 86; radius: 43
         color: filled ? Qt.rgba(tint.r, tint.g, tint.b, Theme.mix(0.28, 0.18)) : Theme.tone(Qt.rgba(1, 1, 1, 0.10), Qt.rgba(0, 0, 0, 0.06))
-        Behavior on color { ColorAnimation { duration: Theme.tBase } }
+        Behavior on color { ColorAnimation { duration: Theme.cBase } }
         scale: rbm.pressed ? 0.94 : 1
         Behavior on scale { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
         opacity: enabled ? 1 : 0.4
         Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
         TextFade { anchors.centerIn: parent; fit: rb.width - 14; text: rb.text; color: rb.filled ? rb.tint : Theme.textPrimary
-                   Behavior on color { ColorAnimation { duration: Theme.tBase } }
+                   Behavior on color { ColorAnimation { duration: Theme.cBase } }
                    font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.DemiBold }
         MouseArea { id: rbm; anchors.fill: parent; enabled: rb.enabled; onClicked: rb.clicked() }
         KeyFocus { name: rb.text; onPress: rb.clicked() }
@@ -235,7 +235,7 @@ AppWindow {
                 Binding on modelData { when: lap.at >= 0 && lapList.any; value: lap.at > 0 ? win.laps[lap.at - 1] || 0 : win.swMs - lapList.done; restoreMode: Binding.RestoreNone }
                 width: lapList.width; height: 38
                 property color ink: at > 0 && modelData === lapList.best ? win.go : at > 0 && modelData === lapList.worst ? Theme.red : Theme.textPrimary
-                Behavior on ink { ColorAnimation { duration: Theme.tBase } }
+                Behavior on ink { ColorAnimation { duration: Theme.cBase } }
                 Line { width: parent.width }
                 Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Vuelta %1").arg(lap.k); color: parent.ink; font.family: Theme.fontFamily; font.pixelSize: 14 }
                 TabularText { soft: false; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: win.fmt(lap.modelData, true); color: lap.ink; font.family: Theme.fontFamily; font.pixelSize: 14 }
@@ -282,9 +282,9 @@ AppWindow {
                     Rectangle {
                         required property int modelData
                         width: 64; height: 64; radius: 32; color: qm.pressed ? Theme.fillPressed : qm.containsMouse ? Theme.fillHover : Theme.toolFill
-                        Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                        Behavior on color { ColorAnimation { duration: Theme.cFast } }
                         border.width: 2; border.color: win.tH === 0 && win.tM === modelData && win.tS === 0 ? Theme.orange : Theme.off(Theme.orange)
-                        Behavior on border.color { ColorAnimation { duration: Theme.tFast } }
+                        Behavior on border.color { ColorAnimation { duration: Theme.cFast } }
                         Column { anchors.centerIn: parent
                             Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 17; font.letterSpacing: Theme.track(18); font.weight: Font.DemiBold }
                             Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("min"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 10 } }
@@ -339,8 +339,8 @@ AppWindow {
                 model: win.catalog.filter(c => !win.cities.some(x => x.z === c.z))
                 delegate: Rectangle {
                     required property var modelData
-                    width: cityList.width; height: 26; radius: 6; color: chm.containsMouse ? Theme.accent : Theme.off(Theme.accent); Behavior on color { ColorAnimation { duration: Theme.tPress } }
-                    Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: modelData.n; color: chm.containsMouse ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 13 }
+                    width: cityList.width; height: 26; radius: 6; color: chm.containsMouse ? Theme.accent : Theme.off(Theme.accent); Behavior on color { ColorAnimation { duration: Theme.cPress } }
+                    Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: modelData.n; color: chm.containsMouse ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.cPress } } font.family: Theme.fontFamily; font.pixelSize: 13 }
                     MouseArea { id: chm; anchors.fill: parent; hoverEnabled: true; onClicked: { win.addCity(modelData); cityPop.hide() } }
                 }
             }

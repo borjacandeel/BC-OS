@@ -10,7 +10,7 @@ Item {
     property bool time: true           // segundos; si no, veces
     property bool small: false         // tarjeta de resumen: sin detalle ni clic
     signal picked(int i)
-    readonly property var inks: Theme.dark ? ["#0A84FF", "#1FAFC8", "#E47A16", "#5E5E63"] : ["#007AFF", "#00A3B8", "#F08200", "#B9B9BF"]
+    readonly property var inks: [Theme.tone("#0A84FF", "#007AFF"), Theme.tone("#1FAFC8", "#00A3B8"), Theme.tone("#E47A16", "#F08200"), Theme.tone("#5E5E63", "#B9B9BF")]
     readonly property int n: week ? 7 : 24
     readonly property var bars: rep.bars || []
     // Tope de la escala: un número redondo por encima de la barra más alta

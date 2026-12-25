@@ -46,3 +46,20 @@ private:
     QTextDocument *doc() const { return m_doc ? m_doc->textDocument() : nullptr; }
     QTextCursor sel() const; QTextCharFormat now() const; void put(const QTextCharFormat &f); void moved();
 };
+
+// La primera línea de una nota, siempre como título (grande y en negrita) mientras se escribe; el resto, normal.
+//   NoteTitle { document: texto.textDocument; size: 22 }
+class NoteTitle : public QObject {
+    Q_OBJECT
+    Q_PROPERTY(QQuickTextDocument *document READ document WRITE setDocument NOTIFY changed)
+    Q_PROPERTY(int size MEMBER m_size WRITE setSize NOTIFY changed)
+public:
+    using QObject::QObject;
+    QQuickTextDocument *document() const { return m_doc; }
+    void setDocument(QQuickTextDocument *d); void setSize(int s) { if (s == m_size) return; m_size = s; emit changed(); }
+    static bool shape(QTextDocument *d, int size);       // true si ha habido que cambiar algo
+signals:
+    void changed();
+private:
+    QPointer<QQuickTextDocument> m_doc; int m_size = 22; bool m_busy = false;
+};

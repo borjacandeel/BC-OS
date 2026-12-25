@@ -101,7 +101,7 @@ Item {
             Rectangle {
                 width: 150; height: 34; radius: 17
                 color: cancelArea.pressed ? Theme.fillPressed : cancelArea.containsMouse ? Theme.fillHover : Theme.fill
-                Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                Behavior on color { ColorAnimation { duration: Theme.cHover } }
                 Text { anchors.centerIn: parent; text: qsTr("Cancelar"); color: Theme.textPrimary
                        font.family: Theme.fontFamily; font.pixelSize: 14 }
                 MouseArea { id: cancelArea; anchors.fill: parent; hoverEnabled: true; enabled: root.shown
@@ -110,7 +110,7 @@ Item {
             Rectangle {
                 width: 150; height: 34; radius: 17
                 color: okArea.pressed ? Theme.accentSelected : okArea.containsMouse ? Qt.lighter(Theme.accent, 1.12) : Theme.accent
-                Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                Behavior on color { ColorAnimation { duration: Theme.cHover } }
                 Text { anchors.centerIn: parent; text: root.current.button; color: Theme.white
                        font.family: Theme.fontFamily; font.pixelSize: 14; font.weight: Font.Medium }
                 MouseArea { id: okArea; anchors.fill: parent; hoverEnabled: true; enabled: root.shown

@@ -16,7 +16,7 @@ public:
     static QVariantMap read(const QString &path);
     Q_INVOKABLE void load(const QString &path);                      // al acabar, loaded(datos)
     Q_INVOKABLE static QString page(const QString &path, int n);     // image://vista/pdf/<n>/<ruta>
-    Q_INVOKABLE static QString image(const QString &path, qreal radius);   // radio de las esquinas como fracción del ancho
+    Q_INVOKABLE static QString image(const QString &path, qreal radius, qint64 stamp = 0);   // radio de las esquinas (fracción del ancho); stamp: fecha, para releerla si cambia
     Q_INVOKABLE static QString frame(const QString &path);           // image://vista/video/0/<ruta>
     Q_INVOKABLE void play(const QString &path);
     Q_INVOKABLE void stop();

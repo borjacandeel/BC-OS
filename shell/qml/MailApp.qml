@@ -147,7 +147,7 @@ AppWindow {
                     required property var modelData
                     readonly property bool ok: g.live && !modelData.off
                     width: modelData.w || 38; height: parent.height; opacity: ok ? 1 : 0.35; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
-                    Rectangle { anchors.fill: parent; anchors.topMargin: 3; anchors.bottomMargin: 3; radius: height / 2; color: gm.pressed ? Theme.fillPressed : gm.containsMouse && gi.ok ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+                    Rectangle { anchors.fill: parent; anchors.topMargin: 3; anchors.bottomMargin: 3; radius: height / 2; color: gm.pressed ? Theme.fillPressed : gm.containsMouse && gi.ok ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.cPress } } }
                     IconFade { anchors.centerIn: parent; name: gi.modelData.i; size: 16; color: gi.modelData.c || Theme.textPrimary }
                     MouseArea { id: gm; anchors.fill: parent; hoverEnabled: true; enabled: gi.ok; onClicked: g.act(gi.modelData.k, gi) }
                     KeyFocus { name: gi.modelData.t; onPress: if (gi.ok) g.act(gi.modelData.k, gi) }
@@ -184,7 +184,7 @@ AppWindow {
                             onTextChanged: seek.restart()
                             Keys.onEscapePressed: { text = ""; keys.forceActiveFocus() }
                             Keys.onReturnPressed: { seek.stop(); win.seekNow(); win.step(1) } Keys.onDownPressed: { win.step(1); keys.forceActiveFocus() }
-                            T { x: 2; visible: !parent.text && sf.width > 80; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Buscar"); color: Theme.textSecondary } }
+                            FieldHint { x: 2; when: sf.width > 80; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Buscar"); color: Theme.textSecondary } }
                 Icon { anchors.right: parent.right; anchors.rightMargin: 9; anchors.verticalCenter: parent.verticalCenter; name: "window-close-symbolic"; size: 12; color: Theme.textSecondary; opacity: find.text !== "" ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                        MouseArea { anchors.fill: parent; anchors.margins: -7; enabled: find.text !== ""; onClicked: find.text = "" } }
                 Timer { id: seek; interval: 180; onTriggered: win.seekNow() }
@@ -204,7 +204,7 @@ AppWindow {
     function countText() { const n = Mail.list.count, u = unseenOf(Mail.box); return (Mail.threaded ? qsTr("%n conversación(es)", "", n) : qsTr("%n mensaje(s)", "", n)) + (u > 0 ? ", " + qsTr("%n sin leer", "", u) : "") }
     function unseenOf(k) { if (k === "entrada") return Mail.unread; for (const a of Mail.accounts) for (const b of a.boxes) if (b.key === k) return b.unseen; return 0 }
     property bool everywhere: false
-    function seekNow() { const q = find.text.trim(); if (q === Mail.query) return; const was = Mail.query !== ""; Mail.search(q, everywhere); if (!was || q === "") pickNone() }
+    function seekNow() { const q = find.text.trim(); if (q === Mail.query) return; const was = Mail.query !== ""; Mail.search(q, everywhere); lv.positionViewAtBeginning(); if (!was || q === "") pickNone() }
     readonly property bool junkView: box === "noDeseado" || Mail.title(box) === qsTr("No deseado")
     readonly property var flags: [{ t: qsTr("Rojo"), c: Theme.red }, { t: qsTr("Naranja"), c: Theme.orange }, { t: qsTr("Amarillo"), c: "#F5C400" }, { t: qsTr("Verde"), c: Theme.green }, { t: qsTr("Azul"), c: Theme.blue }, { t: qsTr("Morado"), c: Theme.purple }, { t: qsTr("Gris"), c: "#8E8E93" }]
     function flagItems() { const f = cur1.flag; return flags.map((x, i) => ({ label: x.t, dot: "" + x.c, cmd: "flag-" + i, checked: f === i })).concat(f >= 0 ? [{ sep: true }, { label: qsTr("Quitar la marca"), cmd: "flag--1" }] : []) }
@@ -264,7 +264,7 @@ AppWindow {
             Row {
                 x: 16; anchors.verticalCenter: parent.verticalCenter; spacing: 7; opacity: foot.say !== "" && !undoBar.on ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
                 Spinner { anchors.verticalCenter: parent.verticalCenter; size: 13; running: parent.opacity > 0 && (Mail.busy || foot.sending); visible: Mail.busy || foot.sending }
-                T { anchors.verticalCenter: parent.verticalCenter; property string last; width: side.width - 56; text: foot.say !== "" ? foot.say : last; onTextChanged: last = text; color: Theme.textSecondary; font.pixelSize: 11; elide: Text.ElideRight }
+                T { id: sayT; anchors.verticalCenter: parent.verticalCenter; property string last; width: side.width - 56; text: foot.say !== "" ? foot.say : last; onTextChanged: last = sayT.text; color: Theme.textSecondary; font.pixelSize: 11; elide: Text.ElideRight }
             }
         }
     }
@@ -325,10 +325,10 @@ AppWindow {
         readonly property bool aimed: win.lift.over === k
         width: parent ? parent.width : 0; height: shown ? 30 : 0; visible: height > 0; opacity: shown ? 1 : 0; clip: height < 30
         Behavior on height { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } } Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
-        Rectangle { x: 10; y: 1; width: parent.width - 20; height: 28; radius: 9; color: sr.aimed ? Theme.accent : sr.on ? Theme.fillPressed : srm.pressed ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.tFast } } }
-        Icon { x: 19 + sr.depth * 14; anchors.verticalCenter: parent.verticalCenter; name: sr.i; size: 16; filled: false; color: sr.aimed ? "white" : Theme.accentText; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
-        TF { x: 43 + sr.depth * 14; anchors.verticalCenter: parent.verticalCenter; width: parent.width - x - (sr.n > 0 ? num.width + 24 : 18); elide: Text.ElideRight; text: sr.t; color: sr.aimed ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.weight: sr.on ? Font.DemiBold : Font.Normal }
-        TF { id: num; align: Text.AlignRight; anchors.right: parent.right; anchors.rightMargin: 19; anchors.verticalCenter: parent.verticalCenter; text: sr.n > 0 ? sr.n : ""; font.pixelSize: 12; color: sr.aimed ? "white" : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } Component.onCompleted: Theme.tabular(this) }
+        Rectangle { x: 10; y: 1; width: parent.width - 20; height: 28; radius: 9; color: sr.aimed ? Theme.accent : sr.on ? Theme.fillPressed : srm.pressed ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.cFast } } }
+        Icon { x: 19 + sr.depth * 14; anchors.verticalCenter: parent.verticalCenter; name: sr.i; size: 16; filled: false; color: sr.aimed ? "white" : Theme.accentText; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
+        TF { x: 43 + sr.depth * 14; anchors.verticalCenter: parent.verticalCenter; width: parent.width - x - (sr.n > 0 ? num.width + 24 : 18); elide: Text.ElideRight; text: sr.t; color: sr.aimed ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.cPress } } font.weight: sr.on ? Font.DemiBold : Font.Normal }
+        TF { id: num; align: Text.AlignRight; anchors.right: parent.right; anchors.rightMargin: 19; anchors.verticalCenter: parent.verticalCenter; text: sr.n > 0 ? sr.n : ""; font.pixelSize: 12; color: sr.aimed ? "white" : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } Component.onCompleted: Theme.tabular(this) }
         MouseArea { id: srm; anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: (m) => { if (m.button === Qt.RightButton) { const l = win.boxItems(sr); if (l.length) menu.at(sr, m.x, m.y, l, (c) => win.boxDo(sr, c)) } else win.go(sr.k) } }
         KeyFocus { name: sr.t; onPress: win.go(sr.k) }
         Component.onCompleted: win.sideRows.push(sr)

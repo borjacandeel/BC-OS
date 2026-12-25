@@ -14,10 +14,10 @@ Item {
     property string photo: user !== "" ? Settings.userPhoto(user) : ""
     Connections { target: Settings; function onPhotoChanged() { av.photo = av.user !== "" ? Settings.userPhoto(av.user) : "" } }
     width: 38; height: width
-    RoundGrad { visible: pic.status !== Image.Ready && av.from.a > 0; anchors.fill: parent; radius: width / 2; from: av.from; to: av.to }
-    Text { visible: pic.status !== Image.Ready; anchors.centerIn: parent; text: av.display ? av.display.charAt(0).toUpperCase() : "?"
+    RoundGrad { visible: pic.cover < 1 && av.from.a > 0; anchors.fill: parent; radius: width / 2; from: av.from; to: av.to }
+    Text { visible: pic.cover < 1; anchors.centerIn: parent; text: av.display ? av.display.charAt(0).toUpperCase() : "?"
            color: av.ink; font.family: Theme.fontFamily; font.pixelSize: Math.round(av.width * 0.45); font.weight: Font.DemiBold }
-    // Ya guardada en círculo (Settings.setUserPhoto): sin recortes al dibujar
-    Image { id: pic; anchors.fill: parent; source: av.photo; sourceSize: Qt.size(Math.ceil(width), Math.ceil(height)); smooth: true }
+    // Ya guardada en círculo (Settings.setUserPhoto): sin recortes al dibujar. Al cambiarla o quitarla se funde
+    PicFade { id: pic; anchors.fill: parent; source: av.photo; px: Qt.size(Math.ceil(width), Math.ceil(height)); instant: true; sync: true }
     Rectangle { visible: av.rim > 0; anchors.fill: parent; radius: width / 2; color: "transparent"; border.width: av.rim; border.color: av.rimColor }
 }

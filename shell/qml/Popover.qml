@@ -47,9 +47,12 @@ Item {
         pinned = h <= (below ? roomBelow : roomAbove)
     }
     property bool settled: false        // abierta y quieta
+    property bool glide: true           // que la burbuja anime su tamaño; no, si lo de dentro ya se despliega solo
     onOpenChanged: if (!open) settled = false; else { place(); settle.restart(); inner.forceActiveFocus() }
-    // Si el control aún se estaba moviendo (otro popover que crece, una lista que se desplaza), recolocar al asentarse
-    Timer { id: settle; interval: 320; onTriggered: { pop.place(); pop.settled = pop.open } }
+    // Si el control aún se está moviendo (una fila que entra, una lista que se desplaza), la burbuja va pegada a él hasta que se para
+    Timer { id: settle; interval: 16; repeat: true; property int n: 0; onRunningChanged: if (running) n = 0
+            onTriggered: { if (++n >= 20) { stop(); pop.place(); pop.settled = pop.open; return }
+                           if (pop.source && pop.parent) { const p = pop.source.mapToItem(pop, 0, 0); pop.src = Qt.rect(p.x, p.y, pop.source.width, pop.source.height) } } }
 
     MouseArea { anchors.fill: parent; enabled: pop.open; onClicked: pop.hide(); onWheel: (w) => w.accepted = true }
 
@@ -59,7 +62,7 @@ Item {
         height: pop.shownH + 2 * pop.padding + pop.ah
         // Si lo de dentro crece o encoge ya abierto (resultados, opciones), la burbuja le sigue sin saltos
         Behavior on width { enabled: pop.settled; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
-        Behavior on height { enabled: pop.settled; NumberAnimation { id: tall; duration: Theme.tBase; easing: Theme.springSmooth } }
+        Behavior on height { enabled: pop.settled && pop.glide; NumberAnimation { id: tall; duration: Theme.tBase; easing: Theme.springSmooth } }
         x: Math.max(pop.margin, Math.min(pop.width - width - pop.margin, pop.src.x + pop.src.width / 2 - width / 2))
         y: Math.max(pop.margin, Math.min(pop.height - height - pop.margin, pop.below ? pop.src.y + pop.src.height : pop.src.y - height))
         readonly property real tipX: Math.max(pop.radius + pop.arrowW / 2, Math.min(width - pop.radius - pop.arrowW / 2, pop.src.x + pop.src.width / 2 - x))

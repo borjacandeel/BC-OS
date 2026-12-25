@@ -13,6 +13,7 @@ Item {
     function px(v) { return Math.round(v * s) }
     property int cat: 0
     property string query: ""
+    property string asked: ""           // lo que enseña la rejilla: llega tras apagarse lo de antes
     // [emoji, palabras para buscar]
     readonly property var cats: [
         { name: qsTr("Caras"), icon: "😀", items: [
@@ -79,13 +80,13 @@ Item {
             ["→","flecha"],["←","flecha"],["•","punto"],["…","puntos suspensivos"],["«","comillas"],["»","comillas"],["¿","interrogación"],["¡","exclamación"]] }
     ]
     readonly property var shown: {
-        const q = query.trim().toLowerCase()
+        const q = asked.trim().toLowerCase()
         if (q === "") return cats[cat].items
         const out = []
         for (const c of cats) for (const it of c.items) if (it[1].indexOf(q) >= 0) out.push(it)
         return out
     }
-    Connections { target: UiState; function onEmojiOpenChanged() { if (UiState.emojiOpen) { ep.query = ""; search.text = ""; search.forceActiveFocus() } } }
+    Connections { target: UiState; function onEmojiOpenChanged() { if (UiState.emojiOpen) { ep.asked = ""; ep.query = ""; search.text = ""; search.forceActiveFocus() } } }
     Component.onCompleted: if (UiState.emojiOpen) search.forceActiveFocus()   // se crea al abrirse (Lazy)
     function pick(e) {
         UiState.emojiOpen = false
@@ -116,17 +117,16 @@ Item {
                 color: Theme.label; font.family: Theme.font; font.pixelSize: px(13); selectionColor: Theme.textSelection; selectedTextColor: color; clip: true
                 onTextChanged: ep.query = text
                 Keys.onEscapePressed: UiState.emojiOpen = false
-                Keys.onReturnPressed: if (ep.shown.length) ep.pick(ep.shown[0][0])
-                Text { x: 2; visible: !search.text; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Buscar emoji")
+                Keys.onReturnPressed: { ep.asked = ep.query; if (ep.shown.length) ep.pick(ep.shown[0][0]) }
+                FieldHint { x: 2; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Buscar emoji")
                        color: Theme.labelSecondary; font: search.font }
             }
         }
         // Desplazamiento continuo por todas las categorías con cabecera flotante translúcida (como el visor de macOS)
-        readonly property var sections: ep.query.trim() !== "" ? [{ name: qsTr("Resultados"), items: ep.shown }] : ep.cats
-        // Entre las categorías y los resultados, un fundido (con cada letra, los resultados cambian en el sitio)
-        readonly property bool searching: ep.query.trim() !== ""
-        onSearchingChanged: { grid.contentY = grid.originY; gridSw.now(0) }
-        Swap { id: gridSw; target: grid }
+        readonly property var sections: ep.asked.trim() !== "" ? [{ name: qsTr("Resultados"), items: ep.shown }] : ep.cats
+        // Cada búsqueda, con un fundido
+        Connections { target: ep; function onQueryChanged() { if (ep.asked !== ep.query) gridSw.run(0) } }
+        Swap { id: gridSw; target: grid; onSwap: { ep.asked = ep.query; grid.contentY = grid.originY } }
         ListView {
             id: grid
             x: px(8); y: px(48); width: parent.width - px(16); height: parent.height - px(48) - px(44)
@@ -134,7 +134,7 @@ Item {
             boundsBehavior: Flickable.DragAndOvershootBounds
             readonly property real cell: width / 8
             readonly property int topIdx: Math.max(0, indexAt(px(4), contentY + 1))
-            onTopIdxChanged: if (!ep.query && !jump.running) ep.cat = topIdx
+            onTopIdxChanged: if (!ep.asked && !jump.running) ep.cat = topIdx
             NumberAnimation { id: jump; target: grid; property: "contentY"; duration: Theme.tSlow; easing: Theme.springSmooth }
             function go(i) {
                 const it = itemAtIndex(i); if (!it) { positionViewAtIndex(i, ListView.Beginning); return }
@@ -195,7 +195,7 @@ Item {
                     required property var modelData
                     required property int index
                     width: px(34); height: px(28); radius: px(7)
-                    Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                    Behavior on color { ColorAnimation { duration: Theme.cFast } }
                     color: ep.cat === index && !ep.query ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.3) : ctm.containsMouse ? Theme.fillHover : Theme.off(Theme.accent)
                     Text { anchors.centerIn: parent; text: modelData.icon; font.pixelSize: px(16); font.family: Theme.emojiFont }
                     MouseArea { id: ctm; anchors.fill: parent; hoverEnabled: true; onClicked: { search.text = ""; ep.cat = index; grid.go(index) } }

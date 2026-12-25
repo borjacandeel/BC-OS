@@ -76,7 +76,7 @@ AppWindow {
                             Rectangle {
                                 required property var modelData
                                 width: 34; height: 30; radius: 15; color: tools.mode === modelData.a ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22) : tm.pressed ? Theme.fillPressed : tm.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover)
-                                Behavior on color { ColorAnimation { duration: Theme.dur(Theme.durHover) } }
+                                Behavior on color { ColorAnimation { duration: Theme.cHover } }
                                 Icon { anchors.centerIn: parent; name: modelData.i; size: 16; color: tools.mode === modelData.a ? Theme.accentText : Theme.textPrimary }
                                 MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; onClicked: win.act(modelData.a) }
                                 Tip { text: modelData.t }
@@ -146,7 +146,7 @@ AppWindow {
                 opacity: Theme.edge(ListView.view, y, height)
                 Rectangle { anchors.centerIn: th; width: th.paintedWidth + 8; height: th.paintedHeight + 8; radius: 6; color: "transparent"
                             border.width: 3; border.color: win.index === cell.modelData ? Theme.accent : Theme.off(Theme.accent)
-                            Behavior on border.color { ColorAnimation { duration: Theme.tFast } } }
+                            Behavior on border.color { ColorAnimation { duration: Theme.cFast } } }
                 Image { id: th; opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                         anchors.horizontalCenter: parent.horizontalCenter; y: 6; width: parent.width - 40; height: 92; fillMode: Image.PreserveAspectFit
                         source: cell.f.path ? Quick.mini(cell.f.path) : ""; sourceSize: Qt.size(240, 184); asynchronous: true }
@@ -175,9 +175,12 @@ AppWindow {
             property bool turning: false
             property real s: win.zoom === 0 ? fit : win.zoom
             Behavior on s { enabled: frame.turning; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
-            width: (win.rot % 180 === 0 ? img.implicitWidth : img.implicitHeight) * s
-            height: (win.rot % 180 === 0 ? img.implicitHeight : img.implicitWidth) * s
-            x: Math.max(0, (view.width - width) / 2); y: Math.max(0, (view.height - height) / 2)
+            // La caja pasa de un lado al otro con el giro (de golpe, la foto saltaba al empezar)
+            readonly property real side: { const k = Math.sin(img.rotation * Math.PI / 180); return Math.abs(k) < 1e-6 ? 0 : k * k > 1 - 1e-9 ? 1 : k * k }
+            width: (img.implicitWidth * (1 - side) + img.implicitHeight * side) * s
+            height: (img.implicitHeight * (1 - side) + img.implicitWidth * side) * s
+            readonly property real least: turning && win.zoom === 0 ? -1e6 : 0
+            x: Math.max(least, (view.width - width) / 2); y: Math.max(least, (view.height - height) / 2)
             Image {
                 id: img
                 anchors.centerIn: parent
@@ -260,7 +263,7 @@ AppWindow {
         anchors.right: parent.right; anchors.rightMargin: 16; anchors.bottom: parent.bottom; anchors.bottomMargin: 16
         width: 34; height: 34; radius: 17; color: tools.mode === "text" ? Theme.accent : Qt.rgba(0.11, 0.11, 0.13, lvm.containsMouse ? 0.85 : 0.66)
         border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.18)
-        Behavior on color { ColorAnimation { duration: Theme.dur(Theme.durHover) } }
+        Behavior on color { ColorAnimation { duration: Theme.cHover } }
         Icon { anchors.centerIn: parent; name: "live-text-symbolic"; size: 18; color: "white" }
         MouseArea { id: lvm; anchors.fill: parent; hoverEnabled: true; onClicked: win.act("text") }
         Tip { text: qsTr("Texto en vivo") }
@@ -271,7 +274,7 @@ AppWindow {
         readonly property bool up: tools.mode !== "" || tools.message !== "" || tools.steps.length > 0
         visible: opacity > 0.01 && !memories.up; opacity: up ? 1 : 0
         // Lo que enseña: al cambiar, lo de antes se apaga y la cápsula toma la medida de lo nuevo; al irse conserva lo último
-        property var s: ({ note: "", busy: false, tools: false, mode: "" })
+        property var s: ({ note: "", busy: false, tools: false, mode: "", words: false, part: false, link: false, cut: false, edits: false })
         readonly property var want: {
             const m = tools.mode, say = tools.message !== "" ? tools.message : tools.busy ? (m === "text" ? qsTr("Leyendo el texto…") : m === "subject" ? qsTr("Buscando al sujeto…") : qsTr("Borrando…")) : m === "erase" && tools.steps.length === 0 ? qsTr("Pinta sobre lo que quieras quitar") : ""
             return { note: say, busy: tools.busy, tools: tools.message === "" && !tools.busy, mode: m, words: m === "text" && tools.ws.length > 0, part: tools.selected !== "", link: m === "text" && tools.link !== "", cut: m === "subject" && tools.cut !== null, edits: tools.steps.length > 0 }
@@ -346,7 +349,7 @@ AppWindow {
                         drag.maximumX: infoPop.parent.width - infoPop.width; drag.maximumY: infoPop.parent.height - infoPop.height }
             Rectangle {
                 x: 8; anchors.verticalCenter: parent.verticalCenter; width: 11; height: 11; radius: 5.5
-                color: hudX.containsMouse ? Theme.close : Qt.rgba(1, 1, 1, 0.28); Behavior on color { ColorAnimation { duration: Theme.tPress } }
+                color: hudX.containsMouse ? Theme.close : Qt.rgba(1, 1, 1, 0.28); Behavior on color { ColorAnimation { duration: Theme.cPress } }
                 Text { anchors.centerIn: parent; opacity: hudX.containsMouse ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tPress } } text: "×"; color: Qt.rgba(0, 0, 0, 0.6); font.pixelSize: 10; font.weight: Font.Black }
                 MouseArea { id: hudX; anchors.fill: parent; anchors.margins: -3; hoverEnabled: true; onClicked: infoPop.shown = false }
             }

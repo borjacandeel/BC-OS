@@ -19,7 +19,7 @@ Item {
         border.color: Qt.rgba(1, 1, 1, 0.18)
         scale: area.pressed ? 0.94 : (area.containsMouse ? 1.06 : 1)
         Behavior on scale { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
-        Behavior on color { ColorAnimation { duration: Theme.tFast } }
+        Behavior on color { ColorAnimation { duration: Theme.cFast } }
         Icon { anchors.centerIn: parent; name: root.icon; size: 24 }
     }
     Text {

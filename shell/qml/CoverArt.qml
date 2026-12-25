@@ -33,7 +33,7 @@ Item {
                 Text { anchors.centerIn: parent; text: ca.artist ? ca.name.charAt(0).toUpperCase() : "♪"; color: "white"
                        font.family: Theme.fontFamily; font.pixelSize: Math.max(10, (ca.hold && ca.px > 0 ? ca.px : ca.width) * 0.36); font.weight: Font.Bold } }
     Image { id: art; anchors.fill: parent; asynchronous: true; smooth: !ca.hold; opacity: ca.real ? 1 : 0; visible: opacity > 0
-            Behavior on opacity { enabled: ca.real; NumberAnimation { duration: ghost.opacity > 0 ? 0 : Theme.tFast } }
+            Behavior on opacity { enabled: ca.real; NumberAnimation { duration: ghost.opacity > 0 ? 1 : Theme.tFast } }
             onStatusChanged: { if (status === Image.Ready) ca.last = source; if ((status === Image.Ready || status === Image.Error) && ghost.opacity > 0) away.start() }
             sourceSize: Qt.size(ca.px, ca.px)
             source: ca.url(ca.px) }

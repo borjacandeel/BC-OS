@@ -150,7 +150,7 @@ AppWindow {
                         Keys.onEscapePressed: { text = ""; keys.forceActiveFocus() }
                         Keys.onDownPressed: { keys.forceActiveFocus(); keys.step(1) }
                         Keys.onReturnPressed: if (win.rows.length) win.choose(win.rows[0].id)
-                        T { x: 2; visible: !parent.text; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Buscar"); color: Theme.textSecondary } }
+                        FieldHint { x: 2; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Buscar"); color: Theme.textSecondary } }
             Icon { anchors.right: parent.right; anchors.rightMargin: 9; anchors.verticalCenter: parent.verticalCenter; name: "window-close-symbolic"; size: 12; color: Theme.textSecondary; opacity: find.text !== "" ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                    MouseArea { anchors.fill: parent; anchors.margins: -7; enabled: find.text !== ""; onClicked: find.text = "" } }
         }
@@ -187,7 +187,7 @@ AppWindow {
         Rectangle {
             id: prefBtn
             x: 10; anchors.bottom: parent.bottom; anchors.bottomMargin: 8; width: pfT.implicitWidth + 40; height: 26; radius: 8; color: pfM.pressed ? Theme.fillPressed : pfM.containsMouse || prefs.open ? Theme.fillHover : Theme.off(Theme.fillHover)
-            Behavior on color { ColorAnimation { duration: Theme.tPress } }
+            Behavior on color { ColorAnimation { duration: Theme.cPress } }
             Icon { x: 8; anchors.verticalCenter: parent.verticalCenter; name: "emblem-system-symbolic"; size: 14; color: Theme.textSecondary }
             T { id: pfT; x: 28; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Opciones"); color: Theme.textSecondary; font.weight: Font.Medium }
             MouseArea { id: pfM; anchors.fill: parent; hoverEnabled: true; onClicked: prefs.toggle(prefBtn) }
@@ -208,10 +208,10 @@ AppWindow {
         readonly property bool on: win.view === k
         readonly property bool aimed: lift.over === k
         width: parent ? parent.width : 0; height: 30
-        Rectangle { x: 10; y: 1; width: parent.width - 20; height: 28; radius: 9; color: sr.aimed ? Theme.accent : sr.on ? Theme.fillPressed : srm.pressed ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.tFast } } }
-        Icon { x: 19 + sr.depth * 14; anchors.verticalCenter: parent.verticalCenter; name: sr.i; size: 16; filled: false; color: sr.aimed ? "white" : Theme.accentText; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
-        TF { x: 43 + sr.depth * 14; anchors.verticalCenter: parent.verticalCenter; width: parent.width - x - (sr.n > 0 ? num.width + 24 : 18); elide: Text.ElideRight; text: sr.t; color: sr.aimed ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.weight: sr.on ? Font.DemiBold : Font.Normal }
-        TF { id: num; align: Text.AlignRight; anchors.right: parent.right; anchors.rightMargin: 19; anchors.verticalCenter: parent.verticalCenter; text: sr.n > 0 ? sr.n : ""; font.pixelSize: 12; color: sr.aimed ? "white" : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } Component.onCompleted: Theme.tabular(this) }
+        Rectangle { x: 10; y: 1; width: parent.width - 20; height: 28; radius: 9; color: sr.aimed ? Theme.accent : sr.on ? Theme.fillPressed : srm.pressed ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.cFast } } }
+        Icon { x: 19 + sr.depth * 14; anchors.verticalCenter: parent.verticalCenter; name: sr.i; size: 16; filled: false; color: sr.aimed ? "white" : Theme.accentText; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
+        TF { x: 43 + sr.depth * 14; anchors.verticalCenter: parent.verticalCenter; width: parent.width - x - (sr.n > 0 ? num.width + 24 : 18); elide: Text.ElideRight; text: sr.t; color: sr.aimed ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.cPress } } font.weight: sr.on ? Font.DemiBold : Font.Normal }
+        TF { id: num; align: Text.AlignRight; anchors.right: parent.right; anchors.rightMargin: 19; anchors.verticalCenter: parent.verticalCenter; text: sr.n > 0 ? sr.n : ""; font.pixelSize: 12; color: sr.aimed ? "white" : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } Component.onCompleted: Theme.tabular(this) }
         MouseArea { id: srm; anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton
                     onClicked: (m) => { if (m.button !== Qt.RightButton) { win.go(sr.k); return } if (sr.gid === "" || sr.ro) return
                         ctx.at(sr, m.x, m.y, [{ label: qsTr("Cambiar el nombre…"), cmd: "name" }, { label: qsTr("Escribir a la lista…"), cmd: "mail", disabled: !sr.n }, { sep: true }, { label: qsTr("Eliminar la lista"), cmd: "del" }], (c) => win.listDo(sr.gid, sr.t, c)) } }
@@ -250,14 +250,14 @@ AppWindow {
                     width: ListView.view.width; height: 44 + gap
                     T { x: 20; y: 7; visible: !!li.r.head; text: li.r.head || ""; color: Theme.textSecondary; font.pixelSize: 11; font.weight: Font.Bold }
                     Line { x: 20; width: parent.width - 34; y: 25; visible: !!li.r.head }
-                    Rectangle { x: 8; width: parent.width - 17; height: 42; y: li.gap + 1; radius: 10; color: li.lit ? Theme.accent : li.on ? Theme.fillPressed : lm.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.tFast } } }
+                    Rectangle { x: 8; width: parent.width - 17; height: 42; y: li.gap + 1; radius: 10; color: li.lit ? Theme.accent : li.on ? Theme.fillPressed : lm.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.cFast } } }
                     Face { x: 18; y: li.gap + 6; size: 32; name: li.r.name || ""; photo: li.r.photo || "" }
                     Column {
                         x: 60; width: parent.width - 78; y: li.gap + 22 - height / 2; spacing: 0
-                        T { width: parent.width; elide: Text.ElideRight; color: li.ink; textFormat: Text.StyledText; Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                        T { width: parent.width; elide: Text.ElideRight; color: li.ink; textFormat: Text.StyledText; Behavior on color { ColorAnimation { duration: Theme.cFast } }
                             // En negrita, la palabra por la que se ordena
                             text: { const e = x => String(x || "").replace(/&/g, "&amp;").replace(/</g, "&lt;"), b = x => x === "" ? "" : "<b>" + e(x) + "</b>"; if (li.r.company || (!li.r.first && !li.r.last)) return b(li.r.name); return win.byFirst ? (b(li.r.first) + " " + e(li.r.last)).trim() : li.r.last ? (e(li.r.first) + " " + b(li.r.last)).trim() : b(li.r.first) } }
-                        T { width: parent.width; elide: Text.ElideRight; visible: text !== ""; text: li.r.sub || ""; color: li.lit ? Qt.rgba(1, 1, 1, 0.8) : Theme.textSecondary; font.pixelSize: 12; Behavior on color { ColorAnimation { duration: Theme.tFast } } }
+                        T { width: parent.width; elide: Text.ElideRight; visible: text !== ""; text: li.r.sub || ""; color: li.lit ? Qt.rgba(1, 1, 1, 0.8) : Theme.textSecondary; font.pixelSize: 12; Behavior on color { ColorAnimation { duration: Theme.cFast } } }
                     }
                     MouseArea {
                         id: lm
@@ -319,10 +319,10 @@ AppWindow {
         Item {
             id: card
             x: Math.round((body.width - width) / 2); y: win.titlebarHeight + 8; width: Math.min(540, body.width - 48); height: !win.has ? 0 : win.editing ? edit.height + 128 : view1.height + 128; visible: win.many.length < 2
-            Face { id: face; anchors.horizontalCenter: parent.horizontalCenter; visible: win.has; size: 104; name: win.editing ? edit.liveName : win.full.name || ""; mail: ""; photo: win.editing ? edit.photo : win.full.photo || ""; glyph: win.full.company ? "system-users-symbolic" : ""
+            Face { id: face; live: true; anchors.horizontalCenter: parent.horizontalCenter; visible: win.has; size: 104; name: win.editing ? edit.liveName : win.full.name || ""; mail: ""; photo: win.editing ? edit.photo : win.full.photo || ""; glyph: win.full.company ? "system-users-symbolic" : ""
                    MouseArea { id: fm; anchors.fill: parent; hoverEnabled: true; enabled: win.editing; onClicked: face.photo === "" ? Contacts.choose("foto") : ctx.drop(face, [{ label: qsTr("Elegir otra foto…"), cmd: "foto" }, { label: qsTr("Quitar la foto"), cmd: "no" }], (c) => c === "foto" ? Contacts.choose("foto") : edit.photo = "")
                    }
-                   Rectangle { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: -5; width: picR.width + 22; height: 24; radius: 12; color: fm.pressed ? "#58585C" : fm.containsMouse ? "#4A4A4E" : Qt.rgba(0.17, 0.17, 0.19, 0.92); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.14); opacity: win.editing ? 1 : 0; scale: 0.85 + 0.15 * opacity; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } } Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                   Rectangle { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: -5; width: picR.width + 22; height: 24; radius: 12; color: fm.pressed ? "#58585C" : fm.containsMouse ? "#4A4A4E" : Qt.rgba(0.17, 0.17, 0.19, 0.92); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.14); opacity: win.editing ? 1 : 0; scale: 0.85 + 0.15 * opacity; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } } Behavior on color { ColorAnimation { duration: Theme.cFast } }
                                Row { id: picR; anchors.centerIn: parent; spacing: 5; Icon { anchors.verticalCenter: parent.verticalCenter; name: "camera-photo-symbolic"; size: 13; color: "white" } T { anchors.verticalCenter: parent.verticalCenter; text: face.photo === "" ? qsTr("Añadir foto") : qsTr("Cambiar"); color: "white"; font.pixelSize: 11; font.weight: Font.DemiBold } } } }
             Column {
                 id: view1
@@ -375,7 +375,7 @@ AppWindow {
         property string made: ""
         onWantChanged: if (!win.resizing || made === "") made = want
         Connections { target: win; function onResizingChanged() { if (!win.resizing) ve.made = ve.want } }
-        Image { anchors.fill: parent; source: ve.made; asynchronous: true; opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tSlow } } }
+        PicFade { anchors.fill: parent; source: ve.made; time: Theme.tSlow }
     }
     // Con varios correos o teléfonos, se elige cuál
     function pickOne(kind, src) {
@@ -390,9 +390,9 @@ AppWindow {
         readonly property bool can: !!data1
         signal clicked()
         width: Math.min(74, (card.width - 30) / 4); height: 54; opacity: can ? 1 : 0.38; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
-        Rectangle { anchors.fill: parent; radius: 14; color: am.pressed ? Theme.fillPressed : am.containsMouse && ac.can ? Theme.tone(Qt.rgba(1, 1, 1, 0.16), "white") : Theme.tone(Qt.rgba(1, 1, 1, 0.1), Qt.rgba(1, 1, 1, 0.72)); Behavior on color { ColorAnimation { duration: Theme.tFast } } border.width: Theme.dark ? 0 : 0.5; border.color: Theme.hairline }
-        Icon { anchors.horizontalCenter: parent.horizontalCenter; y: 9; name: ac.icon; size: 19; color: ac.can ? Theme.accentText : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
-        T { anchors.horizontalCenter: parent.horizontalCenter; y: 33; text: ac.text; font.pixelSize: 11; color: ac.can ? Theme.accentText : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+        Rectangle { anchors.fill: parent; radius: 14; color: am.pressed ? Theme.fillPressed : am.containsMouse && ac.can ? Theme.tone(Qt.rgba(1, 1, 1, 0.16), "white") : Theme.tone(Qt.rgba(1, 1, 1, 0.1), Qt.rgba(1, 1, 1, 0.72)); Behavior on color { ColorAnimation { duration: Theme.cFast } } border.width: Theme.dark ? 0 : 0.5; border.color: Theme.hairline }
+        Icon { anchors.horizontalCenter: parent.horizontalCenter; y: 9; name: ac.icon; size: 19; color: ac.can ? Theme.accentText : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
+        T { anchors.horizontalCenter: parent.horizontalCenter; y: 33; text: ac.text; font.pixelSize: 11; color: ac.can ? Theme.accentText : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
         scale: am.pressed && can ? 0.96 : 1; Behavior on scale { NumberAnimation { duration: Theme.tPress; easing.type: Easing.OutCubic } }
         MouseArea { id: am; anchors.fill: parent; hoverEnabled: true; enabled: ac.can; onClicked: ac.clicked() }
         KeyFocus { name: ac.text; onPress: if (ac.can) ac.clicked() }
@@ -418,12 +418,12 @@ AppWindow {
                     readonly property string shownValue: gr.kind === "urls" ? value.replace(/^https?:\/\//, "").replace(/\/$/, "") : value
                     width: gc1.width; height: dv.height + 36
                     Line { visible: dt.index > 0; x: 14; width: parent.width - 28 }
-                    Rectangle { anchors.fill: parent; anchors.margins: 3; radius: 10; color: dm.pressed || ctx.up && ctx.owner === dt ? Theme.fillPressed : dm.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.tFast } } }
+                    Rectangle { anchors.fill: parent; anchors.margins: 3; radius: 10; color: dm.pressed || ctx.up && ctx.owner === dt ? Theme.fillPressed : dm.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.cFast } } }
                     T { x: 14; y: 9; text: gr.kind === "social" ? String(dt.modelData.t || "").replace(/^./, c => c.toUpperCase()) : win.tag(dt.modelData.t); font.pixelSize: 11; color: Theme.textSecondary }
                     T { id: dv; x: 14; y: 25; width: parent.width - 28 - (gr.icon !== "" ? 40 : 0); wrapMode: Text.Wrap; textFormat: Text.PlainText; lineHeight: gr.kind === "nota" || gr.kind === "addresses" ? 1.15 : 1; text: dt.shownValue; color: gr.act !== "" && gr.act !== "who" ? Theme.accentText : Theme.textPrimary }
                     MouseArea { id: dm; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton
                                 onClicked: (m) => { if (m.button === Qt.RightButton) { ctx.owner = dt; ctx.at(dt, m.x, m.y, win.valueItems(gr.act), (c) => win.valueDo(c, dt.modelData, dt.value)) } else win.valueDo(gr.act === "" ? "copy" : gr.act, dt.modelData, dt.value) } }
-                    Rectangle { visible: gr.icon !== ""; anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; width: 28; height: 28; radius: 14; color: cm1.containsMouse ? Theme.fillPressed : Theme.off(Theme.fillPressed); opacity: dm.containsMouse || cm1.containsMouse ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                    Rectangle { visible: gr.icon !== ""; anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; width: 28; height: 28; radius: 14; color: cm1.containsMouse ? Theme.fillPressed : Theme.off(Theme.fillPressed); opacity: dm.containsMouse || cm1.containsMouse ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } Behavior on color { ColorAnimation { duration: Theme.cFast } }
                                 Icon { anchors.centerIn: parent; name: "edit-copy-symbolic"; size: 14; color: Theme.textSecondary }
                                 MouseArea { id: cm1; anchors.fill: parent; hoverEnabled: true; onClicked: win.copy(dt.value) } Tip { text: qsTr("Copiar") } }
                     KeyFocus { name: win.tag(dt.modelData.t) + ": " + dt.value; onPress: win.valueDo(gr.act === "" ? "copy" : gr.act, dt.modelData, dt.value) }
@@ -527,7 +527,7 @@ AppWindow {
                     Behavior on height { enabled: mn.addr; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
                     Rectangle {
                         id: tg
-                        x: 20; width: 84; height: 24; y: 3; radius: 7; color: tgm.pressed ? Theme.fillPressed : tgm.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                        x: 20; width: 84; height: 24; y: 3; radius: 7; color: tgm.pressed ? Theme.fillPressed : tgm.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.cFast } }
                         T { anchors.right: parent.right; anchors.rightMargin: 18; width: parent.width - 20; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: win.tag(mr.tag); font.pixelSize: 12; color: Theme.accentText }
                         Icon { anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter; name: "pan-up-down-symbolic"; size: 11; color: Theme.textSecondary }
                         MouseArea { id: tgm; anchors.fill: parent; hoverEnabled: true

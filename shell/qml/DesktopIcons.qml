@@ -253,11 +253,11 @@ Item {
             }
         }
         Rectangle { x: parent.width - px(30); y: px(10); width: px(20); height: width; radius: width / 2; color: ixm.pressed ? Theme.fillPressed : ixm.containsMouse ? Theme.fillHover : Theme.fill
-                    Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                    Behavior on color { ColorAnimation { duration: Theme.cHover } }
                     Icon { anchors.centerIn: parent; name: "window-close-symbolic"; size: px(12); color: Theme.label }
                     MouseArea { id: ixm; anchors.fill: parent; anchors.margins: -px(4); hoverEnabled: true; onClicked: desk.info = null } }
     }
-    Rectangle { id: band; opacity: bg.banding ? 1 : 0; visible: opacity > 0; Behavior on opacity { enabled: !bg.banding; NumberAnimation { duration: Theme.tFast } }
+    Rectangle { id: band; opacity: bg.banding ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                 color: Qt.rgba(1, 1, 1, 0.12); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.5); radius: 2 }
 
     // Pilas: tres hojas desplazadas con el primer archivo encima y el nombre del tipo (como macOS)
@@ -281,10 +281,10 @@ Item {
             Plate { t: st.isOpen ? 1 : 0 }
             FileGlyph { visible: st.modelData.third !== ""; x: (parent.width - width) / 2 + px(8); y: px(3); rotation: 8; kind: st.modelData.third; path: ""; width: px(56); height: px(56); opacity: 0.85 }
             FileGlyph { x: (parent.width - width) / 2 + px(4); y: px(5); rotation: 4; kind: st.modelData.second; path: ""; width: px(58); height: px(58); opacity: 0.92 }
-            FileGlyph { visible: st.modelData.kind !== "imagen" || sthumb.status !== Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: desk.iconY; kind: st.modelData.kind; path: st.modelData.first; width: desk.iconS; height: desk.iconS }
-            Rectangle { visible: sthumb.status === Image.Ready; anchors.centerIn: sthumb; width: sthumb.paintedWidth + px(4); height: sthumb.paintedHeight + px(4); color: "white"; radius: px(2) }
-            Image { id: sthumb; visible: status === Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: px(9); width: px(56); height: px(54)
-                    fillMode: Image.PreserveAspectFit; asynchronous: true; sourceSize: Qt.size(width, height); source: st.modelData.kind === "imagen" ? Quick.mini(st.modelData.first, "encaja") : "" }
+            FileGlyph { visible: opacity > 0; opacity: st.modelData.kind !== "imagen" ? 1 : 1 - sthumb.opacity; anchors.horizontalCenter: parent.horizontalCenter; y: desk.iconY; kind: st.modelData.kind; path: st.modelData.first; width: desk.iconS; height: desk.iconS }
+            Rectangle { visible: opacity > 0; opacity: sthumb.opacity; anchors.centerIn: sthumb; width: sthumb.paintedWidth + px(4); height: sthumb.paintedHeight + px(4); color: "white"; radius: px(2) }
+            FadeImage { id: sthumb; visible: opacity > 0; anchors.horizontalCenter: parent.horizontalCenter; y: px(9); width: px(56); height: px(54)
+                    fillMode: Image.PreserveAspectFit; sourceSize: Qt.size(width, height); source: st.modelData.kind === "imagen" ? Quick.mini(st.modelData.first, "encaja") : "" }
             DeskLabel { anchors.horizontalCenter: parent.horizontalCenter; y: desk.labelY; maxW: desk.cellW - px(6); pixelSize: px(13); text: st.modelData.name; light: desk.lightWall; busy: desk.busyWall }
             MouseArea { anchors.fill: parent; onClicked: desk.openStack = st.isOpen ? "" : st.modelData.key }
         }
@@ -327,7 +327,7 @@ Item {
             Component.onCompleted: volIn.start()
             NumberAnimation { id: volIn; target: vo; property: "scale"; from: 0.5; to: 1; duration: Theme.tSlow; easing: Theme.springSnappy }
             Plate { t: vo.dropHere ? 2 : desk.isSel(vo.name) ? 1 : 0 }
-            Image { anchors.horizontalCenter: parent.horizontalCenter; y: desk.iconY; width: desk.iconS; height: desk.iconS; sourceSize: Qt.size(width * 2, height * 2); asynchronous: true
+            FadeImage { anchors.horizontalCenter: parent.horizontalCenter; y: desk.iconY; width: desk.iconS; height: desk.iconS; sourceSize: Qt.size(width * 2, height * 2)
                     source: { const k = vo.modelData.kind, n = k === "red" ? ["folder-remote", "network-server"] : k === "cd" ? ["media-optical", "drive-optical"] : k === "tarjeta" ? ["media-flash", "drive-removable-media"] : ["drive-removable-media-usb", "drive-removable-media"]
                               return Quick.mini(Quick.iconPath(n[0]) || Quick.iconPath(n[1]) || Quick.iconPath("drive-harddisk")) } }
             DeskLabel { anchors.horizontalCenter: parent.horizontalCenter; y: desk.labelY; maxW: desk.cellW - px(6); pixelSize: px(13)

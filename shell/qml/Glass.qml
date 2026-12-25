@@ -18,15 +18,20 @@ Item {
     // Pintado en imagen se pide una sola vez, con los colores a los que se llega al cambiar de aspecto, y se funde sobre el de
     // antes (se repintaba cinco o seis veces y llegaba tarde). Con el compositor los colores ya van fundiéndose
     property color tintColor: Quick.realBlur ? Theme.glassTintColor : Theme.glassTintTo
-    property real mix: 1
-    NumberAnimation { id: mixGo; target: g; property: "mix"; from: 0; to: 1; duration: Math.max(0, (Theme.turning || g.rewall ? Theme.tSlower - 60 : Theme.tBase)); easing.type: Easing.InOutQuad
+    property real mix: 1; property int mixMs: 210
+    // El de antes sigue debajo mientras entra el nuevo. Si lo de fuera está atenuado (Aplicaciones con una carpeta abierta), los dos
+    // sumarían y al acabar daría un salto: el de debajo se va lo justo para que entre ambos tapen siempre lo mismo
+    property real thru: 1
+    readonly property real under: mix >= 1 || thru >= 1 ? 1 : (1 - mix) / (1 - mix * thru)
+    onMixChanged: { let p = 1; if (mix < 1) for (let i = g; i; i = i.parent) p *= i.opacity; thru = p }
+    NumberAnimation { id: mixGo; target: g; property: "mix"; from: 0; to: 1; duration: g.mixMs; easing.type: Easing.InOutQuad
                       onFinished: if (g.want !== "" && g.want !== g.asked) g.request(g.want) }
     property bool rewall: false      // recorte de otro fondo de pantalla: también entra fundido
     // Otro material con la misma forma (reducir la transparencia, más contraste, Liquid Glass): también fundido
     property string shownMaterial: ""
     function flip(n) {
         if (front === n) return
-        const m = material; if (Theme.turning || rewall || (shownMaterial !== "" && shownMaterial !== m && !moving && !resizing && !fresh)) mixGo.restart()
+        const m = material; if (Theme.turning || rewall || (shownMaterial !== "" && shownMaterial !== m && !moving && !resizing && !fresh)) { mixMs = Math.max(1, Theme.turning || rewall ? Theme.tSlower - 60 : Theme.tBase); mixGo.restart() }
         rewall = false; shownMaterial = m; front = n
     }
     property bool leftOnly: false
@@ -125,7 +130,7 @@ Item {
             onTriggered: if (pending) { pending = false; g.request(g.want); restart() } }
     Image {
         id: bufA
-        visible: !Quick.realBlur && (g.front === 0 || mixGo.running); opacity: g.front === 0 ? g.mix : 1
+        visible: !Quick.realBlur && (g.front === 0 || mixGo.running); opacity: g.front === 0 ? g.mix : g.under
         x: -g.mSide; width: g.width + 2 * g.mSide; height: g.height + g.mBottom
         cache: false; asynchronous: true; smooth: true   // suavizado: sin bloques al escalar (HiDPI, paneles que se escalan al abrir)
         onStatusChanged: if (status === Image.Ready && source == g.asked) g.flip(0)
@@ -133,7 +138,7 @@ Item {
     Image {
         id: bufB
         z: g.front === 1 ? 0 : -1
-        visible: !Quick.realBlur && (g.front === 1 || mixGo.running); opacity: g.front === 1 ? g.mix : 1
+        visible: !Quick.realBlur && (g.front === 1 || mixGo.running); opacity: g.front === 1 ? g.mix : g.under
         x: -g.mSide; width: g.width + 2 * g.mSide; height: g.height + g.mBottom
         cache: false; asynchronous: true; smooth: true   // suavizado: sin bloques al escalar (HiDPI, paneles que se escalan al abrir)
         onStatusChanged: if (status === Image.Ready && source == g.asked) g.flip(1)

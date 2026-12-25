@@ -340,7 +340,7 @@ AppWindow {
                             visible: !cr.head; x: 10; width: parent.width - 20; height: 32; radius: 8
                             readonly property bool on: win.curCal === cr.r.id
                             color: on ? Theme.tone(Qt.rgba(1, 1, 1, 0.13), Qt.rgba(0, 0, 0, 0.08)) : crM.containsMouse ? Theme.tone(Qt.rgba(1, 1, 1, 0.06), Qt.rgba(0, 0, 0, 0.04)) : Theme.clear
-                            Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                            Behavior on color { ColorAnimation { duration: Theme.cFast } }
                             TF { x: 32; width: parent.width - 42; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: cr.r.name || ""; font.weight: parent.on ? Font.DemiBold : Font.Medium }
                             MouseArea { id: crM; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton
                                         onClicked: (m) => { if (cr.r.fest) return; if (!cr.r.ro) win.curCal = cr.r.id; if (m.button === Qt.RightButton) calPop.edit(cr, cr.r.id) }
@@ -383,7 +383,7 @@ AppWindow {
         signal toggled()
         width: 15; height: 15; radius: 4
         color: Qt.rgba(tint.r, tint.g, tint.b, on ? 1 : 0); border.width: 1.5; border.color: tint
-        Behavior on color { ColorAnimation { duration: Theme.tFast } }
+        Behavior on color { ColorAnimation { duration: Theme.cFast } }
         Icon { anchors.centerIn: parent; name: "object-select-symbolic"; size: 11; color: Qt.rgba(0, 0, 0, 0.75); opacity: ck.on ? 1 : 0; scale: ck.on ? 1 : 0.5
                Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSnappy } } }
@@ -465,8 +465,8 @@ AppWindow {
         // Banda: redondeada solo donde empieza y donde acaba (el resto se sale y se recorta)
         Item { visible: el.band && !el.gap; width: parent.width; height: 17; clip: !el.firstDay || !el.last
                Rectangle { x: el.firstDay ? 3 : -12; width: parent.width - x + (el.last ? -3 : 12); height: parent.height; radius: height / 2; color: Qt.tint(Theme.windowBg, Qt.rgba(el.c.r, el.c.g, el.c.b, el.on ? 0.5 : 0.27))     // opaca: las rayas de los días no la parten
-                           Behavior on color { ColorAnimation { duration: Theme.tFast } } } }
-        Rectangle { visible: !el.band; x: 3; width: parent.width - 6; height: 17; radius: 6; color: Qt.rgba(el.c.r, el.c.g, el.c.b, el.on ? 0.27 : 0); Behavior on color { ColorAnimation { duration: Theme.tFast } } }
+                           Behavior on color { ColorAnimation { duration: Theme.cFast } } } }
+        Rectangle { visible: !el.band; x: 3; width: parent.width - 6; height: 17; radius: 6; color: Qt.rgba(el.c.r, el.c.g, el.c.b, el.on ? 0.27 : 0); Behavior on color { ColorAnimation { duration: Theme.cFast } } }
         Rectangle { visible: !el.band; x: 5; y: 3; width: 4; height: 11; radius: 2; color: el.c }
         // Cumpleaños: un regalo y el nombre (la frase entera no cabe en un día)
         Loader { active: !!el.ev.who; x: 9; y: 2; sourceComponent: Icon { name: "gift-symbolic"; size: 13; color: el.ink } }
@@ -561,7 +561,7 @@ AppWindow {
                             Rectangle { visible: cell.isToday; anchors.horizontalCenter: dn.horizontalCenter; anchors.verticalCenter: dn.verticalCenter; width: 27; height: 27; radius: 13.5; color: win.todayRed }
                             T { id: dn; anchors.right: parent.right; anchors.rightMargin: 11; y: 6
                                 text: cell.d.getDate() === 1 ? cell.d.toLocaleDateString(win.loc, Theme.dfmt("d MMM")).replace(".", "") : cell.d.getDate()
-                                font.pixelSize: 16; font.weight: Font.DemiBold; color: cell.isToday ? "white" : cell.inMonth && !cell.weekend ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } opacity: cell.inMonth ? 1 : 0.5 }
+                                font.pixelSize: 16; font.weight: Font.DemiBold; color: cell.isToday ? "white" : cell.inMonth && !cell.weekend ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } opacity: cell.inMonth ? 1 : 0.5 }
                             Column {
                                 y: 32; width: parent.width; spacing: 2
                                 Repeater {
@@ -819,7 +819,7 @@ AppWindow {
         readonly property color ink: Theme.tone(Qt.lighter(c, 1.25), Qt.darker(c, 1.8))
         radius: 6; clip: true
         color: Theme.tone(Qt.tint("#181818", Qt.rgba(c.r, c.g, c.b, on ? 0.5 : 0.30)), Qt.tint("#FFFFFF", Qt.rgba(c.r, c.g, c.b, on ? 0.42 : 0.22)))
-        Behavior on color { enabled: !hb.live; ColorAnimation { duration: Theme.tFast } }
+        Behavior on color { enabled: !hb.live; ColorAnimation { duration: Theme.cFast } }
         Rectangle { x: 3; y: 3; width: 4; height: parent.height - 6; radius: 2; color: hb.c }
         T { x: 12; y: hb.height < 24 ? Math.round((hb.height - height) / 2) : 4; width: parent.width - 16; elide: Text.ElideRight; text: hb.ev.title || ""; font.pixelSize: 12; font.weight: Font.DemiBold; color: hb.ink }
         T { id: hbT; x: 12; y: 20; visible: parent.height > 36; width: parent.width - 16; elide: Text.ElideRight; text: hb.label; font.pixelSize: 11; color: hb.ink; opacity: 0.8 }
@@ -855,7 +855,7 @@ AppWindow {
 
     // ---- Buscar --------------------------------------------------------------------------------------------------
     Popover {
-        id: findPop
+        id: findPop; glide: false
         Column {
             width: 280; spacing: 6
             Rectangle { width: parent.width; height: 30; radius: 15; color: Theme.toolFill
@@ -864,19 +864,26 @@ AppWindow {
                 TextInput { id: findIn; cursorDelegate: TextCursor {} x: 30; width: parent.width - 42; anchors.verticalCenter: parent.verticalCenter; clip: true; color: Theme.textPrimary
                             font.family: Theme.fontFamily; font.pixelSize: 13; selectionColor: Theme.textSelection
                             onAccepted: if (findList.hits.length) findList.pick(findList.hits[0])
-                            Text { x: 2; visible: !parent.text; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Buscar"); color: Theme.textSecondary; font: parent.font } } }
-            Repeater {
+                            FieldHint { x: 2; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Buscar"); color: Theme.textSecondary; font: parent.font } } }
+            Column {
                 id: findList
-                readonly property var hits: { Agenda.rev; const q = findIn.text.trim(), o = []; if (q !== "") for (const e of Agenda.search(q, win.key(win.today), 8)) o.push(e); return o }
+                readonly property var hits: { Agenda.rev; const q = findIn.text.trim(), o = []; if (q !== "") for (const e of Agenda.search(q, win.key(win.today), 8)) o.push(Object.assign({ hit: e.id + "|" + e.occ }, e)); return o }
                 function pick(e) { findPop.hide(); win.go(win.parse(e.date)); win.sel = e.id + "|" + e.occ }
-                model: hits
-                Rectangle { id: fr; required property var modelData; width: 280; height: 38; radius: 8; color: frM.containsMouse ? Theme.fillHover : Theme.clear; Behavior on color { ColorAnimation { duration: Theme.tPress } }
-                            Rectangle { x: 6; y: 6; width: 4; height: 26; radius: 2; color: fr.modelData.color }
-                            T { x: 18; y: 4; width: 254; elide: Text.ElideRight; text: fr.modelData.title; font.weight: Font.Medium }
-                            T { x: 18; y: 20; width: 254; elide: Text.ElideRight; text: win.parse(fr.modelData.date).toLocaleDateString(win.loc, Theme.dfmt("dddd, d MMM yyyy")) + (fr.modelData.time ? " · " + win.clock(fr.modelData.time) : "") + (fr.modelData.place ? " · " + fr.modelData.place : ""); font.pixelSize: 11; color: Theme.textSecondary }
-                            MouseArea { id: frM; anchors.fill: parent; hoverEnabled: true; onClicked: findList.pick(fr.modelData) } }
+                Keyed { id: findK; list: findList.hits; key: "hit"; linger: Theme.tSlow }
+                Repeater {
+                    model: findK.model
+                    Desplegable { id: fr; required property string k; required property bool out; readonly property var modelData: findK.map[k]; width: 280; open: !out; arrive: true
+                        Item { width: 280; height: 44
+                            Rectangle { width: 280; height: 38; radius: 8; color: frM.containsMouse ? Theme.fillHover : Theme.clear; Behavior on color { ColorAnimation { duration: Theme.cPress } }
+                                Rectangle { x: 6; y: 6; width: 4; height: 26; radius: 2; color: fr.modelData.color }
+                                T { x: 18; y: 4; width: 254; elide: Text.ElideRight; text: fr.modelData.title; font.weight: Font.Medium }
+                                T { x: 18; y: 20; width: 254; elide: Text.ElideRight; text: win.parse(fr.modelData.date).toLocaleDateString(win.loc, Theme.dfmt("dddd, d MMM yyyy")) + (fr.modelData.time ? " · " + win.clock(fr.modelData.time) : "") + (fr.modelData.place ? " · " + fr.modelData.place : ""); font.pixelSize: 11; color: Theme.textSecondary }
+                                MouseArea { id: frM; anchors.fill: parent; hoverEnabled: true; onClicked: findList.pick(fr.modelData) } } }
+                    }
+                }
+                Desplegable { width: 280; open: findIn.text.trim() !== "" && findList.hits.length === 0
+                              T { text: qsTr("Sin resultados"); color: Theme.textSecondary; width: 280; horizontalAlignment: Text.AlignHCenter; topPadding: 6; bottomPadding: 6 } }
             }
-            T { visible: findIn.text.trim() !== "" && findList.hits.length === 0; text: qsTr("Sin resultados"); color: Theme.textSecondary; width: 280; horizontalAlignment: Text.AlignHCenter; topPadding: 6; bottomPadding: 6 }
         }
     }
 
@@ -917,7 +924,7 @@ AppWindow {
         width: Math.max(80, bbt.implicitWidth + 24); height: 26; radius: 13
         color: primary ? (bbm.pressed ? Theme.accentSelected : Theme.accent) : bbm.pressed ? Theme.fillPressed : bbm.containsMouse ? Theme.fillHover : Theme.tone(Qt.rgba(1, 1, 1, 0.12), Qt.rgba(0, 0, 0, 0.06))
         opacity: enabled ? 1 : 0.45
-        Behavior on color { ColorAnimation { duration: Theme.tPress } }
+        Behavior on color { ColorAnimation { duration: Theme.cPress } }
         Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
         Text { id: bbt; anchors.centerIn: parent; text: bb.text; color: bb.primary ? "white" : bb.danger ? Theme.red : Theme.textPrimary
                font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: bb.primary ? Font.DemiBold : Font.Normal }

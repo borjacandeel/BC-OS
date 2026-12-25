@@ -134,7 +134,7 @@ Item {
             header: Text { height: 34; text: qv.count ? qsTr("A continuación") : qsTr("No hay más canciones"); color: "white"; font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.Bold }
             delegate: Rectangle {
                 required property var modelData
-                width: qv.width; height: 48; radius: 8; color: Qt.rgba(1, 1, 1, qm.containsMouse ? 0.12 : 0); Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                width: qv.width; height: 48; radius: 8; color: Qt.rgba(1, 1, 1, qm.containsMouse ? 0.12 : 0); Behavior on color { ColorAnimation { duration: Theme.cFast } }
                 CoverArt { x: 6; anchors.verticalCenter: parent.verticalCenter; width: 36; height: 36; radius: 6; path: modelData.path; name: modelData.album }
                 Text { x: 54; y: 7; width: parent.width - 62; elide: Text.ElideRight; text: modelData.title; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.DemiBold }
                 Text { x: 54; y: 25; width: parent.width - 62; elide: Text.ElideRight; text: modelData.artist; color: Qt.rgba(1, 1, 1, 0.66); font.family: Theme.fontFamily; font.pixelSize: 12 }
@@ -151,8 +151,8 @@ Item {
             Rectangle {
                 required property var modelData
                 readonly property bool on: np.side === modelData.k
-                width: bt.implicitWidth + 24; height: 28; radius: 14; color: Qt.rgba(1, 1, 1, on ? 0.92 : bm.containsMouse ? 0.24 : 0.14); Behavior on color { ColorAnimation { duration: Theme.tFast } }
-                Text { id: bt; anchors.centerIn: parent; text: parent.modelData.t; color: parent.on ? Theme.ink : "white"; Behavior on color { ColorAnimation { duration: Theme.tFast } } font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.DemiBold }
+                width: bt.implicitWidth + 24; height: 28; radius: 14; color: Qt.rgba(1, 1, 1, on ? 0.92 : bm.containsMouse ? 0.24 : 0.14); Behavior on color { ColorAnimation { duration: Theme.cFast } }
+                Text { id: bt; anchors.centerIn: parent; text: parent.modelData.t; color: parent.on ? Theme.ink : "white"; Behavior on color { ColorAnimation { duration: Theme.cFast } } font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.DemiBold }
                 Accessible.role: Accessible.Button; Accessible.name: modelData.t
                 MouseArea { id: bm; anchors.fill: parent; hoverEnabled: true; onClicked: np.side = parent.on ? "" : parent.modelData.k }
             }
@@ -161,7 +161,7 @@ Item {
     // Cerrar
     Rectangle {
         z: 2
-        anchors.right: parent.right; y: 14; anchors.rightMargin: 16; width: 28; height: 28; radius: 14; color: Qt.rgba(1, 1, 1, cm.containsMouse ? 0.28 : 0.16); Behavior on color { ColorAnimation { duration: Theme.tFast } }
+        anchors.right: parent.right; y: 14; anchors.rightMargin: 16; width: 28; height: 28; radius: 14; color: Qt.rgba(1, 1, 1, cm.containsMouse ? 0.28 : 0.16); Behavior on color { ColorAnimation { duration: Theme.cFast } }
         Icon { anchors.centerIn: parent; name: "pan-down-symbolic"; size: 16; color: "white" }
         Accessible.role: Accessible.Button; Accessible.name: qsTr("Cerrar «Reproduciendo»")
         MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; onClicked: np.closed() }

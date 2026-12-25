@@ -72,7 +72,7 @@ Item {
                 anchors.left: parent.right; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter
                 width: 22; height: 22; radius: 11
                 color: Qt.rgba(1, 1, 1, qa.pressed ? 0.42 : qa.containsMouse || root.showHint ? 0.32 : 0.18)
-                Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                Behavior on color { ColorAnimation { duration: Theme.cHover } }
                 Text { anchors.centerIn: parent; text: "?"; color: Theme.white; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold }
                 MouseArea { id: qa; anchors.fill: parent; hoverEnabled: true; onClicked: { root.showHint = !root.showHint; pw.forceActiveFocus() } }
             }
@@ -83,8 +83,8 @@ Item {
             color: Qt.rgba(1, 1, 1, pw.activeFocus ? 0.20 : 0.14)
             border.width: 1
             border.color: root.message !== "" ? "#FF6B63" : (pw.activeFocus ? Qt.rgba(1, 1, 1, 0.45) : Qt.rgba(1, 1, 1, 0.2))
-            Behavior on color { ColorAnimation { duration: Theme.tFast } }
-            Behavior on border.color { ColorAnimation { duration: Theme.tBase } }
+            Behavior on color { ColorAnimation { duration: Theme.cFast } }
+            Behavior on border.color { ColorAnimation { duration: Theme.cBase } }
 
             TextInput {
                 cursorDelegate: TextCursor {}
@@ -105,8 +105,8 @@ Item {
                 focus: true
                 onTextChanged: if (text.length > 0) root.message = ""
                 onAccepted: if (text.length > 0) { root.busy = true; root.submitted(text) }
-                Text {
-                    visible: pw.text.length === 0; x: 3   // sin que el cursor tape la primera letra
+                FieldHint {
+                    x: 3   // sin que el cursor tape la primera letra
                     anchors.verticalCenter: parent.verticalCenter
                     text: root.placeholder
                     color: Qt.rgba(1, 1, 1, 0.55)
@@ -124,7 +124,7 @@ Item {
                 color: pw.text.length > 0 ? Qt.rgba(1, 1, 1, 0.9) : goMa.containsMouse ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(1, 1, 1, 0.18)
                 scale: goMa.pressed ? 0.9 : 1
                 Behavior on scale { NumberAnimation { duration: Theme.tPress; easing.type: Easing.OutCubic } }
-                Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                Behavior on color { ColorAnimation { duration: Theme.cFast } }
                 // La flecha en claro y en oscuro, una encima de la otra: se funden a la vez que el botón
                 Item {
                     anchors.fill: parent; opacity: root.busy ? 0 : 1; visible: opacity > 0
@@ -133,7 +133,7 @@ Item {
                     Icon { anchors.centerIn: parent; name: Icons.next; size: 18; color: Qt.rgba(1, 1, 1, 0.7); opacity: 1 - icoA.opacity; visible: opacity > 0 }
                 }
                 Spinner { anchors.centerIn: parent; opacity: root.busy ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
-                          size: 18; color: pw.text.length > 0 ? Theme.midnight : Qt.rgba(1, 1, 1, 0.8); Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+                          size: 18; color: pw.text.length > 0 ? Theme.midnight : Qt.rgba(1, 1, 1, 0.8); Behavior on color { ColorAnimation { duration: Theme.cPress } } }
                 MouseArea {
                     id: goMa
                     anchors.fill: parent; hoverEnabled: true
@@ -153,7 +153,7 @@ Item {
             readonly property string tip: qsTr("Pista: %1").arg(root.passwordHint)
             Binding on err { when: root.message !== "" || root.showHint; value: root.message !== ""; restoreMode: Binding.RestoreNone }
             text: err ? root.said : tip
-            color: err ? "#FF8D86" : Qt.rgba(1, 1, 1, 0.8); Behavior on color { ColorAnimation { duration: Theme.tPress } }
+            color: err ? "#FF8D86" : Qt.rgba(1, 1, 1, 0.8); Behavior on color { ColorAnimation { duration: Theme.cPress } }
             font.family: Theme.fontFamily
             font.pixelSize: 14
             opacity: root.message !== "" || root.showHint ? 1 : 0

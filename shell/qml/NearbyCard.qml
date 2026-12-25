@@ -34,7 +34,7 @@ Item {
                      : st === "hecho" ? (i.count === 1 ? qsTr("Guardado en Descargas") : qsTr("%1 archivos en Descargas").arg(i.count)) : st === "error" ? qsTr("No ha llegado todo") : qsTr("%1 %").arg(Math.round((i.progress || 0) * 100))
     Timer { running: nc.st === "hecho" || nc.st === "error"; interval: 9000; onTriggered: Nearby.dismiss() }
     Glass { anchors.fill: parent; radius: nc.px(Theme.cardRadius); tintBoost: 0.3 }
-    Rectangle { x: nc.px(14); y: nc.px(15); width: nc.px(38); height: width; radius: width / 2; color: nc.drawn === "hecho" ? Theme.green : Theme.blue; Behavior on color { ColorAnimation { duration: Theme.tBase } }
+    Rectangle { x: nc.px(14); y: nc.px(15); width: nc.px(38); height: width; radius: width / 2; color: nc.drawn === "hecho" ? Theme.green : Theme.blue; Behavior on color { ColorAnimation { duration: Theme.cBase } }
                 IconFade { anchors.centerIn: parent; name: nc.drawn === "hecho" ? "object-select-symbolic" : "nearby-share-symbolic"; size: nc.px(Theme.cardRadius); color: "white" } }
     Column {
         id: say; x: nc.px(64); y: nc.px(15); width: parent.width - x - nc.px(16); spacing: 2
@@ -50,7 +50,7 @@ Item {
     component B: Rectangle {
         id: b; property string text; property bool main: false; signal clicked()
         height: nc.px(28); radius: height / 2; color: main ? (bm.pressed ? Theme.accentSelected : Theme.accent) : Qt.rgba(0.5, 0.5, 0.5, bm.pressed ? 0.45 : bm.containsMouse ? 0.34 : 0.26)
-        Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+        Behavior on color { ColorAnimation { duration: Theme.cHover } }
         TextFade { anchors.centerIn: parent; text: b.text; color: b.main ? "white" : Theme.label; font.family: Theme.font; font.pixelSize: nc.px(13); font.weight: Font.Medium }
         MouseArea { id: bm; anchors.fill: parent; hoverEnabled: true; onClicked: b.clicked() }
         KeyFocus { name: b.text; onPress: b.clicked() }

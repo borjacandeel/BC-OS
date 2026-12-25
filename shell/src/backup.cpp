@@ -175,8 +175,9 @@ ObjectMirror *Backup::mirror() {
 }
 void Backup::setWatching(bool on) {
     if (on == m_watchDisks) return;
-    m_watchDisks = on; emit changed();
-    if (on) { mirror(); scanDisks(); }
+    m_watchDisks = on;
+    // En la vuelta siguiente: quien lo pone (un Binding de Ajustes) depende también de lo que esto cambia
+    QMetaObject::invokeMethod(this, [this] { emit changed(); if (m_watchDisks) { mirror(); scanDisks(); } }, Qt::QueuedConnection);
 }
 QVariantList Backup::candidates(const DbusObjects &o) {
     QVariantList out;

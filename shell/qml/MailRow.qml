@@ -26,7 +26,7 @@ Item {
     width: ListView.view ? ListView.view.width : 300; height: 84
     ListView.onPooled: { back.stop(); leave.stop(); dx = 0 }
     ListView.onReused: { opacity = 1; dx = 0 }
-    component T: Text { color: li.ink; font.family: Theme.fontFamily; font.pixelSize: 13; elide: Text.ElideRight; Behavior on color { ColorAnimation { duration: Theme.tFast } } }
+    component T: Text { color: li.ink; font.family: Theme.fontFamily; font.pixelSize: 13; elide: Text.ElideRight; Behavior on color { ColorAnimation { duration: Theme.cFast } } }
 
     // Lo que asoma al deslizar
     readonly property real reach: width * 0.52
@@ -52,7 +52,7 @@ Item {
     }
     function shut() { if (dx !== 0 && !leave.running) back.restart() }
     NumberAnimation { id: back; target: li; property: "dx"; to: 0; duration: Theme.tSlow; easing: Theme.springSmooth; onStopped: to = 0 }
-    NumberAnimation { id: leave; target: li; property: "dx"; to: -li.width; duration: Theme.reducedMotion ? 0 : 190; easing.type: Easing.OutCubic; onFinished: li.trashed() }
+    NumberAnimation { id: leave; target: li; property: "dx"; to: -li.width; duration: Theme.d(190); easing.type: Easing.OutCubic; onFinished: li.trashed() }
     WheelHandler {
         orientation: Qt.Horizontal; target: null; acceptedDevices: PointerDevice.TouchPad | PointerDevice.Mouse; enabled: li.can && !leave.running
         onWheel: (e) => { const d = e.pixelDelta.x || e.angleDelta.x / 4; if (Math.abs(e.angleDelta.y) >= Math.abs(e.angleDelta.x)) { e.accepted = false; return } back.stop(); li.dx = Math.max(-li.width, Math.min(li.width * 0.7, li.dx + d)); rest.restart() }
@@ -63,11 +63,11 @@ Item {
         id: face
         x: li.dx; width: parent.width; height: parent.height
         Rectangle { visible: li.dx !== 0; x: 8; y: 1; width: parent.width - 17; height: parent.height - 3; radius: 10; color: Theme.windowBg }
-        Rectangle { x: 8; y: 1; width: parent.width - 17; height: parent.height - 3; radius: 10; color: li.lit ? Theme.accent : li.on ? Theme.fillPressed : ma.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.tFast } } }
+        Rectangle { x: 8; y: 1; width: parent.width - 17; height: parent.height - 3; radius: 10; color: li.lit ? Theme.accent : li.on ? Theme.fillPressed : ma.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.cFast } } }
         Line { x: tx.x; width: parent.width - x - 18; anchors.bottom: parent.bottom; anchors.bottomMargin: 0; opacity: li.on ? 0 : 0.7; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
-        Rectangle { x: 13; y: 14; width: 9; height: 9; radius: 5; color: li.lit ? "white" : Theme.blue; Behavior on color { ColorAnimation { duration: Theme.tPress } } scale: li.r.unread ? 1 : 0; Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSnappy } } }
+        Rectangle { x: 13; y: 14; width: 9; height: 9; radius: 5; color: li.lit ? "white" : Theme.blue; Behavior on color { ColorAnimation { duration: Theme.cPress } } scale: li.r.unread ? 1 : 0; visible: scale > 0; Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSnappy } } }
         Icon { x: 12; y: 34; size: 12; opacity: li.r.answered || li.r.forwarded ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } name: li.r.answered ? "mail-reply-symbolic" : "mail-forward-symbolic"; color: li.ink2 }
-        Icon { x: 12; y: li.r.answered || li.r.forwarded ? 52 : 34; size: 12; visible: li.r.flag >= 0; name: "flag-fill-symbolic"; color: li.lit ? "white" : (li.flags[li.r.flag] || Theme.orange); Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+        Icon { x: 12; y: li.r.answered || li.r.forwarded ? 52 : 34; size: 12; visible: li.r.flag >= 0; name: "flag-fill-symbolic"; color: li.lit ? "white" : (li.flags[li.r.flag] || Theme.orange); Behavior on color { ColorAnimation { duration: Theme.cPress } } }
         Face { id: av; visible: li.faces; x: 28; y: 11; size: 34; name: li.r.name || ""; mail: li.r.mail || "" }
         Column {
             id: tx
@@ -75,20 +75,20 @@ Item {
             Item {
                 width: parent.width; height: 17
                 T { id: who; text: li.r.who || ""; font.weight: Font.DemiBold; width: Math.min(implicitWidth, parent.width - meta.width - 8) }
-                Icon { anchors.left: who.right; anchors.leftMargin: 4; anchors.verticalCenter: who.verticalCenter; size: 11; visible: !!li.r.vip; name: "starred-fill-symbolic"; color: li.lit ? "white" : "#F5B400"; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+                Icon { anchors.left: who.right; anchors.leftMargin: 4; anchors.verticalCenter: who.verticalCenter; size: 11; visible: !!li.r.vip; name: "starred-fill-symbolic"; color: li.lit ? "white" : "#F5B400"; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
                 Row {
                     id: meta
                     anchors.right: parent.right; anchors.verticalCenter: who.verticalCenter; spacing: 5
                     Icon { visible: !!li.r.files; anchors.verticalCenter: parent.verticalCenter; name: "mail-attachment-symbolic"; size: 12; color: li.ink2 }
                     T { text: li.when(li.r.date || 0); font.pixelSize: 11; color: li.ink2; Component.onCompleted: Theme.tabular(this) }
-                    Rectangle { visible: li.r.count > 1; anchors.verticalCenter: parent.verticalCenter; width: Math.max(18, cn.implicitWidth + 9); height: 15; radius: 7.5; color: li.lit ? Qt.rgba(1, 1, 1, 0.24) : Theme.fillHover; Behavior on color { ColorAnimation { duration: Theme.tPress } }
+                    Rectangle { visible: li.r.count > 1; anchors.verticalCenter: parent.verticalCenter; width: Math.max(18, cn.implicitWidth + 9); height: 15; radius: 7.5; color: li.lit ? Qt.rgba(1, 1, 1, 0.24) : Theme.fillHover; Behavior on color { ColorAnimation { duration: Theme.cPress } }
                                 T { id: cn; anchors.centerIn: parent; text: li.r.count || ""; font.pixelSize: 10; font.weight: Font.DemiBold; color: li.ink2 } }
                 }
             }
             Item {
                 width: parent.width; height: 16
                 T { anchors.left: parent.left; width: parent.width - (tag.visible ? tag.width + 6 : 0); text: li.r.subject || qsTr("(sin asunto)"); font.pixelSize: 12 }
-                Rectangle { id: tag; visible: li.showBox && !!li.r.box; anchors.right: parent.right; y: 1; width: Math.min(96, tg.implicitWidth + 10); height: 14; radius: 4; color: li.lit ? Qt.rgba(1, 1, 1, 0.2) : Theme.toolFill; Behavior on color { ColorAnimation { duration: Theme.tPress } }
+                Rectangle { id: tag; visible: li.showBox && !!li.r.box; anchors.right: parent.right; y: 1; width: Math.min(96, tg.implicitWidth + 10); height: 14; radius: 4; color: li.lit ? Qt.rgba(1, 1, 1, 0.2) : Theme.toolFill; Behavior on color { ColorAnimation { duration: Theme.cPress } }
                             T { id: tg; anchors.centerIn: parent; width: Math.min(implicitWidth, 86); text: li.r.box || ""; font.pixelSize: 10; color: li.ink2 } }
             }
             T { width: parent.width; text: li.r.text || ""; font.pixelSize: 12; color: li.ink2; wrapMode: Text.Wrap; maximumLineCount: 2; lineHeight: 0.98 }

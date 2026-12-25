@@ -58,7 +58,7 @@ Item {
             // Resalte con el color de la tinta: blanco sobre fondos oscuros, negro sobre fondos claros (como macOS)
             color: bar.darkInk ? Qt.rgba(0, 0, 0, bi.open ? 0.12 : (ma.containsMouse ? 0.07 : 0))
                            : Qt.rgba(1, 1, 1, bi.open ? 0.22 : (ma.containsMouse ? 0.12 : 0))
-            Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+            Behavior on color { ColorAnimation { duration: Theme.cHover } }
         }
         MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; onClicked: bi.clicked(bi.mapToItem(bar, 0, 0).x) }
     }
@@ -152,7 +152,7 @@ Item {
             on: SystemStatus.micActive || SystemStatus.camActive
             w: Math.round(14 * bar.s)
             Rectangle { anchors.centerIn: parent; width: Math.round(7 * bar.s); height: width; radius: width / 2
-                        color: SystemStatus.camActive ? Theme.green : Theme.orange; Behavior on color { ColorAnimation { duration: Theme.tBase } } }
+                        color: SystemStatus.camActive ? Theme.green : Theme.orange; Behavior on color { ColorAnimation { duration: Theme.cBase } } }
         }
         // Concentración (luna) — visible cuando hay un modo activo o «No molestar»
         BarItem {
@@ -168,7 +168,7 @@ Item {
             Rectangle {
                 anchors.centerIn: parent
                 width: Math.round(22 * bar.s); height: Math.round(15 * bar.s); radius: Math.round(4 * bar.s); color: bar.ink
-                Text { anchors.centerIn: parent; text: Sway.layout; color: bar.darkInk ? "#FFFFFF" : "#101018"; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.font
+                Text { anchors.centerIn: parent; text: Sway.layout; color: bar.darkInk ? "#FFFFFF" : "#101018"; Behavior on color { ColorAnimation { duration: Theme.cPress } } font.family: Theme.font
                        font.pixelSize: Math.round(9.5 * bar.s); font.weight: Font.Black }
             }
         }
@@ -210,7 +210,7 @@ Item {
                             radius: Math.max(1, parent.radius - inset + 0.5)
                             Behavior on width { enabled: batItem.t === 1; NumberAnimation { duration: Theme.tSlower; easing: Theme.springSmooth } }
                             color: batItem.low ? Theme.red : bar.ink
-                            Behavior on color { enabled: batItem.t === 1 && !inkA.running; ColorAnimation { duration: Theme.tSlow } }
+                            Behavior on color { enabled: batItem.t === 1 && !inkA.running; ColorAnimation { duration: Theme.cSlow } }
                         }
                         Canvas {   // rayo de carga, con un fino recorte del color del fondo para que se lea sobre el relleno
                             opacity: SystemStatus.batteryCharging ? 1 : 0; visible: opacity > 0

@@ -40,7 +40,7 @@ Item {
                     readonly property bool main: index === 0 && !modelData.danger
                     width: col.width; height: 28; radius: 14
                     color: main ? (bm.pressed ? Theme.accentSelected : Theme.accent) : bm.pressed ? Theme.fillPressed : bm.containsMouse ? Theme.fillHover : Theme.tone(Qt.rgba(1, 1, 1, 0.12), Qt.rgba(0, 0, 0, 0.06))
-                    Behavior on color { ColorAnimation { duration: Theme.tPress } }
+                    Behavior on color { ColorAnimation { duration: Theme.cPress } }
                     Text { anchors.centerIn: parent; text: b.modelData.t; color: b.main ? "white" : b.modelData.danger ? Theme.red : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: b.main ? Font.DemiBold : Font.Normal }
                     MouseArea { id: bm; anchors.fill: parent; hoverEnabled: true; onClicked: s.pick(b.modelData.k) }
                     KeyFocus { name: b.modelData.t; onPress: s.pick(b.modelData.k) }

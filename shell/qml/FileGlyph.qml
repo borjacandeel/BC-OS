@@ -47,12 +47,12 @@ Item {
     // Con algo dentro asoman los papeles, como en macOS
     readonly property bool full: kind === "carpeta" && special === "" && path !== "" && Quick.folderHasItems(path)
 
-    Image {
+    FadeImage {
         anchors.centerIn: parent
         width: Math.min(root.width, root.height * 1.0); height: width
         source: root.special !== "" ? root.special : root.mimeIcon !== "" ? root.mimeIcon : "qrc:/BCShell/apps/" + (root.full ? "folder-full" : root.names[root.kind] || "text-x-generic") + ".svg"
         sourceSize: Qt.size(Math.round(width), Math.round(width))     // exacto (Qt lo multiplica por la escala): nítido y sin reescalar al desplazar
-        asynchronous: true         // el primer dibujo de cada icono va en otro hilo; los ya vistos salen al instante de la caché
+        // el primer dibujo de cada icono va en otro hilo; los ya vistos salen al instante de la caché
         fillMode: Image.PreserveAspectFit
         smooth: true
         mipmap: true

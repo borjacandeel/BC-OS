@@ -42,7 +42,7 @@ Rectangle {
                 Keys.onReturnPressed: card.launchSelected()
                 Keys.onDownPressed: card.selected = Math.min(card.results.length - 1, card.selected + 1)
                 Keys.onUpPressed: card.selected = Math.max(0, card.selected - 1)
-                Text { x: 2; visible: field.text.length === 0; anchors.verticalCenter: parent.verticalCenter
+                FieldHint { x: 2; anchors.verticalCenter: parent.verticalCenter
                        text: qsTr("Buscar aplicaciones"); color: Theme.textSecondary
                        font: field.font }
             }
@@ -58,11 +58,11 @@ Rectangle {
             delegate: Rectangle {
                 width: list.width; height: 52; radius: 12
                 color: index === card.selected ? Theme.accentSelected : (ma.containsMouse ? Qt.rgba(1, 1, 1, 0.07) : "transparent")
-                Image {
+                FadeImage {
                     visible: modelData.iconPath !== ""
                     x: 10; anchors.verticalCenter: parent.verticalCenter; width: 34; height: 34
                     source: modelData.iconPath !== "" ? Theme.app(modelData.iconPath) : ""
-                    sourceSize: Qt.size(68, 68); fillMode: Image.PreserveAspectFit; asynchronous: true
+                    sourceSize: Qt.size(68, 68); fillMode: Image.PreserveAspectFit
                 }
                 Rectangle {
                     visible: modelData.iconPath === ""

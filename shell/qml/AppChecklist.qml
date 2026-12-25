@@ -50,13 +50,13 @@ Item {
                 readonly property var md: ListView.view.map[k] || ({})
                 readonly property bool on: c.has(md)
                 width: ListView.view.width; height: 30
-                Rectangle { anchors.fill: parent; anchors.leftMargin: 4; anchors.rightMargin: 4; radius: 7; color: rm.pressed ? Theme.fillPressed : rm.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.tFast } } }
+                Rectangle { anchors.fill: parent; anchors.leftMargin: 4; anchors.rightMargin: 4; radius: 7; color: rm.pressed ? Theme.fillPressed : rm.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.cFast } } }
                 MouseArea { id: rm; anchors.fill: parent; hoverEnabled: true; onClicked: c.toggle(r.md) }
                 Rectangle {
                     id: bx
                     readonly property bool mid: c.some(r.md)
-                    x: r.md.deep ? 46 : 14; anchors.verticalCenter: parent.verticalCenter; width: 15; height: 15; radius: 4; color: r.on || mid ? Theme.accent : Theme.off(Theme.accent); border.width: 1; border.color: r.on || mid ? Theme.accent : Theme.textSecondary; Behavior on border.color { ColorAnimation { duration: Theme.tFast } }
-                    Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                    x: r.md.deep ? 46 : 14; anchors.verticalCenter: parent.verticalCenter; width: 15; height: 15; radius: 4; color: r.on || mid ? Theme.accent : Theme.off(Theme.accent); border.width: 1; border.color: r.on || mid ? Theme.accent : Theme.textSecondary; Behavior on border.color { ColorAnimation { duration: Theme.cFast } }
+                    Behavior on color { ColorAnimation { duration: Theme.cFast } }
                     Icon { anchors.centerIn: parent; name: "object-select-symbolic"; size: 11; color: "white"; opacity: r.on ? 1 : 0; scale: r.on ? 1 : 0.5; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSnappy } } }
                     Rectangle { anchors.centerIn: parent; width: 7; height: 1.5; radius: 1; color: "white"; opacity: bx.mid ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
                     KeyFocus { role: Accessible.CheckBox; on: r.on; name: r.md.cat ? Usage.catName(r.md.cat) : r.md.app ? r.md.app.name : ""; onPress: c.toggle(r.md) }

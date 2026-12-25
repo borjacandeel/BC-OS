@@ -15,10 +15,10 @@ Rectangle {
     signal toggled(bool v)
     width: Theme.gg ? 38 : 46; height: Theme.gg ? 22 : 28; radius: height / 2
     color: on ? (Theme.gg ? Theme.accent : "#34C759") : Theme.tone(Qt.rgba(1, 1, 1, 0.22), Qt.rgba(0, 0, 0, 0.12))
-    Behavior on color { ColorAnimation { duration: Theme.tFast } }
+    Behavior on color { ColorAnimation { duration: Theme.cFast } }
     // Tirador: al pulsar se estira hacia el centro, como el de macOS
     Rectangle { y: 2; x: sw.on ? sw.width - width - 2 : 2; width: (sw.height - 4) * (swM.pressed ? 1.3 : 1); height: sw.height - 4; radius: height / 2; color: "white"
-                border.width: Theme.lightUi ? 1 : 0; border.color: Qt.rgba(0, 0, 0, 0.15)
+                Rectangle { anchors.fill: parent; radius: parent.radius; color: "transparent"; border.width: 1; border.color: Theme.tone(Qt.rgba(0, 0, 0, 0), Qt.rgba(0, 0, 0, 0.15)); visible: border.color.a > 0 }      // encima: con borde propio, el tirador menguaba 1 px al pasar a claro
                 Behavior on x { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
                 Behavior on width { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } } }
     // Brillo breve al activarse (como las casillas y conmutadores de macOS)

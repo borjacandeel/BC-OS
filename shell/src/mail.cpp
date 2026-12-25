@@ -39,7 +39,7 @@ int MailList::indexOf(double k) const { for (int i = 0; i < m_l.size(); ++i) if 
 QVariantMap MailList::at(int i) const { if (i < 0 || i >= m_l.size()) return {}; QVariantMap m = data(index(i), Row).toMap(); m["key"] = double(key(m_l[i])); m["id"] = double(m_l[i].id); return m; }
 void MailList::touch() { m_known.clear(); if (!m_l.isEmpty()) emit dataChanged(index(0), index(int(m_l.size()) - 1), {Row}); }
 void MailList::set(const QList<MailThread> &l, bool group, bool reset) {
-    const int had = int(m_l.size()); if (reset || group != m_group || m_l.isEmpty()) { beginResetModel(); m_l = l; m_group = group; m_known.clear(); endResetModel(); if (had != m_l.size()) emit countChanged(); return; }
+    const int had = int(m_l.size()); if (reset || group != m_group) { beginResetModel(); m_l = l; m_group = group; m_known.clear(); endResetModel(); if (had != m_l.size()) emit countChanged(); return; }
     QSet<qint64> now; for (const MailThread &t : l) now << key(t);
     for (int i = int(m_l.size()) - 1; i >= 0;) { if (now.contains(key(m_l[i]))) { --i; continue; } int a = i; while (a > 0 && !now.contains(key(m_l[a - 1]))) --a; beginRemoveRows({}, a, i); for (int k = a; k <= i; ++k) m_known.remove(key(m_l[k])); m_l.remove(a, i - a + 1); endRemoveRows(); i = a - 1; }
     QSet<qint64> here; for (const MailThread &t : std::as_const(m_l)) here << key(t);
@@ -133,7 +133,8 @@ void Mail::setOnlyUnread(bool o) { if (o == m_only) return; m_only = o; rows(fal
 static void savePrefs(const std::function<void(QVariantMap &)> &f) { QVariantMap c = readJson(prefsFile()); f(c); QDir().mkpath(JsonStore::dir()); QFile x(prefsFile()); if (x.open(QIODevice::WriteOnly)) { x.write(QJsonDocument(QJsonObject::fromVariantMap(c)).toJson()); x.setPermissions(QFile::ReadOwner | QFile::WriteOwner); } }
 void Mail::setThreaded(bool t) { if (t == m_group) return; m_group = t; savePrefs([&](QVariantMap &c) { c["threaded"] = t; }); rows(true); emit boxChanged(); }
 void Mail::search(const QString &t, bool everywhere) {
-    const QString q = t.trimmed(); if (q == m_query && everywhere == m_everywhere) return; m_query = q; m_everywhere = everywhere; m_searching = 0; ++m_q; emit boxChanged(); rows(true);
+    const QString q = t.trimmed(); if (q == m_query && everywhere == m_everywhere) return; m_query = q; m_everywhere = everywhere; m_searching = 0; ++m_q; emit boxChanged(); rows(false);      // la lista se transforma: lo que no coincide se apaga y lo demás sube
+   
     if (q.size() >= 3 && !q.contains(':')) { QSet<QString> who; QVariantList b; for (const qint64 i : m_everywhere ? boxIds("todo") : boxIds(m_box)) { const MailBox x = m_s->box(i); if (x.use == "outbox") continue; b << double(i); who << x.account; } m_searching = m_p ? int(who.size()) : 0; for (const QString &a : std::as_const(who)) tell({{"c", "search"}, {"a", a}, {"text", q}, {"boxes", b}, {"q", m_q}}); } emit busyChanged();
 }
 void Mail::more() { if (m_query.isEmpty()) for (const qint64 b : boxIds(m_box)) if (m_s->box(b).first > 1) tell({{"c", "more"}, {"id", double(b)}}); }

@@ -51,7 +51,7 @@ Item {
                 Item {
                     width: 56; height: 56; anchors.horizontalCenter: parent.horizontalCenter
                     Rectangle { anchors.fill: parent; radius: 28; color: d.ok ? Theme.green : d.finger ? Qt.rgba(1, 0.22, 0.37, Theme.mix(0.18, 0.12)) : Theme.fill
-                                Behavior on color { ColorAnimation { duration: Theme.tBase } } }
+                                Behavior on color { ColorAnimation { duration: Theme.cBase } } }
                     Rectangle { opacity: d.finger ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                                 anchors.centerIn: parent; anchors.alignWhenCentered: false; width: 56 + 22 * pulse.v; height: width; radius: width / 2; color: "transparent"; border.width: 1.5; border.color: Qt.rgba(1, 0.22, 0.37, 0.55 * (1 - pulse.v)) }
                     QtObject { id: pulse; property real v: 0; NumberAnimation on v { running: d.finger && !Theme.reduced; from: 0; to: 1; duration: 1500; loops: Animation.Infinite; easing.type: Easing.OutCubic } }
@@ -81,7 +81,7 @@ Item {
                    Component.onCompleted: { shown = now; bad = d.hint !== "" }
                    onNowChanged: if (shown !== "" && !d.ok) tipSw.run(0)
                    text: shown
-                   color: bad ? Theme.red : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 11 } }
+                   color: bad ? Theme.red : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } font.family: Theme.fontFamily; font.pixelSize: 11 } }
             Desplegable { open: !d.finger && !d.ok; cut: false
             Rectangle {
                 width: parent.width; height: 28; radius: 8; color: Theme.tone(Qt.rgba(1, 1, 1, 0.08), "white")
@@ -91,7 +91,7 @@ Item {
                     id: pw; x: 10; width: parent.width - 40; anchors.verticalCenter: parent.verticalCenter; clip: true; focus: true; enabled: !d.ok
                     echoMode: TextInput.Password; passwordCharacter: "●"; color: Theme.textPrimary; selectionColor: Theme.accent; font.family: Theme.fontFamily; font.pixelSize: 13
                     inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
-                    Text { x: 3; visible: parent.text === ""; text: qsTr("Contraseña"); color: Theme.textSecondary; font: parent.font }
+                    FieldHint { x: 3; text: qsTr("Contraseña"); color: Theme.textSecondary; font: parent.font }
                     onAccepted: d.submit()
                     Keys.onEscapePressed: PolkitAgent.cancel()
                 }
@@ -106,7 +106,7 @@ Item {
                 signal clicked()
                 height: 30; radius: 15; opacity: enabled ? 1 : 0.45
                 color: main ? (bm.pressed ? Theme.accentSelected : Theme.accent) : bm.pressed ? Theme.fillPressed : bm.containsMouse ? Theme.fillHover : Theme.fill
-                Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                Behavior on color { ColorAnimation { duration: Theme.cHover } }
                 Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                 Text { anchors.centerIn: parent; text: bt.text; color: bt.main ? "white" : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Medium }
                 MouseArea { id: bm; anchors.fill: parent; hoverEnabled: true; onClicked: bt.clicked() }

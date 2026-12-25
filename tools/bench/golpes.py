@@ -8,11 +8,12 @@ bc-shell dibuja a paso fijo (1/60 s exacto por fotograma, BC_PASO): la misma esc
 Cada fotograma se divide en cuadros de 12 px. Es un golpe si una zona estaba quieta, cambia y vuelve a quedarse quieta en menos
 de 3 fotogramas (50 ms), o si en una animación un solo fotograma se lleva más del 55 % del cambio («salto»).
 
-Salida: una línea por golpe (ms, tipo, zona, escena) y golpesN.png con antes / después / 50 ms más tarde de cada uno.
+Salida: una línea por golpe (ms, tipo, zona, escena), los avisos de QML que hayan salido por el camino y golpesN.png con antes / después / 50 ms más tarde de cada uno.
     BC=<bc-shell>    binario        SIN=x,y,w,h;…    zonas que no se miran (un reloj)
     MIN=200    píxeles que tienen que cambiar    GUARDA=0-900    guardar esos milisegundos como imágenes
     BC_BURST_SIN=Nombre|…    lo que «explora» no toca        BC_BURST_ABRE=js    volver a abrir el panel tras cada Esc"""
-import fcntl, glob, os, signal, subprocess, sys, tempfile
+import fcntl, glob, os, re, signal, subprocess, sys, tempfile
+from collections import Counter
 import numpy as np
 from PIL import Image, ImageDraw
 
@@ -121,9 +122,20 @@ scenes.sort()
 def scene(t):
     s = [q for q in scenes if q[0] <= t * 1000 / 60 + 1]
     return s[-1][1] if s else ""
-print(f"{N} fotogramas de {W}×{H} · {len(hits)} golpes")
+# Lo que se teclea entra letra a letra, como en macOS: esos cambios pequeños, justo al teclear, se cuentan aparte
+keys = []
+for l in open(sys.argv[1]) if os.path.exists(sys.argv[1]) else []:
+    q = l.rstrip("\n").split(None, 2)
+    if len(q) > 2 and q[1] == "type": keys.append((int(q[0]), int(q[0]) + 110 * len(q[2]) + 60))
+    elif len(q) > 2 and q[1] == "key" and q[2] in ("Backspace", "Delete", "Return"): keys.append((int(q[0]), int(q[0]) + 60))
+def letter(h): return h[2][2] - h[2][0] <= 84 and h[2][3] - h[2][1] <= 72 and any(a <= h[0] * 1000 / 60 <= b for a, b in keys)
+typed = {i for i, h in enumerate(hits) if letter(h)}; letters = len(typed)
+hits = [h for i, h in enumerate(hits) if i not in typed]; cells = [c for i, c in enumerate(cells) if i not in typed]
+bad = Counter(re.sub(r"_\d+", "", l.strip()) for l in open(out + "/log.txt", errors="replace") if re.search(r"qrc:/|TypeError|ReferenceError|loop detected|Unable to assign", l))   # errores de QML durante el recorrido
+print(f"{N} fotogramas de {W}×{H} · {len(hits)} golpes · {len(bad)} avisos" + (f" · {letters} letras" if letters else ""))
 for i, (t, kind, (x0, y0, x1, y1), amount) in enumerate(hits):
     print(f"{i + 1:3d}  {t * 1000 / 60:6.0f} ms  {kind}  {x1 - x0:4d}×{y1 - y0:<4d} en {x0},{y0}  fuerza {amount:6.0f}  {scene(t)}")
+for l, k in bad.most_common(): print(f"  aviso ×{k}  {l[:220]}")
 for page in range(0, len(cells), 12):
     rows = cells[page:page + 12]; w = max(sum(c.width + 12 for c in r[2]) for r in rows) + 60; o = Image.new("RGB", (w, sum(r[2][0].height + 14 for r in rows)), (60, 60, 64)); y = 6; dr = ImageDraw.Draw(o)
     for i, (t, box, cs) in enumerate(rows):

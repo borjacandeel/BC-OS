@@ -124,7 +124,7 @@ AppWindow {
                     id: field; x: 32; width: parent.width - 44; anchors.verticalCenter: parent.verticalCenter
                     color: Theme.textPrimary; selectionColor: Theme.textSelection; selectedTextColor: color; font.family: Theme.fontFamily; font.pixelSize: 13; clip: true
                     onAccepted: if (text !== "") win.go("search")
-                    Text { x: 2; visible: !parent.text; text: qsTr("Buscar"); color: Theme.textSecondary; font: parent.font }
+                    FieldHint { x: 2; text: qsTr("Buscar"); color: Theme.textSecondary; font: parent.font }
                 }
             }
             Item { width: 1; height: 6 }
@@ -137,8 +137,8 @@ AppWindow {
                 opacity: Theme.edge(sideFlick, y, height)
                 readonly property bool on: win.section === sec
                 color: on ? Theme.tone(Qt.rgba(1, 1, 1, 0.13), Qt.rgba(0, 0, 0, 0.08)) : sm.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.14) : Theme.clear
-                Behavior on color { ColorAnimation { duration: Theme.tFast } }
-                Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: si.icon; size: 18; color: win.active ? Theme.accentText : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+                Behavior on color { ColorAnimation { duration: Theme.cFast } }
+                Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: si.icon; size: 18; color: win.active ? Theme.accentText : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
                 Text { x: 36; width: parent.width - 44; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: si.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
                 MouseArea { id: sm; anchors.fill: parent; onClicked: win.go(si.sec) }
                 KeyFocus { name: si.label; onPress: win.go(si.sec) }
@@ -179,13 +179,13 @@ AppWindow {
         Behavior on t { enabled: live.running; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
         width: Math.round(Math.max(72, g0.implicitWidth + 28) * (1 - t) + Math.max(72, g1.implicitWidth + 28) * t); height: 26; radius: 13
         color: onBanner ? Qt.rgba(1, 1, 1, 0.92) : Theme.gg ? Theme.tone(Qt.rgba(1, 1, 1, gbM.containsMouse ? 0.18 : 0.12), gbM.containsMouse ? "#E2E2E5" : "#EEEEF0") : Qt.rgba(1, 1, 1, gbM.containsMouse ? 0.18 : 0.12)
-        Behavior on color { ColorAnimation { duration: Theme.tFast } }
+        Behavior on color { ColorAnimation { duration: Theme.cFast } }
         opacity: win.working ? 0.5 : 1
         Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
         scale: gbM.pressed ? 0.94 : 1
         Behavior on scale { NumberAnimation { duration: Theme.tPress; easing.type: Easing.OutCubic } }
-        Word { id: g0; opacity: 1 - gb.t; text: qsTr("Obtener"); color: gb.onBanner ? "#0A64D6" : Theme.accentText; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
-        Word { id: g1; opacity: gb.t; text: qsTr("Quitar"); color: gb.onBanner ? "#3C3C43" : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+        Word { id: g0; opacity: 1 - gb.t; text: qsTr("Obtener"); color: gb.onBanner ? "#0A64D6" : Theme.accentText; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
+        Word { id: g1; opacity: gb.t; text: qsTr("Quitar"); color: gb.onBanner ? "#3C3C43" : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
         MouseArea { id: gbM; anchors.fill: parent; enabled: !win.working; hoverEnabled: true; onClicked: win.ask(gb.installed ? "remove" : "install", gb.pkg) }
         KeyFocus { name: gb.installed ? g1.text : g0.text; onPress: if (!win.working) win.ask(gb.installed ? "remove" : "install", gb.pkg) }
     }
@@ -274,7 +274,7 @@ AppWindow {
             EdgeFade { flick: list; visible: list.visible }
             visible: win.listed
             opacity: win.loading ? 0 : 1
-            Behavior on opacity { enabled: !win.loading; NumberAnimation { duration: Theme.tBase } }
+            Behavior on opacity { id: lf; NumberAnimation { duration: lf.targetValue > 0 ? Theme.tBase : Theme.tPress } }
             add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.tSlow; easing.type: Easing.OutQuad } }
             remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.tPress } }
             displaced: Transition { NumberAnimation { properties: "x,y"; duration: Theme.tSlow; easing: Theme.springSmooth } NumberAnimation { property: "opacity"; to: 1; duration: Theme.tFast } }

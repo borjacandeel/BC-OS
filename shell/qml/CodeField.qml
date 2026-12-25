@@ -29,8 +29,8 @@ Item {
                 readonly property bool has: ti.text.length > index
                 readonly property bool cur: ti.activeFocus && ti.text.length === index
                 width: 40; height: 46; radius: 10; color: Qt.rgba(c.ink.r, c.ink.g, c.ink.b, 0.07); border.width: cur ? 2 : 1; border.color: cur ? Theme.accent : Qt.rgba(c.ink.r, c.ink.g, c.ink.b, 0.14)
-                Behavior on border.color { ColorAnimation { duration: Theme.tFast } }
-                Rectangle { anchors.centerIn: parent; width: 12; height: 12; radius: 6; color: c.ink; scale: b.has ? 1 : 0; Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSnappy } } }
+                Behavior on border.color { ColorAnimation { duration: Theme.cFast } }
+                Rectangle { anchors.centerIn: parent; width: 12; height: 12; radius: 6; color: c.ink; scale: b.has ? 1 : 0; visible: scale > 0; Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSnappy } } }
             }
         }
     }

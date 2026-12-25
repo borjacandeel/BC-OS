@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Lo que el Qt nuevo (Arch) no admite y el de compilar aquí sí: que no llegue al repositorio [bc].
-  qml-nuevo.py            nombres «id:» que tapan los globales de JavaScript, y animaciones que al abrir usarían la duración de cerrar
+  qml-nuevo.py            nombres «id:» que tapan los globales de JavaScript, animaciones que al abrir usarían la
+                          duración de cerrar, motas a escala 0 y lo que cambiaría antes de apagarse
 Con BC_QMLCACHEGEN=<ruta> (el de Qt 6.10 o posterior) además compila cada .qml con él."""
 import os, pathlib, re, subprocess, sys, tempfile
 S = pathlib.Path(__file__).resolve().parent.parent
@@ -21,6 +22,43 @@ for f in sorted((S / 'qml').glob('*.qml')):
         while d: d += {'{': 1, '}': -1}.get(s[i], 0); i += 1
         for c in re.findall(r'(?:duration|easing(?:\.type)?):\s*(?:Theme\.\w+\()?([^?;{}]+?)\s*\?', s[m.start():i]):
             if not any(v in c for v in VALE): mal.append(f"{f.name}:{s[:m.start()].count(chr(10)) + 1}: la animación de «{m[1]}» elige con «{c}», que aún no ha cambiado: usar targetValue")
+# Qt 6.12: una animación en marcha cuya duración pasa a 0 muere sin avisar (Reloj y Música se quedaron en blanco): mínimo, 1 ms
+for f in sorted((S / 'qml').glob('*.qml')):
+    for n, l in enumerate(f.read_text().split('\n'), 1):
+        if f.name != 'Theme.qml' and re.search(r'ColorAnimation \{[^{}]*Theme\.t(?:Press|Fast|Base|Slow)\b', l): mal.append(f'{f.name}:{n}: color con Theme.tX: se queda parado al cambiar de claro a oscuro; usar Theme.cX')
+        if re.search(r'Theme\.(?:d|dur)\(Theme\.c[A-Z]', l): mal.append(f'{f.name}:{n}: Theme.cX ya va medida: envuelta en Theme.d() no llega a 0 al cambiar de tema')
+        if re.search(r'\bduration: (?:0\b(?!\.)|[^;{}]*[?:] ?0\b(?![.\d]))', l) or re.search(r'property int (?:dur|t)[A-Z]\w*: [^;/]*[?:] ?0\b', l): mal.append(f'{f.name}:{n}: duración 0: usar 1 (o Theme.d)')
+def bloque(s, i):
+    """el nivel propio del objeto que contiene la posición i, sin lo de sus hijos"""
+    d, a = 0, i
+    while a > 0:
+        a -= 1
+        if s[a] == '}': d += 1
+        elif s[a] == '{':
+            if d == 0: break
+            d -= 1
+    own, d = '', 0
+    for c in s[a + 1:]:
+        if c == '}':
+            if d == 0: break
+            d -= 1
+        elif c == '{': d += 1
+        elif d == 0: own += c
+    return own
+for f in sorted((S / 'qml').glob('*.qml')):
+    s = f.read_text(); linea = lambda i: s[:i].count(chr(10)) + 1
+    # A escala 0, el dibujo por software deja una mota de 1 px: hay que esconderlo («visible: scale > 0») o fundirlo
+    for m in re.finditer(r'\bscale: [^;\n{}]*\? *(?:0|[^:;\n{}]+: *0)(?![.\d])', s):
+        if not re.search(r'visible:[^;\n]*(?:scale|opacity)|\bopacity:', bloque(s, m.start())): mal.append(f'{f.name}:{linea(m.start())}: llega a escala 0 sin esconderse: añadir «visible: scale > 0»')
+    # Lo que un Swap cambia a su tiempo no puede estar atado a lo nuevo: cambiaría de golpe, antes de apagarse
+    for m in re.finditer(r'\bSwap \{', s):
+        d, i = 1, m.end()
+        while d: d += {'{': 1, '}': -1}.get(s[i], 0); i += 1
+        fuera = s[:m.start()] + s[i:]
+        for o, v in set(re.findall(r'(\w+)\.(\w+) = ', s[m.start():i])):
+            de = re.search(r'\bid: ' + o + r'\b', s); q = de and re.search(r'property \w+ ' + v + r': ([a-zA-Z_][^;\n]*)', bloque(s, de.start()))
+            if not q or re.match(r'(true|false|null|undefined|qsTr)\b', q[1]) or re.search(r'(?<![\w.=!<>])(?:' + o + r'\.)?' + v + r' = ', fuera): continue
+            mal.append(f'{f.name}: «{o}.{v}» lo cambia un Swap y está atado a «{q[1].split("//")[0].strip()}»: darle el valor al crear, no una atadura')
 gen = os.environ.get('BC_QMLCACHEGEN')
 if gen:
     with tempfile.TemporaryDirectory() as t:

@@ -35,7 +35,7 @@ Rectangle {
             onTextChanged: card.results = card.searching ? Apps.search(text) : []
             Keys.onEscapePressed: card.closeRequested()
             Keys.onReturnPressed: if (card.results.length > 0) card.launchApp(card.results[0].id, card.results[0].name)
-            Text { x: 2; visible: field.text.length === 0; anchors.verticalCenter: parent.verticalCenter
+            FieldHint { x: 2; anchors.verticalCenter: parent.verticalCenter
                    text: qsTr("Escribe aquí para buscar"); color: Theme.textSecondary; font: field.font }
         }
     }
@@ -53,7 +53,7 @@ Rectangle {
                     id: pc
                     required property var modelData
                     width: (card.width - 48 - 24) / 4; height: 96; radius: 12
-                    color: pma.pressed ? Theme.fillPressed : pma.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                    color: pma.pressed ? Theme.fillPressed : pma.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.cHover } }
                     AppIcon { kind: pc.modelData.kind; size: 48; anchors.horizontalCenter: parent.horizontalCenter; y: 10 }
                     Text { anchors.horizontalCenter: parent.horizontalCenter; y: 66; text: pc.modelData.name
                            color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
@@ -72,10 +72,10 @@ Rectangle {
         model: card.results
         delegate: Rectangle {
             width: list.width; height: 48; radius: 10
-            color: rma.pressed ? Theme.fillPressed : rma.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
-            Image { visible: modelData.iconPath !== ""; x: 8; anchors.verticalCenter: parent.verticalCenter; width: 32; height: 32
+            color: rma.pressed ? Theme.fillPressed : rma.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.cHover } }
+            FadeImage { visible: modelData.iconPath !== ""; x: 8; anchors.verticalCenter: parent.verticalCenter; width: 32; height: 32
                     source: modelData.iconPath !== "" ? Theme.app(modelData.iconPath) : ""; sourceSize: Qt.size(64, 64)
-                    fillMode: Image.PreserveAspectFit; asynchronous: true }
+                    fillMode: Image.PreserveAspectFit }
             Rectangle { visible: modelData.iconPath === ""; x: 8; anchors.verticalCenter: parent.verticalCenter; width: 32; height: 32; radius: 8
                         color: Qt.hsla((modelData.name.charCodeAt(0) * 37 % 360) / 360, 0.45, 0.42, 1)
                         Text { anchors.centerIn: parent; text: modelData.name.charAt(0).toUpperCase(); color: Theme.white
@@ -104,7 +104,7 @@ Rectangle {
                 model: [{ i: Icons.lock, a: "lock" }, { i: Icons.reboot, a: "reboot" }, { i: Icons.shutdown, a: "poweroff" }]
                 delegate: Rectangle {
                     required property var modelData
-                    width: 38; height: 38; radius: 10; color: bma.pressed ? Theme.fillPressed : bma.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                    width: 38; height: 38; radius: 10; color: bma.pressed ? Theme.fillPressed : bma.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.cHover } }
                     Icon { anchors.centerIn: parent; name: modelData.i; size: 20; color: Theme.textPrimary }
                     MouseArea { id: bma; anchors.fill: parent; hoverEnabled: true
                                 onClicked: { UiState.closePopups(); UiState.run(modelData.a === "lock" ? "bc:lock" : "bc:power:" + modelData.a) } }

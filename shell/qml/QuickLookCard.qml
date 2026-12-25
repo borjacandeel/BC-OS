@@ -63,7 +63,7 @@ Item {
     property real wholeT: sized ? 1 : 0                    // al redimensionar, las imágenes pequeñas pasan a llenar la ventana
     Behavior on wholeT { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic } }
     property color ink: full ? "white" : Theme.textPrimary
-    Behavior on ink { enabled: ql.t > 0.9; ColorAnimation { duration: Theme.tBase } }
+    Behavior on ink { enabled: ql.t > 0.9; ColorAnimation { duration: Theme.cBase } }
 
     // ---- Tamaño: el del contenido, sin pasar del 80 % de la pantalla; si se redimensiona, se queda ----
     readonly property real barH: 46
@@ -114,7 +114,7 @@ Item {
         // El contenido y la barra no pintan su propio fondo: eran rectángulos y tapaban las esquinas redondas de la ventana
         readonly property color paper: ql.grid ? Theme.windowBg : ql.kind === "texto" || ql.kind === "codigo" ? Theme.tone("#1E1E1E", "white") : ql.kind === "pdf" ? Theme.tone("#2A2A2C", "#E4E4E6") : Theme.windowBg
         color: ql.full && ql.media ? "black" : ready ? paper : Theme.windowBg; clip: true
-        Behavior on color { enabled: ql.t > 0.9; ColorAnimation { duration: Theme.tBase } }
+        Behavior on color { enabled: ql.t > 0.9; ColorAnimation { duration: Theme.cBase } }
         readonly property bool ready: ql.t > 0.97       // durante el zoom solo viaja lo imprescindible: va a la velocidad de la pantalla
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onWheel: (w) => w.accepted = true }
 
@@ -154,7 +154,7 @@ Item {
             // Reproducir (vídeo): con el reproductor del sistema
             Rectangle {
                 visible: ql.kind === "video" && opacity > 0; opacity: ql.inT; anchors.centerIn: parent; width: 72; height: 72; radius: 36
-                color: plM.pressed ? Qt.rgba(0, 0, 0, 0.72) : plM.containsMouse ? Qt.rgba(0, 0, 0, 0.62) : Qt.rgba(0, 0, 0, 0.5); Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                color: plM.pressed ? Qt.rgba(0, 0, 0, 0.72) : plM.containsMouse ? Qt.rgba(0, 0, 0, 0.62) : Qt.rgba(0, 0, 0, 0.5); Behavior on color { ColorAnimation { duration: Theme.cHover } }
                 border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.35)
                 Icon { anchors.centerIn: parent; anchors.horizontalCenterOffset: 2; name: "media-playback-start-symbolic"; size: 30; color: "white" }
                 MouseArea { id: plM; anchors.fill: parent; hoverEnabled: true; onClicked: ql.opened(ql.path) }
@@ -235,7 +235,7 @@ Item {
                 required property string modelData
                 readonly property var inf: Files.infoForPath(modelData)
                 width: idx.cellWidth; height: idx.cellHeight
-                Rectangle { anchors.fill: parent; anchors.margins: 4; radius: 10; color: im.pressed ? Theme.fillPressed : im.containsMouse || ql.index === ic.index ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } } }
+                Rectangle { anchors.fill: parent; anchors.margins: 4; radius: 10; color: im.pressed ? Theme.fillPressed : im.containsMouse || ql.index === ic.index ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.cHover } } }
                 Image { id: ith; anchors.horizontalCenter: parent.horizontalCenter; y: 14; width: parent.width - 32; height: 92; fillMode: Image.PreserveAspectFit; asynchronous: true; sourceSize: Qt.size(256, 256)
                         source: ic.inf.kind === "imagen" ? Quick.mini(ic.modelData) : ""; opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
                 FileGlyph { opacity: 1 - ith.opacity; visible: opacity > 0; anchors.horizontalCenter: parent.horizontalCenter; y: 20; width: 80; height: 80; kind: ic.inf.kind || "archivo"; path: ic.modelData }

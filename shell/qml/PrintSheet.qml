@@ -68,7 +68,7 @@ FileSheet {
         anchors.verticalCenter: parent ? parent.verticalCenter : undefined
         width: ct.width + 26; height: 24
         Lbl { id: ct; anchors.verticalCenter: parent.verticalCenter; text: ch.shown; width: Math.min(implicitWidth, 190); elide: Text.ElideMiddle }
-        Rectangle { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20; radius: 10; color: chm.pressed ? Theme.fillPressed : chm.containsMouse ? Theme.fillHover : Theme.tileFill; Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+        Rectangle { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20; radius: 10; color: chm.pressed ? Theme.fillPressed : chm.containsMouse ? Theme.fillHover : Theme.tileFill; Behavior on color { ColorAnimation { duration: Theme.cHover } }
                     Icon { anchors.centerIn: parent; name: "pan-up-down-symbolic"; size: 14; color: Theme.textPrimary } }
         MouseArea { id: chm; anchors.fill: parent; anchors.margins: -4; hoverEnabled: true; onClicked: ch.pop() }
         KeyFocus { radius: 8; role: Accessible.ComboBox; name: ch.shown; onPress: ch.pop() }
@@ -80,7 +80,7 @@ FileSheet {
         signal toggled(bool v)
         width: 38; height: 22; radius: 11; anchors.verticalCenter: parent ? parent.verticalCenter : undefined; opacity: enabled ? 1 : 0.38; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
         color: on ? Theme.accent : Theme.tone(Qt.rgba(1, 1, 1, 0.22), Qt.rgba(0, 0, 0, 0.12))
-        Behavior on color { ColorAnimation { duration: Theme.tFast } }
+        Behavior on color { ColorAnimation { duration: Theme.cFast } }
         Rectangle { y: 2; x: tg.on ? tg.width - width - 2 : 2; width: 18; height: 18; radius: 9; color: "white"; Behavior on x { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } } }
         MouseArea { anchors.fill: parent; enabled: tg.enabled; onClicked: tg.toggled(!tg.on) }
         KeyFocus { role: Accessible.CheckBox; on: tg.on; name: tg.name; onPress: tg.toggled(!tg.on) }
@@ -123,7 +123,7 @@ FileSheet {
                 id: ar
                 property string icon; property bool can; property string name; signal go()
                 width: 24; height: 24; radius: 12; color: arm.pressed && can ? Theme.fillPressed : arm.containsMouse && can ? Theme.fillHover : Theme.off(Theme.fillHover); opacity: can ? 1 : 0.35
-                Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } } Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                Behavior on color { ColorAnimation { duration: Theme.cHover } } Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                 Icon { anchors.centerIn: parent; name: ar.icon; size: 16; color: Theme.textPrimary }
                 MouseArea { id: arm; anchors.fill: parent; hoverEnabled: true; onClicked: if (ar.can) ar.go() }
                 KeyFocus { name: ar.name; onPress: if (ar.can) ar.go() }
@@ -161,7 +161,7 @@ FileSheet {
                 }
             }
             Desplegable { id: tail; open: now !== ""
-            Lbl { width: parent.width; leftPadding: 12; rightPadding: 12; wrapMode: Text.WordWrap; font.pixelSize: 12; color: ps.problem !== "" ? Theme.red : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } }
+            Lbl { width: parent.width; leftPadding: 12; rightPadding: 12; wrapMode: Text.WordWrap; font.pixelSize: 12; color: ps.problem !== "" ? Theme.red : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } }
                   Binding on text { when: tail.now !== ""; value: tail.now; restoreMode: Binding.RestoreNone } }
             readonly property string now: ps.problem !== "" ? ps.problem : ps.sending ? qsTr("Enviando a la impresora…") : !Printers.list.length ? qsTr("No hay ninguna impresora. Puedes guardarlo como PDF o añadir una en Ajustes ▸ Impresoras.") : "" }
         }

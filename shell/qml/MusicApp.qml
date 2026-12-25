@@ -60,7 +60,7 @@ AppWindow {
                     id: ct
                     required property var modelData
                     width: 38; height: parent.height
-                    Rectangle { anchors.centerIn: parent; width: 34; height: 30; radius: 15; color: cta.pressed ? Theme.fillPressed : Theme.fillHover; Behavior on color { ColorAnimation { duration: Theme.tPress } } opacity: cta.containsMouse ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
+                    Rectangle { anchors.centerIn: parent; width: 34; height: 30; radius: 15; color: cta.pressed ? Theme.fillPressed : Theme.fillHover; Behavior on color { ColorAnimation { duration: Theme.cPress } } opacity: cta.containsMouse ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
                     IconFade { anchors.centerIn: parent; name: ct.modelData.a !== "toggle" ? ct.modelData.i : Music.playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic"; color: Theme.textPrimary; size: ct.modelData.a === "toggle" ? 22 : 17 }
                     MouseArea { id: cta; anchors.fill: parent; hoverEnabled: true
                                 onClicked: ct.modelData.a === "toggle" ? Music.toggle() : (ct.modelData.a === "next" ? Music.next() : Music.previous()) }
@@ -100,7 +100,7 @@ AppWindow {
                 cursorDelegate: TextCursor {}
                 id: search; x: 32; width: parent.width - 44; anchors.verticalCenter: parent.verticalCenter; color: Theme.textPrimary
                         font.family: Theme.fontFamily; font.pixelSize: 13; clip: true; onTextChanged: win.query = text
-                        Text { x: 2; visible: !parent.text; text: qsTr("Buscar"); color: Theme.textSecondary; font: parent.font } }
+                        FieldHint { x: 2; text: qsTr("Buscar"); color: Theme.textSecondary; font: parent.font } }
         }
     ]
 
@@ -116,8 +116,8 @@ AppWindow {
                 Rectangle {
                     required property var modelData
                     width: parent.width; height: 32; radius: 8; color: win.section === modelData.k ? Theme.tileFill : Theme.off(Theme.tileFill)
-                    Behavior on color { ColorAnimation { duration: Theme.tFast } }
-                    Icon { x: 9; anchors.verticalCenter: parent.verticalCenter; name: modelData.i; size: 16; color: win.active ? win.red : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+                    Behavior on color { ColorAnimation { duration: Theme.cFast } }
+                    Icon { x: 9; anchors.verticalCenter: parent.verticalCenter; name: modelData.i; size: 16; color: win.active ? win.red : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
                     Text { x: 34; anchors.verticalCenter: parent.verticalCenter; text: modelData.t; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
                     MouseArea { anchors.fill: parent; onClicked: { win.section = modelData.k; win.album = null } }
                 }
@@ -155,8 +155,8 @@ AppWindow {
                     readonly property var cells: [modelData.title, modelData.artist, modelData.album]
                     width: songs.width; height: 28; radius: 6
                     color: cur ? Qt.rgba(0.98, 0.18, 0.28, 0.18) : index % 2 ? Theme.tileFill : Theme.off(Theme.tileFill)
-                    Behavior on color { enabled: !songs.moving; ColorAnimation { duration: Theme.tBase } }
-                    Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: Music.playing ? "♪" : "‖"; opacity: sg.cur ? 1 : 0; visible: opacity > 0; Behavior on opacity { enabled: !songs.moving; NumberAnimation { duration: Theme.tFast } } color: win.red; font.pixelSize: 12 }
+                    Behavior on color { enabled: !songs.moving; ColorAnimation { duration: Theme.cBase } }
+                    TextFade { x: 8; anchors.verticalCenter: parent.verticalCenter; text: Music.playing ? "♪" : "‖"; opacity: sg.cur ? 1 : 0; visible: opacity > 0; Behavior on opacity { enabled: !songs.moving; NumberAnimation { duration: Theme.tFast } } color: win.red; font: Qt.font({ pixelSize: 12 }) }
                     Row {
                         anchors.verticalCenter: parent.verticalCenter
                         Repeater { model: [0.45, 0.27, 0.28]        // fijo: al reutilizar la fila solo cambia el texto
@@ -196,7 +196,7 @@ AppWindow {
                 width: shelf.cellWidth; height: shelf.cellHeight
                 CoverArt { id: ca; width: card.w; height: card.w; artist: win.sec === "artists"; radius: artist ? card.w / 2 : 10; path: card.modelData.songs[0].path; name: card.modelData.name
                            scale: cm.pressed ? 0.98 : 1; Behavior on scale { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic } } }
-                Rectangle { visible: !ca.artist; width: card.w; height: card.w; radius: 10; color: Qt.rgba(0, 0, 0, cm.pressed ? 0.25 : cm.containsMouse || pm.containsMouse ? 0.14 : 0); border.width: 1; border.color: Theme.hairline; Behavior on color { ColorAnimation { duration: Theme.tFast } } }
+                Rectangle { visible: !ca.artist; width: card.w; height: card.w; radius: 10; color: Qt.rgba(0, 0, 0, cm.pressed ? 0.25 : cm.containsMouse || pm.containsMouse ? 0.14 : 0); border.width: 1; border.color: Theme.hairline; Behavior on color { ColorAnimation { duration: Theme.cFast } } }
                 Text { y: card.w + 7; width: card.w; elide: Text.ElideRight; horizontalAlignment: ca.artist ? Text.AlignHCenter : Text.AlignLeft; text: card.modelData.name; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.DemiBold }
                 Text { y: card.w + 25; width: card.w; elide: Text.ElideRight; horizontalAlignment: ca.artist ? Text.AlignHCenter : Text.AlignLeft; text: card.modelData.sub; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                 MouseArea { id: cm; width: card.w; height: card.w + 40; hoverEnabled: true; onClicked: win.album = card.modelData }
@@ -219,7 +219,7 @@ AppWindow {
             OverlayScroll { flick: tracks }
             header: Item {
                 width: tracks.width - 20; height: 248
-                Rectangle { y: 8; width: 28; height: 28; radius: 14; color: bk.pressed ? Theme.fillPressed : bk.containsMouse ? Theme.fillHover : Theme.toolFill; border.width: 1; border.color: Theme.toolRim; Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                Rectangle { y: 8; width: 28; height: 28; radius: 14; color: bk.pressed ? Theme.fillPressed : bk.containsMouse ? Theme.fillHover : Theme.toolFill; border.width: 1; border.color: Theme.toolRim; Behavior on color { ColorAnimation { duration: Theme.cFast } }
                             Icon { anchors.centerIn: parent; name: Icons.chevronLeft; size: 16; color: Theme.textPrimary }
                             Accessible.role: Accessible.Button; Accessible.name: qsTr("Atrás")
                             MouseArea { id: bk; anchors.fill: parent; hoverEnabled: true; onClicked: win.album = null } }
@@ -243,11 +243,11 @@ AppWindow {
                 required property int index
                 readonly property bool on: modelData.i === Music.current
                 width: tracks.width - 20; height: 40; radius: 8; color: tm.containsMouse ? Theme.tileFill : Theme.off(Theme.tileFill)
-                Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                Behavior on color { ColorAnimation { duration: Theme.cFast } }
                 Line { x: 46; width: parent.width - 58; visible: tr.index > 0 }
                 Text { width: 32; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: tr.index + 1; opacity: tr.on ? 0 : 1; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 13 }
                 Text { width: 32; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: Music.playing ? "♪" : "‖"; opacity: tr.on ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } color: win.red; font.family: Theme.fontFamily; font.pixelSize: 13 }
-                TextFade { align: Text.AlignLeft; x: 46; width: parent.width - x - 14 - (al.visible ? al.width + 12 : 0); anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: tr.modelData.title; color: tr.on ? win.red : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tFast } } font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: tr.on ? Font.DemiBold : Font.Normal }
+                TextFade { align: Text.AlignLeft; x: 46; width: parent.width - x - 14 - (al.visible ? al.width + 12 : 0); anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: tr.modelData.title; color: tr.on ? win.red : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.cFast } } font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: tr.on ? Font.DemiBold : Font.Normal }
                 Text { id: al; visible: win.sec === "artists"; anchors.right: parent.right; anchors.rightMargin: 14; width: Math.min(implicitWidth, parent.width * 0.4); anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: tr.modelData.album; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                 MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; onDoubleClicked: win.playGroup(win.alb, tr.index) }
             }

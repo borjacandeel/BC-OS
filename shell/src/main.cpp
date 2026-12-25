@@ -214,7 +214,7 @@ int main(int argc, char *argv[]) {
     qmlRegisterSingletonType<Dictation>("BCShell", 1, 0, "Dictation", [](QQmlEngine *, QJSEngine *) { return new Dictation; });
     qmlRegisterSingletonType<MailWatch>("BCShell", 1, 0, "MailWatch", [](QQmlEngine *, QJSEngine *) { return new MailWatch; });
     qmlRegisterType<HtmlView>("BCShell", 1, 0, "HtmlView");
-    qmlRegisterType<RichEdit>("BCShell", 1, 0, "RichEdit");
+    qmlRegisterType<RichEdit>("BCShell", 1, 0, "RichEdit"); qmlRegisterType<NoteTitle>("BCShell", 1, 0, "NoteTitle");
     qmlRegisterType<GenieItem>("BCShell", 1, 0, "GenieItem");
     qmlRegisterType<MiniMonthItem>("BCShell", 1, 0, "MiniMonthItem");
     qmlRegisterType<GenieMesh>("BCShell", 1, 0, "GenieMesh");   // genio en la GPU

@@ -82,7 +82,7 @@ void Peek::load(const QString &path) {
 }
 static QString b64(const QString &p) { return QString::fromLatin1(p.toUtf8().toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals)); }
 QString Peek::page(const QString &path, int n) { return QStringLiteral("image://vista/pdf/%1/%2").arg(n).arg(b64(path)); }
-QString Peek::image(const QString &path, qreal r) { return QStringLiteral("image://vista/imagen/%1/%2").arg(int(r * 100000)).arg(b64(path)); }
+QString Peek::image(const QString &path, qreal r, qint64 stamp) { return QStringLiteral("image://vista/imagen/%1/%2").arg(int(r * 100000)).arg(b64(path)) + (stamp ? QStringLiteral("/%1").arg(stamp) : QString()); }
 QString Peek::frame(const QString &path) { return QStringLiteral("image://vista/video/0/%1").arg(b64(path)); }
 
 void Peek::play(const QString &path) {
@@ -103,7 +103,7 @@ void Peek::stop() {
 }
 
 QImage PeekProvider::requestImage(const QString &id, QSize *size, const QSize &req) {
-    const QString kind = id.section('/', 0, 0), path = QString::fromUtf8(QByteArray::fromBase64(id.section('/', 2).toLatin1(), QByteArray::Base64UrlEncoding));
+    const QString kind = id.section('/', 0, 0), path = QString::fromUtf8(QByteArray::fromBase64(id.section('/', 2, 2).toLatin1(), QByteArray::Base64UrlEncoding));
     const int n = id.section('/', 1, 1).toInt(), w = qBound(64, req.width() > 0 ? req.width() : 1200, 2400);
     QImage im;
     if (path.startsWith('/')) {

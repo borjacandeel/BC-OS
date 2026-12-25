@@ -74,7 +74,7 @@ FocusScope {
     opacity: enabled ? 1 : 0.5; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
     Rectangle {
         anchors.fill: parent; radius: 7; color: ma.containsMouse || w.activeFocus ? Theme.fillHover : Theme.off(Theme.fillHover)
-        Behavior on color { ColorAnimation { duration: Theme.tPress } }
+        Behavior on color { ColorAnimation { duration: Theme.cPress } }
     }
     Row {
         id: row
@@ -89,8 +89,8 @@ FocusScope {
                 Rectangle {
                     readonly property bool on: w.activeFocus && w.at === pt.index
                     anchors.verticalCenter: parent.verticalCenter; width: tx.implicitWidth + 4; height: 18; radius: 4; color: on ? Theme.accent : Theme.off(Theme.accent)
-                    Behavior on color { ColorAnimation { duration: Theme.tPress } }
-                    TabularText { id: tx; anchors.centerIn: parent; text: w.show(pt.modelData); color: parent.on ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 13 }
+                    Behavior on color { ColorAnimation { duration: Theme.cPress } }
+                    TabularText { id: tx; anchors.centerIn: parent; text: w.show(pt.modelData); color: parent.on ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.cPress } } font.family: Theme.fontFamily; font.pixelSize: 13 }
                 }
                 Text { visible: pt.index < w.parts.length - 1; anchors.verticalCenter: parent.verticalCenter; text: w.time ? (w.parts[pt.index + 1] === "a" ? " " : ":") : "/"; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 13 }
             }

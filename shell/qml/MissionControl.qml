@@ -161,10 +161,10 @@ Item {
                             x: (modelData.decoX - mc.origin.x) * u; y: (modelData.decoY - mc.origin.y) * u
                             width: Math.max(px(6), modelData.rectW * u); height: Math.max(px(4), modelData.rectH * u)
                             radius: px(3); color: Theme.windowBg; border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.18)
-                            Image {
+                            FadeImage {
                                 readonly property var info: Apps.infoFor(parent.modelData.appId)
                                 anchors.centerIn: parent; width: Math.min(px(18), parent.height * 0.7); height: width
-                                smooth: true; mipmap: true; sourceSize: Qt.size(64, 64); asynchronous: true
+                                smooth: true; mipmap: true; sourceSize: Qt.size(64, 64)
                                 source: Theme.app(info.iconPath || ":/BCShell/apps/application-default.svg")
                                 LiveIcon { anchors.fill: parent; appId: parent.parent.modelData.appId }      // día y hora de ahora
                             }
@@ -172,7 +172,7 @@ Item {
                     }
                   }
                     Rectangle { anchors.fill: parent; radius: px(8); color: "transparent"; border.width: 1; border.color: Qt.rgba(1, 1, 1, spMa.containsMouse ? 0.6 : 0.3)
-                                Behavior on border.color { ColorAnimation { duration: Theme.d(Theme.durHover) } } }
+                                Behavior on border.color { ColorAnimation { duration: Theme.cHover } } }
                     Rectangle { anchors.fill: parent; radius: px(8); color: "transparent"; border.width: px(3); border.color: "white"
                                 opacity: sp.modelData.focused || spDrop.containsDrag ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
                     DropArea { id: spDrop; anchors.fill: parent; keys: ["bc-window"]
@@ -187,7 +187,7 @@ Item {
         // Añadir escritorio
         Rectangle {
             width: px(56); height: Math.round(px(192) * UiState.sh / UiState.sw); radius: px(8); color: Qt.rgba(1, 1, 1, addMa.pressed ? 0.30 : addMa.containsMouse || addDrop.containsDrag ? 0.22 : 0.12)
-            Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+            Behavior on color { ColorAnimation { duration: Theme.cHover } }
             Text { anchors.centerIn: parent; text: "+"; color: "white"; font.pixelSize: px(30); font.weight: Font.Light }
             // Soltar una ventana aquí crea un escritorio nuevo con ella (como arrastrarla arriba en macOS)
             DropArea { id: addDrop; anchors.fill: parent; keys: ["bc-window"]

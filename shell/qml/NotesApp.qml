@@ -28,7 +28,7 @@ AppWindow {
     }
     // `current` es la elegida en la lista; `shown`, la que está escrita en el editor (llega tras un fundido corto)
     property string shown: ""
-    function open(id) { current = id; if (shown === id) load(); else sw.run(0) }
+    function open(id) { current = id; if (shown === id) saveNow(); else sw.run(0) }
     function load() {
         saveNow()
         const other = shown !== current
@@ -81,7 +81,7 @@ AppWindow {
                 cursorDelegate: TextCursor {}
                 id: q; x: 32; width: parent.width - 44; anchors.verticalCenter: parent.verticalCenter; color: Theme.textPrimary
                         font.family: Theme.fontFamily; font.pixelSize: 13; clip: true; onTextChanged: win.query = text
-                        Text { x: 2; visible: !parent.text; text: qsTr("Buscar"); color: Theme.textSecondary; font: parent.font } }
+                        FieldHint { x: 2; text: qsTr("Buscar"); color: Theme.textSecondary; font: parent.font } }
         }
     ]
 
@@ -102,8 +102,8 @@ AppWindow {
                     required property var modelData
                     width: parent.width; height: 32; radius: 8
                     color: win.folder === modelData.k ? Theme.tileFill : fm.containsMouse ? Qt.rgba(0.5, 0.5, 0.5, 0.08) : Theme.clear
-                    Behavior on color { ColorAnimation { duration: Theme.tFast } }
-                    Icon { x: 9; anchors.verticalCenter: parent.verticalCenter; name: modelData.i; size: 16; color: win.active ? win.amber : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+                    Behavior on color { ColorAnimation { duration: Theme.cFast } }
+                    Icon { x: 9; anchors.verticalCenter: parent.verticalCenter; name: modelData.i; size: 16; color: win.active ? win.amber : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
                     Text { x: 34; anchors.verticalCenter: parent.verticalCenter; text: modelData.t; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; width: parent.width - 34 - fc.implicitWidth - 16; elide: Text.ElideRight }
                     Text { id: fc; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData.n; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                     MouseArea { id: fm; anchors.fill: parent; hoverEnabled: true; onClicked: win.pick(modelData.k) }
@@ -113,7 +113,7 @@ AppWindow {
         Rectangle {
             anchors.bottom: parent.bottom; anchors.bottomMargin: 12; x: 12; width: nf.implicitWidth + 30; height: 26; radius: 8
             color: nfm.pressed ? Theme.fillHover : nfm.containsMouse ? Theme.tileFill : Theme.clear
-            Behavior on color { ColorAnimation { duration: Theme.tFast } }
+            Behavior on color { ColorAnimation { duration: Theme.cFast } }
             Text { id: nf; anchors.centerIn: parent; text: "⊕  " + qsTr("Nota nueva"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
             MouseArea { id: nfm; anchors.fill: parent; hoverEnabled: true; onClicked: win.newNote() }
         }
@@ -135,15 +135,15 @@ AppWindow {
                 readonly property var modelData: noteList.map[k]
                 width: ListView.view.width; height: 62; radius: 8
                 color: modelData.id === win.current ? (win.active ? win.picked : Theme.tileFill) : Theme.off(win.picked)
-                Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                Behavior on color { ColorAnimation { duration: Theme.cFast } }
                 readonly property color ink: modelData.id === win.current && win.active ? Theme.tone("white", Theme.ink) : Theme.textPrimary
                 Column {
                     x: 12; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 24; spacing: 2
-                    Text { text: modelData.title; color: parent.parent.ink; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold; width: parent.width; elide: Text.ElideRight }
+                    TextFade { text: modelData.title; color: parent.parent.ink; font: Qt.font({ family: Theme.fontFamily, pixelSize: 13, weight: Font.Bold }); align: Text.AlignLeft; width: parent.width; elide: Text.ElideRight }
                     Row {
                         spacing: 8; width: parent.width
                         Text { text: modelData.date; color: parent.parent.parent.ink; opacity: 0.8; font.family: Theme.fontFamily; font.pixelSize: 12 }
-                        Text { text: modelData.snippet || qsTr("Sin texto adicional"); color: parent.parent.parent.ink; opacity: 0.6; font.family: Theme.fontFamily; font.pixelSize: 12; width: parent.width - 70; elide: Text.ElideRight }
+                        TextFade { text: modelData.snippet || qsTr("Sin texto adicional"); color: parent.parent.parent.ink; opacity: 0.6; font: Qt.font({ family: Theme.fontFamily, pixelSize: 12 }); align: Text.AlignLeft; width: parent.width - 70; elide: Text.ElideRight }
                     }
                 }
                 MouseArea { anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton
@@ -177,6 +177,7 @@ AppWindow {
             textFormat: TextEdit.RichText
             onTextChanged: if (!win.loading && activeFocus) { win.dirty = true; autosave.restart() }
         }
+        NoteTitle { document: editor.textDocument; size: win.noteSize + 8 }
         EmptyState { shown: win.shown === ""; x: (flick.width - width) / 2; y: (flick.height - height) / 2 - 20; icon: "document-edit-symbolic"; title: qsTr("Ninguna nota seleccionada") }
         // Resaltado amarillo de las coincidencias de la búsqueda (como macOS); la actual da un pequeño salto
         Repeater {
@@ -190,7 +191,7 @@ AppWindow {
                 width: (b.y === a.y ? b.x - a.x : editor.width - a.x) + 4; height: a.height + 2; radius: 4
                 z: -1
                 color: index === find.cur ? Theme.tone("#B27D00", Theme.yellow) : Qt.rgba(1, 0.84, 0.04, 0.38)     // con contraste para la letra
-                Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                Behavior on color { ColorAnimation { duration: Theme.cFast } }
                 scale: 1
                 SequentialAnimation on scale {
                     running: index === find.cur
@@ -233,7 +234,7 @@ AppWindow {
         width: 250; height: 30; radius: height / 2
         color: Theme.tone(Qt.rgba(0.17, 0.17, 0.19, 0.96), Qt.rgba(1, 1, 1, 0.96))
         border.width: 1; border.color: findIn.activeFocus ? Theme.accent : Theme.separator
-        Behavior on border.color { ColorAnimation { duration: Theme.tFast } }
+        Behavior on border.color { ColorAnimation { duration: Theme.cFast } }
         TextInput {
             cursorDelegate: TextCursor {}
             id: findIn
@@ -243,7 +244,7 @@ AppWindow {
             onTextChanged: { find.query = text; find.update() }
             Keys.onReturnPressed: (e) => find.step((e.modifiers & Qt.ShiftModifier) ? -1 : 1)
             Keys.onEscapePressed: { find.open = false; find.query = ""; find.matches = []; editor.forceActiveFocus() }
-            Text { visible: !findIn.text; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Buscar en la nota")
+            FieldHint { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Buscar en la nota")
                    color: Theme.textSecondary; font: findIn.font }
         }
         Text { anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
@@ -316,7 +317,7 @@ AppWindow {
                   Text { text: qsTr("Buscando…"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 13 } }
             Text { visible: win.dictState !== "busy"; opacity: visible ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
                    width: parent.width; wrapMode: Text.Wrap; lineHeight: 1.15
-                   color: win.dictState === "ok" ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 13
+                   color: win.dictState === "ok" ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } font.family: Theme.fontFamily; font.pixelSize: 13
                    text: win.dictState === "ok" ? win.dictText : win.dictState === "error" ? qsTr("No se pudo consultar el diccionario (sin conexión).")
                          : qsTr("No hay ninguna definición para «%1».").arg(win.dictWord) }
             Line { width: parent.width; color: Theme.separator }

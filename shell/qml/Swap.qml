@@ -23,26 +23,31 @@ Item {
     onTargetChanged: if (target) { tr.x = tr.y = 0; target.transform = [tr] }
     function end() { leave.stop(); enter.stop(); waiting = false; tr.x = tr.y = 0; if (target) target.opacity = 1 }
 
+    // Al crear la ventana (Qt 6.12 ya avisa del primer valor de cada propiedad) no hay nada que apagar: se pone y ya está.
+    property bool ready: false
+    Component.onCompleted: ready = true
     function run(d) {
         dir = d || 0
-        if (Theme.reduced || !target) { change(); return }
+        if (!ready || Theme.reduced || !target) { change(); return }
         if (waiting) { changing = true; swap(); changing = false; return }
         enter.stop()
-        if (!leave.running) leave.start()
+        if (!leave.running) { ms = Theme.tPress; leave.start() }
     }
     function now(d) { if (target) { leave.stop(); enter.stop(); dir = d || 0; target.opacity = 0; change() } }     // cambia ya; solo entra lo nuevo
-    function change() { changing = true; swap(); changing = false; if (busy) { target.opacity = 0; waiting = true } else come() }
+    function change() { changing = true; swap(); changing = false; if (busy && target) { target.opacity = 0; waiting = true } else come() }
     function come() {
         waiting = false
+        if (!ready || !target) { end(); return }
         tr.x = vertical ? 0 : shift * dir; tr.y = vertical ? shift * dir : 0
         if (Theme.reduced) { tr.x = tr.y = 0; target.opacity = 1 } else enter.start()
     }
     onBusyChanged: if (!busy && waiting) come()
+    property int ms: 90                 // fija mientras dura: si cambiase a 0 a medias, en Qt 6.12 no acabaría nunca
     ParallelAnimation {
         id: leave
         onFinished: sw.change()
-        NumberAnimation { target: sw.target; property: "opacity"; to: 0; duration: Theme.tPress }
-        NumberAnimation { target: tr; property: sw.vertical ? "y" : "x"; to: -sw.shift * sw.dir * 0.6; duration: Theme.tPress; easing.type: Easing.InQuad }
+        NumberAnimation { target: sw.target; property: "opacity"; to: 0; duration: sw.ms }
+        NumberAnimation { target: tr; property: sw.vertical ? "y" : "x"; to: -sw.shift * sw.dir * 0.6; duration: sw.ms; easing.type: Easing.InQuad }
     }
     ParallelAnimation {
         id: enter

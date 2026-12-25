@@ -25,7 +25,8 @@ AppWindow {
     function order(k) { if (k === sort) return; sort = k; listSw.run(0) }
     Swap { id: tableSw; target: table; shift: 18; onSwap: { win.drawn = win.tab; Processes.sortKey = win.sort } }
     Swap { id: panelSw; target: panelBody }
-    Swap { id: listSw; target: list; onSwap: Processes.sortKey = win.sort }
+    Swap { id: listSw; target: list; onSwap: { Processes.sortKey = win.sort; Processes.filter = win.sought } }
+    property string sought: ""
     Timer { id: picking; interval: 200 }
     property int selPid: -1
     Component.onCompleted: { Monitor.active = Qt.binding(() => win.visible); Processes.active = Qt.binding(() => win.visible) }
@@ -73,8 +74,8 @@ AppWindow {
             TextInput {
                 cursorDelegate: TextCursor {}
                 id: q; x: 32; width: parent.width - 44; anchors.verticalCenter: parent.verticalCenter; color: Theme.textPrimary
-                        font.family: Theme.fontFamily; font.pixelSize: 13; clip: true; onTextChanged: Processes.filter = text
-                        Text { x: 2; visible: !parent.text; text: qsTr("Buscar"); color: Theme.textSecondary; font: parent.font } }
+                        font.family: Theme.fontFamily; font.pixelSize: 13; clip: true; onTextChanged: { win.sought = text; listSw.run(0) }
+                        FieldHint { x: 2; text: qsTr("Buscar"); color: Theme.textSecondary; font: parent.font } }
         }
     ]
 
@@ -94,7 +95,7 @@ AppWindow {
                     width: hdr.width * modelData.w; height: 26
                     Text { anchors.verticalCenter: parent.verticalCenter; leftPadding: 8; rightPadding: 12; width: parent.width; text: modelData.t; font.family: Theme.fontFamily; font.pixelSize: 11
                            horizontalAlignment: modelData.k === "name" || modelData.k === "user" ? Text.AlignLeft : Text.AlignRight
-                           font.weight: Font.DemiBold; color: hm.pressed || hc.on ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tFast } } }
+                           font.weight: Font.DemiBold; color: hm.pressed || hc.on ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cFast } } }
                     Text { visible: opacity > 0; opacity: hc.on ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                            anchors.right: parent.right; anchors.rightMargin: 0
                            anchors.verticalCenter: parent.verticalCenter; text: "⌄"; color: Theme.textSecondary; font.pixelSize: 11 }
@@ -125,7 +126,7 @@ AppWindow {
                 readonly property var modelData: list.rows[index] || null
                 width: list.width; height: 22; radius: 6
                 color: modelData && modelData.pid === win.selPid ? Theme.accent : (index % 2 ? Theme.tileFill : Theme.off(Theme.tileFill))
-                Behavior on color { enabled: picking.running; ColorAnimation { duration: Theme.tPress } }     // al elegir; al refrescar, no
+                Behavior on color { enabled: picking.running; ColorAnimation { duration: Theme.cPress } }     // al elegir; al refrescar, no
                 Row {
                     anchors.verticalCenter: parent.verticalCenter
                     Repeater {
@@ -139,7 +140,7 @@ AppWindow {
                             x: 8; width: parent.width - 20; height: 22; elide: Text.ElideRight; quiet: !win.active || list.moving
                             text: row.modelData ? win.cell(row.modelData, modelData.k) : ""
                             align: word ? Text.AlignLeft : Text.AlignRight; tabular: !word
-                            color: row.modelData && row.modelData.pid === win.selPid ? "white" : (modelData.k === "name" ? Theme.textPrimary : Theme.textSecondary); Behavior on color { ColorAnimation { duration: Theme.tPress } }
+                            color: row.modelData && row.modelData.pid === win.selPid ? "white" : (modelData.k === "name" ? Theme.textPrimary : Theme.textSecondary); Behavior on color { ColorAnimation { duration: Theme.cPress } }
                             font.family: Theme.fontFamily; font.pixelSize: 12
                           }
                         }
@@ -229,7 +230,7 @@ AppWindow {
                     readonly property real f: win.drawn === "mem" ? (Monitor.memTotal > 0 ? Monitor.memUsed / Monitor.memTotal : 0) : (Monitor.diskTotal > 0 ? Monitor.diskUsed / Monitor.diskTotal : 0)
                     height: Math.round((parent.height - 4) * f)
                     Behavior on height { enabled: !panelSw.running; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
-                    Behavior on color { enabled: !panelSw.running; ColorAnimation { duration: Theme.tSlow } }
+                    Behavior on color { enabled: !panelSw.running; ColorAnimation { duration: Theme.cSlow } }
                     color: f > 0.85 ? Theme.red : (f > 0.65 ? Theme.yellow : Theme.green)
                 }
             }

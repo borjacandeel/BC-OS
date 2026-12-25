@@ -52,7 +52,7 @@ Item {
         height: Math.max(18, ratio * sb.height - over)
         y: Math.max(0, Math.min(sb.height - height, Math.max(0, Math.min(1, pos)) * (sb.height - height)))
         radius: width / 2
-        color: Theme.tone(Qt.rgba(1, 1, 1, sb.hovered ? 0.55 : 0.42), Qt.rgba(0, 0, 0, sb.hovered ? 0.5 : 0.36)); Behavior on color { ColorAnimation { duration: Theme.tPress } }
+        color: Theme.tone(Qt.rgba(1, 1, 1, sb.hovered ? 0.55 : 0.42), Qt.rgba(0, 0, 0, sb.hovered ? 0.5 : 0.36)); Behavior on color { ColorAnimation { duration: Theme.cPress } }
     }
     MouseArea {
         id: area

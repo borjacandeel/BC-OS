@@ -38,9 +38,9 @@ Rectangle {
             readonly property bool sel: ListView.isCurrentItem
             width: list.width; height: 44; radius: 10
             color: sel ? (ma.pressed ? Theme.accentSelected : Theme.accent) : Theme.off(Theme.accent)
-            Behavior on color { ColorAnimation { duration: Theme.tPress } }
+            Behavior on color { ColorAnimation { duration: Theme.cPress } }
             Text { x: 14; width: parent.width - 28; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; maximumLineCount: 1
-                   text: modelData.text; color: row.sel ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 14 }
+                   text: modelData.text; color: row.sel ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.cPress } } font.family: Theme.fontFamily; font.pixelSize: 14 }
             MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true
                         onEntered: list.currentIndex = index
                         onClicked: { Clipboard.pick(modelData.id); card.closeRequested() } }

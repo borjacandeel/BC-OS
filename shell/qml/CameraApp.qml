@@ -84,13 +84,13 @@ AppWindow {
         property string tip: ""
         signal hit()
         width: text !== "" ? gt.implicitWidth + 24 : height; height: 44; radius: height / 2
-        color: on ? "white" : Qt.rgba(gm.pressed ? 0.35 : 0.12, gm.pressed ? 0.35 : 0.12, gm.pressed ? 0.37 : 0.13, gm.containsMouse ? 0.72 : 0.55); border.width: 1; border.color: Qt.rgba(1, 1, 1, on ? 0 : 0.14); Behavior on border.color { ColorAnimation { duration: Theme.tFast } }
+        color: on ? "white" : Qt.rgba(gm.pressed ? 0.35 : 0.12, gm.pressed ? 0.35 : 0.12, gm.pressed ? 0.37 : 0.13, gm.containsMouse ? 0.72 : 0.55); border.width: 1; border.color: Qt.rgba(1, 1, 1, on ? 0 : 0.14); Behavior on border.color { ColorAnimation { duration: Theme.cFast } }
         opacity: enabled ? 1 : 0.4; scale: gm.pressed ? 0.93 : 1
-        Behavior on color { ColorAnimation { duration: Theme.tFast } }
+        Behavior on color { ColorAnimation { duration: Theme.cFast } }
         Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
         Behavior on scale { NumberAnimation { duration: Theme.tFast; easing: Theme.springSnappy } }
-        Icon { visible: g.icon !== ""; anchors.centerIn: parent; name: g.icon; size: Math.round(g.height * 0.45); color: g.on ? "#1C1C1E" : "white"; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
-        T { id: gt; visible: g.text !== ""; anchors.centerIn: parent; text: g.text; color: g.on ? "#1C1C1E" : "white"; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.weight: Font.DemiBold; font.pixelSize: 12 }
+        Icon { visible: g.icon !== ""; anchors.centerIn: parent; name: g.icon; size: Math.round(g.height * 0.45); color: g.on ? "#1C1C1E" : "white"; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
+        T { id: gt; visible: g.text !== ""; anchors.centerIn: parent; text: g.text; color: g.on ? "#1C1C1E" : "white"; Behavior on color { ColorAnimation { duration: Theme.cPress } } font.weight: Font.DemiBold; font.pixelSize: 12 }
         MouseArea { id: gm; anchors.fill: parent; hoverEnabled: true; onClicked: g.hit() }
         KeyFocus { name: g.tip || g.text; onPress: g.hit() }
         Tip { text: g.tip }
@@ -142,7 +142,7 @@ AppWindow {
             opacity: win.mode === "codigo" && win.live ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
             Repeater { model: 4
                        Item { required property int index; width: 34; height: 34; x: index % 2 ? aim.width - 34 : 0; y: index > 1 ? aim.height - 34 : 0; rotation: [0, 90, 270, 180][index]; clip: true
-                              Rectangle { width: 80; height: 80; radius: 18; color: "transparent"; border.width: 4; border.color: win.found ? "#FFD60A" : "white"; Behavior on border.color { ColorAnimation { duration: Theme.tBase } } } } }
+                              Rectangle { width: 80; height: 80; radius: 18; color: "transparent"; border.width: 4; border.color: win.found ? "#FFD60A" : "white"; Behavior on border.color { ColorAnimation { duration: Theme.cBase } } } } }
         }
         Glass { id: codeBtn; z: 1; height: 40; anchors.horizontalCenter: parent.horizontalCenter; y: Math.min(bar.y - 8, aim.y + aim.height + 22); text: win.codeLabel(shownCode); property var shownCode: null; on: true; enabled: !!win.found && win.mode === "codigo"; opacity: enabled ? 1 : 0; visible: opacity > 0; onHit: win.useCode()
                 Connections { target: win; function onFoundChanged() { if (win.found) codeBtn.shownCode = win.found } } }
@@ -187,7 +187,7 @@ AppWindow {
                     width: 104; height: 100
                     Rectangle { x: -1; y: 5; width: 106; height: 72; radius: 13; color: "transparent"; border.width: 2; border.color: "white"; opacity: fxi.on ? 1 : 0; scale: fxi.on ? 1 : 0.94; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSnappy } } }
                     CameraView { x: 3; y: 9; width: 98; height: 64; radius: 9; sample: true; effect: fxi.modelData; source: tray.visible ? Camera : null; scale: fxm.pressed ? 0.95 : 1; Behavior on scale { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic } } }
-                    TextFade { y: 81; width: parent.width; elide: Text.ElideRight; text: win.names[fxi.modelData] || fxi.modelData; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: fxi.on ? Font.Bold : Font.Medium; color: fxi.on ? "white" : Qt.rgba(1, 1, 1, 0.75); Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+                    TextFade { y: 81; width: parent.width; elide: Text.ElideRight; text: win.names[fxi.modelData] || fxi.modelData; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: fxi.on ? Font.Bold : Font.Medium; color: fxi.on ? "white" : Qt.rgba(1, 1, 1, 0.75); Behavior on color { ColorAnimation { duration: Theme.cPress } } }
                     MouseArea { id: fxm; anchors.fill: parent; onClicked: Camera.effect = fxi.modelData }
                     KeyFocus { name: win.names[fxi.modelData] || ""; on: fxi.on; onPress: Camera.effect = fxi.modelData }
                 }
@@ -211,7 +211,7 @@ AppWindow {
                     height: parent.height; x: now ? Math.round(wheel.width / 2 - now.x - now.width / 2) : 0; Behavior on x { enabled: wheel.set; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
                     Repeater { id: modeRep; model: win.modes
                                Item { id: mi; required property var modelData; readonly property bool on: win.mode === modelData.k; width: mt.implicitWidth + 24; height: 28
-                                      T { id: mt; anchors.centerIn: parent; text: mi.modelData.t; font.weight: Font.DemiBold; color: mi.on ? "#FFD60A" : Qt.rgba(1, 1, 1, mm.containsMouse ? 1 : 0.82); Behavior on color { ColorAnimation { duration: Theme.tBase } } }
+                                      T { id: mt; anchors.centerIn: parent; text: mi.modelData.t; font.weight: Font.DemiBold; color: mi.on ? "#FFD60A" : Qt.rgba(1, 1, 1, mm.containsMouse ? 1 : 0.82); Behavior on color { ColorAnimation { duration: Theme.cBase } } }
                                       MouseArea { id: mm; anchors.fill: parent; hoverEnabled: true; onClicked: win.setMode(mi.modelData.k) } KeyFocus { name: mi.modelData.t; on: mi.on; onPress: win.setMode(mi.modelData.k) } } }
                 }
                 property bool set: false; Timer { running: true; interval: 60; onTriggered: wheel.set = true }
@@ -230,7 +230,7 @@ AppWindow {
                     anchors.centerIn: parent; width: d; height: d; radius: d / 2 + (7 - d / 2) * q; color: win.mode === "video" ? "#FF3B30" : win.mode === "codigo" && !win.found ? Qt.rgba(1, 1, 1, 0.45) : "white"
                     Behavior on d { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
                     Behavior on q { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
-                    Behavior on color { ColorAnimation { duration: Theme.tBase } }
+                    Behavior on color { ColorAnimation { duration: Theme.cBase } }
                     T { anchors.centerIn: parent; text: win.left > 0 && win.mode === "cuatro" ? win.left : "4"; color: "#1C1C1E"; font.pixelSize: 21; font.weight: Font.Bold; opacity: win.mode === "cuatro" ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } } }
                 }
                 MouseArea { id: shM; anchors.fill: parent; onClicked: { win.press(); keys.forceActiveFocus() } }
@@ -273,7 +273,7 @@ AppWindow {
         }
         // Cuántas van de la tira
         Row { anchors.horizontalCenter: parent.horizontalCenter; y: 22; spacing: 8; opacity: win.mode === "cuatro" && win.left > 0 ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
-              Repeater { model: 4; Rectangle { required property int index; width: 9; height: 9; radius: 5; color: index < win.stripAt ? "#FFD60A" : Qt.rgba(1, 1, 1, 0.45); Behavior on color { ColorAnimation { duration: Theme.tFast } } } } }
+              Repeater { model: 4; Rectangle { required property int index; width: 9; height: 9; radius: 5; color: index < win.stripAt ? "#FFD60A" : Qt.rgba(1, 1, 1, 0.45); Behavior on color { ColorAnimation { duration: Theme.cFast } } } } }
 
         // Destello y foto que vuela a la esquina
         CameraView {

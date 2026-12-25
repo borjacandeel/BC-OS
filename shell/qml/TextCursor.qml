@@ -11,7 +11,7 @@ Rectangle {
     color: glow ? Theme.tone("#FFFFFF", Theme.accent) : Theme.accent
     property bool glow: false     // Spotlight y Aplicaciones: cursor blanco con halo azul y ámbar (macOS 27)
     Image {
-        visible: c.glow && Theme.dark; anchors.centerIn: parent; width: Math.round(c.height * 0.95); height: Math.round(c.height * 1.9)
+        visible: c.glow && opacity > 0; opacity: Theme.night; anchors.centerIn: parent; width: Math.round(c.height * 0.95); height: Math.round(c.height * 1.9)
         source: visible && height > 0 ? "image://redonda/brillo" : ""; sourceSize: Qt.size(width, height)
     }
     antialiasing: true

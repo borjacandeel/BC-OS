@@ -9,20 +9,21 @@ Rectangle {
     property var current
     property int minSeg: 0             // ancho mínimo de cada segmento
     property bool dark: Theme.dark     // sobre un fondo oscuro aunque el aspecto sea claro
-    readonly property color ink: dark === Theme.dark ? Theme.textPrimary : "white"
+    property real oddK: dark !== Theme.dark ? 1 : 0; Behavior on oddK { enabled: Theme.colorFade && s.visible; NumberAnimation { duration: Theme.tBase; easing.type: Easing.InOutQuad } }
+    readonly property color ink: Theme.blend(Theme.textPrimary, Qt.rgba(1, 1, 1, 1), oddK)
     property bool equal: false         // todos los segmentos igual de anchos
     signal picked(var k)
     readonly property int idx: { for (let i = 0; i < options.length; i++) if (options[i].k === current) return i; return -1 }
     readonly property real widest: { let w = 0; for (let i = 0; i < rep.count; i++) { const it = rep.itemAt(i); if (it) w = Math.max(w, it.natural) } return w }
     width: row.width + 6; height: Theme.toolH; radius: height / 2
-    color: dark === Theme.dark ? Theme.toolFill : Qt.rgba(1, 1, 1, 0.08); border.width: 1; border.color: dark === Theme.dark ? Theme.toolRim : Qt.rgba(1, 1, 1, 0.10)
+    color: Theme.blend(Theme.toolFill, Qt.rgba(1, 1, 1, 0.08), oddK); border.width: 1; border.color: Theme.blend(Theme.toolRim, Qt.rgba(1, 1, 1, 0.10), oddK)
     Rectangle {
         id: pill
         readonly property Item seg: s.idx >= 0 && rep.count > s.idx ? rep.itemAt(s.idx) : null
         visible: !!seg
         x: seg ? row.x + seg.x : 0; width: seg ? seg.width : 0; y: 3; height: parent.height - 6; radius: height / 2
-        color: s.dark === Theme.dark ? Theme.tone(Qt.rgba(1, 1, 1, 0.13), "white") : s.dark ? Qt.rgba(1, 1, 1, 0.13) : "white"
-        border.width: s.dark ? 0 : 1; border.color: Qt.rgba(0, 0, 0, 0.06)
+        color: Theme.blend(Theme.tone(Qt.rgba(1, 1, 1, 0.13), Qt.rgba(1, 1, 1, 1)), Qt.rgba(1, 1, 1, 0.13), s.oddK)
+        Rectangle { anchors.fill: parent; radius: parent.radius; color: "transparent"; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.06 * (1 - Theme.night) * (1 - s.oddK)); visible: border.color.a > 0 }
         Behavior on x { enabled: s.visible; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
         Behavior on width { enabled: s.visible; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
     }

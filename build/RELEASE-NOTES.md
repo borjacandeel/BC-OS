@@ -277,6 +277,16 @@ El mayor cambio hasta ahora: casi todo el escritorio se ha rehecho con las medid
 - Es la Terminal por defecto en equipos con gráfica de verdad (Hyprland), porque dibuja por GPU. Sin GPU sigue la Terminal de BC, más ligera.
 - Ajustes ▸ General ▸ Terminal: Automática, Ghostty o Terminal de BC.
 
+**Nada de golpe**
+- **Todo entra y sale con su transición**: textos que cambian, fotos, listas, botones, buscadores, paneles, menús, fichas y el paso de claro a oscuro. Cada app, cada página de Ajustes y cada panel se ha recorrido fotograma a fotograma, con ratón y teclado, buscando lo que cambiaba en un solo fotograma.
+- **Buscar es fluido**: en Spotlight, Correo, Calendario, Monitor de Actividad, Archivos y Emoji, lo que no coincide se apaga y lo demás se desliza a su sitio, en vez de rehacerse la lista con cada letra.
+- **Los textos grises de los campos** («Buscar», «Contraseña»…) se apagan al escribir y vuelven fundidos; al vaciar un campo con Esc, lo escrito también se apaga.
+- **Notas**: la primera línea ya se ve como título desde la primera letra, y al pulsar Intro sigue con letra normal.
+- **Fotos**: al pasar de una a otra, borrar o girar, se funden. **Vista previa**: girar una foto ya no da un salto al empezar.
+- **Archivos**: el nombre se edita en una caja que crece con lo que escribes, y lo que sueltas en una carpeta se desvanece en ella.
+- **Globos** (calendario nuevo, información…): van pegados a lo que señalan aunque se esté moviendo.
+- **Iconos y miniaturas** que tardan un instante en cargar aparecen con un fundido.
+
 **Detalles de macOS**
 - **Pila de Descargas en abanico**: con pocos archivos y el Dock abajo, la pila se abre en abanico curvado sobre su icono (como «Automático» en macOS); con muchos, en cuadrícula, ahora centrada sobre el icono.
 - **Pilas en el escritorio**: menú del escritorio ▸ «Usar pilas» agrupa los archivos por tipo (Imágenes, PDF, Documentos, Otros). Un clic abre la pila en su sitio y los demás iconos se apartan.
@@ -358,6 +368,9 @@ El mayor cambio hasta ahora: casi todo el escritorio se ha rehecho con las medid
 - Mission Control: los escritorios de arriba muestran sus ventanas en miniatura, cada ventana lleva el icono de su app debajo y los widgets e iconos del escritorio se funden al entrar.
 
 **Arreglos**
+- **Música y la hora mundial del Reloj salían en blanco** en algunos equipos con la última actualización: ya se ven siempre.
+- Buscar en Ajustes nada más abrirlo, o abrir Música directamente en Canciones, podía dejar la ventana vacía.
+- Vista previa, Correo, Fotos y Copias de seguridad ya no dejan errores en el registro.
 - **VirtualBox en Mac (ARM64)**: si la gráfica virtual no carga, BC OS usa una pantalla de respaldo sobre el framebuffer de la UEFI (bc-efidrm) y el login y el escritorio arrancan igual. La gráfica de VirtualBox se carga antes y el login la espera hasta 20 s. Los mensajes de arranque salen en la pantalla.
   - Probado en QEMU ARM64 sin gráfica virtio (solo el framebuffer de la UEFI): el login aparece.
 - Centro de control y Centro de notificaciones: los iconos del escritorio se funden debajo (sin desenfoque real asomaban entre los módulos).

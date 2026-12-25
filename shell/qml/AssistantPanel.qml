@@ -24,7 +24,7 @@ Item {
     component Btn: Rectangle {
         property alias icon: ic.name; signal clicked()
         property bool on: true; opacity: on ? 1 : 0; visible: opacity > 0; enabled: on; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
-        width: ap.px(28); height: width; radius: width / 2; color: Qt.rgba(0.5, 0.5, 0.5, bm.pressed ? 0.45 : bm.containsMouse ? 0.3 : 0.18); Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+        width: ap.px(28); height: width; radius: width / 2; color: Qt.rgba(0.5, 0.5, 0.5, bm.pressed ? 0.45 : bm.containsMouse ? 0.3 : 0.18); Behavior on color { ColorAnimation { duration: Theme.cHover } }
         IconFade { id: ic; anchors.centerIn: parent; size: ap.px(14); color: Theme.label } MouseArea { id: bm; anchors.fill: parent; hoverEnabled: true; onClicked: parent.clicked() }
     }
     Row { anchors.right: parent.right; anchors.rightMargin: ap.px(14); y: ap.px(13); spacing: ap.px(8)
@@ -41,7 +41,7 @@ Item {
             model: [["document-open-recent-symbolic", qsTr("Temporizador de 10 minutos")], ["sidebar-calendar-symbolic", qsTr("¿Qué tengo mañana?")], ["weather-few-clouds-symbolic", qsTr("¿Qué tiempo hace?")], ["appearance-symbolic", qsTr("Activa el modo oscuro")], ["dialog-question-symbolic", qsTr("¿Qué puedes hacer?")]]
             Rectangle {
                 required property var modelData
-                width: empty.width; height: ap.px(38); radius: ap.px(13); color: Qt.rgba(0.5, 0.5, 0.5, im.pressed ? 0.34 : im.containsMouse ? 0.24 : 0.14); Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                width: empty.width; height: ap.px(38); radius: ap.px(13); color: Qt.rgba(0.5, 0.5, 0.5, im.pressed ? 0.34 : im.containsMouse ? 0.24 : 0.14); Behavior on color { ColorAnimation { duration: Theme.cHover } }
                 Icon { x: ap.px(12); anchors.verticalCenter: parent.verticalCenter; name: parent.modelData[0]; size: ap.px(17); color: Theme.accent }
                 Text { x: ap.px(40); anchors.verticalCenter: parent.verticalCenter; text: parent.modelData[1]; color: Theme.label; font.family: Theme.font; font.pixelSize: ap.px(13); font.weight: Font.Medium }
                 MouseArea { id: im; anchors.fill: parent; hoverEnabled: true; onClicked: ap.core.ask(parent.modelData[1]) }
@@ -89,7 +89,7 @@ Item {
             component Card: Rectangle { width: col.width; radius: ap.px(16); color: Theme.tone(Qt.rgba(1, 1, 1, 0.08), Qt.rgba(1, 1, 1, 0.55)); border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.06), Qt.rgba(0, 0, 0, 0.05)) }
             component Pill: Rectangle {
                 property alias text: pt.text; signal clicked()
-                width: pt.implicitWidth + ap.px(24); height: ap.px(28); radius: height / 2; color: Qt.rgba(0.5, 0.5, 0.5, pm.pressed ? 0.42 : pm.containsMouse ? 0.3 : 0.2); Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                width: pt.implicitWidth + ap.px(24); height: ap.px(28); radius: height / 2; color: Qt.rgba(0.5, 0.5, 0.5, pm.pressed ? 0.42 : pm.containsMouse ? 0.3 : 0.2); Behavior on color { ColorAnimation { duration: Theme.cHover } }
                 Text { id: pt; anchors.centerIn: parent; color: Theme.label; font.family: Theme.font; font.pixelSize: ap.px(12); font.weight: Font.Medium } MouseArea { id: pm; anchors.fill: parent; hoverEnabled: true; onClicked: parent.clicked() }
             }
             Component { id: big
@@ -103,7 +103,7 @@ Item {
                         Repeater { model: msg.d.rows
                             Item { required property var modelData; required property int index; width: rc.width; height: ap.px(modelData.sub ? 44 : 34)
                                 Line { visible: parent.index > 0; x: ap.px(26); width: parent.width - x; color: Theme.separator }
-                                Rectangle { x: ap.px(6); y: ap.px(3); width: parent.width - 2 * x; height: parent.height - 2 * y; radius: ap.px(11); color: Qt.rgba(0.5, 0.5, 0.5, rm.pressed ? 0.3 : rm.containsMouse ? 0.2 : 0); Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } } }
+                                Rectangle { x: ap.px(6); y: ap.px(3); width: parent.width - 2 * x; height: parent.height - 2 * y; radius: ap.px(11); color: Qt.rgba(0.5, 0.5, 0.5, rm.pressed ? 0.3 : rm.containsMouse ? 0.2 : 0); Behavior on color { ColorAnimation { duration: Theme.cHover } } }
                                 Rectangle { visible: !!modelData.color; x: ap.px(14); anchors.verticalCenter: parent.verticalCenter; width: ap.px(4); height: parent.height - ap.px(16); radius: width / 2; color: modelData.color || "transparent" }
                                 Icon { visible: !modelData.color; x: ap.px(11); anchors.verticalCenter: parent.verticalCenter; size: ap.px(17); color: modelData.dir ? Theme.accent : Theme.labelSecondary; name: modelData.dir ? "folder-symbolic" : "folder-documents-symbolic" }
                                 Column { x: ap.px(modelData.color ? 26 : 36); width: parent.width - x - ap.px(14); anchors.verticalCenter: parent.verticalCenter
@@ -117,7 +117,7 @@ Item {
                     readonly property bool alive: ap.core.alerts.some(a => a.at === msg.d.fin)
                     Timer { interval: 250; repeat: true; running: cc.alive && ap.on; onTriggered: cc.queda = Math.max(0, (msg.d.fin - Date.now()) / 1000) }
                     readonly property int s: Math.ceil(queda - 0.05)
-                    Icon { x: ap.px(16); anchors.verticalCenter: parent.verticalCenter; name: "document-open-recent-symbolic"; size: ap.px(26); color: cc.alive ? Theme.orange : Theme.labelTertiary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+                    Icon { x: ap.px(16); anchors.verticalCenter: parent.verticalCenter; name: "document-open-recent-symbolic"; size: ap.px(26); color: cc.alive ? Theme.orange : Theme.labelTertiary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
                     TabularText { x: ap.px(54); anchors.verticalCenter: parent.verticalCenter; text: !cc.alive ? (cc.queda <= 0.5 ? qsTr("Terminado") : qsTr("Cancelado")) : (cc.s >= 3600 ? Math.floor(cc.s / 3600) + ":" + ap.core.two(Math.floor(cc.s % 3600 / 60)) : Math.floor(cc.s / 60)) + ":" + ap.core.two(cc.s % 60)
                                   color: Theme.label; font.family: Theme.font; font.pixelSize: ap.px(cc.alive ? 32 : 18); font.weight: Font.Medium }
                     Btn { on: cc.alive; anchors.right: parent.right; anchors.rightMargin: ap.px(14); anchors.verticalCenter: parent.verticalCenter; icon: "window-close-symbolic"; onClicked: { ap.core.alerts = ap.core.alerts.filter(a => a.at !== msg.d.fin); ap.core.saveAlerts() } } } }
@@ -148,16 +148,16 @@ Item {
             onAccepted: { if (text.trim() === "") return; ap.core.ask(text); text = ""; back = 0 }
             // Flecha arriba: lo último que se pidió
             Keys.onUpPressed: { const l = []; for (let i = 0; i < ap.core.log.count; i++) if (ap.core.log.get(i).yo) l.push(ap.core.log.get(i).texto); if (l.length) { back = Math.min(l.length, back + 1); text = l[l.length - back] } }
-            Text { x: 3; visible: field.text === ""; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Pregunta o pide algo"); color: Theme.hint; font: field.font }
+            FieldHint { x: 3; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Pregunta o pide algo"); color: Theme.hint; font: field.font }
         }
         // Preguntar hablando (Dictado)
         Rectangle { visible: Dictation.supported; anchors.right: parent.right; anchors.rightMargin: ap.px(37); anchors.verticalCenter: parent.verticalCenter; width: ap.px(28); height: width; radius: width / 2
                     readonly property bool live: Dictation.state !== ""
                     color: live ? Theme.accent : dictM.pressed ? Theme.fillPressed : dictM.containsMouse ? Theme.fillHover : Theme.clear
-                    Behavior on color { ColorAnimation { duration: Theme.tFast } }
-                    Icon { anchors.centerIn: parent; name: "audio-input-microphone-symbolic"; size: ap.px(16); color: parent.live ? "white" : Theme.labelSecondary; Behavior on color { ColorAnimation { duration: Theme.tFast } } }
+                    Behavior on color { ColorAnimation { duration: Theme.cFast } }
+                    Icon { anchors.centerIn: parent; name: "audio-input-microphone-symbolic"; size: ap.px(16); color: parent.live ? "white" : Theme.labelSecondary; Behavior on color { ColorAnimation { duration: Theme.cFast } } }
                     MouseArea { id: dictM; anchors.fill: parent; hoverEnabled: true; onClicked: { Dictation.toggle(); field.forceActiveFocus() } } }
-        Rectangle { anchors.right: parent.right; anchors.rightMargin: ap.px(5); anchors.verticalCenter: parent.verticalCenter; width: ap.px(28); height: width; radius: width / 2; color: field.text.trim() !== "" ? (snd.pressed ? Theme.accentSelected : Theme.accent) : Qt.rgba(0.5, 0.5, 0.5, 0.22); Behavior on color { ColorAnimation { duration: Theme.tFast } }
-                    Icon { anchors.centerIn: parent; name: "go-up-symbolic"; size: ap.px(15); color: field.text.trim() !== "" ? "white" : Theme.labelTertiary; Behavior on color { ColorAnimation { duration: Theme.tPress } } } MouseArea { id: snd; anchors.fill: parent; onClicked: field.accepted() } }
+        Rectangle { anchors.right: parent.right; anchors.rightMargin: ap.px(5); anchors.verticalCenter: parent.verticalCenter; width: ap.px(28); height: width; radius: width / 2; color: field.text.trim() !== "" ? (snd.pressed ? Theme.accentSelected : Theme.accent) : Qt.rgba(0.5, 0.5, 0.5, 0.22); Behavior on color { ColorAnimation { duration: Theme.cFast } }
+                    Icon { anchors.centerIn: parent; name: "go-up-symbolic"; size: ap.px(15); color: field.text.trim() !== "" ? "white" : Theme.labelTertiary; Behavior on color { ColorAnimation { duration: Theme.cPress } } } MouseArea { id: snd; anchors.fill: parent; onClicked: field.accepted() } }
     }
 }

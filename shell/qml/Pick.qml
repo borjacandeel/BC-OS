@@ -18,7 +18,7 @@ Rectangle {
     width: Math.min(maxWidth, (small ? 0 : lb.implicitWidth) + (dotted ? 17 : 0) + 34); height: 24; radius: 7
     readonly property color face: Theme.tone(Qt.rgba(1, 1, 1, 0.10), Qt.rgba(0, 0, 0, 0.055))
     color: !enabled ? Theme.clear : ma.pressed || menu.up ? Theme.fillPressed : ma.containsMouse ? Theme.fillHover : plain ? Theme.clear : face
-    Behavior on color { ColorAnimation { duration: Theme.tPress } }
+    Behavior on color { ColorAnimation { duration: Theme.cPress } }
     Rectangle { visible: pk.dotted; x: 9; anchors.verticalCenter: parent.verticalCenter; width: 11; height: 11; radius: 5.5; color: pk.dot }
     Text { id: lb; visible: !pk.small; x: pk.dotted ? 26 : 9; width: Math.min(implicitWidth, pk.width - x - 21); anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: pk.text; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
     Icon { visible: pk.enabled; anchors.right: parent.right; anchors.rightMargin: 5; anchors.verticalCenter: parent.verticalCenter; name: "pan-up-down-symbolic"; size: 13; color: Theme.textSecondary }

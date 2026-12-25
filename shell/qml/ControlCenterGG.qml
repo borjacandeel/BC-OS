@@ -95,7 +95,7 @@ Item {
                     Behavior on opacity { NumberAnimation { duration: Theme.tBase } } }
         Rectangle { x: px(14); anchors.verticalCenter: parent.verticalCenter; width: px(36); height: width; radius: width / 2
                     color: pl.on ? "#FFFFFF" : Theme.tone(Qt.rgba(1, 1, 1, 0.16), Qt.rgba(0, 0, 0, 0.10))
-                    Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                    Behavior on color { ColorAnimation { duration: Theme.cHover } }
                     Duo { anchors.centerIn: parent; name: pl.icon; size: px(19); on: pl.on; lit: Theme.accent }
                     Rectangle { anchors.fill: parent; radius: width / 2; color: "#000"; opacity: plm.pressed ? 0.16 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tPress } } }
                     MouseArea { id: plm; anchors.fill: parent; enabled: pl.available && !cc.editing; onClicked: pl.toggled() } }
@@ -117,7 +117,7 @@ Item {
         Glass { anchors.fill: parent; radius: width / 2; tintBoost: cc.tileTint; shadow: false; glint: true }
         Rectangle { anchors.fill: parent; radius: width / 2; color: "white"; opacity: rd.on ? 1 : 0; visible: opacity > 0
                     Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
-        Rectangle { anchors.fill: parent; radius: width / 2; color: rd.on ? "black" : Theme.label; Behavior on color { ColorAnimation { duration: Theme.tPress } } opacity: rma.pressed ? (rd.on ? 0.14 : 0.20) : rma.containsMouse && !rd.on ? 0.10 : 0
+        Rectangle { anchors.fill: parent; radius: width / 2; color: rd.on ? "black" : Theme.label; Behavior on color { ColorAnimation { duration: Theme.cPress } } opacity: rma.pressed ? (rd.on ? 0.14 : 0.20) : rma.containsMouse && !rd.on ? 0.10 : 0
                     Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durHover) } } }
         Duo { anchors.centerIn: parent; name: rd.icon; size: px(24); on: rd.on; lit: "#000000" }
         MouseArea { id: rma; anchors.fill: parent; hoverEnabled: true; enabled: !cc.editing; onClicked: rd.clicked() }
@@ -197,8 +197,8 @@ Item {
         Rectangle {
             id: dot; x: px(8); anchors.verticalCenter: parent.verticalCenter
             width: px(30); height: width; radius: width / 2; color: tg.on ? Theme.selection : Theme.fill
-            Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
-            Icon { anchors.centerIn: parent; name: tg.icon; size: px(16); color: tg.on ? "white" : Theme.label; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+            Behavior on color { ColorAnimation { duration: Theme.cHover } }
+            Icon { anchors.centerIn: parent; name: tg.icon; size: px(16); color: tg.on ? "white" : Theme.label; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
             MouseArea { anchors.fill: parent; enabled: tg.available; onClicked: tg.toggled() }
         }
         Column {
@@ -357,7 +357,7 @@ Item {
                     model: kAdd.model
                     delegate: Desplegable { id: ad; required property string k; required property bool out; open: !out; arrive: !kAdd.quiet; readonly property var modelData: kAdd.map[k]; Rectangle {
                         width: addCol.width; height: px(34); radius: px(16); color: ama.pressed ? Theme.fillPressed : ama.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover)
-                        Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                        Behavior on color { ColorAnimation { duration: Theme.cHover } }
                         Icon { x: px(8); anchors.verticalCenter: parent.verticalCenter; name: modelData.i; size: px(15); color: Theme.label }
                         Text { x: px(32); anchors.verticalCenter: parent.verticalCenter; width: parent.width - px(70); elide: Text.ElideRight
                                text: modelData.t; color: Theme.label; font.family: Theme.font; font.pixelSize: px(13) }
@@ -377,12 +377,12 @@ Item {
                 Behavior on width { enabled: cc.visible; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
                 Glass { visible: edFill.opacity < 1; anchors.fill: parent; radius: height / 2; tintBoost: cc.tileTint; shadow: false; glint: true }   // del mismo cristal que los controles
                 Rectangle { id: edFill; anchors.fill: parent; radius: height / 2; color: Theme.accent; opacity: cc.editing ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
-                Rectangle { anchors.fill: parent; radius: height / 2; color: cc.editing ? "#000" : Theme.label; Behavior on color { ColorAnimation { duration: Theme.tPress } } opacity: ema.pressed ? 0.16 : ema.containsMouse && !cc.editing ? 0.08 : 0
+                Rectangle { anchors.fill: parent; radius: height / 2; color: cc.editing ? "#000" : Theme.label; Behavior on color { ColorAnimation { duration: Theme.cPress } } opacity: ema.pressed ? 0.16 : ema.containsMouse && !cc.editing ? 0.08 : 0
                             Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durHover) } } }
                 TextFade { id: editTxt; anchors.centerIn: parent; text: cc.editing ? qsTr("Listo") : qsTr("Editar controles")
                        property real want: tmEdit.width
                        TextMetrics { id: tmEdit; font: editTxt.font; text: editTxt.text }
-                       color: cc.editing ? "white" : Theme.label; Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                       color: cc.editing ? "white" : Theme.label; Behavior on color { ColorAnimation { duration: Theme.cFast } }
                        font.family: Theme.font; font.pixelSize: px(12); font.weight: Font.Medium }
                 MouseArea { id: ema; anchors.fill: parent; hoverEnabled: true; onClicked: cc.editing = !cc.editing }
             }
@@ -399,7 +399,7 @@ Item {
                    text: ({ wifi: SystemStatus.hasWifi && !SystemStatus.wired ? qsTr("Wi-Fi") : qsTr("Red"), bluetooth: qsTr("Bluetooth"), focus: qsTr("Modos"), sound: qsTr("Sonido") })[cc.drawn] || "" }
             Rectangle {
                 anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; width: px(26); height: width; radius: width / 2; color: bkm.pressed ? Theme.fillPressed : bkm.containsMouse ? Theme.fillHover : Theme.fill
-                Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                Behavior on color { ColorAnimation { duration: Theme.cHover } }
                 Icon { anchors.centerIn: parent; name: "go-previous-symbolic"; size: px(14); color: Theme.label }
                 MouseArea { id: bkm; anchors.fill: parent; hoverEnabled: true; onClicked: UiState.centerPanel = "" }
             }
@@ -437,10 +437,10 @@ Item {
                                 required property var modelData
                                 required property int index
                                 width: nd.width; height: px(28); radius: px(8); color: nma.pressed ? Theme.fillPressed : nma.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover)
-                                Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                                Behavior on color { ColorAnimation { duration: Theme.cHover } }
                                 Text { id: nk; x: px(10); anchors.verticalCenter: parent.verticalCenter; text: nr.modelData.k; color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(12) }
                                 Text { anchors.right: parent.right; anchors.rightMargin: px(10); anchors.verticalCenter: parent.verticalCenter; width: parent.width - nk.implicitWidth - px(30); horizontalAlignment: Text.AlignRight; elide: Text.ElideMiddle
-                                       text: copied.running ? qsTr("Copiado") : nr.modelData.v; color: copied.running ? Theme.accent : Theme.label; Behavior on color { ColorAnimation { duration: Theme.tPress } }
+                                       text: copied.running ? qsTr("Copiado") : nr.modelData.v; color: copied.running ? Theme.accent : Theme.label; Behavior on color { ColorAnimation { duration: Theme.cPress } }
                                        font.family: Theme.font; font.pixelSize: px(nr.index === 0 ? 13 : 12); font.weight: nr.index === 0 ? Font.DemiBold : Font.Normal }
                                 Timer { id: copied; interval: 1200 }
                                 Accessible.role: Accessible.Button; Accessible.name: qsTr("Copiar %1").arg(nr.modelData.k + " " + nr.modelData.v)
@@ -456,9 +456,9 @@ Item {
                         id: vd
                         required property var modelData
                         width: netCol.width; height: px(40); radius: px(8); color: vma.pressed ? Theme.fillPressed : vma.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover)
-                        Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                        Behavior on color { ColorAnimation { duration: Theme.cHover } }
                         Rectangle { x: px(6); anchors.verticalCenter: parent.verticalCenter; width: px(26); height: width; radius: width / 2; color: vd.modelData.active ? Theme.selection : Theme.fill
-                                    Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                                    Behavior on color { ColorAnimation { duration: Theme.cFast } }
                                     Duo { anchors.centerIn: parent; size: px(14); on: vd.modelData.active; name: "network-vpn-symbolic" } }
                         Text { x: px(42); y: px(4); width: parent.width - px(50); elide: Text.ElideRight; color: Theme.label; font.family: Theme.font; font.pixelSize: px(13); font.weight: Font.DemiBold; text: vd.modelData.name }
                         Text { x: px(42); y: px(21); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(11); text: "VPN · " + (vd.modelData.busy ? qsTr("Conectando…") : vd.modelData.active ? qsTr("Conectado") : qsTr("Sin conexión")) }
@@ -467,7 +467,7 @@ Item {
                     }
                 }
                 Rectangle { width: parent.width; height: px(30); radius: px(8); color: nsm.pressed ? Theme.fillPressed : nsm.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover)
-                            Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                            Behavior on color { ColorAnimation { duration: Theme.cHover } }
                             Text { x: px(10); anchors.verticalCenter: parent.verticalCenter; text: qsTr("Ajustes de red…"); color: Theme.label; font.family: Theme.font; font.pixelSize: px(13) }
                             MouseArea { id: nsm; anchors.fill: parent; hoverEnabled: true; onClicked: { UiState.closePopups(); Launcher.run("bc-shell", ["--app", "settings", "--open", "red"]) } } }
             }
@@ -491,7 +491,7 @@ Item {
                                     color: Theme.label; font.family: Theme.font; font.pixelSize: px(13)
                                     onAccepted: { Quick.connectWifi(pw.ssid, text); text = ""; pw.open = false }
                                     Keys.onEscapePressed: { text = ""; pw.open = false }
-                                    Text { x: 2; visible: !parent.text; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Contraseña de «%1»").arg(pw.ssid); color: Theme.hint; font: parent.font } } }
+                                    FieldHint { x: 2; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Contraseña de «%1»").arg(pw.ssid); color: Theme.hint; font: parent.font } } }
                   }
                 }
                 Desplegable { open: Quick.networks.length === 0; Text { padding: px(10); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(12)
@@ -501,8 +501,8 @@ Item {
                     model: kWifi.model
                     delegate: Desplegable { id: wd; required property string k; required property bool out; open: !out; arrive: !kWifi.quiet; readonly property var modelData: kWifi.map[k]; Rectangle {
                         width: wifiCol.width; height: px(34); radius: px(8); color: wma.pressed ? Theme.fillPressed : (pw.open && pw.ssid === modelData.ssid) || wma.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover)
-                        Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
-                        Icon { x: px(8); anchors.verticalCenter: parent.verticalCenter; size: px(15); color: modelData.active ? Theme.selection : Theme.label; Behavior on color { ColorAnimation { duration: Theme.tPress } }
+                        Behavior on color { ColorAnimation { duration: Theme.cHover } }
+                        Icon { x: px(8); anchors.verticalCenter: parent.verticalCenter; size: px(15); color: modelData.active ? Theme.selection : Theme.label; Behavior on color { ColorAnimation { duration: Theme.cPress } }
                                name: Icons.networkIcon(true, false, SystemStatus.signalBars(modelData.signal)) }
                         TextFade { align: Text.AlignLeft; x: px(32); anchors.verticalCenter: parent.verticalCenter; text: modelData.ssid; color: Theme.label; font.family: Theme.font
                                font.pixelSize: px(13); font.weight: modelData.active ? Font.DemiBold : Font.Normal; width: parent.width - px(70); elide: Text.ElideRight }
@@ -526,10 +526,10 @@ Item {
                     model: kBt.model
                     delegate: Desplegable { id: bd; required property string k; required property bool out; open: !out; arrive: !kBt.quiet; readonly property var modelData: kBt.map[k]; Rectangle {
                         width: btCol.width; height: px(34); radius: px(8); color: bma.pressed ? Theme.fillPressed : bma.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover)
-                        Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                        Behavior on color { ColorAnimation { duration: Theme.cHover } }
                         Rectangle { x: px(6); anchors.verticalCenter: parent.verticalCenter; width: px(22); height: width; radius: width / 2
                                     color: modelData.connected ? Theme.selection : Theme.fill
-                                    Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                                    Behavior on color { ColorAnimation { duration: Theme.cFast } }
                                     Duo { anchors.centerIn: parent; name: "bluetooth-active-symbolic"; size: px(12); on: modelData.connected === true } }
                         Text { x: px(36); anchors.verticalCenter: parent.verticalCenter; text: modelData.name; color: Theme.label; font.family: Theme.font
                                font.pixelSize: px(13); width: parent.width - px(46); elide: Text.ElideRight }
@@ -551,10 +551,10 @@ Item {
                     model: kOut.model
                     delegate: Desplegable { id: od; required property string k; required property bool out; open: !out; arrive: !kOut.quiet; readonly property var modelData: kOut.map[k]; Rectangle {
                         width: auCol.width; height: px(36); radius: px(8); color: aum.pressed ? Theme.fillPressed : aum.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover)
-                        Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                        Behavior on color { ColorAnimation { duration: Theme.cHover } }
                         Rectangle { x: px(6); anchors.verticalCenter: parent.verticalCenter; width: px(26); height: width; radius: width / 2
                                     color: modelData.active ? Theme.selection : Theme.fill
-                                    Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                                    Behavior on color { ColorAnimation { duration: Theme.cFast } }
                                     Duo { anchors.centerIn: parent; name: modelData.icon; size: px(14); on: modelData.active === true } }
                         TextFade { align: Text.AlignLeft; x: px(42); anchors.verticalCenter: parent.verticalCenter; width: parent.width - px(50); elide: Text.ElideRight; text: modelData.name; color: Theme.label
                                font.family: Theme.font; font.pixelSize: px(13); font.weight: modelData.active ? Font.DemiBold : Font.Normal }
@@ -600,10 +600,10 @@ Item {
                     delegate: Rectangle {
                         required property var modelData
                         width: focusCol.width; height: px(38); radius: px(8); color: fma.pressed ? Theme.fillPressed : fma.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover)
-                        Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                        Behavior on color { ColorAnimation { duration: Theme.cHover } }
                         Rectangle { x: px(6); anchors.verticalCenter: parent.verticalCenter; width: px(26); height: width; radius: width / 2
                                     color: UiState.mode === modelData.m ? Theme.selection : Theme.fill
-                                    Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                                    Behavior on color { ColorAnimation { duration: Theme.cFast } }
                                     Duo { anchors.centerIn: parent; name: modelData.i; size: px(14); on: UiState.mode === modelData.m } }
                         Text { x: px(42); anchors.verticalCenter: parent.verticalCenter; text: modelData.t; color: Theme.label; font.family: Theme.font; font.pixelSize: px(13) }
                         MouseArea { id: fma; anchors.fill: parent; hoverEnabled: true; onClicked: Settings.mode = (UiState.mode === modelData.m ? "" : modelData.m) }

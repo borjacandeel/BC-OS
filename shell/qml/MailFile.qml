@@ -17,7 +17,7 @@ Rectangle {
     readonly property var glyphs: ({ image: "image-x-generic", pdf: "application-pdf", audio: "audio-x-generic", video: "video-x-generic", mail: "message-rfc822", event: "text-calendar", contact: "text-vcard", zip: "application-zip", file: "text-x-generic" })
     readonly property string glyph: { for (const n of [glyphs[f.kind], "text-x-generic"]) { if (!n) continue; const p = Quick.iconPath(n); if (p !== "") return Quick.mini(p) } return "qrc:/BCShell/apps/text-x-generic.svg" }
     width: 214; height: 52; radius: 11; color: am.pressed ? Theme.fillPressed : am.containsMouse ? Theme.fillHover : Theme.toolFill; border.width: 1; border.color: Theme.toolRim
-    Behavior on color { ColorAnimation { duration: Theme.tPress } }
+    Behavior on color { ColorAnimation { duration: Theme.cPress } }
     Item {
         x: 9; anchors.verticalCenter: parent.verticalCenter; width: 34; height: 34
         Image { anchors.fill: parent; visible: !a.pic; source: a.pic ? "" : a.glyph; sourceSize: Qt.size(34, 34); asynchronous: true; smooth: true; opacity: a.done >= 0 ? 0.35 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tBase } } }

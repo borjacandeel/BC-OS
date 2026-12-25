@@ -201,7 +201,7 @@ Item {
                     border.width: 1; border.color: Qt.rgba(Theme.label.r, Theme.label.g, Theme.label.b, 0.5)
                     Rectangle { x: root.px(2); y: root.px(2); height: parent.height - root.px(4); radius: root.px(2)
                                 width: Math.max(1, (parent.width - root.px(4)) * percent / 100); Behavior on width { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
-                                color: percent <= 15 ? Theme.red : Theme.label; Behavior on color { ColorAnimation { duration: Theme.tPress } } } }
+                                color: percent <= 15 ? Theme.red : Theme.label; Behavior on color { ColorAnimation { duration: Theme.cPress } } } }
         Rectangle { anchors.left: b.right; anchors.verticalCenter: parent.verticalCenter; width: root.px(1.5); height: root.px(5); radius: width / 2; color: Qt.rgba(Theme.label.r, Theme.label.g, Theme.label.b, 0.5) }
     }
 
@@ -295,7 +295,7 @@ Item {
             id: listBtn
             x: parent.width - root.px(Theme.widgetPad - 4) - width; y: root.px(11)
             width: root.px(30); height: width; radius: width / 2; color: lbMa.pressed ? Theme.fillPressed : lbMa.containsMouse ? Theme.fillHover : Theme.fill
-            Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+            Behavior on color { ColorAnimation { duration: Theme.cHover } }
             IconFade { anchors.centerIn: parent; name: remW.adding ? "window-close-symbolic" : "view-list-symbolic"; size: root.px(16); color: Theme.label }
             MouseArea { id: lbMa; anchors.fill: parent; hoverEnabled: true; onClicked: { remW.adding = !remW.adding; if (remW.adding) input.forceActiveFocus() } }
         }
@@ -319,7 +319,7 @@ Item {
                     cursorDelegate: TextCursor {}
                     id: input; x: root.px(32); anchors.verticalCenter: parent.verticalCenter; width: parent.width - x
                     color: Theme.label; font.family: Theme.font; font.pixelSize: root.px(13); clip: true
-                    Text { x: 2; visible: !parent.text; text: qsTr("Nuevo recordatorio"); color: Theme.hint; font: parent.font }
+                    FieldHint { x: 2; text: qsTr("Nuevo recordatorio"); color: Theme.hint; font: parent.font }
                     onAccepted: { Reminders.add(text); text = ""; remW.adding = false }
                     Keys.onEscapePressed: { text = ""; remW.adding = false }
                 }
@@ -336,14 +336,14 @@ Item {
                         width: root.px(Theme.reminderCircle); height: width; radius: width / 2
                         color: modelData.done ? Theme.selection : "transparent"; border.width: 1.5
                         border.color: modelData.done ? Theme.selection : Theme.labelTertiary
-                        Behavior on color { ColorAnimation { duration: Theme.tFast } }
-                        Behavior on border.color { ColorAnimation { duration: Theme.tFast } }
+                        Behavior on color { ColorAnimation { duration: Theme.cFast } }
+                        Behavior on border.color { ColorAnimation { duration: Theme.cFast } }
                         Icon { anchors.centerIn: parent; name: "object-select-symbolic"; size: root.px(12); color: "white"; opacity: modelData.done ? 1 : 0; scale: 0.5 + 0.5 * opacity; visible: opacity > 0
                                Behavior on opacity { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutQuad } } }
                         MouseArea { anchors.fill: parent; anchors.margins: -root.px(6); onClicked: { const k = Object.assign({}, remW.keep); k[modelData.id] = true; remW.keep = k; Reminders.toggle(modelData.id); purge.restart() } }
                     }
                     Label { x: root.px(32); anchors.verticalCenter: parent.verticalCenter; width: parent.width - x
-                            text: modelData.title; font.pixelSize: root.px(13); color: modelData.done ? Theme.labelSecondary : Theme.label; Behavior on color { ColorAnimation { duration: Theme.tFast } } }
+                            text: modelData.title; font.pixelSize: root.px(13); color: modelData.done ? Theme.labelSecondary : Theme.label; Behavior on color { ColorAnimation { duration: Theme.cFast } } }
                   }
                 }
             }
@@ -447,7 +447,7 @@ Item {
                 model: ["previous", "play-pause", "next"]
                 Rectangle { required property string modelData; readonly property bool mid: modelData === "play-pause"
                             width: root.px(38); height: root.px(32); radius: height / 2; color: !musW.on ? Theme.off(Theme.fillHover) : musMa.pressed ? Theme.fillPressed : musMa.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover)
-                            Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                            Behavior on color { ColorAnimation { duration: Theme.cHover } }
                             IconFade { anchors.centerIn: parent; name: musW.on && musW.m.playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic"; size: root.px(24); color: Theme.label; visible: parent.mid }
                             SkipGlyph { anchors.centerIn: parent; u: root.s; visible: !parent.mid; back: modelData === "previous" }
                             MouseArea { id: musMa; anchors.fill: parent; hoverEnabled: true; onClicked: if (musW.on) Quick.mediaCommand(modelData) } }

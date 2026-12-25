@@ -48,7 +48,7 @@ AppWindow {
                     id: nb
                     property string icon; property bool on: true; signal go()
                     width: 36; height: 36
-                    Rectangle { anchors.fill: parent; anchors.margins: 3; radius: height / 2; color: nbM.pressed ? Theme.fillPressed : Theme.fillHover; Behavior on color { ColorAnimation { duration: Theme.tPress } } opacity: nbM.containsMouse && nb.on ? 1 : 0
+                    Rectangle { anchors.fill: parent; anchors.margins: 3; radius: height / 2; color: nbM.pressed ? Theme.fillPressed : Theme.fillHover; Behavior on color { ColorAnimation { duration: Theme.cPress } } opacity: nbM.containsMouse && nb.on ? 1 : 0
                                 Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
                     Icon { anchors.centerIn: parent; name: nb.icon; size: 20; color: Theme.textPrimary; opacity: nb.on ? 1 : 0.38; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
                     MouseArea { id: nbM; anchors.fill: parent; hoverEnabled: true; onClicked: if (nb.on) nb.go() }
@@ -274,7 +274,7 @@ AppWindow {
                      color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 } }
         Rectangle { id: pbC; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20; radius: 10
                     color: pbM.pressed ? Theme.fillPressed : Theme.tone(Qt.rgba(1, 1, 1, pbM.containsMouse ? 0.16 : 0.10), Qt.rgba(0, 0, 0, pbM.containsMouse ? 0.10 : 0.06))
-                    Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                    Behavior on color { ColorAnimation { duration: Theme.cFast } }
             Icon { anchors.horizontalCenter: parent.horizontalCenter; y: 1; name: "pan-up-symbolic"; size: 11; color: Theme.textPrimary }
             Icon { anchors.horizontalCenter: parent.horizontalCenter; y: 8; name: "pan-down-symbolic"; size: 11; color: Theme.textPrimary } }
         // Como en macOS: se puede pulsar y soltar (el menú se queda) o pulsar, arrastrar hasta la opción y soltar ahí
@@ -304,7 +304,7 @@ AppWindow {
                 required property int modelData; required property int index
                 x: ts.width - 21; y: 2 + index * 10; width: 18; height: 10; radius: 4
                 color: tsM.pressed ? Theme.fillPressed : tsM.containsMouse ? Theme.tone(Qt.rgba(1, 1, 1, 0.14), Qt.rgba(0, 0, 0, 0.08)) : Theme.clear
-                Behavior on color { ColorAnimation { duration: Theme.tPress } }
+                Behavior on color { ColorAnimation { duration: Theme.cPress } }
                 Icon { anchors.centerIn: parent; name: index ? "pan-down-symbolic" : "pan-up-symbolic"; size: 11; color: Theme.textPrimary }
                 MouseArea { id: tsM; anchors.fill: parent; hoverEnabled: true; onPressed: { ts.by(modelData); tsR.interval = 400; tsR.start() } onReleased: tsR.stop(); onCanceled: tsR.stop() }
                 Timer { id: tsR; repeat: true; onTriggered: { interval = 70; ts.by(modelData) } }
@@ -391,8 +391,8 @@ AppWindow {
         Behavior on width { enabled: sb.live; NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutQuad } }
         property bool live: false; Component.onCompleted: Qt.callLater(() => { live = true })
         color: sbM.pressed ? Theme.fillPressed : Theme.tone(Qt.rgba(1, 1, 1, sbM.containsMouse ? 0.17 : 0.12), (sbM.containsMouse ? "#F4F4F6" : "white"))
-        Behavior on color { ColorAnimation { duration: Theme.tPress } }
-        border.width: Theme.lightUi ? 1 : 0; border.color: Qt.rgba(0, 0, 0, 0.1)
+        Behavior on color { ColorAnimation { duration: Theme.cPress } }
+        Rectangle { anchors.fill: parent; radius: parent.radius; color: "transparent"; border.width: 1; border.color: Theme.tone(Qt.rgba(0, 0, 0, 0), Qt.rgba(0, 0, 0, 0.1)); visible: border.color.a > 0 }
         TextFade { id: sbT; anchors.centerIn: parent; text: sb.text; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
         scale: sbM.pressed ? 0.96 : 1
         Behavior on scale { NumberAnimation { duration: Theme.tPress; easing.type: Easing.OutCubic } }
@@ -407,7 +407,7 @@ AppWindow {
         readonly property real k: size / 20
         width: size; height: size; radius: size * 0.27
         color: Theme.tone("#121214", "#1B1B1D")
-        border.width: Theme.dark ? 1 : 0; border.color: Qt.rgba(1, 1, 1, 0.09)
+        Rectangle { anchors.fill: parent; radius: parent.radius; color: "transparent"; border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.09), Qt.rgba(1, 1, 1, 0)); visible: border.color.a > 0 }
         Icon { visible: !st.m.g; anchors.centerIn: parent; name: st.m.icon || ""; size: Math.round(16 * st.k); color: st.m.c || win.grey }
         // Aspecto: círculo con media luna; Fondo: flor de ocho pétalos; Fecha y hora: reloj; Escritorio y Dock: pantalla con Dock
         Rectangle { visible: st.m.g === "aspecto"; anchors.centerIn: parent; width: 13 * st.k; height: width; radius: width / 2; color: "white"
@@ -446,7 +446,7 @@ AppWindow {
         property string note
         readonly property bool first: { const ch = parent ? parent.children : []; for (let i = 0; i < ch.length; i++) if (ch[i] === lr || (ch[i].visible && ch[i].height > 0)) return ch[i] === lr; return true }
         width: parent ? parent.width : 0; height: 49; radius: 12; color: lrM.pressed ? Theme.fillHover : Theme.clear
-        Behavior on color { ColorAnimation { duration: Theme.tPress } }
+        Behavior on color { ColorAnimation { duration: Theme.cPress } }
         Line { visible: !lr.first; x: 10; width: parent.width - 20 }
         SymTile { x: 13; anchors.verticalCenter: parent.verticalCenter; size: 22; m: lr.m }
         Label { x: 48; anchors.verticalCenter: parent.verticalCenter; text: lr.m.name || "" }
@@ -495,7 +495,7 @@ AppWindow {
                 selectByMouse: true; selectionColor: Theme.textSelection; selectedTextColor: color
                 Keys.onEscapePressed: text = ""
                 Keys.onReturnPressed: if (win.query.trim() !== "" && win.shown.length) win.page = win.shown[0].idx
-                Text { x: 1; visible: !parent.text; text: qsTr("Buscar"); color: Theme.textSecondary; font: parent.font }
+                FieldHint { x: 1; text: qsTr("Buscar"); color: Theme.textSecondary; font: parent.font }
             }
             Icon { visible: opacity > 0; opacity: q.text !== "" ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                    anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter; name: "process-stop-symbolic"; size: 14; color: Theme.textSecondary
@@ -518,7 +518,7 @@ AppWindow {
                     visible: !win.finding
                     width: parent.width; height: 48; radius: 8
                     color: um.pressed ? Theme.tileFill : Theme.clear
-                    Behavior on color { ColorAnimation { duration: Theme.tPress } }
+                    Behavior on color { ColorAnimation { duration: Theme.cPress } }
                     readonly property var me: Users.users.find(u => u.name === Sessions.currentUserName()) || Users.users[0]
                     Avatar { x: 6; y: 1; user: acc.me ? acc.me.name : ""; display: acc.me ? acc.me.display : "" }
                     Label { x: 52; y: 4; width: parent.width - 58; elide: Text.ElideRight; text: acc.me ? acc.me.display : ""; font.weight: Font.Bold }
@@ -549,12 +549,12 @@ AppWindow {
                             visible: !modelData.sep
                             anchors.fill: parent; radius: 8
                             color: parent.sel ? (win.active ? Theme.accent : Theme.tileFill) : modelData.hit && ma.containsMouse ? Theme.tileFill : win.active ? Theme.off(Theme.accent) : Theme.clear
-                            Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                            Behavior on color { ColorAnimation { duration: Theme.cFast } }
                             SymTile { visible: !modelData.hit; x: 9; anchors.verticalCenter: parent.verticalCenter; m: modelData }
                             TextFade { x: 36; width: parent.width - 42; align: Text.AlignLeft; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: modelData.name || ""; font.family: Theme.fontFamily
                                     font.pixelSize: modelData.hit ? 12 : 13; font.weight: parent.parent.sel ? Font.DemiBold : modelData.hit ? Font.Normal : Font.Medium
                                     color: parent.parent.sel && win.active ? "white" : modelData.hit ? Theme.textSecondary : Theme.textPrimary
-                                    Behavior on color { ColorAnimation { duration: Theme.tFast } } }
+                                    Behavior on color { ColorAnimation { duration: Theme.cFast } } }
                             MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; onPressed: win.page = modelData.idx }
                         }
                     }
@@ -639,7 +639,7 @@ AppWindow {
                                 Desk { night: ap.modelData.v === "dark" }
                                 Item { visible: ap.modelData.v === "auto"; x: 34; width: 34; height: 46; clip: true; Desk { x: -34; night: true } }
                                 TextFade { anchors.horizontalCenter: parent.horizontalCenter; y: 50; text: ap.modelData.t; font.family: Theme.fontFamily; font.pixelSize: 11
-                                       font.weight: ap.sel ? Font.DemiBold : Font.Normal; color: ap.sel ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+                                       font.weight: ap.sel ? Font.DemiBold : Font.Normal; color: ap.sel ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
                                 MouseArea { anchors.fill: parent; onClicked: Settings.appearance = ap.modelData.v }
                             }
                         }
@@ -758,7 +758,7 @@ AppWindow {
                                 Image { anchors.horizontalCenter: parent.horizontalCenter; y: -2; width: 34; height: 34; sourceSize: Qt.size(34, 34); smooth: true; mipmap: true
                                         source: Quick.mini(":/BCShell/apps/system-file-manager.svg", is.modelData.v === "" ? "" : "" + AppConfig.accent) }
                                 TextFade { id: isT; y: 36; text: is.modelData.t; font.family: Theme.fontFamily; font.pixelSize: 11
-                                       font.weight: is.sel ? Font.DemiBold : Font.Normal; color: is.sel ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+                                       font.weight: is.sel ? Font.DemiBold : Font.Normal; color: is.sel ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
                                 MouseArea { anchors.fill: parent; anchors.margins: -4; onClicked: Settings.iconStyle = is.modelData.v }
                                 KeyFocus { radius: 8; role: Accessible.RadioButton; on: is.sel; name: is.modelData.t; onPress: Settings.iconStyle = is.modelData.v }
                             }
@@ -790,7 +790,7 @@ AppWindow {
                                     Rectangle { x: 6; y: 15; width: 18; height: 8; radius: 4; color: ws.cloud }
                                     Rectangle { x: 9; y: 11; width: 10; height: 10; radius: 5; color: ws.cloud } }
                                 TextFade { id: wsT; y: 36; text: ws.modelData.t; font.family: Theme.fontFamily; font.pixelSize: 11
-                                       font.weight: ws.sel ? Font.DemiBold : Font.Normal; color: ws.sel ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+                                       font.weight: ws.sel ? Font.DemiBold : Font.Normal; color: ws.sel ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
                                 MouseArea { anchors.fill: parent; anchors.margins: -4; onClicked: Settings.widgetStyle = ws.modelData.v }
                             }
                         }
@@ -1037,7 +1037,7 @@ AppWindow {
                         Rectangle {
                             readonly property var modelData: kWifi.map[wd.k]
                             width: wl.width; height: 36; radius: 8; color: wm.containsMouse ? Theme.fillHover : Theme.clear
-                            Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                            Behavior on color { ColorAnimation { duration: Theme.cFast } }
                             Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; size: 16; color: Theme.textPrimary
                                    name: Icons.networkIcon(true, false, SystemStatus.signalBars(modelData.signal)) }
                             TextFade { x: 36; align: Text.AlignLeft; anchors.verticalCenter: parent.verticalCenter; text: modelData.ssid; font.family: Theme.fontFamily; font.pixelSize: Theme.gg ? 13 : 15; font.weight: modelData.active ? Font.DemiBold : Font.Normal }
@@ -1059,7 +1059,7 @@ AppWindow {
                     id: wpwIn; anchors.fill: parent; anchors.leftMargin: 12; verticalAlignment: TextInput.AlignVCenter; echoMode: TextInput.Password
                             color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13
                             onAccepted: { Quick.connectWifi(wpw.ssid, text); text = ""; wpw.open = false }
-                            Text { x: 2; visible: !parent.text; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Contraseña de «%1»").arg(wpw.ssid); color: Theme.textSecondary; font: parent.font } }
+                            FieldHint { x: 2; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Contraseña de «%1»").arg(wpw.ssid); color: Theme.textSecondary; font: parent.font } }
             } }
         } }
 
@@ -1087,8 +1087,8 @@ AppWindow {
                         Rectangle {
                             readonly property var modelData: kBt.map[bd.k]
                             width: bl.width; height: 36; radius: 8; color: bm2.containsMouse ? Theme.fillHover : Theme.clear
-                            Behavior on color { ColorAnimation { duration: Theme.tFast } }
-                            Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: "bluetooth-active-symbolic"; size: 16; color: modelData.connected ? Theme.accent : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+                            Behavior on color { ColorAnimation { duration: Theme.cFast } }
+                            Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: "bluetooth-active-symbolic"; size: 16; color: modelData.connected ? Theme.accent : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
                             Label { x: 36; anchors.verticalCenter: parent.verticalCenter; text: modelData.name }
                             SmallBtn { anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter
                                        text: modelData.connected ? qsTr("Desconectar") : qsTr("Conectar"); onClicked: Quick.toggleBluetoothDevice(modelData.mac, !modelData.connected) }
@@ -1456,7 +1456,7 @@ AppWindow {
                         required property string k; required property bool out
                         readonly property var modelData: kVpn.map[k]
                         shown: !out; arrive: !kVpn.quiet; rowH: 52; label: ""
-                        Rectangle { x: 12; anchors.verticalCenter: parent.verticalCenter; width: 9; height: 9; radius: 4.5; color: vr.modelData.active ? Theme.green : Theme.fillPressed; Behavior on color { ColorAnimation { duration: Theme.tBase } } }
+                        Rectangle { x: 12; anchors.verticalCenter: parent.verticalCenter; width: 9; height: 9; radius: 4.5; color: vr.modelData.active ? Theme.green : Theme.fillPressed; Behavior on color { ColorAnimation { duration: Theme.cBase } } }
                         Column { x: 32; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 210
                                  Label { text: vr.modelData.name; width: parent.width; elide: Text.ElideRight }
                                  Text { text: vr.modelData.kind + " · " + (vr.modelData.busy ? qsTr("Conectando…") : vr.modelData.active ? qsTr("Conectado") : qsTr("Sin conexión")); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 } }
@@ -1581,7 +1581,7 @@ AppWindow {
                                             Item { id: ink; required property var modelData; width: 14; height: 48
                                                    Rectangle { width: 14; height: 34; radius: 5; color: Theme.tone(Qt.rgba(1, 1, 1, 0.12), Qt.rgba(0, 0, 0, 0.08)); border.width: 1; border.color: Theme.hairline
                                                        Rectangle { x: 2; width: 10; anchors.bottom: parent.bottom; anchors.bottomMargin: 2; height: Math.max(3, 30 * ink.modelData.level / 100); radius: 3; color: ink.modelData.color
-                                                                   border.width: ink.modelData.color.toUpperCase() === "#000000" && Theme.dark ? 1 : 0; border.color: Qt.rgba(1, 1, 1, 0.35) } }
+                                                                   border.width: ink.modelData.color.toUpperCase() === "#000000" ? 1 : 0; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.35), "black") } }
                                                    Text { anchors.horizontalCenter: parent.horizontalCenter; y: 37; text: ink.modelData.level; color: ink.modelData.level <= 10 ? Theme.red : Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 9 }
                                                    Tip { text: ink.modelData.name } } } } }
                     Keyed { id: kJob; list: pg.wide ? Printers.jobs.filter((j) => j.printer === pg.m.name) : []; linger: Theme.tSlow }
@@ -1728,7 +1728,7 @@ AppWindow {
                            text: bkP.doomed ? qsTr("Se perderán los archivos de este disco (%1) y no se podrán recuperar. Quedará preparado solo para las copias.").arg(bkP.doomed.sizeText) : "" }
                     Row { anchors.right: parent.right; spacing: 8
                           SmallBtn { text: qsTr("Cancelar"); onClicked: bkP.wipe = null }
-                          Rectangle { width: wpT.implicitWidth + 22; height: 24; radius: 6; color: wpM.pressed ? Qt.darker(Theme.red, 1.2) : Theme.red; Behavior on color { ColorAnimation { duration: Theme.tPress } }
+                          Rectangle { width: wpT.implicitWidth + 22; height: 24; radius: 6; color: wpM.pressed ? Qt.darker(Theme.red, 1.2) : Theme.red; Behavior on color { ColorAnimation { duration: Theme.cPress } }
                                       Text { id: wpT; anchors.centerIn: parent; text: qsTr("Borrar el disco"); color: "white"; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium }
                                       MouseArea { id: wpM; anchors.fill: parent; onClicked: { Backup.erase(bkP.wipe.id); bkP.wipe = null } }
                                       KeyFocus { name: wpT.text; onPress: { Backup.erase(bkP.wipe.id); bkP.wipe = null } } } }
@@ -1756,7 +1756,7 @@ AppWindow {
             function services(a) { const o = []; if (a.calendars) o.push(qsTr("Calendarios")); if (a.reminders) o.push(qsTr("Recordatorios")); if (a.contacts) o.push(qsTr("Contactos")); if (a.mail) o.push(qsTr("Correo")); return o.length ? o.join(", ") : qsTr("Inactiva") }
             function ago(iso) { const m = Math.floor((Date.now() - new Date(iso).getTime()) / 60000); return m < 1 ? qsTr("ahora mismo") : m < 60 ? qsTr("hace %1 min").arg(m) : m < 1440 ? qsTr("hace %1 h").arg(Math.floor(m / 60)) : new Date(iso).toLocaleDateString(Qt.locale(AppConfig.language), Locale.ShortFormat) }
             Component.onCompleted: { Accounts.refresh(); if (AppConfig.demo.indexOf("cuenta-") === 0) demoA.start() }
-            Timer { id: demoA; interval: 300; onTriggered: if (AppConfig.demo === "cuenta-uso") accSheet.show(Accounts.list[0].id); else { accSheet.create(); if (AppConfig.demo === "cuenta-datos") accSheet.choose("icloud") } }
+            Timer { id: demoA; interval: 300; onTriggered: if (AppConfig.demo === "cuenta-uso") { if (Accounts.list.length) accSheet.show(Accounts.list[0].id) } else { accSheet.create(); if (AppConfig.demo === "cuenta-datos") accSheet.choose("icloud") } }
             HeaderCard { m: win.pages.find((x) => x.idx === 29); text: qsTr("Tus calendarios, recordatorios, contactos y correo de iCloud, Google, Nextcloud y otros servicios, siempre al día en sus apps. Las contraseñas se guardan cifradas en el llavero.") }
             Group {
                 visible: Accounts.list.length > 0
@@ -1904,8 +1904,8 @@ AppWindow {
                                 Rectangle { x: 48; y: 28; width: parent.width - 220; height: 5; radius: 2.5; color: Theme.tileFill
                                             Rectangle { width: Math.max(5, parent.width * ar.modelData.v / Math.max(1, acT.shown.apps[0].v)); height: 5; radius: 2.5; color: acT.kind === "uso" ? inkOf.inks[Math.max(0, (acT.shown.top || []).indexOf(ar.modelData.cat)) + ((acT.shown.top || []).indexOf(ar.modelData.cat) < 0 ? 3 : 0)] : inkOf.inks[0] } }
                                 Label { anchors.right: parent.right; anchors.rightMargin: hg.visible ? 48 : 14; anchors.verticalCenter: parent.verticalCenter; text: acT.kind === "uso" ? Usage.span(ar.modelData.v) : ar.modelData.v; color: Theme.textSecondary }
-                                Rectangle { id: hg; visible: acT.kind === "uso"; readonly property bool has: !!ar.lim.id; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; width: 26; height: 26; radius: 13; color: hgM.pressed ? Theme.fillPressed : hgM.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.tFast } }
-                                            Icon { anchors.centerIn: parent; name: "hourglass-symbolic"; size: 16; color: hg.has ? Theme.accent : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+                                Rectangle { id: hg; visible: acT.kind === "uso"; readonly property bool has: !!ar.lim.id; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; width: 26; height: 26; radius: 13; color: hgM.pressed ? Theme.fillPressed : hgM.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.cFast } }
+                                            Icon { anchors.centerIn: parent; name: "hourglass-symbolic"; size: 16; color: hg.has ? Theme.accent : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
                                             MouseArea { id: hgM; anchors.fill: parent; hoverEnabled: true; onClicked: win.useSheet.guard(() => win.useSheet.limit(hg.has ? ar.lim : { apps: [ar.modelData.id], cats: [], min: [60] })) }
                                             Tip { text: hg.has ? qsTr("Cambiar su límite") : qsTr("Ponerle un límite") }
                                             KeyFocus { radius: 13; name: hg.has ? qsTr("Cambiar su límite") : qsTr("Ponerle un límite"); onPress: hgM.clicked(null) } }
@@ -1945,7 +1945,7 @@ AppWindow {
                             Label { x: 58; y: 9; width: parent.width - 130; elide: Text.ElideRight; text: liP.names(lr2.l); font.weight: Font.Medium }
                             Text { x: 58; y: 26; width: parent.width - 130; elide: Text.ElideRight; font.family: Theme.fontFamily; font.pixelSize: 11; color: Theme.textSecondary; text: liP.when(lr2.l) + "  ·  " + (lr2.used >= lr2.cap ? qsTr("se ha acabado por hoy") : qsTr("quedan %1").arg(Usage.span(lr2.cap - lr2.used))) }
                             Rectangle { x: 58; y: 46; width: parent.width - 130; height: 5; radius: 2.5; color: Theme.tileFill; opacity: lr2.l.on ? 1 : 0.4; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
-                                        Rectangle { width: Math.max(5, parent.width * Math.min(1, lr2.used / Math.max(1, lr2.cap))); height: 5; radius: 2.5; color: lr2.used >= lr2.cap ? Theme.red : lr2.used >= lr2.cap * 0.8 ? Theme.orange : Theme.accent; Behavior on width { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } } Behavior on color { ColorAnimation { duration: Theme.tBase } } } }
+                                        Rectangle { width: Math.max(5, parent.width * Math.min(1, lr2.used / Math.max(1, lr2.cap))); height: 5; radius: 2.5; color: lr2.used >= lr2.cap ? Theme.red : lr2.used >= lr2.cap * 0.8 ? Theme.orange : Theme.accent; Behavior on width { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } } Behavior on color { ColorAnimation { duration: Theme.cBase } } } }
                             MouseArea { anchors.fill: parent; anchors.rightMargin: 64; onClicked: win.useSheet.guard(() => win.useSheet.limit(lr2.l)) }
                             KeyFocus { name: liP.names(lr2.l); onPress: win.useSheet.guard(() => win.useSheet.limit(lr2.l)) }
                             Switch { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; on: lr2.l.on; onToggled: (v) => win.useSheet.guard(() => Usage.setLimit(Object.assign({}, lr2.l, { on: v }))) }
@@ -1973,9 +1973,9 @@ AppWindow {
                 Row2 { shown: doP.live; rowH: 52; label: qsTr("Días")
                        Row { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; spacing: 6
                              Repeater { model: 7
-                                 Rectangle { id: dy; required property int index; readonly property bool on: !!doP.days[index]; width: 28; height: 28; radius: 14; color: on ? Theme.accent : dyM.containsMouse ? Theme.fillHover : Theme.tileFill; Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                                 Rectangle { id: dy; required property int index; readonly property bool on: !!doP.days[index]; width: 28; height: 28; radius: 14; color: on ? Theme.accent : dyM.containsMouse ? Theme.fillHover : Theme.tileFill; Behavior on color { ColorAnimation { duration: Theme.cFast } }
                                              function flip() { const l = doP.days.slice(); l[index] = l[index] ? 0 : 1; doP.put({ days: l }) }
-                                             Text { anchors.centerIn: parent; text: Theme.dayLetter(dy.index); color: dy.on ? "white" : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium; Behavior on color { ColorAnimation { duration: Theme.tFast } } }
+                                             Text { anchors.centerIn: parent; text: Theme.dayLetter(dy.index); color: dy.on ? "white" : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium; Behavior on color { ColorAnimation { duration: Theme.cFast } } }
                                              MouseArea { id: dyM; anchors.fill: parent; hoverEnabled: true; onClicked: dy.flip() }
                                              KeyFocus { radius: 14; role: Accessible.CheckBox; on: dy.on; name: Theme.dayName(dy.index); onPress: dy.flip() } } } } }
             }
@@ -2064,7 +2064,7 @@ AppWindow {
                 Rectangle {
                     anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
                     width: Math.min(260, parent.width * 0.5); height: 28; radius: 8; color: Theme.tone(Qt.rgba(1, 1, 1, 0.08), "white")
-                    border.width: 1; border.color: hintIn.activeFocus ? Theme.accent : Theme.separator; Behavior on border.color { ColorAnimation { duration: Theme.tFast } }
+                    border.width: 1; border.color: hintIn.activeFocus ? Theme.accent : Theme.separator; Behavior on border.color { ColorAnimation { duration: Theme.cFast } }
                     TextInput {
                         cursorDelegate: TextCursor {}
                         id: hintIn; anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8; verticalAlignment: TextInput.AlignVCenter
@@ -2212,7 +2212,7 @@ AppWindow {
                        TextInput { id: nName; anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; width: 240; horizontalAlignment: TextInput.AlignRight; clip: true; selectByMouse: true
                                    text: Settings.nearbyName; color: Theme.textPrimary; selectionColor: Theme.accent; font.family: Theme.fontFamily; font.pixelSize: 13; maximumLength: 60
                                    onEditingFinished: Settings.nearbyName = text
-                                   Text { anchors.right: parent.right; visible: parent.text === "" && !parent.activeFocus; text: qsTr("El del sistema"); color: Theme.textSecondary; font: parent.font } } }
+                                   FieldHint { anchors.right: parent.right; when: !parent.activeFocus; text: qsTr("El del sistema"); color: Theme.textSecondary; font: parent.font } } }
             }
             Hint { width: parent.width; text: qsTr("Siempre se pregunta antes de recibir y los archivos van a Descargas. Para enviar: en Archivos, Compartir ▸ Enviar a un equipo cercano. Con iPhone, Android, Windows y macOS funciona mediante la app gratuita LocalSend, abierta en los dos lados.") }
             Section { text: qsTr("Acceso remoto") }

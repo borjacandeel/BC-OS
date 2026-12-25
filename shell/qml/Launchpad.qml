@@ -184,8 +184,8 @@ Item {
             Behavior on scale { NumberAnimation { duration: Theme.d(Theme.durHover); easing: Theme.springSmooth } }
             Behavior on opacity { NumberAnimation { duration: Theme.tPress } }
             // Al tamaño exacto en pantalla: sin reescalar en cada fotograma del desplazamiento
-            Image {
-                visible: !cell.isFolder && !live.active; anchors.centerIn: parent; asynchronous: true
+            FadeImage {
+                visible: !cell.isFolder && !live.active; anchors.centerIn: parent
                 // Los iconos traen su margen dentro: algo más grande para que el dibujo mida los 60
                 width: px(cell.row ? 32 : 68); height: width
                 sourceSize: Qt.size(width, height)
@@ -204,7 +204,7 @@ Item {
                     x: px(cell.row ? 3 : 6); y: x; columns: 3; spacing: px(cell.row ? 1 : 2)
                     Repeater {
                         model: cell.isFolder ? cell.entry.apps.slice(0, 9) : []
-                        Image { required property var modelData; width: Math.floor((ic.width - 2 * px(cell.row ? 3 : 6) - 2 * px(cell.row ? 1 : 2)) / 3); height: width; asynchronous: true
+                        FadeImage { required property var modelData; width: Math.floor((ic.width - 2 * px(cell.row ? 3 : 6) - 2 * px(cell.row ? 1 : 2)) / 3); height: width
                                 sourceSize: Qt.size(width, height); source: modelData.iconPath ? Theme.app(modelData.iconPath) : "" }
                     }
                 }
@@ -279,7 +279,7 @@ Item {
                 // ← → mueven la elección solo cuando ya se está en la cuadrícula (si no, el cursor del texto)
                 Keys.onLeftPressed: (e) => { if (lp.selected >= 0 && !lp.list && text === "") lp.move(-1); else e.accepted = false }
                 Keys.onRightPressed: (e) => { if (lp.selected >= 0 && !lp.list && text === "") lp.move(1); else e.accepted = false }
-                Text { x: 2; visible: !parent.text; text: lp.cat !== "" ? lp.catName(lp.cat) : qsTr("Aplicaciones"); color: Theme.labelSecondary; font: parent.font }
+                FieldHint { x: 2; text: lp.cat !== "" ? lp.catName(lp.cat) : qsTr("Aplicaciones"); color: Theme.labelSecondary; font: parent.font }
             }
             // «···»
             Item {
@@ -371,7 +371,7 @@ Item {
                             opacity: over > 0 ? Math.max(0.25, 1 - over / Math.max(1, width)) : 1
                             color: on ? Theme.tone(Qt.rgba(1, 1, 1, 0.30), Qt.rgba(0, 0, 0, 0.16))
                                       : Theme.tone(Qt.rgba(1, 1, 1, cm.containsMouse ? 0.17 : 0.09), Qt.rgba(0, 0, 0, cm.containsMouse ? 0.09 : 0.05))
-                            Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                            Behavior on color { ColorAnimation { duration: Theme.cHover } }
                             Text { id: ct; anchors.centerIn: parent; text: chip.modelData.t; color: Theme.label; opacity: chip.on ? 1 : 0.82; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                                    font.family: Theme.font; font.pixelSize: px(14); font.weight: Font.Medium; font.letterSpacing: Theme.letterSpacing }
                             MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true
@@ -450,11 +450,11 @@ Item {
                         NumberAnimation { to: fc.index % 2 ? -1.6 : 1.6; duration: 110; easing.type: Easing.InOutSine }
                     }
                     Connections { target: lp; function onEditingChanged() { if (!lp.editing) fc.rotation = 0 } }
-                    Image {
+                    FadeImage {
                         id: fic; anchors.horizontalCenter: parent.horizontalCenter; y: px(6); width: px(62); height: width
-                        sourceSize: Qt.size(width, height); asynchronous: true
+                        sourceSize: Qt.size(width, height)
                         source: fc.modelData.iconPath ? Theme.app(fc.modelData.iconPath) : Quick.mini(":/BCShell/apps/application-default.svg")
-                        opacity: lp.dragApp !== null && lp.dragApp.id === fc.modelData.id ? 0.25 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                        level: lp.dragApp !== null && lp.dragApp.id === fc.modelData.id ? 0.25 : 1
                         scale: fma.pressed ? 0.9 : (fma.containsMouse ? 1.04 : 1)
                         Behavior on scale { NumberAnimation { duration: Theme.d(Theme.durHover); easing.type: Easing.OutCubic } }
                     }

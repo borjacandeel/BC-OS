@@ -62,8 +62,8 @@ Item {
         signal clicked()
         height: 34; width: chipT.implicitWidth + 32; radius: 17
         color: sel ? (chm.pressed ? Theme.accentSelected : Theme.accent) : root.wash(chm.pressed ? 0.24 : chm.containsMouse ? 0.17 : 0.1)
-        Behavior on color { ColorAnimation { duration: Theme.tFast } }
-        Text { id: chipT; anchors.centerIn: parent; text: parent.text; color: parent.sel ? "white" : root.ink; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 14 }
+        Behavior on color { ColorAnimation { duration: Theme.cFast } }
+        Text { id: chipT; anchors.centerIn: parent; text: parent.text; color: parent.sel ? "white" : root.ink; Behavior on color { ColorAnimation { duration: Theme.cPress } } font.family: Theme.fontFamily; font.pixelSize: 14 }
         MouseArea { id: chm; anchors.fill: parent; hoverEnabled: true; onClicked: parent.clicked() }
         KeyFocus { name: parent.text; onPress: parent.clicked() }
     }
@@ -78,7 +78,7 @@ Item {
         width: 230; height: 270; radius: 16
         color: root.wash(cam.pressed ? 0.16 : sel ? 0.12 : cam.containsMouse ? 0.10 : 0.06)
         border.width: 1; border.color: Theme.hairline
-        Behavior on color { ColorAnimation { duration: Theme.tFast } }
+        Behavior on color { ColorAnimation { duration: Theme.cFast } }
         property real t: sel ? 1 : 0            // elegida: el borde de color y la marca se funden
         Behavior on t { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic } }
         Rectangle { anchors.fill: parent; radius: parent.radius; color: "transparent"; border.width: 2; border.color: Theme.accent; opacity: cardRoot.t; visible: opacity > 0 }
@@ -204,10 +204,10 @@ Item {
                             width: rtxt.implicitWidth + 26; height: 30; radius: 15
                             color: on ? Theme.accent : root.wash(rhov.pressed ? 0.24 : rhov.containsMouse ? 0.16 : 0.1)
                             border.width: 1; border.color: on ? Theme.off(root.wash(0.16)) : root.wash(0.16)
-                            Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                            Behavior on color { ColorAnimation { duration: Theme.cFast } }
                             readonly property var mac: ({ "1470x956": "Air 13″", "1512x982": "Pro 14″", "1710x1112": "Air 15″" })
                             Text { id: rtxt; anchors.centerIn: parent; text: modelData === "auto" ? qsTr("Automática") : (parent.mac[modelData] ? parent.mac[modelData] : modelData.replace("x", " × "))
-                                   color: parent.on ? Theme.white : root.ink; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium }
+                                   color: parent.on ? Theme.white : root.ink; Behavior on color { ColorAnimation { duration: Theme.cPress } } font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium }
                             MouseArea { id: rhov; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                         onClicked: { root.resolution = modelData; Quick.setDisplayMode(modelData) } }
                         }
@@ -275,7 +275,7 @@ Item {
                             }
                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Settings.appearance = modelData.v }
                         }
-                        TextFade { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.t; color: parent.sel ? root.ink : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                        TextFade { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.t; color: parent.sel ? root.ink : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cFast } }
                                font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: parent.sel ? Font.DemiBold : Font.Normal }
                     }
                 }
@@ -302,7 +302,7 @@ Item {
                                         asynchronous: true; smooth: true } }
                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.pickWallpaper(modelData.f) }
                         }
-                        TextFade { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.n; color: parent.sel ? root.ink : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                        TextFade { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.n; color: parent.sel ? root.ink : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cFast } }
                                font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: parent.sel ? Font.DemiBold : Font.Normal }
                     }
                 }
@@ -345,18 +345,18 @@ Item {
     // Pie
     Row {
         anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: root.height < 720 ? 22 : 56; spacing: 18
-        Rectangle { width: 90; height: 38; radius: 19; color: root.wash(bkM.pressed ? 0.24 : bkM.containsMouse ? 0.17 : 0.1); Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+        Rectangle { width: 90; height: 38; radius: 19; color: root.wash(bkM.pressed ? 0.24 : bkM.containsMouse ? 0.17 : 0.1); Behavior on color { ColorAnimation { duration: Theme.cHover } }
                     TextFade { anchors.centerIn: parent; text: root.step === 0 ? qsTr("Saltar") : qsTr("Atrás"); color: root.ink; font.family: Theme.fontFamily; font.pixelSize: 14 }
                     MouseArea { id: bkM; anchors.fill: parent; hoverEnabled: true; onClicked: if (root.step === 0) root.finish(); else root.step-- } }
         Row { anchors.verticalCenter: parent.verticalCenter; spacing: 8
               Repeater { model: root.steps
                          delegate: Rectangle { required property int index; width: index === root.step ? 22 : 8; height: 8; radius: 4
                                                color: index === root.step ? Theme.accent : root.wash(0.3)
-                                               Behavior on color { ColorAnimation { duration: Theme.tBase } }
+                                               Behavior on color { ColorAnimation { duration: Theme.cBase } }
                                                Behavior on width { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } } } } }
         Rectangle { width: root.step === root.steps - 1 ? 220 : 130; height: 38; radius: 19; color: nxM.pressed ? Theme.accentSelected : nxM.containsMouse ? Qt.lighter(Theme.accent, 1.12) : Theme.accent
                     Behavior on width { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
-                    Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                    Behavior on color { ColorAnimation { duration: Theme.cHover } }
                     TextFade { anchors.centerIn: parent; text: root.step === root.steps - 1 ? qsTr("Empezar a usar BC OS") : qsTr("Continuar"); color: Theme.white
                            font.family: Theme.fontFamily; font.pixelSize: 14; font.weight: Font.DemiBold }
                     MouseArea { id: nxM; anchors.fill: parent; hoverEnabled: true; onClicked: root.next() } }

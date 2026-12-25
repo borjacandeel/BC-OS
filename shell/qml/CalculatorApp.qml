@@ -99,10 +99,10 @@ AppWindow {
                 color: modelData.s === 2 ? (activeOp ? "white" : (km.pressed ? "#FFC266" : Theme.orange))
                      : modelData.s === 1 ? (km.pressed ? Theme.gray : Theme.tone("#5C5C60", "#C7C7CC"))
                      : (km.pressed ? Theme.gray : Theme.tone("#3A3A3C", Theme.paper))
-                Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                Behavior on color { ColorAnimation { duration: Theme.cFast } }
                 TextFade { x: key.wide ? keys.k / 2 - width / 2 : (key.width - width) / 2; anchors.verticalCenter: parent.verticalCenter; width: implicitWidth; height: implicitHeight
                        text: modelData.k === "AC" ? win.clearText : modelData.t; font.family: Theme.fontFamily; font.pixelSize: Math.round(keys.k * (modelData.s === 2 ? 0.46 : 0.39)); font.weight: Font.Medium
-                       color: parent.activeOp ? Theme.orange : (modelData.s === 2 ? "white" : Theme.textPrimary); Behavior on color { ColorAnimation { duration: Theme.tFast } } }
+                       color: parent.activeOp ? Theme.orange : (modelData.s === 2 ? "white" : Theme.textPrimary); Behavior on color { ColorAnimation { duration: Theme.cFast } } }
                 MouseArea { id: km; anchors.fill: parent; onClicked: win.press(modelData.k) }
     }
     Item {

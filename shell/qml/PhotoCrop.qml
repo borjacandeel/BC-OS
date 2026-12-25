@@ -15,7 +15,7 @@ Item {
     readonly property real cw: crop.w * width
     readonly property real ch: crop.h * height
     property bool busy: false
-    component Shade: Rectangle { color: Qt.rgba(0, 0, 0, cb.busy ? 0.45 : 0.68); Behavior on color { ColorAnimation { duration: Theme.tBase } } }
+    component Shade: Rectangle { color: Qt.rgba(0, 0, 0, cb.busy ? 0.45 : 0.68); Behavior on color { ColorAnimation { duration: Theme.cBase } } }
     Shade { width: parent.width; height: cb.cy }
     Shade { y: cb.cy + cb.ch; width: parent.width; height: parent.height - y }
     Shade { y: cb.cy; width: cb.cx; height: cb.ch }

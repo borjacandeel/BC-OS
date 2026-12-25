@@ -54,3 +54,25 @@ void RichEdit::plain() { if (!doc()) return; QTextCursor c = sel(); if (!c.hasSe
 void RichEdit::insertImage(const QString &p, int widest) { if (!doc()) return; const QString f = p.startsWith("file:") ? QUrl(p).toLocalFile() : p; const QSize s = QImageReader(f).size(); if (!s.isValid()) return; QTextImageFormat i; i.setName(QUrl::fromLocalFile(f).toString()); const int w = std::min(s.width(), std::max(120, widest)); i.setWidth(w); i.setHeight(double(s.height()) * w / s.width()); sel().insertImage(i); }
 int RichEdit::insertPlain(const QString &t) { if (!doc()) return 0; QTextCursor c = sel(); const QTextCharFormat f = now(); c.insertText(t, f); return c.position(); }
 bool RichEdit::pasteImage(const QString &folder, int widest) { const QMimeData *m = QGuiApplication::clipboard()->mimeData(); if (!m || !m->hasImage() || m->hasText()) return false; const QImage i = qvariant_cast<QImage>(m->imageData()); if (i.isNull()) return false; QDir().mkpath(folder); const QString f = folder + "/imagen-" + QString::number(QDateTime::currentMSecsSinceEpoch()) + ".png"; if (!i.save(f)) return false; insertImage(f, widest); return true; }
+
+// ---- Título de una nota ----------------------------------------------------------------------------------------------------------------------
+void NoteTitle::setDocument(QQuickTextDocument *d) {
+    if (d == m_doc) return; if (m_doc && m_doc->textDocument()) m_doc->textDocument()->disconnect(this); m_doc = d;
+    if (d) connect(d->textDocument(), &QTextDocument::contentsChanged, this, [this] { if (m_busy || !m_doc) return; m_busy = true; shape(m_doc->textDocument(), m_size); m_busy = false; });
+    emit changed();
+}
+bool NoteTitle::shape(QTextDocument *d, int size) {
+    if (!d) return false;
+    const auto big = [size](const QTextCharFormat &f) { return f.fontWeight() == QFont::Bold && f.intProperty(QTextFormat::FontPixelSize) == size; };
+    QTextCharFormat title; title.setFontWeight(QFont::Bold); title.setProperty(QTextFormat::FontPixelSize, size);
+    QTextCursor c(d); bool any = false; const auto start = [&] { if (!any) c.joinPreviousEditBlock(); any = true; };
+    const auto put = [&](const QTextBlock &b, const QTextCharFormat &f, qreal under) {
+        start(); c.setPosition(b.position()); c.setPosition(b.position() + b.length() - 1, QTextCursor::KeepAnchor); if (c.hasSelection()) c.setCharFormat(f); c.setPosition(b.position()); c.setBlockCharFormat(f);
+        QTextBlockFormat m; m.setTopMargin(0); m.setBottomMargin(under); c.mergeBlockFormat(m);
+    };
+    const QTextBlock first = d->begin(); bool ok = first.length() > 1 || big(first.charFormat()); for (auto i = first.begin(); ok && !i.atEnd(); ++i) ok = big(i.fragment().charFormat());
+    if (!ok) put(first, title, 6);
+    // Al partir el título con Intro, la línea nueva lo hereda: vuelve a ser texto normal
+    for (QTextBlock b = first.next(); b.isValid(); b = b.next()) { bool heir = b.length() < 2 && big(b.charFormat()); for (auto i = b.begin(); !heir && !i.atEnd(); ++i) heir = big(i.fragment().charFormat()); if (!heir) break; put(b, {}, 3); }
+    if (any) c.endEditBlock(); return any;
+}

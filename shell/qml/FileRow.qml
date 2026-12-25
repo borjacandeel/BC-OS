@@ -30,7 +30,7 @@ Rectangle {
     readonly property real ind: depth * 16
     height: 20; radius: 6
     color: dropHere ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.28) : editing ? Theme.tileFill : selected ? Theme.accent : odd ? Theme.tone(Qt.rgba(1, 1, 1, 0.055), Qt.rgba(0, 0, 0, 0.04)) : Theme.off(Theme.accent)
-    Behavior on color { enabled: f.seen === f.path; ColorAnimation { duration: Theme.tPress } }
+    Behavior on color { enabled: f.seen === f.path; ColorAnimation { duration: Theme.cPress } }
     border.width: dropHere ? 1.5 : 0; border.color: Theme.accent
     Icon { visible: f.kind === "carpeta"; x: f.ind + 4; anchors.verticalCenter: parent.verticalCenter; name: "pan-end-symbolic"; size: 11; color: f.ink2; rotation: f.open ? 90 : 0
            Behavior on rotation { enabled: f.seen === f.path; NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }

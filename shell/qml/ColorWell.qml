@@ -12,7 +12,7 @@ Rectangle {
     color: Theme.tone(Qt.rgba(1, 1, 1, 0.12), "white")
     border.width: pop.open ? 2 : 1
     border.color: pop.open ? Theme.accent : Qt.rgba(0, 0, 0, 0.2)
-    Behavior on border.color { ColorAnimation { duration: Theme.tFast } }
+    Behavior on border.color { ColorAnimation { duration: Theme.cFast } }
     Rectangle { anchors.fill: parent; anchors.margins: 4; radius: 4; color: well.value; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.12) }
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: pop.toggle(well) }
     Popover {

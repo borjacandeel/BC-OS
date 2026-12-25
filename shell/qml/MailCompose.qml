@@ -77,9 +77,9 @@ AppWindow {
             ToolBtn { icon: "mail-attachment-symbolic"; onClicked: Mail.choose(win.token, false); Tip { text: qsTr("Adjuntar archivos") } }
             Rectangle {
                 id: snd
-                width: 62; height: Theme.toolH; radius: height / 2; color: win.canSend ? (sm.pressed || lm.pressed ? Theme.accentSelected : Theme.accent) : Theme.toolFill; Behavior on color { ColorAnimation { duration: Theme.tBase } }
-                Icon { x: 13; anchors.verticalCenter: parent.verticalCenter; name: "mail-sent-symbolic"; size: 16; color: win.canSend ? "white" : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
-                Icon { anchors.right: parent.right; anchors.rightMargin: 9; anchors.verticalCenter: parent.verticalCenter; name: "pan-down-symbolic"; size: 11; color: win.canSend ? "white" : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+                width: 62; height: Theme.toolH; radius: height / 2; color: win.canSend ? (sm.pressed || lm.pressed ? Theme.accentSelected : Theme.accent) : Theme.toolFill; Behavior on color { ColorAnimation { duration: Theme.cBase } }
+                Icon { x: 13; anchors.verticalCenter: parent.verticalCenter; name: "mail-sent-symbolic"; size: 16; color: win.canSend ? "white" : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
+                Icon { anchors.right: parent.right; anchors.rightMargin: 9; anchors.verticalCenter: parent.verticalCenter; name: "pan-down-symbolic"; size: 11; color: win.canSend ? "white" : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
                 MouseArea { id: sm; anchors.fill: parent; anchors.rightMargin: 24; hoverEnabled: true; onClicked: win.send() }
                 MouseArea { id: lm; anchors.right: parent.right; width: 24; height: parent.height; onClicked: menu.drop(snd, win.laterItems(), (c) => win.send({ at: Number(c), delay: 0 }), true) }
                 Tip { text: qsTr("Enviar") }
@@ -101,7 +101,7 @@ AppWindow {
             id: top
             width: parent.width; z: 5
             AddressField { id: to; z: 4; label: qsTr("Para:"); onEdited: win.touch(); onNext: (b) => { if (win.more) cc.input.forceActiveFocus(); else subject.forceActiveFocus() }
-                           extra: T { visible: !win.more; y: 4; text: qsTr("Cc/CCO"); color: ccm.containsMouse ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.pixelSize: 12; MouseArea { id: ccm; anchors.fill: parent; anchors.margins: -6; hoverEnabled: true; onClicked: { win.more = true; cc.input.forceActiveFocus() } } } }
+                           extra: T { visible: !win.more; y: 4; text: qsTr("Cc/CCO"); color: ccm.containsMouse ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } font.pixelSize: 12; MouseArea { id: ccm; anchors.fill: parent; anchors.margins: -6; hoverEnabled: true; onClicked: { win.more = true; cc.input.forceActiveFocus() } } } }
             Item { width: parent.width; z: 3; height: win.more ? ccs.height : 0; opacity: win.more ? 1 : 0; visible: height > 0; clip: hA.running
                    Behavior on height { enabled: win.ready; NumberAnimation { id: hA; duration: Theme.tSlow; easing: Theme.springSmooth } } Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
                    Column { id: ccs; width: parent.width
@@ -117,7 +117,7 @@ AppWindow {
             Item {
                 visible: Mail.accounts.length > 1 || !!win.acc.sender; width: parent.width; height: 38
                 T { id: fl; x: 18; anchors.verticalCenter: parent.verticalCenter; text: qsTr("De:"); color: Theme.textSecondary }
-                Rectangle { id: from; x: fl.x + fl.implicitWidth + 3; anchors.verticalCenter: parent.verticalCenter; width: Math.min(parent.width - x - 18, ft.implicitWidth + 28); height: 26; radius: 8; color: fm.containsMouse && many ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                Rectangle { id: from; x: fl.x + fl.implicitWidth + 3; anchors.verticalCenter: parent.verticalCenter; width: Math.min(parent.width - x - 18, ft.implicitWidth + 28); height: 26; radius: 8; color: fm.containsMouse && many ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.cFast } }
                             readonly property bool many: Mail.accounts.length > 1
                             T { id: ft; x: 5; anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, from.width - 24); elide: Text.ElideRight; text: win.acc.sender ? win.acc.sender + " — " + win.acc.address : win.acc.address || "" }
                             Icon { visible: from.many; anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; name: "pan-up-down-symbolic"; size: 11; color: Theme.textSecondary }
@@ -132,9 +132,9 @@ AppWindow {
                 Behavior on height { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } } Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
                 Row {
                     x: 14; y: 8; spacing: 3
-                    Rectangle { id: fam; width: 118; height: 26; radius: 8; color: fmM.containsMouse ? Theme.fillHover : Theme.toolFill; Behavior on color { ColorAnimation { duration: Theme.tFast } } T { x: 9; anchors.verticalCenter: parent.verticalCenter; width: 88; elide: Text.ElideRight; font.pixelSize: 12; text: rich.family === Theme.fontFamily ? qsTr("Normal") : rich.family } Icon { anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; name: "pan-down-symbolic"; size: 10; color: Theme.textSecondary }
+                    Rectangle { id: fam; width: 118; height: 26; radius: 8; color: fmM.containsMouse ? Theme.fillHover : Theme.toolFill; Behavior on color { ColorAnimation { duration: Theme.cFast } } T { x: 9; anchors.verticalCenter: parent.verticalCenter; width: 88; elide: Text.ElideRight; font.pixelSize: 12; text: rich.family === Theme.fontFamily ? qsTr("Normal") : rich.family } Icon { anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; name: "pan-down-symbolic"; size: 10; color: Theme.textSecondary }
                                 MouseArea { id: fmM; anchors.fill: parent; hoverEnabled: true; onClicked: menu.drop(fam, [[Theme.fontFamily, qsTr("Normal")], ["Georgia", "Georgia"], ["Times New Roman", "Times New Roman"], ["Arial", "Arial"], ["Verdana", "Verdana"], ["Courier New", "Courier New"]].map(f => ({ label: f[1], cmd: f[0], checked: rich.family === f[0] })), (c) => { rich.family = c; body.forceActiveFocus() }) } }
-                    Rectangle { id: siz; width: 48; height: 26; radius: 8; color: szM.containsMouse ? Theme.fillHover : Theme.toolFill; Behavior on color { ColorAnimation { duration: Theme.tFast } } T { x: 9; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 12; text: rich.size } Icon { anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; name: "pan-down-symbolic"; size: 10; color: Theme.textSecondary }
+                    Rectangle { id: siz; width: 48; height: 26; radius: 8; color: szM.containsMouse ? Theme.fillHover : Theme.toolFill; Behavior on color { ColorAnimation { duration: Theme.cFast } } T { x: 9; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 12; text: rich.size } Icon { anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; name: "pan-down-symbolic"; size: 10; color: Theme.textSecondary }
                                 MouseArea { id: szM; anchors.fill: parent; hoverEnabled: true; onClicked: menu.drop(siz, [11, 12, 14, 16, 18, 24, 32, 48].map(n => ({ label: "" + n, cmd: "" + n, checked: rich.size === n })), (c) => { rich.size = Number(c); body.forceActiveFocus() }) } }
                     Item { width: 5; height: 1 }
                     Repeater {
@@ -190,7 +190,7 @@ AppWindow {
                     visible: !!win.d.quote && win.keepQuote; width: parent.width; height: qv.height
                     HoverHandler { id: qh }
                     HtmlView { id: qv; width: parent.width; family: Theme.fontFamily; px: 14; dark: Theme.dark; accent: Theme.accent; html: win.d.quote || ""; message: win.d.quoteOf || 0; quotes: true; viewHeight: fk.height; viewTop: fk.contentY - parent.y - sheet.y }
-                    Rectangle { anchors.right: parent.right; width: 24; height: 24; radius: 12; color: qx.pressed ? Theme.fillPressed : Theme.tone("#3A3A3E", "#ECECEE"); Behavior on color { ColorAnimation { duration: Theme.tPress } } opacity: qh.hovered ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } Icon { anchors.centerIn: parent; name: "window-close-symbolic"; size: 11; color: Theme.textSecondary }
+                    Rectangle { anchors.right: parent.right; width: 24; height: 24; radius: 12; color: qx.pressed ? Theme.fillPressed : Theme.tone("#3A3A3E", "#ECECEE"); Behavior on color { ColorAnimation { duration: Theme.cPress } } opacity: qh.hovered ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } Icon { anchors.centerIn: parent; name: "window-close-symbolic"; size: 11; color: Theme.textSecondary }
                                 MouseArea { id: qx; anchors.fill: parent; hoverEnabled: true; onClicked: { win.keepQuote = false; win.touch() } } Tip { text: qsTr("Quitar el mensaje original") } }
                 }
             }
@@ -208,8 +208,8 @@ AppWindow {
         property string tip
         property bool on: false
         signal clicked()
-        width: 28; height: 26; radius: 8; color: on ? Theme.fillPressed : fbm.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.tFast } }
-        Icon { anchors.centerIn: parent; name: fb.icon; size: 15; color: fb.on ? Theme.accentText : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+        width: 28; height: 26; radius: 8; color: on ? Theme.fillPressed : fbm.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.cFast } }
+        Icon { anchors.centerIn: parent; name: fb.icon; size: 15; color: fb.on ? Theme.accentText : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
         MouseArea { id: fbm; anchors.fill: parent; hoverEnabled: true; onClicked: { fb.clicked(); body.forceActiveFocus() } }
         Tip { text: fb.tip }
         KeyFocus { name: fb.tip; onPress: fb.clicked() }

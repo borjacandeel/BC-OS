@@ -10,7 +10,7 @@ Item {
     property real size: 18
     property color color: remain <= 5.5 ? Theme.red : Theme.accent
     property real part: remain / period
-    Behavior on color { ColorAnimation { duration: Theme.tBase } }
+    Behavior on color { ColorAnimation { duration: Theme.cBase } }
     // Entre segundo y segundo avanza seguido; al empezar otro código se vuelve a llenar
     Behavior on part { id: bh1; enabled: !Theme.reduced; NumberAnimation { duration: bh1.targetValue > 1 - 1.2 / r.period ? Theme.tSlow : 1000; easing.type: bh1.targetValue > 1 - 1.2 / r.period ? Easing.OutCubic : Easing.Linear } }
     width: size; height: size

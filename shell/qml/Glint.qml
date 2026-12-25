@@ -7,7 +7,7 @@ import BCShell
 Item {
     id: gl
     property real radius: 0
-    property real strength: Theme.dark ? 0.14 : 0.30
+    property real strength: Theme.mix(0.14, 0.30)
     anchors.fill: parent
     HoverHandler { id: hh }
     Item {
