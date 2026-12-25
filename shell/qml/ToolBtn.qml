@@ -18,7 +18,12 @@ Rectangle {
     opacity: enabled ? 1 : 0.4
     Behavior on color { ColorAnimation { duration: Theme.tFast } }
     Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
-    Icon { visible: b.icon !== ""; anchors.centerIn: parent; name: b.icon; size: b.iconSize; color: b.ink }
+    Icon { id: ico; visible: b.icon !== ""; anchors.centerIn: parent; name: b.icon; size: b.iconSize; color: b.ink
+           // Cambia de dibujo (reproducir ↔ pausa): el nuevo entra con un fundido
+           property bool ready: false
+           Component.onCompleted: ready = true
+           onNameChanged: if (ready) come.restart()
+           NumberAnimation on opacity { id: come; running: false; from: 0.15; to: 1; duration: Theme.tFast; easing.type: Easing.OutQuad } }
     Text { id: lbl; visible: b.text !== ""; anchors.centerIn: parent; text: b.text; color: b.ink; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Medium }
     MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; onClicked: b.clicked() }
     KeyFocus { name: b.text; icon: b.icon; onPress: b.clicked() }
