@@ -15,7 +15,7 @@ Item {
     function px(v) { return Theme.px(v) }
     // Entra y sale con un fundido; al pasar de pedir permiso a recibir y a terminar, el texto se cruza y el alto se desliza
     opacity: busy ? 1 : 0
-    Behavior on opacity { NumberAnimation { duration: nc.busy ? Theme.tSlow : Theme.d(Theme.durMenuClose); easing: Theme.springSmooth } }
+    Behavior on opacity { id: bh1; NumberAnimation { duration: bh1.targetValue === 1 ? Theme.tSlow : Theme.d(Theme.durMenuClose); easing: Theme.springSmooth } }
     transform: Translate { x: nc.busy ? 0 : nc.px(24); Behavior on x { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } } }
     readonly property string phase: asking ? "pide" : st
     property string drawn: ""

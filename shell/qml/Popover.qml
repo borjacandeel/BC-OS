@@ -64,11 +64,11 @@ Item {
         y: Math.max(pop.margin, Math.min(pop.height - height - pop.margin, pop.below ? pop.src.y + pop.src.height : pop.src.y - height))
         readonly property real tipX: Math.max(pop.radius + pop.arrowW / 2, Math.min(width - pop.radius - pop.arrowW / 2, pop.src.x + pop.src.width / 2 - x))
         opacity: pop.open ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.dur(pop.open ? 140 : 180); easing: Theme.springSmooth } }
+        Behavior on opacity { id: bh1; NumberAnimation { duration: Theme.dur(bh1.targetValue === 1 ? 140 : 180); easing: Theme.springSmooth } }
         transform: Scale {
             origin.x: bubble.tipX; origin.y: pop.below ? 0 : bubble.height
             xScale: pop.open ? 1 : 0.86; yScale: xScale
-            Behavior on xScale { NumberAnimation { duration: Theme.dur(pop.open ? 260 : 180); easing: pop.open ? Theme.springSnappy : Theme.springSmooth } }
+            Behavior on xScale { id: bh2; NumberAnimation { duration: Theme.dur(bh2.targetValue === 1 ? 260 : 180); easing: bh2.targetValue === 1 ? Theme.springSnappy : Theme.springSmooth } }
         }
         MouseArea { anchors.fill: parent; onWheel: (w) => w.accepted = true }   // los clics dentro no lo cierran
 

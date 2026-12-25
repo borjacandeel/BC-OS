@@ -39,9 +39,9 @@ Item {
         Behavior on shownW { enabled: pill.opacity > 0; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
         opacity: p.open ? 1 : 0; visible: opacity > 0
         scale: p.open ? 1 : 0.92
-        transform: Translate { y: p.open ? 0 : 10; Behavior on y { NumberAnimation { duration: Theme.dur(p.open ? 320 : 180); easing: Theme.springSmooth } } }
+        transform: Translate { y: p.open ? 0 : 10; Behavior on y { id: bh1; NumberAnimation { duration: Theme.dur(bh1.targetValue === 0 ? 320 : 180); easing: Theme.springSmooth } } }
         Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
-        Behavior on scale { NumberAnimation { duration: Theme.dur(p.open ? 340 : 180); easing: p.open ? Theme.springSnappy : Theme.springSmooth } }
+        Behavior on scale { id: bh2; NumberAnimation { duration: Theme.dur(bh2.targetValue === 1 ? 340 : 180); easing: bh2.targetValue === 1 ? Theme.springSnappy : Theme.springSmooth } }
         Glass { anchors.fill: parent; radius: height / 2; tintBoost: 0.35 }
 
         // Micrófono: el halo respira con la voz

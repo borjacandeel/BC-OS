@@ -24,7 +24,7 @@ Item {
         // Al aparecer crece un poco desde su centro; entre zonas se desliza
         opacity: sf.on ? 1 : 0
         scale: sf.on ? 1 : 0.94
-        Behavior on opacity { NumberAnimation { duration: Theme.d(sf.on ? 140 : 200); easing: Theme.springSmooth } }
+        Behavior on opacity { id: bh1; NumberAnimation { duration: Theme.d(bh1.targetValue === 1 ? 140 : 200); easing: Theme.springSmooth } }
         Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
         Behavior on x { enabled: frame.opacity > 0.05; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
         Behavior on y { enabled: frame.opacity > 0.05; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }

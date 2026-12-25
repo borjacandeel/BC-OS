@@ -22,7 +22,7 @@ Item {
         width: s.sheetWidth; height: box.childrenRect.height + 2 * s.pad; radius: Theme.sheetRadius; anchors.horizontalCenter: parent.horizontalCenter; y: Math.max(4, Math.round((parent.height - s.topInset - height) * 0.42))
         color: Qt.rgba(Theme.windowBg.r, Theme.windowBg.g, Theme.windowBg.b, 1); border.width: 1; border.color: Theme.hairline; clip: true
         Behavior on height { enabled: s.visible && s.opacity === 1; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
-        scale: s.open ? 1 : 0.95; Behavior on scale { NumberAnimation { duration: Theme.d(s.open ? 280 : 150); easing: s.open ? Theme.springSnappy : Theme.springSmooth } }
+        scale: s.open ? 1 : 0.95; Behavior on scale { id: bh1; NumberAnimation { duration: Theme.d(bh1.targetValue === 1 ? 280 : 150); easing: bh1.targetValue === 1 ? Theme.springSnappy : Theme.springSmooth } }
         Item { id: box; x: s.pad; y: s.pad; width: s.inner; height: childrenRect.height }
     }
 }

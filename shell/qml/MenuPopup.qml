@@ -239,7 +239,7 @@ Item {
                     active: on || opacity > 0
                     enabled: on
                     opacity: on && status === Loader.Ready ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: Theme.d(subL.on ? Theme.durMenuOpen : Theme.durMenuClose); easing.type: Easing.OutQuad } }
+                    Behavior on opacity { id: bh1; NumberAnimation { duration: Theme.d(bh1.targetValue === 1 ? Theme.durMenuOpen : Theme.durMenuClose); easing.type: Easing.OutQuad } }
                     onOnChanged: { if (on) { if (item) { item.current = -1; card.subItem = item } } else if (card.subItem === item) card.subItem = null }
                     // A la derecha y a la altura de su fila; si no cabe en la pantalla, a la izquierda y más arriba (como macOS)
                     property point shift: Qt.point(0, 0)

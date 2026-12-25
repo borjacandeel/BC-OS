@@ -123,7 +123,7 @@ Item {
         visible: on || up > 0.01
         anchors.fill: parent
         property real up: on ? 1 : 0
-        Behavior on up { NumberAnimation { duration: lift.on ? Theme.tSlower : Theme.tBase; easing: lift.on ? Theme.springBouncy : Theme.springSmooth } }
+        Behavior on up { id: bh1; NumberAnimation { duration: bh1.targetValue === 1 ? Theme.tSlower : Theme.tBase; easing: bh1.targetValue === 1 ? Theme.springBouncy : Theme.springSmooth } }
         Image { id: glow; anchors.fill: parent; source: t.cut ? "file://" + t.cut.glow : ""; smooth: true; opacity: 0.30 * lift.up; cache: false }
         Item {          // banda brillante que cruza la silueta
             id: band

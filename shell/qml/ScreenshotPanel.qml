@@ -117,7 +117,7 @@ Item {
         // Menú de opciones
         Item {
             opacity: sp.optionsOpen ? 1 : 0; visible: opacity > 0; enabled: sp.optionsOpen
-            Behavior on opacity { NumberAnimation { duration: Theme.d(sp.optionsOpen ? Theme.durMenuOpen : Theme.durMenuClose) } }
+            Behavior on opacity { id: bh1; NumberAnimation { duration: Theme.d(bh1.targetValue === 1 ? Theme.durMenuOpen : Theme.durMenuClose) } }
             x: bar.width - width - sp.px(80); y: -height - sp.px(10)
             width: sp.px(210); height: oc.height + sp.px(16)
             MouseArea { anchors.fill: parent }

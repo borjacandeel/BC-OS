@@ -345,7 +345,7 @@ AppWindow {
         // La opción elegida queda justo sobre el botón; sin salirse nunca de la ventana
         MenuPopup { id: popM; solid: true
                     enabled: popMenu.up; opacity: popMenu.up ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: Theme.d(popMenu.up ? Theme.durMenuOpen : Theme.durMenuClose) } }
+                    Behavior on opacity { id: bh1; NumberAnimation { duration: Theme.d(bh1.targetValue === 1 ? Theme.durMenuOpen : Theme.durMenuClose) } }
                     x: Math.max(win.sh + 8, Math.min(popMenu.width - win.sh - 8 - width, popMenu.anchor.x + 8 - width))
                     y: Math.max(win.sh + 8, Math.min(popMenu.height - win.sh - 8 - height, popMenu.anchor.y - pad - (popMenu.cur + 0.5) * itemH))
                     onActivated: (c) => { popMenu.up = false; if (popMenu.cb) popMenu.cb(parseInt(c)) }

@@ -97,6 +97,7 @@ public:
                 m_seen.clear(); m_kinds.clear(); m_tour = c.t; m_phase = 0; m_onlyHover = c.a.value(4) == "no";
             } else if (c.op == "win" && !c.a.isEmpty()) {
                 if (!m_first) m_first = m_main; m_over = nullptr;
+                m_scope = c.a[0].startsWith("scope:") ? c.a[0].mid(6) : QString();
                 m_main = c.a[0] == "ultima" ? last(m_first) : c.a[0].startsWith("scope:") ? scoped(c.a[0].mid(6), m_first) : m_first.data();
             } else if (c.op == "js" && !c.a.isEmpty()) {
                 QQmlExpression ex(QQmlEngine::contextForObject(m_main), m_main, c.a[0]);
@@ -170,9 +171,15 @@ private:
         }
         if (m_phase == 1) { say("pulsar: " + m_name); button(QEvent::MouseButtonPress, Qt::LeftButton, Qt::LeftButton); m_tour = ms + 60; m_phase = 2; return; }
         if (m_phase == 2) { button(QEvent::MouseButtonRelease, Qt::LeftButton, Qt::NoButton); m_tour = ms + 700; m_phase = 3; return; }
-        say("Esc tras: " + m_name); key(Qt::Key_Escape, {}); m_tour = ms + 550; m_phase = 0;
+        static const QString open = qEnvironmentVariable("BC_BURST_ABRE");      // lo que se cierra al pulsar o con Esc se vuelve a abrir
+        if (m_phase == 4) {
+            QQmlExpression ex(QQmlEngine::contextForObject(m_first ? m_first.data() : m_main), m_first ? m_first.data() : m_main, open); ex.evaluate();
+            if (!m_scope.isEmpty()) m_main = scoped(m_scope, m_first);
+            m_tour = ms + 900; m_phase = 0; return;
+        }
+        say("Esc tras: " + m_name); key(Qt::Key_Escape, {}); m_tour = ms + 550; m_phase = open.isEmpty() ? 0 : 4;
     }
-    QRectF m_zone; QSet<QString> m_seen; QHash<QString, int> m_kinds; QString m_name; qint64 m_tour = 0; int m_phase = 0; bool m_toured = false, m_onlyHover = false;
+    QRectF m_zone; QSet<QString> m_seen; QHash<QString, int> m_kinds; QString m_name, m_scope; qint64 m_tour = 0; int m_phase = 0; bool m_toured = false, m_onlyHover = false;
 
     QQuickWindow *hit(QPointF g, QPointF &local) const {
         if (!m_app) {

@@ -12,7 +12,7 @@ Item {
     property real part: remain / period
     Behavior on color { ColorAnimation { duration: Theme.tBase } }
     // Entre segundo y segundo avanza seguido; al empezar otro código se vuelve a llenar
-    Behavior on part { enabled: !Theme.reduced; NumberAnimation { duration: r.remain > r.period - 1.2 ? Theme.tSlow : 1000; easing.type: r.remain > r.period - 1.2 ? Easing.OutCubic : Easing.Linear } }
+    Behavior on part { id: bh1; enabled: !Theme.reduced; NumberAnimation { duration: bh1.targetValue > 1 - 1.2 / r.period ? Theme.tSlow : 1000; easing.type: bh1.targetValue > 1 - 1.2 / r.period ? Easing.OutCubic : Easing.Linear } }
     width: size; height: size
     Shape {
         anchors.fill: parent; antialiasing: true

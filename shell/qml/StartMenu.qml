@@ -42,7 +42,7 @@ Rectangle {
 
     // Fijadas
     Column {
-        opacity: card.searching ? 0 : 1; visible: opacity > 0; enabled: !card.searching; Behavior on opacity { NumberAnimation { duration: card.searching ? Theme.tPress : Theme.tBase } }
+        opacity: card.searching ? 0 : 1; visible: opacity > 0; enabled: !card.searching; Behavior on opacity { id: bh1; NumberAnimation { duration: bh1.targetValue === 0 ? Theme.tPress : Theme.tBase } }
         x: 24; y: 88; width: parent.width - 48; spacing: 14
         Text { text: qsTr("Fijadas"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.DemiBold }
         Grid {
@@ -66,7 +66,7 @@ Rectangle {
     // Resultados
     ListView {
         id: list
-        opacity: card.searching ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: card.searching ? Theme.tBase : Theme.tPress } }
+        opacity: card.searching ? 1 : 0; visible: opacity > 0; Behavior on opacity { id: bh2; NumberAnimation { duration: bh2.targetValue === 1 ? Theme.tBase : Theme.tPress } }
         x: 20; y: 84; width: parent.width - 40; height: parent.height - 84 - 72
         clip: true
         model: card.results

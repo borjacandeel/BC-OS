@@ -227,7 +227,7 @@ AppWindow {
         NumberAnimation { id: glide; target: flick; property: "contentY"; duration: Theme.tSlow; easing: Theme.springSmooth }
         readonly property bool shown: open && win.current !== ""
         visible: opacity > 0; opacity: shown ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: find.shown ? Theme.tBase : Theme.tFast } }
+        Behavior on opacity { id: bh1; NumberAnimation { duration: bh1.targetValue === 1 ? Theme.tBase : Theme.tFast } }
         x: flick.x + flick.width - width - 14; y: shown ? 10 : -6; z: 20
         Behavior on y { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
         width: 250; height: 30; radius: height / 2

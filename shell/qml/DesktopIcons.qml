@@ -235,7 +235,7 @@ Item {
         property var inf: null                                  // se apaga con lo que decía
         Binding on inf { when: infoBox.on; value: desk.info; restoreMode: Binding.RestoreNone }
         opacity: on ? 1 : 0; visible: opacity > 0; enabled: on
-        Behavior on opacity { NumberAnimation { duration: infoBox.on ? Theme.tFast : Theme.tPress } }
+        Behavior on opacity { id: bh1; NumberAnimation { duration: bh1.targetValue === 1 ? Theme.tFast : Theme.tPress } }
         transform: Translate { y: (1 - infoBox.opacity) * -px(6) }
         z: 50; width: px(300); height: infoCol.height + px(28)
         x: (desk.width - width) / 2; y: (desk.height - height) / 3

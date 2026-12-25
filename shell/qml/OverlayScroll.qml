@@ -20,7 +20,7 @@ Item {
     z: 50
     visible: needed
     opacity: (active || hovered || always) ? 1 : 0
-    Behavior on opacity { NumberAnimation { duration: (sb.active || sb.hovered) ? 120 : 420; easing: Theme.springSmooth } }
+    Behavior on opacity { id: bh1; NumberAnimation { duration: bh1.targetValue === 1 ? 120 : 420; easing: Theme.springSmooth } }
     Behavior on width { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
 
     // Declarada dentro de la vista: pasa a ser hermana suya (si no, se desplazaría con el contenido)

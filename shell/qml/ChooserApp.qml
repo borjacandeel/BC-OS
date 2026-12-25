@@ -138,7 +138,7 @@ AppWindow {
         Binding on items { when: pop.up; value: pop.list; restoreMode: Binding.RestoreNone }
         Binding on current { when: pop.up; value: pop.mark; restoreMode: Binding.RestoreNone }
         visible: opacity > 0; opacity: up ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.d(pop.up ? Theme.durMenuOpen : Theme.durMenuClose) } }
+        Behavior on opacity { id: bh1; NumberAnimation { duration: Theme.d(bh1.targetValue === 1 ? Theme.durMenuOpen : Theme.durMenuClose) } }
         signal picked(int i)
         FontMetrics { id: popFm; font.family: Theme.fontFamily; font.pixelSize: 13 }
         readonly property real natural: { let w = 0; for (const it of items) w = Math.max(w, popFm.advanceWidth(it.text)); return w }

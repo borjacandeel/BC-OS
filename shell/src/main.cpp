@@ -509,7 +509,7 @@ int main(int argc, char *argv[]) {
                     // BC_BURST_SCOPE: solo esa superficie del panel (la compuesta tarda diez veces más)
                     QImage img; const QString scope = qEnvironmentVariable("BC_BURST_SCOPE");
                     if (scope.isEmpty()) img = grabComposite();
-                    else if (QQuickWindow *q = BurstMouse::scoped(scope)) { if (q->isVisible()) img = q->grabWindow(); else { img = QImage(q->size() * q->devicePixelRatio(), QImage::Format_RGB32); img.fill(Qt::black); } }
+                    else if (QQuickWindow *q = BurstMouse::scoped(scope)) { if (q->isVisible()) img = q->grabWindow(); else { img = QImage(q->size() * q->devicePixelRatio(), QImage::Format_ARGB32_Premultiplied); img.fill(Qt::transparent); } }
                     if (!clock->write(img) || ++*count >= n || (mouse && mouse->toured())) { next->stop(); app.exit(0); }
                 });
                 next->start(0);

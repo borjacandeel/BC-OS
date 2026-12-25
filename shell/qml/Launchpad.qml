@@ -238,7 +238,7 @@ Item {
         // ✕ para borrar (solo apps Flatpak)
         Loader { id: cross; readonly property bool on: lp.editing && !cell.suggestion && cell.app !== null && cell.app.flatpak === true
                  property real t: on && status === Loader.Ready ? 1 : 0
-                 Behavior on t { NumberAnimation { duration: Theme.tBase; easing: cross.on ? Theme.springSnappy : Theme.springSmooth } }
+                 Behavior on t { id: bh1; NumberAnimation { duration: Theme.tBase; easing: bh1.targetValue === 1 ? Theme.springSnappy : Theme.springSmooth } }
                  active: on || t > 0; enabled: on; opacity: Math.min(1, t); scale: 0.4 + 0.6 * t; x: ic.x - px(6); y: ic.y - px(6); sourceComponent: Rectangle {
             width: px(22); height: width; radius: width / 2
             color: Theme.tone("#5A5A5E", Theme.gray); border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.25)
@@ -395,7 +395,7 @@ Item {
         MenuPopup {
             id: moreMenu
             visible: opacity > 0; opacity: lp.more ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: Theme.d(lp.more ? Theme.durMenuOpen : Theme.durMenuClose) } }
+            Behavior on opacity { id: bh2; NumberAnimation { duration: Theme.d(bh2.targetValue === 1 ? Theme.durMenuOpen : Theme.durMenuClose) } }
             x: search.x + dots.x + dots.width - px(24); y: search.y + dots.y + dots.height + px(4)
             items: [ { label: qsTr("Cuadrícula"), cmd: "cuadricula", checked: !lp.list }, { label: qsTr("Lista"), cmd: "lista", checked: lp.list }, { sep: true },
                      { label: qsTr("Mostrar sugerencias"), cmd: "sugerencias", checked: Settings.appsSuggestions } ]

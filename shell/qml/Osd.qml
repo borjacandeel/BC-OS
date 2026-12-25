@@ -24,7 +24,7 @@ Item {
         scale: osd.open ? 1 : 0.9
         transformOrigin: UiState.classic ? Item.Bottom : Item.TopRight
         Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
-        Behavior on scale { NumberAnimation { duration: Theme.dur(osd.open ? 320 : 160); easing: osd.open ? Theme.springSnappy : Theme.springSmooth } }
+        Behavior on scale { id: bh1; NumberAnimation { duration: Theme.dur(bh1.targetValue === 1 ? 320 : 160); easing: bh1.targetValue === 1 ? Theme.springSnappy : Theme.springSmooth } }
         onOpacityChanged: if (opacity === 0) osd.hidden()
 
         IconFade {

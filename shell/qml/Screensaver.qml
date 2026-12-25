@@ -10,7 +10,7 @@ Item {
     signal dismissed()
     opacity: active ? 1 : 0
     visible: opacity > 0
-    Behavior on opacity { NumberAnimation { duration: Theme.d(active ? 1200 : 350); easing.type: Easing.InOutQuad } }
+    Behavior on opacity { id: bh1; NumberAnimation { duration: Theme.d(bh1.targetValue === 1 ? 1200 : 350); easing.type: Easing.InOutQuad } }
     focus: active
     Keys.onPressed: (e) => { ss.dismissed(); e.accepted = true }
     Rectangle { anchors.fill: parent; color: "black" }

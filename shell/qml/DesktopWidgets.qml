@@ -300,7 +300,8 @@ Item {
             MouseArea { id: lbMa; anchors.fill: parent; hoverEnabled: true; onClicked: { remW.adding = !remW.adding; if (remW.adding) input.forceActiveFocus() } }
         }
         Line { x: root.px(Theme.widgetPad); y: root.px(50); width: parent.width - 2 * root.px(Theme.widgetPad); color: Theme.separator }
-        Text {
+        TextFade {
+            align: Text.AlignLeft
             readonly property int more: remW.list.length - remW.shown
             property int last: 1
             onMoreChanged: if (more > 0) last = more

@@ -16,7 +16,7 @@ Item {
     signal done()
     // Aparece y se va con un fundido corto (la ventana elegida ya está delante mientras se apaga)
     opacity: UiState.switcherOpen ? 1 : 0
-    Behavior on opacity { NumberAnimation { duration: UiState.switcherOpen ? Theme.tPress : Theme.tBase; easing.type: Easing.OutQuad } }
+    Behavior on opacity { id: bh1; NumberAnimation { duration: bh1.targetValue === 1 ? Theme.tPress : Theme.tBase; easing.type: Easing.OutQuad } }
 
     function build() {
         const seen = {}, out = []

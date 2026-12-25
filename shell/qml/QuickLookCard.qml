@@ -59,7 +59,7 @@ Item {
     property real gridT: grid ? 1 : 0
     Behavior on gridT { enabled: ql.t > 0.9; NumberAnimation { duration: Theme.tBase; easing.type: Easing.OutQuad } }
     property real inT: card.ready ? 1 : 0
-    Behavior on inT { NumberAnimation { duration: ql.open ? Theme.tFast : Theme.tPress; easing.type: Easing.OutQuad } }
+    Behavior on inT { id: bh1; NumberAnimation { duration: bh1.targetValue === 1 ? Theme.tFast : Theme.tPress; easing.type: Easing.OutQuad } }
     property real wholeT: sized ? 1 : 0                    // al redimensionar, las imágenes pequeñas pasan a llenar la ventana
     Behavior on wholeT { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic } }
     property color ink: full ? "white" : Theme.textPrimary
@@ -94,7 +94,7 @@ Item {
     property bool dragging: false
 
     property real t: 0
-    Behavior on t { NumberAnimation { duration: Theme.d(ql.open ? Theme.durQuickLook : Theme.durQuickLook * 0.85); easing: Theme.springSmooth } }
+    Behavior on t { id: bh2; NumberAnimation { duration: Theme.d(bh2.targetValue === 1 ? Theme.durQuickLook : Theme.durQuickLook * 0.85); easing: Theme.springSmooth } }
     function mix(a, b) { return a + (b - a) * t }
 
     Rectangle { anchors.fill: parent; visible: opacity > 0; color: "black"; opacity: Math.min(ql.t, ql.fullT) }

@@ -23,7 +23,7 @@ Item {
     MenuPopup {
         id: menu; solid: true
         opacity: pm.up ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.d(pm.up ? Theme.durMenuOpen : Theme.durMenuClose) } }
+        Behavior on opacity { id: bh1; NumberAnimation { duration: Theme.d(bh1.targetValue === 1 ? Theme.durMenuOpen : Theme.durMenuClose) } }
         x: Math.max(pm.edge + 6, Math.min(pm.width - pm.edge - 6 - width, pm.anchor.x - (pm.alignRight ? width : 0)))
         y: Math.max(pm.edge + 6, Math.min(pm.height - pm.edge - 6 - height, pm.anchor.y))
         onActivated: (c) => { const f = pm.cb; pm.close(); if (f) f(c) }

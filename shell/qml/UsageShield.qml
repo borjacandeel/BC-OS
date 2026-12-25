@@ -26,7 +26,7 @@ Item {
         Usage.ignore(secs)
     }
     opacity: on ? 1 : 0; visible: opacity > 0
-    Behavior on opacity { NumberAnimation { duration: Theme.d(s.on ? 260 : 160); easing.type: Easing.OutQuad } }
+    Behavior on opacity { id: bh1; NumberAnimation { duration: Theme.d(bh1.targetValue === 1 ? 260 : 160); easing.type: Easing.OutQuad } }
     Rectangle { anchors.fill: parent; radius: Theme.radiusWindow; color: Qt.rgba(Theme.windowBg.r, Theme.windowBg.g, Theme.windowBg.b, 1); border.width: 1; border.color: Theme.hairline }
     MouseArea { anchors.fill: parent; hoverEnabled: true; onWheel: (w) => w.accepted = true }
     Swap { id: sw; target: box; shift: 22; onSwap: { s.drawn = s.step; code.clear(); if (s.step === "codigo") { code.wait = Usage.codeWait(); focusT.restart() } } }

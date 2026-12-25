@@ -25,7 +25,7 @@ Item {
         width: 270; height: col.height + 36; radius: Theme.sheetRadius; anchors.horizontalCenter: parent.horizontalCenter; y: Math.round((parent.height - s.topInset - height) * 0.38)
         color: Qt.rgba(Theme.windowBg.r, Theme.windowBg.g, Theme.windowBg.b, 1); border.width: 1; border.color: Theme.hairline
         scale: s.open ? 1 : 0.94
-        Behavior on scale { NumberAnimation { duration: Theme.d(s.open ? 260 : 140); easing: s.open ? Theme.springSnappy : Theme.springSmooth } }
+        Behavior on scale { id: bh1; NumberAnimation { duration: Theme.d(bh1.targetValue === 1 ? 260 : 140); easing: bh1.targetValue === 1 ? Theme.springSnappy : Theme.springSmooth } }
         Column {
             id: col
             x: 18; y: 18; width: parent.width - 36; spacing: 8

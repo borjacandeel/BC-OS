@@ -5,6 +5,7 @@
 #include <QAnimationDriver>
 #include <QFile>
 #include <QImage>
+#include <QPainter>
 #include <QVariantAnimation>
 
 class PasoFijo : public QAnimationDriver {
@@ -21,7 +22,11 @@ public:
     qint64 elapsed() const override { return isRunning() ? qRound64(m_ms) : 0; }
     // Ancho y alto (int32) una vez y después cada fotograma en BGRX sin comprimir
     bool write(const QImage &i) {
-        const QImage f = i.convertToFormat(QImage::Format_RGB32);
+        QImage f = i;
+        if (i.hasAlphaChannel()) {        // sobre un color liso: sin él, un fundido de una ventana transparente parecía entero desde el principio
+            f = QImage(i.size(), QImage::Format_RGB32); f.setDevicePixelRatio(i.devicePixelRatio()); f.fill(QColor("#22324f"));
+            QPainter(&f).drawImage(QPointF(), i);
+        } else f = i.convertToFormat(QImage::Format_RGB32);
         if (!m_out.isOpen()) {
             if (!m_out.open(QIODevice::WriteOnly)) return false;
             m_size = f.size(); const qint32 wh[2] = {f.width(), f.height()}; m_out.write(reinterpret_cast<const char *>(wh), sizeof wh);

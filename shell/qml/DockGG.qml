@@ -380,7 +380,7 @@ Item {
         property bool born: !dock.live || flying
         readonly property bool here: born && !gone
         property real grow: here ? 1 : 0
-        Behavior on grow { NumberAnimation { duration: Theme.tSlow; easing: cell.here ? Theme.springSnappy : Theme.springSmooth } }
+        Behavior on grow { id: bh1; NumberAnimation { duration: Theme.tSlow; easing: bh1.targetValue === 1 ? Theme.springSnappy : Theme.springSmooth } }
         Timer { running: !cell.born; interval: 1; onTriggered: cell.born = true }
         enabled: !gone
         scale: 0.3 + 0.7 * grow; opacity: flying || poofed && gone ? 0 : Math.min(1, grow * 1.4); visible: opacity > 0; transformOrigin: Item.Bottom

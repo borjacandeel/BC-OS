@@ -583,7 +583,7 @@ LayerWindow {
         Item {
             id: glow
             anchors.fill: parent; opacity: UiState.assistantOpen ? 1 : 0; visible: opacity > 0.005
-            Behavior on opacity { NumberAnimation { duration: Theme.d(UiState.assistantOpen ? 420 : 260); easing: Theme.springSmooth } }
+            Behavior on opacity { id: bh1; NumberAnimation { duration: Theme.d(bh1.targetValue === 1 ? 420 : 260); easing: Theme.springSmooth } }
             property real t: 0
             // Los colores recorren el borde: tres versiones giradas un tercio que se funden una en otra. Sin gráfica 3D,
             // solo se mueve al abrir y mientras piensa (después queda quieto y no gasta nada).
@@ -1043,8 +1043,8 @@ LayerWindow {
                             opacity: lzCC.on ? 1 : 0
                             scale: lzCC.on || !Render.scaleAnimations ? 1 : 0.96     // por software, sin escalar (CPU)
                             transformOrigin: Item.TopRight
-                            Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durControlCenter); easing: Theme.springSmooth } }
-                            Behavior on scale { NumberAnimation { duration: Theme.d(Theme.durControlCenter); easing: Theme.springSnappy } }
+                            Behavior on opacity { id: bhCc; NumberAnimation { duration: Theme.d(bhCc.targetValue === 1 ? Theme.durControlCenter : 220); easing: Theme.springSmooth } }
+                            Behavior on scale { id: bhCs; NumberAnimation { duration: Theme.d(bhCs.targetValue === 1 ? Theme.durControlCenter : 220); easing: bhCs.targetValue === 1 ? Theme.springSnappy : Theme.springSmooth } }
                         }
                     }
                 }
@@ -1075,7 +1075,7 @@ LayerWindow {
                     visible: opacity > 0
                     opacity: UiState.spotlightOpen ? 1 : 0
                     scale: UiState.spotlightOpen || !Render.scaleAnimations ? 1 : 0.97   // por software, sin escalar (CPU)
-                    Behavior on opacity { NumberAnimation { duration: Theme.d(UiState.spotlightOpen ? Theme.durSpotlight : 150); easing: Theme.springSmooth } }
+                    Behavior on opacity { id: bh2; NumberAnimation { duration: Theme.d(bh2.targetValue === 1 ? Theme.durSpotlight : 150); easing: Theme.springSmooth } }
                     Behavior on scale { NumberAnimation { duration: Theme.d(Theme.durSpotlight); easing: Theme.springSmooth } }
                     onDone: UiState.closePopups()
                     Connections { target: UiState; function onSpotlightOpenChanged() { if (UiState.spotlightOpen) spotlight.reset() } }
@@ -1090,7 +1090,7 @@ LayerWindow {
                             core: assistant; on: lzAs.on
                             x: pop.width - Theme.px(14) - width; y: Theme.px(10); visible: opacity > 0
                             opacity: lzAs.on ? 1 : 0; scale: lzAs.on || !Render.scaleAnimations ? 1 : 0.95; transformOrigin: Item.TopRight
-                            Behavior on opacity { NumberAnimation { duration: Theme.d(lzAs.on ? 260 : 160); easing: Theme.springSmooth } }
+                            Behavior on opacity { id: bh3; NumberAnimation { duration: Theme.d(bh3.targetValue === 1 ? 260 : 160); easing: Theme.springSmooth } }
                             Behavior on scale { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSnappy } }
                             onDone: UiState.closePopups()
                         }
@@ -1110,7 +1110,7 @@ LayerWindow {
                             visible: parent.fan && t > 0.001
                             anchors.fill: parent
                             property real t: lzStack.on && parent.fan ? 1 : 0
-                            Behavior on t { NumberAnimation { duration: Theme.d(lzStack.on ? 380 : 200); easing: Theme.springSmooth } }
+                            Behavior on t { id: bh4; NumberAnimation { duration: Theme.d(bh4.targetValue === 1 ? 380 : 200); easing: Theme.springSmooth } }
                             readonly property real cx: dockGG.minimizeTarget.x
                             readonly property real baseY: pop.height - dockGG.plateH - Theme.px(22)
                             readonly property real ih: Theme.px(58)
@@ -1161,7 +1161,7 @@ LayerWindow {
                             id: stack
                             visible: !parent.fan && opacity > 0
                             opacity: lzStack.on ? 1 : 0
-                            Behavior on opacity { NumberAnimation { duration: Theme.d(lzStack.on ? Theme.durPopover : 160) } }
+                            Behavior on opacity { id: bh5; NumberAnimation { duration: Theme.d(bh5.targetValue === 1 ? Theme.durPopover : 160) } }
                             width: Theme.px(360); height: Theme.px(330)
                             // Junto a su icono: encima con el Dock abajo; al lado con el Dock a la izquierda o la derecha
                             x: dockWin.pos === "left" ? dockWin.thick - Theme.px(30)
@@ -1204,7 +1204,7 @@ LayerWindow {
                             id: gallery
                             visible: opacity > 0
                             opacity: lzGal.on ? 1 : 0
-                            Behavior on opacity { NumberAnimation { duration: Theme.d(lzGal.on ? Theme.durPopover : 180) } }
+                            Behavior on opacity { id: bh6; NumberAnimation { duration: Theme.d(bh6.targetValue === 1 ? Theme.durPopover : 180) } }
                             width: Math.min(pop.width - Theme.px(40), Theme.px(1080)); height: Theme.px(230)
                             anchors.horizontalCenter: parent.horizontalCenter
                             y: pop.height - height - Theme.px(90)
@@ -1260,7 +1260,7 @@ LayerWindow {
                             property var at: UiState.tilePop          // se va desde donde estaba
                             Binding on at { when: UiState.tilePop !== null; value: UiState.tilePop; restoreMode: Binding.RestoreNone }
                             opacity: lzTile.on ? 1 : 0; visible: opacity > 0
-                            Behavior on opacity { NumberAnimation { duration: Theme.d(lzTile.on ? Theme.durMenuOpen : Theme.durMenuClose) } }
+                            Behavior on opacity { id: bh7; NumberAnimation { duration: Theme.d(bh7.targetValue === 1 ? Theme.durMenuOpen : Theme.durMenuClose) } }
                             width: Theme.px(232); height: tpCol.height + Theme.px(16)
                             x: at ? Math.min(pop.width - width - 8, at.x) : 0
                             y: at ? at.y - UiState.topInset + Theme.px(4) : 0
@@ -1316,7 +1316,7 @@ LayerWindow {
                     Connections { target: UiState; function onContextItemsChanged() { if (UiState.contextItems.length) ctx.keep = UiState.contextItems } }
                     visible: opacity > 0
                     opacity: opened ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: Theme.d(ctx.opened ? Theme.durMenuOpen : Theme.durMenuClose) } }
+                    Behavior on opacity { id: bh8; NumberAnimation { duration: Theme.d(bh8.targetValue === 1 ? Theme.durMenuOpen : Theme.durMenuClose) } }
                     items: keep
                     x: Math.max(8, Math.min(pop.width - width - 8, UiState.contextPos.x))
                     y: Math.max(4, Math.min(pop.height - height - 8, UiState.contextPos.y - UiState.topInset - (UiState.contextPos.y > pop.height * 0.7 ? height : 0)))
@@ -1356,7 +1356,7 @@ LayerWindow {
                     onHelpSearchChanged: if (helpSearch && AppConfig.demo === "ayuda") query = "ventana"   // capturas
                     visible: opacity > 0
                     opacity: opened ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: Theme.d(menu.opened ? Theme.durMenuOpen : Theme.durMenuClose) } }
+                    Behavior on opacity { id: bh9; NumberAnimation { duration: Theme.d(bh9.targetValue === 1 ? Theme.durMenuOpen : Theme.durMenuClose) } }
                     glide: true
                     x: Math.max(8, Math.min(pop.width - width - 8, UiState.menuX))
                     Behavior on x { enabled: menu.morph; NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
@@ -1371,7 +1371,7 @@ LayerWindow {
                             id: launchpad
                             visible: opacity > 0 && !UiState.classic
                             opacity: lzLP.on ? 1 : 0
-                            Behavior on opacity { NumberAnimation { duration: Theme.d(lzLP.on ? Theme.durLaunchpad : 220); easing: Theme.springSmooth } }
+                            Behavior on opacity { id: bh10; NumberAnimation { duration: Theme.d(bh10.targetValue === 1 ? Theme.durLaunchpad : 220); easing: Theme.springSmooth } }
                             Component.onCompleted: { launchpad.reset(); if (AppConfig.demo === "launchpad-editar") Qt.callLater(() => launchpad.editing = true)
                                                    if (AppConfig.demo === "launchpad-buscar") Qt.callLater(() => launchpad.demoSearch("libre"))
                                                    if (AppConfig.demo === "launchpad-menu") Qt.callLater(() => launchpad.more = true)
@@ -1389,7 +1389,7 @@ LayerWindow {
                         Item {
                             id: launcherWrap
                             opacity: lzLW.on ? 1 : 0; visible: opacity > 0
-                            Behavior on opacity { NumberAnimation { duration: lzLW.on ? Theme.tBase : Theme.d(Theme.durMenuClose) } }
+                            Behavior on opacity { id: bh11; NumberAnimation { duration: bh11.targetValue === 1 ? Theme.tBase : Theme.d(Theme.durMenuClose) } }
                             anchors.fill: parent
                             LauncherPanel {
                                 id: launcher
@@ -1414,7 +1414,7 @@ LayerWindow {
                         Item {
                             id: clipWrap
                             opacity: lzClip.on ? 1 : 0; visible: opacity > 0
-                            Behavior on opacity { NumberAnimation { duration: lzClip.on ? Theme.tBase : Theme.d(Theme.durMenuClose) } }
+                            Behavior on opacity { id: bh12; NumberAnimation { duration: bh12.targetValue === 1 ? Theme.tBase : Theme.d(Theme.durMenuClose) } }
                             anchors.fill: parent
                             ClipboardPopup {
                                 id: clipboardPopup
@@ -1435,7 +1435,7 @@ LayerWindow {
                         StartMenu {
                             id: startMenu
                             opacity: lzStart.on ? 1 : 0; visible: opacity > 0
-                            Behavior on opacity { NumberAnimation { duration: lzStart.on ? Theme.tBase : Theme.d(Theme.durMenuClose) } }
+                            Behavior on opacity { id: bh13; NumberAnimation { duration: bh13.targetValue === 1 ? Theme.tBase : Theme.d(Theme.durMenuClose) } }
                             anchors.horizontalCenter: parent.horizontalCenter
                             y: pop.height - height - 12
                             onLaunchPinned: (k, n) => { UiState.closePopups(); root.launch(k, n) }

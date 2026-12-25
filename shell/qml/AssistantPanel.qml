@@ -34,7 +34,7 @@ Item {
     // Sin conversación: saludo e ideas
     Column {
         id: empty
-        opacity: ap.core.log.count === 0 ? 1 : 0; visible: opacity > 0; enabled: opacity === 1; Behavior on opacity { NumberAnimation { duration: ap.core.log.count === 0 ? Theme.tSlow : Theme.tPress } }
+        opacity: ap.core.log.count === 0 ? 1 : 0; visible: opacity > 0; enabled: opacity === 1; Behavior on opacity { id: bh1; NumberAnimation { duration: bh1.targetValue === 1 ? Theme.tSlow : Theme.tPress } }
         x: ap.px(20); y: ap.headH + ap.px(6); width: parent.width - 2 * x; spacing: ap.px(8)
         Text { text: qsTr("¿Qué necesitas?"); color: Theme.label; font.family: Theme.font; font.pixelSize: ap.px(24); font.weight: Font.Bold; font.letterSpacing: Theme.track(ap.px(24)); bottomPadding: ap.px(4) }
         Repeater {

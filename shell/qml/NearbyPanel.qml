@@ -27,7 +27,7 @@ Item {
     Item {
         id: card
         property real t: 0
-        Behavior on t { NumberAnimation { duration: Theme.d(np.open ? 280 : 200); easing: np.open ? Theme.springSnappy : Theme.springSmooth } }
+        Behavior on t { id: bh1; NumberAnimation { duration: Theme.d(bh1.targetValue === 1 ? 280 : 200); easing: bh1.targetValue === 1 ? Theme.springSnappy : Theme.springSmooth } }
         width: 460; height: 430; anchors.horizontalCenter: parent.horizontalCenter; y: Math.round((parent.height - height) * 0.42 + (1 - t) * 14); opacity: t
         ShadowFrame { anchors.fill: parent; anchors.margins: -32 }
         Rectangle { anchors.fill: parent; anchors.margins: -1; radius: Theme.dialogRadius + 1; color: Qt.rgba(0, 0, 0, Theme.mix(0.5, 0.14)) }

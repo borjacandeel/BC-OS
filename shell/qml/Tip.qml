@@ -18,7 +18,7 @@ Item {
         id: bub
         visible: opacity > 0
         opacity: tip.show && tip.text !== "" ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.d(tip.show ? 140 : 90) } }
+        Behavior on opacity { id: bh1; NumberAnimation { duration: Theme.d(bh1.targetValue === 1 ? 140 : 90) } }
         width: lbl.implicitWidth + 14; height: lbl.implicitHeight + 6; radius: 6
         x: Math.round((tip.width - width) / 2)
         y: tip.below ? tip.height + 6 : -height - 6
