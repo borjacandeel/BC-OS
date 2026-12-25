@@ -1662,11 +1662,11 @@ AppWindow {
         Page { idx: 29; sourceComponent: Column {
             id: acP
             spacing: 10
-            function services(a) { const o = []; if (a.calendars) o.push(qsTr("Calendarios")); if (a.reminders) o.push(qsTr("Recordatorios")); return o.length ? o.join(", ") : qsTr("Inactiva") }
+            function services(a) { const o = []; if (a.calendars) o.push(qsTr("Calendarios")); if (a.reminders) o.push(qsTr("Recordatorios")); if (a.contacts) o.push(qsTr("Contactos")); if (a.mail) o.push(qsTr("Correo")); return o.length ? o.join(", ") : qsTr("Inactiva") }
             function ago(iso) { const m = Math.floor((Date.now() - new Date(iso).getTime()) / 60000); return m < 1 ? qsTr("ahora mismo") : m < 60 ? qsTr("hace %1 min").arg(m) : m < 1440 ? qsTr("hace %1 h").arg(Math.floor(m / 60)) : new Date(iso).toLocaleDateString(Qt.locale(AppConfig.language), Locale.ShortFormat) }
             Component.onCompleted: { Accounts.refresh(); if (AppConfig.demo.indexOf("cuenta-") === 0) demoA.start() }
             Timer { id: demoA; interval: 300; onTriggered: if (AppConfig.demo === "cuenta-uso") accSheet.show(Accounts.list[0].id); else { accSheet.create(); if (AppConfig.demo === "cuenta-datos") accSheet.choose("icloud") } }
-            HeaderCard { m: win.pages.find((x) => x.idx === 29); text: qsTr("Tus calendarios y recordatorios de iCloud, Google, Nextcloud y otros servicios, siempre al día en Calendario y Recordatorios. Las contraseñas se guardan cifradas en el llavero.") }
+            HeaderCard { m: win.pages.find((x) => x.idx === 29); text: qsTr("Tus calendarios, recordatorios, contactos y correo de iCloud, Google, Nextcloud y otros servicios, siempre al día en sus apps. Las contraseñas se guardan cifradas en el llavero.") }
             Group {
                 visible: Accounts.list.length > 0
                 Repeater {

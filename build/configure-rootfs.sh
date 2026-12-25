@@ -98,7 +98,7 @@ fi
 HI="$R/usr/share/icons/hicolor/scalable/apps"; mkdir -p "$HI"
 for pair in bc-files:system-file-manager bc-settings:preferences-system bc-monitor:utilities-system-monitor bc-store:gnome-software bc-installer:bc-installer \
             bc-terminal:utilities-terminal bc-calculator:accessories-calculator bc-notes:accessories-notes bc-preview:multimedia-photo-viewer \
-            bc-calendar:bc-calendar bc-reminders:bc-reminders bc-music:multimedia-audio-player bc-photos:bc-photos bc-backup:bc-backup bc-passwords:bc-passwords bc-camera:bc-camera \
+            bc-calendar:bc-calendar bc-reminders:bc-reminders bc-music:multimedia-audio-player bc-photos:bc-photos bc-backup:bc-backup bc-passwords:bc-passwords bc-camera:bc-camera bc-mail:bc-mail bc-contacts:bc-contacts \
             bc-clock:bc-clock bc-assistant:bc-assistant bc-restore:bc-restore; do
   src="$HERE/../shell/assets/apps/${pair#*:}.svg"; [ -f "$src" ] || src="$HERE/../shell/assets/icons/${pair#*:}.svg"
   [ -f "$src" ] && install -m644 "$src" "$HI/${pair%%:*}.svg"
@@ -108,6 +108,9 @@ sh "gtk-update-icon-cache -q -f /usr/share/icons/hicolor" 2>/dev/null || true
 install -D -m644 /dev/stdin "$R/etc/xdg/mimeapps.list" <<'MIME'
 [Default Applications]
 text/calendar=bc-calendar-importar.desktop
+x-scheme-handler/mailto=bc-mail.desktop
+text/vcard=bc-contacts.desktop
+text/x-vcard=bc-contacts.desktop
 image/png=bc-preview.desktop
 image/jpeg=bc-preview.desktop
 image/gif=bc-preview.desktop

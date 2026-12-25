@@ -121,7 +121,8 @@ void Agenda::ready() {
     }
     connect(m_ev, &JsonStore::changed, this, [this] { after(true); });
     connect(m_cal, &JsonStore::changed, this, [this] { after(true); });
-    m_ev->watch(); m_cal->watch();
+    m_people = new JsonStore(m_dir + "/contactos.json", this); connect(m_people, &JsonStore::changed, this, [this] { births(); after(true); });
+    m_ev->watch(); m_cal->watch(); m_people->watch(); births();
     rebuild();
 }
 static QDateTime startOf(const QVariantMap &e) {
@@ -150,15 +151,26 @@ void Agenda::after(bool wrote) { if (!wrote) return; rebuild(); emit changed(); 
 
 QVariantList Agenda::calendars() {
     ready(); QVariantList o;
-    for (const QVariant &v : m_cal->list()) { const QVariantMap c = v.toMap(); if (!c.value("dead").toBool() && c.value("kind") != "festivos" && !c.value("hidden").toBool()) o << c; }
+    for (const QVariant &v : m_cal->list()) { const QVariantMap c = v.toMap(); if (!c.value("dead").toBool() && c.value("kind") != "festivos" && c.value("kind") != "cumples" && !c.value("hidden").toBool()) o << c; }
     return o;
 }
 QVariantMap Agenda::calendar(const QString &id) { ready(); const int i = m_calRow.value(id, -1); return i < 0 ? QVariantMap() : m_cal->list()[i].toMap(); }
 bool Agenda::festivos() { return calendar("festivos").value("on", true).toBool(); }
-void Agenda::setFestivos(bool on) {
+void Agenda::setFestivos(bool on) { setFixed("festivos", tr("Festivos de España"), "#FF6961", on); }
+bool Agenda::cumples() { return calendar("cumples").value("on", true).toBool(); }
+void Agenda::setCumples(bool on) { setFixed("cumples", tr("Cumpleaños"), "#64A9F5", on); }
+// Los calendarios que no guardan eventos (festivos y cumpleaños): solo si se ven o no
+void Agenda::setFixed(const QString &id, const QString &name, const QString &color, bool on) {
     ready(); after(m_cal->edit([&](QVariantList &l) {
-        const int i = rowOf(l, "festivos"); QVariantMap m = i < 0 ? QVariantMap{{"id", "festivos"}, {"name", tr("Festivos de España")}, {"color", "#FF6961"}, {"kind", "festivos"}} : l[i].toMap();
+        const int i = rowOf(l, id); QVariantMap m = i < 0 ? QVariantMap{{"id", id}, {"name", name}, {"color", color}, {"kind", id}} : l[i].toMap();
         m["on"] = on; if (i < 0) l << m; else l[i] = m; return true; }));
+}
+void Agenda::births() {
+    m_births.clear();
+    for (const QVariant &v : m_people->list()) {      // bday: «1990-05-17» o, sin año, «--05-17»
+        const QVariantMap m = v.toMap(); const QString b = m.value("bday").toString(); if (b.isEmpty() || m.value("dead").toBool() || m.value("group").toBool()) continue;
+        const bool bare = b.startsWith("--"); const QDate d = QDate::fromString(bare ? "2000" + b.mid(1) : b.left(10), kDay); if (d.isValid()) m_births << Birth{m.value("id").toString(), m.value("name").toString(), bare ? 0 : d.year(), d.month(), d.day()};
+    }
 }
 
 QVariantMap Agenda::occurrence(const QVariantMap &e, const QString &key, const QDateTime &start, const QVariantMap &over) const {
@@ -221,6 +233,10 @@ QVariantList Agenda::range(const QString &a, const QString &b, bool all) {
         }
     }
     if (festivos() || all) for (int y = da.year(); y <= db.year() && y < da.year() + 60; ++y) for (const QVariant &v : holidays(y)) { const QString d = v.toMap().value("date").toString(); if (d >= a && d <= b) out << v; }
+    if (!m_births.isEmpty() && (cumples() || all)) for (int y = da.year(); y <= db.year() && y < da.year() + 60; ++y) for (const Birth &x : std::as_const(m_births)) {
+        const QString d = QDate(y, x.month, x.month == 2 && x.day == 29 && !QDate::isLeapYear(y) ? 28 : x.day).toString(kDay); if (d < a || d > b || (x.year && y < x.year)) continue;
+        out << QVariantMap{{"id", "cumple:" + x.id}, {"occ", d}, {"cal", "cumples"}, {"title", x.year && y > x.year ? tr("Cumpleaños de %1 (%2)").arg(x.name).arg(y - x.year) : tr("Cumpleaños de %1").arg(x.name)}, {"date", d}, {"time", ""}, {"dur", 0}, {"days", 1}, {"color", "#64A9F5"}, {"readOnly", true}, {"repeats", false}, {"who", x.id}};
+    }
     std::sort(out.begin(), out.end(), before);
     return out;
 }

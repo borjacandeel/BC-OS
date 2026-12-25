@@ -6,3 +6,5 @@ pkgconf
 qt6-tools
 layer-shell-qt
 libpulse
+litehtml
+gumbo-parser

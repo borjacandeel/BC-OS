@@ -118,3 +118,7 @@ ipp-usb
 networkmanager-openvpn
 # Cuentas de internet: la contraseña se guarda en el llavero de la sesión (Secret Service)
 gnome-keyring
+# Correo: los mensajes se guardan en SQLite y los que llevan formato los dibuja litehtml
+sqlite
+litehtml
+gumbo-parser

@@ -22,6 +22,15 @@ class TstCuentas : public QObject {
     void outside(const QJsonObject &o) { DavClient d; QCOMPARE(d.send("POST", QUrl(m_url + "/_pon"), QJsonDocument(o).toJson()).status, 200); }
     QJsonObject items(const QString &col) { return server().value("cols").toObject().value("/dav/calendars/ana/" + col + "/").toObject().value("items").toObject(); }
 private slots:
+    // Los cumpleaños de Contactos salen en el calendario, con los años que cumple cada uno, y se pueden ocultar
+    void cumples() {
+        QTemporaryDir d; QFile f(d.path() + "/contactos.json"); QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(R"([{"id":"a","name":"Marta Vidal","bday":"1991-12-28"},{"id":"b","name":"Inés Robles","bday":"--02-29"},{"id":"c","name":"Sin fecha"},{"id":"g","name":"Lista","group":true,"bday":"2000-01-01"}])"); f.close();
+        Agenda a(nullptr, d.path()); QVERIFY(a.hasCumples() && a.cumples()); a.setFestivos(false);
+        QCOMPARE(titles(a.range("2026-12-28", "2026-12-28")), (QStringList{"12-28 Cumpleaños de Marta Vidal (35)"})); QCOMPARE(titles(a.range("2027-02-20", "2027-03-05")), (QStringList{"02-28 Cumpleaños de Inés Robles"}));
+        QCOMPARE(titles(a.range("2028-02-20", "2028-03-05")), (QStringList{"02-29 Cumpleaños de Inés Robles"})); QVERIFY(a.range("1990-12-28", "1990-12-28").isEmpty()); QCOMPARE(a.range("2026-12-28", "2026-12-28").at(0).toMap().value("who").toString(), "a");
+        a.setCumples(false); QVERIFY(a.range("2026-12-28", "2026-12-28").isEmpty()); for (const QVariant &c : a.calendars()) QVERIFY(c.toMap().value("id") != "cumples");
+    }
     void initTestCase() {
         QVERIFY(qputenv("BC_CUENTAS", "/no/existe")); m_srv.start("python3", {BC_SRC "/tests/fake_caldav.py", BC_SRC "/tests/festivos.ics"}); QVERIFY(m_srv.waitForStarted()); QVERIFY(m_srv.waitForReadyRead(8000));
         m_url = "http://127.0.0.1:" + QString::fromLatin1(m_srv.readLine()).trimmed();

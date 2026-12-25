@@ -8,18 +8,6 @@
         <translation>Add an Account</translation>
     </message>
     <message>
-        <source>Calendarios de tu iPhone, iPad y Mac</source>
-        <translation>Calendars from your iPhone, iPad and Mac</translation>
-    </message>
-    <message>
-        <source>Google Calendar</source>
-        <translation>Google Calendar</translation>
-    </message>
-    <message>
-        <source>Calendarios y tareas de tu servidor</source>
-        <translation>Calendars and tasks from your server</translation>
-    </message>
-    <message>
         <source>Fastmail, Radicale, Synology, trabajo o universidad…</source>
         <translation>Fastmail, Radicale, Synology, work or school…</translation>
     </message>
@@ -84,10 +72,6 @@
         <translation>Reminders</translation>
     </message>
     <message>
-        <source>Sus calendarios y recordatorios dejarán de verse en este equipo. En el servidor no se borra nada.</source>
-        <translation>Its calendars and reminders will no longer appear on this computer. Nothing is deleted from the server.</translation>
-    </message>
-    <message>
         <source>Atrás</source>
         <translation>Back</translation>
     </message>
@@ -122,6 +106,66 @@
     <message>
         <source>Listo</source>
         <translation>Done</translation>
+    </message>
+    <message>
+        <source>Correo, contactos y calendarios de tu iPhone, iPad y Mac</source>
+        <translation>Mail, contacts and calendars from your iPhone, iPad and Mac</translation>
+    </message>
+    <message>
+        <source>Gmail, contactos y Google Calendar</source>
+        <translation>Gmail, contacts and Google Calendar</translation>
+    </message>
+    <message>
+        <source>Yahoo, tu trabajo, la universidad o tu propio dominio</source>
+        <translation>Yahoo, work, university or your own domain</translation>
+    </message>
+    <message>
+        <source>Contactos, calendarios y tareas de tu servidor</source>
+        <translation>Contacts, calendars and tasks from your server</translation>
+    </message>
+    <message>
+        <source>¿Cuál es tu dirección de iCloud? Está en Ajustes ▸ tu nombre ▸ iCloud ▸ Mail de tu iPhone.</source>
+        <translation>What’s your iCloud address? It’s in Settings ▸ your name ▸ iCloud ▸ Mail on your iPhone.</translation>
+    </message>
+    <message>
+        <source>Con el puerto detrás si no es el normal, por ejemplo «imap.ejemplo.com:993».</source>
+        <translation>Add the port if it isn’t the usual one, for example “imap.example.com:993”.</translation>
+    </message>
+    <message>
+        <source>Con la dirección basta: BC OS busca los servidores. Muchos proveedores piden una «contraseña de aplicación» en vez de la de siempre.</source>
+        <translation>The address is enough: BC OS finds the servers. Many providers ask for an “app password” instead of your usual one.</translation>
+    </message>
+    <message>
+        <source>Tu nombre</source>
+        <translation>Your name</translation>
+    </message>
+    <message>
+        <source>Como lo verán los demás</source>
+        <translation>As others will see it</translation>
+    </message>
+    <message>
+        <source>Entrada</source>
+        <translation>Inbox</translation>
+    </message>
+    <message>
+        <source>Salida</source>
+        <translation>Output</translation>
+    </message>
+    <message>
+        <source>Escribir los servidores a mano…</source>
+        <translation>Enter the servers manually…</translation>
+    </message>
+    <message>
+        <source>Contactos</source>
+        <translation>Contacts</translation>
+    </message>
+    <message>
+        <source>Sus mensajes dejarán de verse en este equipo. En el servidor no se borra nada.</source>
+        <translation>Its messages will no longer appear on this computer. Nothing is deleted from the server.</translation>
+    </message>
+    <message>
+        <source>Su correo, contactos, calendarios y recordatorios dejarán de verse en este equipo. En el servidor no se borra nada.</source>
+        <translation>Its mail, contacts, calendars and reminders will no longer appear on this computer. Nothing is deleted from the server.</translation>
     </message>
 </context>
 <context>
@@ -205,6 +249,34 @@
     <message>
         <source>No se ha podido completar.</source>
         <translation>It could not be completed.</translation>
+    </message>
+    <message>
+        <source>Otra cuenta de correo</source>
+        <translation>Other Mail Account</translation>
+    </message>
+    <message>
+        <source>Escribe tu dirección de correo entera.</source>
+        <translation>Enter your full email address.</translation>
+    </message>
+    <message>
+        <source>No encuentro los servidores de correo de esa dirección. Escríbelos aquí: suelen estar en la ayuda de tu proveedor.</source>
+        <translation>The mail servers for that address couldn’t be found. Enter them here: they’re usually in your provider’s help pages.</translation>
+    </message>
+    <message>
+        <source>Outlook y Hotmail ya no dejan entrar con contraseña desde otras apps de correo. De momento solo se pueden usar en la web.</source>
+        <translation>Outlook and Hotmail no longer allow signing in with a password from other mail apps. For now they can only be used on the web.</translation>
+    </message>
+    <message>
+        <source>Para el correo hace falta una contraseña de aplicación. Elimina la cuenta y vuelve a añadirla con una.</source>
+        <translation>Mail needs an app password. Remove the account and add it again with one.</translation>
+    </message>
+    <message>
+        <source>Esa cuenta no tiene el correo por IMAP activado.</source>
+        <translation>That account doesn’t have IMAP mail enabled.</translation>
+    </message>
+    <message>
+        <source>El servidor de salida no deja enviar con esta cuenta.</source>
+        <translation>The outgoing server doesn’t allow sending from this account.</translation>
     </message>
 </context>
 <context>
@@ -372,6 +444,18 @@
     <message>
         <source>Dentro de %1 horas</source>
         <translation>In %1 hours</translation>
+    </message>
+    <message>
+        <source>Cumpleaños</source>
+        <translation>Birthdays</translation>
+    </message>
+    <message>
+        <source>Cumpleaños de %1 (%2)</source>
+        <translation>%1’s Birthday (%2)</translation>
+    </message>
+    <message>
+        <source>Cumpleaños de %1</source>
+        <translation>%1’s Birthday</translation>
     </message>
 </context>
 <context>
@@ -1203,6 +1287,202 @@
     <message>
         <source>Cuadrícula</source>
         <translation>Grid</translation>
+    </message>
+    <message>
+        <source>Correo</source>
+        <translation>Email</translation>
+    </message>
+    <message>
+        <source>Contactos</source>
+        <translation>Contacts</translation>
+    </message>
+    <message>
+        <source>Mensaje nuevo</source>
+        <translation>New Message</translation>
+    </message>
+    <message>
+        <source>Buzón nuevo…</source>
+        <translation>New Mailbox…</translation>
+    </message>
+    <message>
+        <source>Añadir una cuenta…</source>
+        <translation>Add Account…</translation>
+    </message>
+    <message>
+        <source>Buscar mensajes nuevos</source>
+        <translation>Get New Mail</translation>
+    </message>
+    <message>
+        <source>Vaciar la papelera…</source>
+        <translation>Erase Deleted Items…</translation>
+    </message>
+    <message>
+        <source>Agrupar en conversaciones</source>
+        <translation>Organize by Conversation</translation>
+    </message>
+    <message>
+        <source>Los más recientes, arriba</source>
+        <translation>Most Recent on Top</translation>
+    </message>
+    <message>
+        <source>Fotos en la lista</source>
+        <translation>Photos in the List</translation>
+    </message>
+    <message>
+        <source>Cargar siempre las imágenes de internet</source>
+        <translation>Always Load Remote Images</translation>
+    </message>
+    <message>
+        <source>Solo los no leídos</source>
+        <translation>Unread Only</translation>
+    </message>
+    <message>
+        <source>Texto más grande</source>
+        <translation>Make Text Bigger</translation>
+    </message>
+    <message>
+        <source>Texto más pequeño</source>
+        <translation>Make Text Smaller</translation>
+    </message>
+    <message>
+        <source>Tamaño real</source>
+        <translation>Actual Size</translation>
+    </message>
+    <message>
+        <source>Buzón</source>
+        <translation>Mailbox</translation>
+    </message>
+    <message>
+        <source>Entrada</source>
+        <translation>Inbox</translation>
+    </message>
+    <message>
+        <source>VIP</source>
+        <translation>VIP</translation>
+    </message>
+    <message>
+        <source>Marcados</source>
+        <translation>Flagged</translation>
+    </message>
+    <message>
+        <source>No leídos</source>
+        <translation>Unread</translation>
+    </message>
+    <message>
+        <source>Borradores</source>
+        <translation>Drafts</translation>
+    </message>
+    <message>
+        <source>Enviados</source>
+        <translation>Sent</translation>
+    </message>
+    <message>
+        <source>Mensaje</source>
+        <translation>Message</translation>
+    </message>
+    <message>
+        <source>Responder</source>
+        <translation>Reply</translation>
+    </message>
+    <message>
+        <source>Responder a todos</source>
+        <translation>Reply All</translation>
+    </message>
+    <message>
+        <source>Reenviar</source>
+        <translation>Forward</translation>
+    </message>
+    <message>
+        <source>Marcar como leído o no leído</source>
+        <translation>Mark as Read or Unread</translation>
+    </message>
+    <message>
+        <source>Marcar</source>
+        <translation>Flag</translation>
+    </message>
+    <message>
+        <source>Archivar</source>
+        <translation>Archive</translation>
+    </message>
+    <message>
+        <source>Pasar a no deseado</source>
+        <translation>Move to Junk</translation>
+    </message>
+    <message>
+        <source>Enviar</source>
+        <translation>Send</translation>
+    </message>
+    <message>
+        <source>Adjuntar archivos…</source>
+        <translation>Attach Files…</translation>
+    </message>
+    <message>
+        <source>Mostrar el formato</source>
+        <translation>Show Format Bar</translation>
+    </message>
+    <message>
+        <source>Contacto nuevo</source>
+        <translation>New Contact</translation>
+    </message>
+    <message>
+        <source>Lista nueva…</source>
+        <translation>New List…</translation>
+    </message>
+    <message>
+        <source>Exportar tarjeta…</source>
+        <translation>Export vCard…</translation>
+    </message>
+    <message>
+        <source>Exportar todos…</source>
+        <translation>Export All…</translation>
+    </message>
+    <message>
+        <source>Guardar</source>
+        <translation>Save</translation>
+    </message>
+    <message>
+        <source>Editar contacto</source>
+        <translation>Edit Contact</translation>
+    </message>
+    <message>
+        <source>Eliminar contacto</source>
+        <translation>Delete Contact</translation>
+    </message>
+    <message>
+        <source>Todos los contactos</source>
+        <translation>All Contacts</translation>
+    </message>
+    <message>
+        <source>Cumpleaños</source>
+        <translation>Birthdays</translation>
+    </message>
+    <message>
+        <source>Ordenar por apellidos</source>
+        <translation>Sort by Last Name</translation>
+    </message>
+    <message>
+        <source>Ordenar por nombre</source>
+        <translation>Sort by First Name</translation>
+    </message>
+    <message>
+        <source>Tarjeta</source>
+        <translation>Card</translation>
+    </message>
+    <message>
+        <source>Ir a mi tarjeta</source>
+        <translation>Go to My Card</translation>
+    </message>
+    <message>
+        <source>Esta es mi tarjeta</source>
+        <translation>Make This My Card</translation>
+    </message>
+    <message>
+        <source>Mostrar código QR…</source>
+        <translation>Show QR Code…</translation>
+    </message>
+    <message>
+        <source>Buscar repetidos…</source>
+        <translation>Look for Duplicates…</translation>
     </message>
 </context>
 <context>
@@ -2351,6 +2631,14 @@
         <source>Otro color…</source>
         <translation>Other Color…</translation>
     </message>
+    <message>
+        <source>Cumpleaños</source>
+        <translation>Birthdays</translation>
+    </message>
+    <message>
+        <source>Ver en Contactos</source>
+        <translation>Show in Contacts</translation>
+    </message>
 </context>
 <context>
     <name>CalendarCard</name>
@@ -3016,6 +3304,624 @@
     </message>
 </context>
 <context>
+    <name>Contacts</name>
+    <message>
+        <source>Sin nombre</source>
+        <translation>No Name</translation>
+    </message>
+    <message>
+        <source>En este equipo</source>
+        <translation>On This Computer</translation>
+    </message>
+    <message>
+        <source>Exportar contactos</source>
+        <translation>Export Contacts</translation>
+    </message>
+    <message>
+        <source>Elige un archivo de contactos</source>
+        <translation>Choose a contacts file</translation>
+    </message>
+    <message>
+        <source>Elige una foto</source>
+        <translation>Choose a photo</translation>
+    </message>
+    <message>
+        <source>Tarjetas de contacto</source>
+        <translation>Contact cards</translation>
+    </message>
+    <message>
+        <source>Imágenes</source>
+        <translation>Pictures</translation>
+    </message>
+</context>
+<context>
+    <name>ContactsApp</name>
+    <message>
+        <source>Contactos</source>
+        <translation>Contacts</translation>
+    </message>
+    <message>
+        <source>Resultados</source>
+        <translation>Results</translation>
+    </message>
+    <message>
+        <source>Cumpleaños</source>
+        <translation>Birthdays</translation>
+    </message>
+    <message>
+        <source>Todos los contactos</source>
+        <translation>All Contacts</translation>
+    </message>
+    <message>
+        <source>Mi tarjeta</source>
+        <translation>My Card</translation>
+    </message>
+    <message>
+        <source>Hoy</source>
+        <translation>Today</translation>
+    </message>
+    <message>
+        <source>Mañana</source>
+        <translation>Tomorrow</translation>
+    </message>
+    <message>
+        <source>%1 · cumple %2</source>
+        <translation>%1 · turns %2</translation>
+    </message>
+    <message>
+        <source>Todos</source>
+        <translation>All</translation>
+    </message>
+    <message>
+        <source>¿Guardar los cambios?</source>
+        <translation>Save changes?</translation>
+    </message>
+    <message>
+        <source>Has cambiado esta ficha y aún no la has guardado.</source>
+        <translation>You’ve changed this card and haven’t saved it yet.</translation>
+    </message>
+    <message>
+        <source>Guardar</source>
+        <translation>Save</translation>
+    </message>
+    <message>
+        <source>Descartar</source>
+        <translation>Discard</translation>
+    </message>
+    <message>
+        <source>¿Eliminar a %1?</source>
+        <translation>Delete %1?</translation>
+    </message>
+    <message numerus="yes">
+        <source>¿Eliminar %n contacto(s)?</source>
+        <translation><numerusform>Delete %n contact?</numerusform><numerusform>Delete %n contacts?</numerusform></translation>
+    </message>
+    <message>
+        <source>También puedes quitarlo solo de la lista «%1».</source>
+        <translation>You can also remove it only from the list “%1”.</translation>
+    </message>
+    <message>
+        <source>Quitar de la lista</source>
+        <translation>Remove from List</translation>
+    </message>
+    <message>
+        <source>Eliminar</source>
+        <translation>Delete</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n contacto(s) eliminado(s)</source>
+        <translation><numerusform>Contact deleted</numerusform><numerusform>%n contacts deleted</numerusform></translation>
+    </message>
+    <message>
+        <source>casa</source>
+        <translation>home</translation>
+    </message>
+    <message>
+        <source>trabajo</source>
+        <translation>work</translation>
+    </message>
+    <message>
+        <source>móvil</source>
+        <translation>mobile</translation>
+    </message>
+    <message>
+        <source>iPhone</source>
+        <translation>iPhone</translation>
+    </message>
+    <message>
+        <source>principal</source>
+        <translation>main</translation>
+    </message>
+    <message>
+        <source>fax de casa</source>
+        <translation>home fax</translation>
+    </message>
+    <message>
+        <source>fax del trabajo</source>
+        <translation>work fax</translation>
+    </message>
+    <message>
+        <source>buscapersonas</source>
+        <translation>pager</translation>
+    </message>
+    <message>
+        <source>web</source>
+        <translation>website</translation>
+    </message>
+    <message>
+        <source>aniversario</source>
+        <translation>anniversary</translation>
+    </message>
+    <message>
+        <source>otro</source>
+        <translation>other</translation>
+    </message>
+    <message>
+        <source>madre</source>
+        <translation>mother</translation>
+    </message>
+    <message>
+        <source>padre</source>
+        <translation>father</translation>
+    </message>
+    <message>
+        <source>madre o padre</source>
+        <translation>parent</translation>
+    </message>
+    <message>
+        <source>hermano</source>
+        <translation>brother</translation>
+    </message>
+    <message>
+        <source>hermana</source>
+        <translation>sister</translation>
+    </message>
+    <message>
+        <source>hijo</source>
+        <translation>son</translation>
+    </message>
+    <message>
+        <source>hija</source>
+        <translation>daughter</translation>
+    </message>
+    <message>
+        <source>hijo o hija</source>
+        <translation>child</translation>
+    </message>
+    <message>
+        <source>amistad</source>
+        <translation>friend</translation>
+    </message>
+    <message>
+        <source>cónyuge</source>
+        <translation>spouse</translation>
+    </message>
+    <message>
+        <source>pareja</source>
+        <translation>partner</translation>
+    </message>
+    <message>
+        <source>asistente</source>
+        <translation>assistant</translation>
+    </message>
+    <message>
+        <source>responsable</source>
+        <translation>manager</translation>
+    </message>
+    <message>
+        <source>Escanéalo con la cámara del móvil para llamar al %1.</source>
+        <translation>Scan it with your phone’s camera to call %1.</translation>
+    </message>
+    <message>
+        <source>Copiado</source>
+        <translation>Copied</translation>
+    </message>
+    <message>
+        <source>Ese archivo no tiene contactos</source>
+        <translation>That file has no contacts</translation>
+    </message>
+    <message>
+        <source>Tiene que ser una tarjeta de contacto (.vcf), como las que exportan iCloud, Google, el móvil o Outlook.</source>
+        <translation>It must be a contact card (.vcf), like the ones exported by iCloud, Google, your phone or Outlook.</translation>
+    </message>
+    <message>
+        <source>Aceptar</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Ya los tenías todos</source>
+        <translation>You already had them all</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n contacto(s) importado(s)</source>
+        <translation><numerusform>Contact imported</numerusform><numerusform>%n contacts imported</numerusform></translation>
+    </message>
+    <message>
+        <source>Contactos exportados</source>
+        <translation>Contacts exported</translation>
+    </message>
+    <message>
+        <source>No se ha podido guardar</source>
+        <translation>Couldn’t Save</translation>
+    </message>
+    <message>
+        <source>No hay contactos repetidos</source>
+        <translation>No duplicate contacts</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n contacto(s) repetido(s)</source>
+        <translation><numerusform>%n duplicate contact</numerusform><numerusform>%n duplicate contacts</numerusform></translation>
+    </message>
+    <message>
+        <source>%1. Se junta cada uno en una sola ficha, con todos sus datos.</source>
+        <translation>%1. Each one is merged into a single card, with all its details.</translation>
+    </message>
+    <message>
+        <source>%1 y otros</source>
+        <translation>%1 and others</translation>
+    </message>
+    <message>
+        <source>Combinar</source>
+        <translation>Merge</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n contacto(s) combinado(s)</source>
+        <translation><numerusform>%n contact merged</numerusform><numerusform>%n contacts merged</numerusform></translation>
+    </message>
+    <message>
+        <source>Lista nueva</source>
+        <translation>New List</translation>
+    </message>
+    <message>
+        <source>Mostrar código QR…</source>
+        <translation>Show QR Code…</translation>
+    </message>
+    <message>
+        <source>Enviar por correo…</source>
+        <translation>Send by Mail…</translation>
+    </message>
+    <message>
+        <source>Exportar tarjeta…</source>
+        <translation>Export vCard…</translation>
+    </message>
+    <message>
+        <source>Compartir</source>
+        <translation>Share</translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Editar</source>
+        <translation>Edit</translation>
+    </message>
+    <message>
+        <source>Contacto nuevo</source>
+        <translation>New Contact</translation>
+    </message>
+    <message>
+        <source>Lista nueva…</source>
+        <translation>New List…</translation>
+    </message>
+    <message>
+        <source>Añadir una cuenta…</source>
+        <translation>Add Account…</translation>
+    </message>
+    <message>
+        <source>Importar un archivo…</source>
+        <translation>Import a File…</translation>
+    </message>
+    <message>
+        <source>Añadir</source>
+        <translation>Add</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n seleccionado(s)</source>
+        <translation><numerusform>%n selected</numerusform><numerusform>%n selected</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n contacto(s)</source>
+        <translation><numerusform>%n contact</numerusform><numerusform>%n contacts</numerusform></translation>
+    </message>
+    <message>
+        <source>Buscar</source>
+        <translation>Search</translation>
+    </message>
+    <message>
+        <source>Listas</source>
+        <translation>Lists</translation>
+    </message>
+    <message>
+        <source>Opciones</source>
+        <translation>Options</translation>
+    </message>
+    <message>
+        <source>Cambiar el nombre…</source>
+        <translation>Rename…</translation>
+    </message>
+    <message>
+        <source>Escribir a la lista…</source>
+        <translation>Email the List…</translation>
+    </message>
+    <message>
+        <source>Eliminar la lista</source>
+        <translation>Delete List</translation>
+    </message>
+    <message>
+        <source>Nombre de la lista</source>
+        <translation>List Name</translation>
+    </message>
+    <message>
+        <source>¿Eliminar la lista «%1»?</source>
+        <translation>Delete the list “%1”?</translation>
+    </message>
+    <message>
+        <source>Sus contactos no se borran.</source>
+        <translation>Its contacts won’t be deleted.</translation>
+    </message>
+    <message>
+        <source>Sin resultados</source>
+        <translation>No results</translation>
+    </message>
+    <message>
+        <source>Ningún cumpleaños</source>
+        <translation>No Birthdays</translation>
+    </message>
+    <message>
+        <source>Lista vacía</source>
+        <translation>Empty List</translation>
+    </message>
+    <message>
+        <source>Ningún contacto</source>
+        <translation>No Contacts</translation>
+    </message>
+    <message>
+        <source>Salen los de los contactos que tienen puesta la fecha.</source>
+        <translation>Contacts with a birthday appear here.</translation>
+    </message>
+    <message>
+        <source>Arrastra aquí a la gente desde la lista de contactos.</source>
+        <translation>Drag people here from the contact list.</translation>
+    </message>
+    <message>
+        <source>Esa lista es de otra cuenta</source>
+        <translation>That list belongs to another account</translation>
+    </message>
+    <message>
+        <source>Añadido a «%1»</source>
+        <translation>Added to “%1”</translation>
+    </message>
+    <message>
+        <source>Elegir otra foto…</source>
+        <translation>Choose Another Photo…</translation>
+    </message>
+    <message>
+        <source>Quitar la foto</source>
+        <translation>Remove Photo</translation>
+    </message>
+    <message>
+        <source>Añadir foto</source>
+        <translation>Add Photo</translation>
+    </message>
+    <message>
+        <source>Cambiar</source>
+        <translation>Change</translation>
+    </message>
+    <message>
+        <source>correo</source>
+        <translation>mail</translation>
+    </message>
+    <message>
+        <source>llamar</source>
+        <translation>call</translation>
+    </message>
+    <message>
+        <source>mapa</source>
+        <translation>map</translation>
+    </message>
+    <message>
+        <source>código QR</source>
+        <translation>QR code</translation>
+    </message>
+    <message>
+        <source>cumpleaños</source>
+        <translation>birthday</translation>
+    </message>
+    <message numerus="yes">
+        <source>(%n año(s))</source>
+        <translation><numerusform>(%n year old)</numerusform><numerusform>(%n years old)</numerusform></translation>
+    </message>
+    <message>
+        <source>notas</source>
+        <translation>notes</translation>
+    </message>
+    <message>
+        <source>En %1</source>
+        <translation>In %1</translation>
+    </message>
+    <message>
+        <source>Solo lectura</source>
+        <translation>Read only</translation>
+    </message>
+    <message>
+        <source>Ningún contacto seleccionado</source>
+        <translation>No Contact Selected</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n contacto(s) seleccionado(s)</source>
+        <translation><numerusform>%n contact selected</numerusform><numerusform>%n contacts selected</numerusform></translation>
+    </message>
+    <message>
+        <source>Escribir…</source>
+        <translation>Email…</translation>
+    </message>
+    <message>
+        <source>Copiar</source>
+        <translation>Copy</translation>
+    </message>
+    <message>
+        <source>Llamar con el móvil…</source>
+        <translation>Call with Phone…</translation>
+    </message>
+    <message>
+        <source>Escribir un correo…</source>
+        <translation>New Email…</translation>
+    </message>
+    <message>
+        <source>Buscar sus mensajes</source>
+        <translation>Search Their Messages</translation>
+    </message>
+    <message>
+        <source>Ver en el mapa</source>
+        <translation>Show on Map</translation>
+    </message>
+    <message>
+        <source>Abrir la web</source>
+        <translation>Open Website</translation>
+    </message>
+    <message>
+        <source>Mostrar en grande</source>
+        <translation>Show in Large Type</translation>
+    </message>
+    <message>
+        <source>No se ha podido abrir esa imagen</source>
+        <translation>That image couldn’t be opened</translation>
+    </message>
+    <message>
+        <source>Nombre</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <source>Apellidos</source>
+        <translation>Last Name</translation>
+    </message>
+    <message>
+        <source>Empresa</source>
+        <translation>Company</translation>
+    </message>
+    <message>
+        <source>Puesto</source>
+        <translation>Job Title</translation>
+    </message>
+    <message>
+        <source>Alias</source>
+        <translation>Nickname</translation>
+    </message>
+    <message>
+        <source>Es una empresa</source>
+        <translation>Company</translation>
+    </message>
+    <message>
+        <source>Teléfono</source>
+        <translation>Phone</translation>
+    </message>
+    <message>
+        <source>Correo</source>
+        <translation>Email</translation>
+    </message>
+    <message>
+        <source>24/12/1990, o sin año</source>
+        <translation>24/12/1990, or without the year</translation>
+    </message>
+    <message>
+        <source>Fecha no válida</source>
+        <translation>Invalid date</translation>
+    </message>
+    <message>
+        <source>24/12/2015</source>
+        <translation>24/12/2015</translation>
+    </message>
+    <message>
+        <source>Notas</source>
+        <translation>Notes</translation>
+    </message>
+    <message>
+        <source>Eliminar contacto</source>
+        <translation>Delete Contact</translation>
+    </message>
+    <message>
+        <source>Otra etiqueta…</source>
+        <translation>Custom Label…</translation>
+    </message>
+    <message>
+        <source>Etiqueta</source>
+        <translation>Label</translation>
+    </message>
+    <message>
+        <source>Dirección</source>
+        <translation>Address</translation>
+    </message>
+    <message>
+        <source>Calle, número y piso</source>
+        <translation>Street</translation>
+    </message>
+    <message>
+        <source>Código postal</source>
+        <translation>Postcode</translation>
+    </message>
+    <message>
+        <source>Población</source>
+        <translation>City</translation>
+    </message>
+    <message>
+        <source>Provincia</source>
+        <translation>State/Province</translation>
+    </message>
+    <message>
+        <source>País</source>
+        <translation>Country</translation>
+    </message>
+    <message>
+        <source>Añadir a la lista</source>
+        <translation>Add to List</translation>
+    </message>
+    <message>
+        <source>Quitar de «%1»</source>
+        <translation>Remove from “%1”</translation>
+    </message>
+    <message>
+        <source>Esta no es mi tarjeta</source>
+        <translation>This Isn’t My Card</translation>
+    </message>
+    <message>
+        <source>Esta es mi tarjeta</source>
+        <translation>Make This My Card</translation>
+    </message>
+    <message>
+        <source>Combinar en uno</source>
+        <translation>Merge into One</translation>
+    </message>
+    <message>
+        <source>Exportar…</source>
+        <translation>Export…</translation>
+    </message>
+    <message>
+        <source>Ordenar por</source>
+        <translation>Sort By</translation>
+    </message>
+    <message>
+        <source>Guardar los nuevos en</source>
+        <translation>Save new contacts in</translation>
+    </message>
+    <message>
+        <source>Buscar repetidos…</source>
+        <translation>Look for Duplicates…</translation>
+    </message>
+    <message>
+        <source>Recuperado</source>
+        <translation>Restored</translation>
+    </message>
+    <message>
+        <source>Al escanearlo con la cámara del móvil, se añade este contacto.</source>
+        <translation>Scan it with your phone’s camera to add this contact.</translation>
+    </message>
+    <message>
+        <source>No tiene correo</source>
+        <translation>No email address</translation>
+    </message>
+</context>
+<context>
     <name>ControlCenter</name>
     <message>
         <source>No disponible</source>
@@ -3623,6 +4529,22 @@
     <message>
         <source>Copias de seguridad</source>
         <translation>Backups</translation>
+    </message>
+    <message>
+        <source>Contraseñas</source>
+        <translation>Passwords</translation>
+    </message>
+    <message>
+        <source>Cámara</source>
+        <translation>Camera</translation>
+    </message>
+    <message>
+        <source>Correo</source>
+        <translation>Email</translation>
+    </message>
+    <message>
+        <source>Contactos</source>
+        <translation>Contacts</translation>
     </message>
 </context>
 <context>
@@ -5278,6 +6200,1061 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     </message>
 </context>
 <context>
+    <name>Mail</name>
+    <message>
+        <source>Descargando mensajes: %1 de %2</source>
+        <translation>Downloading messages: %1 of %2</translation>
+    </message>
+    <message>
+        <source>Entrada</source>
+        <translation>Inbox</translation>
+    </message>
+    <message>
+        <source>Borradores</source>
+        <translation>Drafts</translation>
+    </message>
+    <message>
+        <source>Enviados</source>
+        <translation>Sent</translation>
+    </message>
+    <message>
+        <source>No deseado</source>
+        <translation>Junk</translation>
+    </message>
+    <message>
+        <source>Papelera</source>
+        <translation>Trash</translation>
+    </message>
+    <message>
+        <source>Archivo</source>
+        <translation>File</translation>
+    </message>
+    <message>
+        <source>Todos</source>
+        <translation>All</translation>
+    </message>
+    <message>
+        <source>Rojo</source>
+        <translation>Red</translation>
+    </message>
+    <message>
+        <source>Naranja</source>
+        <translation>Orange</translation>
+    </message>
+    <message>
+        <source>Amarillo</source>
+        <translation>Yellow</translation>
+    </message>
+    <message>
+        <source>Verde</source>
+        <translation>Green</translation>
+    </message>
+    <message>
+        <source>Azul</source>
+        <translation>Blue</translation>
+    </message>
+    <message>
+        <source>Morado</source>
+        <translation>Purple</translation>
+    </message>
+    <message>
+        <source>Gris</source>
+        <translation>Gray</translation>
+    </message>
+    <message>
+        <source>Todos los buzones</source>
+        <translation>All Mailboxes</translation>
+    </message>
+    <message>
+        <source>VIP</source>
+        <translation>VIP</translation>
+    </message>
+    <message>
+        <source>Marcados</source>
+        <translation>Flagged</translation>
+    </message>
+    <message>
+        <source>Hoy</source>
+        <translation>Today</translation>
+    </message>
+    <message>
+        <source>No leídos</source>
+        <translation>Unread</translation>
+    </message>
+    <message>
+        <source>Bandeja de salida</source>
+        <translation>Outbox</translation>
+    </message>
+    <message>
+        <source>yo</source>
+        <translation>me</translation>
+    </message>
+    <message>
+        <source>(sin destinatarios)</source>
+        <translation>(no recipients)</translation>
+    </message>
+    <message>
+        <source>adjunto</source>
+        <translation>attachment</translation>
+    </message>
+    <message>
+        <source>Quitar la marca</source>
+        <translation>Remove Flag</translation>
+    </message>
+    <message>
+        <source>Marcar</source>
+        <translation>Flag</translation>
+    </message>
+    <message>
+        <source>Archivar</source>
+        <translation>Archive</translation>
+    </message>
+    <message>
+        <source>Correo no deseado</source>
+        <translation>Junk Mail</translation>
+    </message>
+    <message>
+        <source>Correo deseado</source>
+        <translation>Not Junk</translation>
+    </message>
+    <message>
+        <source>Mover</source>
+        <translation>Move</translation>
+    </message>
+    <message>
+        <source>Eliminar</source>
+        <translation>Delete</translation>
+    </message>
+    <message>
+        <source>RV: </source>
+        <translation>Fwd: </translation>
+    </message>
+    <message>
+        <source>Re: </source>
+        <translation>Re: </translation>
+    </message>
+    <message>
+        <source>Inicio del mensaje reenviado:</source>
+        <translation>Begin forwarded message:</translation>
+    </message>
+    <message>
+        <source>De:</source>
+        <translation>From:</translation>
+    </message>
+    <message>
+        <source>Asunto:</source>
+        <translation>Subject:</translation>
+    </message>
+    <message>
+        <source>Fecha:</source>
+        <translation>Date:</translation>
+    </message>
+    <message>
+        <source>Para:</source>
+        <translation>To:</translation>
+    </message>
+    <message>
+        <source>Cc:</source>
+        <translation>Cc:</translation>
+    </message>
+    <message>
+        <source>El %1, a las %2, %3 escribió:</source>
+        <translation>On %1 at %2, %3 wrote:</translation>
+    </message>
+    <message>
+        <source>Elige una imagen</source>
+        <translation>Choose an image</translation>
+    </message>
+    <message>
+        <source>Elige los archivos</source>
+        <translation>Choose files</translation>
+    </message>
+    <message>
+        <source>Imágenes</source>
+        <translation>Pictures</translation>
+    </message>
+</context>
+<context>
+    <name>MailApp</name>
+    <message>
+        <source>Correo</source>
+        <translation>Email</translation>
+    </message>
+    <message>
+        <source>No se ha podido enviar</source>
+        <translation>Couldn’t send</translation>
+    </message>
+    <message>
+        <source>Ver la bandeja de salida</source>
+        <translation>Show Outbox</translation>
+    </message>
+    <message>
+        <source>Enviado</source>
+        <translation>Sent</translation>
+    </message>
+    <message>
+        <source>El servidor no ha dejado hacer ese cambio</source>
+        <translation>The server didn’t allow that change</translation>
+    </message>
+    <message>
+        <source>Aceptar</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Baja solicitada</source>
+        <translation>Unsubscribe requested</translation>
+    </message>
+    <message>
+        <source>No se ha podido pedir la baja</source>
+        <translation>Couldn’t unsubscribe</translation>
+    </message>
+    <message>
+        <source>Busca en el mensaje el enlace para darte de baja.</source>
+        <translation>Look for the unsubscribe link in the message.</translation>
+    </message>
+    <message>
+        <source>El servidor no acepta la contraseña de la cuenta.</source>
+        <translation>The server rejected the account’s password.</translation>
+    </message>
+    <message>
+        <source>El servidor no acepta a alguno de los destinatarios.</source>
+        <translation>The server rejected one of the recipients.</translation>
+    </message>
+    <message>
+        <source>El mensaje pesa más de lo que permite el servidor.</source>
+        <translation>The message is larger than the server allows.</translation>
+    </message>
+    <message>
+        <source>Sigue en la bandeja de salida y se volverá a intentar.</source>
+        <translation>It’s still in the outbox and will be tried again.</translation>
+    </message>
+    <message>
+        <source>Papelera</source>
+        <translation>Trash</translation>
+    </message>
+    <message>
+        <source>Borradores</source>
+        <translation>Drafts</translation>
+    </message>
+    <message>
+        <source>¿Eliminar estos mensajes para siempre?</source>
+        <translation>Permanently delete these messages?</translation>
+    </message>
+    <message>
+        <source>¿Eliminar este mensaje para siempre?</source>
+        <translation>Permanently delete this message?</translation>
+    </message>
+    <message>
+        <source>No se podrán recuperar.</source>
+        <translation>They can’t be recovered.</translation>
+    </message>
+    <message>
+        <source>Eliminar</source>
+        <translation>Delete</translation>
+    </message>
+    <message>
+        <source>Aún se está descargando el mensaje</source>
+        <translation>The message is still downloading</translation>
+    </message>
+    <message>
+        <source>Archivar</source>
+        <translation>Archive</translation>
+    </message>
+    <message>
+        <source>Es correo deseado</source>
+        <translation>Not Junk</translation>
+    </message>
+    <message>
+        <source>No deseado</source>
+        <translation>Junk</translation>
+    </message>
+    <message>
+        <source>Seguir escribiendo</source>
+        <translation>Continue Writing</translation>
+    </message>
+    <message>
+        <source>Responder</source>
+        <translation>Reply</translation>
+    </message>
+    <message>
+        <source>Responder a todos</source>
+        <translation>Reply All</translation>
+    </message>
+    <message>
+        <source>Reenviar</source>
+        <translation>Forward</translation>
+    </message>
+    <message>
+        <source>Marcar</source>
+        <translation>Flag</translation>
+    </message>
+    <message>
+        <source>Mover a…</source>
+        <translation>Move to…</translation>
+    </message>
+    <message>
+        <source>Buscar</source>
+        <translation>Search</translation>
+    </message>
+    <message>
+        <source>Solo los no leídos</source>
+        <translation>Unread Only</translation>
+    </message>
+    <message>
+        <source>Mensaje nuevo</source>
+        <translation>New Message</translation>
+    </message>
+    <message>
+        <source>Resultados</source>
+        <translation>Results</translation>
+    </message>
+    <message>
+        <source>Buscando también en el servidor…</source>
+        <translation>Also searching the server…</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mensaje(s)</source>
+        <translation><numerusform>%n message</numerusform><numerusform>%n messages</numerusform></translation>
+    </message>
+    <message>
+        <source>Filtrado por: no leídos</source>
+        <translation>Filtered by: Unread</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n conversación(es)</source>
+        <translation><numerusform>%n conversation</numerusform><numerusform>%n conversations</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n sin leer</source>
+        <translation><numerusform>%n unread</numerusform><numerusform>%n unread</numerusform></translation>
+    </message>
+    <message>
+        <source>Rojo</source>
+        <translation>Red</translation>
+    </message>
+    <message>
+        <source>Naranja</source>
+        <translation>Orange</translation>
+    </message>
+    <message>
+        <source>Amarillo</source>
+        <translation>Yellow</translation>
+    </message>
+    <message>
+        <source>Verde</source>
+        <translation>Green</translation>
+    </message>
+    <message>
+        <source>Azul</source>
+        <translation>Blue</translation>
+    </message>
+    <message>
+        <source>Morado</source>
+        <translation>Purple</translation>
+    </message>
+    <message>
+        <source>Gris</source>
+        <translation>Gray</translation>
+    </message>
+    <message>
+        <source>Quitar la marca</source>
+        <translation>Remove Flag</translation>
+    </message>
+    <message>
+        <source>Los mensajes son de cuentas distintas</source>
+        <translation>The messages belong to different accounts</translation>
+    </message>
+    <message>
+        <source>Favoritos</source>
+        <translation>Favorites</translation>
+    </message>
+    <message>
+        <source>Todos los buzones</source>
+        <translation>All Mailboxes</translation>
+    </message>
+    <message>
+        <source>Entrada</source>
+        <translation>Inbox</translation>
+    </message>
+    <message>
+        <source>VIP</source>
+        <translation>VIP</translation>
+    </message>
+    <message>
+        <source>Marcados</source>
+        <translation>Flagged</translation>
+    </message>
+    <message>
+        <source>No leídos</source>
+        <translation>Unread</translation>
+    </message>
+    <message>
+        <source>Hoy</source>
+        <translation>Today</translation>
+    </message>
+    <message>
+        <source>Enviados</source>
+        <translation>Sent</translation>
+    </message>
+    <message>
+        <source>Bandeja de salida</source>
+        <translation>Outbox</translation>
+    </message>
+    <message>
+        <source>Enviando…</source>
+        <translation>Sending…</translation>
+    </message>
+    <message>
+        <source>Buscando mensajes…</source>
+        <translation>Checking for mail…</translation>
+    </message>
+    <message>
+        <source>Hay que volver a entrar en una cuenta</source>
+        <translation>An account needs you to sign in again</translation>
+    </message>
+    <message>
+        <source>Sin conexión</source>
+        <translation>Not connected</translation>
+    </message>
+    <message>
+        <source>Hay un problema con una cuenta</source>
+        <translation>There’s a problem with an account</translation>
+    </message>
+    <message>
+        <source>Buzón nuevo…</source>
+        <translation>New Mailbox…</translation>
+    </message>
+    <message>
+        <source>Firma…</source>
+        <translation>Signature…</translation>
+    </message>
+    <message>
+        <source>Información de la cuenta…</source>
+        <translation>Account Info…</translation>
+    </message>
+    <message>
+        <source>Buscar mensajes nuevos</source>
+        <translation>Get New Mail</translation>
+    </message>
+    <message>
+        <source>Buzón nuevo en %1</source>
+        <translation>New mailbox in %1</translation>
+    </message>
+    <message>
+        <source>Vaciar la papelera…</source>
+        <translation>Erase Deleted Items…</translation>
+    </message>
+    <message>
+        <source>Vaciar el correo no deseado…</source>
+        <translation>Erase Junk Mail…</translation>
+    </message>
+    <message>
+        <source>Cambiar el nombre…</source>
+        <translation>Rename…</translation>
+    </message>
+    <message>
+        <source>Eliminar el buzón…</source>
+        <translation>Delete Mailbox…</translation>
+    </message>
+    <message>
+        <source>Marcar todo como leído</source>
+        <translation>Mark All as Read</translation>
+    </message>
+    <message>
+        <source>Nombre del buzón</source>
+        <translation>Mailbox name</translation>
+    </message>
+    <message>
+        <source>Buzón nuevo</source>
+        <translation>New Mailbox</translation>
+    </message>
+    <message>
+        <source>¿Eliminar el buzón «%1»?</source>
+        <translation>Delete the mailbox “%1”?</translation>
+    </message>
+    <message>
+        <source>Se eliminará también del servidor, con todos sus mensajes.</source>
+        <translation>It will also be deleted from the server, with all its messages.</translation>
+    </message>
+    <message>
+        <source>¿Vaciar la papelera?</source>
+        <translation>Erase deleted items?</translation>
+    </message>
+    <message>
+        <source>¿Vaciar el correo no deseado?</source>
+        <translation>Erase junk mail?</translation>
+    </message>
+    <message>
+        <source>Los mensajes se eliminarán para siempre, también del servidor.</source>
+        <translation>The messages will be permanently deleted, also from the server.</translation>
+    </message>
+    <message>
+        <source>Vaciar</source>
+        <translation>Empty</translation>
+    </message>
+    <message>
+        <source>Este buzón</source>
+        <translation>This Mailbox</translation>
+    </message>
+    <message>
+        <source>Buscando…</source>
+        <translation>Searching…</translation>
+    </message>
+    <message>
+        <source>Sin resultados</source>
+        <translation>No results</translation>
+    </message>
+    <message>
+        <source>Descargando tu correo…</source>
+        <translation>Downloading your mail…</translation>
+    </message>
+    <message>
+        <source>Todo leído</source>
+        <translation>All read</translation>
+    </message>
+    <message>
+        <source>Nadie en VIP</source>
+        <translation>No VIPs</translation>
+    </message>
+    <message>
+        <source>Ningún mensaje</source>
+        <translation>No Mail</translation>
+    </message>
+    <message>
+        <source>Pulsa el nombre de alguien en un mensaje y añádelo: sus mensajes saldrán aquí.</source>
+        <translation>Click someone’s name in a message and add them: their messages will appear here.</translation>
+    </message>
+    <message>
+        <source>Reintentar</source>
+        <translation>Try Again</translation>
+    </message>
+    <message>
+        <source>Marcar como leído</source>
+        <translation>Mark as Read</translation>
+    </message>
+    <message>
+        <source>Marcar como no leído</source>
+        <translation>Mark as Unread</translation>
+    </message>
+    <message>
+        <source>Mover a</source>
+        <translation>Move To</translation>
+    </message>
+    <message>
+        <source>Pasar a no deseado</source>
+        <translation>Move to Junk</translation>
+    </message>
+    <message>
+        <source>Eliminar para siempre…</source>
+        <translation>Delete Permanently…</translation>
+    </message>
+    <message>
+        <source>(sin asunto)</source>
+        <translation>(no subject)</translation>
+    </message>
+    <message>
+        <source>Ningún mensaje seleccionado</source>
+        <translation>No Message Selected</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n conversación(es) seleccionada(s)</source>
+        <translation><numerusform>%n conversation selected</numerusform><numerusform>%n conversations selected</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mensaje(s) seleccionado(s)</source>
+        <translation><numerusform>%n message selected</numerusform><numerusform>%n messages selected</numerusform></translation>
+    </message>
+    <message>
+        <source>Tu correo, en un solo sitio</source>
+        <translation>All your mail in one place</translation>
+    </message>
+    <message>
+        <source>iCloud, Gmail, Yahoo, tu trabajo o tu propio dominio. Los mensajes se guardan en este equipo y se leen también sin conexión.</source>
+        <translation>iCloud, Gmail, Yahoo, work or your own domain. Messages are stored on this computer and can be read offline too.</translation>
+    </message>
+    <message>
+        <source>Añadir una cuenta…</source>
+        <translation>Add Account…</translation>
+    </message>
+    <message>
+        <source>¿Darse de baja de esta lista?</source>
+        <translation>Unsubscribe from this list?</translation>
+    </message>
+    <message>
+        <source>Se pedirá a «%1» que no te escriba más.</source>
+        <translation>“%1” will be asked to stop writing to you.</translation>
+    </message>
+    <message>
+        <source>Darse de baja</source>
+        <translation>Unsubscribe</translation>
+    </message>
+    <message>
+        <source>Este enlace no se abre desde Correo</source>
+        <translation>This link can’t be opened from Mail</translation>
+    </message>
+    <message>
+        <source>Mensaje nuevo para %1</source>
+        <translation>New Message to %1</translation>
+    </message>
+    <message>
+        <source>Copiar la dirección</source>
+        <translation>Copy Address</translation>
+    </message>
+    <message>
+        <source>Buscar sus mensajes</source>
+        <translation>Search Their Messages</translation>
+    </message>
+    <message>
+        <source>Quitar de VIP</source>
+        <translation>Remove from VIPs</translation>
+    </message>
+    <message>
+        <source>Añadir a VIP</source>
+        <translation>Add to VIPs</translation>
+    </message>
+    <message>
+        <source>Ver en Contactos</source>
+        <translation>Show in Contacts</translation>
+    </message>
+    <message>
+        <source>Añadir a Contactos</source>
+        <translation>Add to Contacts</translation>
+    </message>
+    <message>
+        <source>Dirección copiada</source>
+        <translation>Address Copied</translation>
+    </message>
+    <message>
+        <source>Abrir el enlace</source>
+        <translation>Open Link</translation>
+    </message>
+    <message>
+        <source>Copiar el enlace</source>
+        <translation>Copy Link</translation>
+    </message>
+    <message>
+        <source>Copiar</source>
+        <translation>Copy</translation>
+    </message>
+    <message>
+        <source>Seleccionar todo</source>
+        <translation>Select All</translation>
+    </message>
+    <message>
+        <source>Ver el mensaje original</source>
+        <translation>View Raw Source</translation>
+    </message>
+    <message>
+        <source>Abrir</source>
+        <translation>Open</translation>
+    </message>
+    <message>
+        <source>Guardar en Descargas</source>
+        <translation>Save to Downloads</translation>
+    </message>
+    <message>
+        <source>Guardado en Descargas</source>
+        <translation>Saved to Downloads</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n archivo(s) en Descargas</source>
+        <translation><numerusform>%n file in Downloads</numerusform><numerusform>%n files in Downloads</numerusform></translation>
+    </message>
+    <message>
+        <source>No se ha podido guardar</source>
+        <translation>Couldn’t Save</translation>
+    </message>
+    <message>
+        <source>No se ha podido descargar</source>
+        <translation>Couldn’t download</translation>
+    </message>
+    <message>
+        <source>Deshacer</source>
+        <translation>Undo</translation>
+    </message>
+    <message>
+        <source>Nombre y firma</source>
+        <translation>Name and Signature</translation>
+    </message>
+    <message>
+        <source>Nombre:</source>
+        <translation>Name:</translation>
+    </message>
+    <message>
+        <source>Como lo verá quien reciba tus mensajes</source>
+        <translation>As recipients of your messages will see it</translation>
+    </message>
+    <message>
+        <source>Firma:</source>
+        <translation>Signature:</translation>
+    </message>
+    <message>
+        <source>Se pone al final de los mensajes nuevos</source>
+        <translation>Added to the end of new messages</translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Guardar</source>
+        <translation>Save</translation>
+    </message>
+    <message>
+        <source>Deshecho: %1</source>
+        <translation>Undone: %1</translation>
+    </message>
+</context>
+<context>
+    <name>MailCard</name>
+    <message>
+        <source>Hoy, %1</source>
+        <translation>Today, %1</translation>
+    </message>
+    <message>
+        <source>%1 bytes</source>
+        <translation>%1 bytes</translation>
+    </message>
+    <message>
+        <source>(sin asunto)</source>
+        <translation>(no subject)</translation>
+    </message>
+    <message>
+        <source>Para:</source>
+        <translation>To:</translation>
+    </message>
+    <message>
+        <source>(sin destinatarios)</source>
+        <translation>(no recipients)</translation>
+    </message>
+    <message>
+        <source>Eliminar</source>
+        <translation>Delete</translation>
+    </message>
+    <message>
+        <source>Responder</source>
+        <translation>Reply</translation>
+    </message>
+    <message>
+        <source>Responder a todos</source>
+        <translation>Reply All</translation>
+    </message>
+    <message>
+        <source>Reenviar</source>
+        <translation>Forward</translation>
+    </message>
+    <message>
+        <source>Este mensaje tiene imágenes que se cargan de internet.</source>
+        <translation>This message contains remote images.</translation>
+    </message>
+    <message>
+        <source>Al cargarlas, quien lo envía puede saber que lo has abierto.</source>
+        <translation>Loading them can tell the sender that you’ve opened it.</translation>
+    </message>
+    <message>
+        <source>Cargar</source>
+        <translation>Load</translation>
+    </message>
+    <message>
+        <source>Siempre</source>
+        <translation>Always</translation>
+    </message>
+    <message>
+        <source>Está en el correo no deseado.</source>
+        <translation>This message is in Junk.</translation>
+    </message>
+    <message>
+        <source>Mover a la entrada</source>
+        <translation>Move to Inbox</translation>
+    </message>
+    <message>
+        <source>No se ha podido enviar.</source>
+        <translation>It couldn’t be sent.</translation>
+    </message>
+    <message>
+        <source>Se enviará el %1.</source>
+        <translation>It will be sent on %1.</translation>
+    </message>
+    <message>
+        <source>Saldrá en cuanto haya conexión.</source>
+        <translation>It will be sent as soon as you’re online.</translation>
+    </message>
+    <message>
+        <source>Reintentar</source>
+        <translation>Try Again</translation>
+    </message>
+    <message>
+        <source>Este mensaje es de una lista de correo.</source>
+        <translation>This message is from a mailing list.</translation>
+    </message>
+    <message>
+        <source>Darse de baja…</source>
+        <translation>Unsubscribe…</translation>
+    </message>
+    <message>
+        <source>Este mensaje ya no está en el servidor.</source>
+        <translation>This message is no longer on the server.</translation>
+    </message>
+    <message>
+        <source>No se ha podido descargar el mensaje.</source>
+        <translation>The message couldn’t be downloaded.</translation>
+    </message>
+    <message>
+        <source>Ver más</source>
+        <translation>Show More</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n adjunto(s)</source>
+        <translation><numerusform>%n attachment</numerusform><numerusform>%n attachments</numerusform></translation>
+    </message>
+    <message>
+        <source>Guardar todos</source>
+        <translation>Save All</translation>
+    </message>
+    <message>
+        <source>Guardar</source>
+        <translation>Save</translation>
+    </message>
+</context>
+<context>
+    <name>MailCompose</name>
+    <message>
+        <source>Mensaje nuevo</source>
+        <translation>New Message</translation>
+    </message>
+    <message>
+        <source>¿Guardar este mensaje como borrador?</source>
+        <translation>Save this message as a draft?</translation>
+    </message>
+    <message>
+        <source>Lo encontrarás en Borradores y podrás terminarlo después.</source>
+        <translation>You’ll find it in Drafts and can finish it later.</translation>
+    </message>
+    <message>
+        <source>Guardar</source>
+        <translation>Save</translation>
+    </message>
+    <message>
+        <source>Descartar</source>
+        <translation>Discard</translation>
+    </message>
+    <message>
+        <source>Hay una dirección que no está completa</source>
+        <translation>One of the addresses is incomplete</translation>
+    </message>
+    <message>
+        <source>Revisa «%1».</source>
+        <translation>Check “%1”.</translation>
+    </message>
+    <message>
+        <source>Aceptar</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Aún se está descargando un adjunto</source>
+        <translation>An attachment is still downloading</translation>
+    </message>
+    <message>
+        <source>¿Enviar sin asunto?</source>
+        <translation>Send without a subject?</translation>
+    </message>
+    <message>
+        <source>Con un asunto es más fácil encontrar el mensaje después.</source>
+        <translation>A subject makes the message easier to find later.</translation>
+    </message>
+    <message>
+        <source>¿Falta el adjunto?</source>
+        <translation>Missing attachment?</translation>
+    </message>
+    <message>
+        <source>En el texto hablas de un archivo adjunto, pero no hay ninguno.</source>
+        <translation>Your message mentions an attachment, but there isn’t one.</translation>
+    </message>
+    <message>
+        <source>Los adjuntos pesan mucho</source>
+        <translation>The attachments are very large</translation>
+    </message>
+    <message>
+        <source>Son %1 MB. Muchos servidores no aceptan más de 25 MB.</source>
+        <translation>They add up to %1 MB. Many servers don’t accept more than 25 MB.</translation>
+    </message>
+    <message>
+        <source>Enviar</source>
+        <translation>Send</translation>
+    </message>
+    <message>
+        <source>Formato</source>
+        <translation>Format</translation>
+    </message>
+    <message>
+        <source>Insertar una imagen</source>
+        <translation>Insert an image</translation>
+    </message>
+    <message>
+        <source>Adjuntar archivos</source>
+        <translation>Attach Files</translation>
+    </message>
+    <message>
+        <source>Esta noche, a las %1</source>
+        <translation>Tonight at %1</translation>
+    </message>
+    <message>
+        <source>Mañana, a las %1</source>
+        <translation>Tomorrow at %1</translation>
+    </message>
+    <message>
+        <source>El lunes, a las %1</source>
+        <translation>Monday at %1</translation>
+    </message>
+    <message>
+        <source>Enviar más tarde</source>
+        <translation>Send Later</translation>
+    </message>
+    <message>
+        <source>Sale con Correo abierto o al volver a abrirlo</source>
+        <translation>Sent while Mail is open or the next time you open it</translation>
+    </message>
+    <message>
+        <source>Para:</source>
+        <translation>To:</translation>
+    </message>
+    <message>
+        <source>Cc/CCO</source>
+        <translation>Cc/Bcc</translation>
+    </message>
+    <message>
+        <source>Cc:</source>
+        <translation>Cc:</translation>
+    </message>
+    <message>
+        <source>CCO:</source>
+        <translation>Bcc:</translation>
+    </message>
+    <message>
+        <source>Asunto:</source>
+        <translation>Subject:</translation>
+    </message>
+    <message>
+        <source>De:</source>
+        <translation>From:</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>Normal</translation>
+    </message>
+    <message>
+        <source>Negrita</source>
+        <translation>Bold</translation>
+    </message>
+    <message>
+        <source>Cursiva</source>
+        <translation>Italic</translation>
+    </message>
+    <message>
+        <source>Subrayado</source>
+        <translation>Underline</translation>
+    </message>
+    <message>
+        <source>Tachado</source>
+        <translation>Strikethrough</translation>
+    </message>
+    <message>
+        <source>Lista con puntos</source>
+        <translation>Bulleted List</translation>
+    </message>
+    <message>
+        <source>Lista numerada</source>
+        <translation>Numbered List</translation>
+    </message>
+    <message>
+        <source>A la izquierda</source>
+        <translation>Align Left</translation>
+    </message>
+    <message>
+        <source>Centrado</source>
+        <translation>Center</translation>
+    </message>
+    <message>
+        <source>A la derecha</source>
+        <translation>Align Right</translation>
+    </message>
+    <message>
+        <source>Enlace</source>
+        <translation>Link</translation>
+    </message>
+    <message>
+        <source>No se ha podido descargar</source>
+        <translation>Couldn’t download</translation>
+    </message>
+    <message>
+        <source>Quitar el mensaje original</source>
+        <translation>Remove Original Message</translation>
+    </message>
+    <message>
+        <source>Suelta aquí para adjuntar</source>
+        <translation>Drop here to attach</translation>
+    </message>
+    <message>
+        <source>%1 bytes</source>
+        <translation>%1 bytes</translation>
+    </message>
+    <message>
+        <source>Cortar</source>
+        <translation>Cut</translation>
+    </message>
+    <message>
+        <source>Copiar</source>
+        <translation>Copy</translation>
+    </message>
+    <message>
+        <source>Pegar</source>
+        <translation>Paste</translation>
+    </message>
+    <message>
+        <source>Pegar sin formato</source>
+        <translation>Paste and Match Style</translation>
+    </message>
+    <message>
+        <source>Enlace…</source>
+        <translation>Link…</translation>
+    </message>
+    <message>
+        <source>Quitar el formato</source>
+        <translation>Remove Formatting</translation>
+    </message>
+    <message>
+        <source>Seleccionar todo</source>
+        <translation>Select All</translation>
+    </message>
+    <message>
+        <source>Dirección del enlace</source>
+        <translation>Link address</translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Guardado en Borradores</source>
+        <translation>Saved to Drafts</translation>
+    </message>
+</context>
+<context>
+    <name>MailRow</name>
+    <message>
+        <source>(sin asunto)</source>
+        <translation>(no subject)</translation>
+    </message>
+    <message>
+        <source>Sin leer</source>
+        <translation>Unread</translation>
+    </message>
+    <message>
+        <source>Ayer</source>
+        <translation>Yesterday</translation>
+    </message>
+</context>
+<context>
     <name>MemoriesView</name>
     <message>
         <source>Recuerdos</source>
@@ -5582,6 +7559,21 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     </message>
 </context>
 <context>
+    <name>NameSheet</name>
+    <message>
+        <source>Nombre</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Aceptar</source>
+        <translation>OK</translation>
+    </message>
+</context>
+<context>
     <name>NearbyCard</name>
     <message>
         <source>Recibido de %1</source>
@@ -5849,6 +7841,14 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Cámara</source>
         <translation>Camera</translation>
+    </message>
+    <message>
+        <source>Correo</source>
+        <translation>Email</translation>
+    </message>
+    <message>
+        <source>Contactos</source>
+        <translation>Contacts</translation>
     </message>
 </context>
 <context>
@@ -6144,6 +8144,18 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Sus calendarios y recordatorios no se están actualizando.</source>
         <translation>Its calendars and reminders are not being updated.</translation>
+    </message>
+    <message>
+        <source>Correo</source>
+        <translation>Email</translation>
+    </message>
+    <message>
+        <source>(sin asunto)</source>
+        <translation>(no subject)</translation>
+    </message>
+    <message numerus="yes">
+        <source>Y %n mensaje(s) más</source>
+        <translation><numerusform>And %n more message</numerusform><numerusform>And %n more messages</numerusform></translation>
     </message>
 </context>
 <context>
@@ -10048,10 +12060,6 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <translation>%1 h ago</translation>
     </message>
     <message>
-        <source>Tus calendarios y recordatorios de iCloud, Google, Nextcloud y otros servicios, siempre al día en Calendario y Recordatorios. Las contraseñas se guardan cifradas en el llavero.</source>
-        <translation>Your calendars and reminders from iCloud, Google, Nextcloud and other services, always up to date in Calendar and Reminders. Passwords are stored encrypted in the keyring.</translation>
-    </message>
-    <message>
         <source>Sincronizar ahora</source>
         <translation>Sync Now</translation>
     </message>
@@ -10062,6 +12070,18 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Se sincroniza al cambiar algo, al abrir las apps y cada quince minutos. Sin internet se sigue trabajando igual: los cambios suben cuando vuelve la conexión.</source>
         <translation>It syncs when something changes, when you open the apps and every fifteen minutes. Without internet you can keep working: changes are uploaded when the connection returns.</translation>
+    </message>
+    <message>
+        <source>Contactos</source>
+        <translation>Contacts</translation>
+    </message>
+    <message>
+        <source>Correo</source>
+        <translation>Email</translation>
+    </message>
+    <message>
+        <source>Tus calendarios, recordatorios, contactos y correo de iCloud, Google, Nextcloud y otros servicios, siempre al día en sus apps. Las contraseñas se guardan cifradas en el llavero.</source>
+        <translation>Your calendars, reminders, contacts and mail from iCloud, Google, Nextcloud and other services, always up to date in their apps. Passwords are stored encrypted in the keychain.</translation>
     </message>
 </context>
 <context>

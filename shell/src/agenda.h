@@ -54,6 +54,8 @@ class Agenda : public QObject {
     Q_PROPERTY(QVariantList calendars READ calendars NOTIFY changed)
     Q_PROPERTY(int rev READ rev NOTIFY changed)                      // para que lo calculado en QML se rehaga
     Q_PROPERTY(bool festivos READ festivos WRITE setFestivos NOTIFY changed)
+    Q_PROPERTY(bool cumples READ cumples WRITE setCumples NOTIFY changed)
+    Q_PROPERTY(bool hasCumples READ hasCumples NOTIFY changed)        // hay contactos con la fecha puesta
     Q_PROPERTY(bool canUndo READ canUndo NOTIFY changed)
     Q_PROPERTY(QString undoText READ undoText NOTIFY changed)
 public:
@@ -61,6 +63,9 @@ public:
     QVariantList calendars();
     int rev() { ready(); return m_rev; }
     bool festivos();
+    bool cumples();
+    void setCumples(bool on);
+    bool hasCumples() { ready(); return !m_births.isEmpty(); }
     void setFestivos(bool on);
     // Lo que se ve entre dos días («yyyy-MM-dd», ambos incluidos), en hora local y ordenado
     Q_INVOKABLE QVariantList range(const QString &from, const QString &to, bool all = false);
@@ -97,7 +102,11 @@ signals:
 private:
     struct Ev { int row; QDateTime start; bool allDay; int days, dur; bool repeats; QString from, to; };
     QString m_dir;
-    JsonStore *m_ev = nullptr, *m_cal = nullptr;
+    JsonStore *m_ev = nullptr, *m_cal = nullptr, *m_people = nullptr;
+    struct Birth { QString id, name; int year, month, day; };
+    QList<Birth> m_births;                                             // de Contactos (contactos.json)
+    void births();
+    void setFixed(const QString &id, const QString &name, const QString &color, bool on);
     QList<Ev> m_index;
     QHash<QString, int> m_calRow;
     int m_rev = 0;

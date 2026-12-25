@@ -8,18 +8,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Calendarios de tu iPhone, iPad y Mac</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Google Calendar</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Calendarios y tareas de tu servidor</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Fastmail, Radicale, Synology, trabajo o universidad…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -84,10 +72,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Sus calendarios y recordatorios dejarán de verse en este equipo. En el servidor no se borra nada.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Atrás</source>
         <translation type="unfinished"></translation>
     </message>
@@ -121,6 +105,66 @@
     </message>
     <message>
         <source>Listo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Correo, contactos y calendarios de tu iPhone, iPad y Mac</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gmail, contactos y Google Calendar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Yahoo, tu trabajo, la universidad o tu propio dominio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contactos, calendarios y tareas de tu servidor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>¿Cuál es tu dirección de iCloud? Está en Ajustes ▸ tu nombre ▸ iCloud ▸ Mail de tu iPhone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Con el puerto detrás si no es el normal, por ejemplo «imap.ejemplo.com:993».</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Con la dirección basta: BC OS busca los servidores. Muchos proveedores piden una «contraseña de aplicación» en vez de la de siempre.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tu nombre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Como lo verán los demás</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Entrada</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Salida</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Escribir los servidores a mano…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contactos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sus mensajes dejarán de verse en este equipo. En el servidor no se borra nada.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Su correo, contactos, calendarios y recordatorios dejarán de verse en este equipo. En el servidor no se borra nada.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -204,6 +248,34 @@
     </message>
     <message>
         <source>No se ha podido completar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Otra cuenta de correo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Escribe tu dirección de correo entera.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No encuentro los servidores de correo de esa dirección. Escríbelos aquí: suelen estar en la ayuda de tu proveedor.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Outlook y Hotmail ya no dejan entrar con contraseña desde otras apps de correo. De momento solo se pueden usar en la web.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Para el correo hace falta una contraseña de aplicación. Elimina la cuenta y vuelve a añadirla con una.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Esa cuenta no tiene el correo por IMAP activado.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>El servidor de salida no deja enviar con esta cuenta.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -371,6 +443,18 @@
     </message>
     <message>
         <source>Dentro de %1 horas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cumpleaños</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cumpleaños de %1 (%2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cumpleaños de %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1204,6 +1288,202 @@
         <source>Cuadrícula</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Correo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contactos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mensaje nuevo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buzón nuevo…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir una cuenta…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buscar mensajes nuevos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vaciar la papelera…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Agrupar en conversaciones</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Los más recientes, arriba</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fotos en la lista</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cargar siempre las imágenes de internet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Solo los no leídos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Texto más grande</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Texto más pequeño</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tamaño real</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buzón</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Entrada</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>VIP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Marcados</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No leídos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Borradores</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enviados</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mensaje</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Responder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Responder a todos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reenviar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Marcar como leído o no leído</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Marcar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Archivar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pasar a no deseado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enviar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Adjuntar archivos…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mostrar el formato</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contacto nuevo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lista nueva…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Exportar tarjeta…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Exportar todos…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Guardar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Editar contacto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eliminar contacto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Todos los contactos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cumpleaños</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ordenar por apellidos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ordenar por nombre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tarjeta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ir a mi tarjeta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Esta es mi tarjeta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mostrar código QR…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buscar repetidos…</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AskSheet</name>
@@ -1808,11 +2088,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>d &apos;de&apos; MMMM</source>
+        <source>d 'de' MMMM</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>d &apos;de&apos; MMMM &apos;de&apos; yyyy</source>
+        <source>d 'de' MMMM 'de' yyyy</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2349,6 +2629,14 @@
     </message>
     <message>
         <source>Otro color…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cumpleaños</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ver en Contactos</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3016,6 +3304,651 @@
     </message>
 </context>
 <context>
+    <name>Contacts</name>
+    <message>
+        <source>Sin nombre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>En este equipo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Exportar contactos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Elige un archivo de contactos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Elige una foto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tarjetas de contacto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Imágenes</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ContactsApp</name>
+    <message>
+        <source>Contactos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Resultados</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cumpleaños</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Todos los contactos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mi tarjeta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hoy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mañana</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · cumple %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Todos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>¿Guardar los cambios?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Has cambiado esta ficha y aún no la has guardado.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Guardar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Descartar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>¿Eliminar a %1?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>¿Eliminar %n contacto(s)?</source>
+        <translation>
+            <numerusform>¿Eliminar %n contacto?</numerusform>
+            <numerusform>¿Eliminar %n contactos?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>También puedes quitarlo solo de la lista «%1».</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quitar de la lista</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eliminar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n contacto(s) eliminado(s)</source>
+        <translation>
+            <numerusform>Contacto eliminado</numerusform>
+            <numerusform>%n contactos eliminados</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>casa</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>trabajo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>móvil</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>iPhone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>principal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>fax de casa</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>fax del trabajo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>buscapersonas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>web</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>aniversario</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>otro</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>madre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>padre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>madre o padre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>hermano</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>hermana</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>hijo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>hija</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>hijo o hija</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>amistad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>cónyuge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>pareja</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>asistente</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>responsable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Escanéalo con la cámara del móvil para llamar al %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copiado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ese archivo no tiene contactos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tiene que ser una tarjeta de contacto (.vcf), como las que exportan iCloud, Google, el móvil o Outlook.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aceptar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ya los tenías todos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n contacto(s) importado(s)</source>
+        <translation>
+            <numerusform>Contacto importado</numerusform>
+            <numerusform>%n contactos importados</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Contactos exportados</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se ha podido guardar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No hay contactos repetidos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n contacto(s) repetido(s)</source>
+        <translation>
+            <numerusform>%n contacto repetido</numerusform>
+            <numerusform>%n contactos repetidos</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1. Se junta cada uno en una sola ficha, con todos sus datos.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 y otros</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Combinar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n contacto(s) combinado(s)</source>
+        <translation>
+            <numerusform>%n contacto combinado</numerusform>
+            <numerusform>%n contactos combinados</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Lista nueva</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mostrar código QR…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enviar por correo…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Exportar tarjeta…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Compartir</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Editar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contacto nuevo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lista nueva…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir una cuenta…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Importar un archivo…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n seleccionado(s)</source>
+        <translation>
+            <numerusform>%n seleccionado</numerusform>
+            <numerusform>%n seleccionados</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n contacto(s)</source>
+        <translation>
+            <numerusform>%n contacto</numerusform>
+            <numerusform>%n contactos</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Buscar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Listas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opciones</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cambiar el nombre…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Escribir a la lista…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eliminar la lista</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nombre de la lista</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>¿Eliminar la lista «%1»?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sus contactos no se borran.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sin resultados</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ningún cumpleaños</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lista vacía</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ningún contacto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Salen los de los contactos que tienen puesta la fecha.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Arrastra aquí a la gente desde la lista de contactos.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Esa lista es de otra cuenta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadido a «%1»</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Elegir otra foto…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quitar la foto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir foto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cambiar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>correo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>llamar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>mapa</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>código QR</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>cumpleaños</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>(%n año(s))</source>
+        <translation>
+            <numerusform>(%n año)</numerusform>
+            <numerusform>(%n años)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>notas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>En %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Solo lectura</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ningún contacto seleccionado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n contacto(s) seleccionado(s)</source>
+        <translation>
+            <numerusform>%n contacto seleccionado</numerusform>
+            <numerusform>%n contactos seleccionados</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Escribir…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copiar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Llamar con el móvil…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Escribir un correo…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buscar sus mensajes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ver en el mapa</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Abrir la web</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mostrar en grande</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se ha podido abrir esa imagen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nombre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apellidos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Empresa</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Puesto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Alias</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Es una empresa</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Teléfono</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Correo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>24/12/1990, o sin año</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fecha no válida</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>24/12/2015</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eliminar contacto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Otra etiqueta…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Etiqueta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dirección</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Calle, número y piso</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Código postal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Población</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Provincia</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>País</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir a la lista</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quitar de «%1»</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Esta no es mi tarjeta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Esta es mi tarjeta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Combinar en uno</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Exportar…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ordenar por</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Guardar los nuevos en</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buscar repetidos…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recuperado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Al escanearlo con la cámara del móvil, se añade este contacto.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No tiene correo</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ControlCenter</name>
     <message>
         <source>No disponible</source>
@@ -3622,6 +4555,22 @@
     </message>
     <message>
         <source>Copias de seguridad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contraseñas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cámara</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Correo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contactos</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5270,6 +6219,1082 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
 </context>
 <context>
+    <name>Mail</name>
+    <message>
+        <source>Descargando mensajes: %1 de %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Entrada</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Borradores</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enviados</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No deseado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Papelera</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Archivo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Todos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rojo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Naranja</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Amarillo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Verde</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Azul</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Morado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gris</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Todos los buzones</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>VIP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Marcados</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hoy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No leídos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bandeja de salida</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>yo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>(sin destinatarios)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>adjunto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quitar la marca</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Marcar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Archivar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Correo no deseado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Correo deseado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mover</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eliminar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>RV: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Re: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inicio del mensaje reenviado:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>De:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Asunto:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fecha:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Para:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cc:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>El %1, a las %2, %3 escribió:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Elige una imagen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Elige los archivos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Imágenes</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MailApp</name>
+    <message>
+        <source>Correo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se ha podido enviar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ver la bandeja de salida</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enviado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>El servidor no ha dejado hacer ese cambio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aceptar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Baja solicitada</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se ha podido pedir la baja</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Busca en el mensaje el enlace para darte de baja.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>El servidor no acepta la contraseña de la cuenta.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>El servidor no acepta a alguno de los destinatarios.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>El mensaje pesa más de lo que permite el servidor.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sigue en la bandeja de salida y se volverá a intentar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Papelera</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Borradores</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>¿Eliminar estos mensajes para siempre?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>¿Eliminar este mensaje para siempre?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se podrán recuperar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eliminar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aún se está descargando el mensaje</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Archivar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Es correo deseado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No deseado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Seguir escribiendo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Responder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Responder a todos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reenviar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Marcar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mover a…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buscar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Solo los no leídos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mensaje nuevo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Resultados</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buscando también en el servidor…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mensaje(s)</source>
+        <translation>
+            <numerusform>%n mensaje</numerusform>
+            <numerusform>%n mensajes</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Filtrado por: no leídos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n conversación(es)</source>
+        <translation>
+            <numerusform>%n conversación</numerusform>
+            <numerusform>%n conversaciones</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n sin leer</source>
+        <translation>
+            <numerusform>%n sin leer</numerusform>
+            <numerusform>%n sin leer</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Rojo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Naranja</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Amarillo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Verde</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Azul</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Morado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gris</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quitar la marca</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Los mensajes son de cuentas distintas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Favoritos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Todos los buzones</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Entrada</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>VIP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Marcados</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No leídos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hoy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enviados</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bandeja de salida</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enviando…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buscando mensajes…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hay que volver a entrar en una cuenta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sin conexión</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hay un problema con una cuenta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buzón nuevo…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Firma…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Información de la cuenta…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buscar mensajes nuevos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buzón nuevo en %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vaciar la papelera…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vaciar el correo no deseado…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cambiar el nombre…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eliminar el buzón…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Marcar todo como leído</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nombre del buzón</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buzón nuevo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>¿Eliminar el buzón «%1»?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Se eliminará también del servidor, con todos sus mensajes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>¿Vaciar la papelera?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>¿Vaciar el correo no deseado?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Los mensajes se eliminarán para siempre, también del servidor.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vaciar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Este buzón</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buscando…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sin resultados</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Descargando tu correo…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Todo leído</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nadie en VIP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ningún mensaje</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pulsa el nombre de alguien en un mensaje y añádelo: sus mensajes saldrán aquí.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reintentar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Marcar como leído</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Marcar como no leído</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mover a</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pasar a no deseado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eliminar para siempre…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>(sin asunto)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ningún mensaje seleccionado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n conversación(es) seleccionada(s)</source>
+        <translation>
+            <numerusform>%n conversación seleccionada</numerusform>
+            <numerusform>%n conversaciones seleccionadas</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mensaje(s) seleccionado(s)</source>
+        <translation>
+            <numerusform>%n mensaje seleccionado</numerusform>
+            <numerusform>%n mensajes seleccionados</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Tu correo, en un solo sitio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>iCloud, Gmail, Yahoo, tu trabajo o tu propio dominio. Los mensajes se guardan en este equipo y se leen también sin conexión.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir una cuenta…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>¿Darse de baja de esta lista?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Se pedirá a «%1» que no te escriba más.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Darse de baja</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Este enlace no se abre desde Correo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mensaje nuevo para %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copiar la dirección</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buscar sus mensajes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quitar de VIP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir a VIP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ver en Contactos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir a Contactos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dirección copiada</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Abrir el enlace</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copiar el enlace</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copiar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Seleccionar todo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ver el mensaje original</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Abrir</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Guardar en Descargas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Guardado en Descargas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n archivo(s) en Descargas</source>
+        <translation>
+            <numerusform>%n archivo en Descargas</numerusform>
+            <numerusform>%n archivos en Descargas</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No se ha podido guardar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se ha podido descargar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Deshacer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nombre y firma</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nombre:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Como lo verá quien reciba tus mensajes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Firma:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Se pone al final de los mensajes nuevos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Guardar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Deshecho: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MailCard</name>
+    <message>
+        <source>Hoy, %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 bytes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>(sin asunto)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Para:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>(sin destinatarios)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eliminar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Responder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Responder a todos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reenviar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Este mensaje tiene imágenes que se cargan de internet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Al cargarlas, quien lo envía puede saber que lo has abierto.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cargar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Siempre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Está en el correo no deseado.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mover a la entrada</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se ha podido enviar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Se enviará el %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saldrá en cuanto haya conexión.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reintentar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Este mensaje es de una lista de correo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Darse de baja…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Este mensaje ya no está en el servidor.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se ha podido descargar el mensaje.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ver más</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n adjunto(s)</source>
+        <translation>
+            <numerusform>%n adjunto</numerusform>
+            <numerusform>%n adjuntos</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Guardar todos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Guardar</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MailCompose</name>
+    <message>
+        <source>Mensaje nuevo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>¿Guardar este mensaje como borrador?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lo encontrarás en Borradores y podrás terminarlo después.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Guardar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Descartar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hay una dirección que no está completa</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Revisa «%1».</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aceptar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aún se está descargando un adjunto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>¿Enviar sin asunto?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Con un asunto es más fácil encontrar el mensaje después.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>¿Falta el adjunto?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>En el texto hablas de un archivo adjunto, pero no hay ninguno.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Los adjuntos pesan mucho</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Son %1 MB. Muchos servidores no aceptan más de 25 MB.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enviar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Formato</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Insertar una imagen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Adjuntar archivos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Esta noche, a las %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mañana, a las %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>El lunes, a las %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enviar más tarde</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sale con Correo abierto o al volver a abrirlo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Para:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cc/CCO</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cc:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CCO:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Asunto:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>De:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Negrita</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cursiva</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Subrayado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tachado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lista con puntos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lista numerada</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A la izquierda</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Centrado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A la derecha</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enlace</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se ha podido descargar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quitar el mensaje original</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Suelta aquí para adjuntar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 bytes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cortar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copiar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pegar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pegar sin formato</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enlace…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quitar el formato</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Seleccionar todo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dirección del enlace</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Guardado en Borradores</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MailRow</name>
+    <message>
+        <source>(sin asunto)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sin leer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ayer</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>MemoriesView</name>
     <message>
         <source>Recuerdos</source>
@@ -5574,6 +7599,21 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
 </context>
 <context>
+    <name>NameSheet</name>
+    <message>
+        <source>Nombre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aceptar</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>NearbyCard</name>
     <message>
         <source>Recibido de %1</source>
@@ -5840,6 +7880,14 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Cámara</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Correo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contactos</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -6136,6 +8184,21 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     <message>
         <source>Sus calendarios y recordatorios no se están actualizando.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Correo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>(sin asunto)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Y %n mensaje(s) más</source>
+        <translation>
+            <numerusform>Y %n mensaje más</numerusform>
+            <numerusform>Y %n mensajes más</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -8962,7 +11025,7 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Esta pantalla usa el framebuffer de la UEFI y su resolución la fija la máquina virtual. En VirtualBox, con la máquina apagada: VBoxManage setextradata &quot;BC OS&quot; VBoxInternal2/EfiGraphicsResolution 1920x1080</source>
+        <source>Esta pantalla usa el framebuffer de la UEFI y su resolución la fija la máquina virtual. En VirtualBox, con la máquina apagada: VBoxManage setextradata "BC OS" VBoxInternal2/EfiGraphicsResolution 1920x1080</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10040,10 +12103,6 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Tus calendarios y recordatorios de iCloud, Google, Nextcloud y otros servicios, siempre al día en Calendario y Recordatorios. Las contraseñas se guardan cifradas en el llavero.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Sincronizar ahora</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10053,6 +12112,18 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Se sincroniza al cambiar algo, al abrir las apps y cada quince minutos. Sin internet se sigue trabajando igual: los cambios suben cuando vuelve la conexión.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contactos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Correo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tus calendarios, recordatorios, contactos y correo de iCloud, Google, Nextcloud y otros servicios, siempre al día en sus apps. Las contraseñas se guardan cifradas en el llavero.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

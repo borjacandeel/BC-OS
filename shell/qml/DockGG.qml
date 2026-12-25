@@ -32,7 +32,7 @@ Item {
     signal launchDesktop(string id, string name)
 
     // ---- Modelo ------------------------------------------------------------------------------
-    readonly property var defaultApps: ["archivos", "lanzador", "navegador", "notas", "calculadora", "vista", "fotos", "musica", "terminal", "monitor", "tienda", "ajustes"]
+    readonly property var defaultApps: ["archivos", "lanzador", "navegador", "correo", "app:bc-calendar", "notas", "calculadora", "vista", "fotos", "musica", "terminal", "monitor", "tienda", "ajustes"]
     readonly property var pinnedKinds: Settings.dockApps.length > 0 ? Settings.dockApps : defaultApps
     // Arrastre para reordenar (como macOS): los demás iconos se apartan al hueco; soltar muy arriba lo quita del Dock
     property int dragFrom: -1

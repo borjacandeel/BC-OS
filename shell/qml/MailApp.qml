@@ -7,7 +7,7 @@ AppWindow {
     id: win
     sidebarWidth: 226
     width: 1180 + 2 * sh; height: 740 + 2 * sh
-    minimumWidth: 860 + 2 * sh; minimumHeight: 460 + 2 * sh
+    minimumWidth: 890 + 2 * sh; minimumHeight: 460 + 2 * sh
     titlebarHeight: 52; edgeFade: false
     title: qsTr("Correo")
     visible: mine
@@ -103,7 +103,7 @@ AppWindow {
         if (o.indexOf("mailto:") === 0) { write(Mail.mailto(o)); return } if (o === "escribir") { write({}); return }
         if (o.indexOf("mensaje:") === 0) { const m = Mail.message(Number(o.slice(8))); if (m.id === undefined) return; if (box !== "entrada") { box = "entrada"; Mail.open("entrada") } let i = Mail.list.indexOf(m.thread); if (i < 0) i = Mail.list.indexOf(m.id); if (i >= 0) { pick(Mail.list.at(i).key, 0); lv.positionViewAtIndex(i, ListView.Contain) } return }
         if (o.indexOf("buscar:") === 0) { everywhere = true; find.text = o.slice(7); return }
-        if (o.indexOf("cuenta") === 0) accs.create(); else if (o !== "") go(o)
+        if (o.indexOf("cuenta") === 0) accs.create(); else if (o !== "" && Mail.title(o) !== "") go(o)
     }
     function raiseUp() { win.visible = true; win.raise(); win.requestActivate(); Launcher.run("bc-ctl", ["focus", "bc-mail"]) }
     Component.onCompleted: {
@@ -111,7 +111,7 @@ AppWindow {
         mine = true; box = Mail.box; Mail.start(); if (ui.unread) Mail.onlyUnread = true
         if (AppConfig.openArg !== "") handle(AppConfig.openArg); demo.start()
     }
-    // Capturas: BC_DEMO=correo-leer | correo-escribir | correo-responder | correo-buscar | correo-varias | correo-deslizar
+    // Capturas: BC_DEMO=correo-leer | correo-escribir | correo-responder | correo-buscar
     Timer { id: demo; interval: 120; onTriggered: { const d = AppConfig.demo; if (d.indexOf("correo-") !== 0) return; const n = 0; if (d === "correo-escribir") win.write({ to: [], subject: "" }); else if (d === "correo-buscar") find.text = "factura"; else { const r = Mail.list.at(n); if (r.key !== undefined) win.pick(r.key, 0); if (d === "correo-responder") reply2.start() } } }
     Timer { id: reply2; interval: 500; onTriggered: win.answer("responder") }
 
@@ -150,8 +150,12 @@ AppWindow {
         Item {
             id: bar
             x: win.sidebarWidth + listCol.width; width: parent.width - x; height: parent.height; enabled: !win.modal && !win.none; opacity: win.none ? 0 : win.modal ? 0.45 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
+            // En una ventana estrecha, la búsqueda se queda en un botón redondo; al usarla, ocupa el sitio de los demás
+            readonly property bool narrow: width - tools.width - 34 < 130
+            readonly property bool seeking: find.activeFocus || find.text !== ""
             Row {
-                x: 14; anchors.verticalCenter: parent.verticalCenter; spacing: 8
+                id: tools
+                x: 14; anchors.verticalCenter: parent.verticalCenter; spacing: 8; enabled: opacity === 1; opacity: bar.narrow && bar.seeking ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                 Group { live: win.has && win.box !== "salida"; model: [{ k: "archive", i: "mail-archive-symbolic", t: qsTr("Archivar"), off: win.local }, { k: "trash", i: "user-trash-symbolic", t: qsTr("Eliminar") }].concat(win.tight ? [] : [{ k: "junk", i: "mail-spam-symbolic", t: win.junkView ? qsTr("Es correo deseado") : qsTr("No deseado"), off: win.local }]); onAct: (c) => win.act(c) }
                 Group { live: win.lead() > 0 && win.many < 2; model: win.local ? [{ k: "edit", i: "document-edit-symbolic", t: qsTr("Seguir escribiendo") }] : [{ k: "reply", i: "mail-reply-symbolic", t: qsTr("Responder") }, { k: "replyAll", i: "mail-reply-all-symbolic", t: qsTr("Responder a todos") }, { k: "forward", i: "mail-forward-symbolic", t: qsTr("Reenviar") }]; onAct: (c) => win.act(c) }
                 Group { live: win.has && !win.local; model: [{ k: "flag", i: win.cur1.flag >= 0 ? "flag-fill-symbolic" : "flag-symbolic", t: qsTr("Marcar"), c: win.cur1.flag >= 0 ? win.flags[win.cur1.flag].c : undefined }, { k: "move", i: "folder-symbolic", t: qsTr("Mover a…") }]
@@ -160,14 +164,16 @@ AppWindow {
             Rectangle {
                 id: sf
                 anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; height: Theme.toolH; radius: height / 2; color: Theme.toolFill
-                width: Math.max(150, Math.min(240, parent.width - (win.tight ? 330 : 375) - 14))
+                width: !bar.narrow ? Math.min(240, bar.width - tools.width - 34) : bar.seeking ? bar.width - 26 : height; clip: true
+                Behavior on width { enabled: bar.narrow && !win.resizing; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
                 FieldInset { radius: parent.radius; focused: find.activeFocus }
                 Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 14; color: Theme.textSecondary }
+                MouseArea { anchors.fill: parent; z: 1; visible: bar.narrow && !bar.seeking; onClicked: find.forceActiveFocus() }
                 TextInput { id: find; cursorDelegate: TextCursor {} x: 31; width: parent.width - 58; anchors.verticalCenter: parent.verticalCenter; clip: true; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; selectionColor: Theme.textSelection; selectedTextColor: Theme.textPrimary; selectByMouse: true
                             onTextChanged: seek.restart()
                             Keys.onEscapePressed: { text = ""; keys.forceActiveFocus() }
                             Keys.onReturnPressed: { seek.stop(); win.seekNow(); win.step(1) } Keys.onDownPressed: { win.step(1); keys.forceActiveFocus() }
-                            T { x: 2; visible: !parent.text; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Buscar"); color: Theme.textSecondary } }
+                            T { x: 2; visible: !parent.text && sf.width > 80; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Buscar"); color: Theme.textSecondary } }
                 Icon { anchors.right: parent.right; anchors.rightMargin: 9; anchors.verticalCenter: parent.verticalCenter; name: "window-close-symbolic"; size: 12; color: Theme.textSecondary; opacity: find.text !== "" ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                        MouseArea { anchors.fill: parent; anchors.margins: -7; enabled: find.text !== ""; onClicked: find.text = "" } }
                 Timer { id: seek; interval: 180; onTriggered: win.seekNow() }

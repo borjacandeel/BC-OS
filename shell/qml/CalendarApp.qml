@@ -74,10 +74,11 @@ AppWindow {
         }
         o.push({ head: true, t: qsTr("Otros"), acc: "", add: false }); for (const c of other) o.push(c)
         o.push({ id: "festivos", name: qsTr("Festivos de España"), color: "#FF6961", on: Agenda.festivos, fest: true })
+        if (Agenda.hasCumples) o.push({ id: "cumples", name: qsTr("Cumpleaños"), color: "#64A9F5", on: Agenda.cumples, fest: true })
         return o
     }
     onCalendarsChanged: { const c = calendars.find(x => x.id === curCal && !x.ro); if (!c) { const f = calendars.find(x => !x.ro); curCal = f ? f.id : "" } }
-    function showCal(id, on) { const f = () => { if (id === "festivos") Agenda.festivos = on; else Agenda.setCalendar(id, { on: on }) }; if (on) f(); else leave("cal:" + id, f) }
+    function showCal(id, on) { const f = () => { if (id === "festivos") Agenda.festivos = on; else if (id === "cumples") Agenda.cumples = on; else Agenda.setCalendar(id, { on: on }) }; if (on) f(); else leave("cal:" + id, f) }
     function addCal(account) {
         const id = Agenda.addCalendar(qsTr("Sin título"), String(colors[calendars.length % colors.length]), account || ""); if (id) curCal = id; return id
     }
@@ -101,6 +102,7 @@ AppWindow {
     function menuFor(item, x, y, ev) {
         sel = ev.k
         if (ev.cal === "festivos") return
+        if (ev.cal === "cumples") { ctx.at(item, x, y, [{ label: qsTr("Ver en Contactos"), cmd: "abrir" }], () => Launcher.launch("contactos", ev.who)); return }
         const cals = calendars.filter(c => !c.ro).map(c => ({ label: c.name, dot: c.color, checked: c.id === ev.cal, cmd: "cal:" + c.id }))
         ctx.at(item, x, y, [{ label: qsTr("Ver detalles"), cmd: "abrir" }, { sep: true }, { label: qsTr("Duplicar"), cmd: "duplicar", disabled: ev.readOnly }, { label: qsTr("Calendario"), items: cals, disabled: ev.readOnly }, { sep: true },
                             { label: qsTr("Eliminar"), key: "Retroceso", cmd: "borrar", disabled: ev.readOnly }], (c) => {
@@ -195,7 +197,7 @@ AppWindow {
         ed.create(it, { date: k, time: t, dur: dur || 60, days: 1, cal: curCal, title: "" })
     }
     readonly property string openId: ed.open && !ed.fresh ? ed.ev.k || "" : sel
-    function showEvent(item, ev) { if (ev.cal === "festivos") return; sel = ev.k; ed.edit(item, ev) }
+    function showEvent(item, ev) { if (ev.cal === "festivos") return; sel = ev.k; if (ev.cal === "cumples") { Launcher.launch("contactos", ev.who); return } ed.edit(item, ev) }
     function find(k) { for (const c of model.cells) { for (const e of c.l) if (e.k === k) return e; for (const x of c.t) if (x.ev && x.ev.k === k) return x.ev } return null }
     function open1() { const e = find(sel); if (!e) return; const it = body.item && body.item.itemFor ? body.item.itemFor(e) : null; showEvent(it || addBtn, e) }
     EventEditor {
@@ -917,7 +919,7 @@ AppWindow {
         focus: true
         Keys.onLeftPressed: win.move(-1); Keys.onRightPressed: win.move(1)
         Keys.onPressed: (e) => {
-            if ((e.key === Qt.Key_Backspace || e.key === Qt.Key_Delete) && win.sel !== "") { const x = win.find(win.sel); if (x && x.cal !== "festivos") win.remove(x); e.accepted = true }
+            if ((e.key === Qt.Key_Backspace || e.key === Qt.Key_Delete) && win.sel !== "") { const x = win.find(win.sel); if (x && !x.readOnly) win.remove(x); e.accepted = true }
             else if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter) && win.sel !== "") { win.open1(); e.accepted = true }
             else if (e.key === Qt.Key_Escape) win.sel = ""
         }
