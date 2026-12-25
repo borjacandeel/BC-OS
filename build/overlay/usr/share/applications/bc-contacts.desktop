@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=Contactos
+Name[en]=Contacts
+GenericName=Contactos
+GenericName[en]=Contacts
+Comment=La gente de tu iPhone, Google o Nextcloud, con sus teléfonos, correos y cumpleaños
+Comment[en]=The people from your iPhone, Google or Nextcloud, with their phones, emails and birthdays
+Keywords=contactos;agenda;teléfono;gente;cumpleaños;vcard;libreta;contacts;address book;
+Exec=bc-shell --app contacts --open %f
+Icon=bc-contacts
+Categories=Office;ContactManagement;
+MimeType=text/vcard;text/x-vcard;
+StartupNotify=false
+Actions=nuevo;
+
+[Desktop Action nuevo]
+Name=Contacto nuevo
+Name[en]=New contact
+Exec=bc-shell --app contacts --open nuevo

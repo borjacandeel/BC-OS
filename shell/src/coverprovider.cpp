@@ -6,6 +6,7 @@
 #include <QGuiApplication>
 #include <QImageReader>
 #include <QPainter>
+#include <QPainterPath>
 #include <QScreen>
 #include <QUrl>
 
@@ -51,6 +52,31 @@ QImage CoverProvider::requestImage(const QString &id, QSize *size, const QSize &
     const int cut = id.indexOf('/');
     const QStringList geo = id.left(cut).split('@');
     const QImage src = cut > 0 ? readCover(QUrl::fromPercentEncoding(id.mid(cut + 1).toUtf8())) : QImage();
+    if (geo.value(0).startsWith('c')) {      // c<radio>@<ancho>x<alto>@<color>@<color>@<fuerza>: cabecera de una ficha, con su foto hecha manchas (o el degradado) que se apaga hacia abajo
+        const QStringList wh = geo.value(1).split('x');
+        const double dpr = qBound(1.0, QGuiApplication::primaryScreen() ? QGuiApplication::primaryScreen()->devicePixelRatio() : 1.0, 3.0);
+        const QSize want = (QSizeF(wh.value(0).toDouble(), wh.value(1).toDouble()) * dpr).toSize().boundedTo(QSize(5120, 2048));
+        if (want.width() < 2 || want.height() < 2) return none;
+        QImage out(want, QImage::Format_ARGB32_Premultiplied);
+        out.fill(Qt::transparent);
+        QBrush br;
+        if (src.isNull()) { QLinearGradient g(0, 0, 0, want.height()); g.setColorAt(0, QColor('#' + geo.value(2))); g.setColorAt(1, QColor('#' + geo.value(3))); br = g; }
+        else {
+            QImage b = src.scaled(6, 6, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+            for (int n = 12; n <= 384; n *= 2) b = b.scaled(n, n, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+            br = QBrush(b.convertToFormat(QImage::Format_RGB32)); br.setTransform(QTransform::fromScale(want.width() / 384.0, want.height() / 384.0));
+        }
+        QPainter p(&out);
+        p.setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
+        const double r = geo.value(0).mid(1).toDouble() * dpr, W = want.width(), H = want.height();
+        QPainterPath path; path.moveTo(0, 0); path.lineTo(W - r, 0); path.arcTo(W - 2 * r, 0, 2 * r, 2 * r, 90, -90); path.lineTo(W, H); path.lineTo(0, H); path.closeSubpath();
+        p.fillPath(path, br);
+        QLinearGradient fade(0, 0, 0, H); const double k = qBound(0.0, geo.value(4).toDouble(), 1.0);
+        for (int i = 0; i <= 8; ++i) { const double t = i / 8.0; fade.setColorAt(t, QColor(0, 0, 0, qRound(255 * k * (1 - t * t * (3 - 2 * t))))); }
+        p.setCompositionMode(QPainter::CompositionMode_DestinationIn); p.fillRect(out.rect(), fade); p.end();
+        if (size) *size = out.size();
+        return out;
+    }
     if (src.isNull()) return none;
     const int w = qBound(16, qMax(requested.width(), requested.height()), 1600), side = qMin(src.width(), src.height());
     if (geo.value(0).startsWith('r')) {      // r<radio>@<ancho>x<alto>: la foto llenando el hueco, con las esquinas redondas

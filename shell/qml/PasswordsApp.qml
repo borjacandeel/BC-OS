@@ -471,7 +471,7 @@ AppWindow {
     Item {
         id: keys
         focus: true
-        function step(d) { const l = win.rows; if (!l.length) return; const i = l.findIndex(r => r.id === win.sel), n = i < 0 ? (d > 0 ? 0 : l.length - 1) : Math.max(0, Math.min(l.length - 1, i + d)); win.choose(l[n].id); lv.positionViewAtIndex(n, ListView.Contain) }
+        function step(d) { const l = win.rows; if (!l.length) return; const i = l.findIndex(r => r.id === win.sel), n = i < 0 ? (d > 0 ? 0 : l.length - 1) : Math.max(0, Math.min(l.length - 1, i + d)); win.choose(l[n].id); lv.reveal(n) }
         Keys.onPressed: (e) => {
             if (!win.free) return
             if (win.editing && e.key === Qt.Key_Escape) win.setEdit(false); else if (e.key === Qt.Key_Down) step(1); else if (e.key === Qt.Key_Up) step(-1)

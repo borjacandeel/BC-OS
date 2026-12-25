@@ -32,7 +32,7 @@ Item {
             Text { width: parent.width; wrapMode: Text.WordWrap; text: s.title; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold }
             Text { visible: s.text !== ""; width: parent.width; wrapMode: Text.WordWrap; text: s.text; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12; bottomPadding: 4 }
             Repeater {
-                model: s.options.concat([{ k: "", t: qsTr("Cancelar") }])
+                model: s.options.length && s.options[0].k === "ok" ? s.options : s.options.concat([{ k: "", t: qsTr("Cancelar") }])     // «ok»: solo informa
                 Rectangle {
                     id: b
                     required property var modelData

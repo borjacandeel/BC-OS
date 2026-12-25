@@ -13,6 +13,12 @@ ListView {
     readonly property var map: kd.map
     property Keyed keyed: Keyed { id: kd; view: fl }
     model: kd.model
+    // Enseñar una fila entera, sin que quede bajo el fundido del borde; y volver al principio (con filas de altos distintos, «originY» no es 0)
+    function reveal(i) {
+        positionViewAtIndex(i, ListView.Contain); const it = itemAtIndex(i), m = 24; if (!it) return
+        if (it.y < contentY + m) contentY = Math.max(originY - topMargin, it.y - m); else if (it.y + it.height > contentY + height - m) contentY = Math.max(originY - topMargin, Math.min(originY + contentHeight + bottomMargin - height, it.y + it.height + m - height))
+    }
+    function toStart() { positionViewAtBeginning(); contentY = originY - topMargin }
     add: Transition { enabled: !kd.quiet; NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.tSlow; easing.type: Easing.OutQuad } }
     remove: Transition { enabled: !kd.quiet; NumberAnimation { property: "opacity"; to: 0; duration: Theme.tPress } }
     move: Transition { enabled: !kd.quiet; NumberAnimation { properties: "x,y"; duration: Theme.tSlow; easing: Theme.springSmooth } NumberAnimation { property: "opacity"; to: 1; duration: Theme.tFast } }

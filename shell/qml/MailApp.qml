@@ -102,6 +102,7 @@ AppWindow {
     function handle(o) {
         if (o.indexOf("mailto:") === 0) { write(Mail.mailto(o)); return } if (o === "escribir") { write({}); return }
         if (o.indexOf("mensaje:") === 0) { const m = Mail.message(Number(o.slice(8))); if (m.id === undefined) return; if (box !== "entrada") { box = "entrada"; Mail.open("entrada") } let i = Mail.list.indexOf(m.thread); if (i < 0) i = Mail.list.indexOf(m.id); if (i >= 0) { pick(Mail.list.at(i).key, 0); lv.positionViewAtIndex(i, ListView.Contain) } return }
+        if (o.indexOf("buscar:") === 0) { everywhere = true; find.text = o.slice(7); return }
         if (o.indexOf("cuenta") === 0) accs.create(); else if (o !== "") go(o)
     }
     function raiseUp() { win.visible = true; win.raise(); win.requestActivate(); Launcher.run("bc-ctl", ["focus", "bc-mail"]) }
@@ -447,9 +448,9 @@ AppWindow {
     // Enlaces: solo web y correo, y si el texto dice una web y lleva a otra, se avisa
     function follow(u) { if (u.indexOf("mailto:") === 0) { write(Mail.mailto(u)); return } if (/^https?:/i.test(u)) Quick.open(u); else ask.ask(qsTr("Este enlace no se abre desde Correo"), u.slice(0, 200), [{ k: "si", t: qsTr("Aceptar") }], null) }
     function personMenu(src, name, mail) {
-        if (!mail) return; const vip = Mail.isVip(mail)
-        menu.drop(src, [{ label: mail, disabled: true }, { sep: true }, { label: qsTr("Mensaje nuevo para %1").arg(name && name !== mail ? name : mail), cmd: "write" }, { label: qsTr("Copiar la dirección"), cmd: "copy" }, { label: qsTr("Buscar sus mensajes"), cmd: "find" }, { sep: true }, { label: vip ? qsTr("Quitar de VIP") : qsTr("Añadir a VIP"), cmd: "vip" }, { label: qsTr("Añadir a Contactos"), cmd: "contact" }], (c) => {
-            if (c === "write") write({ to: [{ n: name === mail ? "" : name, m: mail }] }); else if (c === "copy") { Mail.copy(mail); hud.say(qsTr("Dirección copiada")) } else if (c === "find") { everywhere = true; find.text = "de:" + mail } else if (c === "vip") Mail.setVip(mail, !vip); else if (c === "contact") Launcher.run("bc-shell", ["--app", "contacts", "--open", "nuevo:" + JSON.stringify({ name: name === mail ? "" : name, email: mail })]) })
+        if (!mail) return; const vip = Mail.isVip(mail), known = Contacts.who(mail)
+        menu.drop(src, [{ label: mail, disabled: true }, { sep: true }, { label: qsTr("Mensaje nuevo para %1").arg(name && name !== mail ? name : mail), cmd: "write" }, { label: qsTr("Copiar la dirección"), cmd: "copy" }, { label: qsTr("Buscar sus mensajes"), cmd: "find" }, { sep: true }, { label: vip ? qsTr("Quitar de VIP") : qsTr("Añadir a VIP"), cmd: "vip" }, { label: known.id ? qsTr("Ver en Contactos") : qsTr("Añadir a Contactos"), cmd: "contact" }], (c) => {
+            if (c === "write") write({ to: [{ n: name === mail ? "" : name, m: mail }] }); else if (c === "copy") { Mail.copy(mail); hud.say(qsTr("Dirección copiada")) } else if (c === "find") { everywhere = true; find.text = "de:" + mail } else if (c === "vip") Mail.setVip(mail, !vip); else if (c === "contact") Launcher.launch("contactos", known.id ? known.id : "nuevo:" + JSON.stringify({ name: name === mail ? "" : name, email: mail })) })
     }
     function webMenu(web, x, y, u, m) {
         const p = keys.mapFromItem(null, x, y), l = u !== "" ? [{ label: qsTr("Abrir el enlace"), cmd: "open" }, { label: qsTr("Copiar el enlace"), cmd: "url" }, { sep: true }] : []
@@ -488,18 +489,7 @@ AppWindow {
     PopMenu { id: menu; edge: win.sh }
     AskSheet { id: ask; anchors.fill: parent; topInset: win.titlebarHeight }
     AccountSheet { id: accs; anchors.fill: parent; topInset: win.titlebarHeight; mail: true }
-    SheetCard {
-        id: nameBox
-        property string what
-        property var cb: null
-        function ask(t, was, f) { what = t; cb = f; nameF.text = was; open = true; nameT.restart() }
-        anchors.fill: parent; topInset: win.titlebarHeight; sheetWidth: 340
-        Timer { id: nameT; interval: 60; onTriggered: { nameF.input.forceActiveFocus(); nameF.input.selectAll() } }
-        Column { width: nameBox.inner; spacing: 14
-                 T { text: nameBox.what; font.weight: Font.Bold; width: parent.width; elide: Text.ElideRight }
-                 SheetField { id: nameF; width: parent.width; hint: qsTr("Nombre"); onAccepted: okN.clicked(); onRejected: nameBox.open = false }
-                 Row { anchors.right: parent.right; spacing: 8; PushBtn { text: qsTr("Cancelar"); onClicked: nameBox.open = false } PushBtn { id: okN; primary: true; enabled: nameF.text.trim() !== ""; text: qsTr("Aceptar"); onClicked: { if (!enabled) return; nameBox.open = false; nameBox.cb(nameF.text.trim()) } } } }
-    }
+    NameSheet { id: nameBox; anchors.fill: parent; topInset: win.titlebarHeight }
     SheetCard {
         id: signs
         property string aid
