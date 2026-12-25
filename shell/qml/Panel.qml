@@ -325,7 +325,7 @@ LayerWindow {
         layer: "overlay"; scope: "bc-switcher"
         keyboard: UiState.switcherOpen ? "exclusive" : "none"
         width: switcher.width; height: switcher.height
-        shown: UiState.switcherOpen
+        shown: UiState.switcherOpen || switcher.opacity > 0
         AppSwitcher { id: switcher }
     }
     Connections {
@@ -736,8 +736,9 @@ LayerWindow {
                 exclusive: Settings.dockAutohide ? 0 : Math.round(dk2.plateH + Theme.px(Theme.dockBottom) + Theme.px(4))
                 width: modelData.width; height: Math.round(dk2.plateH + dk2.maxIcon - dk2.bs + Theme.px(60))
                 inputRect: dk2.inputRect
-                shown: !UiState.splashing && !UiState.locked && !UiState.missionOpen
-                DockGG { id: dk2; anchors.fill: parent; transform: Translate { y: d2.height * (1 - UiState.arrive) }
+                shown: !UiState.splashing && !UiState.locked && dk2.opacity > 0
+                DockGG { id: dk2; anchors.fill: parent; opacity: UiState.missionOpen ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                         transform: Translate { y: d2.height * (1 - UiState.arrive) }
                          onLaunch: (k, n) => root.launch(k, n)
                          onLaunchDesktop: (id, n) => { if (!Apps.launch(id)) Notifications.push("BC OS", n, qsTr("No se pudo abrir la aplicación"), "", 4000) } }
             }
@@ -805,9 +806,11 @@ LayerWindow {
             const m = dockGG.mapToItem(dockWin.contentItem, r.x, r.y, r.width, r.height)
             return Qt.rect(Math.floor(m.x), Math.floor(m.y), Math.ceil(m.width), Math.ceil(m.height))
         }
-        shown: !UiState.classic && !UiState.splashing && !UiState.locked && !UiState.win && !UiState.missionOpen
+        shown: !UiState.classic && !UiState.splashing && !UiState.locked && !UiState.win && dockGG.opacity > 0
         DockGG {
             id: dockGG
+            opacity: UiState.missionOpen ? 0 : 1       // Mission Control lo aparta: se apaga y vuelve, sin saltar
+            Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
             turn: dockWin.pos === "left" ? 90 : dockWin.pos === "right" ? -90 : 0
             mirrored: dockWin.pos === "right"
             rotation: turn

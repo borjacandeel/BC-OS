@@ -14,6 +14,9 @@ Item {
     width: Math.max(px(176), apps.length * cell + px(36))
     height: px(176)
     signal done()
+    // Aparece y se va con un fundido corto (la ventana elegida ya está delante mientras se apaga)
+    opacity: UiState.switcherOpen ? 1 : 0
+    Behavior on opacity { NumberAnimation { duration: UiState.switcherOpen ? Theme.tPress : Theme.tBase; easing.type: Easing.OutQuad } }
 
     function build() {
         const seen = {}, out = []
@@ -55,7 +58,13 @@ Item {
         Keys.onLeftPressed: sw.step(-1)
         Keys.onTabPressed: sw.step(1)
     }
+    // El recuadro de la elegida corre de un icono a otro
+    Rectangle {
+        x: px(18) + sw.index * sw.cell + (sw.cell - width) / 2; y: line.y + px(6); width: px(124); height: px(124); radius: px(26); color: Qt.rgba(0, 0, 0, Theme.dark ? 0.30 : 0.16)
+        Behavior on x { enabled: UiState.switcherOpen && sw.opacity > 0; NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
+    }
     Row {
+        id: line
         x: px(18); anchors.verticalCenter: parent.verticalCenter
         Repeater {
             model: sw.apps
@@ -63,12 +72,12 @@ Item {
                 required property var modelData
                 required property int index
                 width: sw.cell; height: px(156)
-                Rectangle { x: (parent.width - width) / 2; y: px(6); width: px(124); height: px(124); radius: px(26); color: Qt.rgba(0, 0, 0, Theme.dark ? 0.30 : 0.16); visible: index === sw.index }
                 AppIcon { visible: modelData.kind !== ""; kind: modelData.kind; size: px(104); anchors.horizontalCenter: parent.horizontalCenter; y: px(16) }
                 Image { visible: modelData.kind === ""; width: px(104); height: width; anchors.horizontalCenter: parent.horizontalCenter; y: px(16)
                         source: modelData.icon ? Theme.app(modelData.icon) : (Theme.app(":/BCShell/apps/application-default.svg")); sourceSize: Qt.size(208, 208); smooth: true; mipmap: true }
                 LiveIcon { visible: live && modelData.kind === ""; width: px(104); height: width; anchors.horizontalCenter: parent.horizontalCenter; y: px(16); appId: modelData.appId }
-                Text { visible: index === sw.index; anchors.horizontalCenter: parent.horizontalCenter; y: px(134); width: parent.width - px(4)
+                Text { opacity: index === sw.index ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                       anchors.horizontalCenter: parent.horizontalCenter; y: px(134); width: parent.width - px(4)
                        horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: modelData.name; color: Theme.label
                        font.family: Theme.font; font.pixelSize: px(13); font.weight: Font.DemiBold }
                 MouseArea { anchors.fill: parent; hoverEnabled: true; onEntered: sw.index = index; onClicked: sw.commit() }
