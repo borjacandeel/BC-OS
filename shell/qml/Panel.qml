@@ -849,11 +849,14 @@ LayerWindow {
         // Con el Dock a la derecha, los avisos se apartan para no taparlo
         layer: "top"; edges: ["top", "right"]; margins: [UiState.topInset + Math.round(14 * root.u) - 16, Math.round(14 * root.u) - 20 + (dockWin.pos === "right" && !Settings.dockAutohide ? dockWin.thick - Theme.px(40) : 0) + (UiState.assistantOpen ? Theme.px(398) : 0), 0, 0]; scope: "bc-notify"
         width: Math.round(321 * root.u) + 40; height: Math.round(80 * root.u) + 36
-        shown: (Notifications.visible || root.notifLeaving) && !UiState.locked && !UiState.splashing && !UiState.centerOpen && !UiState.notifCenterOpen   // sin encimarse al Centro de control ni al de notificaciones
+        shown: (Notifications.visible || root._notifWasShown || root.notifLeaving) && !UiState.locked && !UiState.splashing && notifHost.opacity > 0.01   // sin encimarse al Centro de control ni al de notificaciones
         // Margen alrededor de la tarjeta: la sombra y el brillo del cristal no se cortan en el borde de la superficie
-        Item { x: 20; y: 16
+        Item { id: notifHost; x: 20; y: 16
+        opacity: UiState.centerOpen || UiState.notifCenterOpen ? 0 : 1
+        Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
         NotificationCard {
             id: notifCard
+            fluid: root._notifWasShown
             // Deslizar hacia la derecha para descartar (como en macOS); si no llega, vuelve a su sitio
             SwipeAway { card: notifCard; onGone: Notifications.dismiss() }
             u: root.u
@@ -872,8 +875,8 @@ LayerWindow {
             root._notifWasShown = Notifications.visible } }
         ParallelAnimation {
             id: notifLeave
-            NumberAnimation { target: notifCard; property: "x"; to: notifCard.width + 24; duration: Theme.durNotifyOut; easing: Theme.springSmooth }
-            NumberAnimation { target: notifCard; property: "opacity"; to: 0; duration: Theme.durNotifyOut; easing: Theme.springSmooth }
+            NumberAnimation { target: notifCard; property: "x"; to: notifCard.width + 24; duration: Theme.d(Theme.durNotifyOut); easing: Theme.springSmooth }
+            NumberAnimation { target: notifCard; property: "opacity"; to: 0; duration: Theme.d(Theme.durNotifyOut); easing: Theme.springSmooth }
             onFinished: { root.notifLeaving = false; notifCard.x = 0; notifCard.opacity = 1 }
         }
         SlideIn { id: notifSlide; target: notifCard; onSettled: notifCard.sync(); dx: UiState.classic ? 60 : 340; dy: 0; duration: UiState.classic ? 260 : Theme.durNotifyIn }   // Golden Gate: entra desde fuera por la derecha
@@ -933,7 +936,7 @@ LayerWindow {
                             x: pop.width - pop.m - width
                             y: Theme.px(10)
                             opacity: lzCC.on ? 1 : 0
-                            scale: lzCC.on ? 1 : 0.96
+                            scale: lzCC.on || !Render.scaleAnimations ? 1 : 0.96     // por software, sin escalar (CPU)
                             transformOrigin: Item.TopRight
                             Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durControlCenter); easing: Theme.springSmooth } }
                             Behavior on scale { NumberAnimation { duration: Theme.d(Theme.durControlCenter); easing: Theme.springSnappy } }

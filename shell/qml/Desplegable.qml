@@ -12,6 +12,7 @@ Item {
     property alias spacing: col.spacing
     property bool open: true
     property bool arrive: false         // nace plegado y se abre
+    property bool cut: true             // recortar mientras se mueve (no, con piezas sueltas de vidrio: se apagan antes de solaparse)
     property real gap: parent && parent.spacing !== undefined ? parent.spacing : 0
     readonly property bool moving: t > 0 && t < 1
     property bool born: false
@@ -22,8 +23,8 @@ Item {
     width: parent ? parent.width : 0
     height: Math.round(t * (col.height + gap) - gap)
     visible: t > 0.001
-    opacity: Math.min(1, t * 1.15)
-    clip: moving
+    opacity: cut ? Math.min(1, t * 1.15) : Math.max(0, 1.6 * t - 0.6)
+    clip: moving && cut
     enabled: open
     Column { id: col; objectName: "plegable"; width: parent.width; spacing: d.gap }
 }

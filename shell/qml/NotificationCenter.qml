@@ -43,11 +43,12 @@ Item {
         const r = [], l = showAll ? groups : groups.slice(0, 3)
         for (const g of l) {
             const open = !!openApps[g.app] && g.items.length > 1
-            if (open) g.items.forEach((n, i) => r.push({ n: n, more: 0, app: g.app, first: i === 0, open: true }))
-            else r.push({ n: g.items[0], more: g.items.length - 1, app: g.app, all: g.items.map(x => x.idx), open: false })
+            if (open) g.items.forEach((n, i) => r.push({ k: key(n), n: n, more: 0, app: g.app, first: i === 0, open: true }))
+            else r.push({ k: key(g.items[0]), n: g.items[0], more: g.items.length - 1, app: g.app, all: g.items.map(x => x.idx), open: false })
         }
         return r
     }
+    function key(n) { return (n.app || "") + "|" + n.time + "|" + n.title }      // la tarjeta de arriba de la pila sigue siendo la misma al desplegarla
     readonly property int hidden: groups.slice(3).reduce((a, g) => a + g.items.length, 0)
     function setOpen(app, on) { const o = Object.assign({}, openApps); if (on) o[app] = true; else delete o[app]; openApps = o }
     onVisibleChanged: if (!visible) { showAll = false; openApps = ({}); editing = false; UiState.cityEdit = false }
@@ -65,6 +66,7 @@ Item {
         id: ng
         anchors.fill: parent; tintBoost: Theme.dark ? 0.42 : 0.18
         Connections { target: flick; function onContentYChanged() { ng.sync() } }
+        Connections { target: col; function onHeightChanged() { ng.sync() } }
         Connections { target: ng.parent; function onYChanged() { ng.sync() } ignoreUnknownSignals: true }
         Connections { target: ng.parent ? ng.parent.parent : null; function onYChanged() { ng.sync() } ignoreUnknownSignals: true }
     }
@@ -74,9 +76,12 @@ Item {
         property string text
         property bool strong: false
         signal clicked()
-        width: chipT.implicitWidth + px(20); height: px(24); radius: height / 2; border.width: strong ? 0 : 1; border.color: Theme.toolRim
-        color: strong ? Theme.accent : Theme.chip(chipM.containsMouse)
-        Text { id: chipT; anchors.centerIn: parent; text: chip.text; color: chip.strong ? "white" : Theme.dark ? "#B8B8BC" : "#5A5A5E"; font.family: Theme.font; font.pixelSize: px(12); font.weight: chip.strong ? Font.DemiBold : Font.Medium }
+        width: chipM2.width + px(20); height: px(24); radius: height / 2; border.width: strong ? 0 : 1; border.color: Theme.toolRim
+        color: strong ? (chipM.pressed ? Qt.darker(Theme.accent, 1.15) : Theme.accent) : Theme.chip(chipM.containsMouse)
+        Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+        Behavior on width { enabled: chip.visible; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
+        TextMetrics { id: chipM2; font: chipT.font; text: chip.text }
+        TextFade { id: chipT; anchors.centerIn: parent; text: chip.text; color: chip.strong ? "white" : Theme.dark ? "#B8B8BC" : "#5A5A5E"; font.family: Theme.font; font.pixelSize: px(12); font.weight: Font.Medium }
         MouseArea { id: chipM; anchors.fill: parent; hoverEnabled: true; onClicked: chip.clicked() }
         KeyFocus { name: chip.text; onPress: chip.clicked() }
     }
@@ -84,6 +89,7 @@ Item {
         id: cr
         signal clicked()
         width: px(20); height: width; radius: width / 2; color: Theme.chip(crM.containsMouse); border.width: 1; border.color: Theme.toolRim
+        Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
         Icon { anchors.centerIn: parent; name: "window-close-symbolic"; size: Math.round(cr.width * 0.6); color: Theme.dark ? "white" : Theme.ink }
         MouseArea { id: crM; anchors.fill: parent; anchors.margins: -px(3); hoverEnabled: true; onClicked: cr.clicked() }
         KeyFocus { name: qsTr("Cerrar"); onPress: cr.clicked() }
@@ -91,7 +97,8 @@ Item {
     // Quitar un widget (en edición)
     component Minus: Rectangle {
         property string key
-        visible: nc.editing; z: 6; x: -px(6); y: -px(6); width: px(22); height: width; radius: width / 2; color: Theme.dark ? "#5A5A5E" : Theme.gray
+        opacity: nc.editing ? 1 : 0; visible: opacity > 0; scale: 0.6 + 0.4 * opacity; Behavior on opacity { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutQuad } }
+        z: 6; x: -px(6); y: -px(6); width: px(22); height: width; radius: width / 2; color: Theme.dark ? "#5A5A5E" : Theme.gray
         Rectangle { anchors.centerIn: parent; width: px(10); height: px(2); radius: 1; color: "white" }
         MouseArea { anchors.fill: parent; anchors.margins: -px(4); onClicked: nc.setWidget(parent.key, false) }
     }
@@ -120,24 +127,33 @@ Item {
             Text { id: ncT; x: px(1); y: px(32) - height / 2; text: qsTr("Centro de notificaciones"); color: nc.lightBg ? Theme.ink : Theme.barText
                    font.family: Theme.font; font.pixelSize: px(17); font.weight: Font.DemiBold
                    style: nc.lightBg ? Text.Normal : nc.busyBg ? Text.Normal : Text.Raised; styleColor: Qt.rgba(0, 0, 0, 0.18) }
-            Cross { visible: Notifications.history.length > 0; anchors.right: parent.right; y: px(32) - height / 2; onClicked: Notifications.clearHistory() }
+            Cross { opacity: Notifications.history.length > 0 ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                    anchors.right: parent.right; y: px(32) - height / 2; onClicked: Notifications.clearHistory() }
         }
+        Keyed { id: kRows; list: nc.rows; key: "k"; linger: Theme.tSlow }
         Repeater {
-            model: nc.rows
+            model: kRows.model
             delegate: Item {
                 id: slot
-                required property var modelData
-                required property int index
+                required property string k
+                required property bool out
+                readonly property var modelData: kRows.map[k]
                 readonly property var n: modelData.n
-                // Al quitarla se cierra el hueco y las de abajo suben, en vez de saltar
-                property real fold: 1
+                // Al llegar se abre hueco y al quitarla se cierra: las de abajo se mueven, en vez de saltar
+                property bool born: kRows.quiet
+                Component.onCompleted: born = true
+                property real fold: born && !out ? 1 : 0
+                Behavior on fold { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
+                property real tail: modelData.more > 1 ? 14 : modelData.more > 0 ? 8 : 0
+                Behavior on tail { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
+                enabled: !out; opacity: Math.max(0, 1.6 * fold - 0.6); visible: opacity > 0; z: out ? -1 : 0
                 function drop() { const l = modelData.all ? modelData.all.slice().sort((a, b) => b - a) : [n.idx]; for (const i of l) Notifications.removeAt(i) }
-                NumberAnimation { id: folding; target: slot; property: "fold"; to: 0; duration: Theme.reducedMotion ? 0 : 180; easing.type: Easing.OutCubic; onFinished: slot.drop() }
-                width: col.width; height: slot.fold * (card.height + (modelData.more > 0 ? px(modelData.more > 1 ? 14 : 8) : 0) + px(14))
+                width: col.width; height: Math.round(slot.fold * (card.height + px(slot.tail) + px(14)))
                 // Pila: las tarjetas de detrás asoman por abajo, cada vez más estrechas
                 Repeater {
-                    model: Math.min(2, slot.modelData.more)
-                    Rectangle { required property int index; opacity: card.opacity; z: -1 - index; x: px(14 + 12 * index); width: card.width - 2 * x; height: px(40); y: card.height - height + px(8 + 6 * index); radius: px(18)
+                    model: 2
+                    Rectangle { required property int index; property real t: index < slot.modelData.more ? 1 : 0; Behavior on t { NumberAnimation { duration: Theme.tBase } }
+                                opacity: card.opacity * t; visible: opacity > 0; z: -1 - index; x: px(14 + 12 * index); width: card.width - 2 * x; height: px(40); y: card.height - height + px(8 + 6 * index); radius: px(18)
                                 color: Theme.dark ? Qt.rgba(0.16, 0.16, 0.17, index ? 0.55 : 0.8) : Qt.rgba(1, 1, 1, index ? 0.45 : 0.7); border.width: 1; border.color: Theme.toolRim }
                 }
                 Item {
@@ -156,24 +172,26 @@ Item {
                     }
                     HoverHandler { id: hov }
                     MouseArea { anchors.fill: parent; onClicked: { if (slot.modelData.more > 0) nc.setOpen(slot.modelData.app, true); else if (Notifications.activateAt(slot.n.idx)) UiState.closePopups() } }
-                    Cross { visible: hov.hovered; x: -px(6); y: -px(6)
+                    Cross { opacity: hov.hovered ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durHover) } }
+                            x: -px(6); y: -px(6)
                             onClicked: away.leave() }
-                    SwipeAway { id: away; card: card; onGone: folding.start() }
-                    Chip { visible: slot.modelData.open && slot.modelData.first && hov.hovered; anchors.right: parent.right; anchors.rightMargin: px(8); y: -px(12); text: qsTr("Mostrar menos"); onClicked: nc.setOpen(slot.modelData.app, false) }
+                    SwipeAway { id: away; card: card; onGone: slot.drop() }
+                    Chip { opacity: slot.modelData.open && slot.modelData.first && hov.hovered ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durHover) } }
+                           anchors.right: parent.right; anchors.rightMargin: px(8); y: -px(12); text: qsTr("Mostrar menos"); onClicked: nc.setOpen(slot.modelData.app, false) }
                 }
             }
         }
-        Item {
-            visible: nc.hidden > 0; width: parent.width; height: px(40)
+        Desplegable { open: nc.hidden > 0; cut: false; Item {
+            width: parent.width; height: px(40)
             Chip { anchors.horizontalCenter: parent.horizontalCenter; y: px(2); text: nc.showAll ? qsTr("Mostrar menos") : nc.hidden === 1 ? qsTr("1 notificación más") : qsTr("%1 notificaciones más").arg(nc.hidden)
                    onClicked: nc.showAll = !nc.showAll }
-        }
-        Item { visible: nc.rows.length === 0; width: parent.width; height: px(34)
-               Text { x: px(1); y: 0; text: qsTr("No hay notificaciones"); color: nc.lightBg ? Qt.rgba(0, 0, 0, 0.55) : Qt.rgba(1, 1, 1, 0.7); font.family: Theme.font; font.pixelSize: px(13); font.weight: Font.Medium } }
+        } }
+        Desplegable { open: nc.rows.length === 0; cut: false; Item { width: parent.width; height: px(34)
+               Text { x: px(1); y: 0; text: qsTr("No hay notificaciones"); color: nc.lightBg ? Qt.rgba(0, 0, 0, 0.55) : Qt.rgba(1, 1, 1, 0.7); font.family: Theme.font; font.pixelSize: px(13); font.weight: Font.Medium } } }
 
         // Elegir ciudad para el Tiempo
-        Item {
-            visible: UiState.cityEdit; width: parent.width; height: visible ? cityCol.height + px(20) + px(17) : 0
+        Desplegable { open: UiState.cityEdit; cut: false; Item {
+            width: parent.width; height: cityCol.height + px(20) + px(17)
             Item {
                 width: parent.width; height: parent.height - px(17)
                 NGlass { radius: px(Theme.widgetRadius); tintBoost: 0.3 }
@@ -193,22 +211,34 @@ Item {
                     Repeater {
                         id: cityRep
                         function pick(c) { Weather.setCity(c.name, c.lat, c.lon); UiState.cityEdit = false }
-                        model: cityIn.text.trim() === "" ? [] : Weather.results.slice(0, 5)
-                        Rectangle { id: crow; required property var modelData; width: cityCol.width; height: px(32); radius: px(9); color: crowM.containsMouse ? Theme.fillHover : "transparent"
+                        model: kCity.model
+                        delegate: Desplegable { id: cd; required property string k; required property bool out; open: !out; arrive: !kCity.quiet
+                        Rectangle { id: crow; readonly property var modelData: kCity.map[cd.k].c; width: cityCol.width; height: px(32); radius: px(9); color: crowM.pressed ? Theme.fillPressed : crowM.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover)
+                                    Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
                                     Text { x: px(10); anchors.verticalCenter: parent.verticalCenter; width: parent.width - px(20); elide: Text.ElideRight; textFormat: Text.PlainText; color: Theme.label; font.family: Theme.font; font.pixelSize: px(13)
                                            text: crow.modelData.name + (crow.modelData.detail ? " · " + crow.modelData.detail : "") }
-                                    MouseArea { id: crowM; anchors.fill: parent; hoverEnabled: true; onClicked: cityRep.pick(crow.modelData) } }
+                                    MouseArea { id: crowM; anchors.fill: parent; hoverEnabled: true; onClicked: cityRep.pick(crow.modelData) } } }
                     }
+                    Keyed { id: kCity; key: "k"; linger: Theme.tSlow
+                            list: cityIn.text.trim() === "" ? [] : Weather.results.slice(0, 5).map(c => ({ k: c.name + "|" + (c.detail || "") + "|" + c.lat, c: c })) }
                     Text { x: px(10); text: qsTr("Datos del tiempo: Open-Meteo.com (CC BY 4.0)"); color: Theme.labelTertiary; font.family: Theme.font; font.pixelSize: px(10); topPadding: px(3) }
                 }
             }
-        }
+        } }
+        Keyed { id: kWid; list: nc.list; key: ""; linger: Theme.tSlow }
         Repeater {
-            model: nc.list
+            model: kWid.model
             Item {
                 id: ws
-                required property string modelData
-                width: col.width; height: px(164 + 17)
+                required property string k
+                required property bool out
+                readonly property string modelData: k
+                property bool born: kWid.quiet
+                Component.onCompleted: born = true
+                property real fold: born && !out ? 1 : 0
+                Behavior on fold { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
+                enabled: !out; opacity: Math.max(0, 1.6 * fold - 0.6); visible: opacity > 0; z: out ? -1 : 0
+                width: col.width; height: Math.round(fold * px(164 + 17))
                 Item {
                     width: parent.width; height: px(164); rotation: nc.editing ? wob.r : 0
                     NGlass { visible: ws.modelData !== "tiempo"; radius: px(Theme.widgetRadius) }
@@ -218,33 +248,39 @@ Item {
             }
         }
         // En edición: los que se pueden añadir
-        Item {
-            visible: nc.editing; width: parent.width; height: visible ? addCol.height + px(12) + px(17) : 0
+        Desplegable { open: nc.editing; cut: false; Item {
+            width: parent.width; height: addCol.height + px(12) + px(17)
             Item {
                 width: parent.width; height: parent.height - px(17)
                 NGlass { radius: px(Theme.widgetRadius) }
                 Column {
                     id: addCol; x: px(6); y: px(6); width: parent.width - px(12)
                     Text { padding: px(6); text: qsTr("Añadir widgets"); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(11); font.weight: Font.Bold }
+                    Keyed { id: kAdd; key: "t"; linger: Theme.tSlow
+                            list: nc.catalog.filter(c => nc.list.indexOf(c.k) < 0).concat([{ k: "", t: qsTr("Widgets del escritorio…"), i: "video-display-symbolic" }]) }
                     Repeater {
-                        model: nc.catalog.filter(c => nc.list.indexOf(c.k) < 0).concat([{ k: "", t: qsTr("Widgets del escritorio…"), i: "video-display-symbolic" }])
-                        Rectangle { id: ar; required property var modelData; width: addCol.width; height: px(34); radius: px(9); color: arM.containsMouse ? Theme.fillHover : "transparent"
+                        model: kAdd.model
+                        Desplegable { id: ad; required property string k; required property bool out; open: !out; arrive: !kAdd.quiet
+                        Rectangle { id: ar; readonly property var modelData: kAdd.map[ad.k]; width: addCol.width; height: px(34); radius: px(Theme.widgetRadius - 6); color: arM.pressed ? Theme.fillPressed : arM.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover)
+                                    Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
                                     Icon { x: px(8); anchors.verticalCenter: parent.verticalCenter; name: ar.modelData.i; size: px(17); color: Theme.label }
                                     Text { x: px(34); anchors.verticalCenter: parent.verticalCenter; text: ar.modelData.t; color: Theme.label; font.family: Theme.font; font.pixelSize: px(13) }
                                     Rectangle { visible: ar.modelData.k !== ""; anchors.right: parent.right; anchors.rightMargin: px(8); anchors.verticalCenter: parent.verticalCenter; width: px(20); height: width; radius: width / 2; color: Theme.green
                                                 Icon { anchors.centerIn: parent; name: "list-add-symbolic"; size: px(13); color: "white" } }
-                                    MouseArea { id: arM; anchors.fill: parent; hoverEnabled: true; onClicked: { if (ar.modelData.k !== "") nc.setWidget(ar.modelData.k, true); else { UiState.closePopups(); UiState.widgetGalleryOpen = true } } } }
+                                    MouseArea { id: arM; anchors.fill: parent; hoverEnabled: true; onClicked: { if (ar.modelData.k !== "") nc.setWidget(ar.modelData.k, true); else { UiState.closePopups(); UiState.widgetGalleryOpen = true } } } } }
                     }
                 }
             }
-        }
+        } }
         // «Editar widgets» y cerrar
         Item {
             width: parent.width; height: px(34)
             Row {
-                anchors.horizontalCenter: parent.horizontalCenter; y: px(10); spacing: px(8)
+                anchors.horizontalCenter: parent.horizontalCenter; y: px(10)
                 Chip { strong: nc.editing; text: nc.editing ? qsTr("Listo") : qsTr("Editar widgets"); onClicked: nc.editing = !nc.editing }
-                Cross { visible: !nc.editing; width: px(24); onClicked: UiState.closePopups() }
+                Item { id: bye; property real t: nc.editing ? 0 : 1; Behavior on t { enabled: nc.visible; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
+                       width: Math.round(px(32) * t); height: px(24); opacity: Math.max(0, 1.6 * t - 0.6); visible: opacity > 0; enabled: !nc.editing
+                       Cross { x: px(8); width: px(24); onClicked: UiState.closePopups() } }
             }
         }
     }

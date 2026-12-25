@@ -27,11 +27,10 @@ Item {
         Behavior on scale { NumberAnimation { duration: Theme.dur(osd.open ? 320 : 160); easing: osd.open ? Theme.springSnappy : Theme.springSmooth } }
         onOpacityChanged: if (opacity === 0) osd.hidden()
 
-        Icon {
+        IconFade {
             id: ic
             x: 20; anchors.verticalCenter: parent.verticalCenter; size: UiState.classic ? 26 : 20; color: Theme.label
             name: osd.kind === "volume" ? Icons.volumeIcon(SystemStatus.volume, SystemStatus.muted) : Icons.sun
-            Behavior on y { NumberAnimation { duration: Theme.tFast } }
         }
         Rectangle {
             x: UiState.classic ? 64 : 54; anchors.verticalCenter: parent.verticalCenter; width: parent.width - x - 24; height: UiState.classic ? 8 : 6; radius: height / 2

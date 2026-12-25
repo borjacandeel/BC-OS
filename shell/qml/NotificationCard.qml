@@ -16,6 +16,17 @@ Item {
     property string app: "BC OS"
     property string icon: ""
     signal dismissed()
+    // Otro aviso con este a la vista: lo de dentro se apaga y entra lo nuevo (el primero llega ya puesto)
+    property bool fluid: false
+    property var d: ({ title: title, body: body, app: app, icon: icon })
+    Component.onCompleted: take()
+    function take() { d = { title: title, body: body, app: app, icon: icon } }
+    function fresh() { if (fluid) sw.run(0); else { sw.end(); take() } }
+    onTitleChanged: fresh()
+    onBodyChanged: fresh()
+    onAppChanged: fresh()
+    onIconChanged: fresh()
+    Swap { id: sw; target: inner; onSwap: card.take() }
 
     // Debajo de todo por ser el primero, no con «z: -1»: detrás de la tarjeta, el gesto de deslizar se quedaba el clic
     MouseArea { id: hov; anchors.fill: parent; hoverEnabled: true; onClicked: { if (Notifications.activate()) return; if (!UiState.classic) { card.dismissed(); UiState.toggleNotifCenter() } } }
@@ -23,24 +34,29 @@ Item {
     Glass { id: glass; visible: !UiState.classic; anchors.fill: parent; radius: card.px(Theme.cardRadius); tintBoost: 0.3 }
     Rectangle { visible: UiState.classic; anchors.fill: parent; radius: card.px(22); color: Theme.panelFill; border.width: card.px(1); border.color: Theme.hairline }
 
-    NotifIcon { visible: !UiState.classic; x: card.px(14); anchors.verticalCenter: parent.verticalCenter; width: card.px(38); app: card.app; icon: card.icon }
+    Item {
+    id: inner
+    anchors.fill: parent
+    NotifIcon { visible: !UiState.classic; x: card.px(14); anchors.verticalCenter: parent.verticalCenter; width: card.px(38); app: card.d.app; icon: card.d.icon }
     Icon { visible: UiState.classic; x: card.px(18); y: card.px(22); name: Icons.refresh; size: card.px(38); color: Theme.accent }
     Column {
         x: card.px(UiState.classic ? 75 : 64); anchors.verticalCenter: parent.verticalCenter; spacing: 2; width: parent.width - x - card.px(40)
-        Text { text: card.title; textFormat: Text.PlainText; color: UiState.classic ? Theme.textPrimary : Theme.label
+        Text { text: card.d.title; textFormat: Text.PlainText; color: UiState.classic ? Theme.textPrimary : Theme.label
                font.family: UiState.classic ? Theme.fontFamily : Theme.font; font.pixelSize: card.px(UiState.classic ? 15 : 13); font.weight: Font.Bold
                width: parent.width; elide: Text.ElideRight }
-        Text { text: card.body; textFormat: Text.PlainText; color: UiState.classic ? Theme.textPrimary : Theme.label
+        Text { text: card.d.body; textFormat: Text.PlainText; color: UiState.classic ? Theme.textPrimary : Theme.label
                font.family: UiState.classic ? Theme.fontFamily : Theme.font; font.pixelSize: card.px(UiState.classic ? 14 : 13)
                width: parent.width; elide: Text.ElideRight; maximumLineCount: 2; wrapMode: Text.Wrap }
     }
     Text { visible: !UiState.classic; anchors.right: parent.right; anchors.rightMargin: card.px(14); y: card.px(14); text: qsTr("ahora")
            color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: card.px(11) }
+    }
     Rectangle {
-        visible: !UiState.classic && hov.containsMouse
-        x: -card.px(6); y: -card.px(6); width: card.px(20); height: card.px(20); radius: card.px(10); color: Theme.windowBg; border.width: card.px(1); border.color: Theme.separator
-        Text { anchors.centerIn: parent; text: "×"; color: Theme.label; font.pixelSize: card.px(13) }
-        MouseArea { anchors.fill: parent; onClicked: card.dismissed() }
+        opacity: !UiState.classic && (hov.containsMouse || xm.containsMouse) ? 1 : 0; visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durHover) } }
+        x: -card.px(6); y: -card.px(6); width: card.px(20); height: card.px(20); radius: card.px(10); color: Theme.windowBg; border.width: 1; border.color: Theme.separator
+        Icon { anchors.centerIn: parent; name: "window-close-symbolic"; size: card.px(12); color: Theme.label }
+        MouseArea { id: xm; anchors.fill: parent; hoverEnabled: true; onClicked: card.dismissed() }
     }
     Item {
         visible: UiState.classic
