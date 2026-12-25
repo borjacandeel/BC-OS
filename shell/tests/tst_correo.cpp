@@ -10,11 +10,12 @@ public:
     struct Msg { quint32 uid; QByteArray raw; QByteArrayList flags; quint64 mod; }; struct Box { QByteArray use; quint32 next = 1; QList<Msg> l; };
     QMap<QByteArray, Box> boxes; quint64 mod = 1; QByteArrayList log; bool move = true, condstore = true, uidplus = true; int validity = 7;
     FakeImap() { boxes["INBOX"]; boxes["Enviados"].use = "\\Sent"; boxes["Papelera"].use = "\\Trash"; boxes["Borradores"].use = "\\Drafts"; boxes["Archivo"].use = "\\Archive"; boxes["Trabajo.Facturas"]; listen(QHostAddress::LocalHost); connect(this, &QTcpServer::newConnection, this, [this] { while (auto *s = nextPendingConnection()) { auto *c = new Con{s, {}, {}, {}, 0, {}, false}; m_cons << c; s->write("* OK listo\r\n"); connect(s, &QTcpSocket::readyRead, this, [this, c] { c->in += c->s->readAll(); pump(c); }); connect(s, &QTcpSocket::disconnected, this, [this, c] { m_cons.removeAll(c); c->s->deleteLater(); delete c; }); } }); }
-    void add(const QByteArray &box, const QByteArray &raw, QByteArrayList flags = {}) { Box &b = boxes[box]; b.l << Msg{b.next++, raw, flags, ++mod}; for (Con *c : std::as_const(m_cons)) if (c->idle && c->box == box) c->s->write("* " + QByteArray::number(b.l.size()) + " EXISTS\r\n"); }
+    void add(const QByteArray &box, const QByteArray &raw, QByteArrayList flags = {}) { Box &b = boxes[box]; b.l << Msg{b.next++, raw, flags, ++mod}; for (Con *c : std::as_const(m_cons)) if (c->idle && c->box == box) { c->known = b.l.size(); c->s->write("* " + QByteArray::number(c->known) + " EXISTS\r\n"); } }
+    std::function<void(const QByteArray &)> opened;     // para que pase algo justo al abrir un buzón
     void drop() { for (Con *c : QList<Con *>(m_cons)) c->s->abort(); }
     Msg *find(const QByteArray &box, const QByteArray &text) { for (Msg &m : boxes[box].l) if (m.raw.contains(text)) return &m; return nullptr; }
 private:
-    struct Con { QTcpSocket *s; QByteArray in, box, idleTag; qint64 need; QByteArray cmd; bool idle; }; QList<Con *> m_cons;
+    struct Con { QTcpSocket *s; QByteArray in, box, idleTag; qint64 need; QByteArray cmd; bool idle; qsizetype known = 0; }; QList<Con *> m_cons;
     static QByteArray str(const QByteArray &s) { return s.isNull() ? "NIL" : s.contains('"') || s.contains('\\') || s.contains('\n') ? '{' + QByteArray::number(s.size()) + "}\r\n" + s : '"' + s + '"'; }
     static QByteArray people(const QByteArray &h) { const auto l = Mime::addresses(h); if (l.isEmpty()) return "NIL"; QByteArray o = "("; for (const auto &a : l) o += '(' + (a.name.isEmpty() ? "NIL" : str(Mime::word(a.name))) + " NIL " + str(a.mail.section('@', 0, 0).toUtf8()) + ' ' + str(a.mail.section('@', 1).toUtf8()) + ')'; return o + ')'; }
     struct Part { QByteArray head, body; QList<Part> kids; QByteArray type; QHash<QByteArray, QString> f; };
@@ -38,8 +39,8 @@ private:
         if (k == "AUTHENTICATE") { const auto p = QByteArray::fromBase64(v.at(2).s).split('\0'); if (p.value(2) != "clave-ñ") { c->s->write(tag + " NO [AUTHENTICATIONFAILED] no\r\n"); return; } return ok(); }
         if (k == "LIST") { for (auto i = boxes.begin(); i != boxes.end(); ++i) say("LIST (" + i->use + ") \".\" \"" + i.key() + '"'); return ok(); }
         if (k == "STATUS") { const Box &b = boxes[v.at(1).s]; int un = 0; for (const Msg &m : b.l) if (!m.flags.contains("\\Seen")) ++un; say("STATUS \"" + v.at(1).s + "\" (MESSAGES " + QByteArray::number(b.l.size()) + " UIDNEXT " + QByteArray::number(b.next) + " UIDVALIDITY " + QByteArray::number(validity) + " UNSEEN " + QByteArray::number(un) + (condstore ? " HIGHESTMODSEQ " + QByteArray::number(mod) : "") + ")"); return ok(); }
-        if (k == "SELECT") { if (!boxes.contains(v.at(1).s)) { c->s->write(tag + " NO no existe\r\n"); return; } c->box = v.at(1).s; const Box &b = boxes[c->box]; say(QByteArray::number(b.l.size()) + " EXISTS"); say("OK [UIDVALIDITY " + QByteArray::number(validity) + "] x"); say("OK [UIDNEXT " + QByteArray::number(b.next) + "] x"); if (condstore) say("OK [HIGHESTMODSEQ " + QByteArray::number(mod) + "] x"); return ok("[READ-WRITE] abierto"); }
-        if (k == "IDLE") { c->idle = true; c->idleTag = tag; c->s->write("+ esperando\r\n"); return; }
+        if (k == "SELECT") { if (!boxes.contains(v.at(1).s)) { c->s->write(tag + " NO no existe\r\n"); return; } c->box = v.at(1).s; if (opened) opened(c->box); const Box &b = boxes[c->box]; c->known = b.l.size(); say(QByteArray::number(b.l.size()) + " EXISTS"); say("OK [UIDVALIDITY " + QByteArray::number(validity) + "] x"); say("OK [UIDNEXT " + QByteArray::number(b.next) + "] x"); if (condstore) say("OK [HIGHESTMODSEQ " + QByteArray::number(mod) + "] x"); return ok("[READ-WRITE] abierto"); }
+        if (k == "IDLE") { c->idle = true; c->idleTag = tag; c->s->write("+ esperando\r\n"); if (const qsizetype n = boxes[c->box].l.size(); n > c->known) { c->known = n; say(QByteArray::number(n) + " EXISTS"); } return; }
         if (k == "CREATE") { boxes[v.at(1).s]; return ok(); } if (k == "RENAME") { boxes[v.at(2).s] = boxes.take(v.at(1).s); return ok(); } if (k == "DELETE") { boxes.remove(v.at(1).s); return ok(); }
         if (k == "APPEND") { Box &b = boxes[v.at(1).s]; QByteArrayList f; for (const auto &x : v.at(2).l) f << x.s; b.l << Msg{b.next++, v.at(3).s, f, ++mod}; return ok(uidplus ? "[APPENDUID " + QByteArray::number(validity) + ' ' + QByteArray::number(b.next - 1) + "] hecho" : QByteArray("hecho")); }
         Box &b = boxes[c->box];
@@ -93,6 +94,12 @@ private slots:
     void trocear() {
         const ImapValue v = ImapValue::line("1 FETCH (UID 5 FLAGS (\\Seen $x) BODY[HEADER.FIELDS (A B)] {4}\r\na)b( X NIL Y \"q\\\"w\")"); QCOMPARE(v.at(0).num(), 1); const ImapValue &f = v.at(2); QCOMPARE(f.at(1).num(), 5); QCOMPARE(f.at(3).l.size(), 2); QCOMPARE(f.at(4).s, QByteArray("BODY[HEADER.FIELDS (A B)]")); QCOMPARE(f.at(5).s, QByteArray("a)b(")); QCOMPARE(f.at(7).kind, ImapValue::Nil); QCOMPARE(f.at(9).s, QByteArray("q\"w"));
         QCOMPARE(Imap::fromUtf7(Imap::toUtf7("Año & más/日本")), QString("Año & más/日本")); QCOMPARE(Imap::toUtf7("A&B"), QByteArray("A&-B")); QCOMPARE(Imap::set({5, 1, 2, 3, 9}), QByteArray("1:3,5,9"));
+    }
+    void mientrasTanto() {         // llega un mensaje cuando la entrada ya se ha mirado y se está con otro buzón: no espera a la ronda siguiente
+        FakeImap s; QTemporaryDir d; qputenv("BC_CORREO", d.path().toUtf8()); s.add("INBOX", letter("José <jose@b.es>", "Uno", "uno", "m1@b")); bool sent = false;
+        s.opened = [&](const QByteArray &box) { if (box != "Papelera" || sent) return; sent = true; s.add("INBOX", letter("Eva <eva@b.es>", "Dos", "dos", "m2@b")); };
+        QMutex k; int fresh = 0; MailStore st; MailWorker w(account(&s), "clave-ñ", [&](const QVariantMap &m) { QMutexLocker l(&k); if (m.value("e") == "new") ++fresh; }, false); w.start(); QTRY_VERIFY_WITH_TIMEOUT([&] { QMutexLocker l(&k); return fresh; }() == 1, 15000);
+        QTest::qWait(300); QCOMPARE(s.log.count("SELECT INBOX") + s.log.count("SELECT INBOX (CONDSTORE)") + s.log.count("SELECT \"INBOX\" (CONDSTORE)") < 8, true); w.stop(); QTRY_VERIFY_WITH_TIMEOUT(w.isFinished(), 8000);
     }
     void recibir_data() { QTest::addColumn<bool>("moderno"); QTest::newRow("con todo") << true; QTest::newRow("servidor antiguo") << false; }
     void recibir() {

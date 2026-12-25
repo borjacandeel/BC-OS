@@ -37,7 +37,7 @@ bool MailWorker::connectNow() {
     return ok;
 }
 void MailWorker::run() {
-    MailStore store; m_s = &store; auto imap = std::make_unique<Imap>(); { QMutexLocker l(&m_lock); m_imap = imap.get(); } imap->hurry = [this] { return m_stop && m_s->ops(m_a.id).isEmpty(); }; int fails = 0; bool up = false;
+    MailStore store; m_s = &store; auto imap = std::make_unique<Imap>(); { QMutexLocker l(&m_lock); m_imap = imap.get(); } imap->hurry = [this] { return m_stop && m_s->ops(m_a.id).isEmpty(); }; int fails = 0, again = 0; bool up = false;
     while (!m_stop) {
         if (!up) {
             up = connectNow();
@@ -50,8 +50,9 @@ void MailWorker::run() {
         } else {
             if (m_once) break;
             // Lo pedido (abrir un mensaje, guardar un adjunto, mover…) va siempre delante
-            bool down = false, news = false; const MailBox in = store.box(m_a.id, "inbox"); if (in.id) m_imap->select(in.path);
-            if (!pending()) news = m_imap->idle(300000, &down);
+            bool down = false, news = false; const MailBox in = store.box(m_a.id, "inbox"); ImapState s; if (in.id) s = m_imap->select(in.path);
+            // Lo que llegó mientras se miraban los demás buzones ya no se anuncia al esperar: se nota en los contadores
+            news = s.ok && in.synced && (s.next != in.next || s.exists != in.total) && ++again < 4; if (!news) { again = 0; if (!pending()) news = m_imap->idle(300000, &down); }
             if (down) { up = false; if (m_stop) break; continue; } const bool asked = serve(); if (news) { sync(store.box(m_a.id, "inbox"), false); } else if (!asked && !m_stop) syncAll(true);
         }
         if (m_imap->error == "red") up = false;
