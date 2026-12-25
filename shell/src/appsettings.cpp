@@ -228,6 +228,25 @@ bool AppSettings::setPasswordHint(const QString &hint) {
     return true;
 }
 
+static QString hoursPath(const QString &user) {
+    static const QRegularExpression ok("^[a-z_][a-z0-9_-]{0,31}$");
+    return ok.match(user).hasMatch() ? qEnvironmentVariable("BC_FOTOS_DIR", QStringLiteral("/var/lib/bc-greeter")) + "/hora-" + user : QString();
+}
+bool AppSettings::hours24(const QString &user) {
+    QFile f(hoursPath(user));
+    return !f.fileName().isEmpty() && f.open(QIODevice::ReadOnly) && f.read(2) == "24";
+}
+void AppSettings::syncHours() const {
+    const QString p = hoursPath(QString::fromUtf8(qgetenv("USER")));
+    if (p.isEmpty() || !QFileInfo(QFileInfo(p).path()).isWritable()) return;
+    if (QFileInfo::exists(p) && hours24(QString::fromUtf8(qgetenv("USER"))) == m_clock24) return;
+    QFile::remove(p);
+    QFile f(p);
+    if (!f.open(QIODevice::WriteOnly)) return;
+    f.write(m_clock24 ? "24\n" : "12\n"); f.close();
+    QFile::setPermissions(p, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther);
+}
+
 static QString photoDir() {
     const QString t = qEnvironmentVariable("BC_FOTOS_DIR", QStringLiteral("/var/lib/bc-greeter"));
     if (QFileInfo(t).isDir()) return t;

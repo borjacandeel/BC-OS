@@ -61,6 +61,24 @@ private slots:
         QCOMPARE(spy.count(), 3);
         qputenv("USER", antes); qunsetenv("BC_FOTOS_DIR");
     }
+    // El inicio de sesión enseña la hora en 12 o 24 horas, como la tenga cada usuario en Ajustes
+    void horaDelLogin() {
+        QTemporaryDir d;
+        qputenv("BC_FOTOS_DIR", d.path().toUtf8());
+        const QByteArray antes = qgetenv("USER");
+        qputenv("USER", "ana");
+        AppSettings s; const bool de = s.clock24();
+        s.setClock24(!de); s.setClock24(true);
+        s.syncHours();
+        QVERIFY(AppSettings::hours24("ana"));
+        s.setClock24(false);
+        QVERIFY(QFile::exists(d.path() + "/hora-ana"));
+        QVERIFY(!AppSettings::hours24("ana"));
+        QVERIFY(!AppSettings::hours24("otra"));
+        QVERIFY(!AppSettings::hours24("../ana"));
+        s.setClock24(de);
+        qputenv("USER", antes); qunsetenv("BC_FOTOS_DIR");
+    }
     void carpetaConContenido() {
         QTemporaryDir d;
         QVERIFY(!QuickTools::folderHasItems(d.path()));

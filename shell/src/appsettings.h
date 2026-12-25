@@ -132,7 +132,7 @@ public:
     bool clock24() const { return m_clock24; }
     QStringList hotCorners() const { return m_hot; }
     void setHotCorners(const QStringList &l) { if (l == m_hot || l.size() != 4) return; m_hot = l; store("esquinas", l); }
-    void setClock24(bool on) { if (on == m_clock24) return; m_clock24 = on; store("reloj24", on); }
+    void setClock24(bool on) { if (on == m_clock24) return; m_clock24 = on; store("reloj24", on); syncHours(); }
     void setDockShowRecent(bool on);
     void setMissionGroup(bool on);
     void setSounds(bool on);
@@ -157,6 +157,9 @@ public:
     // Pista de la contraseña (botón «?» del login, como macOS): /var/lib/bc-greeter/pista-<usuario>, legible por el login
     Q_INVOKABLE static QString passwordHint(const QString &user);
     Q_INVOKABLE static bool setPasswordHint(const QString &hint);
+    // Reloj de 12 o 24 horas de cada usuario, para que el inicio de sesión enseñe la hora como él la tiene: hora-<usuario>
+    Q_INVOKABLE static bool hours24(const QString &user);
+    Q_INVOKABLE void syncHours() const;
     // Foto del usuario: PNG cuadrado ya recortado en círculo, donde también lo lee el inicio de sesión
     Q_INVOKABLE static QString userPhoto(const QString &user);
     Q_INVOKABLE bool setUserPhoto(const QString &path);   // vacío: vuelve a la inicial

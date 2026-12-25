@@ -18,6 +18,8 @@ Item {
     property bool tabular: false       // cifras de ancho fijo
     property bool low: false           // pegado abajo en vez de centrado (cifras grandes que encogen)
     property int time: Theme.tFast
+    property int style: Text.Normal
+    property color styleColor: "black"
     property bool quiet: false          // mientras valga true, cambia sin fundir (al reutilizar una fila)
     readonly property bool bound: elide !== Text.ElideNone || wrap !== Text.NoWrap
     readonly property Item other: ld.item
@@ -61,7 +63,7 @@ Item {
         x: f.align === Text.AlignLeft ? 0 : f.align === Text.AlignRight ? f.width - width : (f.width - width) / 2
         horizontalAlignment: f.align; elide: f.elide; wrapMode: f.wrap; maximumLineCount: f.lines
         fontSizeMode: f.fit > 0 ? Text.HorizontalFit : Text.FixedSize; minimumPixelSize: f.least
-        color: f.color; visible: opacity > 0
+        color: f.color; visible: opacity > 0; style: f.style; styleColor: f.styleColor
         font.family: f.font.family; font.pixelSize: f.font.pixelSize > 0 ? f.font.pixelSize : 13; font.letterSpacing: f.font.letterSpacing; font.italic: f.font.italic; font.strikeout: f.font.strikeout; font.underline: f.font.underline
         Behavior on opacity { NumberAnimation { duration: f.time; easing.type: Easing.OutQuad } }
     }

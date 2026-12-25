@@ -371,6 +371,7 @@ El mayor cambio hasta ahora: casi todo el escritorio se ha rehecho con las medid
 - **Música y la hora mundial del Reloj salían en blanco** en algunos equipos con la última actualización: ya se ven siempre.
 - Buscar en Ajustes nada más abrirlo, o abrir Música directamente en Canciones, podía dejar la ventana vacía.
 - Vista previa, Correo, Fotos y Copias de seguridad ya no dejan errores en el registro.
+- **La hora del bloqueo y del inicio de sesión** sigue tu formato de 12 o 24 horas (salía siempre en 24), y al cambiar de minuto se funde.
 - **VirtualBox en Mac (ARM64)**: si la gráfica virtual no carga, BC OS usa una pantalla de respaldo sobre el framebuffer de la UEFI (bc-efidrm) y el login y el escritorio arrancan igual. La gráfica de VirtualBox se carga antes y el login la espera hasta 20 s. Los mensajes de arranque salen en la pantalla.
   - Probado en QEMU ARM64 sin gráfica virtio (solo el framebuffer de la UEFI): el login aparece.
 - Centro de control y Centro de notificaciones: los iconos del escritorio se funden debajo (sin desenfoque real asomaban entre los módulos).

@@ -108,6 +108,7 @@ Window {
         x: win.mainArea.x; y: win.mainArea.y; width: win.mainArea.width; height: win.mainArea.height
 
         BigClock {
+            h24: Settings.hours24(win.current.name)          // como la tenga cada usuario
             anchors.horizontalCenter: parent.horizontalCenter
             y: Math.round(scr.height * 0.07) - (1 - win.eClock) * 24 - win.out * 40
             opacity: win.eClock * (1 - win.out)

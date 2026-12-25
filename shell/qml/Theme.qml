@@ -258,6 +258,7 @@ QtObject {
     // Los mismos, solo para ColorAnimation: al cambiar de claro a oscuro el tema ya funde cada color, y una animación encima (aunque
     // sea de 1 ms) vuelve a empezar en cada fotograma y no avanza hasta el final. Con 0, el color va con el tema
     readonly property int cPress: turning ? 0 : tPress
+    readonly property int cMenu: turning ? 0 : d(50)          // la fila de un menú bajo el puntero
     readonly property int cFast: turning ? 0 : tFast
     readonly property int cBase: turning ? 0 : tBase
     readonly property int cSlow: turning ? 0 : tSlow

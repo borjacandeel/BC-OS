@@ -274,7 +274,7 @@ AppWindow {
             EdgeFade { flick: list; visible: list.visible }
             visible: win.listed
             opacity: win.loading ? 0 : 1
-            Behavior on opacity { id: lf; NumberAnimation { duration: lf.targetValue > 0 ? Theme.tBase : Theme.tPress } }
+            Behavior on opacity { id: listIn; NumberAnimation { duration: listIn.targetValue > 0 ? Theme.tBase : Theme.tPress } }
             add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.tSlow; easing.type: Easing.OutQuad } }
             remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.tPress } }
             displaced: Transition { NumberAnimation { properties: "x,y"; duration: Theme.tSlow; easing: Theme.springSmooth } NumberAnimation { property: "opacity"; to: 1; duration: Theme.tFast } }
