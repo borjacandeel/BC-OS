@@ -176,7 +176,11 @@ AppWindow {
                 anchors.horizontalCenter: parent.horizontalCenter; y: 154; spacing: 2
                 Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.n; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.DemiBold }
                 Text { anchors.horizontalCenter: parent.horizontalCenter; text: win.diffText(t); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
-                Text { anchors.horizontalCenter: parent.horizontalCenter; text: t.h + ":" + win.two(t.m); color: Theme.textPrimary; font.family: Theme.displayFor(22); font.pixelSize: 22; font.weight: Font.Light }
+                Row { anchors.horizontalCenter: parent.horizontalCenter; spacing: 5         // «9:41 a. m.»: la hora grande y lo demás pequeño, sobre la misma línea
+                    readonly property var said: Theme.hour(win.two(t.h) + ":" + win.two(t.m)).split(/[ \u202f](.*)/)
+                    Text { id: big; text: parent.said[0]; color: Theme.textPrimary; font.family: Theme.displayFor(22); font.pixelSize: 22; font.weight: Font.Light }
+                    Text { visible: text !== ""; anchors.baseline: big.baseline; text: parent.said[1] || ""; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
+                }
             }
             MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; onClicked: win.removeCity(modelData.z) }
         }

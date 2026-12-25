@@ -1,4 +1,5 @@
 #include "peek.h"
+#include "bclocale.h"
 #include "filebrowser.h"
 #include <QDir>
 #include <QDirIterator>
@@ -34,7 +35,7 @@ QVariantMap Peek::read(const QString &path) {
     else if (mime.startsWith("audio/")) kind = "audio";
     const QLocale l;
     QVariantMap r{{"path", fi.absoluteFilePath()}, {"name", fi.fileName()}, {"kind", kind}, {"w", 0}, {"h", 0}, {"pages", 0},
-                  {"modified", QString("%1, %2").arg(l.toString(fi.lastModified().date(), QLocale::LongFormat), l.toString(fi.lastModified().time(), QLocale::ShortFormat))}};
+                  {"modified", QString("%1, %2").arg(l.toString(fi.lastModified().date(), QLocale::LongFormat), bcHour(fi.lastModified().time()))}};
     qint64 bytes = fi.size();
     if (kind == "carpeta") {
         r["items"] = int(QDir(path).entryList(QDir::AllEntries | QDir::NoDotAndDotDot).size());

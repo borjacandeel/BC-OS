@@ -272,11 +272,11 @@ private slots:
     }
     void archivosOrdenYFechas() {
         const QDate hoy(2026, 12, 21);
-        const QString nb = QString(QChar(0xa0));
-        QCOMPARE(FileBrowser::whenText(QDateTime(hoy, QTime(20, 30)), hoy, false), QString("hoy, 8:30 p.%1m.").arg(nb));
-        QCOMPARE(FileBrowser::whenText(QDateTime(hoy.addDays(-2), QTime(13, 5)), hoy, false), QString("anteayer, 1:05 p.%1m.").arg(nb));
+        const QString nb = QString(QChar(0x202f));
+        QCOMPARE(FileBrowser::whenText(QDateTime(hoy, QTime(20, 30)), hoy, false), QString("hoy, 8:30%1p.%1m.").arg(nb));
+        QCOMPARE(FileBrowser::whenText(QDateTime(hoy.addDays(-2), QTime(13, 5)), hoy, false), QString("anteayer, 1:05%1p.%1m.").arg(nb));
         QCOMPARE(FileBrowser::whenText(QDateTime(hoy.addDays(-1), QTime(0, 7)), hoy, true), QString("ayer, 0:07"));
-        QCOMPARE(FileBrowser::whenText(QDateTime(QDate(2026, 12, 18), QTime(18, 21)), hoy, false), QString("18 dic 2026, 6:21 p.%1m.").arg(nb));
+        QCOMPARE(FileBrowser::whenText(QDateTime(QDate(2026, 12, 18), QTime(18, 21)), hoy, false), QString("18 dic 2026, 6:21%1p.%1m.").arg(nb));
         QCOMPARE(FileBrowser::sizeText(407, false), QString("407 bytes"));
         QCOMPARE(FileBrowser::sizeText(4096, false), QString("4 KB"));
         QCOMPARE(FileBrowser::sizeText(928800000, false), QString("928,8 MB"));

@@ -46,7 +46,7 @@ QVariant FileBrowser::data(const QModelIndex &i, int role) const {
     case KindRole: return kindFor(fi);
     case IsDirRole: return fi.isDir();
     case SizeRole: return sizeText(fi.size(), fi.isDir());
-    case ModifiedRole: return whenText(fi.lastModified(), QDate::currentDate(), m_h24);
+    case ModifiedRole: return whenText(fi.lastModified(), QDate::currentDate(), bcHours24);
     case TagsRole: return tagsOf(fi.absoluteFilePath());
     case MimeRole: return classText(fi);
     case SectionRole: return m_groups ? sectionOf(fi) : QString();
@@ -75,14 +75,12 @@ QString FileBrowser::sizeText(qint64 b, bool dir) {
     return dec(b / 1e12, 2) + " TB";
 }
 
+void FileBrowser::hoursChanged() { if (!m_items.isEmpty()) emit dataChanged(index(0), index(int(m_items.size()) - 1), {ModifiedRole}); }
 QString FileBrowser::whenText(const QDateTime &t, const QDate &today, bool h24) {
     if (!t.isValid()) return QStringLiteral("--");
-    const int h = t.time().hour();
-    const QString mm = QString("%1").arg(t.time().minute(), 2, 10, QChar('0'));
-    const QString clock = h24 ? QString("%1:%2").arg(h).arg(mm) : QString("%1:%2 %3").arg(h % 12 ? h % 12 : 12).arg(mm, bcEnglish() ? (h < 12 ? "AM" : "PM") : h < 12 ? "a.\u00a0m." : "p.\u00a0m.");
     const qint64 d = t.date().daysTo(today);
     const QString day = d == 0 ? tr("hoy") : d == 1 ? tr("ayer") : d == 2 ? tr("anteayer") : bcLocale().toString(t.date(), bcEnglish() ? "MMM d, yyyy" : "d MMM yyyy").remove('.');
-    return day + ", " + clock;
+    return day + ", " + bcHour(t.time(), h24);
 }
 
 QString FileBrowser::sectionOf(const QFileInfo &fi) const {
@@ -109,7 +107,6 @@ QString FileBrowser::sectionOf(const QFileInfo &fi) const {
 
 // Nombre: carpetas primero y orden natural («Tema 2» antes que «Tema 10»). El resto mezcla carpetas y archivos, como el Finder.
 QFileInfoList FileBrowser::rebuild() {
-    m_h24 = QSettings("BC-OS", "bc-shell").value("reloj24", false).toBool();
     struct Row { QFileInfo fi; QString key; double n; };
     QList<Row> rows;
     for (const auto &fi : std::as_const(m_all)) {
@@ -768,7 +765,7 @@ QVariantMap FileBrowser::parseExif(const QByteArray &d) {
     if (const double fl = tags.value(0x920A).toDouble(); fl > 0) exp << QString("%1 mm").arg(es.toString(fl, 'g', 3));
     if (!exp.isEmpty()) out["exposure"] = exp.join(" · ");
     const QDateTime dt = QDateTime::fromString(tags.value(0x9003, tags.value(0x0132)).toString(), "yyyy:MM:dd HH:mm:ss");
-    if (dt.isValid()) out["taken"] = es.toString(dt, bcEnglish() ? "MMMM d, yyyy, h:mm AP" : "d 'de' MMMM 'de' yyyy, H:mm");
+    if (dt.isValid()) out["taken"] = es.toString(dt.date(), bcEnglish() ? "MMMM d, yyyy" : "d 'de' MMMM 'de' yyyy") + ", " + bcHour(dt.time());
     return out;
 }
 
@@ -792,7 +789,7 @@ QVariantMap FileBrowser::infoForPath(const QString &path) const {
     const QFileInfo fi(path);
     if (!fi.exists()) return {};
     return {{"name", fi.fileName()}, {"path", fi.absoluteFilePath()}, {"kind", kindFor(fi)}, {"isDir", fi.isDir()},
-            {"size", sizeText(fi.size(), fi.isDir())}, {"modified", whenText(fi.lastModified(), QDate::currentDate(), m_h24)},
+            {"size", sizeText(fi.size(), fi.isDir())}, {"modified", whenText(fi.lastModified(), QDate::currentDate(), bcHours24)},
             {"mime", classText(fi)}};
 }
 

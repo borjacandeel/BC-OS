@@ -192,7 +192,7 @@ Item {
             readonly property real room: tools.x - 24 - 148
             width: Math.max(80, Math.min(room, Math.max(whenT.implicitWidth, orderT.implicitWidth) + 2)); x: Math.min((parent.width - width) / 2, tools.x - 12 - width)
             Text { id: whenT; width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: pv.it.when || ""; color: pv.ink; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold }
-            Text { id: orderT; width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: pv.has ? pv.it.hour + " · " + qsTr("%1 de %2").arg(pv.row + 1).arg(Photos.count) : ""; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
+            Text { id: orderT; width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: pv.has ? Theme.hour(pv.it.hour) + " · " + qsTr("%1 de %2").arg(pv.row + 1).arg(Photos.count) : ""; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
         }
         Row {
             id: tools
@@ -272,7 +272,7 @@ Item {
         Column {
             id: ic; x: 16; y: 14; width: parent.width - 32; spacing: 8
             Text { width: parent.width; wrapMode: Text.WrapAnywhere; maximumLineCount: 2; elide: Text.ElideRight; text: pv.it.name || ""; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 14; font.weight: Font.Bold }
-            Text { width: parent.width; wrapMode: Text.Wrap; text: (pv.it.when || "") + " · " + (pv.it.hour || ""); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
+            Text { width: parent.width; wrapMode: Text.Wrap; text: (pv.it.when || "") + " · " + Theme.hour(pv.it.hour); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
             Line { width: parent.width }
             Repeater {
                 model: [ [qsTr("Cámara"), infoCard.x1.camera], [qsTr("Objetivo"), infoCard.x1.lens], [qsTr("Exposición"), infoCard.x1.exposure], [qsTr("Tamaño"), pv.it.w ? pv.it.w + " × " + pv.it.h + (pv.it.video ? "" : " · " + (pv.it.w * pv.it.h / 1e6).toLocaleString(Qt.locale(), "f", 1) + " MP") : ""], [qsTr("Archivo"), pv.it.size], [qsTr("Carpeta"), pv.it.folder] ].filter(r => r[1])

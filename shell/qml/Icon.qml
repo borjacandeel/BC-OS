@@ -32,8 +32,7 @@ Item {
         property bool shown: false
         asynchronous: root.symbolic && !shown && !root.now
         onStatusChanged: if (status === Image.Ready) shown = true; else if (status === Image.Error && root.filled && !root.noFill) root.noFill = true
-        source: root.resolved === "" ? ""
-              : root.symbolic ? "image://icono/" + root.resolved + "/" + root.hex(root.color)
-              : "qrc:/BCShell/icons/" + root.name + ".svg"
+        // Solo de «resolved»: al vaciarse el nombre, «name» y «symbolic» cambian antes y se pedía un dibujo sin nombre
+        source: { const n = root.resolved; return n === "" ? "" : n.endsWith("-symbolic") ? "image://icono/" + n + "/" + root.hex(root.color) : "qrc:/BCShell/icons/" + n + ".svg" }
     }
 }

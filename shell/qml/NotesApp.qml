@@ -142,7 +142,7 @@ AppWindow {
                     TextFade { text: modelData.title; color: parent.parent.ink; font: Qt.font({ family: Theme.fontFamily, pixelSize: 13, weight: Font.Bold }); align: Text.AlignLeft; width: parent.width; elide: Text.ElideRight }
                     Row {
                         spacing: 8; width: parent.width
-                        Text { text: modelData.date; color: parent.parent.parent.ink; opacity: 0.8; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                        Text { text: modelData.hour ? Theme.hour(modelData.hour) : modelData.date; color: parent.parent.parent.ink; opacity: 0.8; font.family: Theme.fontFamily; font.pixelSize: 12 }
                         TextFade { text: modelData.snippet || qsTr("Sin texto adicional"); color: parent.parent.parent.ink; opacity: 0.6; font: Qt.font({ family: Theme.fontFamily, pixelSize: 12 }); align: Text.AlignLeft; width: parent.width - 70; elide: Text.ElideRight }
                     }
                 }
@@ -164,7 +164,7 @@ AppWindow {
         x: notesList.x + notesList.width + 1; width: parent.width - x; height: parent.height
         contentHeight: editor.height + 60 + inset; clip: true; boundsBehavior: Flickable.DragAndOvershootBounds
         Text { visible: win.shown !== ""; anchors.horizontalCenter: parent.horizontalCenter; y: 10 + flick.inset; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11
-               text: { const n = noteList.map[win.shown]; return n ? n.modified.toLocaleString(Qt.locale(AppConfig.language), Theme.dfmt("d 'de' MMMM 'de' yyyy, H:mm")) : "" } }
+               text: { const n = noteList.map[win.shown]; return n ? n.modified.toLocaleDateString(Qt.locale(AppConfig.language), Theme.dfmt("d 'de' MMMM 'de' yyyy")) + ", " + Theme.hour(n.modified.toTimeString().slice(0, 5)) : "" } }
         TextEdit {
             cursorDelegate: TextCursor {}
             id: editor
@@ -220,7 +220,7 @@ AppWindow {
             matches = out; cur = 0; reveal()
         }
         function reveal() {
-            if (!matches.length) return
+            if (!matches.length || flick.height <= 0) return          // aún sin tamaño: no hay nada que desplazar
             const r = editor.positionToRectangle(matches[cur])
             glide.to = Math.max(0, Math.min(flick.contentHeight - flick.height, editor.y + r.y - flick.height / 3)); glide.restart()
         }

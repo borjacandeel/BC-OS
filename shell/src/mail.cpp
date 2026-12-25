@@ -1,4 +1,5 @@
 #include "mail.h"
+#include "bclocale.h"
 #include "agenda.h"
 #include "htmlview.h"
 #include <QClipboard>
@@ -225,7 +226,7 @@ QVariantMap Mail::reply(double id, const QString &how) {
     // La cita va tal cual llegó, dentro de su recuadro: ni se toca ni se estropea el diseño
     static const QRegularExpression inside("<body[^>]*>(.*)</body>", QRegularExpression::CaseInsensitiveOption | QRegularExpression::DotMatchesEverythingOption), styles("<style[^>]*>.*?</style>", QRegularExpression::CaseInsensitiveOption | QRegularExpression::DotMatchesEverythingOption); const auto in = inside.match(html); QString body = in.hasMatch() ? in.captured(1) : html; if (in.hasMatch()) { QString st; for (auto i = styles.globalMatch(html.left(in.capturedStart(1))); i.hasNext();) st += i.next().captured(); body = st + body; }
     if (fw) o["quote"] = "<div>" + tr("Inicio del mensaje reenviado:") + "</div><br><div><b>" + tr("De:") + "</b> " + names({QVariantMap{{"n", m.who == m.mail ? QString() : m.who}, {"m", m.mail}}}) + "</div><div><b>" + tr("Asunto:") + "</b> " + esc(m.subject) + "</div><div><b>" + tr("Fecha:") + "</b> " + esc(loc.toString(t, loc.dateTimeFormat(QLocale::LongFormat).remove(QRegularExpression("\\s*t+\\s*$")))) + "</div><div><b>" + tr("Para:") + "</b> " + names(m.to) + "</div>" + (m.cc.isEmpty() ? QString() : "<div><b>" + tr("Cc:") + "</b> " + names(m.cc) + "</div>") + "<br>" + body;
-    else o["quote"] = "<div>" + tr("El %1, a las %2, %3 escribió:").arg(esc(loc.toString(t.date(), "d MMM yyyy")), t.toString("H:mm"), names({QVariantMap{{"n", m.who == m.mail ? QString() : m.who}, {"m", m.mail}}})) + "</div><br><blockquote type=\"cite\">" + body + "</blockquote>";
+    else o["quote"] = "<div>" + tr("El %1, a las %2, %3 escribió:").arg(esc(loc.toString(t.date(), "d MMM yyyy")), bcHour(t.time()), names({QVariantMap{{"n", m.who == m.mail ? QString() : m.who}, {"m", m.mail}}})) + "</div><br><blockquote type=\"cite\">" + body + "</blockquote>";
     o["quoteOf"] = id; o["subject"] = subj; return o;
 }
 QVariantList Mail::parse(const QString &t) { QVariantList o; for (const MailAddress &a : Mime::addresses(QString(t).replace(';', ',').toUtf8())) if (valid(a.mail)) o << QVariantMap{{"n", a.name}, {"m", a.mail}}; return o; }

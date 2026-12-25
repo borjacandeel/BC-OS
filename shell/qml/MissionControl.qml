@@ -49,7 +49,7 @@ Item {
         for (const id in alone) Quick.captureWindow("mw-" + id, wins.find(w => String(w.id) === id).handle)
         Quick.capture(tag, outName === "" ? "" : origin.x + "," + origin.y + " " + Math.round(width) + "x" + Math.round(height))
         t = 0; ready = 0; begun = false
-        if (wins.length) waiting.restart(); else begin()
+        if (primed) begin(); else waiting.restart()
     }
     // El gesto empieza cuando las miniaturas están listas (unas centésimas): antes salía al momento y las ventanas eran
     // tarjetas negras hasta que llegaba la captura. Si tarda demasiado, empieza igual y aparecen por el camino
@@ -59,7 +59,9 @@ Item {
     Keyed { id: kWins; list: mc.wins; key: "id"; scope: () => mc.round; linger: Theme.tBase }
     // La que se suelta en otro escritorio se va, y las que quedan se reparten el sitio
     function sent(id) { mc.wins = mc.wins.filter(w => w.id !== id) }
-    onReadyChanged: if (waiting.running && ready >= wins.length) begin()
+    // También el fondo desenfocado: sin él, salía a mitad del gesto, de golpe y a toda la pantalla
+    readonly property bool primed: ready >= wins.length && (Quick.realBlur || back.painted)
+    onPrimedChanged: if (primed && waiting.running) begin()
     function begin() { waiting.stop(); begun = true; inAnim.restart() }
     Timer { id: waiting; interval: 400; onTriggered: mc.begin() }
     Connections {
@@ -90,7 +92,7 @@ Item {
     // Fondo: escritorio desenfocado y oscurecido
     readonly property bool solid: back.painted && back.opacity === 1 && width > 0
     onSolidChanged: if (Window.window) Layer.setOpaque(Window.window, solid ? Qt.rect(0, 0, width, height) : Qt.rect(0, 0, 0, 0))
-    Glass { id: back; anchors.fill: parent; radius: 0; shadow: false; rim: false; tintBoost: 0.15 - Theme.glassAdapt; vignette: true
+    Glass { id: back; late: mc.begun && mc.t > 0; anchors.fill: parent; radius: 0; shadow: false; rim: false; tintBoost: 0.15 - Theme.glassAdapt; vignette: true
             // Por software, el fundido a pantalla completa es lo más caro: al abrir acaba a la mitad; al cerrar
             // solo cuenta el final, y termina antes que el gesto (los últimos fotogramas, casi parados, ya no lo pagan)
             opacity: !Render.software ? mc.t : outAnim.running ? Math.max(0, Math.min(1, (mc.t - 0.03) / 0.09)) : Math.min(1, mc.t * 2) }

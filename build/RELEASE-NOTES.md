@@ -368,8 +368,11 @@ El mayor cambio hasta ahora: casi todo el escritorio se ha rehecho con las medid
 - Mission Control: los escritorios de arriba muestran sus ventanas en miniatura, cada ventana lleva el icono de su app debajo y los widgets e iconos del escritorio se funden al entrar.
 
 **Arreglos**
-- **Música y la hora mundial del Reloj salían en blanco** en algunos equipos con la última actualización: ya se ven siempre.
+- **La hora mundial del Reloj salía en blanco** con la última actualización, y Música podía hacerlo: ya se ven siempre.
 - **Ajustes ▸ Accesibilidad**: con el puntero grande, las muestras ya no se salen de su tarjeta. **Vista previa**: el aviso de abajo se ensancha en vez de cambiar de tamaño de golpe.
+- **La hora es la misma en todas partes**: Notas, Fotos, Archivos, Vista rápida, Copias de seguridad, Correo, el Reloj, el turno de noche y los avisos del Calendario siguen tu formato de 12 o 24 horas.
+- **Mission Control** espera a tener el fondo desenfocado: en un equipo cargado abría con un color liso y el fondo salía de golpe.
+- **Sin aceleración gráfica** (VirtualBox), los paneles de vidrio ya no encogen unos píxeles cuando el sistema baja la calidad para ir más fluido.
 - Buscar en Ajustes nada más abrirlo, o abrir Música directamente en Canciones, podía dejar la ventana vacía.
 - Vista previa, Correo, Fotos y Copias de seguridad ya no dejan errores en el registro.
 - **La hora del bloqueo y del inicio de sesión** sigue tu formato de 12 o 24 horas (salía siempre en 24), y al cambiar de minuto se funde.

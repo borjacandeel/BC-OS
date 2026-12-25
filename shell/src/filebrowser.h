@@ -64,6 +64,7 @@ public:
     Q_INVOKABLE bool renameMany(const QStringList &paths, const QStringList &names);
     Q_INVOKABLE void restoreSort();                        // recupera el orden guardado y, desde ahí, lo recuerda
     Q_INVOKABLE int rowOf(const QString &path) const;
+    Q_INVOKABLE void hoursChanged();       // al cambiar entre 12 y 24 horas en Ajustes, las fechas se vuelven a escribir
     static QString whenText(const QDateTime &t, const QDate &today, bool h24);   // «hoy, 8:30 p. m.», «18 dic 2026, 6:21 p. m.»
     static QString sizeText(qint64 bytes, bool dir);                              // «407 bytes», «4 KB», «928,8 MB», «--»
     static QString classText(const QFileInfo &fi);
@@ -133,7 +134,7 @@ private:
     void applySort(const QString &key, bool desc, bool groups);
     QString sectionOf(const QFileInfo &fi) const;
     QString m_sort = QStringLiteral("nombre");
-    bool m_hidden = false, m_desc = false, m_groups = false, m_keepSort = false, m_h24 = false;
+    bool m_hidden = false, m_desc = false, m_groups = false, m_keepSort = false;
     QString m_path, m_filter, m_tagFilter;
     QString m_appliedTag;   // filtro de etiqueta con el que se cargó la lista (para no recargar si no cambia nada)
     bool m_available = false;

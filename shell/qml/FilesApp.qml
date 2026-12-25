@@ -26,6 +26,8 @@ AppWindow {
     property var picks: ({})
     property bool multi: false
     property int anchorRow: -1
+    readonly property bool hours24: Settings.clock24
+    onHours24Changed: Files.hoursChanged()
     readonly property int nPicked: Object.keys(picks).length
     function selPaths() { return subSel !== "" ? [subSel] : Object.keys(picks) }
     function pick(i, mods) {

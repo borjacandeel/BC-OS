@@ -12,6 +12,7 @@ mkdir -p "$HOME/Documentos" "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"; ec
       echo "ajustes-$p||--app settings --open $p"; done
   echo "vista-imagen||--app preview --open $HOME/Foto.jpg"; echo "vista-texto||--app preview --open $HOME/Documentos/Nota.txt"
   echo 'elegir||--app chooser --open {"mode":"open","folder":"'"$HOME"'"}'; echo 'guardar||--app chooser --open {"mode":"save","name":"Carta.txt","folder":"'"$HOME"'"}'
+  for v in list columns gallery; do echo "archivos-$v||--app files --open $v:$HOME/Documentos"; done; echo "archivos-recientes||--app files --open recientes"
   for d in evento-nuevo calendario-editar; do echo "$d|$d|--app calendar"; done
   for d in recordatorio-nuevo lista-nueva; do echo "$d|$d|--app reminders"; done
   for d in reloj-cronometro reloj-temporizador; do echo "$d|$d|--app clock"; done
@@ -30,6 +31,7 @@ ciudad|UiState.notifCenterOpen=true;UiState.cityEdit=true
 spotlight|UiState.spotlightOpen=true
 launchpad|UiState.launcherOpen=true
 mission|UiState.missionOpen=true
+mission-fondo|const t0=Date.now();UiState.missionOpen=true;mission.tChanged.connect(function(){if(mission.t>0&&!mission.primed&&Date.now()-t0<350)console.log("BAILA","Mission Control abre sin su fondo")})
 portapapeles|UiState.clipboardOpen=true
 emojis|UiState.emojiOpen=true
 asistente|UiState.assistantOpen=true
@@ -45,11 +47,16 @@ selector|UiState.switcherOpen=true
 bloqueo|UiState.locked=true
 bienvenida|UiState.welcomeOpen=true
 calidad|Render.setQuality("alto");Qt.createQmlObject('import QtQuick;import BCShell;Item{id:r;width:220;height:160;function im(){for(let n=0;n<g.children.length;++n){const c=g.children[n];if(String(c.source).startsWith("image://glass")&&c.visible)return c.width} return 0} Glass{id:g;anchors.fill:parent} Timer{interval:350;running:true;onTriggered:{const w=r.im();Render.setQuality("minimo");if(w<=220)console.log("ENCOGE: sin sombra que medir",w);else if(r.im()!==w)console.log("ENCOGE",w,r.im())}}}',contentItem)
+altura|Qt.createQmlObject('import QtQuick;import BCShell;Item{id:r;width:200;height:90;function py(f){return Math.round(f.now.mapToItem(r,0,0).y+f.now.baselineOffset)} function px(f){return Math.round(f.now.mapToItem(r,0,0).x)} TextFade{id:a;width:200;height:40;text:"uno";align:Text.AlignLeft;font.pixelSize:12} TextFade{id:b;width:200;height:40;text:"dos";font.pixelSize:12} property int ya;property int yb;property int xb;Timer{interval:60;running:true;onTriggered:{r.ya=r.py(a);r.yb=r.py(b);r.xb=r.px(b);a.text="dos";b.text="sod"}} Timer{interval:450;running:true;onTriggered:if(Math.abs(a.baselineOffset-r.py(a))>1||r.py(a)!==r.ya||r.py(b)!==r.yb||Math.abs(r.px(b)-r.xb)>2||r.px(a)!==0)console.log("BAILA",r.ya,r.py(a),r.yb,r.py(b),r.xb,r.px(b),r.px(a))}}', root)
+iconos|Qt.createQmlObject('import QtQuick;import BCShell;Item{width:60;height:30;Icon{id:a;size:20;name:"list-add-symbolic"} Icon{id:b;x:30;size:20;name:"accessories-notes"} Timer{interval:250;running:true;onTriggered:{a.name="";b.name=""}} Timer{interval:400;running:true;onTriggered:{a.name="edit-find-symbolic";b.name="application-pdf"}}}', root)
 J
+# «mission-fondo»: el gesto no empieza hasta tener las miniaturas y el fondo desenfocado
+# «iconos»: uno que se queda sin nombre no pide un dibujo que no existe
+# «altura»: un texto que cambia dentro de una caja más alta que él se queda a su altura
 # «calidad»: al bajar la calidad sola, el vidrio que se ve no encoge antes de tener su imagen nueva
 # Algo grande con contenido que sigue transparente cuando ya tendría que verse: una transición que se quedó a medias
 BLANCO='(function f(i) { if (i.opacity < 0.02 && i.visible && i.width > 250 && i.height > 150 && i.children.length > 0) console.log("EN BLANCO", i, i.width, i.height, i.children.length); for (let n = 0; n < i.children.length; ++n) f(i.children[n]) })(contentItem)'; export BLANCO
-MAL='EN BLANCO|ENCOGE|Failed to get image|qrc:/|is not a type|failed to load|ReferenceError|TypeError|Cannot (assign|override)|unavailable|loop detected|Unable to assign'; export MAL
+MAL='EN BLANCO|ENCOGE|BAILA|Failed to get image|qrc:/|is not a type|failed to load|ReferenceError|TypeError|Cannot (assign|override)|unavailable|loop detected|Unable to assign'; export MAL
 # El inicio de sesión, junto al escritorio: si no arranca, nadie puede entrar
 G="$(dirname "$1")/bc-greeter"; if [ -x "$G" ]; then
   ln "$G" "$T/bc-greeter" 2>/dev/null || cp "$G" "$T/bc-greeter"; G="$T/bc-greeter"

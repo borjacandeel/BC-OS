@@ -71,7 +71,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 0
             Text { anchors.right: parent.right; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 14
-                   text: bar.now.toLocaleTimeString(bar.loc, "HH:mm") }
+                   text: Theme.hour(bar.now.toLocaleTimeString(bar.loc, "HH:mm")) }
             Text { anchors.right: parent.right; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 12
                    text: bar.now.toLocaleDateString(bar.loc, "d/M/yyyy") }
         }

@@ -99,7 +99,7 @@ Rectangle {
             font.family: Theme.fontFamily
             font.pixelSize: 15
             text: bar.now.toLocaleDateString(bar.loc, Theme.dfmt("ddd d MMM")).replace(".", "")
-                  + "  " + bar.now.toLocaleTimeString(bar.loc, "HH:mm")
+                  + "  " + Theme.hour(bar.now.toLocaleTimeString(bar.loc, "HH:mm"))
         }
     }
 }

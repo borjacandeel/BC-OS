@@ -1,4 +1,5 @@
 #include "agenda.h"
+#include "bclocale.h"
 #include "ical.h"
 #include <QCoreApplication>
 #include <QDir>
@@ -455,7 +456,7 @@ static QString ahead(int min, const QDateTime &start, bool allDay) {
     const QLocale loc; const QDate today = QDate::currentDate(), d = start.date();
     const QString day = d == today ? Agenda::tr("hoy") : d == today.addDays(1) ? Agenda::tr("mañana") : loc.toString(d, QLocale::ShortFormat);
     if (allDay) return Agenda::tr("Todo el día") + ", " + day;
-    const QString at = loc.toString(start.time(), QLocale::ShortFormat);
+    const QString at = bcHour(start.time());
     if (min <= 0) return Agenda::tr("Ahora") + " · " + at;
     if (min < 60) return (min == 1 ? Agenda::tr("Dentro de 1 minuto") : Agenda::tr("Dentro de %1 minutos").arg(min)) + " · " + at;
     if (min < 1440 && min % 60 == 0) return (min == 60 ? Agenda::tr("Dentro de 1 hora") : Agenda::tr("Dentro de %1 horas").arg(min / 60)) + " · " + at;

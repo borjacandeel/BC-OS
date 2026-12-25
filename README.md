@@ -679,6 +679,28 @@ Comparación con los tiempos de macOS (fuentes públicas):
 60 Hz; se reproduce con `python3 tools/bench/curvas.py`. Banco de fotogramas reales del shell:
 `BC_PERF=tools/bench/fluidez.guion bc-shell` + `tools/bench/fluidez.py` (latencia, huecos y coste por fotograma).
 
+### Nada de golpe
+
+Un mismo recorrido por todo el sistema (50 guiones: ratón, teclado y menús en cada app y en el panel) dibujado a paso fijo, fotograma a
+fotograma, busca lo que cambia en uno solo (`tools/bench/golpes.py`). Cuenta los cambios secos y su fuerza (cuánto cambia la pantalla de golpe):
+
+| Dónde | Antes | Ahora |
+|---|---|---|
+| Archivos | 30 | 3 |
+| Calendario | 24 | 0 |
+| Notas y Recordatorios | 24 | 0 |
+| Fotos y Vista previa | 17 | 0 |
+| Correo y Contactos | 14 | 0 |
+| Música, Reloj, Calculadora y Contraseñas | 19 | 0 |
+| Monitor de Actividad | 20 | 4 (la gráfica, con datos nuevos) |
+| Aplicaciones (Launchpad) | 31 | 1 |
+| Spotlight | 9 | 7 (el cursor y tonos del vidrio) |
+| Centro de control, bloqueo, avisos y escritorio | 26 | 4 |
+| **Total** | **214** | **19** |
+| **Fuerza total** | 671 090 | 7 422 (**−99 %**) |
+
+Lo que queda no se distingue a simple vista. No se cuenta el indicador de espera, que gira a pasos como en macOS.
+
 ### Apps a 60 fps
 
 Peor parón de cada acción en una sesión real a 1920×1080, sin tarjeta gráfica y **con un cuarto de la potencia** de un núcleo doble

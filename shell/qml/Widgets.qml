@@ -19,7 +19,7 @@ Column {
 
     Card {
         height: 110
-        Text { anchors.horizontalCenter: parent.horizontalCenter; y: 12; text: w.now.toLocaleTimeString(w.loc, "HH:mm")
+        Text { anchors.horizontalCenter: parent.horizontalCenter; y: 12; text: Theme.hour(w.now.toLocaleTimeString(w.loc, "HH:mm"))
                color: Theme.white; font.family: Theme.displayFor(52); font.pixelSize: 48; font.letterSpacing: Theme.track(52); font.weight: Font.Light }
         Text { anchors.horizontalCenter: parent.horizontalCenter; y: 74; text: w.now.toLocaleDateString(w.loc, Theme.dfmt("dddd, d 'de' MMMM"))
                color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 14 }

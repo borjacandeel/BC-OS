@@ -176,7 +176,7 @@ void AppSettings::reload() {
     m_dockRecent = s.value("dockRecientes").toStringList();
     m_dockShowRecent = s.value("dockMostrarRecientes", true).toBool();
     m_missionGroup = s.value("missionAgrupar", false).toBool();
-    m_clock24 = s.value("reloj24", false).toBool();
+    m_clock24 = bcHours24 = s.value("reloj24", false).toBool();
     m_barPercent = s.value("barraPorcentaje", true).toBool();
     m_barSpotlight = s.value("barraSpotlight", true).toBool();
     m_barLayout = s.value("barraTeclado", true).toBool();

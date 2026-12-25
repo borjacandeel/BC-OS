@@ -145,7 +145,7 @@ QDateTime Backup::stamp(const QString &id) { return idRe().match(id).hasMatch() 
 QString Backup::when(const QString &id, const QDateTime &now0) {
     const QDateTime t = stamp(id), now = now0.isValid() ? now0 : QDateTime::currentDateTime();
     if (!t.isValid()) return {};
-    const QLocale l = bcLocale(); const QString h = l.toString(t.time(), QLocale::ShortFormat); const qint64 d = t.date().daysTo(now.date());
+    const QLocale l = bcLocale(); const QString h = bcHour(t.time()); const qint64 d = t.date().daysTo(now.date());
     if (d == 0) return tr("hoy, %1").arg(h);
     if (d == 1) return tr("ayer, %1").arg(h);
     return l.toString(t.date(), t.date().year() == now.date().year() ? tr("d 'de' MMMM") : tr("d 'de' MMMM 'de' yyyy")) + ", " + h;
@@ -296,12 +296,12 @@ QString Backup::pathOf(const QString &id, const QString &rel) const {
     return QDir::cleanPath(m_sources[m_source].toMap().value("dir").toString() + '/' + id + '/' + kInside + r);
 }
 QVariantList Backup::list(const QString &dir) {
-    QVariantList out; const QDate today = QDate::currentDate(); const bool h24 = bcLocale().timeFormat(QLocale::ShortFormat).contains('H');
+    QVariantList out; const QDate today = QDate::currentDate();
     QFileInfoList l = QDir(dir).entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot, QDir::NoSort);
     std::sort(l.begin(), l.end(), [](const QFileInfo &a, const QFileInfo &b) { return a.fileName().localeAwareCompare(b.fileName()) < 0; });
     out.reserve(l.size());
     for (const QFileInfo &f : std::as_const(l))
-        out << QVariantMap{{"name", f.fileName()}, {"path", f.absoluteFilePath()}, {"kind", FileBrowser::kindFor(f)}, {"dir", f.isDir()}, {"size", FileBrowser::sizeText(f.size(), f.isDir())}, {"when", FileBrowser::whenText(f.lastModified(), today, h24)}};
+        out << QVariantMap{{"name", f.fileName()}, {"path", f.absoluteFilePath()}, {"kind", FileBrowser::kindFor(f)}, {"dir", f.isDir()}, {"size", FileBrowser::sizeText(f.size(), f.isDir())}, {"when", FileBrowser::whenText(f.lastModified(), today, bcHours24)}};
     return out;
 }
 void Backup::ls(const QString &id, const QString &rel) {

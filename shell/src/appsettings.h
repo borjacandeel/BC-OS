@@ -1,4 +1,5 @@
 #pragma once
+#include "bclocale.h"
 #include <QObject>
 #include <QSettings>
 
@@ -132,7 +133,7 @@ public:
     bool clock24() const { return m_clock24; }
     QStringList hotCorners() const { return m_hot; }
     void setHotCorners(const QStringList &l) { if (l == m_hot || l.size() != 4) return; m_hot = l; store("esquinas", l); }
-    void setClock24(bool on) { if (on == m_clock24) return; m_clock24 = on; store("reloj24", on); syncHours(); }
+    void setClock24(bool on) { if (on == m_clock24) return; m_clock24 = bcHours24 = on; store("reloj24", on); syncHours(); }
     void setDockShowRecent(bool on);
     void setMissionGroup(bool on);
     void setSounds(bool on);

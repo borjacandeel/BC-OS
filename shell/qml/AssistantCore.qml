@@ -119,7 +119,7 @@ Item {
             if (Weather.city === "") return say(qsTr("Aún no sé de qué ciudad. Elígela en el widget de Tiempo del escritorio."))
             Weather.active = true; if (!Weather.ready) { Weather.refresh(true); return say(qsTr("No tengo datos del tiempo todavía. Prueba en unos segundos.")) }
             const wet = Weather.hours.filter(x => /rain|showers|storm|snow/.test(x.icon)), n = Weather.now
-            return say(r.lluvia ? (wet.length ? qsTr("Sí, se espera lluvia hacia las %1.").arg(new Date(wet[0].time).getHours() + ":00") : qsTr("No se espera lluvia en las próximas horas.")) : qsTr("%1 ° y %2 en %3.").arg(n.temp).arg(String(n.text).toLowerCase()).arg(Weather.city), "tiempo") }
+            return say(r.lluvia ? (wet.length ? qsTr("Sí, se espera lluvia hacia las %1.").arg(Theme.hour(two(new Date(wet[0].time).getHours()) + ":00")) : qsTr("No se espera lluvia en las próximas horas.")) : qsTr("%1 ° y %2 en %3.").arg(n.temp).arg(String(n.text).toLowerCase()).arg(Weather.city), "tiempo") }
         case "volumen": case "brillo": {
             const v = r.orden === "volumen", cur = v ? SystemStatus.volume : SystemStatus.brightness, name = v ? qsTr("Volumen") : qsTr("Brillo")
             if (v ? !SystemStatus.audioAvailable : !SystemStatus.hasBacklight) return say(v ? qsTr("Este equipo no tiene salida de sonido.") : qsTr("El brillo de esta pantalla no se puede cambiar desde aquí."))

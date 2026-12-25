@@ -622,11 +622,11 @@ QVariantList NotesStore::scan(const QString &dir) const {
         // Como Notas de macOS: hoy la hora, ayer «Ayer», esta semana el día, y si no la fecha corta
         const qint64 ago = m.date().daysTo(QDate::currentDate());
         QString date;
-        if (ago == 0) date = es.toString(m.time(), "H:mm");
+        if (ago == 0) date = bcHour(m.time());
         else if (ago == 1) date = QObject::tr("Ayer");
         else if (ago > 1 && ago < 7) { date = es.toString(m.date(), "dddd"); date[0] = date[0].toUpper(); }
         else date = es.toString(m.date(), "d/M/yy");
-        out.append(QVariantMap{{"id", fi.completeBaseName()}, {"title", title.left(80)}, {"snippet", snippet.left(80)}, {"date", date}, {"modified", m}});
+        out.append(QVariantMap{{"id", fi.completeBaseName()}, {"title", title.left(80)}, {"snippet", snippet.left(80)}, {"date", date}, {"hour", ago == 0 ? m.time().toString("HH:mm") : QString()}, {"modified", m}});
     }
     return out;
 }
@@ -876,7 +876,7 @@ QVariantList QuickTools::recentFiles(int max) {
                             : days < 30 ? tr("Últimos 30 días") : tr("Anteriores");
         out.append(QVariantMap{{"path", i.second}, {"name", fi.fileName()}, {"dir", fi.isDir()}, {"kind", FileBrowser::kindFor(fi)},
                                {"parent", QString(fi.absolutePath()).replace(home, "~")}, {"group", group},
-                               {"date", QLocale().toString(i.first, QLocale::ShortFormat)}});
+                               {"date", QLocale().toString(i.first.date(), QLocale::ShortFormat) + " " + bcHour(i.first.time())}});
         if (out.size() >= max) break;
     }
     return out;
@@ -1329,7 +1329,7 @@ QVariantList QuickTools::snapshots() {
         QFile f(d.filePath(id + "/paquetes.txt"));
         int n = 0;
         if (f.open(QIODevice::ReadOnly)) n = QString::fromUtf8(f.readAll()).count('\n');
-        out.append(QVariantMap{{"id", id}, {"fecha", t.isValid() ? QLocale().toString(t, QLocale::ShortFormat) : id}, {"paquetes", n}});
+        out.append(QVariantMap{{"id", id}, {"fecha", t.isValid() ? QLocale().toString(t.date(), QLocale::ShortFormat) + " " + bcHour(t.time()) : id}, {"paquetes", n}});
     }
     return out;
 }
@@ -1441,9 +1441,9 @@ QVariantMap QuickTools::fileInfo(const QString &path) const {
                       int n = 0; while (it.hasNext() && n++ < 20000) { it.next(); size += it.fileInfo().size(); } }
     const QLocale l;
     // «viernes, 25 de diciembre de 2026, 12:33»: sin segundos ni zona horaria, que partían la línea por la mitad de la hora
-    const auto when = [&](const QDateTime &t) { return QString("%1, %2").arg(l.toString(t.date(), QLocale::LongFormat), l.toString(t.time(), QLocale::ShortFormat)); };
+    const auto when = [&](const QDateTime &t) { return QString("%1, %2").arg(l.toString(t.date(), QLocale::LongFormat), bcHour(t.time())); };
     return {{"name", fi.fileName()}, {"dir", fi.isDir()}, {"path", QString(fi.absolutePath()).replace(QDir::homePath(), "~")},
-            {"size", FileBrowser::sizeText(size, false)}, {"modified", when(fi.lastModified())}, {"changed", QString("%1, %2").arg(l.toString(fi.lastModified().date(), "d MMM yyyy"), l.toString(fi.lastModified().time(), QLocale::ShortFormat))},
+            {"size", FileBrowser::sizeText(size, false)}, {"modified", when(fi.lastModified())}, {"changed", QString("%1, %2").arg(l.toString(fi.lastModified().date(), "d MMM yyyy"), bcHour(fi.lastModified().time()))},
             {"created", when(fi.birthTime().isValid() ? fi.birthTime() : fi.lastModified())},
             {"kind", fi.isDir() ? QObject::tr("Carpeta") : FileBrowser::classText(fi)}};
 }

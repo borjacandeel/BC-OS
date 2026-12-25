@@ -296,8 +296,8 @@ AppWindow {
         signal picked(string t)
         function by(n) { const p = time.split(":"), m = (((+p[0]) * 60 + (+p[1]) + n * 15) % 1440 + 1440) % 1440
                          picked(String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0")) }
-        width: 72; height: 24; radius: 6; color: Theme.tone(Qt.rgba(1, 1, 1, 0.08), "white"); border.width: 1; border.color: Theme.hairline
-        LabelF { x: 9; anchors.verticalCenter: parent.verticalCenter; text: ts.time; tabular: true }
+        width: Settings.clock24 ? 72 : 102; height: 24; radius: 6; color: Theme.tone(Qt.rgba(1, 1, 1, 0.08), "white"); border.width: 1; border.color: Theme.hairline
+        LabelF { x: 9; anchors.verticalCenter: parent.verticalCenter; text: Theme.hour(ts.time); tabular: true }
         Repeater {
             model: [1, -1]
             Rectangle {

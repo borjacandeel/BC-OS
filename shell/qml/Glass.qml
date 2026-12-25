@@ -31,9 +31,10 @@ Item {
     property string shownMaterial: ""
     function flip(n) {
         if (front === n) return
-        const m = material; if (Theme.turning || rewall || (shownMaterial !== "" && shownMaterial !== m && !moving && !resizing && !fresh)) { mixMs = Math.max(1, Theme.turning || rewall ? Theme.tSlower - 60 : Theme.tBase); mixGo.restart() }
+        const m = material; if (Theme.turning || rewall || (late && shownMaterial === "") || (shownMaterial !== "" && shownMaterial !== m && !moving && !resizing && !fresh)) { mixMs = Math.max(1, Theme.turning || rewall ? Theme.tSlower - 60 : Theme.tBase); mixGo.restart() }
         rewall = false; shownMaterial = m; front = n
     }
+    property bool late: false           // ya se está viendo: si el primer recorte llega ahora, entra fundido
     property bool leftOnly: false
     property bool glint: false          // brillo que sigue al puntero (botones y cápsulas de vidrio, Dock)
     readonly property real scrW: win && win.scrW !== undefined ? win.scrW : UiState.sw

@@ -211,7 +211,7 @@ QVariantMap Photos::at(int row) const {
     if (row < 0 || row >= m_view.size()) return {};
     const Photo &p = source()[m_view[row]]; const QDateTime t = QDateTime::fromSecsSinceEpoch(p.taken); const QLocale loc = bcLocale();
     QString day = loc.toString(t, bcEnglish() ? "dddd, MMMM d, yyyy" : "dddd, d 'de' MMMM 'de' yyyy"); day[0] = day[0].toUpper();
-    return {{"path", p.path}, {"name", QFileInfo(p.path).fileName()}, {"video", p.video}, {"fav", m_favs.contains(p.path)}, {"when", day}, {"hour", loc.toString(t.time(), bcEnglish() ? "h:mm AP" : "H:mm")},
+    return {{"path", p.path}, {"name", QFileInfo(p.path).fileName()}, {"video", p.video}, {"fav", m_favs.contains(p.path)}, {"when", day}, {"hour", t.time().toString("HH:mm")},
             {"w", p.w}, {"h", p.h}, {"stamp", p.mtime}, {"size", loc.formattedDataSize(p.size, 1, QLocale::DataSizeSIFormat)}, {"folder", QFileInfo(p.path).dir().dirName()}};
 }
 int Photos::rowOf(const QString &path) const { const QList<Photo> &l = source(); for (int i = 0; i < m_view.size(); ++i) if (l[m_view[i]].path == path) return i; return -1; }

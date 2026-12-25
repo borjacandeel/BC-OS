@@ -1,5 +1,6 @@
 // Copias de seguridad: el motor (bc-copias) con una carpeta como disco, y mirar y recuperar lo que deja
 #include "../src/backup.h"
+#include "../src/bclocale.h"
 #include <QDBusConnection>
 #include <QDBusMetaType>
 #include <QDBusVirtualObject>
@@ -78,9 +79,10 @@ private slots:
     }
     void fechas() {
         const QDateTime now(QDate(2026, 12, 24), QTime(20, 0));
+        QCOMPARE(Backup::when("2026-12-24 18.05.00", now), QString::fromUtf8("hoy, 6:05\u202fp.\u202fm.")); bcHours24 = true;
         QCOMPARE(Backup::when("2026-12-24 09.05.00", now), QString("hoy, 9:05")); QCOMPARE(Backup::when("2026-12-23 18.30.00", now), QString("ayer, 18:30"));
         QCOMPARE(Backup::when("2026-10-04 12.00.00", now), QString("4 de octubre, 12:00")); QCOMPARE(Backup::when("2025-10-04 12.00.00", now), QString("4 de octubre de 2025, 12:00"));
-        QVERIFY(Backup::when("cualquier cosa", now).isEmpty());
+        QVERIFY(Backup::when("cualquier cosa", now).isEmpty()); bcHours24 = false;
     }
     void buscarCambios() {
         Backup b; b.loadCopies(); QSignalSpy f(&b, &Backup::found);

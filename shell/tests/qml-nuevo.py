@@ -76,4 +76,11 @@ if gen:
         for f in sorted((S / 'qml').glob('*.qml')):
             r = subprocess.run([gen, '--only-bytecode', '-o', t + '/x.qmlc', str(f)], capture_output=True, text=True)
             if r.returncode: mal.append((r.stderr + r.stdout).strip())
+# La hora se escribe siempre con el formato elegido (12 o 24 h): bcHour() en C++, Theme.hour() en QML
+for f in sorted((S / 'src').glob('*.cpp')):
+    for n, l in enumerate(f.read_text().splitlines(), 1):
+        if re.search(r'[tT]ime\(\), *QLocale::ShortFormat|toString\([^)]*"[^"]*\b[Hh]:mm', l): mal.append(f'{f.name}:{n}: la hora, con bcHour()')
+for f in sorted((S / 'qml').glob('*.qml')):
+    for n, l in enumerate(f.read_text().splitlines(), 1):
+        if re.search(r'toLocale(Time)?String\([^;]*\b[Hh]{1,2}:mm(?! ?(ap|AP))', l) and 'Theme.hour(' not in l: mal.append(f'{f.name}:{n}: la hora, con Theme.hour()')
 print(*mal, sep='\n'); sys.exit(1 if mal else 0)
