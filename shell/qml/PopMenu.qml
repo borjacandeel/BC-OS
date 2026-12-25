@@ -11,7 +11,7 @@ Item {
     property var cb: null
     property point anchor: Qt.point(0, 0)
     property bool alignRight: false
-    property int edge: 0                // sombra de la ventana (win.sh)
+    property int edge: Window.window ? Window.window.sh || 0 : 0      // sombra de la ventana: el menú no sale del marco
     parent: Window.window ? Window.window.contentItem : null
     anchors.fill: parent; z: 900
     visible: menu.opacity > 0.01

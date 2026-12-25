@@ -20,6 +20,8 @@ Item {
     // Tamaño del contenido: el implícito del primer hijo, salvo que se fije
     property real contentWidth: inner.children.length ? inner.children[0].implicitWidth || inner.children[0].width : 0
     property real contentHeight: inner.children.length ? inner.children[0].implicitHeight || inner.children[0].height : 0
+    // Si no cabe en la ventana, la burbuja llega hasta el margen y lo de dentro se desplaza
+    readonly property real shownH: height > 0 ? Math.min(contentHeight, Math.max(80, height - 2 * margin - 2 * padding)) : contentHeight
     signal closed()
     function show(src) { if (src) source = src; place(); open = true }
     function hide() { if (open) { open = false; closed() } }
@@ -54,7 +56,7 @@ Item {
     Item {
         id: bubble
         width: pop.contentWidth + 2 * pop.padding
-        height: pop.contentHeight + 2 * pop.padding + pop.ah
+        height: pop.shownH + 2 * pop.padding + pop.ah
         // Si lo de dentro crece o encoge ya abierto (resultados, opciones), la burbuja le sigue sin saltos
         Behavior on width { enabled: pop.settled; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
         Behavior on height { enabled: pop.settled; NumberAnimation { id: tall; duration: Theme.tBase; easing: Theme.springSmooth } }
@@ -107,9 +109,10 @@ Item {
                 PathArc { x: sp.r; y: sp.t; radiusX: sp.r; radiusY: sp.r }
             }
         }
-        Item {
+        Flickable {
+            contentHeight: pop.contentHeight + 2 * pop.padding - 8; interactive: pop.contentHeight > pop.shownH + 1; boundsBehavior: Flickable.StopAtBounds
             // Recorta solo mientras cambia de alto (con aire alrededor, para el anillo de foco de los campos)
-            x: 4; y: (pop.below ? pop.ah : 0) + 4; width: bubble.width - 8; height: bubble.height - pop.ah - 8; clip: tall.running
+            x: 4; y: (pop.below ? pop.ah : 0) + 4; width: bubble.width - 8; height: bubble.height - pop.ah - 8; clip: tall.running || interactive
             FocusScope {
                 id: inner
                 x: pop.padding - 4; y: x
