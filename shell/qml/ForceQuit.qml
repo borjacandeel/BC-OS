@@ -59,7 +59,7 @@ Item {
                    text: qsTr("Si una aplicación no responde, selecciónala y haz clic en «Forzar salida». Se perderán los cambios sin guardar.") }
             Rectangle {
                 width: parent.width; height: Math.max(px(60), Math.min(px(260), fq.apps.length * px(34) + px(8))); radius: px(10)
-                color: Theme.dark ? Qt.rgba(0, 0, 0, 0.25) : Qt.rgba(1, 1, 1, 0.55); border.width: 1; border.color: Theme.separator; clip: true
+                color: Theme.tone(Qt.rgba(0, 0, 0, 0.25), Qt.rgba(1, 1, 1, 0.55)); border.width: 1; border.color: Theme.separator; clip: true
                 ListView {
                     id: lv; anchors.fill: parent; anchors.margins: px(4); model: fq.apps; spacing: 0
                     delegate: Rectangle {

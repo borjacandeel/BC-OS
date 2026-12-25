@@ -91,7 +91,7 @@ FileSheet {
         // Vista previa
         Rectangle {
             id: paperBox
-            width: 236; height: 318; radius: 10; color: Theme.dark ? Qt.rgba(0, 0, 0, 0.28) : Qt.rgba(0, 0, 0, 0.07)
+            width: 236; height: 318; radius: 10; color: Theme.tone(Qt.rgba(0, 0, 0, 0.28), Qt.rgba(0, 0, 0, 0.07))
             // Dos hojas: la de ahora se queda hasta que la otra está lista, y entonces se cruzan (antes se quedaba en blanco)
             property bool second: false
             property real mix: 1                 // la nueva aparece encima de la de antes, que se va cuando ya no se ve

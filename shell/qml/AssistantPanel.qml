@@ -86,7 +86,7 @@ Item {
                 Loader { active: !msg.yo && msg.tipo !== ""; width: parent.width; visible: active
                          sourceComponent: ({ grande: big, filas: rows, archivos: rows, cuenta: count, tiempo: weather, acciones: acts, ideas: ideas })[msg.tipo] || null }
             }
-            component Card: Rectangle { width: col.width; radius: ap.px(16); color: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.55); border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.05) }
+            component Card: Rectangle { width: col.width; radius: ap.px(16); color: Theme.tone(Qt.rgba(1, 1, 1, 0.08), Qt.rgba(1, 1, 1, 0.55)); border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.06), Qt.rgba(0, 0, 0, 0.05)) }
             component Pill: Rectangle {
                 property alias text: pt.text; signal clicked()
                 width: pt.implicitWidth + ap.px(24); height: ap.px(28); radius: height / 2; color: Qt.rgba(0.5, 0.5, 0.5, pm.pressed ? 0.42 : pm.containsMouse ? 0.3 : 0.2); Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
@@ -137,7 +137,7 @@ Item {
     // Campo
     Rectangle {
         x: ap.px(14); anchors.bottom: parent.bottom; anchors.bottomMargin: ap.px(14); width: parent.width - 2 * x; height: ap.px(38); radius: height / 2
-        color: Theme.dark ? Qt.rgba(0, 0, 0, 0.28) : Qt.rgba(1, 1, 1, 0.75); border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.08)
+        color: Theme.tone(Qt.rgba(0, 0, 0, 0.28), Qt.rgba(1, 1, 1, 0.75)); border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.12), Qt.rgba(0, 0, 0, 0.08))
         TextInput {
             id: field
             property int back: 0

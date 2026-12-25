@@ -41,7 +41,7 @@ Item {
         // La misma sombra de 9 trozos que las ventanas: suave y sin coste
         ShadowFrame { anchors.fill: parent; anchors.margins: -32 }
         Rectangle { anchors.fill: parent; anchors.margins: -1; radius: Theme.dialogRadius + 1; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.55 : 0.16) }
-        Rectangle { anchors.fill: parent; radius: Theme.dialogRadius; color: Theme.gg ? Theme.popupFill : Theme.windowFill; border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.08) }
+        Rectangle { anchors.fill: parent; radius: Theme.dialogRadius; color: Theme.gg ? Theme.popupFill : Theme.windowFill; border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.16), Qt.rgba(0, 0, 0, 0.08)) }
         Column {
             id: col
             x: 18; y: 18; width: parent.width - 36; spacing: 0
@@ -84,8 +84,8 @@ Item {
                    color: bad ? Theme.red : Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 } }
             Desplegable { open: !d.finger && !d.ok; cut: false
             Rectangle {
-                width: parent.width; height: 28; radius: 8; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : "white"
-                border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.12)
+                width: parent.width; height: 28; radius: 8; color: Theme.tone(Qt.rgba(1, 1, 1, 0.08), "white")
+                border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.12), Qt.rgba(0, 0, 0, 0.12))
                 FieldInset { radius: parent.radius; focused: pw.activeFocus }
                 TextInput {
                     id: pw; x: 10; width: parent.width - 40; anchors.verticalCenter: parent.verticalCenter; clip: true; focus: true; enabled: !d.ok

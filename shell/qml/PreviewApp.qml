@@ -194,7 +194,7 @@ AppWindow {
         }
         Rectangle {
             visible: win.info && (win.info.kind === "texto" || win.info.kind === "codigo")
-            anchors.centerIn: parent; width: Math.min(parent.width - 60, 760); height: parent.height - 40; color: Theme.dark ? "#2A2A2C" : "#FFFFFD"; radius: 4
+            anchors.centerIn: parent; width: Math.min(parent.width - 60, 760); height: parent.height - 40; color: Theme.tone("#2A2A2C", "#FFFFFD"); radius: 4
             // Hoja de papel iluminada: sombra en dos capas (contacto y difusa) y un leve degradado de luz de arriba abajo
             Rectangle { z: -1; anchors.fill: parent; anchors.margins: -1; anchors.topMargin: 1; anchors.bottomMargin: -2; radius: 6; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.45 : 0.14) }
             Rectangle { z: -2; anchors.fill: parent; anchors.margins: -6; anchors.topMargin: 0; anchors.bottomMargin: -12; radius: 10; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.22 : 0.06) }
@@ -204,7 +204,7 @@ AppWindow {
             LongText { id: page; anchors.fill: parent; anchors.margins: 24; focus: visible
                        text: parent.visible && win.info ? Files.textPreview(win.info.path, 1000000) : "" }
             OverlayScroll { flick: page }
-            EdgeFade { flick: page; color: Theme.dark ? "#2A2A2C" : "#FFFFFD" }
+            EdgeFade { flick: page; color: Theme.tone("#2A2A2C", "#FFFFFD") }
         }
         EmptyState { visible: win.index < 0; anchors.centerIn: parent; icon: "folder-pictures-symbolic"; title: qsTr("No hay imágenes en esta carpeta") }
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; enabled: img.visible
@@ -232,7 +232,7 @@ AppWindow {
     Item {
         z: -2; x: view.x; width: view.width; height: view.height; clip: true
         Rectangle { x: win.sideT > 0 ? -Theme.radiusWindow : 0; y: -Theme.radiusWindow; width: parent.width - x; height: parent.height - y
-                    radius: Theme.radiusWindow; color: Theme.dark ? "#1C1C1E" : "#ECECEE" }
+                    radius: Theme.radiusWindow; color: Theme.tone("#1C1C1E", "#ECECEE") }
     }
     // Pellizco en el trackpad o en la pantalla táctil: la imagen crece bajo los dedos; por debajo de su tamaño ajustado, vuelve
     Item {

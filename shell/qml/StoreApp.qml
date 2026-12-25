@@ -127,7 +127,7 @@ AppWindow {
                 property string label
                 width: parent ? parent.width : 200; height: 32; radius: 8
                 readonly property bool on: win.section === sec
-                color: on ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.13) : Qt.rgba(0, 0, 0, 0.08)) : sm.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.14) : Theme.clear
+                color: on ? Theme.tone(Qt.rgba(1, 1, 1, 0.13), Qt.rgba(0, 0, 0, 0.08)) : sm.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.14) : Theme.clear
                 Behavior on color { ColorAnimation { duration: Theme.tFast } }
                 Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: si.icon; size: 18; color: win.active ? Theme.accentText : Theme.textSecondary }
                 Text { x: 36; width: parent.width - 44; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: si.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
@@ -168,7 +168,7 @@ AppWindow {
         property real t: installed ? 1 : 0          // de «Obtener» a «Quitar»: uno se funde en el otro y la cápsula cambia de ancho
         Behavior on t { enabled: live.running; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
         width: Math.round(Math.max(72, g0.implicitWidth + 28) * (1 - t) + Math.max(72, g1.implicitWidth + 28) * t); height: 26; radius: 13
-        color: onBanner ? Qt.rgba(1, 1, 1, 0.92) : Theme.lightUi ? (gbM.containsMouse ? "#E2E2E5" : "#EEEEF0") : Qt.rgba(1, 1, 1, gbM.containsMouse ? 0.18 : 0.12)
+        color: onBanner ? Qt.rgba(1, 1, 1, 0.92) : Theme.gg ? Theme.tone(Qt.rgba(1, 1, 1, gbM.containsMouse ? 0.18 : 0.12), gbM.containsMouse ? "#E2E2E5" : "#EEEEF0") : Qt.rgba(1, 1, 1, gbM.containsMouse ? 0.18 : 0.12)
         Behavior on color { ColorAnimation { duration: Theme.tFast } }
         opacity: win.working ? 0.5 : 1
         Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
@@ -334,7 +334,7 @@ AppWindow {
                 property real t: Store.log !== "" ? 1 : 0
                 Behavior on t { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
                 visible: t > 0; opacity: t
-                width: parent.width; height: Math.round(220 * t); radius: 10; color: Theme.dark ? Qt.rgba(0, 0, 0, 0.35) : "#F2F2F4"; clip: true
+                width: parent.width; height: Math.round(220 * t); radius: 10; color: Theme.tone(Qt.rgba(0, 0, 0, 0.35), "#F2F2F4"); clip: true
                 Flickable {
                     id: lf; anchors.fill: parent; anchors.margins: 10; contentHeight: logText.height; clip: true
                     onContentHeightChanged: contentY = Math.max(0, contentHeight - height)

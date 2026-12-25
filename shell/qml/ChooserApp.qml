@@ -117,7 +117,7 @@ AppWindow {
         property string target
         x: 10; width: win.sideW - 20; height: 32; radius: 8
         readonly property bool on: win.dest === target
-        color: on ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.13) : Qt.rgba(0, 0, 0, 0.08)) : ph.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.14) : Theme.clear
+        color: on ? Theme.tone(Qt.rgba(1, 1, 1, 0.13), Qt.rgba(0, 0, 0, 0.08)) : ph.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.14) : Theme.clear
         Behavior on color { ColorAnimation { duration: Theme.tFast } }
         Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: pl.icon; size: 18; color: win.active ? Theme.accentText : Theme.textSecondary }
         Text { x: 36; width: parent.width - 44; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: pl.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
@@ -142,8 +142,8 @@ AppWindow {
         FontMetrics { id: popFm; font.family: Theme.fontFamily; font.pixelSize: 13 }
         readonly property real natural: { let w = 0; for (const it of items) w = Math.max(w, popFm.advanceWidth(it.text)); return w }
         width: Math.max(180, natural + 66); height: popCol.height + 10; radius: 10
-        color: Theme.dark ? Qt.rgba(0.17, 0.17, 0.19, 0.97) : Qt.rgba(0.98, 0.98, 0.99, 0.97)
-        border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.11) : Qt.rgba(0, 0, 0, 0.1)
+        color: Theme.tone(Qt.rgba(0.17, 0.17, 0.19, 0.97), Qt.rgba(0.98, 0.98, 0.99, 0.97))
+        border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.11), Qt.rgba(0, 0, 0, 0.1))
         z: 50
         Rectangle { z: -1; anchors.fill: parent; anchors.margins: -1; anchors.topMargin: 3; radius: parent.radius + 1; color: Qt.rgba(0, 0, 0, 0.18) }
         scale: up ? 1 : 0.96
@@ -273,7 +273,7 @@ AppWindow {
                     Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Guardar como:"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
                     Rectangle {
                         width: Math.min(320, main.width - 160); height: 26; radius: 6; color: Theme.lightUi ? "white" : Qt.rgba(1, 1, 1, 0.08)
-                        border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.11) : Qt.rgba(0, 0, 0, 0.12)
+                        border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.11), Qt.rgba(0, 0, 0, 0.12))
                         FieldInset { radius: parent.radius; focused: nameField.activeFocus }
                         TextInput {
                             id: nameField
@@ -315,7 +315,7 @@ AppWindow {
                         readonly property bool on: win.sel.indexOf(filePath) >= 0
                         opacity: ok ? 1 : 0.4
                         Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
-                        Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: 2; width: 74; height: 64; radius: 8; color: cell.on ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.13) : Qt.rgba(0, 0, 0, 0.08)) : Theme.clear
+                        Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: 2; width: 74; height: 64; radius: 8; color: cell.on ? Theme.tone(Qt.rgba(1, 1, 1, 0.13), Qt.rgba(0, 0, 0, 0.08)) : Theme.clear
                                     Behavior on color { ColorAnimation { duration: Theme.tPress } } }
                         FileGlyph { visible: cell.kind !== "imagen" || thumb.opacity < 1; opacity: cell.kind !== "imagen" ? 1 : 1 - thumb.opacity; kind: cell.kind; path: cell.filePath; anchors.horizontalCenter: parent.horizontalCenter; y: 6; width: 66; height: 54 }
                         Rectangle { visible: opacity > 0; opacity: thumb.opacity; anchors.centerIn: thumb; width: thumb.paintedWidth + 4; height: thumb.paintedHeight + 4; color: "white"; radius: 2
@@ -368,7 +368,7 @@ AppWindow {
                             readonly property bool ok: win.allowed(kind, name)
                             readonly property bool on: win.sel.indexOf(filePath) >= 0
                             width: list.width; height: 26; radius: 6
-                            color: on ? Theme.accent : index % 2 ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.03) : Qt.rgba(0, 0, 0, 0.025)) : Theme.clear
+                            color: on ? Theme.accent : index % 2 ? Theme.tone(Qt.rgba(1, 1, 1, 0.03), Qt.rgba(0, 0, 0, 0.025)) : Theme.clear
                             Behavior on color { ColorAnimation { duration: Theme.tPress } }
                             readonly property color ink: on ? "white" : Theme.textPrimary
                             Row {

@@ -163,14 +163,14 @@ Item {
             Behavior on opacity { NumberAnimation { duration: Theme.tPress } }
             x: cell.row ? 0 : Math.round((cell.width - width) / 2); y: cell.row ? 0 : -px(5)
             width: cell.row ? cell.width : px(100); height: cell.row ? cell.height : px(97); radius: px(cell.row ? 8 : 16)
-            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.09)
+            color: Theme.tone(Qt.rgba(1, 1, 1, 0.16), Qt.rgba(0, 0, 0, 0.09))
         }
         // Al pasar una app por encima, aparece el fondo de carpeta (como macOS). Lo que casi nunca se ve (este fondo, la
         // cuadrícula de carpeta, ✕, icono vivo) solo se crea si hace falta: abrir con 35 apps lo creaba todo 35 veces
         Loader { active: lp.dragApp !== null; anchors.centerIn: ic; sourceComponent: Rectangle {
             visible: opacity > 0
             width: ic.width + px(12); height: width; radius: px(18)
-            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.10)
+            color: Theme.tone(Qt.rgba(1, 1, 1, 0.22), Qt.rgba(0, 0, 0, 0.10))
             opacity: cell.dropHere && !cell.isFolder ? 1 : 0; scale: cell.dropHere ? 1.12 : 0.9
             Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
             Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSnappy } }
@@ -198,8 +198,8 @@ Item {
             // Carpeta: cuadro translúcido con hasta 9 iconos en miniatura (3×3)
             Loader { active: cell.isFolder; anchors.fill: parent; sourceComponent: Rectangle {
                 radius: Math.round(width * 0.24)
-                color: Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(1, 1, 1, 0.6)
-                border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.06)
+                color: Theme.tone(Qt.rgba(1, 1, 1, 0.24), Qt.rgba(1, 1, 1, 0.6))
+                border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.14), Qt.rgba(0, 0, 0, 0.06))
                 Grid {
                     x: px(cell.row ? 3 : 6); y: x; columns: 3; spacing: px(cell.row ? 1 : 2)
                     Repeater {
@@ -329,7 +329,7 @@ Item {
                                    AppCell { required property var modelData; required property int index
                                              width: Math.floor(px(787.5) / 7); height: px(102); suggestion: true; pos: index; entry: ({ kind: "app", app: modelData, name: modelData.name }) } }
                     }
-                    Rectangle { visible: lp.showSuggested; x: px(1); y: px(111); width: px(787); height: 1; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.14) }
+                    Rectangle { visible: lp.showSuggested; x: px(1); y: px(111); width: px(787); height: 1; color: Theme.tone(Qt.rgba(1, 1, 1, 0.22), Qt.rgba(0, 0, 0, 0.14)) }
                 }
                 footer: Item { width: 1; height: px(14) }
                 delegate: AppCell { required property string k; required property int index
@@ -369,7 +369,7 @@ Item {
                             // La que asoma por el borde se desvanece (como macOS)
                             readonly property real over: parent.x + width - chipsFlick.contentX - chipsFlick.width + px(8)
                             opacity: over > 0 ? Math.max(0.25, 1 - over / Math.max(1, width)) : 1
-                            color: on ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(0, 0, 0, 0.16))
+                            color: on ? Theme.tone(Qt.rgba(1, 1, 1, 0.30), Qt.rgba(0, 0, 0, 0.16))
                                       : (Theme.dark ? Qt.rgba(1, 1, 1, cm.containsMouse ? 0.17 : 0.09) : Qt.rgba(0, 0, 0, cm.containsMouse ? 0.09 : 0.05))
                             Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
                             Text { id: ct; anchors.centerIn: parent; text: chip.modelData.t; color: Theme.label; opacity: chip.on ? 1 : 0.82

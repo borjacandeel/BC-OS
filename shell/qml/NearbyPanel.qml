@@ -29,7 +29,7 @@ Item {
         width: 460; height: 430; anchors.horizontalCenter: parent.horizontalCenter; y: Math.round((parent.height - height) * 0.42 + (1 - t) * 14); opacity: t
         ShadowFrame { anchors.fill: parent; anchors.margins: -32 }
         Rectangle { anchors.fill: parent; anchors.margins: -1; radius: Theme.dialogRadius + 1; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.5 : 0.14) }
-        Rectangle { anchors.fill: parent; radius: Theme.dialogRadius; color: Theme.popupFill; border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0.6) }
+        Rectangle { anchors.fill: parent; radius: Theme.dialogRadius; color: Theme.popupFill; border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.14), Qt.rgba(1, 1, 1, 0.6)) }
         MouseArea { anchors.fill: parent }
         Text { x: 22; y: 18; text: qsTr("Envío cercano"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 17; font.weight: Font.Bold }
         Text { x: 22; y: 41; width: parent.width - 80; elide: Text.ElideMiddle; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12
@@ -78,7 +78,7 @@ Item {
                     Behavior on scale { NumberAnimation { duration: Theme.tSlower; easing: Theme.springBouncy } }
                     Item {
                         id: bub; width: 58; height: 58; anchors.horizontalCenter: parent.horizontalCenter
-                        Rectangle { anchors.fill: parent; anchors.margins: 4; radius: 24; color: dv.s === "hecho" ? Theme.green : dm.pressed ? Theme.fillHover : Theme.dark ? "#48484C" : "#D9DADF"; Behavior on color { ColorAnimation { duration: Theme.tBase } }
+                        Rectangle { anchors.fill: parent; anchors.margins: 4; radius: 24; color: dv.s === "hecho" ? Theme.green : dm.pressed ? Theme.fillHover : Theme.tone("#48484C", "#D9DADF"); Behavior on color { ColorAnimation { duration: Theme.tBase } }
                                     Icon { anchors.centerIn: parent; size: 26; color: dv.s === "hecho" ? "white" : Theme.textPrimary
                                            name: dv.s === "hecho" ? "object-select-symbolic" : dv.modelData.type === "mobile" ? "phone-fill-symbolic" : dv.modelData.type === "laptop" ? "laptop-fill-symbolic" : "computer-symbolic" } }
                         Canvas {

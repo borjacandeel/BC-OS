@@ -35,7 +35,7 @@ Row {
     Rectangle {
         width: st.fieldWidth; height: 24; radius: 6
         color: Theme.lightUi ? "white" : Qt.rgba(1, 1, 1, 0.08)
-        border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.11) : Qt.rgba(0, 0, 0, 0.12)
+        border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.11), Qt.rgba(0, 0, 0, 0.12))
         FieldInset { radius: parent.radius; focused: field.activeFocus }
         TextInput {
             id: field

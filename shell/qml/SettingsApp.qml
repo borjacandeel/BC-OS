@@ -401,7 +401,7 @@ AppWindow {
         property int size: 20
         readonly property real k: size / 20
         width: size; height: size; radius: size * 0.27
-        color: Theme.dark ? "#121214" : "#1B1B1D"
+        color: Theme.tone("#121214", "#1B1B1D")
         border.width: Theme.dark ? 1 : 0; border.color: Qt.rgba(1, 1, 1, 0.09)
         Icon { visible: !st.m.g; anchors.centerIn: parent; name: st.m.icon || ""; size: Math.round(16 * st.k); color: st.m.c || win.grey }
         // Aspecto: círculo con media luna; Fondo: flor de ocho pétalos; Fecha y hora: reloj; Escritorio y Dock: pantalla con Dock
@@ -466,7 +466,7 @@ AppWindow {
         SidebarGlass { anchors.fill: parent; anchors.topMargin: -win.titlebarHeight; active: win.active; z: -1 }
         // Búsqueda
         Rectangle {
-            x: 9; y: 9; width: parent.width - 20; height: 28; radius: 14; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(1, 1, 1, 0.45)
+            x: 9; y: 9; width: parent.width - 20; height: 28; radius: 14; color: Theme.tone(Qt.rgba(1, 1, 1, 0.10), Qt.rgba(1, 1, 1, 0.45))
             border.width: 1; border.color: Theme.lightUi ? Qt.rgba(0, 0, 0, 0.13) : Qt.rgba(1, 1, 1, 0.14)
             Icon { x: 8; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 15; color: Theme.textSecondary }
             FieldInset { radius: parent.radius; focused: q.activeFocus }   // hundido y anillo de foco, como macOS
@@ -641,7 +641,7 @@ AppWindow {
                             readonly property color ink: Theme.dark ? "white" : Theme.ink
                             y: 8; height: 36; radius: 18
                             color: Theme.dark ? Qt.rgba(0.10, 0.10, 0.15, 0.30 + 0.60 * Settings.glassTint) : Qt.rgba(1, 1, 1, 0.18 + 0.62 * Settings.glassTint)
-                            border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(1, 1, 1, 0.7)
+                            border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.28), Qt.rgba(1, 1, 1, 0.7))
                         }
                         Pill { x: 8; width: 74
                                Icon { x: 11; anchors.verticalCenter: parent.verticalCenter; name: "document-send-symbolic"; size: 18; color: parent.ink }
@@ -653,7 +653,7 @@ AppWindow {
                                Text { x: 31; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Buscar"); color: parent.ink; opacity: 0.6; font.family: Theme.fontFamily; font.pixelSize: 13 } }
                         Rectangle { x: parent.width - 14; y: 54; width: 10; height: 21; radius: 5; color: Qt.rgba(0, 0, 0, 0.55) }
                         Item { anchors.bottom: parent.bottom; width: parent.width; height: 28; clip: true
-                               Rectangle { y: -30; width: parent.width; height: 58; radius: 12; color: Theme.dark ? "#1E1E21" : "#E6DFD8" }
+                               Rectangle { y: -30; width: parent.width; height: 58; radius: 12; color: Theme.tone("#1E1E21", "#E6DFD8") }
                                Text { x: 16; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Bienvenido a BC OS"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.Bold } }
                     }
                     GSlider { anchors.right: parent.right; anchors.rightMargin: 34; y: 201; width: 219; dots: 3
@@ -1626,7 +1626,7 @@ AppWindow {
                 Label { x: 14; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Pista de la contraseña") }
                 Rectangle {
                     anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
-                    width: Math.min(260, parent.width * 0.5); height: 28; radius: 8; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : "white"
+                    width: Math.min(260, parent.width * 0.5); height: 28; radius: 8; color: Theme.tone(Qt.rgba(1, 1, 1, 0.08), "white")
                     border.width: 1; border.color: hintIn.activeFocus ? Theme.accent : Theme.separator
                     TextInput {
                         cursorDelegate: TextCursor {}
@@ -1810,7 +1810,7 @@ AppWindow {
                     width: parent.width; height: 176
                     Item {
                         width: 76; height: 76; anchors.horizontalCenter: parent.horizontalCenter; y: 16
-                        Icon { anchors.fill: parent; name: "fingerprint-symbolic"; size: 76; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.15) }
+                        Icon { anchors.fill: parent; name: "fingerprint-symbolic"; size: 76; color: Theme.tone(Qt.rgba(1, 1, 1, 0.18), Qt.rgba(0, 0, 0, 0.15)) }
                         Item { anchors.bottom: parent.bottom; width: 76; clip: true; height: 76 * Fingerprints.done / Math.max(1, Fingerprints.stages); Behavior on height { NumberAnimation { duration: Theme.tSlower; easing: Theme.springSmooth } }
                                Icon { anchors.bottom: parent.bottom; width: 76; height: 76; name: "fingerprint-symbolic"; size: 76; color: Theme.pink } }
                     }
@@ -1878,7 +1878,7 @@ AppWindow {
                     Label { anchors.right: parent.right; anchors.rightMargin: 10; y: 12; color: Theme.textSecondary
                             text: qsTr("%1 usados de %2").arg(Monitor.formatBytes(Monitor.diskUsed)).arg(Monitor.formatBytes(Monitor.diskTotal)) }
                     Rectangle {
-                        x: 10; y: 38; width: parent.width - 20; height: 22; radius: 6; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08)
+                        x: 10; y: 38; width: parent.width - 20; height: 22; radius: 6; color: Theme.tone(Qt.rgba(1, 1, 1, 0.10), Qt.rgba(0, 0, 0, 0.08))
                         Keyed { id: kDisk; list: disk.list; key: "k" }
                         Row { x: 2; y: 2; spacing: 1
                               move: Transition { NumberAnimation { property: "x"; duration: Theme.tSlower; easing: Theme.springSmooth } }

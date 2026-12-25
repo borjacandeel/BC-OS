@@ -545,7 +545,7 @@ AppWindow {
                     clip: true
                     Rectangle { id: pill; visible: opacity > 0; opacity: win.tabs.length > 1 ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                                 property bool hop: true; property real at: win.tab; x: 2 + (at + (tabCap.lead ? tabCap.gap : 0)) * tabCap.each; y: 2; width: tabCap.each; height: 24; radius: 12
-                                color: Theme.dark ? Qt.rgba(1, 1, 1, 0.13) : "white"; border.width: Theme.dark ? 0 : 1; border.color: Qt.rgba(0, 0, 0, 0.06)
+                                color: Theme.tone(Qt.rgba(1, 1, 1, 0.13), "white"); border.width: Theme.dark ? 0 : 1; border.color: Qt.rgba(0, 0, 0, 0.06)
                                 Behavior on at { enabled: pill.hop; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } } }
                     Repeater {
                         model: win.tabs.length
@@ -664,7 +664,7 @@ AppWindow {
                         GridView.onReused: fade = 1
                         opacity: fade * (win.movedPath === cell.filePath ? 0 : win.drag && win.drag.path === cell.filePath ? 0.45 : cell.name[0] === "." ? 0.55 : 1)
                         Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: 2; width: 76; height: 72; radius: 8
-                                    color: win.dropItem === cell && !win.blink ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22) : cell.on ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.13) : Qt.rgba(0, 0, 0, 0.08)) : Theme.clear
+                                    color: win.dropItem === cell && !win.blink ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22) : cell.on ? Theme.tone(Qt.rgba(1, 1, 1, 0.13), Qt.rgba(0, 0, 0, 0.08)) : Theme.clear
                                     Behavior on color { ColorAnimation { duration: Theme.tPress } }
                                     border.width: win.dropItem === cell && !win.blink ? 1.5 : 0; border.color: Theme.accent }
                         FileGlyph { visible: cell.kind !== "imagen" || thumb.opacity < 1; opacity: cell.kind !== "imagen" ? 1 : 1 - thumb.opacity; kind: cell.kind; path: cell.filePath; anchors.horizontalCenter: parent.horizontalCenter; y: 6; width: 64; height: 64 }
@@ -746,7 +746,7 @@ AppWindow {
                             Repeater {
                                 model: Files.groups ? 0 : Math.max(0, Math.ceil(list.height / 40) + 2)
                                 Rectangle { required property int index
-                                            y: 20 + index * 40; width: list.width; height: 20; radius: 6; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.055) : Qt.rgba(0, 0, 0, 0.04)
+                                            y: 20 + index * 40; width: list.width; height: 20; radius: 6; color: Theme.tone(Qt.rgba(1, 1, 1, 0.055), Qt.rgba(0, 0, 0, 0.04))
                                             visible: parent.y + y >= list.originY && parent.y + y < list.originY + list.contentHeight - 10 }
                             }
                         }

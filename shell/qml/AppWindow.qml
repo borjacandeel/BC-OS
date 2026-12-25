@@ -146,7 +146,7 @@ Window {
         color: Theme.gg && !win.active ? Theme.windowBgInactive : Theme.windowFill
         border.width: 1
         // Mezclado con el fondo: en Qt 6.12 el relleno no llega bajo el borde y uno translúcido dejaba ver el escritorio
-        border.color: Qt.tint(color, Settings.increaseContrast ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.6) : Qt.rgba(0, 0, 0, 0.55)) : Theme.gg ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.16)) : Theme.hairline)
+        border.color: Qt.tint(color, Settings.increaseContrast ? Theme.tone(Qt.rgba(1, 1, 1, 0.6), Qt.rgba(0, 0, 0, 0.55)) : Theme.gg ? Theme.tone(Qt.rgba(1, 1, 1, 0.14), Qt.rgba(0, 0, 0, 0.16)) : Theme.hairline)
         Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
         clip: true
         // Por software se abre solo con fundido: escalar toda la ventana en cada fotograma cuesta mucha CPU
@@ -225,7 +225,7 @@ Window {
             z: 1; x: frame.fs ? 0 : win.sidebarWidth; y: titlebar.y + titlebar.height; width: parent.width - x - 1; height: 8   // −1: sin tapar el filo derecho; 8: lo que queda quieto debajo empieza ahí
             opacity: frame.fs && !frame.reveal ? 0 : 1 - win.veil
             // Línea finísima bajo la barra, solo sobre el contenido (macOS 27)
-            Line { width: parent.width; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.05) : "#E5E5E5" }
+            Line { width: parent.width; color: Theme.tone(Qt.rgba(1, 1, 1, 0.05), "#E5E5E5") }
             gradient: Gradient {
                 GradientStop { position: 0.0; color: Qt.rgba(frame.color.r, frame.color.g, frame.color.b, 0.85) }
                 GradientStop { position: 1.0; color: Qt.rgba(frame.color.r, frame.color.g, frame.color.b, 0) }

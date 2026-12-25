@@ -21,7 +21,7 @@ Rectangle {
         readonly property Item seg: s.idx >= 0 && rep.count > s.idx ? rep.itemAt(s.idx) : null
         visible: !!seg
         x: seg ? row.x + seg.x : 0; width: seg ? seg.width : 0; y: 3; height: parent.height - 6; radius: height / 2
-        color: s.dark ? Qt.rgba(1, 1, 1, 0.13) : "white"
+        color: s.dark === Theme.dark ? Theme.tone(Qt.rgba(1, 1, 1, 0.13), "white") : s.dark ? Qt.rgba(1, 1, 1, 0.13) : "white"
         border.width: s.dark ? 0 : 1; border.color: Qt.rgba(0, 0, 0, 0.06)
         Behavior on x { enabled: s.visible; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
         Behavior on width { enabled: s.visible; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }

@@ -27,7 +27,7 @@ Item {
         width: 560; height: body.height + 48; anchors.horizontalCenter: parent.horizontalCenter; y: Math.round((parent.height - height) * 0.45 + (1 - t) * 18); opacity: t
         ShadowFrame { anchors.fill: parent; anchors.margins: -32 }
         Rectangle { anchors.fill: parent; anchors.margins: -1; radius: Theme.dialogRadius + 1; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.5 : 0.14) }
-        Rectangle { anchors.fill: parent; radius: Theme.dialogRadius; color: Theme.popupFill; border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0.6) }
+        Rectangle { anchors.fill: parent; radius: Theme.dialogRadius; color: Theme.popupFill; border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.14), Qt.rgba(1, 1, 1, 0.6)) }
         Column {
             id: body
             y: 30; width: parent.width; spacing: 0

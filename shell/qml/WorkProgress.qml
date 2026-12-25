@@ -28,7 +28,7 @@ Item {
         }
         Rectangle {
             width: parent.width; height: Theme.px(6); radius: height / 2
-            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.10)
+            color: Theme.tone(Qt.rgba(1, 1, 1, 0.14), Qt.rgba(0, 0, 0, 0.10))
             Rectangle {
                 id: bar
                 property real shown: wp.demo ? 0.42 : wp.model ? wp.model.workProgress : 0

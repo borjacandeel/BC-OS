@@ -48,7 +48,7 @@ Item {
         Rectangle {   // nombre al pasar el puntero, como macOS
             opacity: ma.containsMouse ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
             anchors.horizontalCenter: parent.horizontalCenter; y: -height - sp.px(8)
-            width: tt.implicitWidth + sp.px(16); height: sp.px(24); radius: sp.px(6); color: Theme.dark ? "#2A2A30" : "#FFFFFF"
+            width: tt.implicitWidth + sp.px(16); height: sp.px(24); radius: sp.px(6); color: Theme.tone("#2A2A30", "#FFFFFF")
             border.width: 1; border.color: Theme.separator
             Text { id: tt; anchors.centerIn: parent; text: mb.tip; color: Theme.label; font.family: Theme.font; font.pixelSize: sp.px(11) }
         }

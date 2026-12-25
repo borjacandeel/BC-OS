@@ -16,7 +16,7 @@ Rectangle {
     visible: path !== "" && parent !== null
     z: 5
     width: Math.max(Math.min(60, maxW), minW, Math.min(maxW, input.contentWidth + 14)); height: 21; radius: 4
-    color: Theme.dark ? "#1E1E1E" : "white"; border.width: 2; border.color: Theme.accent
+    color: Theme.tone("#1E1E1E", "white"); border.width: 2; border.color: Theme.accent
     property real cx: 0
     x: center ? Math.round(cx - width / 2) : cx
     function begin(p) {

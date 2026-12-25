@@ -425,7 +425,7 @@ Item {
                 NumberAnimation on opacity { id: renIn; running: false; from: 0; to: 1; duration: Theme.tFast }
                 anchors.horizontalCenter: parent.horizontalCenter; y: desk.labelY - px(2)
                 width: Math.min(desk.cellW, Math.max(px(40), ren.contentWidth + px(14))); height: ren.contentHeight + px(5); radius: px(4)
-                color: Theme.dark ? "#1E1E1E" : "white"; border.width: Math.max(1, px(2)); border.color: Theme.selection
+                color: Theme.tone("#1E1E1E", "white"); border.width: Math.max(1, px(2)); border.color: Theme.selection
                 TextInput {
                     cursorDelegate: TextCursor {}
                     id: ren; visible: parent.visible; anchors.centerIn: parent; width: parent.width - px(8)

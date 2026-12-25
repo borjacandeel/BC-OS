@@ -22,8 +22,8 @@ Item {
         width: lbl.implicitWidth + 14; height: lbl.implicitHeight + 6; radius: 6
         x: Math.round((tip.width - width) / 2)
         y: tip.below ? tip.height + 6 : -height - 6
-        color: Theme.dark ? Qt.rgba(0.17, 0.17, 0.19, 0.96) : Qt.rgba(0.97, 0.97, 0.98, 0.97)
-        border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.12)
+        color: Theme.tone(Qt.rgba(0.17, 0.17, 0.19, 0.96), Qt.rgba(0.97, 0.97, 0.98, 0.97))
+        border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.14), Qt.rgba(0, 0, 0, 0.12))
         Text { id: lbl; anchors.centerIn: parent; text: tip.text; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 11 }
     }
 }

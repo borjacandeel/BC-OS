@@ -183,7 +183,7 @@ AppWindow {
         property bool filled: false
         signal clicked()
         width: 86; height: 86; radius: 43
-        color: filled ? Qt.rgba(tint.r, tint.g, tint.b, Theme.dark ? 0.28 : 0.18) : (Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06))
+        color: filled ? Qt.rgba(tint.r, tint.g, tint.b, Theme.dark ? 0.28 : 0.18) : Theme.tone(Qt.rgba(1, 1, 1, 0.10), Qt.rgba(0, 0, 0, 0.06))
         Behavior on color { ColorAnimation { duration: Theme.tBase } }
         scale: rbm.pressed ? 0.94 : 1
         Behavior on scale { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }

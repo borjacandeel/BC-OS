@@ -1041,7 +1041,7 @@ LayerWindow {
                                                 kind: fi.info.kind || "documento" }
                                     Rectangle {
                                         visible: fi.opener; anchors.centerIn: parent; width: Theme.px(40); height: width; radius: width / 2
-                                        color: Theme.dark ? Qt.rgba(0.2, 0.2, 0.22, 0.85) : Qt.rgba(1, 1, 1, 0.9)
+                                        color: Theme.tone(Qt.rgba(0.2, 0.2, 0.22, 0.85), Qt.rgba(1, 1, 1, 0.9))
                                         border.width: 1; border.color: Theme.hairline
                                         Text { anchors.centerIn: parent; text: "↗"; color: Theme.selection; font.family: Theme.font; font.pixelSize: Theme.px(17); font.weight: Font.DemiBold }
                                     }

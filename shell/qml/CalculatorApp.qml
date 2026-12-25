@@ -60,7 +60,7 @@ AppWindow {
     }
 
     // Fondo de toda la ventana (también bajo la barra de título) con las esquinas de la ventana
-    Rectangle { anchors.fill: parent; anchors.topMargin: -win.titlebarHeight; radius: Theme.radiusWindow; color: Theme.dark ? "#2A2A2C" : "#E6E6E8" }
+    Rectangle { anchors.fill: parent; anchors.topMargin: -win.titlebarHeight; radius: Theme.radiusWindow; color: Theme.tone("#2A2A2C", "#E6E6E8") }
     Text {
         id: screen
         anchors.right: parent.right; anchors.rightMargin: 18; y: keys.y - 80
@@ -98,8 +98,8 @@ AppWindow {
                 width: keys.k; height: keys.k; radius: height / 2
                 readonly property bool activeOp: modelData.s === 2 && win.op === modelData.k && win.fresh
                 color: modelData.s === 2 ? (activeOp ? "white" : (km.pressed ? "#FFC266" : Theme.orange))
-                     : modelData.s === 1 ? (km.pressed ? Theme.gray : (Theme.dark ? "#5C5C60" : "#C7C7CC"))
-                     : (km.pressed ? Theme.gray : (Theme.dark ? "#3A3A3C" : Theme.paper))
+                     : modelData.s === 1 ? (km.pressed ? Theme.gray : Theme.tone("#5C5C60", "#C7C7CC"))
+                     : (km.pressed ? Theme.gray : Theme.tone("#3A3A3C", Theme.paper))
                 Behavior on color { ColorAnimation { duration: Theme.tFast } }
                 TextFade { x: key.wide ? keys.k / 2 - width / 2 : (key.width - width) / 2; anchors.verticalCenter: parent.verticalCenter; width: implicitWidth; height: implicitHeight
                        text: modelData.k === "AC" ? win.clearText : modelData.t; font.family: Theme.fontFamily; font.pixelSize: Math.round(keys.k * (modelData.s === 2 ? 0.46 : 0.39)); font.weight: Font.Medium
