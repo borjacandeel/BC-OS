@@ -76,10 +76,14 @@ Item {
             readonly property real ey: (stage.height - height1) / 2 + pv.py
             readonly property real width1: stage.fw * pv.z1
             readonly property real height1: stage.fh * pv.z1
-            x: pv.t >= 1 ? ex : pv.origin.x - stage.x + (ex - pv.origin.x + stage.x) * pv.t
-            y: pv.t >= 1 ? ey : pv.origin.y - stage.y + (ey - pv.origin.y + stage.y) * pv.t
-            width: pv.t >= 1 ? width1 : pv.origin.width + (width1 - pv.origin.width) * pv.t
-            height: pv.t >= 1 ? height1 : pv.origin.height + (height1 - pv.origin.height) * pv.t
+            // Quieta, a puntos enteros de la pantalla: a medio punto, al 125 y al 150 % asomaban rayitas en los bordes
+            readonly property bool still: pv.t >= 1 && pv.z1 === 1
+            readonly property real dpr: Math.max(1, Screen.devicePixelRatio)
+            function snap(v) { return still ? Math.round(v * dpr) / dpr : v }
+            x: pv.t >= 1 ? snap(ex) : pv.origin.x - stage.x + (ex - pv.origin.x + stage.x) * pv.t
+            y: pv.t >= 1 ? snap(ey) : pv.origin.y - stage.y + (ey - pv.origin.y + stage.y) * pv.t
+            width: pv.t >= 1 ? snap(width1) : pv.origin.width + (width1 - pv.origin.width) * pv.t
+            height: pv.t >= 1 ? snap(height1) : pv.origin.height + (height1 - pv.origin.height) * pv.t
             opacity: (!pv.open && pv.origin.width === 0 ? pv.t : 1) * pv.seen
             // Miniatura (ya hecha) mientras llega la grande; al crecer solo se dibuja ella
             Image { anchors.fill: parent; visible: big.opacity < 1 || pv.t < 1; fillMode: Image.PreserveAspectCrop; asynchronous: false; smooth: true; sourceSize: Qt.size(512, 512); source: pv.has ? (pv.it.stamp, Quick.mini(pv.it.path, "encaja")) : "" }
@@ -163,11 +167,15 @@ Item {
         Behavior on e { enabled: pv.t === 1; NumberAnimation { duration: Theme.tBase } }
         Cap { opacity: 1 - bar.e; visible: opacity > 0; x: 96; anchors.verticalCenter: parent.verticalCenter; TB { icon: "go-previous-symbolic"; tip: qsTr("Volver"); onHit: pv.close() } }
         Column {
-            opacity: 1 - bar.e; visible: opacity > 0; anchors.horizontalCenter: parent.horizontalCenter; anchors.verticalCenter: parent.verticalCenter; width: Math.max(80, parent.width - 640)
-            Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: pv.it.when || ""; color: pv.ink; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold }
-            Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: pv.has ? pv.it.hour + " · " + qsTr("%1 de %2").arg(pv.row + 1).arg(Photos.count) : ""; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
+            opacity: 1 - bar.e; visible: opacity > 0; anchors.verticalCenter: parent.verticalCenter
+            // Centrado en la ventana; si no cabe, se aparta de los botones antes que recortar la fecha
+            readonly property real room: tools.x - 24 - 148
+            width: Math.max(80, Math.min(room, Math.max(whenT.implicitWidth, orderT.implicitWidth) + 2)); x: Math.min((parent.width - width) / 2, tools.x - 12 - width)
+            Text { id: whenT; width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: pv.it.when || ""; color: pv.ink; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold }
+            Text { id: orderT; width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: pv.has ? pv.it.hour + " · " + qsTr("%1 de %2").arg(pv.row + 1).arg(Photos.count) : ""; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
         }
         Row {
+            id: tools
             opacity: 1 - bar.e; visible: opacity > 0; enabled: !pv.editing; anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; spacing: 10
             Cap {
                 TB { icon: "dialog-information-symbolic"; tip: qsTr("Información"); on: pv.infoOn; onHit: pv.infoOn = !pv.infoOn }
@@ -233,7 +241,7 @@ Item {
     Rectangle {
         id: infoCard
         readonly property var x1: pv.infoOn && pv.has && !pv.it.video ? Files.imageInfo(pv.it.path) : ({})
-        anchors.right: parent.right; anchors.rightMargin: 14; y: 60; width: 284; height: Math.round(tall); radius: 16; clip: tall !== ic.height + 30
+        anchors.right: parent.right; anchors.rightMargin: 14; y: 60; width: 304; height: Math.round(tall); radius: 16; clip: tall !== ic.height + 30      // 304: «ISO 100 · 35 mm» en una línea
         property real tall: ic.height + 30
         Behavior on tall { enabled: infoCard.opacity === 1; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
         color: Theme.tone("#2b2b2e", "#f6f6f8"); border.width: 1; border.color: Theme.hairline

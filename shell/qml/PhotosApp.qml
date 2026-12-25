@@ -9,7 +9,7 @@ AppWindow {
     id: win
     width: 1180; height: 760
     sidebarWidth: 208
-    minimumWidth: 820 + 2 * sh
+    minimumWidth: 820 + 2 * sh; minimumHeight: 460 + 2 * sh
     title: qsTr("Fotos")
     edgeFade: false
     darkTop: Theme.dark || viewer.editing
@@ -390,7 +390,7 @@ AppWindow {
                     onPxChanged: nudgeT.restart()        // la de la esquina se vuelve a recortar
                     Component.onCompleted: px = grid.px
                     Loader { active: c.px > 0 && grid.px !== c.px
-                             sourceComponent: Image { visible: false; asynchronous: true; sourceSize: Qt.size(grid.px, grid.px); source: im.source; onStatusChanged: if (status === Image.Ready || status === Image.Error) Qt.callLater(() => { c.px = grid.px }) } }
+                             sourceComponent: Image { visible: false; asynchronous: true; sourceSize: Qt.size(grid.px, grid.px); source: im.source; onStatusChanged: if (status === Image.Ready || status === Image.Error) Qt.callLater(() => { if (typeof c !== "undefined" && c) c.px = grid.px }) } }
                     width: grid.cellWidth; height: grid.cellHeight
                     // La de la esquina de la ventana se recorta con su misma curva (el «clip» de Qt es rectangular)
                     readonly property bool corner: (index % grid.cols) === grid.cols - 1 && grid.contentY + grid.height - y > 0 && grid.contentY + grid.height - y < height + 16
