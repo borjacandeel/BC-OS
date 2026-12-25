@@ -1623,6 +1623,8 @@ AppWindow {
             spacing: 10
             property bool adding: false
             property var wipe: null                    // disco que se va a borrar, esperando el sí
+            property var doomed: null                  // el último: la tarjeta se pliega aún con su nombre
+            onWipeChanged: if (wipe) doomed = wipe
             property bool leaving: false
             readonly property var every: ["hora", "dia", "semana", "manual"]
             Binding { target: Backup; property: "watching"; value: win.visible && win.page === 28 && (bkP.adding || !Backup.configured || Backup.preparing !== "") }
@@ -1630,11 +1632,15 @@ AppWindow {
             Timer { id: demoW; interval: 900; onTriggered: { const d = Backup.disks.find((x) => !x.ready); if (d) bkP.wipe = d } }
             Connections { target: Backup; function onChanged() { if (Backup.configured) { bkP.adding = false; bkP.wipe = null } } }
 
-            HeaderCard { visible: !Backup.configured; m: win.subs.find((x) => x.idx === 28)
-                         text: qsTr("Guarda una copia automática de tus archivos y ajustes en un disco externo. Si borras o cambias algo sin querer, podrás volver a como estaba.") }
+            Desplegable { open: !Backup.configured
+              HeaderCard { m: win.subs.find((x) => x.idx === 28)
+                         text: qsTr("Guarda una copia automática de tus archivos y ajustes en un disco externo. Si borras o cambias algo sin querer, podrás volver a como estaba.") } }
             // El disco elegido: cuánto ocupa, última copia y, copiando, cómo va
+            Desplegable { open: Backup.configured
             Rectangle {
-                visible: Backup.configured; width: parent.width; height: bkC.height + 28; radius: 12; color: Theme.cardBg
+                id: bkD; width: parent.width; height: bkC.height + 28; radius: 12; color: Theme.cardBg; clip: bkH.running
+                property bool live: false; Component.onCompleted: Qt.callLater(() => { live = true })
+                Behavior on height { enabled: bkD.live && bkD.visible; NumberAnimation { id: bkH; duration: Theme.tSlow; easing: Theme.springSmooth } }
                 Image { x: 16; y: 16; width: 52; height: 52; sourceSize: Qt.size(104, 104); source: "qrc:/BCShell/apps/bc-backup.svg"; opacity: Backup.present ? 1 : 0.55 }
                 Column {
                     id: bkC; x: 82; y: 16; width: parent.width - 98; spacing: 4
@@ -1653,39 +1659,40 @@ AppWindow {
                 SmallBtn { visible: Backup.present || Backup.running; anchors.right: parent.right; anchors.rightMargin: 14; y: 16; text: Backup.running ? qsTr("Parar") : qsTr("Hacer copia ahora"); onClicked: Backup.running ? Backup.stop() : Backup.start() }
             }
             Group {
-                visible: Backup.configured
                 Row2 { label: qsTr("Hacer copia"); value: ""
                        PopSel { anchors.right: parent.right; anchors.rightMargin: 13; anchors.verticalCenter: parent.verticalCenter
                                 options: [qsTr("Cada hora"), qsTr("Cada día"), qsTr("Cada semana"), qsTr("A mano")]; current: Math.max(0, bkP.every.indexOf(Backup.every)); onPicked: (i) => Backup.every = bkP.every[i] } }
                 SwRow { visible: SystemStatus.hasBattery; label: qsTr("Copiar también con batería"); on: Backup.onBattery; onToggled: (v) => Backup.onBattery = v }
             }
-            Group { visible: Backup.configured
-                    Row2 { height: 46; label: qsTr("Recuperar archivos de una copia")
+            Group {
+                    Row2 { rowH: 46; label: qsTr("Recuperar archivos de una copia")
                            SmallBtn { enabled: Backup.present; opacity: enabled ? 1 : 0.4; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Explorar copias…"); onClicked: Launcher.run("bc-shell", ["--app", "backup"]) } } }
 
             // Lo que no se copia
-            Section { visible: Backup.configured; text: qsTr("No copiar") }
+            Section { text: qsTr("No copiar") }
             Group {
-                visible: Backup.configured
+                Keyed { id: kEx; list: Backup.excluded; key: ""; linger: Theme.tSlow }
                 Repeater {
-                    model: Backup.excluded
-                    Row2 { id: exR; required property string modelData; label: ""
+                    model: kEx.model
+                    Row2 { id: exR; required property string k; required property bool out; readonly property string modelData: k; shown: !out; arrive: !kEx.quiet; label: ""
                            Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; name: "folder-symbolic"; size: 16; color: Theme.textSecondary }
                            Label { x: 38; width: parent.width - 130; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideMiddle; text: exR.modelData.replace(Files.placePath("home") + "/", "") }
                            SmallBtn { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Quitar"); onClicked: Backup.exclude(exR.modelData, false) } }
                 }
-                Row2 { height: 44; label: Backup.excluded.length ? "" : qsTr("Se copia toda la carpeta personal")
+                Row2 { rowH: 44; label: Backup.excluded.length ? "" : qsTr("Se copia toda la carpeta personal")
                        SmallBtn { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Añadir carpeta…"); onClicked: Backup.chooseExcluded(qsTr("Carpetas que no se copian")) } }
             }
-            Hint { visible: Backup.configured; width: parent.width; text: qsTr("La papelera y los archivos temporales de las apps nunca se copian. Se guardan todas las copias del último día, una al día del último mes y una por semana de lo anterior, hasta que se llene el disco.") }
+            Hint { width: parent.width; text: qsTr("La papelera y los archivos temporales de las apps nunca se copian. Se guardan todas las copias del último día, una al día del último mes y una por semana de lo anterior, hasta que se llene el disco.") }
+            }
 
             // Elegir disco
-            Section { visible: !Backup.configured || bkP.adding; text: qsTr("Elige un disco") }
+            Desplegable { open: !Backup.configured || bkP.adding
+            Section { text: qsTr("Elige un disco") }
             Group {
-                visible: !Backup.configured || bkP.adding
+                Keyed { id: kDk; list: Backup.disks; key: "id"; linger: Theme.tSlow }
                 Repeater {
-                    model: Backup.disks
-                    Row2 { id: dk; required property var modelData; height: 54; label: ""
+                    model: kDk.model
+                    Row2 { id: dk; required property string k; required property bool out; readonly property var modelData: kDk.map[k]; shown: !out; arrive: !kDk.quiet; rowH: 54; label: ""
                            Icon { x: 13; anchors.verticalCenter: parent.verticalCenter; name: "drive-removable-media-usb-symbolic"; size: 24; color: Theme.textPrimary }
                            Column { x: 50; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 210; spacing: 1
                                     Label { width: parent.width; elide: Text.ElideRight; text: dk.modelData.name; font.weight: Font.Medium }
@@ -1694,18 +1701,20 @@ AppWindow {
                            Row { visible: Backup.preparing === ""; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; spacing: 8
                                  SmallBtn { text: dk.modelData.ready ? qsTr("Usar") : qsTr("Borrar y usar…"); onClicked: dk.modelData.ready ? Backup.use(dk.modelData.id) : bkP.wipe = dk.modelData } } }
                 }
-                Row2 { visible: !Backup.disks.length; height: 54; label: ""
+                Row2 { shown: !Backup.disks.length; rowH: 54; label: ""
                        Icon { x: 13; anchors.verticalCenter: parent.verticalCenter; name: "drive-removable-media-usb-symbolic"; size: 24; color: Theme.textSecondary }
                        Label { x: 50; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Conecta un disco externo o un USB"); color: Theme.textSecondary } }
             }
+            }
             // Borrar un disco: con su nombre y su tamaño, y en rojo
+            Desplegable { open: bkP.wipe !== null && Backup.preparing === ""
             Rectangle {
-                visible: bkP.wipe !== null && Backup.preparing === ""; width: parent.width; height: wpC.height + 28; radius: 12; color: Theme.cardBg; border.width: 1; border.color: Theme.red
+                width: parent.width; height: wpC.height + 28; radius: 12; color: Theme.cardBg; border.width: 1; border.color: Theme.red
                 Column {
                     id: wpC; x: 16; y: 14; width: parent.width - 32; spacing: 8
-                    Label { width: parent.width; wrapMode: Text.WordWrap; font.weight: Font.Bold; text: bkP.wipe ? qsTr("¿Borrar todo lo que hay en «%1»?").arg(bkP.wipe.name) : "" }
+                    Label { width: parent.width; wrapMode: Text.WordWrap; font.weight: Font.Bold; text: bkP.doomed ? qsTr("¿Borrar todo lo que hay en «%1»?").arg(bkP.doomed.name) : "" }
                     Text { width: parent.width; wrapMode: Text.WordWrap; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12
-                           text: bkP.wipe ? qsTr("Se perderán los archivos de este disco (%1) y no se podrán recuperar. Quedará preparado solo para las copias.").arg(bkP.wipe.sizeText) : "" }
+                           text: bkP.doomed ? qsTr("Se perderán los archivos de este disco (%1) y no se podrán recuperar. Quedará preparado solo para las copias.").arg(bkP.doomed.sizeText) : "" }
                     Row { anchors.right: parent.right; spacing: 8
                           SmallBtn { text: qsTr("Cancelar"); onClicked: bkP.wipe = null }
                           Rectangle { width: wpT.implicitWidth + 22; height: 24; radius: 6; color: wpM.pressed ? Qt.darker(Theme.red, 1.2) : Theme.red
@@ -1714,17 +1723,19 @@ AppWindow {
                                       KeyFocus { name: wpT.text; onPress: { Backup.erase(bkP.wipe.id); bkP.wipe = null } } } }
                 }
             }
-            Hint { visible: Backup.error !== ""; width: parent.width; color: Theme.red; text: Backup.error }
-            Hint { visible: Backup.preparing !== ""; width: parent.width; text: qsTr("Preparando el disco. No lo desconectes.") }
-            Hint { visible: !Backup.configured && Backup.preparing === ""; width: parent.width; text: qsTr("Mejor un disco solo para esto y, como mínimo, el doble de grande que lo que quieres guardar.") }
+            }
+            Fault { text: Backup.error }
+            Desplegable { open: Backup.preparing !== ""; Hint { width: parent.width; text: qsTr("Preparando el disco. No lo desconectes.") } }
+            Desplegable { open: !Backup.configured && Backup.preparing === ""; Hint { width: parent.width; text: qsTr("Mejor un disco solo para esto y, como mínimo, el doble de grande que lo que quieres guardar.") } }
 
-            Group { visible: Backup.configured
-                    Row2 { height: 46; label: bkP.leaving ? qsTr("¿Dejar de usar «%1»? Las copias no se borran.").arg(Backup.diskName) : ""
+            Desplegable { open: Backup.configured
+            Group {
+                    Row2 { rowH: 46; label: bkP.leaving ? qsTr("¿Dejar de usar «%1»? Las copias no se borran.").arg(Backup.diskName) : ""
                            Row { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; spacing: 8
                                  SmallBtn { visible: bkP.leaving; text: qsTr("Cancelar"); onClicked: bkP.leaving = false }
                                  SmallBtn { visible: bkP.leaving; text: qsTr("Dejar de usarlo"); onClicked: { bkP.leaving = false; Backup.forget() } }
                                  SmallBtn { visible: !bkP.leaving; text: bkP.adding ? qsTr("Cancelar") : qsTr("Cambiar de disco…"); onClicked: bkP.adding = !bkP.adding }
-                                 SmallBtn { visible: !bkP.leaving && !bkP.adding; text: qsTr("Dejar de usar este disco…"); onClicked: bkP.leaving = true } } } }
+                                 SmallBtn { visible: !bkP.leaving && !bkP.adding; text: qsTr("Dejar de usar este disco…"); onClicked: bkP.leaving = true } } } } }
         } }
 
         // 29 Cuentas de internet: calendarios y recordatorios de iCloud, Google, Nextcloud… (AccountSheet: entrar y elegir)
