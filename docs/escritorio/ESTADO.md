@@ -327,6 +327,20 @@ el modo de una salida virtual).
 - `build/lib/extras.sh`: lista única de estas piezas para la imagen y el paquete.
 - Comprobado: impresora IPP simulada (buscar, añadir, imprimir, pausar, cancelar y quitar), NetworkManager real aislado (importar WireGuard y OpenVPN, contraseña, fallo de conexión) y reglas en una red aislada. Sin comprobar: impresora física y túnel VPN conectado a un servidor de verdad.
 
+## Correo y Contactos (2026-12-25)
+
+- **Piezas:** la app (`MailApp.qml`, `src/mail`) lee y escribe solo en la base local; `bc-cuentas correo` (`src/mailsync`, un hilo por cuenta) habla con los servidores. Sin la app abierta, `bc-cuentas.timer` lo lanza cada quince minutos (`correo una-vez`).
+- **Base:** SQLite (`src/mailstore`, `~/.local/share/bc/correo/correo.db`) cargada con `dlopen`, sin enlazar. Buzones, mensajes, conversaciones, búsqueda y lo pendiente de hacer en el servidor: sin conexión se trabaja igual y sube después.
+- **Protocolos propios** (`src/imap`, `src/mime`): IMAP con IDLE, CONDSTORE, MOVE y SPECIAL-USE cuando el servidor los tiene; SMTP; MIME con todos los juegos de caracteres de Qt. Siempre cifrado. Los servidores se buscan en la lista de proveedores conocidos, los registros SRV y `autoconfig` del dominio.
+- **Mensajes con formato** (`src/html`, `bc-html.so`): litehtml, en un módulo aparte que solo se carga al abrir el primero. No ejecuta guiones, formularios ni marcos; lo de internet se pide y por defecto no se trae. Se dibuja en franjas para que un boletín largo no gaste memoria. Sin el módulo, el formato básico de Qt.
+- **Envío:** diez segundos para deshacer; después pasa a la bandeja de salida, de donde sale aunque falle la conexión. La copia va a Enviados del servidor.
+- **Aviso y globo del Dock** (`src/mailwatch.h`): el panel solo mira `estado.json`; no abre la base.
+- **Contactos** (`src/contacts`, `src/contactsync`, `src/vcard`): `contactos.json` con lo que se ve y la tarjeta original de cada uno en `contactos/tarjetas/`, para no perder al guardar lo que BC OS no entiende. vCard 2.1, 3.0 y 4.0, con las etiquetas de Apple. CardDAV con las mismas piezas que el calendario (`src/syncutil.h`); si se cambió en los dos sitios, se juntan los campos.
+- **Cumpleaños:** `Agenda` los calcula de `contactos.json`; no se copian como eventos.
+- **Cabecera de la ficha:** la dibuja `CoverProvider` (modo «c») una vez, con la esquina de la ventana ya redonda.
+- **Microsoft:** Outlook y Hotmail exigen OAuth con una app registrada; se explica al intentar añadirlos.
+- Comprobado: Dovecot real (alta de cuenta, 19 conversaciones, mover, marcar, enviar y copia en Enviados), SMTP simulado, Radicale real para los contactos, `tst_correo`, `tst_html` y `tst_contactos`. Sin comprobar: cuentas reales de iCloud, Gmail y Yahoo.
+
 ## Cámara (2026-12-25)
 
 - **Captura** (`src/camera`): V4L2 directo (`mmap`, 4 búferes) en un hilo propio, sin dependencias nuevas ni Qt Multimedia. Entiende MJPEG, YUYV, UYVY, NV12 y gris; elige la mayor resolución hasta 1080p que vaya a 30 por segundo y, a igualdad, la que no hay que descomprimir. Antiparpadeo a 50 o 60 Hz según el país.

@@ -352,6 +352,7 @@ LayerWindow {
             else if (name === "recording-on") UiState.recording = true
             else if (name === "recording-off") UiState.recording = false
             else if (name.indexOf("thumb:") === 0) shotThumb.show(name.substring(6))
+            else if (name.indexOf("focus:") === 0) Sway.focusApp(name.substring(6))   // una app pide ponerse delante (sin esto el compositor no la deja)
             else if (name === "appearance") Settings.appearance = Theme.dark ? "light" : "dark"
             else if (name === "desktop") root.showDesktop()
         }

@@ -460,9 +460,12 @@ AppWindow {
                            Behavior on color { ColorAnimation { duration: Theme.tFast } } } }
         Rectangle { visible: !el.band; x: 3; width: parent.width - 6; height: 17; radius: 6; color: Qt.rgba(el.c.r, el.c.g, el.c.b, el.on ? 0.27 : 0); Behavior on color { ColorAnimation { duration: Theme.tFast } } }
         Rectangle { visible: !el.band; x: 5; y: 3; width: 4; height: 11; radius: 2; color: el.c }
-        T { x: el.band ? 11 : 14; width: Math.min(implicitWidth, parent.width - x - 4); y: Math.round((17 - height) / 2); elide: Text.ElideRight; font.pixelSize: 12
+        // Cumpleaños: un regalo y el nombre (la frase entera no cabe en un día)
+        Loader { active: !!el.ev.who; x: 9; y: 2; sourceComponent: Icon { name: "gift-symbolic"; size: 13; color: el.ink } }
+        readonly property color ink: el.band ? (Theme.dark ? Qt.lighter(el.c, 1.15) : Qt.darker(el.c, 1.7)) : Theme.textPrimary
+        T { x: el.ev.who ? 26 : el.band ? 11 : 14; width: Math.min(implicitWidth, parent.width - x - (el.ev.who ? 9 : 4)); y: Math.round((17 - height) / 2); elide: Text.ElideRight; font.pixelSize: 12
             visible: !el.gap && (el.firstDay || !el.band || el.bandStart)
-            text: el.ev.title || ""; color: el.band ? (Theme.dark ? Qt.lighter(el.c, 1.15) : Qt.darker(el.c, 1.7)) : Theme.textPrimary }
+            text: el.ev.name || el.ev.title || ""; color: el.ink }
         MouseArea { id: elM; anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton; enabled: !el.gap && el.ev.cal !== "festivos"; preventStealing: true
                     property point down
                     onPressed: (m) => { win.sel = el.ev.k; down = Qt.point(m.x, m.y); keys.forceActiveFocus() }

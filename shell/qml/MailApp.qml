@@ -47,7 +47,15 @@ AppWindow {
         else { const s = {}; s[k] = true; sel = s; cur = anchorKey = k }
         open(many === 1 ? Number(Object.keys(sel)[0]) : -1); keys.forceActiveFocus()
     }
-    function step(d, shift) { const n = Mail.list.count; if (!n) return; const i = cur < 0 ? (d > 0 ? -1 : n) : Mail.list.indexOf(cur), j = Math.max(0, Math.min(n - 1, i + d)), r = Mail.list.at(j); if (r.key === undefined) return; pick(r.key, shift ? Qt.ShiftModifier : 0); lv.positionViewAtIndex(j, ListView.Contain) }
+    function step(d, shift) { const n = Mail.list.count; if (!n) return; const i = cur < 0 ? (d > 0 ? -1 : n) : Mail.list.indexOf(cur), j = Math.max(0, Math.min(n - 1, i + d)), r = Mail.list.at(j); if (r.key === undefined) return; pick(r.key, shift ? Qt.ShiftModifier : 0); showRow(j) }
+    // Deja la fila entera a la vista, sin que la tape el fundido de los bordes
+    Timer { id: rowLater; property int row; interval: 30; onTriggered: win.showRow(row) }
+    function showRow(i) {
+        if (lv.height < 80) { rowLater.row = i; rowLater.start(); return }      // recién abierta: la lista aún no tiene tamaño
+        lv.positionViewAtIndex(i, ListView.Contain); const it = lv.itemAtIndex(i), m = 24; if (!it) return
+        const first = lv.originY - lv.topMargin, last = Math.max(first, lv.originY + lv.contentHeight + lv.bottomMargin - lv.height)
+        lv.contentY = Math.max(first, Math.min(last, it.y < lv.contentY + m ? it.y - m : it.y + it.height > lv.contentY + lv.height - m ? it.y + it.height - lv.height + m : lv.contentY))
+    }
     property double wanted: -1
     function open(k) { if (k === wanted) return; wanted = k; seenT.stop(); if (k === shown && !cardSw.running) return; settled = false; cardSw.run(0) }
     property bool settled: true
@@ -101,7 +109,7 @@ AppWindow {
     // Lo que se pide al abrir o desde fuera: mailto:…, «escribir», «mensaje:123» (un aviso)
     function handle(o) {
         if (o.indexOf("mailto:") === 0) { write(Mail.mailto(o)); return } if (o === "escribir") { write({}); return }
-        if (o.indexOf("mensaje:") === 0) { const m = Mail.message(Number(o.slice(8))); if (m.id === undefined) return; if (box !== "entrada") { box = "entrada"; Mail.open("entrada") } let i = Mail.list.indexOf(m.thread); if (i < 0) i = Mail.list.indexOf(m.id); if (i >= 0) { pick(Mail.list.at(i).key, 0); lv.positionViewAtIndex(i, ListView.Contain) } return }
+        if (o.indexOf("mensaje:") === 0) { const m = Mail.message(Number(o.slice(8))); if (m.id === undefined) return; if (box !== "entrada") { box = "entrada"; Mail.open("entrada") } let i = Mail.list.indexOf(m.thread); if (i < 0) i = Mail.list.indexOf(m.id); if (i >= 0) { pick(Mail.list.at(i).key, 0); Qt.callLater(showRow, i) } return }
         if (o.indexOf("buscar:") === 0) { everywhere = true; find.text = o.slice(7); return }
         if (o.indexOf("cuenta") === 0) accs.create(); else if (o !== "" && Mail.title(o) !== "") go(o)
     }

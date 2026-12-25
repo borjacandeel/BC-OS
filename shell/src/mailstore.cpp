@@ -170,7 +170,7 @@ QList<qint64> MailStore::conversation(qint64 thread, qint64 around) {
     QList<qint64> o; QHash<QString, qsizetype> seen; for (const M &m : std::as_const(l)) { if (!m.mid.isEmpty() && seen.contains(m.mid)) { if (m.box == here || m.id == around) o[seen[m.mid]] = m.id; continue; } if (!m.mid.isEmpty()) seen[m.mid] = o.size(); o << m.id; } return o;
 }
 int MailStore::recount(const QString &a) {       // solo se escribe si ha cambiado algo
-    QList<QPair<qint64, qint64>> l; db.each("SELECT b.id, b.unseen, (SELECT count(*) FROM msg WHERE box=b.id AND (flags&33)=0) FROM box b" + QByteArray(a.isEmpty() ? "" : " WHERE account=?"), a.isEmpty() ? QVariantList() : QVariantList{a}, [&](const Db::Row &r) { if (r.n(1) != r.n(2)) l << QPair{r.n(0), r.n(2)}; });
+    QList<QPair<qint64, qint64>> l; db.each("SELECT b.id, b.unseen, (SELECT count(*) FROM msg WHERE box=b.id AND (flags&33)=0) FROM box b" + QByteArray(a.isEmpty() ? "" : " WHERE account=?"), a.isEmpty() ? QVariantList() : QVariantList{a}, [&](const Db::Row &r) { if (r.n(1) != r.n(2)) l << qMakePair(r.n(0), r.n(2)); });
     for (const auto &p : std::as_const(l)) db.run("UPDATE box SET unseen=? WHERE id=?", {p.second, p.first}); return int(l.size());
 }
 

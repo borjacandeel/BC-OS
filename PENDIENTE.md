@@ -22,8 +22,8 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
   - [x] V42.5 App Contraseñas, con códigos de verificación (falta probar en un equipo real la huella, las claves Wi-Fi y leer el QR de la pantalla)
     - [ ] V42.5b Rellenar contraseñas en Firefox: hace falta una extensión firmada con la cuenta de Mozilla del creador
   - [x] V42.6 App Cámara (falta probar una webcam de verdad)
-  - [~] V42.7 Correo y Contactos (creador, 2026-12-24: «cliente de correo a lo macOS también, igualito»: tres columnas, buzones, conversaciones, barra y gestos como Mail)
-  - [ ] V42.8 Dictado sin internet
+  - [x] V42.7 Correo y Contactos (creador, 2026-12-24: «cliente de correo a lo macOS también, igualito»). Correo en tres columnas con conversaciones, redactar, adjuntos y varias cuentas; Contactos con listas y cumpleaños, que salen en Calendario (falta probar cuentas reales de iCloud, Gmail y Yahoo; Outlook necesita registrar BC OS en Microsoft)
+  - [~] V42.8 Dictado sin internet
   - [ ] V42.9 Tiempo de uso, con límites por app
 - [~] V44. (creador, 2026-12-24: «lanza un subagente también que perfile todos los detalles visuales uno a uno, píxel a píxel, y animaciones; no quiero golpes secos, todo fluido») Subagente de pulido en su propia copia del código (rama local `pulido-visual`): ningún cambio de estado sin transición, alineación y bordes al píxel en todas las apps y el panel, en oscuro y claro y a 100, 150 y 200 %.
 - [ ] V43. (creador, 2026-12-24) «Y optimiza más»: medir arranque, memoria y fotogramas con todo lo nuevo de V41-V42 dentro, y bajar lo que haya subido y lo que se pueda; con tabla de antes y después.

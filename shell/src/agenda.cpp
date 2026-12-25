@@ -235,7 +235,7 @@ QVariantList Agenda::range(const QString &a, const QString &b, bool all) {
     if (festivos() || all) for (int y = da.year(); y <= db.year() && y < da.year() + 60; ++y) for (const QVariant &v : holidays(y)) { const QString d = v.toMap().value("date").toString(); if (d >= a && d <= b) out << v; }
     if (!m_births.isEmpty() && (cumples() || all)) for (int y = da.year(); y <= db.year() && y < da.year() + 60; ++y) for (const Birth &x : std::as_const(m_births)) {
         const QString d = QDate(y, x.month, x.month == 2 && x.day == 29 && !QDate::isLeapYear(y) ? 28 : x.day).toString(kDay); if (d < a || d > b || (x.year && y < x.year)) continue;
-        out << QVariantMap{{"id", "cumple:" + x.id}, {"occ", d}, {"cal", "cumples"}, {"title", x.year && y > x.year ? tr("Cumpleaños de %1 (%2)").arg(x.name).arg(y - x.year) : tr("Cumpleaños de %1").arg(x.name)}, {"date", d}, {"time", ""}, {"dur", 0}, {"days", 1}, {"color", "#64A9F5"}, {"readOnly", true}, {"repeats", false}, {"who", x.id}};
+        out << QVariantMap{{"id", "cumple:" + x.id}, {"occ", d}, {"cal", "cumples"}, {"title", x.year && y > x.year ? tr("Cumpleaños de %1 (%2)").arg(x.name).arg(y - x.year) : tr("Cumpleaños de %1").arg(x.name)}, {"date", d}, {"time", ""}, {"dur", 0}, {"days", 1}, {"color", "#64A9F5"}, {"readOnly", true}, {"repeats", false}, {"who", x.id}, {"name", x.name}};
     }
     std::sort(out.begin(), out.end(), before);
     return out;
