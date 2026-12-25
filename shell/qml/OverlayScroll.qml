@@ -37,7 +37,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: width / 2
-        color: sb.always ? (Theme.dark ? Qt.rgba(0, 0, 0, 0.5) : Qt.rgba(0, 0, 0, 0.07)) : Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.04)
+        color: sb.always ? Theme.tone(Qt.rgba(0, 0, 0, 0.5), Qt.rgba(0, 0, 0, 0.07)) : Theme.tone(Qt.rgba(1, 1, 1, 0.06), Qt.rgba(0, 0, 0, 0.04))
         opacity: sb.hovered || sb.always ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
     }

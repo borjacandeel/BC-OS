@@ -94,7 +94,7 @@ Item {
         Rectangle { z: 5; anchors.fill: parent; radius: height / 2; visible: opacity > 0; color: Theme.glassTintColor; opacity: pl.available ? 0 : 0.55
                     Behavior on opacity { NumberAnimation { duration: Theme.tBase } } }
         Rectangle { x: px(14); anchors.verticalCenter: parent.verticalCenter; width: px(36); height: width; radius: width / 2
-                    color: pl.on ? "#FFFFFF" : Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.10)
+                    color: pl.on ? "#FFFFFF" : Theme.tone(Qt.rgba(1, 1, 1, 0.16), Qt.rgba(0, 0, 0, 0.10))
                     Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
                     Duo { anchors.centerIn: parent; name: pl.icon; size: px(19); on: pl.on; lit: Theme.accent }
                     Rectangle { anchors.fill: parent; radius: width / 2; color: "#000"; opacity: plm.pressed ? 0.16 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tPress } } }
@@ -221,7 +221,7 @@ Item {
         Rectangle {
             id: track; x: px(12); y: px(32); width: parent.width - px(24); height: px(22); radius: height / 2; color: Theme.fill; clip: false
             Rectangle { width: Math.max(height, sl.value * parent.width); height: parent.height; radius: parent.radius; color: Theme.label; opacity: 0.92 }
-            Icon { x: px(5); anchors.verticalCenter: parent.verticalCenter; name: sl.icon; size: px(13); color: Theme.dark ? "#1C1C1E" : "white" }
+            Icon { x: px(5); anchors.verticalCenter: parent.verticalCenter; name: sl.icon; size: px(13); color: Theme.tone("#1C1C1E", "white") }
             MouseArea {
                 anchors.fill: parent; enabled: sl.available
                 function upd(m) { sl.moved(Math.max(0, Math.min(1, m.x / width))) }

@@ -107,7 +107,7 @@ Item {
         Rectangle {
             id: field
             x: px(12); y: px(12); width: parent.width - px(24); height: px(30); radius: px(8)
-            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.06)
+            color: Theme.tone(Qt.rgba(1, 1, 1, 0.08), Qt.rgba(0, 0, 0, 0.06))
             Icon { x: px(9); anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: px(14); color: Theme.labelSecondary }
             TextInput {
                 cursorDelegate: TextCursor {}
@@ -174,7 +174,7 @@ Item {
                 width: parent.width; height: parent.height; radius: px(6)
                 readonly property Item next: grid.itemAtIndex(grid.topIdx + 1)
                 y: next ? Math.min(0, next.y - grid.contentY - height) : 0
-                color: Theme.dark ? Qt.rgba(0.14, 0.14, 0.17, 0.74) : Qt.rgba(0.97, 0.97, 0.98, 0.78)
+                color: Theme.tone(Qt.rgba(0.14, 0.14, 0.17, 0.74), Qt.rgba(0.97, 0.97, 0.98, 0.78))
                 Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.separator }
                 Text { x: px(6); anchors.verticalCenter: parent.verticalCenter
                        text: card.sections[grid.topIdx] ? card.sections[grid.topIdx].name : ""; color: Theme.labelSecondary

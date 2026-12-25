@@ -161,7 +161,7 @@ QtObject {
     property color labelTertiary: dark ? Qt.rgba(1, 1, 1, 0.38) : Qt.rgba(0, 0, 0, 0.32)
     property color separator: dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.10)
     property color fill: dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06)
-    readonly property color fillPressed: dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.16)
+    readonly property color fillPressed: tone(Qt.rgba(1, 1, 1, 0.24), Qt.rgba(0, 0, 0, 0.16))
     property color fillHover: dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.10)
     // «transparent» es negro sin opacidad: un fundido de color desde él pasa por gris. Para fundir, el mismo color sin opacidad
     readonly property color clear: dark ? Qt.rgba(1, 1, 1, 0) : Qt.rgba(0, 0, 0, 0)
@@ -172,11 +172,13 @@ QtObject {
     readonly property color textSelection: Qt.rgba(_hl.r, _hl.g, _hl.b, dark ? 0.45 : 0.32)
     property color barText: "#FFFFFF"    // la barra transparente va sobre el fondo oscuro: texto blanco
     property color windowBg: dark ? "#181818" : "#FFFFFF"      // medido en macOS 27: grises neutros
-    property color windowBgInactive: dark ? "#1C1C1C" : "#F7F7F7"
-    property color sidebarBg: dark ? "#242424" : "#ECECEC"
+    property color windowBgInactive: windowBgInactiveTo
+    readonly property color windowBgInactiveTo: dark ? "#1C1C1C" : "#F7F7F7"
+    property color sidebarBg: sidebarBgTo
+    readonly property color sidebarBgTo: dark ? "#242424" : "#ECECEC"
     property color sidebarBgActive: dark ? "#242424" : "#ECECEC"
     // Tarjetas agrupadas de Ajustes, instalador… sobre el fondo de la ventana (macOS 27: #1F1F1F / #F7F7F7)
-    readonly property color cardBg: dark ? "#1F1F1F" : "#F7F7F7"
+    readonly property color cardBg: tone("#1F1F1F", "#F7F7F7")
     property color controlBg: dark ? Qt.rgba(1, 1, 1, 0.08) : "#FFFFFF"
     property color trafficInactive: dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.18)
 
@@ -206,13 +208,15 @@ QtObject {
     // Botones sueltos sobre el fondo de pantalla («Editar widgets», «Editar controles», ×): oscuros en aspecto oscuro
     // Botones y buscadores sueltos de las barras de herramientas: cápsula de cristal de 34 px en todas las apps
     readonly property int toolH: 36
-    readonly property color toolFill: dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.05)
-    readonly property color toolRim: dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08)
+    readonly property color toolFill: tone(Qt.rgba(1, 1, 1, 0.08), Qt.rgba(0, 0, 0, 0.05))
+    readonly property color toolRim: tone(Qt.rgba(1, 1, 1, 0.10), Qt.rgba(0, 0, 0, 0.08))
     function chip(hover) { return dark ? Qt.rgba(0.14, 0.14, 0.19, hover ? 0.86 : 0.72) : Qt.rgba(1, 1, 1, hover ? 0.95 : 0.80) }
-    readonly property color systemRed: dark ? "#FF5147" : "#FF3B30"      // rojo del sistema sobre cristal
+    readonly property color systemRed: tone("#FF5147", "#FF3B30")      // rojo del sistema sobre cristal
     // Acento para TEXTO e iconos finos sobre superficies oscuras: un punto más claro que el de los botones
-    readonly property color accentText: dark ? Qt.lighter(AppConfig.accent, 1.22) : AppConfig.accent
-    property color glassTintColor: widgetStyle === "tintado"
+    readonly property color accentText: tone(Qt.lighter(AppConfig.accent, 1.22), AppConfig.accent)
+    property color glassTintColor: glassTintTo
+    // Destino del cambio de aspecto: el cristal pintado en imagen se hace una vez y se funde sobre el de antes (Glass)
+    readonly property color glassTintTo: widgetStyle === "tintado"
                                    ? Qt.tint(dark ? Qt.rgba(0.115, 0.115, 0.12, 1) : Qt.rgba(0.97, 0.97, 0.99, 1), Qt.rgba(AppConfig.accent.r, AppConfig.accent.g, AppConfig.accent.b, 0.32))
                                    : dark ? Qt.tint(Qt.rgba(0.115, 0.115, 0.12, 1), Qt.rgba(ambient.r, ambient.g, ambient.b, 0.10))
                                           : Qt.tint(Qt.rgba(0.97, 0.97, 0.99, 1), Qt.rgba(ambient.r, ambient.g, ambient.b, 0.07))
@@ -224,10 +228,13 @@ QtObject {
     function app(path) { return !path ? "" : iconTinted ? Quick.mini(path, "" + AppConfig.accent) : Quick.mini(path) }
     readonly property string widgetStyle: typeof Settings !== "undefined" && Settings.widgetStyle !== undefined ? Settings.widgetStyle : ""
     readonly property real glassOpacity: (glassTintMin + (glassTintMax - glassTintMin) * tint) * (widgetStyle === "traslucido" ? 0.45 : 1) + (widgetStyle === "oscuro" && dark ? 0.2 : 0) + glassAdapt
-    property color glassRim: dark ? Qt.rgba(1, 1, 1, 0.13) : Qt.rgba(1, 1, 1, 0.75)       // borde fino luminoso (captura)
-    property color glassRimLow: dark ? Qt.rgba(1, 1, 1, 0.05) : Qt.rgba(1, 1, 1, 0.30)
+    property color glassRim: glassRimTo
+    property color glassRimLow: glassRimLowTo
+    readonly property color glassRimTo: dark ? Qt.rgba(1, 1, 1, 0.13) : Qt.rgba(1, 1, 1, 0.75)       // borde fino luminoso (captura)
+    readonly property color glassRimLowTo: dark ? Qt.rgba(1, 1, 1, 0.05) : Qt.rgba(1, 1, 1, 0.30)
     readonly property real glassSpecular: dark ? 0.04 : 0.18   // reflejo superior (refracción uniforme Golden Gate)
-    property color shadow: Qt.rgba(0, 0, 0, dark ? 0.45 : 0.18)
+    property color shadow: shadowTo
+    readonly property color shadowTo: Qt.rgba(0, 0, 0, dark ? 0.45 : 0.18)
 
     // ---- Movimiento: duraciones (ms) y curvas ---------------------------------------------
     // Duraciones cortas como macOS: casi instantáneas pero animadas (el creador las veía muy lentas en un equipo real).
@@ -237,8 +244,8 @@ QtObject {
     function tabular(t) { if (t && t.font && t.font.features !== undefined) t.font.features = { "tnum": 1 } }
     function d(ms) { return reduced ? 0 : Math.round(ms * Render.animScale) }   // BC Adaptive Renderer: duraciones según el nivel
     // Cinco tiempos para todo lo que no tiene uno propio más abajo: pulsar, rápido, normal, lento y muy lento
-    readonly property int tPress: d(90)
-    readonly property int tFast: d(140)
+    readonly property int tPress: turning ? 0 : d(90)
+    readonly property int tFast: turning ? 0 : d(140)
     readonly property int tBase: d(210)
     readonly property int tSlow: d(280)
     readonly property int tSlower: d(420)
@@ -270,7 +277,7 @@ QtObject {
     readonly property int durLock: 320
     readonly property int durUnlock: 280
     readonly property int durAppearance: 260
-    readonly property int durHover: 120
+    readonly property int durHover: turning ? 0 : 120
 
     // Curvas (Easing de Qt). Springs de AppKit aproximados con OutBack/OutCubic.
     readonly property int easeStandard: Easing.OutCubic
@@ -291,6 +298,23 @@ QtObject {
     readonly property var springBouncy: Render.springBouncy
 
     // Cambio claro ↔ oscuro suave (como macOS): los colores del tema se funden en lugar de saltar
+    // (windowFill y sidebarFill no llevan el suyo: copian a windowBg y sidebarBg, que ya se funden)
+    // Mientras dura, lo que además funde su propio color (fondo de la ventana, botones, textos) lo sigue sin sumar su tiempo:
+    // si no, volvía a empezar en cada fotograma y se quedaba atrás (letras claras sobre claro). Se marca tras el propio cambio,
+    // para que lo que se mueva por el clic conserve su duración.
+    // Color suelto con versión oscura y clara: tone(oscuro, claro) también pasa de uno a otro
+    property real night: dark ? 1 : 0
+    Behavior on night { enabled: colorFade; NumberAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
+    function tone(d, l) {
+        if (night >= 1) return d
+        if (night <= 0) return l
+        const a = Qt.color("" + d), b = Qt.color("" + l), m = (x, y) => y + (x - y) * night
+        return Qt.rgba(m(a.r, b.r), m(a.g, b.g), m(a.b, b.b), m(a.a, b.a))
+    }
+    property bool turning: false
+    function turn() { if (colorFade) { turning = true; turned.restart() } }
+    onDarkChanged: Qt.callLater(turn)
+    readonly property PauseAnimation turned: PauseAnimation { duration: t.tSlower + 40; onFinished: t.turning = false }
     Behavior on midnight { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
     Behavior on white { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
     Behavior on silverLight { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
@@ -302,10 +326,8 @@ QtObject {
     Behavior on zoom { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
     Behavior on panelFill { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
     Behavior on panelFillSoft { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
-    Behavior on sidebarFill { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
     Behavior on barFill { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
     Behavior on popupFill { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
-    Behavior on windowFill { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
     Behavior on widgetFill { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
     Behavior on scrim { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }
     Behavior on tileFill { enabled: colorFade; ColorAnimation { duration: tSlower; easing.type: Easing.InOutQuad } }

@@ -25,7 +25,7 @@ Item {
     readonly property bool morph: glide && visible && opacity > 0.3
     Behavior on width { enabled: card.morph; NumberAnimation { id: aw; duration: Theme.tFast; easing: Theme.springSmooth } }
     Behavior on height { enabled: card.morph; NumberAnimation { id: ah; duration: Theme.tFast; easing: Theme.springSmooth } }
-    NumberAnimation { id: swapIn; target: col; property: "opacity"; from: 0; to: 1; duration: Theme.tFast; easing.type: Easing.OutQuad }
+    NumberAnimation { id: swapIn; target: col; property: "opacity"; from: 0.4; to: 1; duration: Theme.tFast; easing.type: Easing.OutQuad }
     onVisibleChanged: { quiet = true; if (!visible) { current = -1; openSub = -1 } }
     // Una sola fila resaltada, venga del puntero o del teclado (cada fila miraba al puntero por su cuenta y a veces
     // quedaban dos azules al abrirse el menú)
@@ -138,7 +138,7 @@ Item {
     Glass { id: glass; visible: !card.solid; anchors.fill: parent; radius: Math.round(Theme.menuRadius * card.s); tintBoost: 0.55 }
     Rectangle { visible: card.solid; x: -5; y: 2; width: parent.width + 10; height: parent.height + 8; radius: 19; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.16 : 0.05) }
     Rectangle { visible: card.solid; x: -1; y: 1; width: parent.width + 2; height: parent.height + 3; radius: 16; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.28 : 0.09) }
-    Rectangle { visible: card.solid; anchors.fill: parent; radius: 15; color: Theme.dark ? "#2A2A2D" : "#FAFAFB"; border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.12) }
+    Rectangle { visible: card.solid; anchors.fill: parent; radius: 15; color: Theme.tone("#2A2A2D", "#FAFAFB"); border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.16), Qt.rgba(0, 0, 0, 0.12)) }
 
     Item {
       x: card.pad; y: card.pad; width: card.width - card.pad * 2; height: card.height - card.pad
@@ -162,7 +162,7 @@ Item {
                     visible: row.modelData.search === true
                     anchors.fill: parent; anchors.margins: Math.round(3 * card.s)
                     radius: height / 2
-                    color: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06)
+                    color: Theme.tone(Qt.rgba(1, 1, 1, 0.10), Qt.rgba(0, 0, 0, 0.06))
                     border.width: hf.activeFocus ? 2 : 0; border.color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.6)
                     Icon { x: Math.round(9 * card.s); anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: Math.round(14 * card.s); color: Theme.labelSecondary }
                     TextInput {

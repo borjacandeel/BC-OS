@@ -230,7 +230,7 @@ AppWindow {
         Behavior on t { enabled: sr.warm; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
         Component.onCompleted: { warm = true; born = true }
         height: Math.round(32 * t); opacity: t; clip: t < 1
-        color: over ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.28) : on ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.13) : Qt.rgba(0, 0, 0, 0.08)) : srM.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.14) : Theme.clear
+        color: over ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.28) : on ? Theme.tone(Qt.rgba(1, 1, 1, 0.13), Qt.rgba(0, 0, 0, 0.08)) : srM.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.14) : Theme.clear
         Behavior on color { ColorAnimation { duration: Theme.tFast } }
         border.width: over ? 1.5 : 0; border.color: Theme.accent
         Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: sr.icon; size: 18; color: win.active ? Theme.accentText : Theme.textSecondary }
@@ -240,7 +240,7 @@ AppWindow {
         Loader {
             active: sr.editing; x: 32; width: parent.width - 38; height: 22; anchors.verticalCenter: parent.verticalCenter
             sourceComponent: Rectangle {
-                radius: 5; color: Theme.dark ? "#1E1E1E" : "white"; border.width: 2; border.color: Theme.accent
+                radius: 5; color: Theme.tone("#1E1E1E", "white"); border.width: 2; border.color: Theme.accent
                 TextInput { cursorDelegate: TextCursor {} anchors.fill: parent; anchors.leftMargin: 5; anchors.rightMargin: 5; verticalAlignment: TextInput.AlignVCenter; clip: true; text: sr.label; color: Theme.textPrimary; selectionColor: Theme.textSelection; selectedTextColor: Theme.textPrimary
                             font.family: Theme.fontFamily; font.pixelSize: 13; property bool done: false
                             function end(ok) { if (done) return; done = true; if (ok) sr.renamed(text); win.renaming = ""; fx.forceActiveFocus() }

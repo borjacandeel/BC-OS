@@ -15,7 +15,13 @@ Item {
     property real tintBoost: 0          // los menús y paneles emergentes van algo más tintados que los widgets
     property bool shadow: true
     property bool rim: true
-    property color tintColor: Theme.glassTintColor
+    // Pintado en imagen se pide una sola vez, con los colores a los que se llega al cambiar de aspecto, y se funde sobre el de
+    // antes (se repintaba cinco o seis veces y llegaba tarde). Con el compositor los colores ya van fundiéndose
+    property color tintColor: Quick.realBlur ? Theme.glassTintColor : Theme.glassTintTo
+    property real mix: 1
+    NumberAnimation { id: mixGo; target: g; property: "mix"; from: 0; to: 1; duration: Math.max(0, Theme.tSlower - 60); easing.type: Easing.InOutQuad
+                      onFinished: if (g.want !== "" && g.want !== g.asked) g.request(g.want) }
+    function flip(n) { if (front === n) return; if (Theme.turning) mixGo.restart(); front = n }
     property bool leftOnly: false
     property bool glint: false          // brillo que sigue al puntero (botones y cápsulas de vidrio, Dock)
     readonly property real scrW: win && win.scrW !== undefined ? win.scrW : UiState.sw
@@ -44,9 +50,10 @@ Item {
     function loadNow() {
         const f = front === 0 ? bufA : bufB
         if (want === "" || !visible || (f.source == want && f.status === Image.Ready)) return
+        mixGo.complete()
         const back = front === 0 ? bufB : bufA
         asked = want
-        if (back.source == want) { if (back.status === Image.Ready) { front = 1 - front; return } back.source = "" }
+        if (back.source == want) { if (back.status === Image.Ready) { flip(1 - front); return } back.source = "" }
         back.asynchronous = false; back.source = want; back.asynchronous = true
     }
     // Los padres pueden moverse o escalarse (animaciones de entrada): se vuelve a calcular al aparecer y al asentarse
@@ -75,10 +82,10 @@ Item {
         ? Quick.glassFloor(g.wallpaperNow, g.gp.x, g.gp.y, g.width, g.height, g.scrW, g.scrH, Theme.dark) : 0
     readonly property int shadowLayers: g.shadow && !g.leftOnly ? Math.min(2, Render.shadows) : 0
     readonly property int rimWidth: !g.rim ? 0 : Settings.increaseContrast ? 2 : 1
-    readonly property color rimColor: Settings.increaseContrast ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.6) : Qt.rgba(0, 0, 0, 0.55)) : Theme.glassRim
+    readonly property color rimColor: Settings.increaseContrast ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.6) : Qt.rgba(0, 0, 0, 0.55)) : Quick.realBlur ? Theme.glassRim : Theme.glassRimTo
     function hex(c, k) { const v = (x) => Math.round(Math.max(0, Math.min(1, x)) * 255).toString(16).padStart(2, "0"); return v(c.a * k) + v(c.r) + v(c.g) + v(c.b) }
     readonly property string material: "_" + [hex(g.tintColor, g.tintAlpha), Math.round(Theme.glassSpecular * 1000), Math.round(g.shade * 1000),
-                                              hex(g.rimColor, 1), hex(Theme.glassRimLow, 1), g.rimWidth, hex(Theme.shadow, 1), g.shadowLayers].join("_") + (g.vignette ? "_V" : g.bare ? "_D" : "")
+                                              hex(g.rimColor, 1), hex(Theme.glassRimLowTo, 1), g.rimWidth, hex(Theme.shadowTo, 1), g.shadowLayers].join("_") + (g.vignette ? "_V" : g.bare ? "_D" : "")
     readonly property int mSide: shadowLayers > 0 ? 7 : 0      // GlassProvider::ShadowSide / ShadowBottom
     readonly property int mBottom: shadowLayers > 0 ? 14 : 0
     // En movimiento (arrastrar la ventana): recortes rápidos sin lente (con sus esquinas redondeadas) cada fotograma
@@ -99,27 +106,30 @@ Item {
     property string asked: ""
     function request(u) {
         if (u === asked) return
+        if (mixGo.running) { if (!moving && !resizing) return; mixGo.complete() }      // el de antes aún se ve debajo
         asked = u
         const back = front === 0 ? bufB : bufA
-        if (back.source == u && back.status === Image.Ready) { front = 1 - front; return }
+        if (back.source == u && back.status === Image.Ready) { flip(1 - front); return }
         back.source = u
     }
-    onWantChanged: { if (fresh) Qt.callLater(loadNow); else if (!throttle.running) { request(want); throttle.restart() } else throttle.pending = true }
+    onWantChanged: { if (fresh) Qt.callLater(loadNow); else if (!throttle.running) Qt.callLater(ask); else throttle.pending = true }
+    function ask() { request(want); throttle.restart() }       // con todo lo que cambia a la vez ya puesto (posición, tamaño, colores)
     Timer { id: throttle; interval: g.moving ? 16 : 70; property bool pending: false
             onTriggered: if (pending) { pending = false; g.request(g.want); restart() } }
     Image {
         id: bufA
-        visible: !Quick.realBlur && g.front === 0
+        visible: !Quick.realBlur && (g.front === 0 || mixGo.running); opacity: g.front === 0 ? g.mix : 1
         x: -g.mSide; width: g.width + 2 * g.mSide; height: g.height + g.mBottom
         cache: false; asynchronous: true; smooth: true   // suavizado: sin bloques al escalar (HiDPI, paneles que se escalan al abrir)
-        onStatusChanged: if (status === Image.Ready && source == g.asked) g.front = 0
+        onStatusChanged: if (status === Image.Ready && source == g.asked) g.flip(0)
     }
     Image {
         id: bufB
-        visible: !Quick.realBlur && g.front === 1
+        z: g.front === 1 ? 0 : -1
+        visible: !Quick.realBlur && (g.front === 1 || mixGo.running); opacity: g.front === 1 ? g.mix : 1
         x: -g.mSide; width: g.width + 2 * g.mSide; height: g.height + g.mBottom
         cache: false; asynchronous: true; smooth: true   // suavizado: sin bloques al escalar (HiDPI, paneles que se escalan al abrir)
-        onStatusChanged: if (status === Image.Ready && source == g.asked) g.front = 1
+        onStatusChanged: if (status === Image.Ready && source == g.asked) g.flip(1)
     }
     // Con desenfoque real (Hyprland, con GPU): las mismas capas, dibujadas encima de lo que desenfoca el compositor
     Loader {

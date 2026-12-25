@@ -50,7 +50,7 @@ Item {
     Timer { id: refresh; interval: 1500; onTriggered: { pv.want = ""; edit.open("") } }
 
     // Fondo, con las esquinas de la ventana
-    Rectangle { anchors.fill: parent; radius: Theme.radiusWindow; opacity: Math.min(1, pv.t * 1.6); color: pv.editing ? "#161618" : Theme.dark ? "#1c1c1e" : "#ffffff"; Behavior on color { ColorAnimation { duration: Theme.tSlow } } }
+    Rectangle { anchors.fill: parent; radius: Theme.radiusWindow; opacity: Math.min(1, pv.t * 1.6); color: pv.editing ? "#161618" : Theme.tone("#1c1c1e", "#ffffff"); Behavior on color { ColorAnimation { duration: Theme.tSlow } } }
     MouseArea { anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.AllButtons; onWheel: (w) => w.accepted = true }
 
     readonly property color ink: editing || Theme.dark ? "white" : "#1c1c1e"
@@ -236,7 +236,7 @@ Item {
         anchors.right: parent.right; anchors.rightMargin: 14; y: 60; width: 284; height: Math.round(tall); radius: 16; clip: tall !== ic.height + 30
         property real tall: ic.height + 30
         Behavior on tall { enabled: infoCard.opacity === 1; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
-        color: Theme.dark ? "#2b2b2e" : "#f6f6f8"; border.width: 1; border.color: Theme.hairline
+        color: Theme.tone("#2b2b2e", "#f6f6f8"); border.width: 1; border.color: Theme.hairline
         opacity: pv.infoOn && !pv.editing ? 1 : 0; visible: opacity > 0; scale: pv.infoOn ? 1 : 0.96; transformOrigin: Item.TopRight
         Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
         Behavior on scale { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }

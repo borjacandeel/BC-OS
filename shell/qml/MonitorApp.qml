@@ -202,7 +202,7 @@ AppWindow {
             Rectangle {
                 id: graph
                 readonly property int step: win.narrow ? 4 : 5          // cada muestra ocupa puntos enteros: todas las barras iguales
-                width: 40 * step + 3; height: 76; radius: 4; color: Theme.dark ? "#141416" : "#FFFFFF"; border.width: 1; border.color: Theme.hairline
+                width: 40 * step + 3; height: 76; radius: 4; color: Theme.tone("#141416", "#FFFFFF"); border.width: 1; border.color: Theme.hairline
                 Item {
                     visible: win.drawn === "cpu" || win.drawn === "net"
                     anchors.fill: parent; anchors.margins: 2; clip: true

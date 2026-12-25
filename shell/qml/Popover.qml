@@ -85,8 +85,8 @@ Item {
                 readonly property real r: pop.radius
                 readonly property real ax: bubble.tipX
                 readonly property real aw: pop.arrowW / 2
-                fillColor: Theme.dark ? Qt.rgba(0.16, 0.16, 0.18, 1) : Qt.rgba(0.98, 0.98, 0.99, 1)
-                strokeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.13)
+                fillColor: Theme.tone(Qt.rgba(0.16, 0.16, 0.18, 1), Qt.rgba(0.98, 0.98, 0.99, 1))
+                strokeColor: Theme.tone(Qt.rgba(1, 1, 1, 0.16), Qt.rgba(0, 0, 0, 0.13))
                 strokeWidth: 1
                 startX: sp.r; startY: sp.t
                 // Arriba (con la flecha si va debajo del control); la punta es curva, como en macOS

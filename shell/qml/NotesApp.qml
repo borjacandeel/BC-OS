@@ -16,7 +16,7 @@ AppWindow {
     property string query: ""
     readonly property var list: (folder === "notas" ? Notes.notes : Notes.deleted).filter(n => query === "" || (n.title + " " + n.snippet).toLowerCase().indexOf(query.toLowerCase()) >= 0)
     readonly property color amber: "#E5B000"
-    readonly property color picked: Theme.dark ? "#7A6118" : "#FFE08F"     // nota elegida: amarillo suave, texto con contraste de sobra
+    readonly property color picked: Theme.tone("#7A6118", "#FFE08F")     // nota elegida: amarillo suave, texto con contraste de sobra
 
     // La primera línea se muestra como título (negrita grande), como en Notas de macOS
     function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") }
@@ -135,7 +135,7 @@ AppWindow {
                 width: ListView.view.width; height: 62; radius: 8
                 color: modelData.id === win.current ? (win.active ? win.picked : Theme.tileFill) : Theme.off(win.picked)
                 Behavior on color { ColorAnimation { duration: Theme.tFast } }
-                readonly property color ink: modelData.id === win.current && win.active ? (Theme.dark ? "white" : Theme.ink) : Theme.textPrimary
+                readonly property color ink: modelData.id === win.current && win.active ? Theme.tone("white", Theme.ink) : Theme.textPrimary
                 Column {
                     x: 12; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 24; spacing: 2
                     Text { text: modelData.title; color: parent.parent.ink; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold; width: parent.width; elide: Text.ElideRight }
@@ -188,7 +188,7 @@ AppWindow {
                 x: editor.x + a.x - 2; y: editor.y + a.y - 1
                 width: (b.y === a.y ? b.x - a.x : editor.width - a.x) + 4; height: a.height + 2; radius: 4
                 z: -1
-                color: index === find.cur ? (Theme.dark ? "#B27D00" : Theme.yellow) : Qt.rgba(1, 0.84, 0.04, 0.38)     // con contraste para la letra
+                color: index === find.cur ? Theme.tone("#B27D00", Theme.yellow) : Qt.rgba(1, 0.84, 0.04, 0.38)     // con contraste para la letra
                 Behavior on color { ColorAnimation { duration: Theme.tFast } }
                 scale: 1
                 SequentialAnimation on scale {
@@ -230,7 +230,7 @@ AppWindow {
         x: flick.x + flick.width - width - 14; y: shown ? 10 : -6; z: 20
         Behavior on y { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
         width: 250; height: 30; radius: height / 2
-        color: Theme.dark ? Qt.rgba(0.17, 0.17, 0.19, 0.96) : Qt.rgba(1, 1, 1, 0.96)
+        color: Theme.tone(Qt.rgba(0.17, 0.17, 0.19, 0.96), Qt.rgba(1, 1, 1, 0.96))
         border.width: 1; border.color: findIn.activeFocus ? Theme.accent : Theme.separator
         Behavior on border.color { ColorAnimation { duration: Theme.tFast } }
         TextInput {

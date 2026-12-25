@@ -14,7 +14,7 @@ Item {
         visible: Theme.gg
         radius: Theme.windowRadius - 1
         leftOnly: true; shadow: false; rim: false
-        tintColor: sb.active ? Theme.sidebarBg : Theme.windowBgInactive
+        tintColor: Quick.realBlur ? (sb.active ? Theme.sidebarBg : Theme.windowBgInactive) : sb.active ? Theme.sidebarBgTo : Theme.windowBgInactiveTo
         tintBoost: Theme.dark ? Math.max(0.32, 0.46 - Theme.glassAdapt) : 0.5   // en oscuro el tinte ya sube solo sobre fondos claros
     }
     Rectangle { visible: Theme.gg && Settings.increaseContrast; anchors.right: parent.right; width: 1; height: parent.height; color: Theme.separator }

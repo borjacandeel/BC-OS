@@ -146,7 +146,7 @@ Item {
                 source: sp.isImage && sp.seen ? Quick.mini(sp.seen.path) : ""; sourceSize: Qt.size(px(520), px(520)); smooth: true
             }
             Rectangle {
-                visible: sp.isText; width: parent.width; height: Math.min(parent.height, pvText.contentHeight + px(16)); radius: px(10); color: Theme.dark ? Qt.rgba(0, 0, 0, 0.25) : Qt.rgba(1, 1, 1, 0.7); clip: true
+                visible: sp.isText; width: parent.width; height: Math.min(parent.height, pvText.contentHeight + px(16)); radius: px(10); color: Theme.tone(Qt.rgba(0, 0, 0, 0.25), Qt.rgba(1, 1, 1, 0.7)); clip: true
                 FontMetrics { id: pvFm; font: pvText.font }
                 // Solo renglones enteros: ninguno queda partido por abajo
                 Text { id: pvText; x: px(10); y: px(8); width: parent.width - px(20); wrapMode: Text.Wrap; color: Theme.label
@@ -252,7 +252,7 @@ Item {
             Text { visible: parent.header; x: px(12); anchors.bottom: parent.bottom; anchors.bottomMargin: px(3); text: parent.modelData.title
                    color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(11); font.weight: Font.Bold }
             // macOS 27: la fila elegida se aclara (no se pinta en azul); título arriba y detalle gris debajo
-            color: index === sp.selected && !header ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.07)) : (Theme.dark ? Qt.rgba(1, 1, 1, 0) : Qt.rgba(0, 0, 0, 0))
+            color: index === sp.selected && !header ? Theme.tone(Qt.rgba(1, 1, 1, 0.12), Qt.rgba(0, 0, 0, 0.07)) : Theme.tone(Qt.rgba(1, 1, 1, 0), Qt.rgba(0, 0, 0, 0))
             Behavior on color { ColorAnimation { duration: Theme.tPress } }
             Image { visible: modelData.kind === "app"; opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                     x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width
@@ -268,7 +268,7 @@ Item {
                 x: px(12); anchors.verticalCenter: parent.verticalCenter; width: px(40); height: width
                 sourceComponent: Rectangle {
                     readonly property var r: line.modelData
-                    radius: px(10); color: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06)
+                    radius: px(10); color: Theme.tone(Qt.rgba(1, 1, 1, 0.10), Qt.rgba(0, 0, 0, 0.06))
                     Icon { anchors.centerIn: parent; size: px(22); color: Theme.label
                            name: r.kind === "file" ? (r.dir ? "folder-symbolic"
                                  : /\.(jpe?g|png|webp|gif|bmp|svg)$/i.test(r.title) ? "folder-pictures-symbolic"

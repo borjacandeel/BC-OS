@@ -81,7 +81,7 @@ Item {
         Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
         Behavior on width { enabled: chip.visible; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
         TextMetrics { id: chipM2; font: chipT.font; text: chip.text }
-        TextFade { id: chipT; anchors.centerIn: parent; text: chip.text; color: chip.strong ? "white" : Theme.dark ? "#B8B8BC" : "#5A5A5E"; font.family: Theme.font; font.pixelSize: px(12); font.weight: Font.Medium }
+        TextFade { id: chipT; anchors.centerIn: parent; text: chip.text; color: chip.strong ? "white" : Theme.tone("#B8B8BC", "#5A5A5E"); font.family: Theme.font; font.pixelSize: px(12); font.weight: Font.Medium }
         MouseArea { id: chipM; anchors.fill: parent; hoverEnabled: true; onClicked: chip.clicked() }
         KeyFocus { name: chip.text; onPress: chip.clicked() }
     }

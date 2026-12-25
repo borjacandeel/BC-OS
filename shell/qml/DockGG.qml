@@ -56,7 +56,7 @@ Item {
                 readonly property real r: dock.bs * (0.15 + 0.55 * poof.t)
                 width: dock.bs * (0.35 + 0.45 * poof.t); height: width; radius: width / 2
                 x: Math.cos(a) * r - width / 2; y: Math.sin(a) * r * 0.8 - width / 2 - dock.bs * 0.3 * poof.t
-                color: Theme.dark ? Qt.rgba(0.92, 0.93, 0.96, 1) : Qt.rgba(0.85, 0.86, 0.9, 1)
+                color: Theme.tone(Qt.rgba(0.92, 0.93, 0.96, 1), Qt.rgba(0.85, 0.86, 0.9, 1))
                 opacity: (1 - poof.t) * 0.85
             }
         }
@@ -245,7 +245,7 @@ Item {
             Slide { id: sepSl; at: dock.placeAt(dock.items.length) - dock.sepW }
             x: dock.realX(dock.items.length) - dock.sepW + dock.sepGap - dock.gap / 2 + dock.slack / 2 + sepSl.off
             anchors.verticalCenter: parent.verticalCenter
-            width: px(Theme.dockSeparatorW); height: Math.round(dock.plateH * 0.74); color: Theme.dark ? Qt.rgba(1, 1, 1, 0.32) : Qt.rgba(0, 0, 0, 0.22)
+            width: px(Theme.dockSeparatorW); height: Math.round(dock.plateH * 0.74); color: Theme.tone(Qt.rgba(1, 1, 1, 0.32), Qt.rgba(0, 0, 0, 0.22))
             // Arrastrar el separador cambia el tamaño del Dock (cursor de redimensionar), como macOS
             MouseArea {
                 anchors.centerIn: parent; width: px(14); height: parent.height
@@ -270,7 +270,7 @@ Item {
             Slide { id: recSl; at: dock.placeAt(dock.recentStart) - dock.sep2 }
             x: dock.realX(dock.recentStart) - dock.sep2 + dock.sepGap - dock.gap / 2 + dock.slack / 2 + recSl.off
             anchors.verticalCenter: parent.verticalCenter
-            width: px(Theme.dockSeparatorW); height: Math.round(dock.plateH * 0.74); color: Theme.dark ? Qt.rgba(1, 1, 1, 0.32) : Qt.rgba(0, 0, 0, 0.22)
+            width: px(Theme.dockSeparatorW); height: Math.round(dock.plateH * 0.74); color: Theme.tone(Qt.rgba(1, 1, 1, 0.32), Qt.rgba(0, 0, 0, 0.22))
         }
         // Apps
         Repeater {
@@ -427,7 +427,7 @@ Item {
                     readonly property int res: Math.round(dock.maxIcon * 2 * Screen.devicePixelRatio)
                     sourceSize: Qt.size(res, res) }
             Rectangle { visible: thumbImg.on; anchors.centerIn: parent; width: thumbImg.paintedWidth; height: thumbImg.paintedHeight; radius: Math.max(width, height) * 0.07
-                        color: "transparent"; border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.18) }
+                        color: "transparent"; border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.18), Qt.rgba(0, 0, 0, 0.18)) }
             // Progreso de descarga sobre el icono (Tienda instalando)
             Rectangle {
                 opacity: cell.kind === "tienda" && dock.storeBusy ? 1 : 0; visible: opacity > 0; z: 5
