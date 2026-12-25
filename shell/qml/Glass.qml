@@ -21,7 +21,8 @@ Item {
     property real mix: 1
     NumberAnimation { id: mixGo; target: g; property: "mix"; from: 0; to: 1; duration: Math.max(0, Theme.tSlower - 60); easing.type: Easing.InOutQuad
                       onFinished: if (g.want !== "" && g.want !== g.asked) g.request(g.want) }
-    function flip(n) { if (front === n) return; if (Theme.turning) mixGo.restart(); front = n }
+    property bool rewall: false      // recorte de otro fondo de pantalla: también entra fundido
+    function flip(n) { if (front === n) return; if (Theme.turning || rewall) mixGo.restart(); rewall = false; front = n }
     property bool leftOnly: false
     property bool glint: false          // brillo que sigue al puntero (botones y cápsulas de vidrio, Dock)
     readonly property real scrW: win && win.scrW !== undefined ? win.scrW : UiState.sw
@@ -65,7 +66,7 @@ Item {
     property int version: 0
     // Solo al cambiar el fondo de pantalla (antes con cualquier ajuste: recalculaba todo el cristal y daba tirones)
     readonly property string wallpaperNow: Settings.wallpaper
-    onWallpaperNowChanged: g.version++
+    onWallpaperNowChanged: { g.rewall = painted; g.version++ }
 
     // Sin desenfoque real, el material entero (tinte, reflejo, bordes y sombra) va ya pintado en la imagen del recorte:
     // una sola capa por fotograma en vez de siete (por software, la diferencia entre ir fluido o a golpes)

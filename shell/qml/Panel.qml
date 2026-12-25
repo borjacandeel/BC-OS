@@ -24,7 +24,30 @@ LayerWindow {
 
     // Bajo sway el fondo lo pinta swaybg con la misma imagen (sin parpadeos); aquí solo en modo ventana (pruebas).
     Wallpaper { id: wall; anchors.fill: parent; visible: !Layer.supported
-                source: Settings.wallpaper !== "" ? "file://" + Settings.wallpaper : "file:///usr/share/bc/wallpapers/liquid-abismo.jpg" }
+                property string shown: root.wallNow; source: "file://" + shown }
+    // Cambiar de fondo sin GPU: el nuevo aparece fundido encima del de antes y, cuando ya lo cubre, se lo pone quien lo pinta
+    // siempre (swaybg arranca tapado, sin su color liso de por medio). Hyprland ya funde él sus capas
+    readonly property string wallNow: Settings.wallpaper !== "" ? Settings.wallpaper : "/usr/share/bc/wallpapers/liquid-abismo.jpg"
+    onWallNowChanged: if (!Layer.supported) wallTo(wallNow)
+    function wallTo(p) { if (Sway.hyprland) wallSet(p); else newWalls.append({ path: p }) }
+    function wallSet(p) { if (Layer.supported) Sway.command("output * bg \"" + p + "\" fill #04111F"); else wall.shown = p }
+    ListModel { id: newWalls }
+    Repeater {
+        model: newWalls
+        Image {
+            id: nw
+            required property int index
+            required property string path
+            readonly property bool last: index === newWalls.count - 1
+            anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: false
+            sourceSize: Qt.size(Math.round(width * Screen.devicePixelRatio), Math.round(height * Screen.devicePixelRatio))
+            source: "file://" + path; opacity: 0; visible: opacity > 0
+            onStatusChanged: if (status === Image.Ready) wallIn.start(); else if (status === Image.Error) { root.wallSet(path); wallOut.start() }
+            NumberAnimation { id: wallIn; target: nw; property: "opacity"; to: 1; duration: Theme.tSlower; easing.type: Easing.InOutQuad
+                              onFinished: { if (nw.last) root.wallSet(nw.path); wallOut.start() } }
+            Timer { id: wallOut; interval: 2500; onTriggered: if (nw.last) newWalls.clear() }      // el de siempre ya está puesto debajo
+        }
+    }
     Loader {
         id: brand
         scale: root.u
@@ -473,7 +496,7 @@ LayerWindow {
             else if (key === "accent") AppConfig.setAccent(value)
             else if (key === "wallpaper") {
                 const p = value === "-" ? "/usr/share/bc/wallpapers/liquid-abismo.jpg" : value
-                if (/^[^"\\$;,\n'`]+$/.test(p)) Sway.command("output * bg \"" + p + "\" fill #04111F")
+                if (/^[^"\\$;,\n'`]+$/.test(p)) root.wallTo(p)
             }
         }
         function onStyleChanged(st) { UiState.closePopups(); UiState.style = st === "win" ? "win" : "mac" }
