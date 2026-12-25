@@ -181,7 +181,7 @@ Item {
                         Component.onCompleted: if (row.modelData.search) forceActiveFocus()
                         Keys.onEscapePressed: UiState.closePopups()
                         Keys.onReturnPressed: if (card.hits.length) card.activated(card.hits[0].cmd)
-                        Text { x: 2; visible: !parent.text; text: qsTr("Buscar"); color: Theme.labelTertiary; font: parent.font }
+                        Text { x: 2; visible: !parent.text; text: qsTr("Buscar"); color: Theme.hint; font: parent.font }
                     }
                 }
                 Line {
@@ -205,7 +205,7 @@ Item {
                            color: parent.ink; font.family: Theme.font; font.pixelSize: Math.round(13 * card.s); font.letterSpacing: Theme.letterSpacing }
                     Text { anchors.right: parent.right; anchors.rightMargin: Math.round(9 * card.s); anchors.verticalCenter: parent.verticalCenter
                            text: row.hasSub ? "›" : card.glyphs(row.modelData.key)
-                           color: row.hasSub ? parent.ink : Qt.rgba(parent.ink.r, parent.ink.g, parent.ink.b, 0.5)
+                           color: row.hasSub ? parent.ink : Qt.rgba(parent.ink.r, parent.ink.g, parent.ink.b, parent.hot ? 0.8 : 0.5)
                            font.family: Theme.font; font.pixelSize: Math.round((row.hasSub ? 16 : 13) * card.s) }
                     MouseArea {
                         id: ia

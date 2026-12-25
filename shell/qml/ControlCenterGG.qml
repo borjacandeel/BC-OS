@@ -67,7 +67,7 @@ Item {
         implicitHeight: sayT.implicitHeight; height: implicitHeight
         Component.onCompleted: now = text
         onTextChanged: if (now === "" || text === "") { saySw.end(); now = text } else saySw.run(0)
-        Text { id: sayT; width: parent.width; text: say.now; font: say.font; color: say.color; elide: Text.ElideRight; textFormat: Text.PlainText
+        Text { id: sayT; width: parent.width; text: say.now; font: say.font; fontSizeMode: say.lines > 1 ? Text.FixedSize : Text.HorizontalFit; minimumPixelSize: Math.round(say.font.pixelSize * 0.85); color: say.color; elide: Text.ElideRight; textFormat: Text.PlainText
                lineHeight: say.lines > 1 ? 0.95 : 1; wrapMode: say.lines > 1 ? Text.Wrap : Text.NoWrap; maximumLineCount: say.lines }
         Swap { id: saySw; target: sayT; onSwap: say.now = say.text }
     }
@@ -101,7 +101,8 @@ Item {
                     MouseArea { id: plm; anchors.fill: parent; enabled: pl.available && !cc.editing; onClicked: pl.toggled() } }
         Column { x: px(56); anchors.verticalCenter: parent.verticalCenter; width: parent.width - px(66); spacing: 1
                  Text { text: pl.label; color: Theme.label; font.family: Theme.font; font.pixelSize: px(13); font.weight: Font.DemiBold; width: parent.width; fontSizeMode: Text.HorizontalFit; minimumPixelSize: px(10); elide: Text.ElideRight }
-                 Say { visible: now !== ""; text: pl.status; color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(11); lines: 2; width: parent.width } }
+                 Say { visible: now !== ""; text: pl.status; color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(11); lines: stM.width > width * 1.15 ? 2 : 1; width: parent.width } }
+        TextMetrics { id: stM; font.family: Theme.font; font.pixelSize: px(11); text: pl.status }
         MouseArea { x: px(54); width: parent.width - px(54); height: parent.height; enabled: pl.available && !cc.editing; onClicked: pl.expand() }
         KeyFocus { radius: height / 2; enabled: pl.available && !cc.editing; role: Accessible.CheckBox; on: pl.on; name: pl.label + (pl.status ? ", " + pl.status : ""); onPress: pl.toggled() }
         Badge { key: pl.key }
@@ -232,7 +233,7 @@ Item {
 
     QtObject { id: wob; property real r: 0 }
     SequentialAnimation {
-        running: cc.editing && !Theme.reduced; loops: Animation.Infinite
+        running: cc.editing && !Theme.reduced && Render.scaleAnimations; loops: Animation.Infinite
         onStopped: wob.r = 0
         NumberAnimation { target: wob; property: "r"; to: 0.6; duration: 110 }
         NumberAnimation { target: wob; property: "r"; to: -0.6; duration: 220 }
@@ -350,7 +351,7 @@ Item {
             Column {
                 id: addCol; x: px(6); y: px(6); width: parent.width - px(12)
                 Text { padding: px(6); text: qsTr("Añadir controles"); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(11); font.weight: Font.Bold }
-                Desplegable { open: kAdd.list.length === 0; Text { padding: px(6); text: qsTr("Ya están todos"); color: Theme.labelTertiary; font.family: Theme.font; font.pixelSize: px(12) } }
+                Desplegable { open: kAdd.list.length === 0; Text { padding: px(6); text: qsTr("Ya están todos"); color: Theme.hint; font.family: Theme.font; font.pixelSize: px(12) } }
                 Keyed { id: kAdd; list: cc.catalog.filter(m => !cc.has(m.k)); key: "k"; linger: Theme.tSlow }
                 Repeater {
                     model: kAdd.model
@@ -374,8 +375,8 @@ Item {
             Item {
                 anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; height: px(26); width: editTxt.want + px(24)
                 Behavior on width { enabled: cc.visible; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
-                Glass { anchors.fill: parent; radius: height / 2; tintBoost: cc.tileTint; shadow: false; glint: true }   // del mismo cristal que los controles
-                Rectangle { anchors.fill: parent; radius: height / 2; color: Theme.accent; opacity: cc.editing ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
+                Glass { visible: edFill.opacity < 1; anchors.fill: parent; radius: height / 2; tintBoost: cc.tileTint; shadow: false; glint: true }   // del mismo cristal que los controles
+                Rectangle { id: edFill; anchors.fill: parent; radius: height / 2; color: Theme.accent; opacity: cc.editing ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
                 Rectangle { anchors.fill: parent; radius: height / 2; color: cc.editing ? "#000" : Theme.label; Behavior on color { ColorAnimation { duration: Theme.tPress } } opacity: ema.pressed ? 0.16 : ema.containsMouse && !cc.editing ? 0.08 : 0
                             Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durHover) } } }
                 TextFade { id: editTxt; anchors.centerIn: parent; text: cc.editing ? qsTr("Listo") : qsTr("Editar controles")
@@ -490,7 +491,7 @@ Item {
                                     color: Theme.label; font.family: Theme.font; font.pixelSize: px(13)
                                     onAccepted: { Quick.connectWifi(pw.ssid, text); text = ""; pw.open = false }
                                     Keys.onEscapePressed: { text = ""; pw.open = false }
-                                    Text { x: 2; visible: !parent.text; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Contraseña de «%1»").arg(pw.ssid); color: Theme.labelTertiary; font: parent.font } } }
+                                    Text { x: 2; visible: !parent.text; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Contraseña de «%1»").arg(pw.ssid); color: Theme.hint; font: parent.font } } }
                   }
                 }
                 Desplegable { open: Quick.networks.length === 0; Text { padding: px(10); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(12)
@@ -543,7 +544,7 @@ Item {
             clip: true
             Column {
                 id: auCol; x: px(6); y: px(6); width: parent.width - px(12)
-                Text { padding: px(8); bottomPadding: px(4); text: qsTr("Salida"); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(11); font.weight: Font.Bold }
+                Text { padding: px(8); leftPadding: px(10); bottomPadding: px(4); text: qsTr("Salida"); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(11); font.weight: Font.Bold }
                 Desplegable { open: Quick.audioOutputs.length === 0; Text { padding: px(10); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(12); text: qsTr("No hay salidas de audio") } }
                 Keyed { id: kOut; list: Quick.audioOutputs.slice(0, 8); linger: Theme.tSlow }
                 Repeater {

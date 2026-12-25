@@ -148,7 +148,7 @@ Item {
             onAccepted: { if (text.trim() === "") return; ap.core.ask(text); text = ""; back = 0 }
             // Flecha arriba: lo último que se pidió
             Keys.onUpPressed: { const l = []; for (let i = 0; i < ap.core.log.count; i++) if (ap.core.log.get(i).yo) l.push(ap.core.log.get(i).texto); if (l.length) { back = Math.min(l.length, back + 1); text = l[l.length - back] } }
-            Text { x: 3; visible: field.text === ""; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Pregunta o pide algo"); color: Theme.labelTertiary; font: field.font }
+            Text { x: 3; visible: field.text === ""; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Pregunta o pide algo"); color: Theme.hint; font: field.font }
         }
         // Preguntar hablando (Dictado)
         Rectangle { visible: Dictation.supported; anchors.right: parent.right; anchors.rightMargin: ap.px(37); anchors.verticalCenter: parent.verticalCenter; width: ap.px(28); height: width; radius: width / 2

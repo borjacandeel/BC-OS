@@ -15,7 +15,7 @@ Item {
     Column {
         x: cal.px(17); y: cal.px(14); width: cal.px(120); spacing: cal.px(2)
         Text { text: { const s = cal.now.toLocaleDateString(Qt.locale(AppConfig.language), "dddd"); return s.charAt(0).toUpperCase() + s.slice(1) }
-               color: Theme.systemRed; font.family: Theme.font; font.pixelSize: cal.px(13); font.weight: Font.DemiBold }
+               color: Theme.redText; font.family: Theme.font; font.pixelSize: cal.px(13); font.weight: Font.DemiBold }
         Text { text: cal.now.getDate(); color: Theme.label; font.family: Theme.font; font.pixelSize: cal.px(40); font.letterSpacing: Theme.track(cal.px(40)) }
         // Eventos de hoy que quedan (Calendario), como el widget de macOS; antes ponía siempre «Sin eventos hoy»
         Text { visible: cal.today.length === 0; text: qsTr("Sin eventos hoy"); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: cal.px(12) }

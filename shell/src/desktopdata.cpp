@@ -1443,7 +1443,7 @@ QVariantMap QuickTools::fileInfo(const QString &path) const {
     // «viernes, 25 de diciembre de 2026, 12:33»: sin segundos ni zona horaria, que partían la línea por la mitad de la hora
     const auto when = [&](const QDateTime &t) { return QString("%1, %2").arg(l.toString(t.date(), QLocale::LongFormat), l.toString(t.time(), QLocale::ShortFormat)); };
     return {{"name", fi.fileName()}, {"dir", fi.isDir()}, {"path", QString(fi.absolutePath()).replace(QDir::homePath(), "~")},
-            {"size", l.formattedDataSize(size)}, {"modified", when(fi.lastModified())}, {"changed", QString("%1, %2").arg(l.toString(fi.lastModified().date(), "d MMM yyyy"), l.toString(fi.lastModified().time(), QLocale::ShortFormat))},
+            {"size", FileBrowser::sizeText(size, false)}, {"modified", when(fi.lastModified())}, {"changed", QString("%1, %2").arg(l.toString(fi.lastModified().date(), "d MMM yyyy"), l.toString(fi.lastModified().time(), QLocale::ShortFormat))},
             {"created", when(fi.birthTime().isValid() ? fi.birthTime() : fi.lastModified())},
             {"kind", fi.isDir() ? QObject::tr("Carpeta") : FileBrowser::classText(fi)}};
 }

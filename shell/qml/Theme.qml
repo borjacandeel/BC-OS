@@ -216,6 +216,8 @@ QtObject {
     readonly property color toolRim: tone(Qt.rgba(1, 1, 1, 0.10), Qt.rgba(0, 0, 0, 0.08))
     function chip(hover) { return tone(Qt.rgba(0.14, 0.14, 0.19, hover ? 0.86 : 0.72), Qt.rgba(1, 1, 1, hover ? 0.95 : 0.80)) }
     readonly property color systemRed: tone("#FF5147", "#FF3B30")      // rojo del sistema sobre cristal
+    readonly property color hint: tone(Qt.rgba(1, 1, 1, 0.42), Qt.rgba(0, 0, 0, 0.44))          // texto de ayuda dentro de un campo vacío, sobre cristal
+    readonly property color redText: tone("#FF5147", "#D9201A")        // el mismo, para letra pequeña (en claro, el de arriba no contrasta)
     // Acento para TEXTO e iconos finos sobre superficies oscuras: un punto más claro que el de los botones
     readonly property color accentText: tone(Qt.lighter(AppConfig.accent, 1.22), AppConfig.accent)
     property color glassTintColor: glassTintTo

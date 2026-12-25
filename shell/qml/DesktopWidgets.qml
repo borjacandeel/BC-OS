@@ -306,7 +306,7 @@ Item {
             property int last: 1
             onMoreChanged: if (more > 0) last = more
             opacity: more > 0 ? 1 : 0; visible: opacity > 0; Behavior on opacity { enabled: remW.live; NumberAnimation { duration: Theme.tBase } }
-            x: root.px(Theme.widgetPad) + root.px(32); y: remW.height - root.px(8) - height
+            x: root.px(Theme.widgetPad) + root.px(32); y: remW.height - root.px(12) - height
             text: qsTr("y %1 más").arg(last); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: root.px(12)
         }
         Column {
@@ -319,7 +319,7 @@ Item {
                     cursorDelegate: TextCursor {}
                     id: input; x: root.px(32); anchors.verticalCenter: parent.verticalCenter; width: parent.width - x
                     color: Theme.label; font.family: Theme.font; font.pixelSize: root.px(13); clip: true
-                    Text { x: 2; visible: !parent.text; text: qsTr("Nuevo recordatorio"); color: Theme.labelTertiary; font: parent.font }
+                    Text { x: 2; visible: !parent.text; text: qsTr("Nuevo recordatorio"); color: Theme.hint; font: parent.font }
                     onAccepted: { Reminders.add(text); text = ""; remW.adding = false }
                     Keys.onEscapePressed: { text = ""; remW.adding = false }
                 }
@@ -371,7 +371,7 @@ Item {
         readonly property real colW: root.px(19.4)
         CalendarCard { visible: calW.tam === "m"; anchors.fill: parent; u: root.s; now: calW.now; clickable: false }
         Label { visible: calW.tam === "p"; x: root.px(17); y: root.px(12); text: calW.now.toLocaleDateString(Qt.locale(AppConfig.language), "MMMM").toUpperCase()
-                color: Theme.systemRed; font.pixelSize: root.px(11); font.weight: Font.Bold; font.letterSpacing: 0.2 }
+                color: Theme.redText; font.pixelSize: root.px(11); font.weight: Font.Bold; font.letterSpacing: 0.2 }
         Grid {
             visible: calW.tam === "p"
             x: root.px(14); y: root.px(28); columns: 7; rowSpacing: root.px(0)
@@ -397,7 +397,7 @@ Item {
         Timer { interval: 60050 - (Date.now() % 60000); running: clockW.visible; repeat: true; triggeredOnStart: true; onTriggered: { clockW.now = (AppConfig.fixedTime !== "" ? new Date(AppConfig.fixedTime) : new Date()); interval = 60050 - (Date.now() % 60000) } }   // al minuto (antes cada segundo)
         Label { x: root.px(17); y: root.px(14)
                 text: { const s = clockW.now.toLocaleDateString(Qt.locale(AppConfig.language), "dddd"); return s.charAt(0).toUpperCase() + s.slice(1) }
-                color: Theme.systemRed; font.pixelSize: root.px(13); font.weight: Font.DemiBold }
+                color: Theme.redText; font.pixelSize: root.px(13); font.weight: Font.DemiBold }
         Label { x: root.px(16); y: root.px(30); text: clockW.now.getDate(); font.pixelSize: root.px(40); font.letterSpacing: Theme.track(root.px(40)); font.weight: Font.Normal }
         // Próximo evento de hoy (Calendario), como el widget «Siguiente» de macOS; se mira al minuto y al cambiar la agenda
         readonly property var next: { Agenda.rev; for (const e of Agenda.today(clockW.now, 1)) if (e.time) return e; return null }

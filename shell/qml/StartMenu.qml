@@ -21,7 +21,7 @@ Rectangle {
     Rectangle {
         id: bar
         x: 24; y: 22; width: parent.width - 48; height: 44; radius: 22
-        color: Qt.rgba(1, 1, 1, 0.1)
+        color: Theme.tone(Qt.rgba(1, 1, 1, 0.1), Qt.rgba(0, 0, 0, 0.06))
         Icon { x: 14; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 20; color: Theme.textSecondary }
         TextInput {
             cursorDelegate: TextCursor {}
@@ -29,7 +29,7 @@ Rectangle {
             anchors.left: parent.left; anchors.right: parent.right
             anchors.leftMargin: 44; anchors.rightMargin: 14
             anchors.verticalCenter: parent.verticalCenter
-            color: Theme.white; selectionColor: Theme.textSelection; selectedTextColor: color
+            color: Theme.textPrimary; selectionColor: Theme.textSelection; selectedTextColor: color
             font.family: Theme.fontFamily; font.pixelSize: 17
             focus: true
             onTextChanged: card.results = card.searching ? Apps.search(text) : []
@@ -53,7 +53,7 @@ Rectangle {
                     id: pc
                     required property var modelData
                     width: (card.width - 48 - 24) / 4; height: 96; radius: 12
-                    color: Qt.rgba(1, 1, 1, pma.pressed ? 0.16 : pma.containsMouse ? 0.1 : 0); Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                    color: pma.pressed ? Theme.fillPressed : pma.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
                     AppIcon { kind: pc.modelData.kind; size: 48; anchors.horizontalCenter: parent.horizontalCenter; y: 10 }
                     Text { anchors.horizontalCenter: parent.horizontalCenter; y: 66; text: pc.modelData.name
                            color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
@@ -72,7 +72,7 @@ Rectangle {
         model: card.results
         delegate: Rectangle {
             width: list.width; height: 48; radius: 10
-            color: Qt.rgba(1, 1, 1, rma.pressed ? 0.16 : rma.containsMouse ? 0.1 : 0)
+            color: rma.pressed ? Theme.fillPressed : rma.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
             Image { visible: modelData.iconPath !== ""; x: 8; anchors.verticalCenter: parent.verticalCenter; width: 32; height: 32
                     source: modelData.iconPath !== "" ? Theme.app(modelData.iconPath) : ""; sourceSize: Qt.size(64, 64)
                     fillMode: Image.PreserveAspectFit; asynchronous: true }
@@ -80,7 +80,7 @@ Rectangle {
                         color: Qt.hsla((modelData.name.charCodeAt(0) * 37 % 360) / 360, 0.45, 0.42, 1)
                         Text { anchors.centerIn: parent; text: modelData.name.charAt(0).toUpperCase(); color: Theme.white
                                font.family: Theme.fontFamily; font.pixelSize: 17; font.weight: Font.DemiBold } }
-            Text { x: 54; anchors.verticalCenter: parent.verticalCenter; text: modelData.name; color: Theme.white
+            Text { x: 54; anchors.verticalCenter: parent.verticalCenter; text: modelData.name; color: Theme.textPrimary
                    font.family: Theme.fontFamily; font.pixelSize: 15 }
             MouseArea { id: rma; anchors.fill: parent; hoverEnabled: true; onClicked: card.launchApp(modelData.id, modelData.name) }
         }
@@ -90,9 +90,11 @@ Rectangle {
 
     // Pie: usuario y energía
     Rectangle {
-        anchors.bottom: parent.bottom; width: parent.width; height: 64; radius: 16
-        color: Qt.rgba(1, 1, 1, 0.05)
-        Rectangle { anchors.top: parent.top; width: parent.width; height: 1; color: Theme.hairline }
+        anchors.bottom: parent.bottom; width: parent.width; height: 64; color: "transparent"
+        // Solo redondas las esquinas de abajo, como la tarjeta
+        Item { anchors.fill: parent; clip: true
+               Rectangle { y: -16; width: parent.width; height: parent.height + 16; radius: 16; color: Theme.tone(Qt.rgba(1, 1, 1, 0.05), Qt.rgba(0, 0, 0, 0.03)) } }
+        Line { width: parent.width }
         Avatar { x: 24; anchors.verticalCenter: parent.verticalCenter; width: 34; user: PamAuth.currentUser; from: Theme.accent; to: Theme.accent }
         Text { x: 68; anchors.verticalCenter: parent.verticalCenter; text: PamAuth.currentUser
                color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 15 }
@@ -102,8 +104,8 @@ Rectangle {
                 model: [{ i: Icons.lock, a: "lock" }, { i: Icons.reboot, a: "reboot" }, { i: Icons.shutdown, a: "poweroff" }]
                 delegate: Rectangle {
                     required property var modelData
-                    width: 38; height: 38; radius: 10; color: Qt.rgba(1, 1, 1, bma.pressed ? 0.2 : bma.containsMouse ? 0.14 : 0); Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
-                    Icon { anchors.centerIn: parent; name: modelData.i; size: 20 }
+                    width: 38; height: 38; radius: 10; color: bma.pressed ? Theme.fillPressed : bma.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                    Icon { anchors.centerIn: parent; name: modelData.i; size: 20; color: Theme.textPrimary }
                     MouseArea { id: bma; anchors.fill: parent; hoverEnabled: true
                                 onClicked: { UiState.closePopups(); UiState.run(modelData.a === "lock" ? "bc:lock" : "bc:power:" + modelData.a) } }
                 }

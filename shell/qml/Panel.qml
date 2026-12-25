@@ -602,8 +602,7 @@ LayerWindow {
                     width: v ? glow.thick : parent.width; height: v ? parent.height - 2 * glow.thick : glow.thick
                     opacity: (f === 0 ? 1 : Math.max(0, 0.5 + 0.5 * Math.cos(2 * Math.PI * (glow.t - f / 3)))) * (assistant.busy ? 1 : 0.86)
                     cache: true; asynchronous: false; smooth: false
-                    source: width > 0 && height > 0 ? "image://redonda/halo/" + e + "/" + f + "/" + parent.width + "x" + parent.height : ""
-                    sourceSize: Qt.size(width, height)
+                    source: width > 0 && height > 0 ? "image://redonda/halo/" + e + "/" + f + "/" + parent.width + "x" + parent.height + "/" + glow.thick : ""
                 }
             }
         }
@@ -1162,7 +1161,7 @@ LayerWindow {
                             visible: !parent.fan && opacity > 0
                             opacity: lzStack.on ? 1 : 0
                             Behavior on opacity { id: bh5; NumberAnimation { duration: Theme.d(bh5.targetValue === 1 ? Theme.durPopover : 160) } }
-                            width: Theme.px(360); height: Theme.px(330)
+                            width: Theme.px(360); height: Theme.px(dl.count === 0 ? 170 : 330)
                             // Junto a su icono: encima con el Dock abajo; al lado con el Dock a la izquierda o la derecha
                             x: dockWin.pos === "left" ? dockWin.thick - Theme.px(30)
                                : dockWin.pos === "right" ? pop.width - width - dockWin.thick + Theme.px(30)
@@ -1187,8 +1186,8 @@ LayerWindow {
                                     MouseArea { id: dlm; anchors.fill: parent; hoverEnabled: true; onClicked: { UiState.closePopups(); Quick.open(parent.filePath) } }
                                 }
                             }
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: Theme.px(14)
-                                   text: dl.count === 0 ? qsTr("La carpeta está vacía") : qsTr("Abrir en Archivos") + "  ›"; color: Theme.selection
+                            Text { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: dl.count === 0 ? Math.round((parent.height - height) / 2 - Theme.px(4)) : Theme.px(14)
+                                   text: dl.count === 0 ? qsTr("La carpeta está vacía") : qsTr("Abrir en Archivos") + "  ›"; color: dl.count === 0 ? Theme.labelSecondary : Theme.accentText
                                    font.family: Theme.font; font.pixelSize: Theme.px(12); opacity: dlo.pressed ? 0.6 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tPress } }
                                    MouseArea { id: dlo; anchors.fill: parent; anchors.margins: -Theme.px(6); onClicked: { UiState.closePopups(); Launcher.launch("archivos", Files.placePath("downloads")) } } }
                         }
@@ -1220,8 +1219,8 @@ LayerWindow {
                                 x: Theme.px(24); y: Theme.px(56); spacing: Theme.px(14)
                                 Repeater {
                                     model: [ { k: "baterias", t: qsTr("Baterías"), i: "battery-level-80-symbolic" }, { k: "app", t: qsTr("Uso del equipo"), i: "power-profile-performance-symbolic" },
-                                             { k: "recordatorios", t: qsTr("Recordatorios"), i: "view-list-symbolic" }, { k: "calendario", t: qsTr("Calendario"), i: "office-calendar" },
-                                             { k: "reloj", t: qsTr("Reloj"), i: "preferences-system-time" }, { k: "tiempo", t: qsTr("Tiempo"), i: "weather-few-clouds-symbolic" },
+                                             { k: "recordatorios", t: qsTr("Recordatorios"), i: "view-list-symbolic" }, { k: "calendario", t: qsTr("Calendario"), i: "sidebar-calendar-symbolic" },
+                                             { k: "reloj", t: qsTr("Reloj"), i: "document-open-recent-symbolic" }, { k: "tiempo", t: qsTr("Tiempo"), i: "weather-few-clouds-symbolic" },
                                              { k: "musica", t: qsTr("Música"), i: "folder-music-symbolic" }, { k: "fotos", t: qsTr("Fotos"), i: "folder-pictures-symbolic" } ]
                                     Item {
                                         required property var modelData

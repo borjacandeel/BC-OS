@@ -232,15 +232,20 @@ QImage GlassProvider::requestImage(const QString &id, QSize *size, const QSize &
             mp.setRenderHint(QPainter::Antialiasing);
             mp.setPen(Qt::NoPen);
             mp.scale(sc, sc);
-            auto layer = [&](int side, int top, int bottom, double rr, double op) {
-                QColor c = col(16); c.setAlphaF(c.alphaF() * op);
+            // Capas cada vez más anchas y tenues: la sombra se apaga poco a poco (con dos se veía una franja de canto marcado).
+            // Solo se pinta alrededor, no debajo del cristal
+            const int in = qCeil(r * 0.3) + 1;
+            if (w > 2 * in && h > 2 * in) mp.setClipRegion(QRegion(0, 0, w + 2 * ShadowSide, h + ShadowBottom) - QRegion(ShadowSide + in, in, w - 2 * in, h - 2 * in));
+            const int n = sl > 1 ? 7 : 3;
+            for (int i = 1; i <= n; ++i) {
+                QColor c = col(16); c.setAlphaF(c.alphaF() * 0.47 * 2 * (n - i + 1) / (n * (n + 1)));
                 mp.setBrush(c);
+                const double side = i, top = 3 - i / 7.0, bottom = 2 * i;
                 const QRectF q(ShadowSide - side, top, w + 2 * side, h - top + bottom);
-                rr = qMin(rr, qMin(q.width(), q.height()) / 2);
+                const double rr = qMin(r + side, qMin(q.width(), q.height()) / 2);
                 mp.drawRoundedRect(q, rr, rr);
-            };
-            if (sl > 1) layer(6, 2, 14, r + 8, 0.12);
-            layer(1, 3, 6, r + 2, 0.35);
+            }
+            mp.setClipping(false);
             // El cristal tiene el interior opaco: sustituye a la sombra donde está
             mp.resetTransform();
             mp.drawImage(qRound(ShadowSide * sc), 0, out);
@@ -416,8 +421,8 @@ QImage RoundProvider::requestImage(const QString &id, QSize *size, const QSize &
     }
     if (id.startsWith("halo/")) {          // resplandor del Asistente: colores que recorren el borde y se apagan hacia dentro
         const QStringList a = id.split('/'), wh = a.value(3).split('x');
-        const int W = wh.value(0).toInt(), H = wh.value(1).toInt(), T = requested.height() > 0 && (a.value(1) == "t" || a.value(1) == "b") ? requested.height() : requested.width();
-        if (a.size() < 4 || W < 64 || H < 64 || W > 16384 || H > 16384 || T < 4 || T > 256) return {};
+        const int W = wh.value(0).toInt(), H = wh.value(1).toInt(), T = a.value(4).toInt();     // en puntos lógicos: «requested» viene multiplicado por la escala y las esquinas no casaban
+        if (a.size() < 5 || W < 64 || H < 64 || W > 16384 || H > 16384 || T < 4 || T > 256) return {};
         const bool vert = a[1] == "l" || a[1] == "r"; const QSize want(vert ? T : W, vert ? H - 2 * T : T);
         const int ox = a[1] == "r" ? W - T : 0, oy = a[1] == "b" ? H - T : vert ? T : 0; const double phase = a[2].toInt() / 3.0;
         static const QColor pal[] = {"#0A84FF", "#64D2FF", "#7A5CFF", "#FF4FA3", "#FF9F45", "#BF5AF2"}; constexpr int NP = 6;

@@ -221,7 +221,7 @@ Item {
                     }
                     Keyed { id: kCity; key: "k"; linger: Theme.tSlow
                             list: cityIn.text.trim() === "" ? [] : Weather.results.slice(0, 5).map(c => ({ k: c.name + "|" + (c.detail || "") + "|" + c.lat, c: c })) }
-                    Text { x: px(10); text: qsTr("Datos del tiempo: Open-Meteo.com (CC BY 4.0)"); color: Theme.labelTertiary; font.family: Theme.font; font.pixelSize: px(10); topPadding: px(3) }
+                    Text { x: px(10); text: qsTr("Datos del tiempo: Open-Meteo.com (CC BY 4.0)"); color: Theme.hint; font.family: Theme.font; font.pixelSize: px(10); topPadding: px(3) }
                 }
             }
         } }
@@ -297,7 +297,7 @@ Item {
             Rectangle { x: px(17); y: px(16); width: px(30); height: width; radius: width / 2; color: Theme.accent
                         Icon { anchors.centerIn: parent; name: "view-list-symbolic"; size: px(15); color: "white" } }
             Text { x: px(17); y: px(96); text: Reminders.pending; color: Theme.label; font.family: Theme.font; font.pixelSize: px(26); font.letterSpacing: Theme.track(px(28)); font.weight: Font.Bold }
-            Text { x: px(17); y: px(132); text: qsTr("Recordatorios"); color: Theme.accentText; font.family: Theme.font; font.pixelSize: px(14); font.weight: Font.DemiBold }
+            Text { x: px(17); y: px(132); text: qsTr("Recordatorios"); color: Theme.lightUi ? Qt.darker(Theme.accent, 1.25) : Theme.accentText; font.family: Theme.font; font.pixelSize: px(14); font.weight: Font.DemiBold }
             Column {
                 x: px(140); y: px(16); spacing: px(10)
                 Repeater {
