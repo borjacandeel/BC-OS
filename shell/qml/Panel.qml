@@ -1215,14 +1215,14 @@ LayerWindow {
                                       TileBtn { how: "right"; cells: [[0.5, 0, 0.5, 1]] }
                                       TileBtn { how: "top"; cells: [[0, 0, 1, 0.5]] }
                                       TileBtn { how: "bottom"; cells: [[0, 0.5, 1, 0.5]] } }
-                                Rectangle { width: Theme.px(208); height: 1; color: Theme.separator }
+                                Line { width: Theme.px(208); color: Theme.separator }
                                 Text { text: qsTr("Rellenar y organizar"); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: Theme.px(11); font.weight: Font.DemiBold }
                                 Row { spacing: Theme.px(12)
                                       TileBtn { how: "fill"; cells: [[0, 0, 1, 1]] }
                                       TileBtn { how: "center"; cells: [[0.2, 0.15, 0.6, 0.7]] }
                                       TileBtn { how: "leftq"; cells: [[0, 0, 0.33, 1]] }
                                       TileBtn { how: "rightq"; cells: [[0.33, 0, 0.67, 1]] } }
-                                Rectangle { width: Theme.px(208); height: 1; color: Theme.separator }
+                                Line { width: Theme.px(208); color: Theme.separator }
                                 Rectangle {
                                     width: Theme.px(208); height: Theme.px(26); radius: Theme.px(6); color: fsm.containsMouse ? Theme.accent : "transparent"
                                     Text { x: Theme.px(8); anchors.verticalCenter: parent.verticalCenter; text: qsTr("Pantalla completa"); color: fsm.containsMouse ? "white" : Theme.label

@@ -175,7 +175,7 @@ Item {
                 readonly property Item next: grid.itemAtIndex(grid.topIdx + 1)
                 y: next ? Math.min(0, next.y - grid.contentY - height) : 0
                 color: Theme.tone(Qt.rgba(0.14, 0.14, 0.17, 0.74), Qt.rgba(0.97, 0.97, 0.98, 0.78))
-                Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.separator }
+                Line { anchors.bottom: parent.bottom; width: parent.width; color: Theme.separator }
                 Text { x: px(6); anchors.verticalCenter: parent.verticalCenter
                        text: card.sections[grid.topIdx] ? card.sections[grid.topIdx].name : ""; color: Theme.labelSecondary
                        font.family: Theme.font; font.pixelSize: px(11); font.weight: Font.DemiBold }

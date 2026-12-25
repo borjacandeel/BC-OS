@@ -244,7 +244,7 @@ Item {
             id: infoCol; x: px(16); y: px(14); width: parent.width - px(32); spacing: px(6)
             Text { text: infoBox.inf ? infoBox.inf.name : ""; color: Theme.label; font.family: Theme.font; font.pixelSize: px(15); font.weight: Font.Bold; width: parent.width; elide: Text.ElideMiddle }
             Text { text: infoBox.inf ? infoBox.inf.kind + " · " + infoBox.inf.size : ""; color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(12) }
-            Rectangle { width: parent.width; height: 1; color: Theme.separator }
+            Line { width: parent.width; color: Theme.separator }
             Repeater {
                 model: infoBox.inf ? [[qsTr("Ubicación"), infoBox.inf.path], [qsTr("Creado"), infoBox.inf.created], [qsTr("Modificado"), infoBox.inf.modified]] : []
                 Row { required property var modelData; spacing: px(8)

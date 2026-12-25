@@ -132,7 +132,7 @@ Item {
         Behavior on opacity { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
         x: sp.listW - px(8); y: sp.barH + px(12)
         width: sp.width - x; height: sp.cardH; clip: true
-        Rectangle { x: 0; y: px(18); width: 1; height: parent.height - px(36); color: Theme.separator }
+        Line { vertical: true; x: 0; y: px(18); height: parent.height - px(36); color: Theme.separator }
         MouseArea { anchors.fill: parent; enabled: pv.opacity > 0.5; onClicked: sp.run(sp.cur) }
         Item {
           id: pvBody
@@ -175,7 +175,7 @@ Item {
                    font.family: Theme.font; font.pixelSize: px(12)
                    text: !sp.seen ? "" : sp.seen.kind === "app" ? qsTr("Aplicación") : sp.seen.kind !== "file" ? (sp.seen.sub || "") : sp.seen.dir ? qsTr("Carpeta") + " · " + sp.seen.sub
                          : [sp.info.kind ? sp.info.kind.charAt(0).toUpperCase() + sp.info.kind.slice(1) : "", sp.info.size].filter(x => x).join(" · ") }
-            Rectangle { visible: sp.seen !== null && sp.seen.kind === "file" && !sp.seen.dir; width: parent.width; height: 1; color: Theme.separator }
+            Line { visible: sp.seen !== null && sp.seen.kind === "file" && !sp.seen.dir; width: parent.width; color: Theme.separator }
             Text { visible: sp.seen !== null && sp.seen.kind === "file" && !sp.seen.dir; width: parent.width; elide: Text.ElideRight; horizontalAlignment: Text.AlignHCenter
                    text: qsTr("Modificado: %1").arg(sp.info.changed || ""); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(11) }
             Text { visible: sp.seen !== null && sp.seen.kind === "file"; width: parent.width; elide: Text.ElideMiddle; horizontalAlignment: Text.AlignHCenter

@@ -28,6 +28,6 @@ Item {
     Rectangle { visible: e.below > 1; anchors.bottom: parent.bottom; anchors.bottomMargin: e.gap[2]; x: e.gap[0]; width: parent.width - e.gap[0] - e.gap[1]; height: e.size; opacity: Math.min(1, e.below / e.size)
                 gradient: Gradient { GradientStop { position: 0; color: e.none } GradientStop { position: 0.75; color: Qt.rgba(e.color.r, e.color.g, e.color.b, 0.9) } GradientStop { position: 1; color: e.color } } }
     // El último píxel es el filo de la ventana: sin esto, lo que pasa por debajo lo teñía
-    Rectangle { visible: e.gap[2] > 0 && e.below > 1; anchors.bottom: parent.bottom; x: e.gap[0]; width: parent.width - e.gap[0] - e.gap[1]; height: 1
-                opacity: Math.min(1, e.below / e.size); color: Window.window && Window.window.rim !== undefined ? Window.window.rim : e.color }
+    Line { visible: e.gap[2] > 0 && e.below > 1; y: parent.height - t; x: e.gap[0]; width: parent.width - e.gap[0] - e.gap[1]
+                opacity: Math.min(0.9985, e.below / e.size); color: Window.window && Window.window.rim !== undefined ? Window.window.rim : e.color }
 }

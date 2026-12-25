@@ -53,7 +53,7 @@ Item {
             Text { id: tt; anchors.centerIn: parent; text: mb.tip; color: Theme.label; font.family: Theme.font; font.pixelSize: sp.px(11) }
         }
     }
-    component Sep: Rectangle { width: 1; height: sp.px(26); color: Theme.separator; anchors.verticalCenter: parent ? parent.verticalCenter : undefined }
+    component Sep: Line { vertical: true; height: sp.px(26); color: Theme.separator; anchors.verticalCenter: parent ? parent.verticalCenter : undefined }
 
     Item {
         id: bar
@@ -135,7 +135,7 @@ Item {
                         MouseArea { id: wm; anchors.fill: parent; hoverEnabled: true; onClicked: { if (Quick.setCapturePref(modelData.k)) sp.where = modelData.k } }
                     }
                 }
-                Rectangle { width: oc.width; height: sp.px(9); color: "transparent"; Rectangle { anchors.centerIn: parent; width: parent.width - sp.px(12); height: 1; color: Theme.separator } }
+                Rectangle { width: oc.width; height: sp.px(9); color: "transparent"; Line { anchors.centerIn: parent; width: parent.width - sp.px(12); color: Theme.separator } }
                 Text { leftPadding: sp.px(8); text: qsTr("Temporizador"); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: sp.px(11); font.weight: Font.DemiBold; height: sp.px(22); verticalAlignment: Text.AlignVCenter }
                 Repeater {
                     model: [{ k: 0, t: qsTr("Ninguno") }, { k: 5, t: qsTr("5 segundos") }, { k: 10, t: qsTr("10 segundos") }]
