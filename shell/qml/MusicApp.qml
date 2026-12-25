@@ -9,6 +9,7 @@ AppWindow {
     sidebarWidth: 210
     width: 1040
     height: 660
+    minimumHeight: 420 + 2 * sh       // en menos, «Reproduciendo» se queda sin sitio para la portada
     titlebarHeight: 52
     title: qsTr("Música")
     property string section: "albums"    // songs | albums | artists
@@ -165,8 +166,9 @@ AppWindow {
                     MouseArea { anchors.fill: parent; onDoubleClicked: Music.play(sg.modelData.i) }
                 }
                 EmptyState {
-                    visible: Music.songs.length === 0; anchors.centerIn: parent
-                    icon: "folder-music-symbolic"; title: qsTr("Tu biblioteca está vacía"); note: qsTr("Copia canciones en la carpeta Música y aparecerán aquí.")
+                    visible: win.list.length === 0; anchors.centerIn: parent
+                    icon: Music.songs.length ? Icons.search : "folder-music-symbolic"; title: Music.songs.length ? qsTr("Sin resultados") : qsTr("Tu biblioteca está vacía")
+                    note: Music.songs.length ? "" : qsTr("Copia canciones en la carpeta Música y aparecerán aquí.")
                 }
             }
         }
@@ -252,8 +254,9 @@ AppWindow {
             footer: Item { width: 1; height: 16 }
         }
         EmptyState {
-            visible: win.sec !== "songs" && Music.songs.length === 0; anchors.centerIn: parent
-            icon: "folder-music-symbolic"; title: qsTr("Tu biblioteca está vacía"); note: qsTr("Copia canciones en la carpeta Música y aparecerán aquí.")
+            visible: win.sec !== "songs" && win.alb === null && win.list.length === 0; anchors.centerIn: parent
+            icon: Music.songs.length ? Icons.search : "folder-music-symbolic"; title: Music.songs.length ? qsTr("Sin resultados") : qsTr("Tu biblioteca está vacía")
+            note: Music.songs.length ? "" : qsTr("Copia canciones en la carpeta Música y aparecerán aquí.")
         }
     }
     Shortcut { sequence: "Space"; enabled: !search.activeFocus; onActivated: Music.toggle() }
