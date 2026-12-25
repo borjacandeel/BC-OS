@@ -64,7 +64,8 @@ Item {
     readonly property var kindNames: ({ archivos: qsTr("Archivos"), lanzador: qsTr("Aplicaciones"), navegador: qsTr("Firefox"),
                                         terminal: qsTr("Terminal"), tienda: qsTr("Tienda"), ajustes: qsTr("Ajustes del Sistema"),
                                         monitor: qsTr("Monitor de Actividad"), musica: qsTr("Música"), notas: qsTr("Notas"),
-                                        calculadora: qsTr("Calculadora"), vista: qsTr("Vista previa"), fotos: qsTr("Fotos"), copias: qsTr("Copias de seguridad") })
+                                        calculadora: qsTr("Calculadora"), vista: qsTr("Vista previa"), fotos: qsTr("Fotos"), copias: qsTr("Copias de seguridad"),
+                                        contrasenas: qsTr("Contraseñas"), camara: qsTr("Cámara"), correo: qsTr("Correo"), contactos: qsTr("Contactos") })
     function appIdOf(kind) {
         if (kind.indexOf("app:") === 0) return kind.substring(4)
         if (kind === "terminal") return "bc-terminal"
@@ -76,6 +77,7 @@ Item {
     // Globo rojo de macOS: avisos pendientes de cada app en el Centro de notificaciones
     function badgeFor(name) {
         if (!name) return 0
+        if (name === kindNames.correo) return MailWatch.unread
         let n = 0; const h = Notifications.history || []
         for (let i = 0; i < h.length; ++i) if (h[i].app === name) n++
         return n

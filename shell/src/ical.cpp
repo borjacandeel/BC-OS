@@ -46,8 +46,8 @@ static bool readLine(const QString &l, IcalProp &p) {
         cur += c;
     }
     if (i >= l.size()) return false;
-    parts << cur; p.name = parts[0].toUpper().section('.', -1); p.value = l.mid(i + 1);
-    for (int k = 1; k < parts.size(); ++k) p.params.insert(parts[k].section('=', 0, 0).toUpper(), parts[k].section('=', 1));
+    parts << cur; p.name = parts[0].toUpper().section('.', -1); if (parts[0].contains('.')) p.group = parts[0].section('.', 0, 0); p.value = l.mid(i + 1);
+    for (int k = 1; k < parts.size(); ++k) { const QString n = parts[k].section('=', 0, 0).toUpper(), v = parts[k].section('=', 1); QString &at = p.params[n]; at = n == "TYPE" && !at.isEmpty() ? at + ',' + v : v; }     // «TYPE=HOME;TYPE=FAX» son dos
     return !p.name.isEmpty();
 }
 IcalComp IcalComp::parse(const QByteArray &data, bool *ok) {
@@ -79,9 +79,9 @@ static void fold(QByteArray &out, const QByteArray &line) {
 static void writeComp(QByteArray &out, const IcalComp &c) {
     out += "BEGIN:" + c.name.toUtf8() + "\r\n";
     for (const IcalProp &p : c.props) {
-        QString l = p.name;
+        QString l = p.group.isEmpty() ? p.name : p.group + '.' + p.name;
         for (auto it = p.params.cbegin(); it != p.params.cend(); ++it) {
-            QString v = it.value(); v.remove('"').remove('\n');
+            QString v = it.value(); v.remove('"').remove('\n'); if (it.key() == "TYPE") { for (const QString &t : v.split(',')) l += ";TYPE=" + t; continue; }
             l += ';' + it.key() + '=' + (v.contains(':') || v.contains(';') || v.contains(',') ? '"' + v + '"' : v);
         }
         QString v = p.value; v.remove('\r').replace('\n', "\\n");

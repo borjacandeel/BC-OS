@@ -27,7 +27,7 @@ target_link_libraries(bcrender PUBLIC Qt6::Core Qt6::Gui Qt6::Quick Qt6::DBus)
 
 qt_add_executable(bc-shell src/main.cpp src/photos.h src/photos.cpp src/photoedit.h src/photoedit.cpp src/burstmouse.h src/dragtrack.h src/nightlight.h src/nightlight.cpp src/roundview.h src/roundview.cpp src/shadowframe.h src/shadowframe.cpp src/capslock.h src/miniprovider.h src/miniprovider.cpp src/iconshape.cpp src/launcher.h src/launcher.cpp src/espera.h src/espera.cpp src/filebrowser.h src/filebrowser.cpp
     src/camera.h src/camera.cpp src/camfx.h src/camfx.cpp
-    src/html/page.h src/htmlview.h src/htmlview.cpp src/mail.h src/mail.cpp src/richedit.h src/richedit.cpp src/mime.h src/mime.cpp src/db.h src/db.cpp src/mailstore.h src/mailstore.cpp
+    src/html/page.h src/htmlview.h src/htmlview.cpp src/mail.h src/mail.cpp src/mailwatch.h src/contacts.h src/contacts.cpp src/contactsync.h src/contactsync.cpp src/syncutil.h src/vcard.h src/vcard.cpp src/davclient.h src/davclient.cpp src/richedit.h src/richedit.cpp src/mime.h src/mime.cpp src/db.h src/db.cpp src/mailstore.h src/mailstore.cpp
     src/passwords.h src/passwords.cpp src/otp.h src/otp.cpp src/qrcode.h src/qrcode.cpp src/firefoxdata.h src/firefoxdata.cpp src/keychain.h src/keychain.cpp src/pamauth.h src/pamauth.cpp src/systemstatus.h src/systemstatus.cpp src/sysbus.h src/sysbus.cpp src/mpris.h src/mpris.cpp src/volumes.h src/volumes.cpp src/pointer.h src/pointer.cpp src/proc.h src/ipp.h src/ipp.cpp src/printers.h src/printers.cpp src/vpn.h src/vpn.cpp src/backup.h src/backup.cpp src/firewall.h src/firewall.cpp src/peek.h src/peek.cpp src/pulse.h src/pulse.cpp
     src/notifications.h src/notifications.cpp src/sysmonitor.h src/sysmonitor.cpp src/appindex.h src/appindex.cpp src/packagestore.h src/packagestore.cpp
     src/swaycontrol.h src/swaycontrol.cpp src/sessionlist.h src/sessionlist.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/updatechecker.h src/updatechecker.cpp src/layerhelper.h src/layerhelper.cpp src/shellcontrol.h src/shellcontrol.cpp src/imagelab.h src/imagelab.cpp src/photos.h src/photos.cpp src/photoedit.h src/photoedit.cpp src/tinynet.h src/tinynet.cpp src/polkitagent.h src/polkitagent.cpp src/fingerprints.h src/fingerprints.cpp src/nearbyshare.h src/nearbyshare.cpp src/audiotags.h src/audiotags.cpp src/coverprovider.h src/coverprovider.cpp src/glassprovider.h src/glassprovider.cpp src/genieitem.h src/minimonth.h src/genieitem.cpp src/geniemesh.h src/geniemesh.cpp src/fileindex.h src/fileindex.cpp src/desktopdata.h src/desktopdata.cpp src/agenda.h src/agenda.cpp src/accounts.h src/accounts.cpp src/ical.h src/ical.cpp src/icalmap.cpp src/installer.h src/installer.cpp src/portal.h src/portal.cpp src/weather.h src/weather.cpp)
@@ -181,8 +181,8 @@ else()
 endif()
 
 # Cuentas de internet: sincroniza el calendario y los recordatorios (sin ventanas; termina en cuanto acaba)
-qt_add_executable(bc-cuentas src/cuentas_main.cpp src/mailmain.cpp src/mailsync.h src/mailsync.cpp src/mailstore.h src/mailstore.cpp src/db.h src/db.cpp src/imap.h src/imap.cpp src/mime.h src/mime.cpp src/calsync.h src/calsync.cpp src/davclient.h src/davclient.cpp src/keychain.h src/keychain.cpp src/agenda.h src/agenda.cpp src/ical.h src/ical.cpp src/icalmap.cpp)
-target_link_libraries(bc-cuentas PRIVATE Qt6::Core Qt6::Network Qt6::DBus ${CMAKE_DL_LIBS})
+qt_add_executable(bc-cuentas src/cuentas_main.cpp src/mailmain.cpp src/mailsync.h src/mailsync.cpp src/mailstore.h src/mailstore.cpp src/db.h src/db.cpp src/imap.h src/imap.cpp src/mime.h src/mime.cpp src/calsync.h src/calsync.cpp src/contactsync.h src/contactsync.cpp src/syncutil.h src/vcard.h src/vcard.cpp src/davclient.h src/davclient.cpp src/keychain.h src/keychain.cpp src/agenda.h src/agenda.cpp src/ical.h src/ical.cpp src/icalmap.cpp)
+target_link_libraries(bc-cuentas PRIVATE Qt6::Core Qt6::Gui Qt6::Network Qt6::DBus ${CMAKE_DL_LIBS})
 install(TARGETS bc-cuentas RUNTIME DESTINATION lib/bc)
 
 # Terminal de BC (como el Terminal de macOS): solo si está QTermWidget (paquete «qtermwidget»)
@@ -262,10 +262,14 @@ add_test(NAME fotos COMMAND tst_fotos)
 qt_add_executable(tst_copias tests/tst_copias.cpp src/backup.h src/backup.cpp src/volumes.h src/volumes.cpp src/sysbus.h src/sysbus.cpp src/proc.h src/filebrowser.h src/filebrowser.cpp src/bclocale.h src/imagelab.h src/imagelab.cpp src/tinynet.h src/tinynet.cpp)
 target_link_libraries(tst_copias PRIVATE Qt6::Core Qt6::Gui Qt6::DBus Qt6::Network Qt6::Test)
 target_compile_definitions(tst_copias PRIVATE BC_SRC="${CMAKE_CURRENT_SOURCE_DIR}")
-qt_add_executable(tst_cuentas tests/tst_cuentas.cpp src/calsync.h src/calsync.cpp src/davclient.h src/davclient.cpp src/keychain.h src/keychain.cpp src/agenda.h src/agenda.cpp src/ical.h src/ical.cpp src/icalmap.cpp)
-target_link_libraries(tst_cuentas PRIVATE Qt6::Core Qt6::Network Qt6::DBus Qt6::Test)
+qt_add_executable(tst_cuentas tests/tst_cuentas.cpp src/calsync.h src/calsync.cpp src/contactsync.h src/contactsync.cpp src/syncutil.h src/vcard.h src/vcard.cpp src/davclient.h src/davclient.cpp src/keychain.h src/keychain.cpp src/agenda.h src/agenda.cpp src/ical.h src/ical.cpp src/icalmap.cpp)
+target_link_libraries(tst_cuentas PRIVATE Qt6::Core Qt6::Gui Qt6::Network Qt6::DBus Qt6::Test)
 target_compile_definitions(tst_cuentas PRIVATE BC_SRC="${CMAKE_CURRENT_SOURCE_DIR}")
 add_test(NAME calendario_y_cuentas COMMAND tst_cuentas)
+qt_add_executable(tst_contactos tests/tst_contactos.cpp src/contacts.h src/contacts.cpp src/calsync.h src/calsync.cpp src/contactsync.h src/contactsync.cpp src/syncutil.h src/vcard.h src/vcard.cpp src/davclient.h src/davclient.cpp src/keychain.h src/keychain.cpp src/agenda.h src/agenda.cpp src/ical.h src/ical.cpp src/icalmap.cpp)
+target_link_libraries(tst_contactos PRIVATE Qt6::Core Qt6::Gui Qt6::Network Qt6::DBus Qt6::Test)
+target_compile_definitions(tst_contactos PRIVATE BC_SRC="${CMAKE_CURRENT_SOURCE_DIR}")
+add_test(NAME contactos COMMAND tst_contactos)
 qt_add_executable(tst_claves tests/tst_claves.cpp src/passwords.h src/passwords.cpp src/otp.h src/otp.cpp src/qrcode.h src/qrcode.cpp src/firefoxdata.h src/firefoxdata.cpp src/keychain.h src/keychain.cpp src/pamauth.h src/pamauth.cpp)
 target_link_libraries(tst_claves PRIVATE Qt6::Core Qt6::Gui Qt6::Quick Qt6::Network Qt6::DBus Qt6::Test ${PAM_LIBRARY} ${CMAKE_DL_LIBS})
 add_test(NAME contrasenas COMMAND tst_claves)

@@ -14,6 +14,7 @@ struct IcalProp {
     QString name;                                  // en mayúsculas
     QMap<QString, QString> params;                 // nombre en mayúsculas → valor sin comillas
     QString value;                                 // tal cual, con sus «\,» y «\n»
+    QString group = {};                            // en las tarjetas de contacto, «item1» de «item1.EMAIL»
     QString text() const;                          // ya legible
 };
 struct IcalComp {

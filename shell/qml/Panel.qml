@@ -539,8 +539,9 @@ LayerWindow {
     }
     // Asistente: conversación y avisos (viven con el panel) y resplandor alrededor de la pantalla mientras está abierto
     // Avisos de los eventos, los recordatorios y las cuentas de internet (los calcula el motor; aquí solo se enseñan)
-    Timer { interval: 2500; running: true; onTriggered: { Agenda.watchAlarms(); Reminders.watchAlarms(); Accounts.watchErrors() } }     // tras el arranque, para no retrasarlo
+    Timer { interval: 2500; running: true; onTriggered: { Agenda.watchAlarms(); Reminders.watchAlarms(); Accounts.watchErrors(); MailWatch.start() } }     // tras el arranque, para no retrasarlo
     Connections { target: Agenda; function onAlarm(id, title, body) { Notifications.push(qsTr("Calendario"), title, body, "", 12000, ["bc-shell", "--app", "calendar"]) } }
+    Connections { target: MailWatch; function onArrived(m, more) { Notifications.push(qsTr("Correo"), m.who || m.mail, more > 0 ? (m.subject || qsTr("(sin asunto)")) + "\n" + qsTr("Y %n mensaje(s) más", "", more) : (m.subject || qsTr("(sin asunto)")) + (m.text ? "\n" + m.text : ""), "", 8000, more > 0 ? ["bc-shell", "--app", "mail"] : ["bc-shell", "--app", "mail", "--open", "mensaje:" + m.id]) } }
     Connections { target: Reminders; function onAlarm(id, title, body) { Notifications.push(qsTr("Recordatorios"), title, body, "", 12000, ["bc-shell", "--app", "reminders", "--open", "r:" + id]) } }
     Connections { target: Accounts; function onSignInNeeded(id, name) { Notifications.push(qsTr("Ajustes"), qsTr("Vuelve a entrar en «%1»").arg(name), qsTr("Sus calendarios y recordatorios no se están actualizando."), "preferences-system", 12000, ["bc-shell", "--app", "settings", "--open", "cuentas"]) } }
     AssistantCore { id: assistant; onCloseRequested: UiState.closePopups(); onParty: confetti.fire() }

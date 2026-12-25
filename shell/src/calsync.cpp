@@ -1,6 +1,8 @@
 #include "calsync.h"
+#include "contactsync.h"
 #include "ical.h"
 #include "keychain.h"
+#include "syncutil.h"
 #include <QCryptographicHash>
 #include <QDir>
 #include <QEventLoop>
@@ -17,9 +19,9 @@
 #include <QUrlQuery>
 #include <algorithm>
 
+using namespace SyncUtil;
+
 static const QString kDay = QStringLiteral("yyyy-MM-dd");
-static int rowOf(const QVariantList &l, const QString &id) { for (int i = 0; i < l.size(); ++i) if (l[i].toMap().value("id").toString() == id) return i; return -1; }
-static void patch(JsonStore *s, const QString &id, const std::function<void(QVariantMap &)> &f) { s->edit([&](QVariantList &l) { const int i = rowOf(l, id); if (i < 0) return false; QVariantMap m = l[i].toMap(); const QVariantMap was = m; f(m); l[i] = m; return m != was; }); }
 
 // ---- Contraseñas --------------------------------------------------------------------------------------------------
 static QJsonObject testKeys(const QString &f) { QFile x(f); return x.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(x.readAll()).object() : QJsonObject(); }
@@ -129,7 +131,7 @@ QVariantMap CalSync::addAccount(const QVariantMap &in, const QString &secretText
         if (a.value("name").toString().isEmpty()) a["name"] = type == "icloud" ? "iCloud" : type == "google" ? "Google" : type == "nextcloud" ? "Nextcloud" : QUrl(d.value("server").toString()).host();
         a["person"] = d.value("name");
     }
-    const QString id = JsonStore::newId(); a["id"] = id; a["calendars"] = a.value("calendars", true); a["reminders"] = a.value("reminders", type != "icloud" && type != "google" && type != "ics"); a.remove("password");
+    const QString id = JsonStore::newId(); a["id"] = id; a["calendars"] = a.value("calendars", true); a["contacts"] = a.value("contacts", type != "ics"); a["reminders"] = a.value("reminders", type != "icloud" && type != "google" && type != "ics"); a.remove("password");
     if (type != "ics") { QString e; if (!saveSecret(id, "BC OS: " + a.value("name").toString() + " (" + a.value("user").toString() + ")", secretText, &e)) return {{"ok", false}, {"error", e.isEmpty() ? QStringLiteral("sin-llavero") : e}}; }
     if (!m_acc.edit([&](QVariantList &l) { l << a; return true; })) return {{"ok", false}, {"error", "disco"}};
     return {{"ok", true}, {"id", id}, {"name", a.value("name")}};
@@ -150,8 +152,7 @@ bool CalSync::removeAccount(const QString &id) {
     if (rowOf(m_acc.list(), id) < 0) return false;
     dropSecret(id);
     for (bool todo : {false, true}) { const Kind k = kind(todo); forget(m_dir, k.items, k.cols, k.ref, [&](const QVariantMap &m) { return m.value("account").toString() == id; }); }
-    m_state.edit([&](QVariantList &l) { const int i = rowOf(l, id); if (i < 0) return false; l.removeAt(i); return true; });
-    return m_acc.edit([&](QVariantList &l) { const int i = rowOf(l, id); if (i < 0) return false; l.removeAt(i); return true; });
+    ContactSync(m_dir, m_dav).forget(id); dropRow(&m_state, id); return dropRow(&m_acc, id);
 }
 
 // ---- Calendarios y listas -------------------------------------------------------------------------------------------
@@ -174,7 +175,6 @@ bool CalSync::collections(const QVariantMap &acc, QVariantList &cal, QVariantLis
     const auto byPos = [](const QVariant &a, const QVariant &b) { return a.toMap().value("pos").toInt() < b.toMap().value("pos").toInt(); }; std::stable_sort(cal.begin(), cal.end(), byPos); std::stable_sort(todo.begin(), todo.end(), byPos);
     return true;
 }
-static QString same(const QString &u) { QString s = QUrl::fromPercentEncoding(u.toUtf8()); while (s.endsWith('/')) s.chop(1); return s; }
 void CalSync::merge(const Kind &k, const QString &account, const QVariantList &remote) {
     QStringList urls; for (const QVariant &v : remote) urls << same(v.toMap().value("url").toString());
     forget(m_dir, k.items, k.cols, k.ref, [&](const QVariantMap &m) { return m.value("account").toString() == account && m.contains("url") && !urls.contains(same(m.value("url").toString())); });
@@ -222,8 +222,6 @@ void CalSync::pushCollections(const Kind &k, const QVariantMap &acc) {
 
 // ---- Eventos y recordatorios ------------------------------------------------------------------------------------------
 QString CalSync::rawFile(const QString &col, const QString &href) const { return m_dir + "/calendarios/" + col + "/" + QString::fromLatin1(QCryptographicHash::hash(same(href).toUtf8(), QCryptographicHash::Sha1).toHex().left(24)) + ".ics"; }
-static void saveRaw(const QString &f, const QByteArray &b) { QDir().mkpath(QFileInfo(f).absolutePath()); QSaveFile x(f); if (x.open(QIODevice::WriteOnly)) { x.setPermissions(QFile::ReadOwner | QFile::WriteOwner); x.write(b); x.commit(); } }
-static QString etagOf(const DavClient::Reply &r) { return QString::fromUtf8(r.headers.value("etag")); }
 // El recurso tal como está en el servidor: de la copia guardada si no ha cambiado («fresh» vacío) o pidiéndolo
 IcalComp CalSync::raw(const QVariantMap &col, const QString &href, const QString &etag, QString *fresh) {
     if (!fresh) { QFile f(rawFile(col.value("id").toString(), href)); bool ok = false; if (!etag.isEmpty() && f.open(QIODevice::ReadOnly)) { const IcalComp c = IcalComp::parse(f.readAll(), &ok); if (ok) return c; } return {}; }
@@ -367,6 +365,8 @@ bool CalSync::all(const QString &only) {
                 for (const QVariant &c : QVariantList(k.cols->list())) { const QVariantMap m = c.toMap(); if (m.value("account").toString() == id && m.contains("url") && !m.value("dead").toBool()) items(k, m); }
             }
         }
+        // Los contactos: si el servidor no tiene, no es un fallo de la cuenta
+        if (a.value("contacts").toBool()) { const QString e = ContactSync(m_dir, m_dav).run(a, &m_acc); if (m_err.isEmpty() && e != "sin-contactos") m_err = e; } else ContactSync(m_dir, m_dav).forget(id);
         state(id, m_err); good &= m_err.isEmpty();
     }
     return good;
@@ -403,7 +403,7 @@ QVariantMap CalSync::googleLogin(const std::function<void(const QString &)> &ope
         });
     });
     QUrl u(c.value("auth", "https://accounts.google.com/o/oauth2/v2/auth").toString()); QUrlQuery q;
-    for (const auto &x : QList<QPair<QString, QString>>{{"client_id", c.value("id").toString()}, {"redirect_uri", back}, {"response_type", "code"}, {"scope", "openid email https://www.googleapis.com/auth/calendar"}, {"code_challenge", b64(QCryptographicHash::hash(verifier.toLatin1(), QCryptographicHash::Sha256))}, {"code_challenge_method", "S256"}, {"state", stateText}, {"access_type", "offline"}, {"prompt", "consent"}}) q.addQueryItem(x.first, QString::fromUtf8(QUrl::toPercentEncoding(x.second)));
+    for (const auto &x : QList<QPair<QString, QString>>{{"client_id", c.value("id").toString()}, {"redirect_uri", back}, {"response_type", "code"}, {"scope", "openid email https://www.googleapis.com/auth/calendar https://www.googleapis.com/auth/carddav"}, {"code_challenge", b64(QCryptographicHash::hash(verifier.toLatin1(), QCryptographicHash::Sha256))}, {"code_challenge_method", "S256"}, {"state", stateText}, {"access_type", "offline"}, {"prompt", "consent"}}) q.addQueryItem(x.first, QString::fromUtf8(QUrl::toPercentEncoding(x.second)));
     u.setQuery(q); open(u.toString(QUrl::FullyEncoded)); QTimer::singleShot(600000, &loop, &QEventLoop::quit); loop.exec();
     if (code.isEmpty()) return {{"ok", false}, {"error", bad == "access_denied" ? "cancelado" : "caducado"}};
     const QVariantMap t = form(m_dav, c.value("token", "https://oauth2.googleapis.com/token").toUrl(), {{"client_id", c.value("id").toString()}, {"client_secret", c.value("secret").toString()}, {"code", code}, {"code_verifier", verifier}, {"grant_type", "authorization_code"}, {"redirect_uri", back}});

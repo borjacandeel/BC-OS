@@ -1,14 +1,15 @@
 [Unit]
-Description=Calendarios y recordatorios de las cuentas de internet al día
+Description=Correo, contactos, calendarios y recordatorios de las cuentas de internet al día
 ConditionPathExists=%h/.local/share/bc/cuentas.json
 ConditionUser=!@system
 
 [Service]
-Type=exec
+Type=oneshot
 # En segundo plano no se pregunta nada: con el llavero cerrado, se deja para cuando se abra Calendario o Recordatorios
 Environment=BC_SIN_PREGUNTAR=1
-ExecStart=/usr/lib/bc/bc-cuentas sincroniza
+ExecStart=-/usr/lib/bc/bc-cuentas sincroniza
+# El correo nuevo, con la app cerrada: globo del Dock y avisos (abierta, ya está al día sola)
+ExecStart=-/usr/lib/bc/bc-cuentas correo una-vez
 Nice=10
 IOSchedulingClass=idle
-TimeoutStartSec=300
-RuntimeMaxSec=600
+TimeoutStartSec=600

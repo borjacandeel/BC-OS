@@ -18,6 +18,8 @@
 #include "camera.h"
 #include "htmlview.h"
 #include "mail.h"
+#include "mailwatch.h"
+#include "contacts.h"
 #include "richedit.h"
 #include "coverprovider.h"
 #include "backup.h"
@@ -202,6 +204,8 @@ int main(int argc, char *argv[]) {
     qmlRegisterSingletonType<Camera>("BCShell", 1, 0, "Camera", [](QQmlEngine *, QJSEngine *) { return new Camera; });
     qmlRegisterType<CameraView>("BCShell", 1, 0, "CameraView");
     qmlRegisterSingletonType<Mail>("BCShell", 1, 0, "Mail", [](QQmlEngine *, QJSEngine *) { return new Mail; });
+    qmlRegisterSingletonType<Contacts>("BCShell", 1, 0, "Contacts", [](QQmlEngine *, QJSEngine *) { return new Contacts; });
+    qmlRegisterSingletonType<MailWatch>("BCShell", 1, 0, "MailWatch", [](QQmlEngine *, QJSEngine *) { return new MailWatch; });
     qmlRegisterType<HtmlView>("BCShell", 1, 0, "HtmlView");
     qmlRegisterType<RichEdit>("BCShell", 1, 0, "RichEdit");
     qmlRegisterType<GenieItem>("BCShell", 1, 0, "GenieItem");
