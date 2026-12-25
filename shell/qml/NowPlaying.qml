@@ -56,16 +56,16 @@ Item {
         Behavior on width { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
         readonly property real art: Math.round(Math.min(width - 96, height - 250, 420))
         Column {
-            anchors.centerIn: parent; anchors.verticalCenterOffset: 14; width: left.art; spacing: 0
+            anchors.centerIn: parent; anchors.verticalCenterOffset: 14; width: Math.max(left.art, 260); spacing: 0      // los textos no encogen con la portada
             transform: Translate { y: np.open ? 0 : 24; Behavior on y { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } } }
             // En pausa la portada encoge un poco, como en Música
-            CoverArt { id: cover; turn: true; width: left.art; height: width; radius: 12; path: np.path; name: np.song ? np.song.album : ""
+            CoverArt { id: cover; anchors.horizontalCenter: parent.horizontalCenter; turn: true; width: left.art; height: width; radius: 12; path: np.path; name: np.song ? np.song.album : ""
                        scale: Music.playing ? 1 : 0.88; Behavior on scale { NumberAnimation { duration: Theme.tSlower; easing: Theme.springSmooth } } }
             Item { width: 1; height: 18 }
             Column {
             id: names; width: parent.width
-            Text { width: parent.width; elide: Text.ElideRight; text: np.title; color: "white"; font.family: Theme.displayFor(20); font.pixelSize: 20; font.letterSpacing: Theme.track(20); font.weight: Font.Bold }
-            Text { width: parent.width; elide: Text.ElideRight; text: np.sub; color: Qt.rgba(1, 1, 1, 0.72); font.family: Theme.fontFamily; font.pixelSize: 14 }
+            Text { width: parent.width; horizontalAlignment: left.art < parent.width ? Text.AlignHCenter : Text.AlignLeft; elide: Text.ElideRight; text: np.title; color: "white"; font.family: Theme.displayFor(20); font.pixelSize: 20; font.letterSpacing: Theme.track(20); font.weight: Font.Bold }
+            Text { width: parent.width; horizontalAlignment: left.art < parent.width ? Text.AlignHCenter : Text.AlignLeft; elide: Text.ElideRight; text: np.sub; color: Qt.rgba(1, 1, 1, 0.72); font.family: Theme.fontFamily; font.pixelSize: 14 }
             }
             Item { width: 1; height: 12 }
             Item {

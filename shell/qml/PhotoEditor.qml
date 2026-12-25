@@ -12,6 +12,7 @@ Item {
     onTabChanged: { edit.cropping = tab === "recortar"; if (shown !== tab) { if (visible) tabSw.run(0); else tabSw.now(0) } }
     property string shown: "ajustar"          // lo que se ve: cambia cuando lo anterior ya se ha apagado
     Swap { id: tabSw; target: pages; onSwap: { pe.shown = pe.tab; fl.contentY = 0 } }
+    onXChanged: ef.moved++
     function val(k) { return p[k] === undefined ? 0 : p[k] }
     readonly property real photoRatio: edit.ratio                    // con el recorte a la vista, la foto entera
     readonly property var crop: p.recorte ? p.recorte : ({ x: 0, y: 0, w: 1, h: 1 })
@@ -37,6 +38,7 @@ Item {
         id: fl
         anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 14; contentHeight: (pe.shown === "ajustar" ? adjust : pe.shown === "filtros" ? filt : cropCol).height + 24; clip: true; boundsBehavior: Flickable.StopAtBounds
         OverlayScroll { flick: fl }
+        EdgeFade { id: ef; flick: fl; color: "#161618" }
 
         Item {
         id: pages; width: fl.width; height: fl.contentHeight

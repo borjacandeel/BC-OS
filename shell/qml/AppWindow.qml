@@ -7,6 +7,7 @@ Window {
     id: win
     default property alias content: contentArea.data
     property alias titlebarContent: tbSlot.data
+    property real titleShift: 0                 // título suelto: cuánto se aparta del centro (con barra lateral, el del contenido)
     property alias cover: coverSlot.data        // contenido a ventana completa
     readonly property alias corner: frame.radius
     property real topLight: darkTop ? 0 : 1; Behavior on topLight { NumberAnimation { duration: Theme.tSlower; easing.type: Easing.InOutQuad } }
@@ -220,7 +221,7 @@ Window {
             }
             Text {
                 visible: tbSlot.children.length === 0
-                anchors.centerIn: parent
+                anchors.centerIn: parent; anchors.horizontalCenterOffset: win.titleShift
                 text: win.title
                 color: Theme.gg && !win.active ? Theme.labelSecondary : Theme.textPrimary
                 font.family: Theme.fontFamily
