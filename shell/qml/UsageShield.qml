@@ -57,7 +57,7 @@ Item {
         CodeField { id: code; property int wait: 0; visible: s.drawn === "codigo"; anchors.horizontalCenter: parent.horizontalCenter; busy: wait > 0; onRejected: s.go("opciones", -1)
                     onFilled: (c) => { if (Usage.tryCode(c)) Usage.ignore(s.ask); else { fail(); wait = Usage.codeWait() } } }
         Timer { interval: 1000; repeat: true; running: s.typing && code.wait > 0; onTriggered: { code.wait = Usage.codeWait(); if (code.wait === 0) focusT.restart() } }
-        Text { visible: s.drawn === "codigo" && code.wait > 0; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: qsTr("Demasiados intentos. Prueba dentro de %1 s.").arg(code.wait); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
+        CountText { visible: s.drawn === "codigo" && code.wait > 0; anchors.horizontalCenter: parent.horizontalCenter; phrase: qsTr("Demasiados intentos. Prueba dentro de %1 s."); n: code.wait; size: 12 }
         PushBtn { visible: s.drawn === "codigo"; anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Cancelar"); onClicked: s.go("opciones", -1) }
     }
 }

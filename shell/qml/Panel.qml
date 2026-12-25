@@ -1350,7 +1350,8 @@ LayerWindow {
                     readonly property bool opened: UiState.menu !== "" && all.length > 0
                     onAllChanged: if (all.length) keep = all
                     items: keep
-                    searchMenus: UiState.menu.indexOf("m") === 0 ? AppMenus.menusFor(Sway.focusedAppId) : []
+                    readonly property var menusNow: UiState.menu.indexOf("m") === 0 ? AppMenus.menusFor(Sway.focusedAppId) : null
+                    onMenusNowChanged: if (menusNow) searchMenus = menusNow      // al cerrar conserva lo encontrado mientras se apaga
                     readonly property bool helpSearch: opened && keep.length > 0 && keep[0].search === true
                     Binding { target: UiState; property: "menuSearch"; value: menu.helpSearch }
                     onHelpSearchChanged: if (helpSearch && AppConfig.demo === "ayuda") query = "ventana"   // capturas

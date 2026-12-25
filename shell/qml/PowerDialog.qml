@@ -86,15 +86,12 @@ Item {
             font.pixelSize: 20; font.letterSpacing: Theme.track(19)
             font.weight: Font.DemiBold
         }
-        Text {
+        CountText {
             anchors.top: title.bottom
             anchors.topMargin: 6
             anchors.horizontalCenter: parent.horizontalCenter
             visible: root.current.countdown
-            text: qsTr("Se hará automáticamente en %1 s.").arg(root.remaining)
-            color: Theme.textSecondary
-            font.family: Theme.fontFamily
-            font.pixelSize: 14
+            phrase: qsTr("Se hará automáticamente en %1 s."); n: root.remaining
         }
         Row {
             anchors.bottom: parent.bottom

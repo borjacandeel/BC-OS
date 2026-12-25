@@ -53,7 +53,7 @@ Item {
                     Rectangle { anchors.fill: parent; radius: 28; color: d.ok ? Theme.green : d.finger ? Qt.rgba(1, 0.22, 0.37, Theme.mix(0.18, 0.12)) : Theme.fill
                                 Behavior on color { ColorAnimation { duration: Theme.tBase } } }
                     Rectangle { opacity: d.finger ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
-                                anchors.centerIn: parent; width: 56 + 22 * pulse.v; height: width; radius: width / 2; color: "transparent"; border.width: 1.5; border.color: Qt.rgba(1, 0.22, 0.37, 0.55 * (1 - pulse.v)) }
+                                anchors.centerIn: parent; anchors.alignWhenCentered: false; width: 56 + 22 * pulse.v; height: width; radius: width / 2; color: "transparent"; border.width: 1.5; border.color: Qt.rgba(1, 0.22, 0.37, 0.55 * (1 - pulse.v)) }
                     QtObject { id: pulse; property real v: 0; NumberAnimation on v { running: d.finger && !Theme.reduced; from: 0; to: 1; duration: 1500; loops: Animation.Infinite; easing.type: Easing.OutCubic } }
                     Icon { anchors.centerIn: parent; name: "fingerprint-symbolic"; size: 36; color: Theme.pink; opacity: d.finger ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
                     Icon { anchors.centerIn: parent; name: "system-lock-screen-fill-symbolic"; size: 28; color: Theme.textPrimary; opacity: d.finger || d.ok ? 0 : 1; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
