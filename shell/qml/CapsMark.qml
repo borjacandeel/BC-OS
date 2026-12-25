@@ -9,6 +9,7 @@ Item {
     property color color: Theme.textSecondary
     readonly property bool on: caps.on
     width: on ? 20 : 0; height: 18
+    Behavior on width { NumberAnimation { duration: Theme.tFast } }
     opacity: on ? 1 : 0
     visible: opacity > 0
     Behavior on opacity { NumberAnimation { duration: Theme.tFast } }

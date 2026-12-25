@@ -12,14 +12,23 @@ Item {
     // Pista de la contraseña (Ajustes ▸ Usuarios): botón «?» junto al campo, como macOS
     readonly property string passwordHint: Settings.passwordHint(userName)
     property bool showHint: false
-    onUserNameChanged: showHint = false
+    onUserNameChanged: { showHint = false; turn() }
+    onDisplayNameChanged: turn()
+    property string said: ""                 // el último aviso: se apaga con su texto
+    // Otro usuario: su foto y su nombre se funden con los de antes
+    property string drawnUser
+    property string drawnName
+    property bool live: false
+    function turn() { if (live && visible && opacity > 0.5) whoSw.run(0); else { drawnUser = userName; drawnName = displayName } }
+    Component.onCompleted: { turn(); live = true }
+    Swap { id: whoSw; target: who; onSwap: { root.drawnUser = root.userName; root.drawnName = root.displayName } }
     signal submitted(string password)
     width: 320
     height: avatar.height + 18 + nameText.height + 18 + field.height + 36 + hint.height
 
     function focusField() { pw.forceActiveFocus() }
     function fail(text) {
-        message = text
+        said = message = text
         pw.text = ""
         busy = false
         shake.restart()
@@ -34,11 +43,12 @@ Item {
         property real shiftX: 0
         transform: Translate { x: col.shiftX }
 
+        Column { id: who; width: parent.width; spacing: parent.spacing
         Avatar {
             id: avatar
             width: Theme.gg ? 84 : 108
             anchors.horizontalCenter: parent.horizontalCenter
-            user: root.userName; display: root.displayName
+            user: root.drawnUser; display: root.drawnName
             from: "#6E86B8"; to: "#2C3E66"; ink: Theme.white
             rim: Theme.gg ? 3 : 2; rimColor: Qt.rgba(1, 1, 1, Theme.gg ? 0.28 : 0.35)
         }
@@ -46,11 +56,12 @@ Item {
         Text {
             id: nameText
             anchors.horizontalCenter: parent.horizontalCenter
-            text: root.displayName
+            text: root.drawnName
             color: Theme.white
             font.family: Theme.fontFamily
             font.pixelSize: Theme.gg ? 15 : 22
             font.weight: Font.DemiBold
+        }
         }
 
         Rectangle {
@@ -60,7 +71,8 @@ Item {
                 visible: root.passwordHint !== ""
                 anchors.left: parent.right; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter
                 width: 22; height: 22; radius: 11
-                color: Qt.rgba(1, 1, 1, qa.containsMouse || root.showHint ? 0.32 : 0.18)
+                color: Qt.rgba(1, 1, 1, qa.pressed ? 0.42 : qa.containsMouse || root.showHint ? 0.32 : 0.18)
+                Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
                 Text { anchors.centerIn: parent; text: "?"; color: Theme.white; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold }
                 MouseArea { id: qa; anchors.fill: parent; hoverEnabled: true; onClicked: { root.showHint = !root.showHint; pw.forceActiveFocus() } }
             }
@@ -109,22 +121,22 @@ Item {
                 anchors.rightMargin: 6
                 anchors.verticalCenter: parent.verticalCenter
                 width: 30; height: 30; radius: 15
-                color: pw.text.length > 0 ? Qt.rgba(1, 1, 1, 0.9) : Qt.rgba(1, 1, 1, 0.18)
+                color: pw.text.length > 0 ? Qt.rgba(1, 1, 1, 0.9) : goMa.containsMouse ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(1, 1, 1, 0.18)
                 scale: goMa.pressed ? 0.9 : 1
                 Behavior on scale { NumberAnimation { duration: Theme.tPress } }
                 Behavior on color { ColorAnimation { duration: Theme.tFast } }
-                Icon {
-                    id: goIcon
-                    anchors.centerIn: parent
-                    visible: !root.busy
-                    name: Icons.next
-                    size: 18
-                    color: pw.text.length > 0 ? Theme.midnight : Qt.rgba(1, 1, 1, 0.7)
+                // La flecha en claro y en oscuro, una encima de la otra: se funden a la vez que el botón
+                Item {
+                    anchors.fill: parent; opacity: root.busy ? 0 : 1; visible: opacity > 0
+                    Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                    Icon { id: icoA; anchors.centerIn: parent; name: Icons.next; size: 18; color: Theme.midnight; opacity: pw.text.length > 0 ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
+                    Icon { anchors.centerIn: parent; name: Icons.next; size: 18; color: Qt.rgba(1, 1, 1, 0.7); opacity: 1 - icoA.opacity; visible: opacity > 0 }
                 }
-                Spinner { anchors.centerIn: parent; visible: root.busy; size: 18; color: pw.text.length > 0 ? Theme.midnight : Qt.rgba(1, 1, 1, 0.8) }
+                Spinner { anchors.centerIn: parent; opacity: root.busy ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                          size: 18; color: pw.text.length > 0 ? Theme.midnight : Qt.rgba(1, 1, 1, 0.8) }
                 MouseArea {
                     id: goMa
-                    anchors.fill: parent
+                    anchors.fill: parent; hoverEnabled: true
                     onClicked: pw.accepted()
                 }
             }
@@ -136,8 +148,12 @@ Item {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             height: 20
-            text: root.message !== "" ? root.message : (root.showHint ? qsTr("Pista: %1").arg(root.passwordHint) : "")
-            color: root.message !== "" ? "#FF8D86" : Qt.rgba(1, 1, 1, 0.8)
+            // Al quitarse se apaga con lo que decía
+            property bool err: false
+            readonly property string tip: qsTr("Pista: %1").arg(root.passwordHint)
+            Binding on err { when: root.message !== "" || root.showHint; value: root.message !== ""; restoreMode: Binding.RestoreNone }
+            text: err ? root.said : tip
+            color: err ? "#FF8D86" : Qt.rgba(1, 1, 1, 0.8)
             font.family: Theme.fontFamily
             font.pixelSize: 14
             opacity: root.message !== "" || root.showHint ? 1 : 0

@@ -5,6 +5,9 @@ import BCShell
 Item {
     id: root
     property date now: new Date()
+    function tell() { now = AppConfig.fixedTime !== "" ? new Date(AppConfig.fixedTime) : new Date() }
+    onVisibleChanged: if (visible) tell()        // al volver a verse, la hora buena desde el primer fotograma
+    Component.onCompleted: tell()
     readonly property var loc: Qt.locale(AppConfig.language)
     readonly property string dateFormat: AppConfig.language.indexOf("en") === 0 ? "dddd, MMMM d" : (Theme.gg ? "dddd, d 'de' MMMM" : "dddd d 'de' MMMM")
     width: col.width
@@ -12,7 +15,7 @@ Item {
 
     Timer {
         interval: 60050 - (Date.now() % 60000); running: root.visible; repeat: true; triggeredOnStart: true   // al minuto
-        onTriggered: { root.now = AppConfig.fixedTime !== "" ? new Date(AppConfig.fixedTime) : new Date(); interval = 60050 - (Date.now() % 60000) }
+        onTriggered: { root.tell(); interval = 60050 - (Date.now() % 60000) }
     }
     Column {
         id: col

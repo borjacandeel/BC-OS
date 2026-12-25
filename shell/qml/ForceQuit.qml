@@ -38,8 +38,10 @@ Item {
         id: card
         width: px(380); height: col.height + px(32)
         anchors.centerIn: parent
-        scale: UiState.forceQuitOpen ? 1 : 0.96
-        Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
+        property real t: fq.opacity > 0 && UiState.forceQuitOpen ? 1 : 0
+        Behavior on t { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
+        scale: Render.scaleAnimations ? 0.96 + 0.04 * t : 1
+        anchors.verticalCenterOffset: Render.scaleAnimations ? 0 : Math.round((1 - t) * px(8))
         focus: UiState.forceQuitOpen
         Keys.onEscapePressed: UiState.forceQuitOpen = false
         Keys.onUpPressed: fq.sel = Math.max(0, fq.sel - 1)
@@ -64,7 +66,8 @@ Item {
                         required property var modelData
                         required property int index
                         width: lv.width; height: px(34); radius: px(7)
-                        color: fq.sel === index ? Theme.accent : "transparent"
+                        color: fq.sel === index ? Theme.accent : fqm.containsMouse ? Theme.fill : Theme.off(Theme.accent)
+                        Behavior on color { ColorAnimation { duration: Theme.tPress } }
                         AppIcon { visible: modelData.kind !== ""; kind: modelData.kind; size: px(24); x: px(8); anchors.verticalCenter: parent.verticalCenter }
                         Image { visible: modelData.kind === ""; width: px(24); height: width; x: px(8); anchors.verticalCenter: parent.verticalCenter
                                 sourceSize: Qt.size(48, 48); smooth: true
@@ -72,7 +75,7 @@ Item {
                                 LiveIcon { anchors.fill: parent; appId: modelData.appId } }
                         Text { x: px(40); anchors.verticalCenter: parent.verticalCenter; text: modelData.name
                                color: fq.sel === index ? "white" : Theme.label; font.family: Theme.font; font.pixelSize: px(13) }
-                        MouseArea { anchors.fill: parent; onClicked: fq.sel = index; onDoubleClicked: { fq.sel = index; fq.doQuit() } }
+                        MouseArea { id: fqm; anchors.fill: parent; hoverEnabled: true; onClicked: fq.sel = index; onDoubleClicked: { fq.sel = index; fq.doQuit() } }
                     }
                 }
                 Text { anchors.centerIn: parent; visible: fq.apps.length === 0; text: qsTr("No hay aplicaciones abiertas")
@@ -81,13 +84,15 @@ Item {
             Row {
                 anchors.right: parent.right; spacing: px(8)
                 Rectangle {
-                    width: px(96); height: px(28); radius: height / 2; color: Theme.dark ? Qt.rgba(1, 1, 1, cma.containsMouse ? 0.2 : 0.12) : Qt.rgba(0, 0, 0, cma.containsMouse ? 0.12 : 0.07)
+                    width: px(96); height: px(28); radius: height / 2; color: Theme.dark ? Qt.rgba(1, 1, 1, cma.pressed ? 0.28 : cma.containsMouse ? 0.2 : 0.12) : Qt.rgba(0, 0, 0, cma.pressed ? 0.18 : cma.containsMouse ? 0.12 : 0.07)
+                    Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
                     Text { anchors.centerIn: parent; text: qsTr("Cancelar"); color: Theme.label; font.family: Theme.font; font.pixelSize: px(13) }
                     MouseArea { id: cma; anchors.fill: parent; hoverEnabled: true; onClicked: UiState.forceQuitOpen = false }
                 }
                 Rectangle {
                     width: px(120); height: px(28); radius: height / 2; opacity: fq.apps.length ? 1 : 0.4
-                    color: qma.containsMouse ? Theme.accentSelected : Theme.accent
+                    color: qma.pressed ? Theme.accentSelected : qma.containsMouse ? Qt.lighter(Theme.accent, 1.12) : Theme.accent
+                    Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
                     Text { anchors.centerIn: parent; text: qsTr("Forzar salida"); color: "white"; font.family: Theme.font; font.pixelSize: px(13); font.weight: Font.DemiBold }
                     MouseArea { id: qma; anchors.fill: parent; hoverEnabled: true; enabled: fq.apps.length > 0; onClicked: fq.doQuit() }
                 }

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Window
 import QtQuick.Shapes
+import BCShell
 
 // Fondo vectorial por degradados; sin desenfoque por CPU.
 Item {
@@ -13,7 +14,9 @@ Item {
     property bool failed: false
     onSourceChanged: failed = false
 
+    // Lo de debajo solo mientras no está la imagen: en los fundidos (bloquear, salvapantallas) se transparentaban sus olas
     Rectangle {
+        visible: wp.opacity < 1
         anchors.fill: parent
         gradient: Gradient {
             GradientStop { position: 0.0; color: "#0a1236" }
@@ -23,6 +26,7 @@ Item {
     }
 
     Shape {
+        visible: wp.status === Image.Error || wp.status === Image.Null
         width: 1586
         height: 992
         scale: Math.max(root.width / 1586, root.height / 992)
@@ -104,6 +108,7 @@ Item {
         sourceSize: Qt.size(Math.round(width * Screen.devicePixelRatio), Math.round(height * Screen.devicePixelRatio))
         asynchronous: true
         smooth: true
-        visible: status === Image.Ready
+        opacity: status === Image.Ready ? 1 : 0; visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: Theme.tSlow } }
     }
 }

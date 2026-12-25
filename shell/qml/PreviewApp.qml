@@ -125,25 +125,30 @@ AppWindow {
         SidebarGlass { anchors.fill: parent; active: win.active; z: -1 }
         Rectangle { visible: !Theme.gg; anchors.right: parent.right; width: 1; height: parent.height; color: Theme.hairline }
         ListView {
-            currentIndex: win.index; highlightMoveDuration: win.shown < 0 ? 0 : Theme.tSlow
+            id: thumbs
+            // Solo las imágenes: con una fila de alto cero por cada otro archivo se creaban todas de golpe al abrir
+            property var rows: []
+            function load() { const r = folder.rowsOf("imagen"); if (r.join() !== rows.join()) rows = r }
+            Connections { target: folder; function onCountChanged() { Qt.callLater(thumbs.load) } }
+            Component.onCompleted: load()
+            currentIndex: rows.indexOf(win.index); highlightMoveDuration: win.shown < 0 ? 0 : Theme.tSlow
             y: win.titlebarHeight + 8; x: 0; width: parent.width; height: parent.height - y - 8; clip: true
-            model: folder; reuseItems: true
+            model: rows; reuseItems: true
             delegate: Item {
-                required property int index
-                required property string kind
-                required property string filePath
-                required property string name
-                width: ListView.view.width; height: kind === "imagen" ? 126 : 0; visible: kind === "imagen"
+                id: cell
+                required property int modelData
+                readonly property var f: folder.infoAt(modelData)
+                width: ListView.view.width; height: 126
                 opacity: Theme.edge(ListView.view, y, height)
                 Rectangle { anchors.centerIn: th; width: th.paintedWidth + 8; height: th.paintedHeight + 8; radius: 6; color: "transparent"
-                            border.width: 3; border.color: win.index === index ? Theme.accent : Theme.off(Theme.accent)
+                            border.width: 3; border.color: win.index === cell.modelData ? Theme.accent : Theme.off(Theme.accent)
                             Behavior on border.color { ColorAnimation { duration: Theme.tFast } } }
                 Image { id: th; opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                         anchors.horizontalCenter: parent.horizontalCenter; y: 6; width: parent.width - 40; height: 92; fillMode: Image.PreserveAspectFit
-                        source: kind === "imagen" ? Quick.mini(filePath) : ""; sourceSize: Qt.size(240, 184); asynchronous: true }
+                        source: cell.f.path ? Quick.mini(cell.f.path) : ""; sourceSize: Qt.size(240, 184); asynchronous: true }
                 Text { anchors.horizontalCenter: parent.horizontalCenter; y: 102; width: parent.width - 20; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideMiddle
-                       text: name; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 10 }
-                MouseArea { anchors.fill: parent; onClicked: win.index = index }
+                       text: cell.f.name || ""; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 10 }
+                MouseArea { anchors.fill: parent; onClicked: win.index = cell.modelData }
             }
         }
     }

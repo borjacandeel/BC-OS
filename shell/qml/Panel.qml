@@ -529,6 +529,8 @@ LayerWindow {
     }
     // Novedades: una vez, tras actualizar a una versión nueva
     property bool newsOpen: false
+    // Bloqueado y ya tapado: la barra y el Dock no se quitan hasta entonces (antes desaparecían de golpe al empezar el fundido)
+    readonly property bool covered: UiState.locked && lockView.opacity >= 1
     LayerWindow {
         id: newsWin
         layer: "overlay"; edges: ["top", "bottom", "left", "right"]; scope: "bc-novedades"; keyboard: "exclusive"
@@ -649,8 +651,11 @@ LayerWindow {
         id: authWin
         layer: "overlay"; edges: ["top", "bottom", "left", "right"]; scope: "bc-autorizar"; keyboard: "exclusive"
         width: UiState.sw; height: UiState.sh
-        shown: PolkitAgent.active && !UiState.locked
-        Loader { anchors.fill: parent; active: authWin.shown; focus: true; source: "AuthDialog.qml" }
+        property bool live: false         // y lo que tarda en apagarse
+        shown: live && !UiState.locked
+        Loader { anchors.fill: parent; active: authWin.shown; focus: true; source: "AuthDialog.qml"; onLoaded: item.open = Qt.binding(() => PolkitAgent.active) }
+        Timer { id: authOut; interval: Math.max(1, Theme.tBase); onTriggered: authWin.live = false }
+        Connections { target: PolkitAgent; function onChanged() { if (PolkitAgent.active) { authOut.stop(); authWin.live = true } else if (authWin.live) authOut.start() } }
         Component.onCompleted: if (AppConfig.demo.indexOf("autorizar") === 0) PolkitAgent.demo(AppConfig.demo.split("-")[1] || "huella")
     }
     Timer { id: osdDelay; property string kind: "volume"; interval: 180; onTriggered: if (!UiState.locked) { osdWin.shown = true; osd.show(kind) } }
@@ -704,7 +709,7 @@ LayerWindow {
     LayerWindow {
         layer: "top"; edges: ["top", "left", "right"]; exclusive: UiState.barH; scope: "bc-topbar"
         width: UiState.sw; height: UiState.barH
-        shown: !UiState.splashing && !UiState.win && !UiState.locked
+        shown: !UiState.splashing && !UiState.win && !root.covered
         Loader { id: bar; anchors.fill: parent; source: UiState.classic ? "TopBar.qml" : "MenuBar.qml"
                  transform: Translate { y: -UiState.barH * (1 - UiState.arrive) } }
     }
@@ -721,7 +726,7 @@ LayerWindow {
                 screen: modelData
                 layer: "top"; edges: ["top", "left", "right"]; exclusive: UiState.barH; scope: "bc-topbar"
                 width: modelData.width; height: UiState.barH
-                shown: !UiState.splashing && !UiState.locked
+                shown: !UiState.splashing && !root.covered
                 MenuBar { anchors.fill: parent; transform: Translate { y: -UiState.barH * (1 - UiState.arrive) } }
             }
             property LayerWindow snap2: LayerWindow {
@@ -745,7 +750,7 @@ LayerWindow {
                 exclusive: Settings.dockAutohide ? 0 : Math.round(dk2.plateH + Theme.px(Theme.dockBottom) + Theme.px(4))
                 width: modelData.width; height: Math.round(dk2.plateH + dk2.maxIcon - dk2.bs + Theme.px(60))
                 inputRect: dk2.inputRect
-                shown: !UiState.splashing && !UiState.locked && dk2.opacity > 0
+                shown: !UiState.splashing && !root.covered && dk2.opacity > 0
                 DockGG { id: dk2; anchors.fill: parent; opacity: UiState.missionOpen ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                          transform: Translate { y: d2.height * (1 - UiState.arrive) }
                          onLaunch: (k, n) => root.launch(k, n)
@@ -758,7 +763,7 @@ LayerWindow {
     LayerWindow {
         layer: "top"; edges: ["bottom", "left", "right"]; exclusive: UiState.taskH; scope: "bc-taskbar"
         width: UiState.sw; height: UiState.taskH
-        shown: UiState.win && !UiState.splashing && !UiState.locked
+        shown: UiState.win && !UiState.splashing && !root.covered
         Taskbar {
             anchors.fill: parent
             running: root.runningKinds()
@@ -770,7 +775,7 @@ LayerWindow {
     LayerWindow {
         layer: "top"; edges: ["bottom"]; margins: [0, 0, Math.round(22 * root.u), 0]; scope: "bc-dock"
         width: Math.round(dockLoader.width * root.u); height: Math.round(dockLoader.height * root.u)
-        shown: UiState.classic && !UiState.splashing && !UiState.locked && !UiState.win && !UiState.minimal
+        shown: UiState.classic && !UiState.splashing && !root.covered && !UiState.win && !UiState.minimal
         Loader {
             id: dockLoader
             source: "Dock.qml"
@@ -792,7 +797,7 @@ LayerWindow {
         layer: "top"; edges: ["left", "top", "bottom"]; scope: "bc-stage"
         width: Theme.px(190); height: UiState.sh - UiState.topInset
         exclusive: UiState.stageManager ? Theme.px(176) : 0
-        shown: Sway.hyprland && !UiState.classic && !UiState.locked && !UiState.splashing && (UiState.stageManager || stageHold.running)
+        shown: Sway.hyprland && !UiState.classic && !root.covered && !UiState.splashing && (UiState.stageManager || stageHold.running)
         Timer { id: stageHold; interval: Math.max(1, Theme.tSlow) }
         Connections { target: UiState; function onStageManagerChanged() { if (!UiState.stageManager) stageHold.restart() } }
         StageStrip { anchors.fill: parent }
@@ -815,7 +820,7 @@ LayerWindow {
             const m = dockGG.mapToItem(dockWin.contentItem, r.x, r.y, r.width, r.height)
             return Qt.rect(Math.floor(m.x), Math.floor(m.y), Math.ceil(m.width), Math.ceil(m.height))
         }
-        shown: !UiState.classic && !UiState.splashing && !UiState.locked && !UiState.win && dockGG.opacity > 0
+        shown: !UiState.classic && !UiState.splashing && !root.covered && !UiState.win && dockGG.opacity > 0
         DockGG {
             id: dockGG
             opacity: UiState.missionOpen ? 0 : 1       // Mission Control lo aparta: se apaga y vuelve, sin saltar
@@ -899,17 +904,18 @@ LayerWindow {
         layer: "overlay"; edges: ["top", "bottom", "left", "right"]; scope: "bc-full"
         keyboard: UiState.locked || UiState.welcomeOpen || UiState.screensaver ? "exclusive" : "none"
         width: UiState.sw; height: UiState.sh
-        shown: UiState.welcomeOpen || UiState.locked || UiState.screensaver || saver.visible
+        shown: UiState.welcomeOpen || UiState.locked || UiState.screensaver || saver.visible || lockView.visible || welcomeView.visible   // y lo que dura su salida
         Item {
             anchors.fill: parent
             Welcome {
                 id: welcomeView
                 anchors.fill: parent
-                visible: UiState.welcomeOpen
+                opacity: UiState.welcomeOpen ? 1 : 0; visible: opacity > 0
+                Behavior on opacity { NumberAnimation { duration: Theme.tSlower; easing.type: Easing.InOutQuad } }
                 onVisibleChanged: if (visible) { step = AppConfig.demo === "bienvenida-fondo" ? 2 : 0; forceActiveFocus() }
                 onFinished: UiState.welcomeOpen = false
             }
-            LockScreen { active: UiState.locked; onUnlocked: UiState.locked = false }
+            LockScreen { id: lockView; active: UiState.locked; onUnlocked: UiState.locked = false }
             Screensaver { id: saver; active: UiState.screensaver && !UiState.locked; onDismissed: UiState.screensaver = false }
         }
     }
@@ -1365,6 +1371,8 @@ LayerWindow {
                         PowerDialog {
                             id: powerDialog
                             Component.onCompleted: Qt.callLater(() => { if (UiState.powerAction !== "") powerDialog.open(UiState.powerAction) })
+                            // Si se cierra desde fuera también se funde (y si se vuelve a pedir mientras se va, vuelve)
+                            Connections { target: UiState; function onPowerActionChanged() { if (UiState.powerAction === "") powerDialog.close(); else powerDialog.open(UiState.powerAction) } }
                             onCancelled: UiState.powerAction = ""
                             onConfirmed: (a) => {
                                 UiState.powerAction = ""
