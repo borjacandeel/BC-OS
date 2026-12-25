@@ -2,6 +2,7 @@
 // Lo lanzan las apps al cambiar algo y un temporizador cada quince minutos; termina en cuanto acaba.
 //   bc-cuentas sincroniza [cuenta]     bc-cuentas baja <cuenta>
 //   bc-cuentas alta | clave <cuenta>   (los datos, en JSON por la entrada: la contraseña nunca va en la orden)
+//   bc-cuentas correo [una-vez]        (ver mailmain.cpp)
 //   bc-cuentas nextcloud <servidor> | google   (inicio de sesión en el navegador)
 #include "calsync.h"
 #include <QCoreApplication>
@@ -13,10 +14,12 @@
 #include <cstdio>
 
 static void say(const QVariantMap &m) { fputs(QJsonDocument(QJsonObject::fromVariantMap(m)).toJson(QJsonDocument::Compact).constData(), stdout); fputc('\n', stdout); fflush(stdout); }
+int mailMain(bool once);
 int main(int argc, char **argv) {
     QCoreApplication app(argc, argv); const QStringList a = app.arguments(); const QString what = a.value(1);
     QDir().mkpath(JsonStore::dir()); const QString again = JsonStore::dir() + "/.sincroniza-otra-vez";
     QLockFile lock(JsonStore::dir() + "/.sincroniza.lock"); lock.setStaleLockTime(0);
+    if (what == "correo") return mailMain(a.value(2) == "una-vez");
     if (what == "sincroniza") {
         // Ya hay una en marcha: que dé otra vuelta al acabar
         if (!lock.tryLock(0)) { QFile f(again); f.open(QIODevice::WriteOnly); return 0; }
