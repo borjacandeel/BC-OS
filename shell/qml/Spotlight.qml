@@ -179,7 +179,7 @@ Item {
             Text { visible: sp.seen !== null && sp.seen.kind === "file" && !sp.seen.dir; width: parent.width; elide: Text.ElideRight; horizontalAlignment: Text.AlignHCenter
                    text: qsTr("Modificado: %1").arg(sp.info.changed || ""); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(11) }
             Text { visible: sp.seen !== null && sp.seen.kind === "file"; width: parent.width; elide: Text.ElideMiddle; horizontalAlignment: Text.AlignHCenter
-                   text: sp.info.path || (sp.seen && sp.seen.sub ? sp.seen.sub : ""); color: Theme.labelTertiary; font.family: Theme.font; font.pixelSize: px(11) }
+                   text: sp.info.path || (sp.seen && sp.seen.sub ? sp.seen.sub : ""); color: Theme.hint; font.family: Theme.font; font.pixelSize: px(11) }
           }
         }
     }
@@ -197,7 +197,7 @@ Item {
         Keys.onReturnPressed: sp.run(sp.results[sp.selected])
         Keys.onDownPressed: sp.stepSel(1)
         Keys.onUpPressed: sp.stepSel(-1)
-        Text { x: 2; visible: field.text.length === 0; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Búsqueda Spotlight"); color: Theme.labelTertiary; font: field.font }
+        Text { x: 2; visible: field.text.length === 0; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Búsqueda Spotlight"); color: Theme.hint; font: field.font }
     }
     // Accesos de la barra vacía (como en Tahoe/Golden Gate): Aplicaciones, Archivos, Acciones y Portapapeles
     Row {

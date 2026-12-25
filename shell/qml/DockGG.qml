@@ -239,11 +239,12 @@ Item {
         // Al salir del Dock la ampliación se desvanece (no salta); si el puntero sigue encima, se comprueba de nuevo
         Timer { id: hoverOff; interval: 60; onTriggered: if (!dock.pointerOnDock()) dock.mag = 0; else restart() }
         // Separador vertical fino
-        Rectangle {
+        Item {
             Slide { id: sepSl; at: dock.placeAt(dock.items.length) - dock.sepW }
-            x: dock.realX(dock.items.length) - dock.sepW + dock.sepGap - dock.gap / 2 + dock.slack / 2 + sepSl.off
+            x: Math.round(dock.realX(dock.items.length) - dock.sepW + dock.sepGap - dock.gap / 2 + dock.slack / 2 + sepSl.off)
             anchors.verticalCenter: parent.verticalCenter
-            width: px(Theme.dockSeparatorW); height: Math.round(dock.plateH * 0.74); color: Theme.tone(Qt.rgba(1, 1, 1, 0.32), Qt.rgba(0, 0, 0, 0.22))
+            width: px(Theme.dockSeparatorW); height: Math.round(dock.plateH * 0.74)
+            Line { vertical: true; height: parent.height; color: Theme.tone(Qt.rgba(1, 1, 1, 0.32), Qt.rgba(0, 0, 0, 0.22)) }
             // Arrastrar el separador cambia el tamaño del Dock (cursor de redimensionar), como macOS
             MouseArea {
                 anchors.centerIn: parent; width: px(14); height: parent.height
@@ -262,13 +263,14 @@ Item {
         }
 
         // Separador de recientes
-        Rectangle {
+        Item {
             opacity: dock.recents.length > 0 ? 1 : 0; visible: opacity > 0
             Behavior on opacity { NumberAnimation { duration: Theme.tSlow } }
             Slide { id: recSl; at: dock.placeAt(dock.recentStart) - dock.sep2 }
-            x: dock.realX(dock.recentStart) - dock.sep2 + dock.sepGap - dock.gap / 2 + dock.slack / 2 + recSl.off
+            x: Math.round(dock.realX(dock.recentStart) - dock.sep2 + dock.sepGap - dock.gap / 2 + dock.slack / 2 + recSl.off)
             anchors.verticalCenter: parent.verticalCenter
-            width: px(Theme.dockSeparatorW); height: Math.round(dock.plateH * 0.74); color: Theme.tone(Qt.rgba(1, 1, 1, 0.32), Qt.rgba(0, 0, 0, 0.22))
+            width: px(Theme.dockSeparatorW); height: Math.round(dock.plateH * 0.74)
+            Line { vertical: true; height: parent.height; color: Theme.tone(Qt.rgba(1, 1, 1, 0.32), Qt.rgba(0, 0, 0, 0.22)) }
         }
         // Apps
         Repeater {

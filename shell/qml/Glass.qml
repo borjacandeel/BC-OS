@@ -136,14 +136,16 @@ Item {
     Loader {
         anchors.fill: parent; active: Quick.realBlur
         sourceComponent: Item {
-            // Sombra difusa (dos capas suaves en lugar de un desenfoque costoso)
-            Rectangle {
-                visible: g.shadowLayers > 0; anchors.fill: parent; anchors.margins: -1; anchors.topMargin: 3; anchors.bottomMargin: -6
-                radius: g.radius + 2; color: Theme.shadow; opacity: 0.35
-            }
-            Rectangle {
-                visible: g.shadowLayers > 1; anchors.fill: parent; anchors.margins: -6; anchors.topMargin: 2; anchors.bottomMargin: -14
-                radius: g.radius + 8; color: Theme.shadow; opacity: 0.12
+            // Sombra difusa: capas cada vez más anchas y tenues, en lugar de un desenfoque costoso (las mismas que GlassProvider)
+            Repeater {
+                id: soft
+                model: g.shadowLayers > 1 ? 5 : g.shadowLayers * 2
+                Rectangle {
+                    required property int index
+                    readonly property real f: (index + 1) * (soft.count > 2 ? 1.4 : 1.5)
+                    x: -f; y: 3 - f / 7; width: g.width + 2 * f; height: g.height - y + 2 * f; radius: g.radius + f
+                    color: Theme.shadow; opacity: 0.94 * (soft.count - index) / (soft.count * (soft.count + 1))
+                }
             }
             // Tinte (deslizador ultratransparente ↔ tintado); barras laterales (leftOnly): esquinas derechas rectas
             // recortando un rectángulo más ancho

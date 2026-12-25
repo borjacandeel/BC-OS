@@ -10,7 +10,7 @@ Rectangle {
     property date now: new Date()
     readonly property var loc: Qt.locale(AppConfig.language)
 
-    Rectangle { anchors.top: parent.top; width: parent.width; height: 1; color: Theme.hairline }
+    Line { width: parent.width; color: Qt.rgba(1, 1, 1, 0.12) }
     Timer { interval: 60050 - (Date.now() % 60000); running: bar.visible; repeat: true; triggeredOnStart: true   // al minuto
             onTriggered: { bar.now = AppConfig.fixedTime !== "" ? new Date(AppConfig.fixedTime) : new Date(); interval = 60050 - (Date.now() % 60000) } }
 
@@ -70,9 +70,9 @@ Rectangle {
         Column {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 0
-            Text { anchors.right: parent.right; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 14
+            Text { anchors.right: parent.right; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 14
                    text: bar.now.toLocaleTimeString(bar.loc, "HH:mm") }
-            Text { anchors.right: parent.right; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12
+            Text { anchors.right: parent.right; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 12
                    text: bar.now.toLocaleDateString(bar.loc, "d/M/yyyy") }
         }
     }

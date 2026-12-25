@@ -148,7 +148,7 @@ Item {
             onAccepted: { if (text.trim() === "") return; ap.core.ask(text); text = ""; back = 0 }
             // Flecha arriba: lo último que se pidió
             Keys.onUpPressed: { const l = []; for (let i = 0; i < ap.core.log.count; i++) if (ap.core.log.get(i).yo) l.push(ap.core.log.get(i).texto); if (l.length) { back = Math.min(l.length, back + 1); text = l[l.length - back] } }
-            Text { x: 3; visible: field.text === ""; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Pregunta o pide algo"); color: Theme.labelTertiary; font: field.font }
+            Text { x: 3; visible: field.text === ""; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Pregunta o pide algo"); color: Theme.hint; font: field.font }
         }
         Rectangle { anchors.right: parent.right; anchors.rightMargin: ap.px(5); anchors.verticalCenter: parent.verticalCenter; width: ap.px(28); height: width; radius: width / 2; color: field.text.trim() !== "" ? (snd.pressed ? Theme.accentSelected : Theme.accent) : Qt.rgba(0.5, 0.5, 0.5, 0.22); Behavior on color { ColorAnimation { duration: Theme.tFast } }
                     Icon { anchors.centerIn: parent; name: "go-up-symbolic"; size: ap.px(15); color: field.text.trim() !== "" ? "white" : Theme.labelTertiary } MouseArea { id: snd; anchors.fill: parent; onClicked: field.accepted() } }
