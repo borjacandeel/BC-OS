@@ -78,8 +78,8 @@ AppWindow {
             Rectangle {
                 id: snd
                 width: 62; height: Theme.toolH; radius: height / 2; color: win.canSend ? (sm.pressed || lm.pressed ? Theme.accentSelected : Theme.accent) : Theme.toolFill; Behavior on color { ColorAnimation { duration: Theme.tBase } }
-                Icon { x: 13; anchors.verticalCenter: parent.verticalCenter; name: "mail-sent-symbolic"; size: 16; color: win.canSend ? "white" : Theme.textSecondary }
-                Icon { anchors.right: parent.right; anchors.rightMargin: 9; anchors.verticalCenter: parent.verticalCenter; name: "pan-down-symbolic"; size: 11; color: win.canSend ? "white" : Theme.textSecondary }
+                Icon { x: 13; anchors.verticalCenter: parent.verticalCenter; name: "mail-sent-symbolic"; size: 16; color: win.canSend ? "white" : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+                Icon { anchors.right: parent.right; anchors.rightMargin: 9; anchors.verticalCenter: parent.verticalCenter; name: "pan-down-symbolic"; size: 11; color: win.canSend ? "white" : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
                 MouseArea { id: sm; anchors.fill: parent; anchors.rightMargin: 24; hoverEnabled: true; onClicked: win.send() }
                 MouseArea { id: lm; anchors.right: parent.right; width: 24; height: parent.height; onClicked: menu.drop(snd, win.laterItems(), (c) => win.send({ at: Number(c), delay: 0 }), true) }
                 Tip { text: qsTr("Enviar") }
@@ -101,7 +101,7 @@ AppWindow {
             id: top
             width: parent.width; z: 5
             AddressField { id: to; z: 4; label: qsTr("Para:"); onEdited: win.touch(); onNext: (b) => { if (win.more) cc.input.forceActiveFocus(); else subject.forceActiveFocus() }
-                           extra: T { visible: !win.more; y: 4; text: qsTr("Cc/CCO"); color: ccm.containsMouse ? Theme.textPrimary : Theme.textSecondary; font.pixelSize: 12; MouseArea { id: ccm; anchors.fill: parent; anchors.margins: -6; hoverEnabled: true; onClicked: { win.more = true; cc.input.forceActiveFocus() } } } }
+                           extra: T { visible: !win.more; y: 4; text: qsTr("Cc/CCO"); color: ccm.containsMouse ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.pixelSize: 12; MouseArea { id: ccm; anchors.fill: parent; anchors.margins: -6; hoverEnabled: true; onClicked: { win.more = true; cc.input.forceActiveFocus() } } } }
             Item { width: parent.width; z: 3; height: win.more ? ccs.height : 0; opacity: win.more ? 1 : 0; visible: height > 0; clip: hA.running
                    Behavior on height { enabled: win.ready; NumberAnimation { id: hA; duration: Theme.tSlow; easing: Theme.springSmooth } } Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
                    Column { id: ccs; width: parent.width
@@ -190,7 +190,7 @@ AppWindow {
                     visible: !!win.d.quote && win.keepQuote; width: parent.width; height: qv.height
                     HoverHandler { id: qh }
                     HtmlView { id: qv; width: parent.width; family: Theme.fontFamily; px: 14; dark: Theme.dark; accent: Theme.accent; html: win.d.quote || ""; message: win.d.quoteOf || 0; quotes: true; viewHeight: fk.height; viewTop: fk.contentY - parent.y - sheet.y }
-                    Rectangle { anchors.right: parent.right; width: 24; height: 24; radius: 12; color: qx.pressed ? Theme.fillPressed : Theme.dark ? "#3A3A3E" : "#ECECEE"; opacity: qh.hovered ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } Icon { anchors.centerIn: parent; name: "window-close-symbolic"; size: 11; color: Theme.textSecondary }
+                    Rectangle { anchors.right: parent.right; width: 24; height: 24; radius: 12; color: qx.pressed ? Theme.fillPressed : Theme.tone("#3A3A3E", "#ECECEE"); Behavior on color { ColorAnimation { duration: Theme.tPress } } opacity: qh.hovered ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } Icon { anchors.centerIn: parent; name: "window-close-symbolic"; size: 11; color: Theme.textSecondary }
                                 MouseArea { id: qx; anchors.fill: parent; hoverEnabled: true; onClicked: { win.keepQuote = false; win.touch() } } Tip { text: qsTr("Quitar el mensaje original") } }
                 }
             }
@@ -209,7 +209,7 @@ AppWindow {
         property bool on: false
         signal clicked()
         width: 28; height: 26; radius: 8; color: on ? Theme.fillPressed : fbm.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.tFast } }
-        Icon { anchors.centerIn: parent; name: fb.icon; size: 15; color: fb.on ? Theme.accentText : Theme.textPrimary }
+        Icon { anchors.centerIn: parent; name: fb.icon; size: 15; color: fb.on ? Theme.accentText : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
         MouseArea { id: fbm; anchors.fill: parent; hoverEnabled: true; onClicked: { fb.clicked(); body.forceActiveFocus() } }
         Tip { text: fb.tip }
         KeyFocus { name: fb.tip; onPress: fb.clicked() }
@@ -229,7 +229,7 @@ AppWindow {
     PopMenu { id: menu; edge: win.sh }
     AskSheet { id: ask; anchors.fill: parent; topInset: win.titlebarHeight }
     Rectangle { id: hud; property bool up: false; function say(t) { hudT.text = t; up = true; hudO.restart() } Timer { id: hudO; interval: 1900; onTriggered: hud.up = false }
-                anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 24; z: 800; width: hudT.implicitWidth + 36; height: 36; radius: 18; color: Theme.dark ? "#3A3A3E" : "#2C2C2E"; opacity: up ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } } T { id: hudT; anchors.centerIn: parent; color: "white"; font.weight: Font.Medium } }
+                anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 24; z: 800; width: hudT.implicitWidth + 36; height: 36; radius: 18; color: Theme.tone("#3A3A3E", "#2C2C2E"); opacity: up ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } } T { id: hudT; anchors.centerIn: parent; color: "white"; font.weight: Font.Medium } }
     Shortcut { sequence: "Ctrl+Shift+D"; onActivated: win.send() }
     Shortcut { sequence: "Ctrl+S"; onActivated: win.save(() => hud.say(qsTr("Guardado en Borradores"))) }
     Shortcut { sequence: "Ctrl+Shift+A"; onActivated: Mail.choose(win.token, false) }

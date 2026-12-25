@@ -200,7 +200,7 @@ Window {
         Rectangle {
             visible: false
             x: parent.width - width - 14; y: 9; width: 28; height: 28; radius: 14
-            color: pwm.containsMouse ? Qt.rgba(1, 1, 1, 0.22) : "transparent"; opacity: win.eBottom * (1 - win.out)
+            color: pwm.containsMouse ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0); Behavior on color { ColorAnimation { duration: Theme.tPress } } opacity: win.eBottom * (1 - win.out)
             Icon { anchors.centerIn: parent; name: Icons.shutdown; size: 16; color: Theme.white }
             MouseArea { id: pwm; anchors.fill: parent; hoverEnabled: true; onClicked: pwMenu.visible = !pwMenu.visible }
         }
@@ -211,7 +211,7 @@ Window {
                 model: [ { t: qsTr("Suspender"), a: "suspend" }, { t: qsTr("Reiniciar…"), a: "reboot" }, { t: qsTr("Apagar…"), a: "poweroff" } ]
                 Rectangle {
                     required property var modelData
-                    width: 170; height: 30; radius: 8; color: mi.containsMouse ? Theme.accent : Qt.rgba(0.12, 0.12, 0.16, 0.86)
+                    width: 170; height: 30; radius: 8; color: mi.containsMouse ? Theme.accent : Qt.rgba(0.12, 0.12, 0.16, 0.86); Behavior on color { ColorAnimation { duration: Theme.tPress } }
                     Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: modelData.t; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 13 }
                     MouseArea { id: mi; anchors.fill: parent; hoverEnabled: true; onClicked: { pwMenu.visible = false; dialog.open(modelData.a) } }
                 }

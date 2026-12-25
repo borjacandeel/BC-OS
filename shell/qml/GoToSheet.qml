@@ -35,9 +35,9 @@ FileSheet {
                 required property string modelData
                 required property int index
                 readonly property bool on: s.at === index
-                width: parent.width; height: 26; radius: 6; color: on ? Theme.accent : "transparent"
-                Icon { x: 8; anchors.verticalCenter: parent.verticalCenter; name: Icons.document; size: 15; color: fr.on ? "white" : Theme.accentText }
-                Text { x: 31; width: parent.width - 39; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideMiddle; text: fr.modelData; textFormat: Text.PlainText; color: fr.on ? "white" : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
+                width: parent.width; height: 26; radius: 6; color: on ? Theme.accent : Theme.off(Theme.accent); Behavior on color { ColorAnimation { duration: Theme.tPress } }
+                Icon { x: 8; anchors.verticalCenter: parent.verticalCenter; name: Icons.document; size: 15; color: fr.on ? "white" : Theme.accentText; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+                Text { x: 31; width: parent.width - 39; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideMiddle; text: fr.modelData; textFormat: Text.PlainText; color: fr.on ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 13 }
                 MouseArea { anchors.fill: parent; hoverEnabled: true; onEntered: s.at = fr.index; onClicked: { s.at = fr.index; s.accepted() } }
             }
         }

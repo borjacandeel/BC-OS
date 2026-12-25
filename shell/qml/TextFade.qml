@@ -1,26 +1,59 @@
 import QtQuick
 import BCShell
 
-// Texto que cambia sin golpe (Iniciar ↔ Detener, Pausa ↔ Reanudar): el de antes se apaga mientras entra el nuevo, los dos centrados.
+// Texto que cambia sin golpe (Iniciar ↔ Detener, un valor que se actualiza, un nombre que pasa a negrita): el de antes se
+// apaga mientras entra el nuevo. Centrado si no se dice otra cosa (align).
+// El segundo texto no existe hasta el primer cambio: en reposo pesa como uno normal.
 Item {
     id: f
     property string text
     property color color: Theme.textPrimary
     property font font
     property real fit: 0                // ancho máximo: la letra encoge para caber (0 = la que toque)
-    implicitWidth: Math.max(ta.opacity > 0 ? ta.implicitWidth : 0, tb.opacity > 0 ? tb.implicitWidth : 0); implicitHeight: ta.implicitHeight
+    property int align: Text.AlignHCenter
+    property int elide: Text.ElideNone  // con elide o wrap, el ancho lo pone quien lo usa
+    property int wrap: Text.NoWrap
+    property int lines: 1000
+    property int time: Theme.tFast
+    property bool quiet: false          // mientras valga true, cambia sin fundir (al reutilizar una fila)
+    readonly property bool bound: elide !== Text.ElideNone || wrap !== Text.NoWrap
+    readonly property Item other: ld.item
+    readonly property Item now: second && other ? other : ta      // el que se queda
+    // El ancho es el del que se queda; el que se va puede asomar mientras se apaga
+    implicitWidth: now.implicitWidth
+    implicitHeight: fold ? Math.round(now.implicitHeight * part) : now.implicitHeight
+    property bool fold: false           // sin texto no ocupa alto, y el alto entra y sale con él (una segunda línea que no siempre está)
+    property real part: text !== "" ? 1 : 0
+    Behavior on part { enabled: f.fold && f.ready; NumberAnimation { duration: Theme.tBase; easing.type: Easing.OutCubic } }
+    baselineOffset: now.y + now.baselineOffset
     property bool second: false
     property string a: ""
     property string b: ""
+    property int wa: Font.Normal
+    property int wb: Font.Normal
     property bool ready: false
-    onTextChanged: { if (!ready) return; if (second) { a = text; second = false } else { b = text; second = true } }
-    Component.onCompleted: { a = text; ready = true }
-    component Side: Text {
-        anchors.centerIn: parent; width: f.fit > 0 ? f.fit : implicitWidth; horizontalAlignment: Text.AlignHCenter
-        fontSizeMode: f.fit > 0 ? Text.HorizontalFit : Text.FixedSize; minimumPixelSize: 10
-        color: f.color; font: f.font; visible: opacity > 0
-        Behavior on opacity { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutQuad } }
+    onTextChanged: put()
+    onFontChanged: put()
+    function put() {
+        const w = font.weight
+        if (!ready || (text === (second ? b : a) && w === (second ? wb : wa))) return
+        if (!visible || quiet || Theme.reduced) { if (second) { b = text; wb = w } else { a = text; wa = w } return }
+        now.last = now.width; ld.active = true
+        if (second) { a = text; wa = w; second = false } else { b = text; wb = w; second = true }
     }
-    Side { id: ta; text: f.a; opacity: f.second ? 0 : 1 }
-    Side { id: tb; text: f.b; opacity: f.second ? 1 : 0 }
+    Component.onCompleted: { a = text; wa = font.weight; ready = true }
+    component Side: Text {
+        readonly property bool mine: f.now === this
+        property real last: 0            // el que se va conserva su ancho: no se parte mientras se apaga
+        anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+        width: f.fit > 0 ? f.fit : !f.bound ? implicitWidth : mine ? f.width : last
+        x: f.align === Text.AlignLeft ? 0 : f.align === Text.AlignRight ? f.width - width : (f.width - width) / 2
+        horizontalAlignment: f.align; elide: f.elide; wrapMode: f.wrap; maximumLineCount: f.lines
+        fontSizeMode: f.fit > 0 ? Text.HorizontalFit : Text.FixedSize; minimumPixelSize: 10
+        color: f.color; visible: opacity > 0
+        font.family: f.font.family; font.pixelSize: f.font.pixelSize > 0 ? f.font.pixelSize : 13; font.letterSpacing: f.font.letterSpacing; font.italic: f.font.italic; font.strikeout: f.font.strikeout; font.underline: f.font.underline
+        Behavior on opacity { NumberAnimation { duration: f.time; easing.type: Easing.OutQuad } }
+    }
+    Side { id: ta; text: f.a; font.weight: f.wa; opacity: f.second ? 0 : 1 }
+    Loader { id: ld; anchors.fill: parent; active: false; sourceComponent: Side { text: f.b; font.weight: f.wb; opacity: f.second ? 1 : 0 } }
 }

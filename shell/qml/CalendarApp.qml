@@ -29,8 +29,8 @@ AppWindow {
     readonly property var loc: Qt.locale(AppConfig.language)
     readonly property var colors: [Theme.blue, Theme.red, Theme.green, Theme.orange, Theme.purple]
     readonly property var dowNames: [qsTr("lun"), qsTr("mar"), qsTr("mié"), qsTr("jue"), qsTr("vie"), qsTr("sáb"), qsTr("dom")]
-    readonly property color lineColor: Theme.dark ? "#292929" : "#ECECEE"
-    readonly property color todayRed: Theme.dark ? Theme.red : "#FF3B30"
+    readonly property color lineColor: Theme.tone("#292929", "#ECECEE")
+    readonly property color todayRed: Theme.tone(Theme.red, "#FF3B30")
 
     function two(n) { return ("0" + n).slice(-2) }
     function key(d) { return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()) }
@@ -257,6 +257,7 @@ AppWindow {
     }
 
     component T: Text { color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
+    component TF: TextFade { align: Text.AlignLeft; font.family: Theme.fontFamily; font.pixelSize: 13 }      // cambia fundiéndose (cifras, negrita de lo elegido)
 
     // Mini mes (barra lateral y vista Año)
     component MiniMonth: Item {
@@ -331,9 +332,9 @@ AppWindow {
                         Rectangle {
                             visible: !cr.head; x: 10; width: parent.width - 20; height: 32; radius: 8
                             readonly property bool on: win.curCal === cr.r.id
-                            color: on ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.13) : Qt.rgba(0, 0, 0, 0.08)) : crM.containsMouse ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.04)) : Theme.clear
+                            color: on ? Theme.tone(Qt.rgba(1, 1, 1, 0.13), Qt.rgba(0, 0, 0, 0.08)) : crM.containsMouse ? Theme.tone(Qt.rgba(1, 1, 1, 0.06), Qt.rgba(0, 0, 0, 0.04)) : Theme.clear
                             Behavior on color { ColorAnimation { duration: Theme.tFast } }
-                            T { x: 32; width: parent.width - 42; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: cr.r.name || ""; font.weight: parent.on ? Font.DemiBold : Font.Medium }
+                            TF { x: 32; width: parent.width - 42; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: cr.r.name || ""; font.weight: parent.on ? Font.DemiBold : Font.Medium }
                             MouseArea { id: crM; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton
                                         onClicked: (m) => { if (cr.r.fest) return; if (!cr.r.ro) win.curCal = cr.r.id; if (m.button === Qt.RightButton) calPop.edit(cr, cr.r.id) }
                                         onDoubleClicked: if (!cr.r.fest) calPop.edit(cr, cr.r.id) }
@@ -429,7 +430,7 @@ AppWindow {
     component WeekendBg: Item {
         id: wb
         property bool corner: false
-        readonly property color c: Theme.dark ? "#1F1F1F" : "#F7F7F7"
+        readonly property color c: Theme.tone("#1F1F1F", "#F7F7F7")
         Rectangle { anchors.fill: parent; anchors.rightMargin: wb.corner ? 1 : 0; anchors.bottomMargin: anchors.rightMargin; radius: wb.corner ? Theme.radiusWindow - 1 : 0; color: wb.c }
         Rectangle { visible: wb.corner; width: parent.width - 1; height: parent.height - 20; color: wb.c }
         Rectangle { visible: wb.corner; width: parent.width - 20; height: parent.height - 1; color: wb.c }
@@ -462,7 +463,7 @@ AppWindow {
         Rectangle { visible: !el.band; x: 5; y: 3; width: 4; height: 11; radius: 2; color: el.c }
         // Cumpleaños: un regalo y el nombre (la frase entera no cabe en un día)
         Loader { active: !!el.ev.who; x: 9; y: 2; sourceComponent: Icon { name: "gift-symbolic"; size: 13; color: el.ink } }
-        readonly property color ink: el.band ? (Theme.dark ? Qt.lighter(el.c, 1.15) : Qt.darker(el.c, 1.7)) : Theme.textPrimary
+        readonly property color ink: el.band ? Theme.tone(Qt.lighter(el.c, 1.15), Qt.darker(el.c, 1.7)) : Theme.textPrimary
         T { x: el.ev.who ? 26 : el.band ? 11 : 14; width: Math.min(implicitWidth, parent.width - x - (el.ev.who ? 9 : 4)); y: Math.round((17 - height) / 2); elide: Text.ElideRight; font.pixelSize: 12
             visible: !el.gap && (el.firstDay || !el.band || el.bandStart)
             text: el.ev.name || el.ev.title || ""; color: el.ink }
@@ -553,7 +554,7 @@ AppWindow {
                             Rectangle { visible: cell.isToday; anchors.horizontalCenter: dn.horizontalCenter; anchors.verticalCenter: dn.verticalCenter; width: 27; height: 27; radius: 13.5; color: win.todayRed }
                             T { id: dn; anchors.right: parent.right; anchors.rightMargin: 11; y: 6
                                 text: cell.d.getDate() === 1 ? cell.d.toLocaleDateString(win.loc, Theme.dfmt("d MMM")).replace(".", "") : cell.d.getDate()
-                                font.pixelSize: 16; font.weight: Font.DemiBold; color: cell.isToday ? "white" : cell.inMonth && !cell.weekend ? Theme.textPrimary : Theme.textSecondary; opacity: cell.inMonth ? 1 : 0.5 }
+                                font.pixelSize: 16; font.weight: Font.DemiBold; color: cell.isToday ? "white" : cell.inMonth && !cell.weekend ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } opacity: cell.inMonth ? 1 : 0.5 }
                             Column {
                                 y: 32; width: parent.width; spacing: 2
                                 Repeater {
@@ -626,7 +627,7 @@ AppWindow {
                         function lineOf(id) { for (let i = 0; i < hl.count; i++) if (hl.itemAt(i).ev.k === id) return hl.itemAt(i); return null }
                         Seen { id: hseen; k: head.k; list: head.evs }
                         x: tv.cx(index); width: tv.cx(index + 1) - x; height: tv.topH
-                        Rectangle { visible: head.d.getDay() % 6 === 0; anchors.fill: parent; color: Theme.dark ? "#1F1F1F" : "#F7F7F7" }
+                        Rectangle { visible: head.d.getDay() % 6 === 0; anchors.fill: parent; color: Theme.tone("#1F1F1F", "#F7F7F7") }
                         Row {
                             anchors.horizontalCenter: parent.horizontalCenter; y: 7; spacing: 5
                             T { anchors.verticalCenter: parent.verticalCenter; text: win.pageView === "dia" ? win.cap(head.d.toLocaleDateString(win.loc, "dddd")) : win.dowNames[head.index]; font.pixelSize: 15; color: Theme.textSecondary }
@@ -808,9 +809,9 @@ AppWindow {
         property bool live: false               // se está moviendo o escribiendo
         readonly property color c: ev.color || Theme.blue
         readonly property bool on: live || (win.openId !== "" && win.openId === ev.k)
-        readonly property color ink: Theme.dark ? Qt.lighter(c, 1.25) : Qt.darker(c, 1.8)
+        readonly property color ink: Theme.tone(Qt.lighter(c, 1.25), Qt.darker(c, 1.8))
         radius: 6; clip: true
-        color: Theme.dark ? Qt.tint("#181818", Qt.rgba(c.r, c.g, c.b, on ? 0.5 : 0.30)) : Qt.tint("#FFFFFF", Qt.rgba(c.r, c.g, c.b, on ? 0.42 : 0.22))
+        color: Theme.tone(Qt.tint("#181818", Qt.rgba(c.r, c.g, c.b, on ? 0.5 : 0.30)), Qt.tint("#FFFFFF", Qt.rgba(c.r, c.g, c.b, on ? 0.42 : 0.22)))
         Behavior on color { enabled: !hb.live; ColorAnimation { duration: Theme.tFast } }
         Rectangle { x: 3; y: 3; width: 4; height: parent.height - 6; radius: 2; color: hb.c }
         T { x: 12; y: hb.height < 24 ? Math.round((hb.height - height) / 2) : 4; width: parent.width - 16; elide: Text.ElideRight; text: hb.ev.title || ""; font.pixelSize: 12; font.weight: Font.DemiBold; color: hb.ink }
@@ -907,7 +908,7 @@ AppWindow {
         property bool danger: false
         signal clicked()
         width: Math.max(80, bbt.implicitWidth + 24); height: 26; radius: 13
-        color: primary ? (bbm.pressed ? Theme.accentSelected : Theme.accent) : bbm.pressed ? Theme.fillPressed : bbm.containsMouse ? Theme.fillHover : (Theme.lightUi ? Qt.rgba(0, 0, 0, 0.06) : Qt.rgba(1, 1, 1, 0.12))
+        color: primary ? (bbm.pressed ? Theme.accentSelected : Theme.accent) : bbm.pressed ? Theme.fillPressed : bbm.containsMouse ? Theme.fillHover : Theme.tone(Qt.rgba(1, 1, 1, 0.12), Qt.rgba(0, 0, 0, 0.06))
         opacity: enabled ? 1 : 0.45
         Behavior on color { ColorAnimation { duration: Theme.tPress } }
         Behavior on opacity { NumberAnimation { duration: Theme.tFast } }

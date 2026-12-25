@@ -20,5 +20,5 @@ Rectangle {
     Icon { visible: st.glyph !== ""; anchors.centerIn: parent; name: st.glyph; size: Math.round(st.size * 0.58); color: "white" }
     Image { visible: st.pic; anchors.centerIn: parent; width: Math.round(st.size * 0.66); height: width; asynchronous: false; smooth: true; mipmap: true
             sourceSize: Qt.size(128, 128); source: st.pic ? "image://sitio/" + st.row.host : "" }
-    Rectangle { anchors.fill: parent; radius: parent.radius; color: "transparent"; border.width: 0.5; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14) }
+    Rectangle { anchors.fill: parent; radius: parent.radius; color: "transparent"; border.width: 0.5; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.16), Qt.rgba(0, 0, 0, 0.14)) }
 }

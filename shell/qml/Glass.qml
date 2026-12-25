@@ -19,10 +19,16 @@ Item {
     // antes (se repintaba cinco o seis veces y llegaba tarde). Con el compositor los colores ya van fundiéndose
     property color tintColor: Quick.realBlur ? Theme.glassTintColor : Theme.glassTintTo
     property real mix: 1
-    NumberAnimation { id: mixGo; target: g; property: "mix"; from: 0; to: 1; duration: Math.max(0, Theme.tSlower - 60); easing.type: Easing.InOutQuad
+    NumberAnimation { id: mixGo; target: g; property: "mix"; from: 0; to: 1; duration: Math.max(0, (Theme.turning || g.rewall ? Theme.tSlower - 60 : Theme.tBase)); easing.type: Easing.InOutQuad
                       onFinished: if (g.want !== "" && g.want !== g.asked) g.request(g.want) }
     property bool rewall: false      // recorte de otro fondo de pantalla: también entra fundido
-    function flip(n) { if (front === n) return; if (Theme.turning || rewall) mixGo.restart(); rewall = false; front = n }
+    // Otro material con la misma forma (reducir la transparencia, más contraste, Liquid Glass): también fundido
+    property string shownMaterial: ""
+    function flip(n) {
+        if (front === n) return
+        const m = material; if (Theme.turning || rewall || (shownMaterial !== "" && shownMaterial !== m && !moving && !resizing && !fresh)) mixGo.restart()
+        rewall = false; shownMaterial = m; front = n
+    }
     property bool leftOnly: false
     property bool glint: false          // brillo que sigue al puntero (botones y cápsulas de vidrio, Dock)
     readonly property real scrW: win && win.scrW !== undefined ? win.scrW : UiState.sw
@@ -83,9 +89,9 @@ Item {
         ? Quick.glassFloor(g.wallpaperNow, g.gp.x, g.gp.y, g.width, g.height, g.scrW, g.scrH, Theme.dark) : 0
     readonly property int shadowLayers: g.shadow && !g.leftOnly ? Math.min(2, Render.shadows) : 0
     readonly property int rimWidth: !g.rim ? 0 : Settings.increaseContrast ? 2 : 1
-    readonly property color rimColor: Settings.increaseContrast ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.6) : Qt.rgba(0, 0, 0, 0.55)) : Quick.realBlur ? Theme.glassRim : Theme.glassRimTo
+    readonly property color rimColor: Settings.increaseContrast ? Theme.tone(Qt.rgba(1, 1, 1, 0.6), Qt.rgba(0, 0, 0, 0.55)) : Quick.realBlur ? Theme.glassRim : Theme.glassRimTo
     function hex(c, k) { const v = (x) => Math.round(Math.max(0, Math.min(1, x)) * 255).toString(16).padStart(2, "0"); return v(c.a * k) + v(c.r) + v(c.g) + v(c.b) }
-    readonly property string material: "_" + [hex(g.tintColor, g.tintAlpha), Math.round(Theme.glassSpecular * 1000), Math.round(g.shade * 1000),
+    readonly property string material: "_" + [hex(g.tintColor, g.tintAlpha), Math.round(Theme.glassSpecularTo * 1000), Math.round(g.shade * 1000),
                                               hex(g.rimColor, 1), hex(Theme.glassRimLowTo, 1), g.rimWidth, hex(Theme.shadowTo, 1), g.shadowLayers].join("_") + (g.vignette ? "_V" : g.bare ? "_D" : "")
     readonly property int mSide: shadowLayers > 0 ? 7 : 0      // GlassProvider::ShadowSide / ShadowBottom
     readonly property int mBottom: shadowLayers > 0 ? 14 : 0
@@ -149,7 +155,8 @@ Item {
             // recortando un rectángulo más ancho
             Item {
                 anchors.fill: parent; clip: g.leftOnly
-                Rectangle { width: parent.width + (g.leftOnly ? g.radius : 0); height: parent.height; radius: g.radius; color: g.tintColor; opacity: g.tintAlpha }
+                Rectangle { width: parent.width + (g.leftOnly ? g.radius : 0); height: parent.height; radius: g.radius; color: g.tintColor; opacity: g.tintAlpha
+                            Behavior on opacity { NumberAnimation { duration: Theme.tSlow; easing.type: Easing.InOutQuad } } }
                 Rectangle {
                     visible: g.shade > 0; width: parent.width; height: parent.height; radius: g.radius
                     gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(0, 0, 0, g.shade) } GradientStop { position: 1; color: "transparent" } }

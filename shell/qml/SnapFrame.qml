@@ -19,7 +19,7 @@ Item {
         id: frame
         x: sf.last.x; y: sf.last.y; width: sf.last.width; height: sf.last.height
         radius: Theme.px(12)
-        color: Qt.rgba(1, 1, 1, Theme.dark ? 0.14 : 0.22)
+        color: Qt.rgba(1, 1, 1, Theme.mix(0.14, 0.22))
         border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.55)
         // Al aparecer crece un poco desde su centro; entre zonas se desliza
         opacity: sf.on ? 1 : 0

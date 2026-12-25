@@ -34,7 +34,7 @@ Row {
 
     Rectangle {
         width: st.fieldWidth; height: 24; radius: 6
-        color: Theme.lightUi ? "white" : Qt.rgba(1, 1, 1, 0.08)
+        color: Theme.tone(Qt.rgba(1, 1, 1, 0.08), "white")
         border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.11), Qt.rgba(0, 0, 0, 0.12))
         FieldInset { radius: parent.radius; focused: field.activeFocus }
         TextInput {
@@ -58,7 +58,7 @@ Row {
     Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         width: 15; height: 22; radius: 6
-        color: Theme.lightUi ? "white" : Qt.rgba(1, 1, 1, 0.12)
+        color: Theme.tone(Qt.rgba(1, 1, 1, 0.12), "white")
         border.width: Theme.lightUi ? 1 : 0; border.color: Qt.rgba(0, 0, 0, 0.12)
         Line { x: 2; y: 11; width: parent.width - 4 }
         Repeater {

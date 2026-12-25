@@ -30,7 +30,7 @@ Item {
         Behavior on t { NumberAnimation { duration: Theme.d(np.open ? 280 : 200); easing: np.open ? Theme.springSnappy : Theme.springSmooth } }
         width: 460; height: 430; anchors.horizontalCenter: parent.horizontalCenter; y: Math.round((parent.height - height) * 0.42 + (1 - t) * 14); opacity: t
         ShadowFrame { anchors.fill: parent; anchors.margins: -32 }
-        Rectangle { anchors.fill: parent; anchors.margins: -1; radius: Theme.dialogRadius + 1; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.5 : 0.14) }
+        Rectangle { anchors.fill: parent; anchors.margins: -1; radius: Theme.dialogRadius + 1; color: Qt.rgba(0, 0, 0, Theme.mix(0.5, 0.14)) }
         readonly property color base: Qt.rgba(Theme.popupFill.r, Theme.popupFill.g, Theme.popupFill.b, 1)      // opaca: el degradado de las ondas no deja escalón
         Rectangle { anchors.fill: parent; radius: Theme.dialogRadius; color: card.base; border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.14), Qt.rgba(1, 1, 1, 0.6)) }
         MouseArea { anchors.fill: parent }
@@ -91,7 +91,7 @@ Item {
                     Item {
                         id: bub; width: 58; height: 58; anchors.horizontalCenter: parent.horizontalCenter
                         Rectangle { anchors.fill: parent; anchors.margins: 4; radius: 24; color: dv.s === "hecho" ? Theme.green : dm.pressed ? Theme.fillHover : Theme.tone("#48484C", "#D9DADF"); Behavior on color { ColorAnimation { duration: Theme.tBase } }
-                                    IconFade { anchors.centerIn: parent; size: 26; color: dv.s === "hecho" ? "white" : Theme.textPrimary
+                                    IconFade { anchors.centerIn: parent; size: 26; color: dv.s === "hecho" ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } }
                                            name: dv.s === "hecho" ? "object-select-symbolic" : dv.modelData.type === "mobile" ? "phone-fill-symbolic" : dv.modelData.type === "laptop" ? "laptop-fill-symbolic" : "computer-symbolic" } }
                         Canvas {
                             id: ring; anchors.fill: parent; opacity: dv.s === "enviando" || dv.s === "esperando" || dv.s === "hecho" ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
@@ -107,7 +107,7 @@ Item {
                     }
                     Text { y: 60; width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: dv.modelData.name; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.Medium }
                     Text { y: 75; width: parent.width + 30; x: -15; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; font.family: Theme.fontFamily; font.pixelSize: 10
-                           color: dv.s === "rechazado" || dv.s === "error" ? Theme.red : Theme.textSecondary
+                           color: dv.s === "rechazado" || dv.s === "error" ? Theme.red : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } }
                            text: dv.s === "esperando" ? qsTr("Esperando…") : dv.s === "enviando" ? qsTr("Enviando… %1 %").arg(Math.round(dv.prog * 100)) : dv.s === "hecho" ? qsTr("Enviado") : dv.s === "rechazado" || dv.s === "error" ? Nearby.outgoing.message : "" }
                     MouseArea { id: dm; anchors.fill: parent; enabled: !np.sending && np.st !== "hecho"; onClicked: Nearby.send(dv.modelData.id, np.files) }
                 }

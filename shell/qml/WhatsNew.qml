@@ -26,7 +26,7 @@ Item {
         Behavior on t { NumberAnimation { duration: Theme.d(wn.open ? 340 : 200); easing: wn.open ? Theme.springSnappy : Theme.springSmooth } }
         width: 560; height: body.height + 48; anchors.horizontalCenter: parent.horizontalCenter; y: Math.round((parent.height - height) * 0.45 + (1 - t) * 18); opacity: t
         ShadowFrame { anchors.fill: parent; anchors.margins: -32 }
-        Rectangle { anchors.fill: parent; anchors.margins: -1; radius: Theme.dialogRadius + 1; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.5 : 0.14) }
+        Rectangle { anchors.fill: parent; anchors.margins: -1; radius: Theme.dialogRadius + 1; color: Qt.rgba(0, 0, 0, Theme.mix(0.5, 0.14)) }
         Rectangle { anchors.fill: parent; radius: Theme.dialogRadius; color: Theme.popupFill; border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.14), Qt.rgba(1, 1, 1, 0.6)) }
         Column {
             id: body

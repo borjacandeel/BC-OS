@@ -118,6 +118,7 @@ AppWindow {
     Timer { id: demo; interval: 200; onTriggered: { const d = AppConfig.demo; if (d === "contacto-editar") win.setEdit(true); else if (d === "contacto-nuevo") win.create(); else if (d === "contacto-qr") win.act("qr") } }
 
     component T: Text { color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
+    component TF: TextFade { align: Text.AlignLeft; font.family: Theme.fontFamily; font.pixelSize: 13 }      // cambia fundiéndose (cifras, negrita de lo elegido)
 
     titlebarContent: [
         Row {
@@ -130,8 +131,8 @@ AppWindow {
                   onClicked: ctx.drop(plusBtn, [{ label: qsTr("Contacto nuevo"), cmd: "new" }, { label: qsTr("Lista nueva…"), cmd: "newList" }, { sep: true }, { label: qsTr("Añadir una cuenta…"), cmd: "account" }, { label: qsTr("Importar un archivo…"), cmd: "import" }], (c) => win.act(c), true); Tip { text: qsTr("Añadir") } },
         Column {
             x: win.sidebarWidth + 18; anchors.verticalCenter: parent.verticalCenter; opacity: listBox.opacity
-            T { width: listCol.width - 70; elide: Text.ElideRight; text: win.heading; font.pixelSize: 15; font.weight: Font.Bold; font.letterSpacing: Theme.track(15) }
-            T { text: win.many.length > 1 ? qsTr("%n seleccionado(s)", "", win.many.length) : qsTr("%n contacto(s)", "", win.rows.length); color: Theme.textSecondary; font.pixelSize: 11 }
+            TF { width: listCol.width - 70; elide: Text.ElideRight; text: win.heading; font.pixelSize: 15; font.weight: Font.Bold; font.letterSpacing: Theme.track(15) }
+            TF { text: win.many.length > 1 ? qsTr("%n seleccionado(s)", "", win.many.length) : qsTr("%n contacto(s)", "", win.rows.length); color: Theme.textSecondary; font.pixelSize: 11 }
         }
     ]
 
@@ -208,9 +209,9 @@ AppWindow {
         readonly property bool aimed: lift.over === k
         width: parent ? parent.width : 0; height: 30
         Rectangle { x: 10; y: 1; width: parent.width - 20; height: 28; radius: 9; color: sr.aimed ? Theme.accent : sr.on ? Theme.fillPressed : srm.pressed ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.tFast } } }
-        Icon { x: 19 + sr.depth * 14; anchors.verticalCenter: parent.verticalCenter; name: sr.i; size: 16; filled: false; color: sr.aimed ? "white" : Theme.accentText }
-        T { x: 43 + sr.depth * 14; anchors.verticalCenter: parent.verticalCenter; width: parent.width - x - (num.visible ? num.width + 24 : 18); elide: Text.ElideRight; text: sr.t; color: sr.aimed ? "white" : Theme.textPrimary; font.weight: sr.on ? Font.DemiBold : Font.Normal }
-        T { id: num; visible: sr.n > 0; anchors.right: parent.right; anchors.rightMargin: 19; anchors.verticalCenter: parent.verticalCenter; text: sr.n; font.pixelSize: 12; color: sr.aimed ? "white" : Theme.textSecondary; Component.onCompleted: Theme.tabular(this) }
+        Icon { x: 19 + sr.depth * 14; anchors.verticalCenter: parent.verticalCenter; name: sr.i; size: 16; filled: false; color: sr.aimed ? "white" : Theme.accentText; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+        TF { x: 43 + sr.depth * 14; anchors.verticalCenter: parent.verticalCenter; width: parent.width - x - (sr.n > 0 ? num.width + 24 : 18); elide: Text.ElideRight; text: sr.t; color: sr.aimed ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.weight: sr.on ? Font.DemiBold : Font.Normal }
+        TF { id: num; align: Text.AlignRight; anchors.right: parent.right; anchors.rightMargin: 19; anchors.verticalCenter: parent.verticalCenter; text: sr.n > 0 ? sr.n : ""; font.pixelSize: 12; color: sr.aimed ? "white" : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } Component.onCompleted: Theme.tabular(this) }
         MouseArea { id: srm; anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton
                     onClicked: (m) => { if (m.button !== Qt.RightButton) { win.go(sr.k); return } if (sr.gid === "" || sr.ro) return
                         ctx.at(sr, m.x, m.y, [{ label: qsTr("Cambiar el nombre…"), cmd: "name" }, { label: qsTr("Escribir a la lista…"), cmd: "mail", disabled: !sr.n }, { sep: true }, { label: qsTr("Eliminar la lista"), cmd: "del" }], (c) => win.listDo(sr.gid, sr.t, c)) } }
@@ -273,7 +274,7 @@ AppWindow {
                 }
             }
             EmptyState {
-                visible: win.rows.length === 0; anchors.centerIn: parent; anchors.verticalCenterOffset: -16; k: 0.8
+                shown: win.rows.length === 0; anchors.centerIn: parent; anchors.verticalCenterOffset: -16; k: 0.8
                 icon: win.query.trim() !== "" ? Icons.search : win.drawn === "cumples" ? "gift-symbolic" : "system-users-symbolic"
                 title: win.query.trim() !== "" ? qsTr("Sin resultados") : win.drawn === "cumples" ? qsTr("Ningún cumpleaños") : win.group ? qsTr("Lista vacía") : qsTr("Ningún contacto")
                 note: win.query.trim() !== "" ? "" : win.drawn === "cumples" ? qsTr("Salen los de los contactos que tienen puesta la fecha.") : win.group ? qsTr("Arrastra aquí a la gente desde la lista de contactos.") : ""
@@ -298,7 +299,7 @@ AppWindow {
         function start(src, x, y) { who = src.r; label = win.many.length > 1 ? qsTr("%n contacto(s)", "", win.many.length) : src.r.name; on = true; move(src, x, y) }
         function move(src, px, py) { const p = src.mapToItem(lift.parent, px, py); lift.x = p.x + 8; lift.y = p.y + 6; let hit = ""; for (const s of win.sideRows) { if (!s.visible || s.gid === "" || s.ro) continue; const q = s.mapFromItem(lift.parent, p.x, p.y); if (q.x >= 0 && q.y >= 0 && q.x < s.width && q.y < s.height) hit = s.k } over = hit }
         function drop() { const k = over; on = false; over = ""; if (k === "") return; const ids = win.targets(), g = Contacts.groups.find(x => "g:" + x.id === k), other = ids.some(i => (Contacts.get(i).book || "") !== (g || {}).book); Contacts.addTo(k.slice(2), ids); hud.say(other ? qsTr("Esa lista es de otra cuenta") : qsTr("Añadido a «%1»").arg(g.name)) }
-        Rectangle { anchors.fill: parent; radius: 11; color: Theme.dark ? "#3A3A3E" : "white"; border.width: 1; border.color: Theme.hairline; opacity: 0.96
+        Rectangle { anchors.fill: parent; radius: 11; color: Theme.tone("#3A3A3E", "white"); border.width: 1; border.color: Theme.hairline; opacity: 0.96
                     Face { x: 8; anchors.verticalCenter: parent.verticalCenter; size: 28; name: lift.who.name || ""; photo: lift.who.photo || "" }
                     T { x: 44; width: parent.width - 56; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: lift.label; font.weight: Font.Medium } }
     }
@@ -352,7 +353,7 @@ AppWindow {
             }
             Editor { id: edit; y: 116; width: parent.width; visible: win.editing }
         }
-        EmptyState { visible: !win.has && win.many.length < 2 && card.opacity === 1 && win.rows.length > 0; parent: body; anchors.centerIn: parent; icon: "contact-symbolic"; title: qsTr("Ningún contacto seleccionado") }
+        EmptyState { shown: !win.has && win.many.length < 2 && card.opacity === 1 && win.rows.length > 0; parent: body; anchors.centerIn: parent; icon: "contact-symbolic"; title: qsTr("Ningún contacto seleccionado") }
         Column {
             parent: body; anchors.centerIn: parent; spacing: 12; visible: win.many.length > 1
             Row { anchors.horizontalCenter: parent.horizontalCenter; spacing: -14; Repeater { model: win.many.length > 1 ? win.many.slice(0, 6) : []; Face { required property string modelData; readonly property var r: Contacts.items.find(x => x.id === modelData) || ({}); size: 56; name: r.name || ""; photo: r.photo || ""; ring: 2 } } }
@@ -388,10 +389,10 @@ AppWindow {
         property var data1: null
         readonly property bool can: !!data1
         signal clicked()
-        width: Math.min(74, (card.width - 30) / 4); height: 54; opacity: can ? 1 : 0.38
-        Rectangle { anchors.fill: parent; radius: 14; color: am.pressed ? Theme.fillPressed : am.containsMouse && ac.can ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : "white") : (Theme.dark ? Qt.rgba(1, 1, 1, 0.1) : Qt.rgba(1, 1, 1, 0.72)); Behavior on color { ColorAnimation { duration: Theme.tFast } } border.width: Theme.dark ? 0 : 0.5; border.color: Theme.hairline }
-        Icon { anchors.horizontalCenter: parent.horizontalCenter; y: 9; name: ac.icon; size: 19; color: ac.can ? Theme.accentText : Theme.textSecondary }
-        T { anchors.horizontalCenter: parent.horizontalCenter; y: 33; text: ac.text; font.pixelSize: 11; color: ac.can ? Theme.accentText : Theme.textSecondary }
+        width: Math.min(74, (card.width - 30) / 4); height: 54; opacity: can ? 1 : 0.38; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+        Rectangle { anchors.fill: parent; radius: 14; color: am.pressed ? Theme.fillPressed : am.containsMouse && ac.can ? Theme.tone(Qt.rgba(1, 1, 1, 0.16), "white") : Theme.tone(Qt.rgba(1, 1, 1, 0.1), Qt.rgba(1, 1, 1, 0.72)); Behavior on color { ColorAnimation { duration: Theme.tFast } } border.width: Theme.dark ? 0 : 0.5; border.color: Theme.hairline }
+        Icon { anchors.horizontalCenter: parent.horizontalCenter; y: 9; name: ac.icon; size: 19; color: ac.can ? Theme.accentText : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+        T { anchors.horizontalCenter: parent.horizontalCenter; y: 33; text: ac.text; font.pixelSize: 11; color: ac.can ? Theme.accentText : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
         scale: am.pressed && can ? 0.96 : 1; Behavior on scale { NumberAnimation { duration: Theme.tPress } }
         MouseArea { id: am; anchors.fill: parent; hoverEnabled: true; enabled: ac.can; onClicked: ac.clicked() }
         KeyFocus { name: ac.text; onPress: if (ac.can) ac.clicked() }
@@ -403,7 +404,7 @@ AppWindow {
         property string act
         property string icon
         property var list: win.full[kind] || []
-        visible: list.length > 0; width: parent ? parent.width : 0; height: gc1.height; radius: 13; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.035)
+        visible: list.length > 0; width: parent ? parent.width : 0; height: gc1.height; radius: 13; color: Theme.tone(Qt.rgba(1, 1, 1, 0.06), Qt.rgba(0, 0, 0, 0.035))
         Column {
             id: gc1
             width: parent.width
@@ -457,7 +458,7 @@ AppWindow {
         function empty(v) { return !v.first && !v.last && !v.org && !v.nick && !v.note && !v.phones.length && !v.emails.length && !v.addresses.length && !v.urls.length }
         function save() { const v = value(); if (!was.id && empty(v)) return ""; if (was.id && !dirty()) return was.id; return Contacts.save(v) }
         Rectangle {
-            width: parent.width; height: nmC.height + 24; radius: 13; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.035)
+            width: parent.width; height: nmC.height + 24; radius: 13; color: Theme.tone(Qt.rgba(1, 1, 1, 0.06), Qt.rgba(0, 0, 0, 0.035))
             Column {
                 id: nmC
                 x: 14; y: 12; width: parent.width - 28; spacing: 8
@@ -474,14 +475,14 @@ AppWindow {
         Many { id: adE; kind: "addresses"; tags: ["casa", "trabajo", "otro"] }
         Many { id: urE; kind: "urls"; hint: "ejemplo.es"; tags: ["web", "casa", "trabajo", "otro"] }
         Rectangle {
-            width: parent.width; height: 54; radius: 13; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.035)
+            width: parent.width; height: 54; radius: 13; color: Theme.tone(Qt.rgba(1, 1, 1, 0.06), Qt.rgba(0, 0, 0, 0.035))
             FormField { id: bdI; x: 14; y: 12; width: parent.width - 28; labelW: 110; label: qsTr("Cumpleaños"); hint: qsTr("24/12/1990, o sin año"); onAccepted: win.done(); onRejected: win.setEdit(false)
                         extra: T { height: 24; verticalAlignment: Text.AlignVCenter; rightPadding: 8; font.pixelSize: 12; readonly property var d: ed.dayOut(bdI.text); color: d === null ? Theme.red : Theme.textSecondary; text: bdI.text.trim() === "" ? "" : d === null ? qsTr("Fecha no válida") : win.dayText(d) } }
         }
         Many { id: daE; kind: "dates"; hint: qsTr("24/12/2015"); tags: ["aniversario", "otro"]; dates: true }
         Many { id: reE; kind: "related"; hint: qsTr("Nombre"); tags: ["pareja", "conyuge", "madre", "padre", "hermana", "hermano", "hija", "hijo", "amistad", "asistente", "otro"] }
         Rectangle {
-            width: parent.width; height: noteI.height + 24; radius: 13; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.035)
+            width: parent.width; height: noteI.height + 24; radius: 13; color: Theme.tone(Qt.rgba(1, 1, 1, 0.06), Qt.rgba(0, 0, 0, 0.035))
             FormField { id: noteI; x: 14; y: 12; width: parent.width - 28; labelW: 110; label: qsTr("Notas"); area: true; onRejected: win.setEdit(false) }
         }
         PushBtn { visible: !!ed.was.id; danger: true; text: qsTr("Eliminar contacto"); onClicked: win.remove([ed.was.id]) }
@@ -499,7 +500,7 @@ AppWindow {
         function free() { const used = []; for (let i = 0; i < rowsM.count; ++i) used.push(rowsM.get(i).tag); return tags.find(t => used.indexOf(t) < 0) || "otro" }     // la primera etiqueta sin usar
         function push(x) { rowsM.append({ n: ++serial, tag: x ? x.t || "otro" : free(), raw: x ? JSON.stringify(x) : "{}" }) }
         function value() { const o = []; for (let i = 0; i < rp.count; ++i) { const it = rp.itemAt(i); if (!it) continue; const v = it.value(); if (v) o.push(v) } return o }
-        width: parent ? parent.width : 0; height: mc.height + 24; radius: 13; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.035)
+        width: parent ? parent.width : 0; height: mc.height + 24; radius: 13; color: Theme.tone(Qt.rgba(1, 1, 1, 0.06), Qt.rgba(0, 0, 0, 0.035))
         ListModel { id: rowsM }
         Column {
             id: mc
@@ -578,7 +579,7 @@ AppWindow {
         property bool up: false
         Timer { id: hudT; interval: 1700; onTriggered: hud.up = false }
         anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 26; z: 800; width: hudR.width + 36; height: 38; radius: 19
-        color: Theme.dark ? "#3A3A3E" : "#2C2C2E"; opacity: up ? 1 : 0; visible: opacity > 0; scale: 0.92 + 0.08 * opacity; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
+        color: Theme.tone("#3A3A3E", "#2C2C2E"); opacity: up ? 1 : 0; visible: opacity > 0; scale: 0.92 + 0.08 * opacity; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
         Row { id: hudR; anchors.centerIn: parent; spacing: 8; Icon { anchors.verticalCenter: parent.verticalCenter; name: "object-select-symbolic"; size: 14; color: "white" } T { anchors.verticalCenter: parent.verticalCenter; text: hud.text; color: "white"; font.weight: Font.Medium } }
     }
     QrSheet { id: qrBox; anchors.fill: parent; topInset: win.titlebarHeight }

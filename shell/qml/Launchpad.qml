@@ -241,7 +241,7 @@ Item {
                  Behavior on t { NumberAnimation { duration: Theme.tBase; easing: cross.on ? Theme.springSnappy : Theme.springSmooth } }
                  active: on || t > 0; enabled: on; opacity: Math.min(1, t); scale: 0.4 + 0.6 * t; x: ic.x - px(6); y: ic.y - px(6); sourceComponent: Rectangle {
             width: px(22); height: width; radius: width / 2
-            color: Theme.dark ? "#5A5A5E" : Theme.gray; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.25)
+            color: Theme.tone("#5A5A5E", Theme.gray); border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.25)
             Text { anchors.centerIn: parent; text: "✕"; color: "white"; font.pixelSize: px(11); font.weight: Font.Bold }
             MouseArea { anchors.fill: parent; anchors.margins: -px(4); onClicked: lp.removing = cell.app }
         } }
@@ -370,9 +370,9 @@ Item {
                             readonly property real over: parent.x + width - chipsFlick.contentX - chipsFlick.width + px(8)
                             opacity: over > 0 ? Math.max(0.25, 1 - over / Math.max(1, width)) : 1
                             color: on ? Theme.tone(Qt.rgba(1, 1, 1, 0.30), Qt.rgba(0, 0, 0, 0.16))
-                                      : (Theme.dark ? Qt.rgba(1, 1, 1, cm.containsMouse ? 0.17 : 0.09) : Qt.rgba(0, 0, 0, cm.containsMouse ? 0.09 : 0.05))
+                                      : Theme.tone(Qt.rgba(1, 1, 1, cm.containsMouse ? 0.17 : 0.09), Qt.rgba(0, 0, 0, cm.containsMouse ? 0.09 : 0.05))
                             Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
-                            Text { id: ct; anchors.centerIn: parent; text: chip.modelData.t; color: Theme.label; opacity: chip.on ? 1 : 0.82
+                            Text { id: ct; anchors.centerIn: parent; text: chip.modelData.t; color: Theme.label; opacity: chip.on ? 1 : 0.82; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                                    font.family: Theme.font; font.pixelSize: px(14); font.weight: Font.Medium; font.letterSpacing: Theme.letterSpacing }
                             MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true
                                         onClicked: { lp.pick = chip.on ? "" : chip.modelData.k; lp.selected = -1; lp.change(); field.forceActiveFocus() } }
@@ -454,7 +454,7 @@ Item {
                         id: fic; anchors.horizontalCenter: parent.horizontalCenter; y: px(6); width: px(62); height: width
                         sourceSize: Qt.size(width, height); asynchronous: true
                         source: fc.modelData.iconPath ? Theme.app(fc.modelData.iconPath) : Quick.mini(":/BCShell/apps/application-default.svg")
-                        opacity: lp.dragApp !== null && lp.dragApp.id === fc.modelData.id ? 0.25 : 1
+                        opacity: lp.dragApp !== null && lp.dragApp.id === fc.modelData.id ? 0.25 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                         scale: fma.pressed ? 0.9 : (fma.containsMouse ? 1.04 : 1)
                         Behavior on scale { NumberAnimation { duration: Theme.d(Theme.durHover) } }
                     }

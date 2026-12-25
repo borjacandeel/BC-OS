@@ -104,7 +104,7 @@ Popover {
         signal clicked()
         width: 24; height: 24; radius: 12; color: on ? Theme.accent : smM.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover)
         Behavior on color { ColorAnimation { duration: Theme.tFast } }
-        T { anchors.centerIn: parent; text: sm.text; font.pixelSize: 11; font.weight: Font.DemiBold; color: sm.on ? "white" : Theme.textPrimary }
+        T { anchors.centerIn: parent; text: sm.text; font.pixelSize: 11; font.weight: Font.DemiBold; color: sm.on ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
         MouseArea { id: smM; anchors.fill: parent; hoverEnabled: true; onClicked: sm.clicked() }
         KeyFocus { role: Accessible.CheckBox; on: sm.on; name: sm.text; onPress: sm.clicked() }
     }

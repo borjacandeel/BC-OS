@@ -15,7 +15,7 @@ Rectangle {
     opacity: enabled ? 1 : 0.45
     Behavior on color { ColorAnimation { duration: Theme.tPress } }
     Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
-    Text { id: bt; anchors.centerIn: parent; text: b.text; color: b.lit ? "white" : b.danger ? Theme.red : Theme.textPrimary
+    Text { id: bt; anchors.centerIn: parent; text: b.text; color: b.lit ? "white" : b.danger ? Theme.red : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } }
            font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: b.primary ? Font.DemiBold : Font.Normal }
     MouseArea { id: bm; anchors.fill: parent; enabled: b.enabled; hoverEnabled: true; onClicked: b.clicked() }
     KeyFocus { name: b.text; onPress: b.clicked() }

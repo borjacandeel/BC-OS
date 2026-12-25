@@ -70,7 +70,7 @@ Item {
         property bool danger: false
         signal clicked()
         width: Math.max(92, bt.implicitWidth + 30); height: 28; radius: 14
-        color: primary && enabled ? (bm.pressed ? Theme.accentSelected : Theme.accent) : bm.pressed ? Theme.fillHover : Theme.tileFill
+        color: primary && enabled ? (bm.pressed ? Theme.accentSelected : Theme.accent) : bm.pressed ? Theme.fillHover : Theme.tileFill; Behavior on color { ColorAnimation { duration: Theme.tPress } }
         opacity: enabled ? 1 : 0.45
         Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
         Text { id: bt; anchors.centerIn: parent; text: b.text; color: b.primary && b.enabled ? "white" : b.danger ? Theme.red : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: b.primary ? Font.DemiBold : Font.Normal }

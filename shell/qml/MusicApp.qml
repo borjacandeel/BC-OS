@@ -28,7 +28,7 @@ AppWindow {
     Swap { id: lcdSw; target: lcd; onSwap: win.setLcd() }
     function setLcd() { lcdTitle = cur ? cur.title : Music.available ? qsTr("Música") : qsTr("Falta mpv para reproducir"); lcdSub = cur ? [cur.artist, cur.album].filter(x => x).join(" — ") : "" }
     property string query: ""
-    readonly property color red: Theme.dark ? "#FF4D66" : "#FA2D48"
+    readonly property color red: Theme.tone("#FF4D66", "#FA2D48")
     readonly property var cur: Music.current >= 0 ? Music.songs[Music.current] : null
     readonly property var list: Music.songs.map((s, i) => Object.assign({ i: i }, s)).filter(s => query === "" || (s.title + " " + s.artist + " " + s.album).toLowerCase().indexOf(query.toLowerCase()) >= 0)
     readonly property var groups: {
@@ -59,7 +59,7 @@ AppWindow {
                     id: ct
                     required property var modelData
                     width: 38; height: parent.height
-                    Rectangle { anchors.centerIn: parent; width: 34; height: 30; radius: 15; color: cta.pressed ? Theme.fillPressed : Theme.fillHover; opacity: cta.containsMouse ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
+                    Rectangle { anchors.centerIn: parent; width: 34; height: 30; radius: 15; color: cta.pressed ? Theme.fillPressed : Theme.fillHover; Behavior on color { ColorAnimation { duration: Theme.tPress } } opacity: cta.containsMouse ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
                     IconFade { anchors.centerIn: parent; name: ct.modelData.a !== "toggle" ? ct.modelData.i : Music.playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic"; color: Theme.textPrimary; size: ct.modelData.a === "toggle" ? 22 : 17 }
                     MouseArea { id: cta; anchors.fill: parent; hoverEnabled: true
                                 onClicked: ct.modelData.a === "toggle" ? Music.toggle() : (ct.modelData.a === "next" ? Music.next() : Music.previous()) }
@@ -116,7 +116,7 @@ AppWindow {
                     required property var modelData
                     width: parent.width; height: 32; radius: 8; color: win.section === modelData.k ? Theme.tileFill : Theme.off(Theme.tileFill)
                     Behavior on color { ColorAnimation { duration: Theme.tFast } }
-                    Icon { x: 9; anchors.verticalCenter: parent.verticalCenter; name: modelData.i; size: 16; color: win.active ? win.red : Theme.textSecondary }
+                    Icon { x: 9; anchors.verticalCenter: parent.verticalCenter; name: modelData.i; size: 16; color: win.active ? win.red : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
                     Text { x: 34; anchors.verticalCenter: parent.verticalCenter; text: modelData.t; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
                     MouseArea { anchors.fill: parent; onClicked: { win.section = modelData.k; win.album = null } }
                 }
@@ -165,7 +165,7 @@ AppWindow {
                     MouseArea { anchors.fill: parent; onDoubleClicked: Music.play(sg.modelData.i) }
                 }
                 EmptyState {
-                    visible: Music.songs.length === 0; anchors.centerIn: parent
+                    shown: Music.songs.length === 0; anchors.centerIn: parent
                     icon: "folder-music-symbolic"; title: qsTr("Tu biblioteca está vacía"); note: qsTr("Copia canciones en la carpeta Música y aparecerán aquí.")
                 }
             }
@@ -252,7 +252,7 @@ AppWindow {
             footer: Item { width: 1; height: 16 }
         }
         EmptyState {
-            visible: win.sec !== "songs" && Music.songs.length === 0; anchors.centerIn: parent
+            shown: win.sec !== "songs" && Music.songs.length === 0; anchors.centerIn: parent
             icon: "folder-music-symbolic"; title: qsTr("Tu biblioteca está vacía"); note: qsTr("Copia canciones en la carpeta Música y aparecerán aquí.")
         }
     }

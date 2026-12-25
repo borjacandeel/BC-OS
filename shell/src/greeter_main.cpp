@@ -16,6 +16,7 @@
 #include "appconfig.h"
 #include "appsettings.h"
 #include "capslock.h"
+#include "textgamma.h"
 #include "greetd.h"
 #include "powercontrol.h"
 #include "sessionlist.h"
@@ -34,6 +35,7 @@ int main(int argc, char *argv[]) {
     // El login no tiene sesión D-Bus del usuario: nivel desde la caché del sistema o valores seguros
     RenderEngine::configureBackend();
     QGuiApplication app(argc, argv);
+    plainText();
     app.setApplicationName("bc-greeter");
     app.setOrganizationName("BC-OS");
 

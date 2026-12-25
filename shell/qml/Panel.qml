@@ -1296,8 +1296,8 @@ LayerWindow {
                                       TileBtn { how: "rightq"; cells: [[0.33, 0, 0.67, 1]] } }
                                 Line { width: Theme.px(208); color: Theme.separator }
                                 Rectangle {
-                                    width: Theme.px(208); height: Theme.px(26); radius: Theme.px(6); color: fsm.containsMouse ? Theme.accent : "transparent"
-                                    Text { x: Theme.px(8); anchors.verticalCenter: parent.verticalCenter; text: qsTr("Pantalla completa"); color: fsm.containsMouse ? "white" : Theme.label
+                                    width: Theme.px(208); height: Theme.px(26); radius: Theme.px(6); color: fsm.containsMouse ? Theme.accent : Theme.off(Theme.accent); Behavior on color { ColorAnimation { duration: Theme.tPress } }
+                                    Text { x: Theme.px(8); anchors.verticalCenter: parent.verticalCenter; text: qsTr("Pantalla completa"); color: fsm.containsMouse ? "white" : Theme.label; Behavior on color { ColorAnimation { duration: Theme.tPress } }
                                            font.family: Theme.font; font.pixelSize: Theme.px(13) }
                                     MouseArea { id: fsm; anchors.fill: parent; hoverEnabled: true; onClicked: { UiState.closePopups(); Sway.toggleFullscreen(Sway.focusedId) } }
                                 }

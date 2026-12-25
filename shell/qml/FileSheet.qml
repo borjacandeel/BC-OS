@@ -40,7 +40,7 @@ Item {
         width: Math.min(s.sheetW, s.width - 24); height: Math.round(tall); clip: Math.abs(tall - full) > 0.5; radius: Theme.sheetRadius
         anchors.horizontalCenter: parent.horizontalCenter
         y: s.open ? Math.max(6, Math.min(20, s.height - full - 8)) : -40
-        Behavior on y { enabled: s.opacity < 1 || !s.open; NumberAnimation { duration: Theme.d(Theme.durSheet); easing: Theme.springSmooth } }
+        Behavior on y { NumberAnimation { duration: Theme.d(Theme.durSheet); easing: Theme.springSmooth } }
         color: Qt.rgba(Theme.windowBg.r, Theme.windowBg.g, Theme.windowBg.b, 1)      // opaca: lo de detrás no se trasluce
         Rectangle { anchors.fill: parent; radius: parent.radius; color: Theme.popupFill; border.width: 1; border.color: Theme.hairline }
         MouseArea { anchors.fill: parent }

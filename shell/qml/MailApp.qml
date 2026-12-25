@@ -126,6 +126,7 @@ AppWindow {
     Keyed { id: accKeys; list: Mail.accounts; key: "id" }
     Keyed { id: cardKeys; list: win.ids.map(i => ({ id: "" + i })); key: "id"; scope: () => "" + win.shown }
     component T: Text { color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
+    component TF: TextFade { align: Text.AlignLeft; font.family: Theme.fontFamily; font.pixelSize: 13 }      // cambia fundiéndose (cifras, negrita de lo elegido)
 
     // ---- Barra de herramientas -------------------------------------------------------------------------------
     component Group: Rectangle {
@@ -194,8 +195,8 @@ AppWindow {
         },
         Column {
             x: win.sidebarWidth + 18; anchors.verticalCenter: parent.verticalCenter; opacity: win.none ? 0 : listBox.opacity; width: listCol.width - 118
-            T { width: parent.width; elide: Text.ElideRight; text: Mail.query !== "" ? qsTr("Resultados") : Mail.title(Mail.box); font.pixelSize: 15; font.weight: Font.Bold; font.letterSpacing: Theme.track(15) }
-            T { width: parent.width; elide: Text.ElideRight; color: Theme.textSecondary; font.pixelSize: 11; text: Mail.query !== "" ? (Mail.searching ? qsTr("Buscando también en el servidor…") : qsTr("%n mensaje(s)", "", Mail.list.count)) : Mail.onlyUnread ? qsTr("Filtrado por: no leídos") : win.countText() }
+            TF { width: parent.width; elide: Text.ElideRight; text: Mail.query !== "" ? qsTr("Resultados") : Mail.title(Mail.box); font.pixelSize: 15; font.weight: Font.Bold; font.letterSpacing: Theme.track(15) }
+            TF { width: parent.width; elide: Text.ElideRight; color: Theme.textSecondary; font.pixelSize: 11; text: Mail.query !== "" ? (Mail.searching ? qsTr("Buscando también en el servidor…") : qsTr("%n mensaje(s)", "", Mail.list.count)) : Mail.onlyUnread ? qsTr("Filtrado por: no leídos") : win.countText() }
         }
     ]
     function countText() { const n = Mail.list.count, u = unseenOf(Mail.box); return (Mail.threaded ? qsTr("%n conversación(es)", "", n) : qsTr("%n mensaje(s)", "", n)) + (u > 0 ? ", " + qsTr("%n sin leer", "", u) : "") }
@@ -320,9 +321,9 @@ AppWindow {
         width: parent ? parent.width : 0; height: shown ? 30 : 0; visible: height > 0; opacity: shown ? 1 : 0; clip: height < 30
         Behavior on height { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } } Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
         Rectangle { x: 10; y: 1; width: parent.width - 20; height: 28; radius: 9; color: sr.aimed ? Theme.accent : sr.on ? Theme.fillPressed : srm.pressed ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.tFast } } }
-        Icon { x: 19 + sr.depth * 14; anchors.verticalCenter: parent.verticalCenter; name: sr.i; size: 16; filled: false; color: sr.aimed ? "white" : Theme.accentText }
-        T { x: 43 + sr.depth * 14; anchors.verticalCenter: parent.verticalCenter; width: parent.width - x - (num.visible ? num.width + 24 : 18); elide: Text.ElideRight; text: sr.t; color: sr.aimed ? "white" : Theme.textPrimary; font.weight: sr.on ? Font.DemiBold : Font.Normal }
-        T { id: num; visible: sr.n > 0; anchors.right: parent.right; anchors.rightMargin: 19; anchors.verticalCenter: parent.verticalCenter; text: sr.n; font.pixelSize: 12; color: sr.aimed ? "white" : Theme.textSecondary; Component.onCompleted: Theme.tabular(this) }
+        Icon { x: 19 + sr.depth * 14; anchors.verticalCenter: parent.verticalCenter; name: sr.i; size: 16; filled: false; color: sr.aimed ? "white" : Theme.accentText; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+        TF { x: 43 + sr.depth * 14; anchors.verticalCenter: parent.verticalCenter; width: parent.width - x - (sr.n > 0 ? num.width + 24 : 18); elide: Text.ElideRight; text: sr.t; color: sr.aimed ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.weight: sr.on ? Font.DemiBold : Font.Normal }
+        TF { id: num; align: Text.AlignRight; anchors.right: parent.right; anchors.rightMargin: 19; anchors.verticalCenter: parent.verticalCenter; text: sr.n > 0 ? sr.n : ""; font.pixelSize: 12; color: sr.aimed ? "white" : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } Component.onCompleted: Theme.tabular(this) }
         MouseArea { id: srm; anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: (m) => { if (m.button === Qt.RightButton) { const l = win.boxItems(sr); if (l.length) menu.at(sr, m.x, m.y, l, (c) => win.boxDo(sr, c)) } else win.go(sr.k) } }
         KeyFocus { name: sr.t; onPress: win.go(sr.k) }
         Component.onCompleted: win.sideRows.push(sr)
@@ -369,7 +370,7 @@ AppWindow {
             OverlayScroll { flick: lv }
             EdgeFade { flick: lv }
             EmptyState {
-                visible: Mail.list.count === 0 && listSw.target.opacity === 1 && !win.none; anchors.centerIn: parent; anchors.verticalCenterOffset: -20; k: 0.8
+                shown: Mail.list.count === 0 && listSw.target.opacity === 1 && !win.none; anchors.centerIn: parent; anchors.verticalCenterOffset: -20; k: 0.8
                 icon: Mail.query !== "" ? Icons.search : win.trashView ? "user-trash-symbolic" : Mail.box === "marcados" ? "flag-symbolic" : Mail.box === "vip" ? "starred-symbolic" : "mail-inbox-symbolic"
                 title: Mail.query !== "" ? (Mail.searching ? qsTr("Buscando…") : qsTr("Sin resultados")) : Mail.busy && Mail.box === "entrada" ? qsTr("Descargando tu correo…") : Mail.onlyUnread || Mail.box === "sinleer" ? qsTr("Todo leído") : Mail.box === "vip" ? qsTr("Nadie en VIP") : qsTr("Ningún mensaje")
                 note: Mail.box === "vip" && Mail.query === "" ? qsTr("Pulsa el nombre de alguien en un mensaje y añádelo: sus mensajes saldrán aquí.") : ""
@@ -399,7 +400,7 @@ AppWindow {
             for (const s of win.sideRows) { if (!s.visible) continue; const q = s.mapFromItem(liftBox.parent, p.x, p.y); if (q.x >= 0 && q.y >= 0 && q.x < s.width && q.y < s.height && ((s.bid > 0 && s.use !== "drafts" && s.use !== "sent") || s.k === "marcados")) hit = s.k } over = hit
         }
         function drop() { const k = over; on = false; over = ""; if (k === "") return; if (k === "marcados") { win.act("flag-1"); return } const t = win.targets(), b = Number(k.slice(2)); win.away(x => Mail.move(x, b)) }
-        Rectangle { anchors.fill: parent; radius: 11; color: Theme.dark ? "#3A3A3E" : "white"; border.width: 1; border.color: Theme.hairline; opacity: 0.96
+        Rectangle { anchors.fill: parent; radius: 11; color: Theme.tone("#3A3A3E", "white"); border.width: 1; border.color: Theme.hairline; opacity: 0.96
                     Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; name: "mail-unread-symbolic"; size: 17; color: Theme.accentText }
                     T { x: 38; width: parent.width - 50; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: liftBox.label; font.weight: Font.Medium } }
     }
@@ -432,12 +433,12 @@ AppWindow {
                 }
             }
         }
-        EmptyState { visible: win.ids.length === 0 && win.many < 2 && thread.opacity === 1 && !win.none && !cardSw.running; parent: reader; anchors.centerIn: parent; anchors.verticalCenterOffset: -20; icon: "mail-unread-symbolic"; title: qsTr("Ningún mensaje seleccionado") }
+        EmptyState { shown: win.ids.length === 0 && win.many < 2 && thread.opacity === 1 && !win.none && !cardSw.running; parent: reader; anchors.centerIn: parent; anchors.verticalCenterOffset: -20; icon: "mail-unread-symbolic"; title: qsTr("Ningún mensaje seleccionado") }
         // Varias elegidas: un montoncito, como en macOS
         Item {
             parent: reader; anchors.centerIn: parent; anchors.verticalCenterOffset: -20; width: 300; height: 230; visible: opacity > 0; opacity: win.many > 1 ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
             Repeater { model: Math.min(3, win.many)
-                       Rectangle { required property int index; anchors.horizontalCenter: parent.horizontalCenter; y: 24 - index * 9; z: -index; width: 190 - index * 16; height: 118; radius: 14; color: Theme.dark ? "#2E2E31" : "white"; border.width: 1; border.color: Theme.hairline
+                       Rectangle { required property int index; anchors.horizontalCenter: parent.horizontalCenter; y: 24 - index * 9; z: -index; width: 190 - index * 16; height: 118; radius: 14; color: Theme.tone("#2E2E31", "white"); border.width: 1; border.color: Theme.hairline
                                    Column { visible: parent.index === 0; x: 18; y: 20; spacing: 9; Repeater { model: [90, 150, 150, 110]; Rectangle { required property int modelData; required property int index; width: modelData; height: index ? 7 : 9; radius: 4; color: index ? Theme.toolFill : Theme.fillPressed } } } } }
             T { anchors.horizontalCenter: parent.horizontalCenter; y: 166; text: Mail.threaded ? qsTr("%n conversación(es) seleccionada(s)", "", win.many) : qsTr("%n mensaje(s) seleccionado(s)", "", win.many); font.pixelSize: 17; font.weight: Font.Bold }
         }
@@ -491,14 +492,14 @@ AppWindow {
     Rectangle {
         id: undoBar
         readonly property bool on: Mail.outgoing.state === "espera" && !Mail.outgoing.later
-        x: 12; anchors.bottom: parent.bottom; anchors.bottomMargin: 10; z: 700; width: win.sidebarWidth - 24; height: 36; radius: 18; color: Theme.dark ? "#3A3A3E" : "white"; border.width: 1; border.color: Theme.hairline
+        x: 12; anchors.bottom: parent.bottom; anchors.bottomMargin: 10; z: 700; width: win.sidebarWidth - 24; height: 36; radius: 18; color: Theme.tone("#3A3A3E", "white"); border.width: 1; border.color: Theme.hairline
         opacity: on ? 1 : 0; visible: opacity > 0; transform: Translate { y: undoBar.on ? 0 : 16; Behavior on y { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } } } Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
         T { x: 14; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Enviando…"); font.weight: Font.Medium; font.pixelSize: 12 }
-        T { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Deshacer"); color: Theme.accentText; font.weight: Font.DemiBold; font.pixelSize: 12; opacity: ubM.pressed ? 0.6 : 1
+        T { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Deshacer"); color: Theme.accentText; font.weight: Font.DemiBold; font.pixelSize: 12; opacity: ubM.pressed ? 0.6 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
             MouseArea { id: ubM; anchors.fill: parent; anchors.margins: -9; onClicked: win.act("undoSend") } }
     }
     Rectangle { id: hud; property bool up: false; function say(t) { hudT.text = t; up = true; hudO.restart() } Timer { id: hudO; interval: 1900; onTriggered: hud.up = false }
-                anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 26; z: 800; width: hudT.implicitWidth + 36; height: 38; radius: 19; color: Theme.dark ? "#3A3A3E" : "#2C2C2E"; opacity: up ? 1 : 0; visible: opacity > 0; scale: 0.92 + 0.08 * opacity; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
+                anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 26; z: 800; width: hudT.implicitWidth + 36; height: 38; radius: 19; color: Theme.tone("#3A3A3E", "#2C2C2E"); opacity: up ? 1 : 0; visible: opacity > 0; scale: 0.92 + 0.08 * opacity; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
                 T { id: hudT; anchors.centerIn: parent; color: "white"; font.weight: Font.Medium } }
     PopMenu { id: menu; edge: win.sh }
     AskSheet { id: ask; anchors.fill: parent; topInset: win.titlebarHeight }

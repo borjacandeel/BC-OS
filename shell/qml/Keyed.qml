@@ -65,7 +65,8 @@ QtObject {
                 ++at
             }
         }
-        if (view && view.forceLayout) view.forceLayout()
+        // Si se queda vacía, forceLayout() la borra al momento, sin dejar que lo último se apague
+        if (view && view.forceLayout && (whole || model.count > 0)) view.forceLayout()
         quiet = false
     }
 }

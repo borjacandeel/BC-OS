@@ -140,8 +140,8 @@ AppWindow {
             anchors.fill: parent; opacity: 1 - viewer.t; visible: opacity > 0.01
             Column {
                 x: win.sidebarWidth + 18; anchors.verticalCenter: parent.verticalCenter; width: Math.max(60, (seg.visible ? seg.x : rightRow.x) - x - 12)
-                Text { width: parent.width; elide: Text.ElideRight; text: win.live !== "todas" || win.recuerdos || !dateT.text ? win.heading : dateT.text; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.Bold; font.letterSpacing: Theme.track(15) }
-                Text { width: parent.width; elide: Text.ElideRight; visible: text !== ""; text: win.recuerdos ? "" : Photos.loading && Photos.total === 0 ? qsTr("Leyendo la biblioteca…") : Photos.importing ? qsTr("Importando… quedan %1").arg(Photos.importing) : win.nSel > 1 ? qsTr("%1 seleccionadas").arg(win.nSel) : (win.library ? "" : win.heading + " · ") + Photos.summary; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
+                TextFade { width: parent.width; height: implicitHeight; align: Text.AlignLeft; elide: Text.ElideRight; text: win.live !== "todas" || win.recuerdos || !dateT.text ? win.heading : dateT.text; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.Bold; font.letterSpacing: Theme.track(15) }
+                TextFade { width: parent.width; align: Text.AlignLeft; elide: Text.ElideRight; fold: true; text: win.recuerdos ? "" : Photos.loading && Photos.total === 0 ? qsTr("Leyendo la biblioteca…") : Photos.importing ? qsTr("Importando… quedan %1").arg(Photos.importing) : win.nSel > 1 ? qsTr("%1 seleccionadas").arg(win.nSel) : (win.library ? "" : win.heading + " · ") + Photos.summary; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
                 QtObject { id: dateT; property string text: "" }
             }
             Segmented {
@@ -157,10 +157,10 @@ AppWindow {
                 Item {
                     opacity: win.live === "todas" && !win.recuerdos && win.width > 1000 ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                     width: 96; height: Theme.toolH
-                    readonly property real v: (win.target - 80) / 280
+                    property real v: (win.target - 80) / 280; Behavior on v { enabled: !sizeM.drag; NumberAnimation { duration: Theme.tBase; easing.type: Easing.OutCubic } }
                     Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 4; radius: 2; color: Theme.toolFill; Rectangle { width: 9 + parent.parent.v * (parent.width - 18); height: 4; radius: 2; color: Theme.accent } }
                     Rectangle { x: parent.v * (parent.width - width); anchors.verticalCenter: parent.verticalCenter; width: 18; height: 18; radius: 9; color: "white"; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.18) }
-                    MouseArea { anchors.fill: parent; preventStealing: true; function put(x) { grid.resize(80 + 280 * Math.max(0, Math.min(1, (x - 9) / (width - 18)))) } onPressed: (m) => put(m.x); onPositionChanged: (m) => put(m.x) }
+                    MouseArea { id: sizeM; property bool drag: false; property real x0: 0; anchors.fill: parent; preventStealing: true; function put(x) { grid.resize(80 + 280 * Math.max(0, Math.min(1, (x - 9) / (width - 18)))) } onPressed: (m) => { x0 = m.x; put(m.x) } onPositionChanged: (m) => { if (Math.abs(m.x - x0) > 2) drag = true; put(m.x) } onReleased: drag = false; onCanceled: drag = false }
                     KeyFocus { name: qsTr("Tamaño de las miniaturas"); onPress: {} Keys.onLeftPressed: grid.zoom(0.85); Keys.onRightPressed: grid.zoom(1.18) }
                 }
                 ToolBtn { opacity: win.live === "todas" && !win.recuerdos ? 1 : 0; visible: opacity > 0; icon: win.fit ? "view-restore-symbolic" : "view-fullscreen-symbolic"; onClicked: win.fit = !win.fit; Tip { text: win.fit ? qsTr("Miniaturas cuadradas") : qsTr("Miniaturas con su proporción") } }
@@ -174,8 +174,8 @@ AppWindow {
                     color: lupa.containsMouse && !wide ? Theme.fillHover : Theme.toolFill; border.width: 1; border.color: Theme.toolRim
                     Behavior on color { ColorAnimation { duration: Theme.tFast } }
                     Behavior on width { enabled: searchBox.t === 1; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
-                    Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 16; color: searchBox.wide ? Theme.textSecondary : Theme.textPrimary }
-                    FieldInset { visible: searchBox.wide; radius: parent.radius; focused: search.activeFocus }
+                    Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 16; color: searchBox.wide ? Theme.textSecondary : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+                    FieldInset { on: searchBox.wide; radius: parent.radius; focused: search.activeFocus }
                     TextInput {
                         id: search
                         cursorDelegate: TextCursor {}
@@ -183,7 +183,7 @@ AppWindow {
                         color: Theme.textPrimary; selectionColor: Theme.textSelection; selectedTextColor: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13
                         onTextEdited: Photos.query = text
                         Keys.onEscapePressed: { text = ""; Photos.query = ""; fx.forceActiveFocus() }
-                        Text { x: 2; visible: !search.text && searchBox.wide; text: qsTr("Fecha, nombre o carpeta"); color: Theme.textSecondary; font: search.font }
+                        Text { x: 2; visible: !search.text; opacity: searchBox.wide ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } text: qsTr("Fecha, nombre o carpeta"); color: Theme.textSecondary; font: search.font }
                     }
                     MouseArea { id: lupa; anchors.fill: parent; hoverEnabled: true; visible: !searchBox.wide; onClicked: search.forceActiveFocus() }
                     Item { opacity: search.text !== "" ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
@@ -213,7 +213,7 @@ AppWindow {
         width: side.width; height: 30
         Text { x: 18; anchors.bottom: parent.bottom; anchors.bottomMargin: 5; text: hd.text; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.DemiBold }
         Item { visible: hd.add !== ""; anchors.right: parent.right; anchors.rightMargin: 14; anchors.bottom: parent.bottom; anchors.bottomMargin: 1; width: 22; height: 22
-               Icon { anchors.centerIn: parent; name: "list-add-symbolic"; size: 14; color: adM.containsMouse ? Theme.textPrimary : Theme.textSecondary }
+               Icon { anchors.centerIn: parent; name: "list-add-symbolic"; size: 14; color: adM.containsMouse ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
                MouseArea { id: adM; anchors.fill: parent; hoverEnabled: true; onClicked: hd.hit() }
                KeyFocus { name: hd.add; onPress: hd.hit() } Tip { text: hd.add } }
     }
@@ -233,7 +233,7 @@ AppWindow {
         color: over ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.28) : on ? Theme.tone(Qt.rgba(1, 1, 1, 0.13), Qt.rgba(0, 0, 0, 0.08)) : srM.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.14) : Theme.clear
         Behavior on color { ColorAnimation { duration: Theme.tFast } }
         border.width: over ? 1.5 : 0; border.color: Theme.accent
-        Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: sr.icon; size: 18; color: win.active ? Theme.accentText : Theme.textSecondary }
+        Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: sr.icon; size: 18; color: win.active ? Theme.accentText : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
         Text { visible: !sr.editing; x: 36; width: parent.width - 44; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: sr.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
         MouseArea { id: srM; anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: (m) => { if (m.button === Qt.RightButton) sr.context(srM); else sr.hit() } onDoubleClicked: if (sr.drop !== "" && sr.drop !== "fav") win.renaming = sr.drop }
         KeyFocus { name: sr.label; onPress: sr.hit() }
@@ -415,7 +415,7 @@ AppWindow {
                         Icon { anchors.centerIn: parent; name: c.fav ? "heart-fill-symbolic" : "heart-symbolic"; size: 16; color: "white" }
                     }
                     Rectangle { visible: opacity > 0; opacity: c.on ? 1 : 0; Behavior on opacity { enabled: !grid.moving; NumberAnimation { duration: Theme.tPress } }
-                                anchors.fill: parent; color: "transparent"; border.width: 3; border.color: win.active ? Theme.accent : Theme.textSecondary
+                                anchors.fill: parent; color: "transparent"; border.width: 3; border.color: win.active ? Theme.accent : Theme.textSecondary; Behavior on border.color { ColorAnimation { duration: Theme.tFast } }
                                 Rectangle { anchors.fill: parent; anchors.margins: 3; color: "transparent"; border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.75) } }
                     MouseArea {
                         id: ma
@@ -477,7 +477,7 @@ AppWindow {
             }
 
             EmptyState {
-                visible: Photos.count === 0 && !Photos.loading && !win.recuerdos; anchors.centerIn: parent
+                shown: Photos.count === 0 && !Photos.loading && !win.recuerdos; anchors.centerIn: parent
                 icon: Photos.query !== "" ? "system-search-symbolic" : Photos.section === "favoritas" ? "heart-symbolic" : Photos.section === "videos" ? "folder-videos-symbolic" : win.albumId !== "" ? "photo-album-symbolic" : "folder-pictures-symbolic"
                 title: Photos.query !== "" ? qsTr("Sin resultados") : Photos.section === "favoritas" ? qsTr("Aún no hay favoritas") : win.albumId !== "" ? qsTr("El álbum está vacío") : qsTr("Aún no hay fotos")
                 note: Photos.query !== "" ? "" : Photos.section === "favoritas" ? qsTr("Pulsa el corazón de una foto para guardarla aquí") : win.albumId !== "" ? qsTr("Arrastra fotos desde la biblioteca") : qsTr("Las de Imágenes y Vídeos salen solas. También puedes conectar una cámara o arrastrar fotos hasta aquí")

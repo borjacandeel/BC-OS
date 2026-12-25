@@ -117,7 +117,7 @@ Item {
                     readonly property bool alive: ap.core.alerts.some(a => a.at === msg.d.fin)
                     Timer { interval: 250; repeat: true; running: cc.alive && ap.on; onTriggered: cc.queda = Math.max(0, (msg.d.fin - Date.now()) / 1000) }
                     readonly property int s: Math.ceil(queda - 0.05)
-                    Icon { x: ap.px(16); anchors.verticalCenter: parent.verticalCenter; name: "document-open-recent-symbolic"; size: ap.px(26); color: cc.alive ? Theme.orange : Theme.labelTertiary }
+                    Icon { x: ap.px(16); anchors.verticalCenter: parent.verticalCenter; name: "document-open-recent-symbolic"; size: ap.px(26); color: cc.alive ? Theme.orange : Theme.labelTertiary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
                     TabularText { x: ap.px(54); anchors.verticalCenter: parent.verticalCenter; text: !cc.alive ? (cc.queda <= 0.5 ? qsTr("Terminado") : qsTr("Cancelado")) : (cc.s >= 3600 ? Math.floor(cc.s / 3600) + ":" + ap.core.two(Math.floor(cc.s % 3600 / 60)) : Math.floor(cc.s / 60)) + ":" + ap.core.two(cc.s % 60)
                                   color: Theme.label; font.family: Theme.font; font.pixelSize: ap.px(cc.alive ? 32 : 18); font.weight: Font.Medium }
                     Btn { on: cc.alive; anchors.right: parent.right; anchors.rightMargin: ap.px(14); anchors.verticalCenter: parent.verticalCenter; icon: "window-close-symbolic"; onClicked: { ap.core.alerts = ap.core.alerts.filter(a => a.at !== msg.d.fin); ap.core.saveAlerts() } } } }
@@ -158,6 +158,6 @@ Item {
                     Icon { anchors.centerIn: parent; name: "audio-input-microphone-symbolic"; size: ap.px(16); color: parent.live ? "white" : Theme.labelSecondary; Behavior on color { ColorAnimation { duration: Theme.tFast } } }
                     MouseArea { id: dictM; anchors.fill: parent; hoverEnabled: true; onClicked: { Dictation.toggle(); field.forceActiveFocus() } } }
         Rectangle { anchors.right: parent.right; anchors.rightMargin: ap.px(5); anchors.verticalCenter: parent.verticalCenter; width: ap.px(28); height: width; radius: width / 2; color: field.text.trim() !== "" ? (snd.pressed ? Theme.accentSelected : Theme.accent) : Qt.rgba(0.5, 0.5, 0.5, 0.22); Behavior on color { ColorAnimation { duration: Theme.tFast } }
-                    Icon { anchors.centerIn: parent; name: "go-up-symbolic"; size: ap.px(15); color: field.text.trim() !== "" ? "white" : Theme.labelTertiary } MouseArea { id: snd; anchors.fill: parent; onClicked: field.accepted() } }
+                    Icon { anchors.centerIn: parent; name: "go-up-symbolic"; size: ap.px(15); color: field.text.trim() !== "" ? "white" : Theme.labelTertiary; Behavior on color { ColorAnimation { duration: Theme.tPress } } } MouseArea { id: snd; anchors.fill: parent; onClicked: field.accepted() } }
     }
 }

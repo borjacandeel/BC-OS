@@ -16,7 +16,7 @@ Rectangle {
     function drop() { menu.active = true; menu.item.drop(pk, options.map(o => o.sep ? { sep: true } : { label: o.t, dot: o.dot, checked: o.k === current, cmd: "=" + o.k, disabled: !!o.disabled }), (c) => pk.picked(c.slice(1))) }
     readonly property bool dotted: dot.a > 0
     width: Math.min(maxWidth, (small ? 0 : lb.implicitWidth) + (dotted ? 17 : 0) + 34); height: 24; radius: 7
-    readonly property color face: Theme.lightUi ? Qt.rgba(0, 0, 0, 0.055) : Qt.rgba(1, 1, 1, 0.10)
+    readonly property color face: Theme.tone(Qt.rgba(1, 1, 1, 0.10), Qt.rgba(0, 0, 0, 0.055))
     color: !enabled ? Theme.clear : ma.pressed || menu.up ? Theme.fillPressed : ma.containsMouse ? Theme.fillHover : plain ? Theme.clear : face
     Behavior on color { ColorAnimation { duration: Theme.tPress } }
     Rectangle { visible: pk.dotted; x: 9; anchors.verticalCenter: parent.verticalCenter; width: 11; height: 11; radius: 5.5; color: pk.dot }

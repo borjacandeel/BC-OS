@@ -97,7 +97,7 @@ Item {
             Image { anchors.fill: parent; visible: stage.live; fillMode: Image.PreserveAspectFit; cache: false; smooth: true; source: visible ? (cmp.pressed ? edit.before : edit.preview) : "" }
             PhotoCrop { anchors.fill: parent; visible: stage.live && panel.tab === "recortar"; crop: panel.crop; lock: panel.lock; onMoved: (c) => edit.set("recorte", c); onReleased: edit.commit() }
             Rectangle {
-                visible: pv.has && pv.it.video && pv.t >= 1; anchors.centerIn: parent; width: 76; height: 76; radius: 38; color: play.pressed ? Qt.rgba(0, 0, 0, 0.7) : Qt.rgba(0, 0, 0, 0.45); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.35)
+                visible: pv.has && pv.it.video && pv.t >= 1; anchors.centerIn: parent; width: 76; height: 76; radius: 38; color: play.pressed ? Qt.rgba(0, 0, 0, 0.7) : Qt.rgba(0, 0, 0, 0.45); Behavior on color { ColorAnimation { duration: Theme.tPress } } border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.35)
                 Icon { anchors.centerIn: parent; anchors.horizontalCenterOffset: 2; name: "media-playback-start-symbolic"; size: 32; color: "white" }
                 MouseArea { id: play; z: 2; anchors.fill: parent; onClicked: Launcher.run("mpv", ["--", pv.it.path]) }
             }
@@ -192,7 +192,7 @@ Item {
                 TB { icon: "photo-enhance-symbolic"; tip: qsTr("Mejorar"); onHit: edit.enhance() }
             }
             Rectangle {
-                width: okT.implicitWidth + 32; height: Theme.toolH; radius: height / 2; color: okM.pressed ? Qt.darker(Theme.accent, 1.15) : Theme.accent; opacity: edit.ready && !edit.saving ? 1 : 0.6; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                width: okT.implicitWidth + 32; height: Theme.toolH; radius: height / 2; color: okM.pressed ? Qt.darker(Theme.accent, 1.15) : Theme.accent; Behavior on color { ColorAnimation { duration: Theme.tPress } } opacity: edit.ready && !edit.saving ? 1 : 0.6; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                 Text { id: okT; anchors.centerIn: parent; text: edit.saving ? qsTr("Guardando…") : qsTr("OK"); color: "white"; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.DemiBold }
                 MouseArea { id: okM; anchors.fill: parent; enabled: edit.ready && !edit.saving; onClicked: pv.stopEdit(true) }
                 KeyFocus { name: qsTr("OK"); onPress: pv.stopEdit(true) }

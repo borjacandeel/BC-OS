@@ -77,7 +77,7 @@ Item {
         property string key
         opacity: cc.editing && key !== "" ? 1 : 0; visible: opacity > 0; scale: 0.6 + 0.4 * opacity
         Behavior on opacity { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutQuad } }
-        x: -px(5); y: -px(5); width: px(20); height: width; radius: width / 2; color: Theme.dark ? "#5A5A5E" : Theme.gray; z: 5
+        x: -px(5); y: -px(5); width: px(20); height: width; radius: width / 2; color: Theme.tone("#5A5A5E", Theme.gray); z: 5
         Rectangle { anchors.centerIn: parent; width: px(9); height: px(2); radius: 1; color: "white" }
         MouseArea { anchors.fill: parent; anchors.margins: -px(4); onClicked: cc.toggleModule(parent.key) }
     }
@@ -116,7 +116,7 @@ Item {
         Glass { anchors.fill: parent; radius: width / 2; tintBoost: cc.tileTint; shadow: false; glint: true }
         Rectangle { anchors.fill: parent; radius: width / 2; color: "white"; opacity: rd.on ? 1 : 0; visible: opacity > 0
                     Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
-        Rectangle { anchors.fill: parent; radius: width / 2; color: rd.on ? "black" : Theme.label; opacity: rma.pressed ? (rd.on ? 0.14 : 0.20) : rma.containsMouse && !rd.on ? 0.10 : 0
+        Rectangle { anchors.fill: parent; radius: width / 2; color: rd.on ? "black" : Theme.label; Behavior on color { ColorAnimation { duration: Theme.tPress } } opacity: rma.pressed ? (rd.on ? 0.14 : 0.20) : rma.containsMouse && !rd.on ? 0.10 : 0
                     Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durHover) } } }
         Duo { anchors.centerIn: parent; name: rd.icon; size: px(24); on: rd.on; lit: "#000000" }
         MouseArea { id: rma; anchors.fill: parent; hoverEnabled: true; enabled: !cc.editing; onClicked: rd.clicked() }
@@ -177,7 +177,7 @@ Item {
         rotation: cc.editing && key !== "" ? wob.r : 0
         Rectangle {
             visible: cc.editing && mod.key !== ""
-            x: -px(6); y: -px(6); width: px(20); height: width; radius: width / 2; color: Theme.dark ? "#5A5A5E" : Theme.gray
+            x: -px(6); y: -px(6); width: px(20); height: width; radius: width / 2; color: Theme.tone("#5A5A5E", Theme.gray)
             Rectangle { anchors.centerIn: parent; width: px(9); height: px(2); radius: 1; color: "white" }
             MouseArea { anchors.fill: parent; anchors.margins: -px(4); onClicked: cc.toggleModule(mod.key) }
         }
@@ -192,12 +192,12 @@ Item {
         signal toggled()
         signal expand()
         height: px(44); width: parent ? parent.width : px(140)
-        opacity: available ? 1 : 0.45
+        opacity: available ? 1 : 0.45; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
         Rectangle {
             id: dot; x: px(8); anchors.verticalCenter: parent.verticalCenter
             width: px(30); height: width; radius: width / 2; color: tg.on ? Theme.selection : Theme.fill
             Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
-            Icon { anchors.centerIn: parent; name: tg.icon; size: px(16); color: tg.on ? "white" : Theme.label }
+            Icon { anchors.centerIn: parent; name: tg.icon; size: px(16); color: tg.on ? "white" : Theme.label; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
             MouseArea { anchors.fill: parent; enabled: tg.available; onClicked: tg.toggled() }
         }
         Column {
@@ -216,7 +216,7 @@ Item {
         property bool available: true
         signal moved(real v)
         height: px(62); width: parent.width
-        opacity: available ? 1 : 0.45
+        opacity: available ? 1 : 0.45; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
         Text { x: px(14); y: px(8); text: sl.title; color: Theme.label; font.family: Theme.font; font.pixelSize: px(13); font.weight: Font.DemiBold }
         Rectangle {
             id: track; x: px(12); y: px(32); width: parent.width - px(24); height: px(22); radius: height / 2; color: Theme.fill; clip: false
@@ -376,7 +376,7 @@ Item {
                 Behavior on width { enabled: cc.visible; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
                 Glass { anchors.fill: parent; radius: height / 2; tintBoost: cc.tileTint; shadow: false; glint: true }   // del mismo cristal que los controles
                 Rectangle { anchors.fill: parent; radius: height / 2; color: Theme.accent; opacity: cc.editing ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
-                Rectangle { anchors.fill: parent; radius: height / 2; color: cc.editing ? "#000" : Theme.label; opacity: ema.pressed ? 0.16 : ema.containsMouse && !cc.editing ? 0.08 : 0
+                Rectangle { anchors.fill: parent; radius: height / 2; color: cc.editing ? "#000" : Theme.label; Behavior on color { ColorAnimation { duration: Theme.tPress } } opacity: ema.pressed ? 0.16 : ema.containsMouse && !cc.editing ? 0.08 : 0
                             Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durHover) } } }
                 TextFade { id: editTxt; anchors.centerIn: parent; text: cc.editing ? qsTr("Listo") : qsTr("Editar controles")
                        property real want: tmEdit.width
@@ -439,7 +439,7 @@ Item {
                                 Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
                                 Text { id: nk; x: px(10); anchors.verticalCenter: parent.verticalCenter; text: nr.modelData.k; color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(12) }
                                 Text { anchors.right: parent.right; anchors.rightMargin: px(10); anchors.verticalCenter: parent.verticalCenter; width: parent.width - nk.implicitWidth - px(30); horizontalAlignment: Text.AlignRight; elide: Text.ElideMiddle
-                                       text: copied.running ? qsTr("Copiado") : nr.modelData.v; color: copied.running ? Theme.accent : Theme.label
+                                       text: copied.running ? qsTr("Copiado") : nr.modelData.v; color: copied.running ? Theme.accent : Theme.label; Behavior on color { ColorAnimation { duration: Theme.tPress } }
                                        font.family: Theme.font; font.pixelSize: px(nr.index === 0 ? 13 : 12); font.weight: nr.index === 0 ? Font.DemiBold : Font.Normal }
                                 Timer { id: copied; interval: 1200 }
                                 Accessible.role: Accessible.Button; Accessible.name: qsTr("Copiar %1").arg(nr.modelData.k + " " + nr.modelData.v)
@@ -501,7 +501,7 @@ Item {
                     delegate: Desplegable { id: wd; required property string k; required property bool out; open: !out; arrive: !kWifi.quiet; readonly property var modelData: kWifi.map[k]; Rectangle {
                         width: wifiCol.width; height: px(34); radius: px(8); color: wma.pressed ? Theme.fillPressed : (pw.open && pw.ssid === modelData.ssid) || wma.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover)
                         Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
-                        Icon { x: px(8); anchors.verticalCenter: parent.verticalCenter; size: px(15); color: modelData.active ? Theme.selection : Theme.label
+                        Icon { x: px(8); anchors.verticalCenter: parent.verticalCenter; size: px(15); color: modelData.active ? Theme.selection : Theme.label; Behavior on color { ColorAnimation { duration: Theme.tPress } }
                                name: Icons.networkIcon(true, false, SystemStatus.signalBars(modelData.signal)) }
                         Text { x: px(32); anchors.verticalCenter: parent.verticalCenter; text: modelData.ssid; color: Theme.label; font.family: Theme.font
                                font.pixelSize: px(13); font.weight: modelData.active ? Font.DemiBold : Font.Normal; width: parent.width - px(70); elide: Text.ElideRight }

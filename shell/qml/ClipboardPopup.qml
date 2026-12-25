@@ -40,12 +40,12 @@ Rectangle {
             color: sel ? (ma.pressed ? Theme.accentSelected : Theme.accent) : Theme.off(Theme.accent)
             Behavior on color { ColorAnimation { duration: Theme.tPress } }
             Text { x: 14; width: parent.width - 28; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; maximumLineCount: 1
-                   text: modelData.text; color: row.sel ? "white" : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 14 }
+                   text: modelData.text; color: row.sel ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 14 }
             MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true
                         onEntered: list.currentIndex = index
                         onClicked: { Clipboard.pick(modelData.id); card.closeRequested() } }
         }
-        EmptyState { visible: Clipboard.items.length === 0; anchors.centerIn: parent; icon: "edit-paste-symbolic"
+        EmptyState { shown: Clipboard.items.length === 0; anchors.centerIn: parent; icon: "edit-paste-symbolic"
                title: Clipboard.available ? qsTr("Todavía no has copiado nada") : qsTr("El historial no está disponible (falta cliphist)") }
     }
 }

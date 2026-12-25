@@ -167,12 +167,12 @@ QtObject {
     readonly property color fillPressed: tone(Qt.rgba(1, 1, 1, 0.24), Qt.rgba(0, 0, 0, 0.16))
     property color fillHover: dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.10)
     // «transparent» es negro sin opacidad: un fundido de color desde él pasa por gris. Para fundir, el mismo color sin opacidad
-    readonly property color clear: dark ? Qt.rgba(1, 1, 1, 0) : Qt.rgba(0, 0, 0, 0)
+    readonly property color clear: tone(Qt.rgba(1, 1, 1, 0), Qt.rgba(0, 0, 0, 0))
     function off(c) { return Qt.rgba(c.r, c.g, c.b, 0) }
     property color selection: AppConfig.accent
     // Selección de texto: color propio, más claro que el de énfasis (como macOS), con el texto legible encima
     readonly property color _hl: typeof Settings !== "undefined" && Settings.highlight ? Settings.highlight : AppConfig.accent
-    readonly property color textSelection: Qt.rgba(_hl.r, _hl.g, _hl.b, dark ? 0.45 : 0.32)
+    readonly property color textSelection: Qt.rgba(_hl.r, _hl.g, _hl.b, mix(0.45, 0.32))
     property color barText: "#FFFFFF"    // la barra transparente va sobre el fondo oscuro: texto blanco
     property color windowBg: dark ? "#181818" : "#FFFFFF"      // medido en macOS 27: grises neutros
     property color windowBgInactive: windowBgInactiveTo
@@ -214,7 +214,7 @@ QtObject {
     readonly property int toolH: 36
     readonly property color toolFill: tone(Qt.rgba(1, 1, 1, 0.08), Qt.rgba(0, 0, 0, 0.05))
     readonly property color toolRim: tone(Qt.rgba(1, 1, 1, 0.10), Qt.rgba(0, 0, 0, 0.08))
-    function chip(hover) { return dark ? Qt.rgba(0.14, 0.14, 0.19, hover ? 0.86 : 0.72) : Qt.rgba(1, 1, 1, hover ? 0.95 : 0.80) }
+    function chip(hover) { return tone(Qt.rgba(0.14, 0.14, 0.19, hover ? 0.86 : 0.72), Qt.rgba(1, 1, 1, hover ? 0.95 : 0.80)) }
     readonly property color systemRed: tone("#FF5147", "#FF3B30")      // rojo del sistema sobre cristal
     // Acento para TEXTO e iconos finos sobre superficies oscuras: un punto más claro que el de los botones
     readonly property color accentText: tone(Qt.lighter(AppConfig.accent, 1.22), AppConfig.accent)
@@ -236,7 +236,8 @@ QtObject {
     property color glassRimLow: glassRimLowTo
     readonly property color glassRimTo: dark ? Qt.rgba(1, 1, 1, 0.13) : Qt.rgba(1, 1, 1, 0.75)       // borde fino luminoso (captura)
     readonly property color glassRimLowTo: dark ? Qt.rgba(1, 1, 1, 0.05) : Qt.rgba(1, 1, 1, 0.30)
-    readonly property real glassSpecular: dark ? 0.04 : 0.18   // reflejo superior (refracción uniforme Golden Gate)
+    readonly property real glassSpecular: mix(0.04, 0.18)
+    readonly property real glassSpecularTo: dark ? 0.04 : 0.18   // reflejo superior (refracción uniforme Golden Gate)
     property color shadow: shadowTo
     readonly property color shadowTo: Qt.rgba(0, 0, 0, dark ? 0.45 : 0.18)
 
@@ -315,6 +316,7 @@ QtObject {
         const a = Qt.color("" + d), b = Qt.color("" + l), m = (x, y) => y + (x - y) * night
         return Qt.rgba(m(a.r, b.r), m(a.g, b.g), m(a.b, b.b), m(a.a, b.a))
     }
+    function mix(d, l) { return l + (d - l) * night }       // lo mismo con un número (una opacidad)
     property bool turning: false
     function turn() { if (colorFade) { turning = true; turned.restart() } }
     onDarkChanged: Qt.callLater(turn)

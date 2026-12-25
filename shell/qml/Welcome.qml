@@ -8,8 +8,8 @@ import BCShell
 Item {
     id: root
     // Modo claro/oscuro: tinta del texto y velos (blancos en oscuro, negros en claro)
-    readonly property color ink: Theme.lightUi ? Theme.ink : Theme.white
-    function wash(a) { return Theme.lightUi ? Qt.rgba(0, 0, 0, a * 0.7) : Qt.rgba(1, 1, 1, a) }
+    readonly property color ink: Theme.tone(Theme.white, Theme.ink)
+    function wash(a) { return Theme.tone(Qt.rgba(1, 1, 1, a), Qt.rgba(0, 0, 0, a * 0.7)) }
     property int step: 0
     readonly property int steps: 4
     // Paso dibujado: el de antes sale hacia un lado y el nuevo entra por el otro (antes se veían los dos encimados)
@@ -50,9 +50,9 @@ Item {
 
     // Fondo opaco: el de pantalla muy desenfocado bajo un velo. (Antes, un velo al 97 % dejaba ver el escritorio como un fantasma.)
     // Se lee a 24 px de ancho y se amplía suavizado: un desenfoque enorme que no cuesta nada
-    Rectangle { anchors.fill: parent; color: Theme.lightUi ? "#F2F2F7" : "#0B0C12" }
+    Rectangle { anchors.fill: parent; color: Theme.tone("#0B0C12", "#F2F2F7") }
     Image { anchors.fill: parent; asynchronous: true; smooth: true; fillMode: Image.PreserveAspectCrop; sourceSize.width: 24
-            source: Settings.wallpaper ? "file://" + Settings.wallpaper : ""; opacity: status === Image.Ready ? (Theme.lightUi ? 0.22 : 0.30) : 0
+            source: Settings.wallpaper ? "file://" + Settings.wallpaper : ""; opacity: status === Image.Ready ? Theme.mix(0.30, 0.22) : 0
             Behavior on opacity { NumberAnimation { duration: Theme.tSlow } } }
     MouseArea { anchors.fill: parent }   // no deja pasar clics
 
@@ -63,7 +63,7 @@ Item {
         height: 34; width: chipT.implicitWidth + 32; radius: 17
         color: sel ? (chm.pressed ? Theme.accentSelected : Theme.accent) : root.wash(chm.pressed ? 0.24 : chm.containsMouse ? 0.17 : 0.1)
         Behavior on color { ColorAnimation { duration: Theme.tFast } }
-        Text { id: chipT; anchors.centerIn: parent; text: parent.text; color: parent.sel ? "white" : root.ink; font.family: Theme.fontFamily; font.pixelSize: 14 }
+        Text { id: chipT; anchors.centerIn: parent; text: parent.text; color: parent.sel ? "white" : root.ink; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 14 }
         MouseArea { id: chm; anchors.fill: parent; hoverEnabled: true; onClicked: parent.clicked() }
         KeyFocus { name: parent.text; onPress: parent.clicked() }
     }
@@ -207,7 +207,7 @@ Item {
                             Behavior on color { ColorAnimation { duration: Theme.tFast } }
                             readonly property var mac: ({ "1470x956": "Air 13″", "1512x982": "Pro 14″", "1710x1112": "Air 15″" })
                             Text { id: rtxt; anchors.centerIn: parent; text: modelData === "auto" ? qsTr("Automática") : (parent.mac[modelData] ? parent.mac[modelData] : modelData.replace("x", " × "))
-                                   color: parent.on ? Theme.white : root.ink; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium }
+                                   color: parent.on ? Theme.white : root.ink; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium }
                             MouseArea { id: rhov; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                         onClicked: { root.resolution = modelData; Quick.setDisplayMode(modelData) } }
                         }
@@ -275,7 +275,7 @@ Item {
                             }
                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Settings.appearance = modelData.v }
                         }
-                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.t; color: parent.sel ? root.ink : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                        TextFade { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.t; color: parent.sel ? root.ink : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tFast } }
                                font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: parent.sel ? Font.DemiBold : Font.Normal }
                     }
                 }
@@ -302,7 +302,7 @@ Item {
                                         asynchronous: true; smooth: true } }
                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.pickWallpaper(modelData.f) }
                         }
-                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.n; color: parent.sel ? root.ink : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                        TextFade { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.n; color: parent.sel ? root.ink : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tFast } }
                                font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: parent.sel ? Font.DemiBold : Font.Normal }
                     }
                 }

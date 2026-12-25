@@ -168,7 +168,7 @@ Item {
             Rectangle {
                 anchors.centerIn: parent
                 width: Math.round(22 * bar.s); height: Math.round(15 * bar.s); radius: Math.round(4 * bar.s); color: bar.ink
-                Text { anchors.centerIn: parent; text: Sway.layout; color: bar.darkInk ? "#FFFFFF" : "#101018"; font.family: Theme.font
+                Text { anchors.centerIn: parent; text: Sway.layout; color: bar.darkInk ? "#FFFFFF" : "#101018"; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.font
                        font.pixelSize: Math.round(9.5 * bar.s); font.weight: Font.Black }
             }
         }
@@ -256,7 +256,7 @@ Item {
             onClicked: (x) => UiState.openContextMenu([{ label: Backup.summary, disabled: true }, { sep: true },
                 Backup.running ? { label: qsTr("Parar la copia"), cmd: "bc:backup:stop" } : { label: qsTr("Hacer copia ahora"), cmd: "bc:backup:start", disabled: !Backup.present },
                 { label: qsTr("Explorar copias de seguridad"), cmd: "bc:backup:open", disabled: !Backup.present }, { sep: true }, { label: qsTr("Ajustes de las copias…"), cmd: "bc:backup:settings" }], Qt.point(x, bar.height))
-            Icon { anchors.centerIn: parent; size: Math.round(Theme.barIconPx * bar.s); color: bar.ink; name: "document-revert-symbolic"; opacity: Backup.present || Backup.running ? 1 : 0.5 }
+            Icon { anchors.centerIn: parent; size: Math.round(Theme.barIconPx * bar.s); color: bar.ink; name: "document-revert-symbolic"; opacity: Backup.present || Backup.running ? 1 : 0.5; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
             // Copiando: una barra fina con lo que lleva (sin animación continua: la barra no gasta nada)
             Rectangle { visible: Backup.running; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: Math.round(4 * bar.s); width: Math.round(16 * bar.s); height: 2; radius: 1; color: Qt.rgba(bar.ink.r, bar.ink.g, bar.ink.b, 0.3)
                         Rectangle { height: 2; radius: 1; width: Math.max(2, parent.width * (Backup.state.pct || 0) / 100); color: bar.ink } }

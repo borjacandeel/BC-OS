@@ -53,7 +53,7 @@ Popover {
         }
         Item {
             width: parent.width; height: 24
-            TextInput { id: url; cursorDelegate: TextCursor {} width: parent.width - 28; height: parent.height; verticalAlignment: TextInput.AlignVCenter; clip: true; activeFocusOnTab: true; color: pop.link !== "" ? Theme.accent : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13
+            TextInput { id: url; cursorDelegate: TextCursor {} width: parent.width - 28; height: parent.height; verticalAlignment: TextInput.AlignVCenter; clip: true; activeFocusOnTab: true; color: pop.link !== "" ? Theme.accent : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 13
                         selectionColor: Theme.textSelection; selectByMouse: true; onAccepted: pop.hide(); Keys.onEscapePressed: pop.hide()
                         T { visible: url.text === ""; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Añadir una dirección web"); color: Theme.textSecondary } }
             Icon { visible: pop.link !== ""; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; name: "go-next-symbolic"; size: 14; color: Theme.accent

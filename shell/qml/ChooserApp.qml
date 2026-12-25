@@ -120,7 +120,7 @@ AppWindow {
         readonly property bool on: win.dest === target
         color: on ? Theme.tone(Qt.rgba(1, 1, 1, 0.13), Qt.rgba(0, 0, 0, 0.08)) : ph.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.14) : Theme.clear
         Behavior on color { ColorAnimation { duration: Theme.tFast } }
-        Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: pl.icon; size: 18; color: win.active ? Theme.accentText : Theme.textSecondary }
+        Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: pl.icon; size: 18; color: win.active ? Theme.accentText : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
         Text { x: 36; width: parent.width - 44; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: pl.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
         MouseArea { id: ph; anchors.fill: parent; onClicked: win.go(() => Files.open(pl.target), 0, pl.target) }
         KeyFocus { name: pl.label; onPress: win.go(() => Files.open(pl.target), 0, pl.target) }
@@ -147,8 +147,8 @@ AppWindow {
         border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.11), Qt.rgba(0, 0, 0, 0.1))
         z: 50
         // La misma sombra en dos capas que los demás menús de las apps (una sola, más oscura, parecía un borde doble abajo)
-        Rectangle { z: -2; x: -5; y: 2; width: parent.width + 10; height: parent.height + 8; radius: parent.radius + 4; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.16 : 0.05) }
-        Rectangle { z: -1; x: -1; y: 1; width: parent.width + 2; height: parent.height + 3; radius: parent.radius + 1; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.28 : 0.09) }
+        Rectangle { z: -2; x: -5; y: 2; width: parent.width + 10; height: parent.height + 8; radius: parent.radius + 4; color: Qt.rgba(0, 0, 0, Theme.mix(0.16, 0.05)) }
+        Rectangle { z: -1; x: -1; y: 1; width: parent.width + 2; height: parent.height + 3; radius: parent.radius + 1; color: Qt.rgba(0, 0, 0, Theme.mix(0.28, 0.09)) }
         scale: up ? 1 : 0.96
         Behavior on scale { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
         Column {
@@ -160,13 +160,13 @@ AppWindow {
                     required property int index
                     required property var modelData
                     width: popCol.width; height: 24; radius: 6
-                    color: pm.containsMouse ? Theme.accent : "transparent"
+                    color: pm.containsMouse ? Theme.accent : Theme.off(Theme.accent); Behavior on color { ColorAnimation { duration: Theme.tPress } }
                     Text { x: 8; width: 14; anchors.verticalCenter: parent.verticalCenter; text: index === pop.current ? "✓" : ""; font.pixelSize: 12
-                           color: pm.containsMouse ? "white" : Theme.textPrimary }
+                           color: pm.containsMouse ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
                     Icon { visible: !!modelData.icon; x: 24; anchors.verticalCenter: parent.verticalCenter; name: modelData.icon || ""; size: 15
-                           color: pm.containsMouse ? "white" : Theme.accent }
+                           color: pm.containsMouse ? "white" : Theme.accent; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
                     Text { x: modelData.icon ? 46 : 26; anchors.verticalCenter: parent.verticalCenter; text: modelData.text; font.family: Theme.fontFamily; font.pixelSize: 13
-                           color: pm.containsMouse ? "white" : Theme.textPrimary }
+                           color: pm.containsMouse ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
                     MouseArea { id: pm; anchors.fill: parent; enabled: pop.up; hoverEnabled: true; onClicked: pop.picked(index) }
                 }
             }
@@ -282,7 +282,7 @@ AppWindow {
                     anchors.centerIn: parent; spacing: 10
                     Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Guardar como:"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
                     Rectangle {
-                        width: Math.min(320, main.width - 160); height: 26; radius: 6; color: Theme.lightUi ? "white" : Qt.rgba(1, 1, 1, 0.08)
+                        width: Math.min(320, main.width - 160); height: 26; radius: 6; color: Theme.tone(Qt.rgba(1, 1, 1, 0.08), "white")
                         border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.11), Qt.rgba(0, 0, 0, 0.12))
                         FieldInset { radius: parent.radius; focused: nameField.activeFocus }
                         TextInput {
@@ -306,7 +306,7 @@ AppWindow {
                 MouseArea { anchors.fill: parent; z: -1; onClicked: { win.sel = []; body.forceActiveFocus() } }
                 Item {
                 id: views; anchors.fill: parent
-                EmptyState { visible: Files.count === 0; anchors.centerIn: parent; k: 0.8; icon: Files.filter ? Icons.search : "folder-symbolic"; title: Files.filter ? qsTr("Sin resultados") : qsTr("Carpeta vacía") }
+                EmptyState { shown: Files.count === 0; anchors.centerIn: parent; k: 0.8; icon: Files.filter ? Icons.search : "folder-symbolic"; title: Files.filter ? qsTr("Sin resultados") : qsTr("Carpeta vacía") }
                 GridView {
                     id: grid
                     OverlayScroll { flick: grid }
@@ -330,7 +330,7 @@ AppWindow {
                         FileGlyph { visible: cell.kind !== "imagen" || thumb.opacity < 1; opacity: cell.kind !== "imagen" ? 1 : 1 - thumb.opacity; kind: cell.kind; path: cell.filePath; anchors.horizontalCenter: parent.horizontalCenter; y: 6; width: 66; height: 54 }
                         Rectangle { visible: opacity > 0; opacity: thumb.opacity; anchors.centerIn: thumb; width: thumb.paintedWidth + 4; height: thumb.paintedHeight + 4; color: "white"; radius: 2
                                     border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.15) }
-                        Image { id: thumb; opacity: status === Image.Ready ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                        Image { id: thumb; opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                                 anchors.horizontalCenter: parent.horizontalCenter; y: 8; width: 62; height: 52
                                 fillMode: Image.PreserveAspectFit; asynchronous: true; sourceSize: Qt.size(62, 52)
                                 source: cell.kind === "imagen" ? Quick.mini(cell.filePath, "encaja") : "" }
@@ -340,7 +340,7 @@ AppWindow {
                             color: cell.on ? Theme.accent : Theme.off(Theme.accent)
                             Behavior on color { ColorAnimation { duration: Theme.tPress } }
                             Text { id: nm; x: 4; width: Math.min(implicitWidth, grid.cellWidth - 16); text: cell.name; elide: Text.ElideMiddle
-                                   color: cell.on ? "white" : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                                   color: cell.on ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 12 }
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -390,9 +390,9 @@ AppWindow {
                                            color: row.ink; font.family: Theme.fontFamily; font.pixelSize: 13 }
                                 }
                                 Text { width: hdr.width * 0.3; leftPadding: 8; anchors.verticalCenter: parent.verticalCenter; text: row.modifiedText; elide: Text.ElideRight
-                                       color: row.on ? "white" : Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                                       color: row.on ? "white" : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 12 }
                                 Text { width: hdr.width * 0.2; leftPadding: 8; anchors.verticalCenter: parent.verticalCenter; text: row.kind === "carpeta" ? "—" : row.sizeText
-                                       color: row.on ? "white" : Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                                       color: row.on ? "white" : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 12 }
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -419,7 +419,7 @@ AppWindow {
                         visible: win.filters.length > 0
                         anchors.verticalCenter: parent.verticalCenter
                         width: Math.min(240, fmtT.implicitWidth + 40); height: 26; radius: 7
-                        color: Theme.lightUi ? "white" : Qt.rgba(1, 1, 1, 0.12); border.width: Theme.lightUi ? 1 : 0; border.color: Qt.rgba(0, 0, 0, 0.1)
+                        color: Theme.tone(Qt.rgba(1, 1, 1, 0.12), "white"); border.width: Theme.lightUi ? 1 : 0; border.color: Qt.rgba(0, 0, 0, 0.1)
                         Text { id: fmtT; x: 10; anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 190); elide: Text.ElideRight
                                text: win.filters.length ? win.filters[win.filterIdx].name : ""; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
                         Rectangle { anchors.right: parent.right; anchors.rightMargin: 3; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20; radius: 5; color: Theme.accent

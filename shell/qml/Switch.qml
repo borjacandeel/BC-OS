@@ -9,7 +9,7 @@ Rectangle {
     property bool on: false
     signal toggled(bool v)
     width: Theme.gg ? 38 : 46; height: Theme.gg ? 22 : 28; radius: height / 2
-    color: on ? (Theme.gg ? Theme.accent : "#34C759") : (Theme.lightUi ? Qt.rgba(0, 0, 0, 0.12) : Qt.rgba(1, 1, 1, 0.22))
+    color: on ? (Theme.gg ? Theme.accent : "#34C759") : Theme.tone(Qt.rgba(1, 1, 1, 0.22), Qt.rgba(0, 0, 0, 0.12))
     Behavior on color { ColorAnimation { duration: Theme.tFast } }
     // Tirador: al pulsar se estira hacia el centro, como el de macOS
     Rectangle { y: 2; x: sw.on ? sw.width - width - 2 : 2; width: (sw.height - 4) * (swM.pressed ? 1.3 : 1); height: sw.height - 4; radius: height / 2; color: "white"

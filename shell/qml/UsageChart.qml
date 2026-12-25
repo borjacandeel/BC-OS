@@ -29,7 +29,7 @@ Item {
     Repeater { model: 3
         Item { required property int index; y: Math.round(c.plotH * index / 2); width: c.width
                Rectangle { width: c.plotW; height: 1; color: Theme.separator }
-               Text { x: c.plotW + 8; y: index === 2 ? -height + 3 : -6; text: c.tick(c.peak * (2 - index) / 2); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 } } }
+               TextFade { x: c.plotW + 8; y: index === 2 ? -height + 3 : -6; width: implicitWidth; height: implicitHeight; align: Text.AlignLeft; text: c.tick(c.peak * (2 - index) / 2); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 } } }
     Repeater { model: c.week ? 0 : 4
         Item { required property int index; x: Math.round(c.plotW * index / 4)
                Rectangle { width: 1; height: c.plotH + 16; color: Theme.separator }
@@ -77,7 +77,7 @@ Item {
         y: Math.round(c.plotH * (1 - at / c.scale_)); width: c.width; opacity: c.week && at > 0 ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
         Row { clip: true; width: c.plotW; spacing: 4; Repeater { model: c.week ? Math.max(0, Math.ceil(c.plotW / 10)) : 0; Rectangle { width: 6; height: 1.5; color: avT.color } } }
         Rectangle { x: c.plotW + 4; y: -8; width: avT.implicitWidth + 8; height: 16; color: Theme.cardBg
-                    Text { id: avT; x: 4; anchors.verticalCenter: parent.verticalCenter; text: qsTr("media"); color: Theme.dark ? Theme.green : "#248A3D"; font.family: Theme.fontFamily; font.pixelSize: 11 } }
+                    Text { id: avT; x: 4; anchors.verticalCenter: parent.verticalCenter; text: qsTr("media"); color: Theme.tone(Theme.green, "#248A3D"); font.family: Theme.fontFamily; font.pixelSize: 11 } }
     }
     // Detalle de la barra que hay bajo el puntero
     property int hot: -1
@@ -92,7 +92,7 @@ Item {
         property int i: 0
         Connections { target: c; function onHotChanged() { if (c.hot >= 0) tip.i = c.hot } }
         readonly property var d: c.bars[i] || ({ total: 0, parts: [0, 0, 0, 0] })
-        z: 5; width: tc.width + 24; height: tc.height + 18; radius: 10; color: Theme.dark ? "#2C2C2E" : "white"; border.width: 1; border.color: Theme.hairline
+        z: 5; width: tc.width + 24; height: tc.height + 18; radius: 10; color: Theme.tone("#2C2C2E", "white"); border.width: 1; border.color: Theme.hairline
         x: Math.max(0, Math.min(c.width - width, c.plotW * (i + 0.5) / c.n - width / 2)); y: Math.max(-14, c.plotH * (1 - d.total / c.scale_) - height - 8)
         opacity: c.hot >= 0 ? 1 : 0; visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: Theme.tFast } }

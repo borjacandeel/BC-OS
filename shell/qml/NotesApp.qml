@@ -102,7 +102,7 @@ AppWindow {
                     width: parent.width; height: 32; radius: 8
                     color: win.folder === modelData.k ? Theme.tileFill : fm.containsMouse ? Qt.rgba(0.5, 0.5, 0.5, 0.08) : Theme.clear
                     Behavior on color { ColorAnimation { duration: Theme.tFast } }
-                    Icon { x: 9; anchors.verticalCenter: parent.verticalCenter; name: modelData.i; size: 16; color: win.active ? win.amber : Theme.textSecondary }
+                    Icon { x: 9; anchors.verticalCenter: parent.verticalCenter; name: modelData.i; size: 16; color: win.active ? win.amber : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
                     Text { x: 34; anchors.verticalCenter: parent.verticalCenter; text: modelData.t; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; width: parent.width - 34 - fc.implicitWidth - 16; elide: Text.ElideRight }
                     Text { id: fc; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData.n; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                     MouseArea { id: fm; anchors.fill: parent; hoverEnabled: true; onClicked: win.pick(modelData.k) }
@@ -148,7 +148,7 @@ AppWindow {
                 MouseArea { anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton
                             onClicked: (m) => { if (m.button === Qt.RightButton && win.folder === "eliminadas") Notes.restore(modelData.id); else win.open(modelData.id) } }
             }
-            EmptyState { visible: noteList.count === 0; anchors.centerIn: parent; k: 0.8; icon: noteList.keyed.was === "notas" ? "document-edit-symbolic" : "user-trash-symbolic"
+            EmptyState { shown: noteList.count === 0; anchors.centerIn: parent; k: 0.8; icon: noteList.keyed.was === "notas" ? "document-edit-symbolic" : "user-trash-symbolic"
                    title: noteList.keyed.was === "notas" ? qsTr("No hay notas") : qsTr("No hay notas eliminadas") }
         }
     }
@@ -176,7 +176,7 @@ AppWindow {
             textFormat: TextEdit.RichText
             onTextChanged: if (!win.loading && activeFocus) { win.dirty = true; autosave.restart() }
         }
-        EmptyState { visible: win.shown === ""; x: (flick.width - width) / 2; y: (flick.height - height) / 2 - 20; icon: "document-edit-symbolic"; title: qsTr("Ninguna nota seleccionada") }
+        EmptyState { shown: win.shown === ""; x: (flick.width - width) / 2; y: (flick.height - height) / 2 - 20; icon: "document-edit-symbolic"; title: qsTr("Ninguna nota seleccionada") }
         // Resaltado amarillo de las coincidencias de la búsqueda (como macOS); la actual da un pequeño salto
         Repeater {
             model: find.matches
@@ -315,7 +315,7 @@ AppWindow {
                   Text { text: qsTr("Buscando…"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 13 } }
             Text { visible: win.dictState !== "busy"; opacity: visible ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
                    width: parent.width; wrapMode: Text.Wrap; lineHeight: 1.15
-                   color: win.dictState === "ok" ? Theme.textPrimary : Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 13
+                   color: win.dictState === "ok" ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 13
                    text: win.dictState === "ok" ? win.dictText : win.dictState === "error" ? qsTr("No se pudo consultar el diccionario (sin conexión).")
                          : qsTr("No hay ninguna definición para «%1».").arg(win.dictWord) }
             Line { width: parent.width; color: Theme.separator }

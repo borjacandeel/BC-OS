@@ -155,7 +155,7 @@ AppWindow {
             width: content.width; height: 34; radius: 8
             color: selected ? Theme.accent : cm.containsMouse ? Theme.tileFill : Theme.off(Theme.tileFill)
             Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
-            Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: ch.label; color: ch.selected ? "white" : Theme.textPrimary
+            Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: ch.label; color: ch.selected ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } }
                    font.family: Theme.fontFamily; font.pixelSize: 13 }
             MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; onClicked: ch.picked() }
             KeyFocus { role: Accessible.RadioButton; on: ch.selected; name: ch.label; onPress: ch.picked() }
@@ -200,16 +200,16 @@ AppWindow {
                         color: sel ? Theme.accentSelected : dm.containsMouse && usable ? Theme.tileFill : Theme.off(Theme.tileFill)
                         border.width: 2; border.color: sel ? Theme.accent : Theme.off(Theme.accent)
                         Behavior on color { ColorAnimation { duration: Theme.tFast } } Behavior on border.color { ColorAnimation { duration: Theme.tFast } }
-                        opacity: usable ? 1 : 0.45
+                        opacity: usable ? 1 : 0.45; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                         Image { anchors.horizontalCenter: parent.horizontalCenter; y: 14; width: 64; height: 64; sourceSize: Qt.size(128, 128)
                                 source: Quick.mini(Quick.iconPath(modelData.removable ? "drive-removable-media-usb" : "drive-harddisk") || Quick.iconPath("drive-harddisk")) }
                         Column { anchors.horizontalCenter: parent.horizontalCenter; y: 86; spacing: 2
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.model; color: sel ? "white" : Theme.textPrimary; font.family: Theme.fontFamily
+                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.model; color: sel ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily
                                    font.pixelSize: 13; font.weight: Font.DemiBold; width: 136; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight }
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; color: sel ? Qt.rgba(1, 1, 1, 0.85) : Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11
+                            Text { anchors.horizontalCenter: parent.horizontalCenter; color: sel ? Qt.rgba(1, 1, 1, 0.85) : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 11
                                    text: modelData.inUse ? qsTr("En uso (arranque)") : (modelData.tooSmall ? qsTr("Demasiado pequeño") : modelData.sizeText + " · " + modelData.name) }
                             Text { anchors.horizontalCenter: parent.horizontalCenter; visible: usable; font.family: Theme.fontFamily; font.pixelSize: 11
-                                   font.weight: modelData.windows ? Font.DemiBold : Font.Normal; color: sel ? "white" : (modelData.windows ? Theme.orange : Theme.textSecondary)
+                                   font.weight: modelData.windows ? Font.DemiBold : Font.Normal; color: sel ? "white" : (modelData.windows ? Theme.orange : Theme.textSecondary); Behavior on color { ColorAnimation { duration: Theme.tPress } }
                                    text: modelData.windows ? qsTr("Contiene Windows") : (modelData.hasData ? qsTr("Con datos") : qsTr("Vacío")) }
                         }
                         MouseArea { id: dm; anchors.fill: parent; hoverEnabled: true; enabled: parent.usable
@@ -225,7 +225,7 @@ AppWindow {
                 Text { id: encT; x: 12; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 80; wrapMode: Text.Wrap
                        text: qsTr("Cifrar el disco (como FileVault; pide la contraseña al arrancar)"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
                 Rectangle { id: encSw; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
-                            width: 38; height: 22; radius: 11; color: win.encrypt ? Theme.accent : (Theme.lightUi ? Qt.rgba(0, 0, 0, 0.12) : Qt.rgba(1, 1, 1, 0.22))
+                            width: 38; height: 22; radius: 11; color: win.encrypt ? Theme.accent : Theme.tone(Qt.rgba(1, 1, 1, 0.22), Qt.rgba(0, 0, 0, 0.12))
                             Behavior on color { ColorAnimation { duration: Theme.tFast } }
                             Rectangle { y: 2; x: win.encrypt ? parent.width - width - 2 : 2; width: 18; height: 18; radius: 9; color: "white"
                                         Behavior on x { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } } }
@@ -321,7 +321,7 @@ AppWindow {
             Rectangle {
                 visible: go.seen === "va"
                 anchors.horizontalCenter: parent.horizontalCenter; width: Math.min(parent.width, 380); height: 6; radius: 3
-                color: Theme.lightUi ? Qt.rgba(0, 0, 0, 0.10) : Qt.rgba(1, 1, 1, 0.14)
+                color: Theme.tone(Qt.rgba(1, 1, 1, 0.14), Qt.rgba(0, 0, 0, 0.10))
                 Rectangle { width: parent.width * Installer.progress / 100; height: parent.height; radius: 3; color: Theme.accent
                             Behavior on width { NumberAnimation { duration: Theme.tSlower; easing: Theme.springSmooth } } }
             }

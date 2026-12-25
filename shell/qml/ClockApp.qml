@@ -15,8 +15,8 @@ AppWindow {
     property string drawn: tab
     onTabChanged: if (drawn !== tab) { const o = ["mundial", "cronometro", "temporizador"]; pageSw.run(o.indexOf(tab) > o.indexOf(drawn) ? 1 : -1) }
     Swap { id: pageSw; target: page; shift: 20; onSwap: win.drawn = win.tab }
-    readonly property color go: Theme.dark ? Theme.green : "#168035"          // en claro, el verde del sistema no se lee sobre blanco
-    readonly property color wait: Theme.dark ? Theme.orange : "#C46A00"
+    readonly property color go: Theme.tone(Theme.green, "#168035")          // en claro, el verde del sistema no se lee sobre blanco
+    readonly property color wait: Theme.tone(Theme.orange, "#C46A00")
     // Hora fija (--fixed-time) para capturas; si no, la actual
     function nowMs() { return AppConfig.fixedTime !== "" ? new Date(AppConfig.fixedTime).getTime() + (Date.now() - started) : Date.now() }
     readonly property double started: Date.now()
@@ -141,6 +141,7 @@ AppWindow {
         Item {
             anchors.fill: parent
             rotation: dial.s * 6
+            Behavior on rotation { RotationAnimation { duration: Theme.d(260); direction: RotationAnimation.Shortest; easing.type: Easing.OutBack; easing.overshoot: 1.2 } }   // tic con muelle, sin saltar
             Rectangle { x: parent.width / 2 - width / 2; y: parent.height * 0.08; width: Math.max(1, dial.size * 0.012); height: parent.height * 0.52; radius: width / 2
                         color: Theme.orange; antialiasing: true }
         }
@@ -187,7 +188,7 @@ AppWindow {
         property bool filled: false
         signal clicked()
         width: 86; height: 86; radius: 43
-        color: filled ? Qt.rgba(tint.r, tint.g, tint.b, Theme.dark ? 0.28 : 0.18) : Theme.tone(Qt.rgba(1, 1, 1, 0.10), Qt.rgba(0, 0, 0, 0.06))
+        color: filled ? Qt.rgba(tint.r, tint.g, tint.b, Theme.mix(0.28, 0.18)) : Theme.tone(Qt.rgba(1, 1, 1, 0.10), Qt.rgba(0, 0, 0, 0.06))
         Behavior on color { ColorAnimation { duration: Theme.tBase } }
         scale: rbm.pressed ? 0.94 : 1
         Behavior on scale { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
@@ -303,7 +304,7 @@ AppWindow {
                 anchors.horizontalCenter: parent.horizontalCenter; y: 30
                 width: Math.min(300, parent.height - 160); height: width
                 property real frac: win.tTotal > 0 ? timerPage.rest / win.tTotal : 0
-                property color track: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.07)
+                property color track: Theme.tone(Qt.rgba(1, 1, 1, 0.10), Qt.rgba(0, 0, 0, 0.07))
                 onFracChanged: requestPaint(); onTrackChanged: requestPaint()
                 onPaint: {
                     const c = getContext("2d"), r = width / 2 - 8; c.reset(); c.lineWidth = 9; c.lineCap = "round"
@@ -338,8 +339,8 @@ AppWindow {
                 model: win.catalog.filter(c => !win.cities.some(x => x.z === c.z))
                 delegate: Rectangle {
                     required property var modelData
-                    width: cityList.width; height: 26; radius: 6; color: chm.containsMouse ? Theme.accent : "transparent"
-                    Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: modelData.n; color: chm.containsMouse ? "white" : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
+                    width: cityList.width; height: 26; radius: 6; color: chm.containsMouse ? Theme.accent : Theme.off(Theme.accent); Behavior on color { ColorAnimation { duration: Theme.tPress } }
+                    Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: modelData.n; color: chm.containsMouse ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 13 }
                     MouseArea { id: chm; anchors.fill: parent; hoverEnabled: true; onClicked: { win.addCity(modelData); cityPop.hide() } }
                 }
             }

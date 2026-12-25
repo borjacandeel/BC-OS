@@ -60,7 +60,7 @@ Item {
     }
     // El recuadro de la elegida corre de un icono a otro
     Rectangle {
-        x: px(18) + sw.index * sw.cell + (sw.cell - width) / 2; y: line.y + px(6); width: px(124); height: px(124); radius: px(26); color: Qt.rgba(0, 0, 0, Theme.dark ? 0.30 : 0.16)
+        x: px(18) + sw.index * sw.cell + (sw.cell - width) / 2; y: line.y + px(6); width: px(124); height: px(124); radius: px(26); color: Qt.rgba(0, 0, 0, Theme.mix(0.30, 0.16))
         Behavior on x { enabled: UiState.switcherOpen && sw.opacity > 0; NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
     }
     Row {

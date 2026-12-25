@@ -35,7 +35,7 @@ Rectangle {
     }
     component T: Text { color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; elide: Text.ElideRight }
     width: parent ? parent.width : 600; height: Math.round(box.height)
-    radius: 14; color: alone ? Theme.clear : Theme.dark ? Qt.rgba(1, 1, 1, 0.055) : "white"; border.width: alone ? 0 : 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(0, 0, 0, 0.07)
+    radius: 14; color: alone ? Theme.clear : Theme.tone(Qt.rgba(1, 1, 1, 0.055), "white"); border.width: alone ? 0 : 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.07), Qt.rgba(0, 0, 0, 0.07))
     clip: grow.running
     Behavior on height { enabled: c.shown && c.ready2; NumberAnimation { id: grow; duration: Theme.tSlow; easing: Theme.springSmooth } }
     property bool ready2: false
@@ -135,7 +135,7 @@ Rectangle {
                 Line { width: parent.width }
                 Item { width: parent.width; height: 18
                        T { anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 12; color: Theme.textSecondary; text: qsTr("%n adjunto(s)", "", (c.m.files || []).length) + " · " + c.size((c.m.files || []).reduce((s, f) => s + f.size, 0)) }
-                       T { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 12; font.weight: Font.Medium; color: Theme.accentText; text: (c.m.files || []).length > 1 ? qsTr("Guardar todos") : qsTr("Guardar"); opacity: svM.pressed ? 0.6 : 1; MouseArea { id: svM; anchors.fill: parent; anchors.margins: -6; onClicked: c.act("saveAll") } } }
+                       T { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 12; font.weight: Font.Medium; color: Theme.accentText; text: (c.m.files || []).length > 1 ? qsTr("Guardar todos") : qsTr("Guardar"); opacity: svM.pressed ? 0.6 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } MouseArea { id: svM; anchors.fill: parent; anchors.margins: -6; onClicked: c.act("saveAll") } } }
                 Flow {
                     width: parent.width; spacing: 10
                     Repeater {

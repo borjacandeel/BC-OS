@@ -136,7 +136,7 @@ AppWindow {
                             text: row.modelData ? win.cell(row.modelData, modelData.k) : ""
                             horizontalAlignment: modelData.k === "name" || modelData.k === "user" ? Text.AlignLeft : Text.AlignRight
                             rightPadding: 12
-                            color: row.modelData && row.modelData.pid === win.selPid ? "white" : (modelData.k === "name" ? Theme.textPrimary : Theme.textSecondary)
+                            color: row.modelData && row.modelData.pid === win.selPid ? "white" : (modelData.k === "name" ? Theme.textPrimary : Theme.textSecondary); Behavior on color { ColorAnimation { duration: Theme.tPress } }
                             font.family: Theme.fontFamily; font.pixelSize: 12
                             Component.onCompleted: if (modelData.k !== "name" && modelData.k !== "user") Theme.tabular(this)
                         }

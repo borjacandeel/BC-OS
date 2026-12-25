@@ -41,7 +41,7 @@ Item {
         property string tip
         default property alias glyph: g.data
         width: sp.px(44); height: sp.px(40); radius: sp.px(10)
-        color: sp.mode === m ? Qt.rgba(1, 1, 1, Theme.dark ? 0.22 : 0.55) : Qt.rgba(1, 1, 1, ma.pressed ? 0.16 : ma.containsMouse ? 0.10 : 0)
+        color: sp.mode === m ? Qt.rgba(1, 1, 1, Theme.mix(0.22, 0.55)) : Qt.rgba(1, 1, 1, ma.pressed ? 0.16 : ma.containsMouse ? 0.10 : 0)
         Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
         Item { id: g; anchors.centerIn: parent; width: sp.px(24); height: sp.px(18) }
         MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; onClicked: sp.mode = mb.m; onDoubleClicked: { sp.mode = mb.m; sp.go() } }
@@ -129,9 +129,9 @@ Item {
                     model: [{ k: "escritorio", t: qsTr("Escritorio") }, { k: "documentos", t: qsTr("Documentos") }, { k: "imagenes", t: qsTr("Imágenes") }, { k: "portapapeles", t: qsTr("Portapapeles") }]
                     Rectangle {
                         required property var modelData
-                        width: oc.width; height: sp.px(26); radius: sp.px(6); color: wm.containsMouse ? Theme.accent : "transparent"
+                        width: oc.width; height: sp.px(26); radius: sp.px(6); color: wm.containsMouse ? Theme.accent : Theme.off(Theme.accent); Behavior on color { ColorAnimation { duration: Theme.tPress } }
                         Text { x: sp.px(8); anchors.verticalCenter: parent.verticalCenter; text: (sp.where === modelData.k ? "✓  " : "     ") + modelData.t
-                               color: wm.containsMouse ? "white" : Theme.label; font.family: Theme.font; font.pixelSize: sp.px(13) }
+                               color: wm.containsMouse ? "white" : Theme.label; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.font; font.pixelSize: sp.px(13) }
                         MouseArea { id: wm; anchors.fill: parent; hoverEnabled: true; onClicked: { if (Quick.setCapturePref(modelData.k)) sp.where = modelData.k } }
                     }
                 }
@@ -141,9 +141,9 @@ Item {
                     model: [{ k: 0, t: qsTr("Ninguno") }, { k: 5, t: qsTr("5 segundos") }, { k: 10, t: qsTr("10 segundos") }]
                     Rectangle {
                         required property var modelData
-                        width: oc.width; height: sp.px(26); radius: sp.px(6); color: tm.containsMouse ? Theme.accent : "transparent"
+                        width: oc.width; height: sp.px(26); radius: sp.px(6); color: tm.containsMouse ? Theme.accent : Theme.off(Theme.accent); Behavior on color { ColorAnimation { duration: Theme.tPress } }
                         Text { x: sp.px(8); anchors.verticalCenter: parent.verticalCenter; text: (sp.timer === modelData.k ? "✓  " : "     ") + modelData.t
-                               color: tm.containsMouse ? "white" : Theme.label; font.family: Theme.font; font.pixelSize: sp.px(13) }
+                               color: tm.containsMouse ? "white" : Theme.label; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.font; font.pixelSize: sp.px(13) }
                         MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; onClicked: sp.timer = modelData.k }
                     }
                 }

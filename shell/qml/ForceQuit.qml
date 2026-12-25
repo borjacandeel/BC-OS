@@ -84,13 +84,13 @@ Item {
             Row {
                 anchors.right: parent.right; spacing: px(8)
                 Rectangle {
-                    width: px(96); height: px(28); radius: height / 2; color: Theme.dark ? Qt.rgba(1, 1, 1, cma.pressed ? 0.28 : cma.containsMouse ? 0.2 : 0.12) : Qt.rgba(0, 0, 0, cma.pressed ? 0.18 : cma.containsMouse ? 0.12 : 0.07)
+                    width: px(96); height: px(28); radius: height / 2; color: Theme.tone(Qt.rgba(1, 1, 1, cma.pressed ? 0.28 : cma.containsMouse ? 0.2 : 0.12), Qt.rgba(0, 0, 0, cma.pressed ? 0.18 : cma.containsMouse ? 0.12 : 0.07))
                     Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
                     Text { anchors.centerIn: parent; text: qsTr("Cancelar"); color: Theme.label; font.family: Theme.font; font.pixelSize: px(13) }
                     MouseArea { id: cma; anchors.fill: parent; hoverEnabled: true; onClicked: UiState.forceQuitOpen = false }
                 }
                 Rectangle {
-                    width: px(120); height: px(28); radius: height / 2; opacity: fq.apps.length ? 1 : 0.4
+                    width: px(120); height: px(28); radius: height / 2; opacity: fq.apps.length ? 1 : 0.4; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                     color: qma.pressed ? Theme.accentSelected : qma.containsMouse ? Qt.lighter(Theme.accent, 1.12) : Theme.accent
                     Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
                     Text { anchors.centerIn: parent; text: qsTr("Forzar salida"); color: "white"; font.family: Theme.font; font.pixelSize: px(13); font.weight: Font.DemiBold }

@@ -27,7 +27,7 @@ Rectangle {
     Text { x: 51; y: 9; width: parent.width - x - 12; elide: Text.ElideMiddle; text: a.f.name || ""; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium }
     Text { x: 51; y: 27; text: a.label; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
     MouseArea { id: am; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: (m) => a.pressed(m.button); onDoubleClicked: a.opened() }
-    Rectangle { visible: a.removable; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: -5; width: 18; height: 18; radius: 9; color: Theme.dark ? "#5A5A5E" : "#8E8E93"; opacity: am.containsMouse || rm.containsMouse ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+    Rectangle { visible: a.removable; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: -5; width: 18; height: 18; radius: 9; color: Theme.tone("#5A5A5E", "#8E8E93"); opacity: am.containsMouse || rm.containsMouse ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                 Icon { anchors.centerIn: parent; name: "window-close-symbolic"; size: 9; color: "white" } MouseArea { id: rm; anchors.fill: parent; hoverEnabled: true; onClicked: a.removed() } }
     KeyFocus { name: a.f.name || ""; onPress: a.opened() }
     Connections { target: Mail; enabled: a.mid > 0; function onFileProgress(id, s, d) { if (id === a.mid && s === a.f.s) a.done = d } function onFileReady(id, s, p, ok) { if (id === a.mid && s === a.f.s && s !== "") { a.done = -1; if (ok && a.f.kind === "image") a.path = p } } }

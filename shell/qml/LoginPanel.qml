@@ -133,7 +133,7 @@ Item {
                     Icon { anchors.centerIn: parent; name: Icons.next; size: 18; color: Qt.rgba(1, 1, 1, 0.7); opacity: 1 - icoA.opacity; visible: opacity > 0 }
                 }
                 Spinner { anchors.centerIn: parent; opacity: root.busy ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
-                          size: 18; color: pw.text.length > 0 ? Theme.midnight : Qt.rgba(1, 1, 1, 0.8) }
+                          size: 18; color: pw.text.length > 0 ? Theme.midnight : Qt.rgba(1, 1, 1, 0.8); Behavior on color { ColorAnimation { duration: Theme.tPress } } }
                 MouseArea {
                     id: goMa
                     anchors.fill: parent; hoverEnabled: true
@@ -153,7 +153,7 @@ Item {
             readonly property string tip: qsTr("Pista: %1").arg(root.passwordHint)
             Binding on err { when: root.message !== "" || root.showHint; value: root.message !== ""; restoreMode: Binding.RestoreNone }
             text: err ? root.said : tip
-            color: err ? "#FF8D86" : Qt.rgba(1, 1, 1, 0.8)
+            color: err ? "#FF8D86" : Qt.rgba(1, 1, 1, 0.8); Behavior on color { ColorAnimation { duration: Theme.tPress } }
             font.family: Theme.fontFamily
             font.pixelSize: 14
             opacity: root.message !== "" || root.showHint ? 1 : 0

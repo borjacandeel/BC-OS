@@ -10,7 +10,7 @@ Rectangle {
     property bool on: false
     signal clicked()
     implicitWidth: r.width + (text !== "" ? 24 : 14); implicitHeight: 28; radius: 14
-    opacity: enabled ? 1 : 0.4
+    opacity: enabled ? 1 : 0.4; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
     color: primary ? (m.pressed ? Qt.darker(Theme.accent, 1.15) : Theme.accent) : on ? Qt.rgba(1, 1, 1, 0.24) : m.pressed ? Qt.rgba(1, 1, 1, 0.22) : m.containsMouse ? Qt.rgba(1, 1, 1, 0.14) : Theme.clear
     Behavior on color { ColorAnimation { duration: Theme.dur(Theme.durHover) } }
     Row {

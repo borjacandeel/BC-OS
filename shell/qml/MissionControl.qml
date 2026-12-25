@@ -330,7 +330,7 @@ Item {
         }
     }
     Text {
-        opacity: mc.wins.length === 0 ? Math.max(0, 2 * mc.t - 1) : 0; visible: opacity > 0
+        opacity: mc.wins.length === 0 ? Math.max(0, 2 * mc.t - 1) : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } visible: opacity > 0
         anchors.centerIn: parent; text: qsTr("No hay ventanas en este escritorio"); color: Qt.rgba(1, 1, 1, 0.8)
         font.family: Theme.font; font.pixelSize: px(16)
     }

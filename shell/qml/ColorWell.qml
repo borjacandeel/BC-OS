@@ -9,7 +9,7 @@ Rectangle {
     signal picked(color value)
     function openPicker() { pop.show(well) }
     width: 44; height: 24; radius: 8
-    color: Theme.lightUi ? "white" : Qt.rgba(1, 1, 1, 0.12)
+    color: Theme.tone(Qt.rgba(1, 1, 1, 0.12), "white")
     border.width: pop.open ? 2 : 1
     border.color: pop.open ? Theme.accent : Qt.rgba(0, 0, 0, 0.2)
     Behavior on border.color { ColorAnimation { duration: Theme.tFast } }

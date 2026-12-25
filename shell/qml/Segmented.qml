@@ -42,8 +42,8 @@ Rectangle {
                 readonly property real natural: Math.max(s.minSeg, modelData.icon ? 38 : t.implicitWidth + 28)
                 width: s.equal ? s.widest : natural; height: row.height
                 Text { id: t; visible: !seg.modelData.icon; anchors.centerIn: parent; text: seg.modelData.t || ""; color: s.ink
-                       font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Medium; opacity: ma.pressed ? 0.6 : 1 }
-                Icon { visible: !!seg.modelData.icon; anchors.centerIn: parent; name: seg.modelData.icon || ""; size: 16; color: s.ink; opacity: ma.pressed ? 0.6 : 1 }
+                       font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Medium; opacity: ma.pressed ? 0.6 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
+                Icon { visible: !!seg.modelData.icon; anchors.centerIn: parent; name: seg.modelData.icon || ""; size: 16; color: s.ink; opacity: ma.pressed ? 0.6 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
                 MouseArea { id: ma; anchors.fill: parent; onClicked: s.picked(seg.modelData.k) }
                 KeyFocus { tab: false; role: Accessible.RadioButton; on: s.idx === seg.index; name: seg.modelData.t || ""; onPress: s.picked(seg.modelData.k) }
             }

@@ -72,28 +72,32 @@ Item {
     }
 
     // ---- Reloj ----
+    // Las manecillas se quedan y solo giran (antes se rehacían las seis cada segundo); el segundero, con un tic suave
     Repeater {
         // Orden: sombras (8 hacia abajo, negro al 14 %), horaria, minutero, buje y segundero
-        model: li.key === "bc-clock" ? [
-            { a: ((li.now.getHours() % 12) + li.now.getMinutes() / 60) * 30, l: m.clockHourLen, t: m.clockHourW, c: Qt.rgba(0, 0, 0, 0.14), tail: 0, dy: 8 },
-            { a: (li.now.getMinutes() + li.now.getSeconds() / 60) * 6, l: m.clockMinLen, t: m.clockMinW, c: Qt.rgba(0, 0, 0, 0.14), tail: 0, dy: 8 },
-            { a: ((li.now.getHours() % 12) + li.now.getMinutes() / 60) * 30, l: m.clockHourLen, t: m.clockHourW, c: m.clockHandColor, tail: 0 },
-            { a: (li.now.getMinutes() + li.now.getSeconds() / 60) * 6, l: m.clockMinLen, t: m.clockMinW, c: m.clockHandColor, tail: 0 },
-            { a: 0, l: 0, t: 0, c: "transparent", tail: 0, hub: true },
-            { a: li.now.getSeconds() * 6, l: m.clockSecLen, t: m.clockSecW, c: m.clockSecColor, tail: m.clockSecTail }
-        ].filter((h, i) => i < 5 || li.width >= 48) : []
+        model: li.key !== "bc-clock" ? 0 : li.width >= 48 ? 6 : 5
         Item {
-            required property var modelData
+            id: hand
+            required property int index
+            readonly property bool shade: index < 2
+            readonly property bool sec: index === 5
+            readonly property bool hour: index === 0 || index === 2
+            readonly property real len: sec ? m.clockSecLen : hour ? m.clockHourLen : m.clockMinLen
             width: li.width; height: li.height
-            y: li.u * (modelData.dy || 0)
+            y: shade ? li.u * 8 : 0
             // Buje oscuro bajo el segundero
-            Rectangle { visible: !!modelData.hub; x: li.u * (m.clockCX - 24); y: li.u * (m.clockCY - 24); width: li.u * 48; height: width; radius: width / 2; color: m.clockHandColor }
+            Rectangle { visible: hand.index === 4; x: li.u * (m.clockCX - 24); y: li.u * (m.clockCY - 24); width: li.u * 48; height: width; radius: width / 2; color: m.clockHandColor }
             // Gira alrededor del centro de la esfera (puede no ser el centro del icono)
-            transform: Rotation { origin.x: li.u * m.clockCX; origin.y: li.u * m.clockCY; angle: modelData.a }
+            transform: Rotation {
+                origin.x: li.u * m.clockCX; origin.y: li.u * m.clockCY
+                angle: hand.sec ? li.now.getSeconds() * 6 : hand.hour ? ((li.now.getHours() % 12) + li.now.getMinutes() / 60) * 30 : (li.now.getMinutes() + li.now.getSeconds() / 60) * 6
+                Behavior on angle { enabled: hand.sec; RotationAnimation { duration: Theme.d(260); direction: RotationAnimation.Shortest; easing.type: Easing.OutBack; easing.overshoot: 1.2 } }
+            }
             Rectangle {
-                x: li.u * m.clockCX - width / 2; y: li.u * (m.clockCY - modelData.l)
-                width: Math.max(1, li.u * modelData.t); height: li.u * (modelData.l + modelData.tail); radius: width / 2
-                color: modelData.c; antialiasing: true
+                visible: hand.index !== 4
+                x: li.u * m.clockCX - width / 2; y: li.u * (m.clockCY - hand.len)
+                width: Math.max(1, li.u * (hand.sec ? m.clockSecW : hand.hour ? m.clockHourW : m.clockMinW)); height: li.u * (hand.len + (hand.sec ? m.clockSecTail : 0)); radius: width / 2
+                color: hand.shade ? Qt.rgba(0, 0, 0, 0.14) : hand.sec ? m.clockSecColor : m.clockHandColor; antialiasing: true
             }
         }
     }

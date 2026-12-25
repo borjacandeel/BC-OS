@@ -13,6 +13,7 @@
 #include <QLocale>
 #include <QStorageInfo>
 #include <QMutex>
+#include "textgamma.h"
 #include "revision.h"
 #include "peek.h"
 #include "camera.h"
@@ -78,6 +79,7 @@
 #include "shadowframe.h"
 #include "renderengine.h"
 #include "burstmouse.h"
+#include "pasofijo.h"
 #include "espera.h"
 #include "miniprovider.h"
 #include "mpris.h"
@@ -114,6 +116,7 @@ int main(int argc, char *argv[]) {
     // BC Adaptive Renderer: backend de Qt Quick (vulkan → opengl → software) antes de crear ventanas
     RenderEngine::configureBackend();
     QGuiApplication app(argc, argv);
+    plainText();
     if (!platformTheme.isEmpty()) qputenv("QT_QPA_PLATFORMTHEME", platformTheme);
     fase("qt");
     app.setApplicationName("bc-shell");
@@ -497,6 +500,21 @@ int main(int argc, char *argv[]) {
                 }
                 if (++*count >= n) { tick->stop(); app.exit(0); }
             });
+            if (PasoFijo::on()) {
+                auto *clock = new PasoFijo(&app); auto *next = new QTimer(&app);
+                QObject::connect(next, &QTimer::timeout, &app, [&, clock, next, mouse, count, n] {
+                    if (mouse) mouse->step(qRound64(*count * 1000.0 / 60));
+                    clock->step();
+                    QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
+                    // BC_BURST_SCOPE: solo esa superficie del panel (la compuesta tarda diez veces más)
+                    QImage img; const QString scope = qEnvironmentVariable("BC_BURST_SCOPE");
+                    if (scope.isEmpty()) img = grabComposite();
+                    else if (QQuickWindow *q = BurstMouse::scoped(scope)) { if (q->isVisible()) img = q->grabWindow(); else { img = QImage(q->size() * q->devicePixelRatio(), QImage::Format_RGB32); img.fill(Qt::black); } }
+                    if (!clock->write(img) || ++*count >= n || (mouse && mouse->toured())) { next->stop(); app.exit(0); }
+                });
+                next->start(0);
+                return;
+            }
             if (closing) {
                 QTimer::singleShot(int(1200 * slow), &app, [&, t, tick, prop] {
                     QQmlExpression off(QQmlEngine::contextForObject(win), win, "UiState." + prop + " = false");

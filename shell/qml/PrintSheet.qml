@@ -78,8 +78,8 @@ FileSheet {
         property bool on: false
         property string name
         signal toggled(bool v)
-        width: 38; height: 22; radius: 11; anchors.verticalCenter: parent ? parent.verticalCenter : undefined; opacity: enabled ? 1 : 0.38
-        color: on ? Theme.accent : (Theme.lightUi ? Qt.rgba(0, 0, 0, 0.12) : Qt.rgba(1, 1, 1, 0.22))
+        width: 38; height: 22; radius: 11; anchors.verticalCenter: parent ? parent.verticalCenter : undefined; opacity: enabled ? 1 : 0.38; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+        color: on ? Theme.accent : Theme.tone(Qt.rgba(1, 1, 1, 0.22), Qt.rgba(0, 0, 0, 0.12))
         Behavior on color { ColorAnimation { duration: Theme.tFast } }
         Rectangle { y: 2; x: tg.on ? tg.width - width - 2 : 2; width: 18; height: 18; radius: 9; color: "white"; Behavior on x { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } } }
         MouseArea { anchors.fill: parent; enabled: tg.enabled; onClicked: tg.toggled(!tg.on) }
@@ -161,7 +161,7 @@ FileSheet {
                 }
             }
             Desplegable { id: tail; open: now !== ""
-            Lbl { width: parent.width; leftPadding: 12; rightPadding: 12; wrapMode: Text.WordWrap; font.pixelSize: 12; color: ps.problem !== "" ? Theme.red : Theme.textSecondary
+            Lbl { width: parent.width; leftPadding: 12; rightPadding: 12; wrapMode: Text.WordWrap; font.pixelSize: 12; color: ps.problem !== "" ? Theme.red : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } }
                   Binding on text { when: tail.now !== ""; value: tail.now; restoreMode: Binding.RestoreNone } }
             readonly property string now: ps.problem !== "" ? ps.problem : ps.sending ? qsTr("Enviando a la impresora…") : !Printers.list.length ? qsTr("No hay ninguna impresora. Puedes guardarlo como PDF o añadir una en Ajustes ▸ Impresoras.") : "" }
         }

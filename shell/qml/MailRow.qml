@@ -65,9 +65,9 @@ Item {
         Rectangle { visible: li.dx !== 0; x: 8; y: 1; width: parent.width - 17; height: parent.height - 3; radius: 10; color: Theme.windowBg }
         Rectangle { x: 8; y: 1; width: parent.width - 17; height: parent.height - 3; radius: 10; color: li.lit ? Theme.accent : li.on ? Theme.fillPressed : ma.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.tFast } } }
         Line { x: tx.x; width: parent.width - x - 18; anchors.bottom: parent.bottom; anchors.bottomMargin: 0; opacity: li.on ? 0 : 0.7; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
-        Rectangle { x: 13; y: 14; width: 9; height: 9; radius: 5; color: li.lit ? "white" : Theme.blue; scale: li.r.unread ? 1 : 0; Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSnappy } } }
-        Icon { x: 12; y: 34; size: 12; opacity: li.r.answered || li.r.forwarded ? 1 : 0; name: li.r.answered ? "mail-reply-symbolic" : "mail-forward-symbolic"; color: li.ink2 }
-        Icon { x: 12; y: li.r.answered || li.r.forwarded ? 52 : 34; size: 12; visible: li.r.flag >= 0; name: "flag-fill-symbolic"; color: li.lit ? "white" : (li.flags[li.r.flag] || Theme.orange) }
+        Rectangle { x: 13; y: 14; width: 9; height: 9; radius: 5; color: li.lit ? "white" : Theme.blue; Behavior on color { ColorAnimation { duration: Theme.tPress } } scale: li.r.unread ? 1 : 0; Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSnappy } } }
+        Icon { x: 12; y: 34; size: 12; opacity: li.r.answered || li.r.forwarded ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } name: li.r.answered ? "mail-reply-symbolic" : "mail-forward-symbolic"; color: li.ink2 }
+        Icon { x: 12; y: li.r.answered || li.r.forwarded ? 52 : 34; size: 12; visible: li.r.flag >= 0; name: "flag-fill-symbolic"; color: li.lit ? "white" : (li.flags[li.r.flag] || Theme.orange); Behavior on color { ColorAnimation { duration: Theme.tPress } } }
         Face { id: av; visible: li.faces; x: 28; y: 11; size: 34; name: li.r.name || ""; mail: li.r.mail || "" }
         Column {
             id: tx
@@ -75,20 +75,20 @@ Item {
             Item {
                 width: parent.width; height: 17
                 T { id: who; text: li.r.who || ""; font.weight: Font.DemiBold; width: Math.min(implicitWidth, parent.width - meta.width - 8) }
-                Icon { anchors.left: who.right; anchors.leftMargin: 4; anchors.verticalCenter: who.verticalCenter; size: 11; visible: !!li.r.vip; name: "starred-fill-symbolic"; color: li.lit ? "white" : "#F5B400" }
+                Icon { anchors.left: who.right; anchors.leftMargin: 4; anchors.verticalCenter: who.verticalCenter; size: 11; visible: !!li.r.vip; name: "starred-fill-symbolic"; color: li.lit ? "white" : "#F5B400"; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
                 Row {
                     id: meta
                     anchors.right: parent.right; anchors.verticalCenter: who.verticalCenter; spacing: 5
                     Icon { visible: !!li.r.files; anchors.verticalCenter: parent.verticalCenter; name: "mail-attachment-symbolic"; size: 12; color: li.ink2 }
                     T { text: li.when(li.r.date || 0); font.pixelSize: 11; color: li.ink2; Component.onCompleted: Theme.tabular(this) }
-                    Rectangle { visible: li.r.count > 1; anchors.verticalCenter: parent.verticalCenter; width: Math.max(18, cn.implicitWidth + 9); height: 15; radius: 7.5; color: li.lit ? Qt.rgba(1, 1, 1, 0.24) : Theme.fillHover
+                    Rectangle { visible: li.r.count > 1; anchors.verticalCenter: parent.verticalCenter; width: Math.max(18, cn.implicitWidth + 9); height: 15; radius: 7.5; color: li.lit ? Qt.rgba(1, 1, 1, 0.24) : Theme.fillHover; Behavior on color { ColorAnimation { duration: Theme.tPress } }
                                 T { id: cn; anchors.centerIn: parent; text: li.r.count || ""; font.pixelSize: 10; font.weight: Font.DemiBold; color: li.ink2 } }
                 }
             }
             Item {
                 width: parent.width; height: 16
                 T { anchors.left: parent.left; width: parent.width - (tag.visible ? tag.width + 6 : 0); text: li.r.subject || qsTr("(sin asunto)"); font.pixelSize: 12 }
-                Rectangle { id: tag; visible: li.showBox && !!li.r.box; anchors.right: parent.right; y: 1; width: Math.min(96, tg.implicitWidth + 10); height: 14; radius: 4; color: li.lit ? Qt.rgba(1, 1, 1, 0.2) : Theme.toolFill
+                Rectangle { id: tag; visible: li.showBox && !!li.r.box; anchors.right: parent.right; y: 1; width: Math.min(96, tg.implicitWidth + 10); height: 14; radius: 4; color: li.lit ? Qt.rgba(1, 1, 1, 0.2) : Theme.toolFill; Behavior on color { ColorAnimation { duration: Theme.tPress } }
                             T { id: tg; anchors.centerIn: parent; width: Math.min(implicitWidth, 86); text: li.r.box || ""; font.pixelSize: 10; color: li.ink2 } }
             }
             T { width: parent.width; text: li.r.text || ""; font.pixelSize: 12; color: li.ink2; wrapMode: Text.Wrap; maximumLineCount: 2; lineHeight: 0.98 }

@@ -107,7 +107,7 @@ Column {
                 required property string modelData
                 width: 30; height: 18; radius: 6; color: modelData
                 border.width: cp.hex(cp.value) === modelData.toUpperCase() ? 2 : 1
-                border.color: cp.hex(cp.value) === modelData.toUpperCase() ? Theme.textPrimary : Qt.rgba(0, 0, 0, 0.2)
+                border.color: cp.hex(cp.value) === modelData.toUpperCase() ? Theme.textPrimary : Qt.rgba(0, 0, 0, 0.2); Behavior on border.color { ColorAnimation { duration: Theme.tFast } }
                 MouseArea { anchors.fill: parent; onClicked: { cp.value = parent.modelData; cp.picked(cp.value) } }
             }
         }
@@ -119,7 +119,7 @@ Column {
         Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Hex"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
         Rectangle {
             width: cp.width - 44 - 8 - 8 - 26 - 8 - 26; height: 24; radius: 6
-            color: Theme.lightUi ? "white" : Qt.rgba(1, 1, 1, 0.08)
+            color: Theme.tone(Qt.rgba(1, 1, 1, 0.08), "white")
             border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.11), Qt.rgba(0, 0, 0, 0.12))
             FieldInset { radius: parent.radius; focused: hexIn.activeFocus }
             TextInput {
@@ -135,7 +135,7 @@ Column {
         // Cuentagotas: congela la pantalla y abre la lupa de píxeles
         Rectangle {
             width: 26; height: 24; radius: 6; anchors.verticalCenter: parent.verticalCenter
-            color: dropMa.containsMouse ? Theme.tileFill : "transparent"
+            color: dropMa.containsMouse ? Theme.tileFill : Theme.off(Theme.tileFill); Behavior on color { ColorAnimation { duration: Theme.tPress } }
             Icon { anchors.centerIn: parent; name: "color-select-symbolic"; size: 15; color: Theme.textPrimary }
             MouseArea { id: dropMa; anchors.fill: parent; hoverEnabled: true; onClicked: Quick.capture("cuentagotas", "") }
             Tip { text: qsTr("Cuentagotas") }

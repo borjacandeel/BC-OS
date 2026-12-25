@@ -282,9 +282,9 @@ AppWindow {
                 height: Math.round(32 * t); clip: t < 1
                 Behavior on color { ColorAnimation { duration: Theme.tFast } }
                 color: win.dropItem === pl && !win.blink ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.28)
-                     : on ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.13) : Qt.rgba(0, 0, 0, 0.08)) : phov.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.14) : Theme.clear
+                     : on ? Theme.tone(Qt.rgba(1, 1, 1, 0.13), Qt.rgba(0, 0, 0, 0.08)) : phov.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.14) : Theme.clear
                 border.width: win.dropItem === pl ? 1.5 : 0; border.color: Theme.accent
-                Icon { visible: pl.dot === ""; x: 10; anchors.verticalCenter: parent.verticalCenter; name: pl.icon; size: 18; color: win.active ? pl.tint : Theme.textSecondary }
+                Icon { visible: pl.dot === ""; x: 10; anchors.verticalCenter: parent.verticalCenter; name: pl.icon; size: 18; color: win.active ? pl.tint : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
                 Rectangle { visible: pl.dot !== ""; x: 13; anchors.verticalCenter: parent.verticalCenter; width: 12; height: 12; radius: 6; color: pl.dot || "transparent" }
                 Text { x: 36; width: parent.width - 42 - (pl.ejectable ? 26 : 0); elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: pl.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Medium }
                 MouseArea { id: phov; anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton
@@ -357,16 +357,20 @@ AppWindow {
                         x: index * 36; width: 36; height: 34
                         required property var modelData; required property int index
                         Icon { anchors.centerIn: parent; name: modelData.name; size: 16; color: Theme.textPrimary; opacity: modelData.on ? 1 : 0.38; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
-                        Rectangle { z: -1; anchors.fill: parent; anchors.margins: 3; radius: height / 2; color: nvM.pressed ? Theme.fillPressed : Theme.fillHover; opacity: nvM.containsMouse && parent.modelData.on ? 1 : 0
+                        Rectangle { z: -1; anchors.fill: parent; anchors.margins: 3; radius: height / 2; color: nvM.pressed ? Theme.fillPressed : Theme.fillHover; Behavior on color { ColorAnimation { duration: Theme.tPress } } opacity: nvM.containsMouse && parent.modelData.on ? 1 : 0
                                     Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
                         MouseArea { id: nvM; anchors.fill: parent; hoverEnabled: true; enabled: modelData.on; onClicked: win.go(() => parent.modelData.act === 0 ? Files.back() : Files.forward()) }
                         Tip { text: modelData.act === 0 ? qsTr("Atrás") : qsTr("Adelante") }
                     }
                 }
             }
-            Text { anchors.verticalCenter: parent.verticalCenter; leftPadding: 8; text: win.recents ? qsTr("Recientes") : Files.inTrash ? qsTr("Papelera") : (Files.crumbs.length ? Files.crumbs[Files.crumbs.length - 1].name || qsTr("Inicio") : "")
-                   color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.Bold; elide: Text.ElideRight
-                   width: Math.max(40, Math.min(implicitWidth, win.width - 2 * win.sh - win.sideW - 73 - 30 - (win.width > 700 ? 280 : 225) - (searchBox.wide ? searchBox.width - 36 : 0))) }
+            Item {
+                anchors.verticalCenter: parent.verticalCenter; height: ttl.height; width: ttl.width + 8
+                TextFade { id: ttl; x: 8; align: Text.AlignLeft; elide: Text.ElideRight; height: implicitHeight
+                           text: win.recents ? qsTr("Recientes") : Files.inTrash ? qsTr("Papelera") : (Files.crumbs.length ? Files.crumbs[Files.crumbs.length - 1].name || qsTr("Inicio") : "")
+                           font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.Bold
+                           width: Math.max(32, Math.min(implicitWidth, win.width - 2 * win.sh - win.sideW - 81 - 30 - (win.width > 700 ? 280 : 225) - (searchBox.wide ? searchBox.width - 36 : 0))) }
+            }
         },
         Row {
             anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter; spacing: 8
@@ -421,8 +425,8 @@ AppWindow {
                 color: slupa.containsMouse && !wide ? Theme.fillHover : Theme.toolFill; border.width: 1; border.color: Theme.toolRim; clip: true
                 Behavior on color { ColorAnimation { duration: Theme.tFast } }
                 Behavior on width { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
-                Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 16; color: searchBox.wide ? Theme.textSecondary : Theme.textPrimary }
-                FieldInset { visible: searchBox.wide; radius: parent.radius; focused: search.activeFocus }   // hundido y anillo de foco, como macOS
+                Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: Icons.search; size: 16; color: searchBox.wide ? Theme.textSecondary : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+                FieldInset { on: searchBox.wide; radius: parent.radius; focused: search.activeFocus }   // hundido y anillo de foco, como macOS
                 TextInput {
                     cursorDelegate: TextCursor {}
                     id: search
@@ -432,7 +436,7 @@ AppWindow {
                     color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13
                     selectionColor: Theme.textSelection; selectedTextColor: color; clip: true
                     Keys.onEscapePressed: { Files.filter = ""; win.searchAll = false; fx.forceActiveFocus() }
-                    Text { x: 2; visible: !search.text && searchBox.wide; text: qsTr("Buscar"); color: Theme.textSecondary; font: search.font }
+                    Text { x: 2; visible: !search.text; opacity: searchBox.wide ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } text: qsTr("Buscar"); color: Theme.textSecondary; font: search.font }
                 }
                 MouseArea { id: slupa; anchors.fill: parent; hoverEnabled: true; visible: !searchBox.wide; onClicked: search.forceActiveFocus() }
                 Item {
@@ -590,7 +594,7 @@ AppWindow {
                         anchors.verticalCenter: parent.verticalCenter
                         width: st.implicitWidth + 16; height: 22; radius: 11; color: win.searchAll === modelData.all ? Theme.accent : Theme.tileFill
                         Behavior on color { ColorAnimation { duration: Theme.tFast } }
-                        Text { id: st; anchors.centerIn: parent; text: modelData.t; color: win.searchAll === modelData.all ? "white" : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                        Text { id: st; anchors.centerIn: parent; text: modelData.t; color: win.searchAll === modelData.all ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 12 }
                         MouseArea { anchors.fill: parent; onClicked: { win.searchAll = modelData.all; if (modelData.all) Quick.searchFiles(Files.filter) } }
                     }
                 }
@@ -672,7 +676,7 @@ AppWindow {
                         // Miniatura de las imágenes (como Finder), con borde blanco fino y sombra
                         Rectangle { visible: opacity > 0; opacity: thumb.opacity; anchors.centerIn: thumb; width: thumb.paintedWidth + 4; height: thumb.paintedHeight + 4; color: "white"; radius: 2
                                     border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.15) }
-                        Image { id: thumb; opacity: status === Image.Ready ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } anchors.horizontalCenter: parent.horizontalCenter; y: 9; width: 64; height: 58
+                        Image { id: thumb; opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } anchors.horizontalCenter: parent.horizontalCenter; y: 9; width: 64; height: 58
                                 fillMode: Image.PreserveAspectFit; asynchronous: true; sourceSize: Qt.size(64, 58)
                                 source: cell.kind === "imagen" ? Quick.mini(cell.filePath, "encaja") : "" }
                         DeskLabel { id: nm; anchors.horizontalCenter: parent.horizontalCenter; y: 78; maxW: grid.cellWidth - 8; pixelSize: 12; text: cell.name; selected: cell.on; plain: true; fill: Theme.accent; visible: rename.path !== cell.filePath }
@@ -713,7 +717,7 @@ AppWindow {
                                 x: { let s = 0; for (let i = 0; i < index; ++i) s += win.colW[i]; return s }
                                 width: win.colW[index]; height: 28; visible: width > 0; clip: true
                                 Text { x: hc.index ? 7 : 45; width: parent.width - x - (hc.on ? 20 : 4); anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight
-                                       text: hc.modelData.t; color: hc.on ? Theme.textPrimary : Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: hc.on ? Font.Bold : Font.Medium }
+                                       text: hc.modelData.t; color: hc.on ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: hc.on ? Font.Bold : Font.Medium }
                                 Icon { visible: opacity > 0; opacity: hc.on ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } Behavior on rotation { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
                                        anchors.right: parent.right; anchors.rightMargin: 5; anchors.verticalCenter: parent.verticalCenter; name: "pan-down-symbolic"; size: 12; color: Theme.textPrimary
                                        rotation: Files.sortDesc ? 0 : 180 }
@@ -1012,7 +1016,7 @@ AppWindow {
                     id: hollow
                     readonly property bool sifted: Files.filter !== "" || win.tagFilter !== ""
                     readonly property string dir: Files.path
-                    visible: Files.count === 0 && win.live !== ""
+                    shown: Files.count === 0 && win.live !== ""
                     anchors.centerIn: parent
                     icon: !Files.available ? "dialog-warning-symbolic" : win.tagFilter !== "" ? "tag-symbolic" : hollow.sifted ? Icons.search : Files.inTrash ? "user-trash-symbolic"
                         : hollow.dir === Files.placePath("downloads") ? "folder-download-symbolic" : hollow.dir === Files.placePath("music") ? "folder-music-symbolic"
@@ -1063,23 +1067,32 @@ AppWindow {
                                 id: pathFade }
                     Row {
                         id: crumbRow
-                        x: Math.min(12, parent.width - width - 12); height: 28; spacing: 5
+                        x: Math.min(12, parent.width - width - 7); height: 28
                         Behavior on x { enabled: win.ready && !win.resizing; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
+                        // Cada tramo se despliega al entrar y se pliega al salir; los que siguen no se tocan
+                        Keyed { id: kCr; key: "k"; list: pathRow.parts.map((p, i) => Object.assign({ k: i + ":" + (p.path || p.file || p.name) }, p)); linger: Theme.tBase }
                         Repeater {
-                            model: pathRow.parts
-                            Row {
+                            model: kCr.model
+                            Item {
                                 id: crumb
-                                required property var modelData
+                                required property string k
                                 required property int index
+                                required property bool out
+                                readonly property var modelData: kCr.map[k]
                                 readonly property string dropPath: modelData.path
-                                spacing: 5; height: parent.height
+                                property bool born: false; property bool warm: false
+                                property real t: !out && (born || kCr.quiet) ? 1 : 0
+                                Behavior on t { enabled: crumb.warm; NumberAnimation { duration: Theme.tBase; easing.type: Easing.OutCubic } }
+                                Component.onCompleted: { warm = true; born = true }
+                                width: (crumbIn.width + 5) * t; height: parent.height; opacity: t; clip: t < 1
+                                Row { id: crumbIn; spacing: 5; height: parent.height
                                 Icon { visible: crumb.index > 0; name: Icons.chevronRight; size: 10; color: Theme.textSecondary; anchors.verticalCenter: parent.verticalCenter }
                                 Icon { visible: crumb.modelData.icon !== ""; name: crumb.modelData.icon; size: 13; color: Theme.textSecondary; anchors.verticalCenter: parent.verticalCenter }
                                 FileGlyph { visible: crumb.modelData.icon === ""; width: 15; height: 15; kind: crumb.modelData.kind || "carpeta"; path: crumb.modelData.file || crumb.modelData.path; anchors.verticalCenter: parent.verticalCenter }
                                 Text { text: crumb.modelData.name; width: Math.min(implicitWidth, 180); elide: Text.ElideMiddle; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.Medium; anchors.verticalCenter: parent.verticalCenter
                                        Rectangle { z: -1; anchors.fill: parent; anchors.margins: -3; anchors.leftMargin: -22; radius: 4
                                                    visible: win.dropItem === crumb; color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.28) }
-                                       MouseArea { anchors.fill: parent; enabled: crumb.modelData.path !== ""; onDoubleClicked: { win.recents = false; win.go(() => Files.open(crumb.modelData.path)) } } }
+                                       MouseArea { anchors.fill: parent; enabled: crumb.modelData.path !== ""; onDoubleClicked: { win.recents = false; win.go(() => Files.open(crumb.modelData.path)) } } } }
                             }
                         }
                     }
@@ -1089,7 +1102,7 @@ AppWindow {
                     Behavior on t { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
                     visible: t > 0; opacity: t; width: parent.width; height: Math.round(28 * t); clip: true
                     Line { width: parent.width }
-                    Text {
+                    TextFade {
                         anchors.centerIn: parent
                         readonly property int n: win.recents ? win.recentList.length : Files.count
                         readonly property string free: n >= 0 && Files.path !== "" ? Files.freeSpace() : ""

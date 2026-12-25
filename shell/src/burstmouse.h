@@ -9,7 +9,8 @@
 //   key NOMBRE       Return, Escape, Space, Tab, Up, Down, Left, Right, Backspace
 //   js CÓDIGO        evaluar JavaScript en el contexto del panel
 //   shot ARCHIVO     captura de la ventana en ese momento
-//   win ultima|principal   a qué ventana de la app van las órdenes (la última abierta, por ejemplo la de redactar)
+//   explora X0 Y0 X1 Y1 [no|esc]   recorrer solo todo lo que se puede pulsar en esa zona: pasar por encima, pulsar y Esc
+//   win ultima|principal|scope:<nombre>   a qué ventana de la app van las órdenes (la última abierta, por ejemplo la de redactar)
 // Coordenadas lógicas de la pantalla (o de la ventana en modo app). Los eventos se entregan a la superficie que hay
 // debajo, en orden de capa, como lo haría el compositor.
 #include <QCoreApplication>
@@ -22,6 +23,7 @@
 #include <QQmlExpression>
 #include <QQuickItem>
 #include <QQuickWindow>
+#include <QSet>
 #include <QWheelEvent>
 #include <QtMath>
 
@@ -49,6 +51,7 @@ public:
 
     QPointF pos() const { return m_pos; }
     bool pressed() const { return m_buttons != Qt::NoButton; }
+    bool toured() const { return m_toured; }
     int clicks() const { return m_clickFlag; }
 
     void step(qint64 ms) {
@@ -89,14 +92,19 @@ public:
                 key(names.value(last, last.size() == 1 ? last[0].toUpper().unicode() : 0), last == "Space" ? QStringLiteral(" ") : QString(), mods);
             } else if (c.op == "shot" && !c.a.isEmpty()) {
                 m_main->grabWindow().save(c.a[0]);
+            } else if (c.op == "explora" && c.a.size() >= 4) {
+                m_zone = QRectF(QPointF(c.a[0].toDouble(), c.a[1].toDouble()), QPointF(c.a[2].toDouble(), c.a[3].toDouble()));
+                m_seen.clear(); m_kinds.clear(); m_tour = c.t; m_phase = 0; m_onlyHover = c.a.value(4) == "no";
             } else if (c.op == "win" && !c.a.isEmpty()) {
-                if (!m_first) m_first = m_main; m_main = c.a[0] == "ultima" ? last(m_first) : m_first.data(); m_over = nullptr;
+                if (!m_first) m_first = m_main; m_over = nullptr;
+                m_main = c.a[0] == "ultima" ? last(m_first) : c.a[0].startsWith("scope:") ? scoped(c.a[0].mid(6), m_first) : m_first.data();
             } else if (c.op == "js" && !c.a.isEmpty()) {
                 QQmlExpression ex(QQmlEngine::contextForObject(m_main), m_main, c.a[0]);
                 ex.evaluate();
                 if (ex.hasError()) qWarning() << "BC_BURST_MOUSE js:" << ex.error().toString();
             }
         }
+        if (m_tour > 0 && ms >= m_tour) tour(ms);
         if (m_moving) {
             const qreal u = m_dur <= 0 ? 1.0 : qBound(0.0, (ms - m_t0) / m_dur, 1.0);
             const qreal e = u < 0.5 ? 4 * u * u * u : 1 - qPow(-2 * u + 2, 3) / 2;   // ease-in-out cúbica
@@ -110,7 +118,60 @@ public:
     // la última ventana normal que se ha abierto (o la principal, si no hay más)
     static QQuickWindow *last(QQuickWindow *main) { QQuickWindow *r = main; for (QWindow *w : QGuiApplication::topLevelWindows()) if (auto *q = qobject_cast<QQuickWindow *>(w); q && q != main && q->isVisible() && !q->transientParent() && q->width() > 200) r = q; return r; }
 
+    // una superficie del panel (Dock, barra, Centro de control…) por su nombre
+    static QQuickWindow *scoped(const QString &n, QQuickWindow *other = nullptr) {
+        QQuickWindow *r = nullptr;
+        for (QWindow *w : QGuiApplication::topLevelWindows()) if (w->property("scope").toString() == n && (!r || w->isVisible())) r = qobject_cast<QQuickWindow *>(w);
+        return r ? r : other;
+    }
+
 private:
+    struct Spot { QString name; QPointF at; QString kind; };
+    // Lo que se puede pulsar, en orden de pintado, recortado por quien recorte
+    static void walk(QQuickItem *i, QRectF clip, QList<QPair<QQuickItem *, QRectF>> &out) {
+        if (!i->isVisible() || !i->isEnabled() || i->opacity() < .05) return;
+        const QRectF r = i->mapRectToScene(QRectF(0, 0, i->width(), i->height()));
+        if (i->clip()) clip = clip.intersected(r);
+        if (i->inherits("QQuickMouseArea") && i->property("enabled").toBool()) { const QRectF v = r.intersected(clip); if (v.width() > 4 && v.height() > 4) out.append({i, v}); }
+        QList<QQuickItem *> kids = i->childItems();
+        std::stable_sort(kids.begin(), kids.end(), [](QQuickItem *a, QQuickItem *b) { return a->z() < b->z(); });
+        for (QQuickItem *k : std::as_const(kids)) walk(k, clip, out);
+    }
+    static QString label(QQuickItem *i, int depth = 0) {
+        const QString t = i->property("text").toString();
+        if (!t.isEmpty() && i->isVisible()) return t.left(40).simplified();
+        if (depth < 4) for (QQuickItem *k : i->childItems()) if (const QString l = label(k, depth + 1); !l.isEmpty()) return l;
+        return {};
+    }
+    QList<Spot> spots() const {
+        QList<QPair<QQuickItem *, QRectF>> all; walk(m_main->contentItem(), QRectF(0, 0, m_main->width(), m_main->height()), all);
+        QList<Spot> r; const QPointF o(m_main->property("originX").toReal(), m_main->property("originY").toReal());
+        for (const auto &a : std::as_const(all)) {
+            const QPointF c = a.second.center(); if (!m_zone.contains(c) || (m_app && c.x() < 118 && c.y() < 68)) continue;   // sin cerrar la ventana
+            QQuickItem *top = nullptr; for (const auto &b : std::as_const(all)) if (b.second.contains(c)) top = b.first;
+            if (top != a.first) continue;
+            QString n; QQuickItem *q = a.first; for (int k = 0; k < 3 && q && n.isEmpty(); ++k, q = q->parentItem()) n = label(q);
+            r.append({n + QString(" @%1,%2").arg(qRound(c.x())).arg(qRound(c.y())), c + o,
+                      QString("%1 %2 %3").arg(a.first->parentItem() ? a.first->parentItem()->metaObject()->className() : "").arg(qRound(a.first->width() / 6)).arg(qRound(a.first->height() / 6))});
+        }
+        std::stable_sort(r.begin(), r.end(), [](const Spot &a, const Spot &b) { return qRound(a.at.y() / 8) != qRound(b.at.y() / 8) ? a.at.y() < b.at.y() : a.at.x() < b.at.x(); });
+        return r;
+    }
+    void tour(qint64 ms) {
+        const auto say = [ms](const QString &t) { fprintf(stderr, "# %lld %s\n", (long long)ms, qPrintable(t)); };
+        if (m_phase == 0) {
+            for (const Spot &s : spots()) if (!m_seen.contains(s.name) && m_kinds.value(s.kind) < 6) {   // de cada lista larga (días, filas…), seis
+                m_seen.insert(s.name); ++m_kinds[s.kind]; m_name = s.name; say("encima: " + m_name);
+                m_from = m_pos; m_to = s.at; m_t0 = ms; m_dur = 120; m_moving = true; m_tour = ms + 480; m_phase = m_onlyHover ? 0 : 1; return;
+            }
+            m_tour = 0; m_toured = true; say("fin"); return;
+        }
+        if (m_phase == 1) { say("pulsar: " + m_name); button(QEvent::MouseButtonPress, Qt::LeftButton, Qt::LeftButton); m_tour = ms + 60; m_phase = 2; return; }
+        if (m_phase == 2) { button(QEvent::MouseButtonRelease, Qt::LeftButton, Qt::NoButton); m_tour = ms + 700; m_phase = 3; return; }
+        say("Esc tras: " + m_name); key(Qt::Key_Escape, {}); m_tour = ms + 550; m_phase = 0;
+    }
+    QRectF m_zone; QSet<QString> m_seen; QHash<QString, int> m_kinds; QString m_name; qint64 m_tour = 0; int m_phase = 0; bool m_toured = false, m_onlyHover = false;
+
     QQuickWindow *hit(QPointF g, QPointF &local) const {
         if (!m_app) {
             static const QStringList order{"overlay", "top", "bottom", "background"};

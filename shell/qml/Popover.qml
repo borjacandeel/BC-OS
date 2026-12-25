@@ -73,8 +73,8 @@ Item {
         MouseArea { anchors.fill: parent; onWheel: (w) => w.accepted = true }   // los clics dentro no lo cierran
 
         // Sombra suave (dos capas, sin shaders)
-        Rectangle { x: -2; y: (pop.below ? pop.ah : 0) + 4; width: parent.width + 4; height: parent.height - pop.ah; radius: pop.radius + 2; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.30 : 0.10) }
-        Rectangle { x: -6; y: (pop.below ? pop.ah : 0) + 8; width: parent.width + 12; height: parent.height - pop.ah; radius: pop.radius + 6; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.16 : 0.05) }
+        Rectangle { x: -2; y: (pop.below ? pop.ah : 0) + 4; width: parent.width + 4; height: parent.height - pop.ah; radius: pop.radius + 2; color: Qt.rgba(0, 0, 0, Theme.mix(0.30, 0.10)) }
+        Rectangle { x: -6; y: (pop.below ? pop.ah : 0) + 8; width: parent.width + 12; height: parent.height - pop.ah; radius: pop.radius + 6; color: Qt.rgba(0, 0, 0, Theme.mix(0.16, 0.05)) }
 
         Shape {
             anchors.fill: parent

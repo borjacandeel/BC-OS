@@ -9,6 +9,7 @@ Window {
     property alias titlebarContent: tbSlot.data
     property alias cover: coverSlot.data        // contenido a ventana completa
     readonly property alias corner: frame.radius
+    property real topLight: darkTop ? 0 : 1; Behavior on topLight { NumberAnimation { duration: Theme.tSlower; easing.type: Easing.InOutQuad } }
     property bool darkTop: Theme.dark           // lo de arriba es oscuro (también en claro: editar una foto, «Reproduciendo»): brillo tenue
     property bool covered: false                // con él a la vista, la barra solo deja el semáforo
     property int titlebarHeight: Theme.gg ? 52 : 44
@@ -258,7 +259,7 @@ Window {
         Rectangle {
             visible: Theme.gg && Theme.dark && !frame.fs && win.visibility !== Window.Maximized; z: 10
             anchors.fill: parent; anchors.margins: 1; radius: Math.max(0, frame.radius - 1); color: "transparent"
-            border.width: 1; border.color: Qt.rgba(1, 1, 1, win.active ? 0.05 : 0.03)
+            border.width: 1; border.color: Qt.rgba(1, 1, 1, win.active ? 0.05 : 0.03); Behavior on border.color { ColorAnimation { duration: Theme.tFast } }
         }
         Line {
             visible: Theme.gg && !frame.fs; z: 10
@@ -268,7 +269,7 @@ Window {
             gradient: Gradient {
                 orientation: Gradient.Horizontal
                 GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0) }
-                GradientStop { position: 0.5; color: Qt.rgba(1, 1, 1, win.darkTop ? 0.22 : 0.9) }
+                GradientStop { position: 0.5; color: Qt.rgba(1, 1, 1, 0.22 + 0.68 * win.topLight) }
                 GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0) }
             }
         }
@@ -277,7 +278,7 @@ Window {
             // Con las esquinas del marco: el «clip» de Qt es rectangular y, sin radio, el brillo asomaba en las esquinas
             width: parent.width; height: win.titlebarHeight; radius: frame.radius
             gradient: Gradient {
-                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, win.darkTop ? 0.035 : 0.28) }
+                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.035 + 0.245 * win.topLight) }
                 GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0) }
             }
         }

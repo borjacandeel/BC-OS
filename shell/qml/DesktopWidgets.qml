@@ -201,7 +201,7 @@ Item {
                     border.width: 1; border.color: Qt.rgba(Theme.label.r, Theme.label.g, Theme.label.b, 0.5)
                     Rectangle { x: root.px(2); y: root.px(2); height: parent.height - root.px(4); radius: root.px(2)
                                 width: Math.max(1, (parent.width - root.px(4)) * percent / 100); Behavior on width { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
-                                color: percent <= 15 ? Theme.red : Theme.label } }
+                                color: percent <= 15 ? Theme.red : Theme.label; Behavior on color { ColorAnimation { duration: Theme.tPress } } } }
         Rectangle { anchors.left: b.right; anchors.verticalCenter: parent.verticalCenter; width: root.px(1.5); height: root.px(5); radius: width / 2; color: Qt.rgba(Theme.label.r, Theme.label.g, Theme.label.b, 0.5) }
     }
 

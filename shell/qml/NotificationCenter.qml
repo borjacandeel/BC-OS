@@ -81,7 +81,7 @@ Item {
         Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
         Behavior on width { enabled: chip.visible; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
         TextMetrics { id: chipM2; font: chipT.font; text: chip.text }
-        TextFade { id: chipT; anchors.centerIn: parent; text: chip.text; color: chip.strong ? "white" : Theme.tone("#B8B8BC", "#5A5A5E"); font.family: Theme.font; font.pixelSize: px(12); font.weight: Font.Medium }
+        TextFade { id: chipT; anchors.centerIn: parent; text: chip.text; color: chip.strong ? "white" : Theme.tone("#B8B8BC", "#5A5A5E"); Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.font; font.pixelSize: px(12); font.weight: Font.Medium }
         MouseArea { id: chipM; anchors.fill: parent; hoverEnabled: true; onClicked: chip.clicked() }
         KeyFocus { name: chip.text; onPress: chip.clicked() }
     }
@@ -90,7 +90,7 @@ Item {
         signal clicked()
         width: px(20); height: width; radius: width / 2; color: Theme.chip(crM.containsMouse); border.width: 1; border.color: Theme.toolRim
         Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
-        Icon { anchors.centerIn: parent; name: "window-close-symbolic"; size: Math.round(cr.width * 0.6); color: Theme.dark ? "white" : Theme.ink }
+        Icon { anchors.centerIn: parent; name: "window-close-symbolic"; size: Math.round(cr.width * 0.6); color: Theme.tone("white", Theme.ink) }
         MouseArea { id: crM; anchors.fill: parent; anchors.margins: -px(3); hoverEnabled: true; onClicked: cr.clicked() }
         KeyFocus { name: qsTr("Cerrar"); onPress: cr.clicked() }
     }
@@ -98,7 +98,7 @@ Item {
     component Minus: Rectangle {
         property string key
         opacity: nc.editing ? 1 : 0; visible: opacity > 0; scale: 0.6 + 0.4 * opacity; Behavior on opacity { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutQuad } }
-        z: 6; x: -px(6); y: -px(6); width: px(22); height: width; radius: width / 2; color: Theme.dark ? "#5A5A5E" : Theme.gray
+        z: 6; x: -px(6); y: -px(6); width: px(22); height: width; radius: width / 2; color: Theme.tone("#5A5A5E", Theme.gray)
         Rectangle { anchors.centerIn: parent; width: px(10); height: px(2); radius: 1; color: "white" }
         MouseArea { anchors.fill: parent; anchors.margins: -px(4); onClicked: nc.setWidget(parent.key, false) }
     }
@@ -154,7 +154,7 @@ Item {
                     model: 2
                     Rectangle { required property int index; property real t: index < slot.modelData.more ? 1 : 0; Behavior on t { NumberAnimation { duration: Theme.tBase } }
                                 opacity: card.opacity * t; visible: opacity > 0; z: -1 - index; x: px(14 + 12 * index); width: card.width - 2 * x; height: px(40); y: card.height - height + px(8 + 6 * index); radius: px(18)
-                                color: Theme.dark ? Qt.rgba(0.16, 0.16, 0.17, index ? 0.55 : 0.8) : Qt.rgba(1, 1, 1, index ? 0.45 : 0.7); border.width: 1; border.color: Theme.toolRim }
+                                color: Theme.tone(Qt.rgba(0.16, 0.16, 0.17, index ? 0.55 : 0.8), Qt.rgba(1, 1, 1, index ? 0.45 : 0.7)); border.width: 1; border.color: Theme.toolRim }
                 }
                 Item {
                     id: card

@@ -41,9 +41,9 @@ Column {
                 required property string modelData
                 width: lv.width; height: 26; radius: 6
                 readonly property bool on: modelData === fp.family
-                color: on ? Theme.accent : fh.containsMouse ? Theme.tileFill : "transparent"
+                color: on ? Theme.accent : fh.containsMouse ? Theme.tileFill : Theme.off(Theme.tileFill); Behavior on color { ColorAnimation { duration: Theme.tPress } }
                 Text { x: 8; width: parent.width - 16; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight
-                       text: modelData; font.family: modelData; font.pixelSize: 14; color: parent.on ? "white" : Theme.textPrimary }
+                       text: modelData; font.family: modelData; font.pixelSize: 14; color: parent.on ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
                 MouseArea { id: fh; anchors.fill: parent; hoverEnabled: true; onClicked: { fp.family = modelData; fp.picked(fp.family, fp.size) } }
             }
         }

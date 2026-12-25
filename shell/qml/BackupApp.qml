@@ -72,7 +72,7 @@ AppWindow {
         id: rb
         property string icon; property string tip
         signal clicked()
-        width: 38; height: 38; radius: 19; opacity: enabled ? 1 : 0.35
+        width: 38; height: 38; radius: 19; opacity: enabled ? 1 : 0.35; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
         Rectangle { anchors.fill: parent; radius: parent.radius; color: "white"; opacity: rm.pressed ? 0.22 : rm.containsMouse ? 0.12 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
         Icon { anchors.centerIn: parent; name: rb.icon; size: 18; color: "white" }
         MouseArea { id: rm; anchors.fill: parent; hoverEnabled: true; onClicked: rb.clicked() }
@@ -81,7 +81,7 @@ AppWindow {
     }
 
     titlebarContent: [
-        Text { anchors.centerIn: parent; text: win.title; color: "white"; opacity: win.active ? 0.95 : 0.6; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold },
+        Text { anchors.centerIn: parent; text: win.title; color: "white"; opacity: win.active ? 0.95 : 0.6; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold },
         Round { id: more; visible: Backup.present; anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; width: 34; height: 34; icon: "view-more-symbolic"; tip: qsTr("Más opciones")
                 onClicked: { const l = Backup.sources.length > 1 ? Backup.sources.map((s, i) => ({ label: s.name, checked: i === Backup.source, cmd: "src" + i })).concat([{ sep: true }]) : []
                              menu.drop(more, l.concat([{ label: Backup.running ? qsTr("Parar la copia") : qsTr("Hacer copia ahora"), cmd: "go" }, { label: qsTr("Mostrar archivos ocultos"), checked: win.hidden, cmd: "hid" }, { sep: true },
@@ -142,7 +142,7 @@ AppWindow {
                     opacity: d >= 0 ? Math.min(1, (deck.depth - d) / 2.5) : Math.max(0, 1 + d * 1.6)
                     Rectangle {
                         anchors.fill: parent; radius: 14; color: Theme.windowBg
-                        border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
+                        border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.16), Qt.rgba(0, 0, 0, 0.14))
                         // Barra: atrás, carpeta y fecha de esta copia
                         Rectangle { x: 1; y: 45; width: parent.width - 2; height: 1; color: Theme.hairline; visible: card.d < 1.2 }
                         ToolBtn { opacity: card.front && win.rel !== "" ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } x: 10; y: 6; height: 34; icon: "pan-start-symbolic"; onClicked: win.up() }
@@ -171,15 +171,15 @@ AppWindow {
                                         FileGlyph { anchors.horizontalCenter: parent.horizontalCenter; y: 6; width: 62; height: 62; kind: fi.modelData.kind; path: fi.modelData.path; visible: !th.shown }
                                         Image { id: th; readonly property bool shown: status === Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: 6; width: 70; height: 62; asynchronous: true; fillMode: Image.PreserveAspectFit; sourceSize: Qt.size(70, 62)
                                                 source: fi.modelData.kind === "imagen" ? Quick.mini(fi.modelData.path) : "" }
-                                        Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: 74; width: Math.min(parent.width - 6, nm.implicitWidth + 12); height: 19; radius: 5; color: fi.on ? Theme.accent : "transparent"
-                                                    Text { id: nm; anchors.centerIn: parent; width: Math.min(implicitWidth, fi.width - 16); elide: Text.ElideMiddle; text: fi.modelData.name; color: fi.on ? "white" : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 } }
+                                        Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: 74; width: Math.min(parent.width - 6, nm.implicitWidth + 12); height: 19; radius: 5; color: fi.on ? Theme.accent : Theme.off(Theme.accent); Behavior on color { ColorAnimation { duration: Theme.tPress } }
+                                                    Text { id: nm; anchors.centerIn: parent; width: Math.min(implicitWidth, fi.width - 16); elide: Text.ElideMiddle; text: fi.modelData.name; color: fi.on ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.fontFamily; font.pixelSize: 12 } }
                                         Text { anchors.horizontalCenter: parent.horizontalCenter; y: 94; text: fi.modelData.dir ? "" : fi.modelData.size; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 10 }
                                         MouseArea { anchors.fill: parent; enabled: card.front; onPressed: (m) => { keys.forceActiveFocus(); const o = fi.mapToItem(stage, (fi.width - 62) / 2, 6); win.fromIcon = Qt.rect(o.x, o.y, 62, 62); win.pick(fi.modelData.name, m.modifiers) } onDoubleClicked: win.open(fi.modelData) }
                                     }
                                     MouseArea { z: -1; anchors.fill: parent; enabled: card.front; onPressed: win.sel = [] }
                                 }
                                 OverlayScroll { flick: gv }
-                                EmptyState { anchors.centerIn: parent; k: 0.8; visible: !parent.items.length; icon: "folder-symbolic"; title: card.got.exists ? qsTr("Carpeta vacía") : qsTr("Esta carpeta aún no existía") }
+                                EmptyState { anchors.centerIn: parent; k: 0.8; shown: !parent.items.length; icon: "folder-symbolic"; title: card.got.exists ? qsTr("Carpeta vacía") : qsTr("Esta carpeta aún no existía") }
                             }
                         }
                     }

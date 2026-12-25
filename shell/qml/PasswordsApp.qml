@@ -101,6 +101,7 @@ AppWindow {
                                                     else if (d === "contrasena-grande") big.show(win.full.password); else if (d === "contrasena-qr" && Passwords.wifi.length) { win.sel = win.shown = Passwords.wifi[0].id; Passwords.revealWifi(win.shown) } else if (d === "contrasena-traer") brought.ask() } }
 
     component T: Text { color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
+    component TF: TextFade { align: Text.AlignLeft; font.family: Theme.fontFamily; font.pixelSize: 13 }      // cambia fundiéndose (cifras, negrita de lo elegido)
 
     titlebarContent: [
         Row {
@@ -116,8 +117,8 @@ AppWindow {
         },
         Column {
             x: win.sidebarWidth + 18; anchors.verticalCenter: parent.verticalCenter; opacity: win.free ? listBox.opacity : 0
-            T { text: win.query.trim() !== "" ? qsTr("Resultados") : win.heading; font.pixelSize: 15; font.weight: Font.Bold; font.letterSpacing: Theme.track(15) }
-            T { text: qsTr("%n elemento(s)", "", win.rows.length); color: Theme.textSecondary; font.pixelSize: 11 }
+            TF { text: win.query.trim() !== "" ? qsTr("Resultados") : win.heading; font.pixelSize: 15; font.weight: Font.Bold; font.letterSpacing: Theme.track(15) }
+            TF { text: qsTr("%n elemento(s)", "", win.rows.length); color: Theme.textSecondary; font.pixelSize: 11 }
         }
     ]
 
@@ -153,13 +154,13 @@ AppWindow {
                         readonly property var md: win.smart[index]
                         readonly property bool on: win.view === md.k
                         width: (win.sidebarWidth - 28) / 2; height: 66; radius: 12
-                        color: on ? md.c : tm.containsMouse ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.13) : "white") : (Theme.dark ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(1, 1, 1, 0.8))
+                        color: on ? md.c : tm.containsMouse ? Theme.tone(Qt.rgba(1, 1, 1, 0.13), "white") : Theme.tone(Qt.rgba(1, 1, 1, 0.09), Qt.rgba(1, 1, 1, 0.8))
                         Behavior on color { ColorAnimation { duration: Theme.tFast } }
                         scale: tm.pressed ? 0.97 : 1; Behavior on scale { NumberAnimation { duration: Theme.tPress } }
                         Rectangle { x: 9; y: 9; width: 28; height: 28; radius: 14; color: tile.on ? "white" : tile.md.c; Behavior on color { ColorAnimation { duration: Theme.tFast } }
-                                    IconFade { anchors.centerIn: parent; name: tile.md.i; size: 16; color: tile.on ? tile.md.c : "white" } }
-                        Text { anchors.right: parent.right; anchors.rightMargin: 11; y: 7; text: win.counts[tile.md.k] || 0; color: tile.on ? "white" : Theme.textPrimary; font.family: Theme.displayFor(22); font.pixelSize: 22; font.letterSpacing: Theme.track(22); font.weight: Font.Bold }
-                        T { x: 11; y: 43; width: parent.width - 20; elide: Text.ElideRight; text: tile.md.t; color: tile.on ? "white" : Theme.textSecondary; font.weight: Font.DemiBold }
+                                    IconFade { anchors.centerIn: parent; name: tile.md.i; size: 16; color: tile.on ? tile.md.c : "white"; Behavior on color { ColorAnimation { duration: Theme.tPress } } } }
+                        Text { anchors.right: parent.right; anchors.rightMargin: 11; y: 7; text: win.counts[tile.md.k] || 0; color: tile.on ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: Theme.displayFor(22); font.pixelSize: 22; font.letterSpacing: Theme.track(22); font.weight: Font.Bold }
+                        T { x: 11; y: 43; width: parent.width - 20; elide: Text.ElideRight; text: tile.md.t; color: tile.on ? "white" : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.weight: Font.DemiBold }
                         MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; onClicked: win.go(tile.md.k) }
                         KeyFocus { name: tile.md.t; onPress: win.go(tile.md.k) }
                     }
@@ -209,11 +210,11 @@ AppWindow {
                             T { width: parent.width; elide: Text.ElideRight; font.pixelSize: 12; color: li.ink2; visible: text !== ""; Behavior on color { ColorAnimation { duration: Theme.tFast } }
                                 text: win.wifi ? (li.r.security || qsTr("Sin contraseña")) : win.drawn === "seguridad" ? win.issue(li.r) : win.drawn === "eliminadas" ? qsTr("Quedan %n día(s)", "", Math.max(1, 30 - Math.floor((Date.now() - (li.r.deleted || 0)) / 86400000))) : li.r.user || "" }
                         }
-                        Icon { id: badge; visible: !win.wifi && !li.coded && win.drawn !== "eliminadas" && !!(li.r.issues && li.r.issues.length); anchors.right: parent.right; anchors.rightMargin: 20; anchors.verticalCenter: parent.verticalCenter; name: "dialog-warning-symbolic"; size: 15; color: li.lit ? "white" : win.weight(li.r) >= 4 ? Theme.red : Theme.orange }
+                        Icon { id: badge; visible: !win.wifi && !li.coded && win.drawn !== "eliminadas" && !!(li.r.issues && li.r.issues.length); anchors.right: parent.right; anchors.rightMargin: 20; anchors.verticalCenter: parent.verticalCenter; name: "dialog-warning-symbolic"; size: 15; color: li.lit ? "white" : win.weight(li.r) >= 4 ? Theme.red : Theme.orange; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
                         Row {
                             visible: li.coded; anchors.right: parent.right; anchors.rightMargin: 20; anchors.verticalCenter: parent.verticalCenter; spacing: 7
                             T { text: win.spaced(li.c.code); color: li.ink; font.pixelSize: 15; font.weight: Font.DemiBold; Component.onCompleted: Theme.tabular(this) }
-                            CodeRing { anchors.verticalCenter: parent.verticalCenter; size: 16; remain: li.c.left || 0; period: li.c.period || 30; color: li.lit ? "white" : (li.c.left || 0) <= 5.5 ? Theme.red : Theme.accent }
+                            CodeRing { anchors.verticalCenter: parent.verticalCenter; size: 16; remain: li.c.left || 0; period: li.c.period || 30; color: li.lit ? "white" : (li.c.left || 0) <= 5.5 ? Theme.red : Theme.accent; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
                         }
                         MouseArea { id: lm; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton
                                     onClicked: (m) => { win.choose(li.k); if (m.button === Qt.RightButton) win.rowMenu(li, m.x, m.y, li.r) }
@@ -222,7 +223,7 @@ AppWindow {
                     }
                 }
                 EmptyState {
-                    visible: win.free && win.rows.length === 0; anchors.centerIn: parent; anchors.verticalCenterOffset: -16; k: 0.8
+                    shown: win.free && win.rows.length === 0; anchors.centerIn: parent; anchors.verticalCenterOffset: -16; k: 0.8
                     icon: win.query.trim() !== "" ? Icons.search : win.drawn === "seguridad" ? "security-ok-symbolic" : win.drawn === "wifi" ? "network-wireless-signal-none-symbolic" : win.drawn === "codigos" ? "verification-code-symbolic" : win.drawn === "eliminadas" ? "user-trash-symbolic" : "dialog-password-symbolic"
                     title: win.query.trim() !== "" ? qsTr("Sin resultados") : win.drawn === "seguridad" ? qsTr("Todo en orden") : win.drawn === "wifi" ? qsTr("Ninguna red guardada") : win.drawn === "codigos" ? qsTr("Ningún código") : win.drawn === "eliminadas" ? qsTr("Nada eliminado") : qsTr("Aún no hay contraseñas")
                     note: win.query.trim() !== "" ? "" : win.drawn === "seguridad" ? qsTr("Ninguna contraseña es fácil de adivinar ni está repetida.") : win.drawn === "wifi" ? qsTr("Aquí salen las redes a las que te has conectado.") : win.drawn === "codigos" ? qsTr("Abre una contraseña y pulsa «Configurar código…».") : win.drawn === "eliminadas" ? qsTr("Lo que elimines se guarda aquí 30 días.") : ""
@@ -262,8 +263,8 @@ AppWindow {
                         id: alert
                         readonly property var is: win.row && !win.row.deleted && win.row.issues || []
                         readonly property bool bad: is.indexOf("filtrada") >= 0
-                        visible: is.length > 0; width: parent.width; height: alC.height + 26; radius: 12; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.035)
-                        Icon { x: 14; y: 13; name: "dialog-warning-symbolic"; size: 20; color: alert.bad ? Theme.red : Theme.orange }
+                        visible: is.length > 0; width: parent.width; height: alC.height + 26; radius: 12; color: Theme.tone(Qt.rgba(1, 1, 1, 0.06), Qt.rgba(0, 0, 0, 0.035))
+                        Icon { x: 14; y: 13; name: "dialog-warning-symbolic"; size: 20; color: alert.bad ? Theme.red : Theme.orange; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
                         Column {
                             id: alC
                             x: 46; y: 13; width: parent.width - 60; spacing: 5
@@ -276,7 +277,7 @@ AppWindow {
                         }
                     }
                     Rectangle {
-                        width: parent.width; height: fields.height; radius: 12; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.035)
+                        width: parent.width; height: fields.height; radius: 12; color: Theme.tone(Qt.rgba(1, 1, 1, 0.06), Qt.rgba(0, 0, 0, 0.035))
                         Column {
                             id: fields
                             width: parent.width
@@ -309,7 +310,7 @@ AppWindow {
                 }
                 Editor { id: edit; width: parent.width; visible: !!win.row && win.editing }
             }
-            EmptyState { visible: win.free && !win.row && cardSw.target.opacity === 1 && win.rows.length > 0; parent: body; anchors.centerIn: parent; anchors.verticalCenterOffset: -20; icon: win.wifi ? "network-wireless-signal-excellent-symbolic" : "dialog-password-symbolic"; title: qsTr("Nada seleccionado"); note: win.wifi ? qsTr("Elige una red para ver su contraseña.") : qsTr("Elige una contraseña para verla.") }
+            EmptyState { shown: win.free && !win.row && cardSw.target.opacity === 1 && win.rows.length > 0; parent: body; anchors.centerIn: parent; anchors.verticalCenterOffset: -20; icon: win.wifi ? "network-wireless-signal-excellent-symbolic" : "dialog-password-symbolic"; title: qsTr("Nada seleccionado"); note: win.wifi ? qsTr("Elige una red para ver su contraseña.") : qsTr("Elige una contraseña para verla.") }
         }
     }
     UnlockView { anchors.fill: parent; anchors.topMargin: -win.titlebarHeight; z: 5; opacity: win.free ? 0 : 1; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } } }
@@ -358,7 +359,7 @@ AppWindow {
             anchors.right: parent.right; anchors.rightMargin: f.code ? 42 : 14; y: 12; width: parent.width - (f.tall ? 110 : 190) - (f.code ? 28 : 0); height: Math.max(18, real.height)
             T { id: real; width: parent.width; horizontalAlignment: f.tall ? Text.AlignLeft : Text.AlignRight; elide: f.tall ? Text.ElideNone : Text.ElideMiddle; wrapMode: f.tall ? Text.Wrap : Text.NoWrap; textFormat: Text.PlainText
                 text: f.value; opacity: f.seen ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
-                color: f.link ? Theme.accent : f.secret || f.code ? Theme.textPrimary : Theme.textSecondary; font.family: f.secret ? Theme.fontMono : Theme.fontFamily; font.pixelSize: f.code ? 15 : 13; font.weight: f.code ? Font.DemiBold : Font.Normal; Component.onCompleted: if (f.code) Theme.tabular(this) }
+                color: f.link ? Theme.accent : f.secret || f.code ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.family: f.secret ? Theme.fontMono : Theme.fontFamily; font.pixelSize: f.code ? 15 : 13; font.weight: f.code ? Font.DemiBold : Font.Normal; Component.onCompleted: if (f.code) Theme.tabular(this) }
             T { visible: f.secret; anchors.right: parent.right; text: "••••••••••••"; font.letterSpacing: 1.5; opacity: f.seen ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
             T { visible: f.hint !== ""; anchors.right: real.right; anchors.rightMargin: real.implicitWidth + 12; anchors.baseline: real.baseline; text: f.hint; color: Theme.textSecondary; font.pixelSize: 11 }
         }
@@ -388,7 +389,7 @@ AppWindow {
               SiteTile { row: win.row || ({}); size: 56 }
               FormField { id: tI; anchors.verticalCenter: parent.verticalCenter; width: card.width - 78; hint: Passwords.host(ed.siteList[0] || "") || qsTr("Título"); onAccepted: win.act("save"); onRejected: win.setEdit(false) } }
         Rectangle {
-            width: parent.width; height: eCol.height + 24; radius: 12; color: Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.035)
+            width: parent.width; height: eCol.height + 24; radius: 12; color: Theme.tone(Qt.rgba(1, 1, 1, 0.06), Qt.rgba(0, 0, 0, 0.035))
             Column {
                 id: eCol
                 x: 14; y: 12; width: parent.width - 28; spacing: 10
@@ -403,7 +404,7 @@ AppWindow {
                 Item { visible: !!ed.was.otp; width: parent.width; height: 26
                        T { width: 132; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Código") }
                        T { x: 149; anchors.verticalCenter: parent.verticalCenter; color: Theme.textSecondary; text: ed.dropCode ? qsTr("Se quitará al guardar") : qsTr("Configurado") }
-                       T { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: ed.dropCode ? qsTr("Deshacer") : qsTr("Quitar código"); color: ed.dropCode ? Theme.accent : Theme.red; MouseArea { anchors.fill: parent; anchors.margins: -5; onClicked: ed.dropCode = !ed.dropCode } KeyFocus { name: parent.text; onPress: ed.dropCode = !ed.dropCode } } }
+                       T { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: ed.dropCode ? qsTr("Deshacer") : qsTr("Quitar código"); color: ed.dropCode ? Theme.accent : Theme.red; Behavior on color { ColorAnimation { duration: Theme.tPress } } MouseArea { anchors.fill: parent; anchors.margins: -5; onClicked: ed.dropCode = !ed.dropCode } KeyFocus { name: parent.text; onPress: ed.dropCode = !ed.dropCode } } }
             }
         }
         PushBtn { danger: true; text: qsTr("Eliminar contraseña"); onClicked: { win.editing = false; win.remove([win.shown]) } }
@@ -459,7 +460,7 @@ AppWindow {
         property bool up: false
         Timer { id: hudT; interval: 1500; onTriggered: hud.up = false }
         anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 26; z: 800; width: hudR.width + 36; height: 38; radius: 19
-        color: Theme.dark ? "#3A3A3E" : "#2C2C2E"; opacity: up ? 1 : 0; visible: opacity > 0; scale: 0.92 + 0.08 * opacity; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
+        color: Theme.tone("#3A3A3E", "#2C2C2E"); opacity: up ? 1 : 0; visible: opacity > 0; scale: 0.92 + 0.08 * opacity; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
         Row { id: hudR; anchors.centerIn: parent; spacing: 8; Icon { anchors.verticalCenter: parent.verticalCenter; name: "object-select-symbolic"; size: 14; color: "white" } T { anchors.verticalCenter: parent.verticalCenter; text: hud.text; color: "white"; font.weight: Font.Medium } }
     }
     PasswordSheet { id: adder; anchors.fill: parent; topInset: win.titlebarHeight; makers: win.makers; onAdded: (id) => { if (win.view !== "todas") win.go("todas"); find.text = ""; win.choose(id) } }

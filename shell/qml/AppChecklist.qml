@@ -55,7 +55,7 @@ Item {
                 Rectangle {
                     id: bx
                     readonly property bool mid: c.some(r.md)
-                    x: r.md.deep ? 46 : 14; anchors.verticalCenter: parent.verticalCenter; width: 15; height: 15; radius: 4; color: r.on || mid ? Theme.accent : Theme.off(Theme.accent); border.width: 1; border.color: r.on || mid ? Theme.accent : Theme.textSecondary
+                    x: r.md.deep ? 46 : 14; anchors.verticalCenter: parent.verticalCenter; width: 15; height: 15; radius: 4; color: r.on || mid ? Theme.accent : Theme.off(Theme.accent); border.width: 1; border.color: r.on || mid ? Theme.accent : Theme.textSecondary; Behavior on border.color { ColorAnimation { duration: Theme.tFast } }
                     Behavior on color { ColorAnimation { duration: Theme.tFast } }
                     Icon { anchors.centerIn: parent; name: "object-select-symbolic"; size: 11; color: "white"; opacity: r.on ? 1 : 0; scale: r.on ? 1 : 0.5; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSnappy } } }
                     Rectangle { anchors.centerIn: parent; width: 7; height: 1.5; radius: 1; color: "white"; opacity: bx.mid ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }

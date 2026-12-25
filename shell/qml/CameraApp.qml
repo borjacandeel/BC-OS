@@ -84,13 +84,13 @@ AppWindow {
         property string tip: ""
         signal hit()
         width: text !== "" ? gt.implicitWidth + 24 : height; height: 44; radius: height / 2
-        color: on ? "white" : Qt.rgba(gm.pressed ? 0.35 : 0.12, gm.pressed ? 0.35 : 0.12, gm.pressed ? 0.37 : 0.13, gm.containsMouse ? 0.72 : 0.55); border.width: 1; border.color: Qt.rgba(1, 1, 1, on ? 0 : 0.14)
+        color: on ? "white" : Qt.rgba(gm.pressed ? 0.35 : 0.12, gm.pressed ? 0.35 : 0.12, gm.pressed ? 0.37 : 0.13, gm.containsMouse ? 0.72 : 0.55); border.width: 1; border.color: Qt.rgba(1, 1, 1, on ? 0 : 0.14); Behavior on border.color { ColorAnimation { duration: Theme.tFast } }
         opacity: enabled ? 1 : 0.4; scale: gm.pressed ? 0.93 : 1
         Behavior on color { ColorAnimation { duration: Theme.tFast } }
         Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
         Behavior on scale { NumberAnimation { duration: Theme.tFast; easing: Theme.springSnappy } }
-        Icon { visible: g.icon !== ""; anchors.centerIn: parent; name: g.icon; size: Math.round(g.height * 0.45); color: g.on ? "#1C1C1E" : "white" }
-        T { id: gt; visible: g.text !== ""; anchors.centerIn: parent; text: g.text; color: g.on ? "#1C1C1E" : "white"; font.weight: Font.DemiBold; font.pixelSize: 12 }
+        Icon { visible: g.icon !== ""; anchors.centerIn: parent; name: g.icon; size: Math.round(g.height * 0.45); color: g.on ? "#1C1C1E" : "white"; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+        T { id: gt; visible: g.text !== ""; anchors.centerIn: parent; text: g.text; color: g.on ? "#1C1C1E" : "white"; Behavior on color { ColorAnimation { duration: Theme.tPress } } font.weight: Font.DemiBold; font.pixelSize: 12 }
         MouseArea { id: gm; anchors.fill: parent; hoverEnabled: true; onClicked: g.hit() }
         KeyFocus { name: g.tip || g.text; onPress: g.hit() }
         Tip { text: g.tip }
@@ -187,7 +187,7 @@ AppWindow {
                     width: 104; height: 100
                     Rectangle { x: -1; y: 5; width: 106; height: 72; radius: 13; color: "transparent"; border.width: 2; border.color: "white"; opacity: fxi.on ? 1 : 0; scale: fxi.on ? 1 : 0.94; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSnappy } } }
                     CameraView { x: 3; y: 9; width: 98; height: 64; radius: 9; sample: true; effect: fxi.modelData; source: tray.visible ? Camera : null; scale: fxm.pressed ? 0.95 : 1; Behavior on scale { NumberAnimation { duration: Theme.tFast } } }
-                    T { y: 81; width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: win.names[fxi.modelData] || fxi.modelData; font.pixelSize: 11; font.weight: fxi.on ? Font.Bold : Font.Medium; color: fxi.on ? "white" : Qt.rgba(1, 1, 1, 0.75) }
+                    TextFade { y: 81; width: parent.width; elide: Text.ElideRight; text: win.names[fxi.modelData] || fxi.modelData; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: fxi.on ? Font.Bold : Font.Medium; color: fxi.on ? "white" : Qt.rgba(1, 1, 1, 0.75); Behavior on color { ColorAnimation { duration: Theme.tPress } } }
                     MouseArea { id: fxm; anchors.fill: parent; onClicked: Camera.effect = fxi.modelData }
                     KeyFocus { name: win.names[fxi.modelData] || ""; on: fxi.on; onPress: Camera.effect = fxi.modelData }
                 }
@@ -217,7 +217,7 @@ AppWindow {
                 property bool set: false; Timer { running: true; interval: 60; onTriggered: wheel.set = true }
             }
             // Ampliación
-            Glass { anchors.right: shutter.left; anchors.rightMargin: 26; anchors.verticalCenter: shutter.verticalCenter; height: 34; width: 46; visible: opacity > 0; opacity: win.rec ? 0 : 1; enabled: !win.rec; tip: qsTr("Ampliar"); text: (Math.round(Camera.zoom * 10) / 10).toLocaleString(Qt.locale(AppConfig.language), "f", Math.round(Camera.zoom * 10) % 10 ? 1 : 0) + "×"; onHit: win.zoomTo(Camera.zoom < 1.95 ? 2 : 1, true) }
+            Glass { anchors.right: shutter.left; anchors.rightMargin: 26; anchors.verticalCenter: shutter.verticalCenter; height: 34; width: 46; visible: opacity > 0; opacity: win.rec ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } enabled: !win.rec; tip: qsTr("Ampliar"); text: (Math.round(Camera.zoom * 10) / 10).toLocaleString(Qt.locale(AppConfig.language), "f", Math.round(Camera.zoom * 10) % 10 ? 1 : 0) + "×"; onHit: win.zoomTo(Camera.zoom < 1.95 ? 2 : 1, true) }
             // Disparador
             Item {
                 id: shutter

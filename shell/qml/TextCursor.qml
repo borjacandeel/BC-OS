@@ -8,7 +8,7 @@ Rectangle {
     id: c
     width: 2
     radius: 1
-    color: glow ? (Theme.dark ? "#FFFFFF" : Theme.accent) : Theme.accent
+    color: glow ? Theme.tone("#FFFFFF", Theme.accent) : Theme.accent
     property bool glow: false     // Spotlight y Aplicaciones: cursor blanco con halo azul y ámbar (macOS 27)
     Image {
         visible: c.glow && Theme.dark; anchors.centerIn: parent; width: Math.round(c.height * 0.95); height: Math.round(c.height * 1.9)

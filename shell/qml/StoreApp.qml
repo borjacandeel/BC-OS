@@ -138,7 +138,7 @@ AppWindow {
                 readonly property bool on: win.section === sec
                 color: on ? Theme.tone(Qt.rgba(1, 1, 1, 0.13), Qt.rgba(0, 0, 0, 0.08)) : sm.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.14) : Theme.clear
                 Behavior on color { ColorAnimation { duration: Theme.tFast } }
-                Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: si.icon; size: 18; color: win.active ? Theme.accentText : Theme.textSecondary }
+                Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: si.icon; size: 18; color: win.active ? Theme.accentText : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
                 Text { x: 36; width: parent.width - 44; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: si.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
                 MouseArea { id: sm; anchors.fill: parent; onClicked: win.go(si.sec) }
                 KeyFocus { name: si.label; onPress: win.go(si.sec) }
@@ -184,8 +184,8 @@ AppWindow {
         Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
         scale: gbM.pressed ? 0.94 : 1
         Behavior on scale { NumberAnimation { duration: Theme.tPress } }
-        Word { id: g0; opacity: 1 - gb.t; text: qsTr("Obtener"); color: gb.onBanner ? "#0A64D6" : Theme.accentText }
-        Word { id: g1; opacity: gb.t; text: qsTr("Quitar"); color: gb.onBanner ? "#3C3C43" : Theme.textSecondary }
+        Word { id: g0; opacity: 1 - gb.t; text: qsTr("Obtener"); color: gb.onBanner ? "#0A64D6" : Theme.accentText; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
+        Word { id: g1; opacity: gb.t; text: qsTr("Quitar"); color: gb.onBanner ? "#3C3C43" : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tPress } } }
         MouseArea { id: gbM; anchors.fill: parent; enabled: !win.working; hoverEnabled: true; onClicked: win.ask(gb.installed ? "remove" : "install", gb.pkg) }
         KeyFocus { name: gb.installed ? g1.text : g0.text; onPress: if (!win.working) win.ask(gb.installed ? "remove" : "install", gb.pkg) }
     }
@@ -318,7 +318,7 @@ AppWindow {
                 Spinner { size: 24; anchors.horizontalCenter: parent.horizontalCenter }
                 Text { anchors.horizontalCenter: parent.horizontalCenter; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 15; text: qsTr("Buscando…") }
             }
-            EmptyState { anchors.centerIn: parent; visible: Store.count === 0 && !win.loading && !Store.busy; icon: win.drawn === "installed" ? "browser-download-symbolic" : Icons.search
+            EmptyState { anchors.centerIn: parent; shown: Store.count === 0 && !win.loading && !Store.busy; icon: win.drawn === "installed" ? "browser-download-symbolic" : Icons.search
                          title: win.drawn === "installed" ? qsTr("No hay software instalado") : qsTr("Sin resultados") }
         }
         // Indicador de «deslizar para actualizar»: aparece al tirar y gira mientras se carga

@@ -197,17 +197,17 @@ AppWindow {
             visible: win.info && (win.info.kind === "texto" || win.info.kind === "codigo")
             anchors.centerIn: parent; width: Math.min(parent.width - 60, 760); height: parent.height - 40; color: Theme.tone("#2A2A2C", "#FFFFFD"); radius: 4
             // Hoja de papel iluminada: sombra en dos capas (contacto y difusa) y un leve degradado de luz de arriba abajo
-            Rectangle { z: -1; anchors.fill: parent; anchors.margins: -1; anchors.topMargin: 1; anchors.bottomMargin: -2; radius: 6; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.45 : 0.14) }
-            Rectangle { z: -2; anchors.fill: parent; anchors.margins: -6; anchors.topMargin: 0; anchors.bottomMargin: -12; radius: 10; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.22 : 0.06) }
+            Rectangle { z: -1; anchors.fill: parent; anchors.margins: -1; anchors.topMargin: 1; anchors.bottomMargin: -2; radius: 6; color: Qt.rgba(0, 0, 0, Theme.mix(0.45, 0.14)) }
+            Rectangle { z: -2; anchors.fill: parent; anchors.margins: -6; anchors.topMargin: 0; anchors.bottomMargin: -12; radius: 10; color: Qt.rgba(0, 0, 0, Theme.mix(0.22, 0.06)) }
             Rectangle { anchors.fill: parent; radius: 4
-                        gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(1, 1, 1, Theme.dark ? 0.04 : 0) }
-                                             GradientStop { position: 1; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.06 : 0.025) } } }
+                        gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(1, 1, 1, Theme.mix(0.04, 0)) }
+                                             GradientStop { position: 1; color: Qt.rgba(0, 0, 0, Theme.mix(0.06, 0.025)) } } }
             LongText { id: page; anchors.fill: parent; anchors.margins: 24; focus: visible
                        text: parent.visible && win.info ? Files.textPreview(win.info.path, 1000000) : "" }
             OverlayScroll { flick: page }
             EdgeFade { flick: page; color: Theme.tone("#2A2A2C", "#FFFFFD") }
         }
-        EmptyState { visible: win.index < 0; anchors.centerIn: parent; icon: "folder-pictures-symbolic"; title: qsTr("No hay imágenes en esta carpeta") }
+        EmptyState { shown: win.index < 0; anchors.centerIn: parent; icon: "folder-pictures-symbolic"; title: qsTr("No hay imágenes en esta carpeta") }
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; enabled: img.visible
                     onClicked: (m) => ctx.at(this, m.x, m.y, [ { label: qsTr("Copiar imagen"), cmd: "copy" }, { label: qsTr("Elevar al sujeto"), cmd: "subject" },
                         { label: qsTr("Mostrar texto"), cmd: "text", disabled: !tools.canRead }, { label: qsTr("Borrador"), cmd: "erase" }, { sep: true }, { label: qsTr("Girar"), cmd: "rot" }, { label: qsTr("Información"), cmd: "info" } ],
@@ -335,7 +335,7 @@ AppWindow {
                         drag.maximumX: infoPop.parent.width - infoPop.width; drag.maximumY: infoPop.parent.height - infoPop.height }
             Rectangle {
                 x: 8; anchors.verticalCenter: parent.verticalCenter; width: 11; height: 11; radius: 5.5
-                color: hudX.containsMouse ? Theme.close : Qt.rgba(1, 1, 1, 0.28)
+                color: hudX.containsMouse ? Theme.close : Qt.rgba(1, 1, 1, 0.28); Behavior on color { ColorAnimation { duration: Theme.tPress } }
                 Text { anchors.centerIn: parent; visible: hudX.containsMouse; text: "×"; color: Qt.rgba(0, 0, 0, 0.6); font.pixelSize: 10; font.weight: Font.Black }
                 MouseArea { id: hudX; anchors.fill: parent; anchors.margins: -3; hoverEnabled: true; onClicked: infoPop.shown = false }
             }

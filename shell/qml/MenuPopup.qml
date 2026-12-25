@@ -140,8 +140,8 @@ Item {
     }
 
     Glass { id: glass; visible: !card.solid; anchors.fill: parent; radius: Math.round(Theme.menuRadius * card.s); tintBoost: 0.55 }
-    Rectangle { visible: card.solid; x: -5; y: 2; width: parent.width + 10; height: parent.height + 8; radius: 19; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.16 : 0.05) }
-    Rectangle { visible: card.solid; x: -1; y: 1; width: parent.width + 2; height: parent.height + 3; radius: 16; color: Qt.rgba(0, 0, 0, Theme.dark ? 0.28 : 0.09) }
+    Rectangle { visible: card.solid; x: -5; y: 2; width: parent.width + 10; height: parent.height + 8; radius: 19; color: Qt.rgba(0, 0, 0, Theme.mix(0.16, 0.05)) }
+    Rectangle { visible: card.solid; x: -1; y: 1; width: parent.width + 2; height: parent.height + 3; radius: 16; color: Qt.rgba(0, 0, 0, Theme.mix(0.28, 0.09)) }
     Rectangle { visible: card.solid; anchors.fill: parent; radius: 15; color: Theme.tone("#2A2A2D", "#FAFAFB"); border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.16), Qt.rgba(0, 0, 0, 0.12)) }
 
     Item {
@@ -194,7 +194,7 @@ Item {
                     anchors.fill: parent
                     radius: Math.round(8 * card.s)
                     readonly property bool hot: (card.current === row.index || card.openSub === row.index || card.hotIndex === row.index || blinkA.running) && !(blinkA.running && blinkA.off) && !row.modelData.disabled
-                    color: hot ? Theme.selection : "transparent"
+                    color: hot ? Theme.selection : Theme.off(Theme.selection); Behavior on color { ColorAnimation { duration: Theme.d(50) } }
                     readonly property color ink: hot ? "#FFFFFF" : Theme.label
                     opacity: row.modelData.disabled ? 0.38 : 1
                     Text { x: Math.round(7 * card.s); anchors.verticalCenter: parent.verticalCenter; text: row.modelData.checked ? "✓" : ""

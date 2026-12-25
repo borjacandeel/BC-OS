@@ -112,7 +112,7 @@ Item {
         // Funde con el icono al nacer y al volver, como el Finder
         opacity: Math.min(1, ql.t * 3.2); visible: ql.t > 0.001
         // El contenido y la barra no pintan su propio fondo: eran rectángulos y tapaban las esquinas redondas de la ventana
-        readonly property color paper: ql.grid ? Theme.windowBg : ql.kind === "texto" || ql.kind === "codigo" ? (Theme.dark ? "#1E1E1E" : "white") : ql.kind === "pdf" ? (Theme.dark ? "#2A2A2C" : "#E4E4E6") : Theme.windowBg
+        readonly property color paper: ql.grid ? Theme.windowBg : ql.kind === "texto" || ql.kind === "codigo" ? Theme.tone("#1E1E1E", "white") : ql.kind === "pdf" ? Theme.tone("#2A2A2C", "#E4E4E6") : Theme.windowBg
         color: ql.full && ql.media ? "black" : ready ? paper : Theme.windowBg; clip: true
         Behavior on color { enabled: ql.t > 0.9; ColorAnimation { duration: Theme.tBase } }
         readonly property bool ready: ql.t > 0.97       // durante el zoom solo viaja lo imprescindible: va a la velocidad de la pantalla
