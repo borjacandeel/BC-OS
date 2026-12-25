@@ -4,9 +4,13 @@ import BCShell
 // Interruptor de macOS (Ajustes, hojas de cuentas, Recordatorios…)
 Rectangle {
     id: sw
-    opacity: enabled ? 1 : 0.38   // deshabilitado: atenuado, como macOS
+    opacity: dim ? 0.38 : 1       // deshabilitado: atenuado, como macOS
     // Una espera breve (se guarda el cambio) no llega a atenuarlo: evita un parpadeo
-    Behavior on opacity { SequentialAnimation { PauseAnimation { duration: sw.enabled ? 0 : Theme.tBase } NumberAnimation { duration: Theme.tFast } } }
+    property bool dim: false
+    Component.onCompleted: dim = !enabled
+    onEnabledChanged: if (enabled) { dimT.stop(); dim = false } else dimT.restart()
+    Timer { id: dimT; interval: Theme.tBase; onTriggered: sw.dim = true }
+    Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
     property bool on: false
     signal toggled(bool v)
     width: Theme.gg ? 38 : 46; height: Theme.gg ? 22 : 28; radius: height / 2

@@ -210,7 +210,7 @@ AppWindow {
             for (let i = 0; i < children.length; i++) { const c = children[i]
                 if (c !== r2l && c !== r2v && c.visible && c.width > 0 && c.width < width - 40 && c.x > width * 0.3) m = Math.min(m, c.x - 8) }
             return m }
-        TextFade { id: r2l; align: Text.AlignLeft; x: Theme.gg ? 10 : 14; anchors.verticalCenter: parent.verticalCenter; text: parent.label; font.family: Theme.fontFamily; font.pixelSize: Theme.gg ? 13 : 15
+        TextFade { id: r2l; x: Theme.gg ? 10 : 14; anchors.verticalCenter: parent.verticalCenter; text: parent.label; font.family: Theme.fontFamily; font.pixelSize: Theme.gg ? 13 : 15
                 width: Math.min(implicitWidth, Math.max(60, r2.free - x)); height: implicitHeight; align: Text.AlignLeft; wrap: Text.Wrap; lines: 2; elide: Text.ElideRight }
         TextFade { id: r2v; width: Math.min(implicitWidth, r2.width * 0.6); height: implicitHeight; align: Text.AlignRight; elide: Text.ElideMiddle; font.family: Theme.fontFamily; font.pixelSize: Theme.gg ? 13 : 15; anchors.right: parent.right; anchors.rightMargin: Theme.gg ? 10 : 14; anchors.verticalCenter: parent.verticalCenter
                 text: parent.value; color: Theme.textSecondary }
@@ -659,7 +659,8 @@ AppWindow {
                             // Tinta del cristal: oscura si el cristal está tintado o el aspecto es claro (fondo claro detrás)
                             readonly property color ink: Theme.tone("white", Theme.ink)
                             y: 8; height: 36; radius: 18
-                            color: Theme.tone(Qt.rgba(0.10, 0.10, 0.15, 0.30 + 0.60 * Settings.glassTint), Qt.rgba(1, 1, 1, 0.18 + 0.62 * Settings.glassTint))
+                            property real tn: Settings.glassTint; Behavior on tn { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutQuad } }
+                            color: Theme.tone(Qt.rgba(0.10, 0.10, 0.15, 0.30 + 0.60 * tn), Qt.rgba(1, 1, 1, 0.18 + 0.62 * tn))
                             border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.28), Qt.rgba(1, 1, 1, 0.7))
                         }
                         Pill { x: 8; width: 74

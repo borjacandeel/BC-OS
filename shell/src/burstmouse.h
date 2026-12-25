@@ -160,7 +160,9 @@ private:
     void tour(qint64 ms) {
         const auto say = [ms](const QString &t) { fprintf(stderr, "# %lld %s\n", (long long)ms, qPrintable(t)); };
         if (m_phase == 0) {
-            for (const Spot &s : spots()) if (!m_seen.contains(s.name) && m_kinds.value(s.kind) < 6) {   // de cada lista larga (días, filas…), seis
+            static const QStringList skip = qEnvironmentVariable("BC_BURST_SIN").split('|', Qt::SkipEmptyParts);      // nombres que no se tocan
+            const auto avoid = [](const QString &n) { for (const QString &k : skip) if (n.startsWith(k)) return true; return false; };
+            for (const Spot &s : spots()) if (!m_seen.contains(s.name) && m_kinds.value(s.kind) < 6 && !avoid(s.name)) {   // de cada lista larga (días, filas…), seis
                 m_seen.insert(s.name); ++m_kinds[s.kind]; m_name = s.name; say("encima: " + m_name);
                 m_from = m_pos; m_to = s.at; m_t0 = ms; m_dur = 120; m_moving = true; m_tour = ms + 480; m_phase = m_onlyHover ? 0 : 1; return;
             }

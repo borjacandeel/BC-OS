@@ -10,7 +10,8 @@ de 3 fotogramas (50 ms), o si en una animación un solo fotograma se lleva más 
 
 Salida: una línea por golpe (ms, tipo, zona, escena) y golpesN.png con antes / después / 50 ms más tarde de cada uno.
     BC=<bc-shell>    binario        SIN=x,y,w,h;…    zonas que no se miran (un reloj)
-    MIN=200    píxeles que tienen que cambiar    GUARDA=0-900    guardar esos milisegundos como imágenes"""
+    MIN=200    píxeles que tienen que cambiar    GUARDA=0-900    guardar esos milisegundos como imágenes
+    BC_BURST_SIN=Nombre|…    lo que «explora» no toca"""
 import fcntl, glob, os, signal, subprocess, sys, tempfile
 import numpy as np
 from PIL import Image, ImageDraw
