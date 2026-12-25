@@ -23,23 +23,25 @@ Item {
     Text { x: ap.px(52); y: ap.px(17); text: qsTr("Asistente"); color: Theme.label; font.family: Theme.font; font.pixelSize: ap.px(15); font.weight: Font.Bold }
     component Btn: Rectangle {
         property alias icon: ic.name; signal clicked()
-        width: ap.px(28); height: width; radius: width / 2; color: bm.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.45) : bm.containsMouse ? Qt.rgba(0.5, 0.5, 0.5, 0.3) : Qt.rgba(0.5, 0.5, 0.5, 0.18)
-        Icon { id: ic; anchors.centerIn: parent; size: ap.px(14); color: Theme.label } MouseArea { id: bm; anchors.fill: parent; hoverEnabled: true; onClicked: parent.clicked() }
+        property bool on: true; opacity: on ? 1 : 0; visible: opacity > 0; enabled: on; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+        width: ap.px(28); height: width; radius: width / 2; color: Qt.rgba(0.5, 0.5, 0.5, bm.pressed ? 0.45 : bm.containsMouse ? 0.3 : 0.18); Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+        IconFade { id: ic; anchors.centerIn: parent; size: ap.px(14); color: Theme.label } MouseArea { id: bm; anchors.fill: parent; hoverEnabled: true; onClicked: parent.clicked() }
     }
     Row { anchors.right: parent.right; anchors.rightMargin: ap.px(14); y: ap.px(13); spacing: ap.px(8)
-          Btn { visible: ap.core.log.count > 0; icon: "document-new-symbolic"; onClicked: { ap.core.clear(); ap.focusField() } }
+          Btn { on: ap.core.log.count > 0; icon: "document-new-symbolic"; onClicked: { ap.focusField(); wipe.start() } }
           Btn { icon: "window-close-symbolic"; onClicked: ap.done() } }
 
     // Sin conversación: saludo e ideas
     Column {
         id: empty
-        visible: ap.core.log.count === 0; x: ap.px(20); y: ap.headH + ap.px(6); width: parent.width - 2 * x; spacing: ap.px(8)
+        opacity: ap.core.log.count === 0 ? 1 : 0; visible: opacity > 0; enabled: opacity === 1; Behavior on opacity { NumberAnimation { duration: ap.core.log.count === 0 ? Theme.tSlow : Theme.tPress } }
+        x: ap.px(20); y: ap.headH + ap.px(6); width: parent.width - 2 * x; spacing: ap.px(8)
         Text { text: qsTr("¿Qué necesitas?"); color: Theme.label; font.family: Theme.font; font.pixelSize: ap.px(24); font.weight: Font.Bold; font.letterSpacing: Theme.track(ap.px(24)); bottomPadding: ap.px(4) }
         Repeater {
             model: [["document-open-recent-symbolic", qsTr("Temporizador de 10 minutos")], ["sidebar-calendar-symbolic", qsTr("¿Qué tengo mañana?")], ["weather-few-clouds-symbolic", qsTr("¿Qué tiempo hace?")], ["appearance-symbolic", qsTr("Activa el modo oscuro")], ["dialog-question-symbolic", qsTr("¿Qué puedes hacer?")]]
             Rectangle {
                 required property var modelData
-                width: empty.width; height: ap.px(38); radius: ap.px(13); color: im.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.34) : im.containsMouse ? Qt.rgba(0.5, 0.5, 0.5, 0.24) : Qt.rgba(0.5, 0.5, 0.5, 0.14)
+                width: empty.width; height: ap.px(38); radius: ap.px(13); color: Qt.rgba(0.5, 0.5, 0.5, im.pressed ? 0.34 : im.containsMouse ? 0.24 : 0.14); Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
                 Icon { x: ap.px(12); anchors.verticalCenter: parent.verticalCenter; name: parent.modelData[0]; size: ap.px(17); color: Theme.accent }
                 Text { x: ap.px(40); anchors.verticalCenter: parent.verticalCenter; text: parent.modelData[1]; color: Theme.label; font.family: Theme.font; font.pixelSize: ap.px(13); font.weight: Font.Medium }
                 MouseArea { id: im; anchors.fill: parent; hoverEnabled: true; onClicked: ap.core.ask(parent.modelData[1]) }
@@ -47,12 +49,18 @@ Item {
         }
     }
 
+    NumberAnimation { id: wipe; target: list; property: "opacity"; to: 0; duration: Theme.tFast; onFinished: { ap.core.clear(); list.opacity = 1 } }     // conversación nueva
     Flickable {
         id: list
         visible: ap.core.log.count > 0; x: 0; y: ap.headH; width: parent.width; height: parent.height - ap.headH - ap.footH; clip: true
         contentHeight: talk.height; boundsBehavior: Flickable.StopAtBounds
-        function toEnd() { contentY = Math.max(0, contentHeight - height) }
-        onContentHeightChanged: toEnd(); onHeightChanged: toEnd()
+        // Lo nuevo empuja la conversación hacia arriba deslizándose (lag = lo que falta por subir)
+        property real lag: 0
+        property real was: 0
+        function toEnd() { contentY = Math.max(0, contentHeight - height - lag) }
+        onLagChanged: toEnd(); onHeightChanged: toEnd()
+        onContentHeightChanged: { const d = contentHeight - was; was = contentHeight; if (d > 0 && visible && !Theme.reduced && contentHeight > height) { up.stop(); lag = Math.min(lag + d, contentHeight - height); up.start() } toEnd() }
+        NumberAnimation { id: up; target: list; property: "lag"; to: 0; duration: Theme.tSlow; easing: Theme.springSmooth }
         Column {
         id: talk
         width: list.width; topPadding: ap.px(6); spacing: ap.px(10)
@@ -81,7 +89,7 @@ Item {
             component Card: Rectangle { width: col.width; radius: ap.px(16); color: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.55); border.width: 1; border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.05) }
             component Pill: Rectangle {
                 property alias text: pt.text; signal clicked()
-                width: pt.implicitWidth + ap.px(24); height: ap.px(28); radius: height / 2; color: pm.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.42) : pm.containsMouse ? Qt.rgba(0.5, 0.5, 0.5, 0.3) : Qt.rgba(0.5, 0.5, 0.5, 0.2)
+                width: pt.implicitWidth + ap.px(24); height: ap.px(28); radius: height / 2; color: Qt.rgba(0.5, 0.5, 0.5, pm.pressed ? 0.42 : pm.containsMouse ? 0.3 : 0.2); Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
                 Text { id: pt; anchors.centerIn: parent; color: Theme.label; font.family: Theme.font; font.pixelSize: ap.px(12); font.weight: Font.Medium } MouseArea { id: pm; anchors.fill: parent; hoverEnabled: true; onClicked: parent.clicked() }
             }
             Component { id: big
@@ -95,7 +103,7 @@ Item {
                         Repeater { model: msg.d.rows
                             Item { required property var modelData; required property int index; width: rc.width; height: ap.px(modelData.sub ? 44 : 34)
                                 Rectangle { visible: parent.index > 0; x: ap.px(26); width: parent.width - x; height: 1; color: Theme.separator }
-                                Rectangle { x: ap.px(6); y: ap.px(3); width: parent.width - 2 * x; height: parent.height - 2 * y; radius: ap.px(11); color: rm.containsMouse ? Qt.rgba(0.5, 0.5, 0.5, 0.2) : "transparent" }
+                                Rectangle { x: ap.px(6); y: ap.px(3); width: parent.width - 2 * x; height: parent.height - 2 * y; radius: ap.px(11); color: Qt.rgba(0.5, 0.5, 0.5, rm.pressed ? 0.3 : rm.containsMouse ? 0.2 : 0); Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } } }
                                 Rectangle { visible: !!modelData.color; x: ap.px(14); anchors.verticalCenter: parent.verticalCenter; width: ap.px(4); height: parent.height - ap.px(16); radius: width / 2; color: modelData.color || "transparent" }
                                 Icon { visible: !modelData.color; x: ap.px(11); anchors.verticalCenter: parent.verticalCenter; size: ap.px(17); color: modelData.dir ? Theme.accent : Theme.labelSecondary; name: modelData.dir ? "folder-symbolic" : "folder-documents-symbolic" }
                                 Column { x: ap.px(modelData.color ? 26 : 36); width: parent.width - x - ap.px(14); anchors.verticalCenter: parent.verticalCenter
@@ -112,7 +120,7 @@ Item {
                     Icon { x: ap.px(16); anchors.verticalCenter: parent.verticalCenter; name: "document-open-recent-symbolic"; size: ap.px(26); color: cc.alive ? Theme.orange : Theme.labelTertiary }
                     TabularText { x: ap.px(54); anchors.verticalCenter: parent.verticalCenter; text: !cc.alive ? (cc.queda <= 0.5 ? qsTr("Terminado") : qsTr("Cancelado")) : (cc.s >= 3600 ? Math.floor(cc.s / 3600) + ":" + ap.core.two(Math.floor(cc.s % 3600 / 60)) : Math.floor(cc.s / 60)) + ":" + ap.core.two(cc.s % 60)
                                   color: Theme.label; font.family: Theme.font; font.pixelSize: ap.px(cc.alive ? 32 : 18); font.weight: Font.Medium }
-                    Btn { visible: cc.alive; anchors.right: parent.right; anchors.rightMargin: ap.px(14); anchors.verticalCenter: parent.verticalCenter; icon: "window-close-symbolic"; onClicked: { ap.core.alerts = ap.core.alerts.filter(a => a.at !== msg.d.fin); ap.core.saveAlerts() } } } }
+                    Btn { on: cc.alive; anchors.right: parent.right; anchors.rightMargin: ap.px(14); anchors.verticalCenter: parent.verticalCenter; icon: "window-close-symbolic"; onClicked: { ap.core.alerts = ap.core.alerts.filter(a => a.at !== msg.d.fin); ap.core.saveAlerts() } } } }
             Component { id: weather; Item { height: ap.px(164); WeatherCard { width: col.width; height: ap.px(164); u: ap.px(100) / 100 * 0.985; radius: ap.px(18) } } }
             Component { id: acts; Row { spacing: ap.px(8)
                 Pill { visible: !!msg.d.web; text: qsTr("Buscar en internet"); onClicked: ap.core.web(msg.d.web) }
@@ -120,7 +128,8 @@ Item {
             Component { id: ideas; Flow { spacing: ap.px(7); Repeater { model: msg.d.ideas; Pill { required property string modelData; text: modelData; onClicked: ap.core.ask(modelData) } } } }
         }
         }
-        Row { visible: ap.core.busy; leftPadding: ap.px(22); height: ap.px(24); spacing: ap.px(5)      // pensando
+        Row { visible: ap.core.busy; opacity: visible ? 1 : 0; Behavior on opacity { enabled: ap.core.busy; NumberAnimation { duration: Theme.tSlow; easing.type: Easing.InQuad } }
+              leftPadding: ap.px(22); height: ap.px(24); spacing: ap.px(5)      // pensando
               Repeater { model: 3; Rectangle { required property int index; y: ap.px(6); width: ap.px(7); height: width; radius: width / 2; color: Theme.labelSecondary; opacity: 0.35
                   SequentialAnimation on opacity { running: ap.core.busy && !Theme.reduced; loops: Animation.Infinite; PauseAnimation { duration: index * 140 } NumberAnimation { to: 1; duration: 220 } NumberAnimation { to: 0.35; duration: 320 } PauseAnimation { duration: (2 - index) * 140 } } } } }
         }
@@ -141,7 +150,7 @@ Item {
             Keys.onUpPressed: { const l = []; for (let i = 0; i < ap.core.log.count; i++) if (ap.core.log.get(i).yo) l.push(ap.core.log.get(i).texto); if (l.length) { back = Math.min(l.length, back + 1); text = l[l.length - back] } }
             Text { x: 3; visible: field.text === ""; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Pregunta o pide algo"); color: Theme.labelTertiary; font: field.font }
         }
-        Rectangle { anchors.right: parent.right; anchors.rightMargin: ap.px(5); anchors.verticalCenter: parent.verticalCenter; width: ap.px(28); height: width; radius: width / 2; color: field.text.trim() !== "" ? Theme.accent : Qt.rgba(0.5, 0.5, 0.5, 0.22)
-                    Icon { anchors.centerIn: parent; name: "go-up-symbolic"; size: ap.px(15); color: field.text.trim() !== "" ? "white" : Theme.labelTertiary } MouseArea { anchors.fill: parent; onClicked: field.accepted() } }
+        Rectangle { anchors.right: parent.right; anchors.rightMargin: ap.px(5); anchors.verticalCenter: parent.verticalCenter; width: ap.px(28); height: width; radius: width / 2; color: field.text.trim() !== "" ? (snd.pressed ? Theme.accentSelected : Theme.accent) : Qt.rgba(0.5, 0.5, 0.5, 0.22); Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                    Icon { anchors.centerIn: parent; name: "go-up-symbolic"; size: ap.px(15); color: field.text.trim() !== "" ? "white" : Theme.labelTertiary } MouseArea { id: snd; anchors.fill: parent; onClicked: field.accepted() } }
     }
 }

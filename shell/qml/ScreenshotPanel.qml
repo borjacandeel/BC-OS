@@ -41,11 +41,13 @@ Item {
         property string tip
         default property alias glyph: g.data
         width: sp.px(44); height: sp.px(40); radius: sp.px(10)
-        color: sp.mode === m ? Qt.rgba(1, 1, 1, Theme.dark ? 0.22 : 0.55) : (ma.containsMouse ? Qt.rgba(1, 1, 1, 0.10) : "transparent")
+        color: sp.mode === m ? Qt.rgba(1, 1, 1, Theme.dark ? 0.22 : 0.55) : Qt.rgba(1, 1, 1, ma.pressed ? 0.16 : ma.containsMouse ? 0.10 : 0)
+        Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
         Item { id: g; anchors.centerIn: parent; width: sp.px(24); height: sp.px(18) }
         MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; onClicked: sp.mode = mb.m; onDoubleClicked: { sp.mode = mb.m; sp.go() } }
         Rectangle {   // nombre al pasar el puntero, como macOS
-            visible: ma.containsMouse; anchors.horizontalCenter: parent.horizontalCenter; y: -height - sp.px(8)
+            opacity: ma.containsMouse ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+            anchors.horizontalCenter: parent.horizontalCenter; y: -height - sp.px(8)
             width: tt.implicitWidth + sp.px(16); height: sp.px(24); radius: sp.px(6); color: Theme.dark ? "#2A2A30" : "#FFFFFF"
             border.width: 1; border.color: Theme.separator
             Text { id: tt; anchors.centerIn: parent; text: mb.tip; color: Theme.label; font.family: Theme.font; font.pixelSize: sp.px(11) }
@@ -72,7 +74,7 @@ Item {
             anchors.centerIn: parent; spacing: sp.px(6)
             Rectangle {   // cerrar
                 width: sp.px(28); height: width; radius: width / 2; anchors.verticalCenter: parent.verticalCenter
-                color: cx.containsMouse ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.12)
+                color: Qt.rgba(1, 1, 1, cx.pressed ? 0.30 : cx.containsMouse ? 0.22 : 0.12); Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
                 Text { anchors.centerIn: parent; text: "✕"; color: Theme.label; font.pixelSize: sp.px(12) }
                 MouseArea { id: cx; anchors.fill: parent; hoverEnabled: true; onClicked: UiState.closePopups() }
             }
@@ -98,21 +100,24 @@ Item {
             Sep {}
             Rectangle {   // Opciones ▾
                 width: ot.implicitWidth + sp.px(24); height: sp.px(32); radius: sp.px(8); anchors.verticalCenter: parent.verticalCenter
-                color: om.containsMouse || sp.optionsOpen ? Qt.rgba(1, 1, 1, 0.14) : "transparent"
+                color: Qt.rgba(1, 1, 1, om.containsMouse || sp.optionsOpen ? 0.14 : 0); Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
                 Text { id: ot; anchors.centerIn: parent; text: qsTr("Opciones") + "  ▾"; color: Theme.label; font.family: Theme.font; font.pixelSize: sp.px(13) }
                 MouseArea { id: om; anchors.fill: parent; hoverEnabled: true; onClicked: sp.optionsOpen = !sp.optionsOpen }
             }
             Rectangle {   // Capturar / Grabar / Detener
-                width: ct.implicitWidth + sp.px(28); height: sp.px(32); radius: sp.px(8); anchors.verticalCenter: parent.verticalCenter
-                color: cm.containsMouse ? Qt.lighter(Theme.accent, 1.12) : Theme.accent
-                Text { id: ct; anchors.centerIn: parent; color: "white"; font.family: Theme.font; font.pixelSize: sp.px(13); font.weight: Font.DemiBold
+                width: Math.round(wide); height: sp.px(32); radius: sp.px(8); anchors.verticalCenter: parent.verticalCenter
+                property real wide: ctm.implicitWidth + sp.px(28); Behavior on wide { enabled: sp.opacity === 1; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
+                Text { id: ctm; visible: false; text: ct.text; font: ct.font }
+                color: cm.pressed ? Theme.accentSelected : cm.containsMouse ? Qt.lighter(Theme.accent, 1.12) : Theme.accent; Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                TextFade { id: ct; anchors.centerIn: parent; color: "white"; font.family: Theme.font; font.pixelSize: sp.px(13); font.weight: Font.DemiBold
                        text: UiState.recording ? qsTr("Detener") : (sp.record ? qsTr("Grabar") : qsTr("Capturar")) }
                 MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; onClicked: sp.go() }
             }
         }
         // Menú de opciones
         Item {
-            visible: sp.optionsOpen
+            opacity: sp.optionsOpen ? 1 : 0; visible: opacity > 0; enabled: sp.optionsOpen
+            Behavior on opacity { NumberAnimation { duration: Theme.d(sp.optionsOpen ? Theme.durMenuOpen : Theme.durMenuClose) } }
             x: bar.width - width - sp.px(80); y: -height - sp.px(10)
             width: sp.px(210); height: oc.height + sp.px(16)
             MouseArea { anchors.fill: parent }

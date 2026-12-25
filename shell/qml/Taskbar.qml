@@ -21,7 +21,7 @@ Rectangle {
         spacing: 4
         Item {
             width: 44; height: 40
-            Rectangle { anchors.fill: parent; radius: 8; color: UiState.startOpen ? Qt.rgba(1, 1, 1, 0.18) : (startMa.containsMouse ? Qt.rgba(1, 1, 1, 0.1) : "transparent") }
+            Rectangle { anchors.fill: parent; radius: 8; color: Qt.rgba(1, 1, 1, UiState.startOpen ? 0.18 : startMa.containsMouse ? 0.1 : 0); Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } } }
             Brand { logoHeight: 15; anchors.centerIn: parent }
             MouseArea { id: startMa; anchors.fill: parent; hoverEnabled: true; onClicked: UiState.toggleLauncher() }
             Accessible.name: qsTr("Inicio")
@@ -33,9 +33,10 @@ Rectangle {
                 required property var modelData
                 readonly property bool isRunning: bar.running.indexOf(modelData.kind) >= 0
                 width: 44; height: 40
-                Rectangle { anchors.fill: parent; radius: 8; color: ma.containsMouse ? Qt.rgba(1, 1, 1, 0.1) : "transparent" }
+                Rectangle { anchors.fill: parent; radius: 8; color: Qt.rgba(1, 1, 1, ma.pressed ? 0.16 : ma.containsMouse ? 0.1 : 0); Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } } }
                 AppIcon { kind: cell.modelData.kind; size: 30; anchors.centerIn: parent; anchors.verticalCenterOffset: -2 }
-                Rectangle { visible: cell.isRunning; width: 14; height: 3; radius: 1.5; color: Theme.accent
+                Rectangle { opacity: cell.isRunning ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                            width: 4 + 10 * opacity; height: 3; radius: 1.5; color: Theme.accent
                             anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 1 }
                 MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; onClicked: bar.launched(cell.modelData.kind, cell.modelData.name) }
                 Accessible.name: cell.modelData.name
@@ -52,6 +53,7 @@ Rectangle {
         Rectangle {
             width: 32; height: 28; radius: 8; anchors.verticalCenter: parent.verticalCenter
             color: tileMa.containsMouse ? Qt.rgba(1, 1, 1, 0.22) : (Sway.tiling ? Qt.rgba(0.18, 0.48, 0.96, 0.55) : Qt.rgba(1, 1, 1, 0.12))
+            Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
             Icon { anchors.centerIn: parent; name: Sway.tiling ? "view-grid-symbolic" : "window-restore-symbolic"; size: 18 }
             MouseArea { id: tileMa; anchors.fill: parent; hoverEnabled: true; onClicked: Sway.toggleTiling() }
         }
@@ -60,7 +62,8 @@ Rectangle {
         Icon { name: Icons.batteryIcon(SystemStatus.batteryPercent, SystemStatus.batteryCharging); size: 24; visible: SystemStatus.hasBattery; anchors.verticalCenter: parent.verticalCenter }
         Rectangle {
             width: 36; height: 28; radius: 8; anchors.verticalCenter: parent.verticalCenter
-            color: ccMa.containsMouse ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.12)
+            color: Qt.rgba(1, 1, 1, ccMa.containsMouse ? 0.22 : 0.12)
+            Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
             Icon { anchors.centerIn: parent; name: Icons.toggles; size: 20 }
             MouseArea { id: ccMa; anchors.fill: parent; hoverEnabled: true; onClicked: UiState.toggleCenter() }
         }

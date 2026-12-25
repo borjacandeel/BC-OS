@@ -633,9 +633,10 @@ LayerWindow {
         id: nearCardWin
         layer: "overlay"; edges: ["top", "right"]; scope: "bc-envio-aviso"
         margins: [UiState.topInset + Math.round(14 * root.u) - 16, Math.round(14 * root.u) - 20, 0, 0]
-        width: Theme.px(330) + 40; height: Theme.px(nearCard.wanted) + 36
-        shown: nearCard.busy && !UiState.locked && !UiState.splashing
-        NearbyCard { id: nearCard; x: 20; y: 16; width: Theme.px(330); height: Theme.px(wanted) }
+        width: Theme.px(330) + 40; height: Theme.px(124) + 36        // el alto mayor: la tarjeta crece y encoge dentro
+        inputRect: Qt.rect(nearCard.x, nearCard.y, nearCard.width, Theme.px(nearCard.wanted))
+        shown: (nearCard.busy || nearCard.opacity > 0) && !UiState.locked && !UiState.splashing
+        NearbyCard { id: nearCard; x: 20; y: 16; width: Theme.px(330); height: Theme.px(wanted); Behavior on height { enabled: nearCard.opacity === 1; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } } }
     }
     // Autorización de administrador (huella o contraseña): por encima de todo y con el teclado para ella
     LayerWindow {
@@ -1292,7 +1293,8 @@ LayerWindow {
                         width: pop.width; height: pop.height
                         Item {
                             id: launcherWrap
-                            visible: UiState.launcherOpen && UiState.classic
+                            opacity: lzLW.on ? 1 : 0; visible: opacity > 0
+                            Behavior on opacity { NumberAnimation { duration: lzLW.on ? Theme.tBase : Theme.d(Theme.durMenuClose) } }
                             anchors.fill: parent
                             LauncherPanel {
                                 id: launcher
@@ -1307,7 +1309,7 @@ LayerWindow {
                             }
                             Connections { target: UiState; function onLauncherOpenChanged() { if (UiState.launcherOpen) launcher.reset() } }
                         }
-        SlideIn { target: launcherWrap; dy: -14; duration: Theme.tBase }
+        SlideIn { target: launcherWrap; dy: -14; duration: Theme.tBase; fade: false }
                     }
                 }
                 Lazy {
@@ -1337,7 +1339,8 @@ LayerWindow {
                         width: pop.width; height: pop.height
                         StartMenu {
                             id: startMenu
-                            visible: UiState.startOpen
+                            opacity: lzStart.on ? 1 : 0; visible: opacity > 0
+                            Behavior on opacity { NumberAnimation { duration: lzStart.on ? Theme.tBase : Theme.d(Theme.durMenuClose) } }
                             anchors.horizontalCenter: parent.horizontalCenter
                             y: pop.height - height - 12
                             onLaunchPinned: (k, n) => { UiState.closePopups(); root.launch(k, n) }
@@ -1346,7 +1349,7 @@ LayerWindow {
                             Connections { target: UiState; function onStartOpenChanged() { if (UiState.startOpen) startMenu.reset() } }
                             Component.onCompleted: startMenu.reset()
                         }
-        SlideIn { target: startMenu; dy: 28; duration: Theme.tBase }
+        SlideIn { target: startMenu; dy: 28; duration: Theme.tBase; fade: false }
                     }
                 }
                 Lazy { id: lzFQ; open: UiState.forceQuitOpen

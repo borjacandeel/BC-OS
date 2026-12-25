@@ -25,7 +25,7 @@ Item {
     readonly property bool morph: glide && visible && opacity > 0.3
     Behavior on width { enabled: card.morph; NumberAnimation { id: aw; duration: Theme.tFast; easing: Theme.springSmooth } }
     Behavior on height { enabled: card.morph; NumberAnimation { id: ah; duration: Theme.tFast; easing: Theme.springSmooth } }
-    NumberAnimation { id: swapIn; target: col; property: "opacity"; from: 0; to: 1; duration: Theme.tFast; easing.type: Easing.OutQuad }
+    NumberAnimation { id: swapIn; target: col; property: "opacity"; from: 0.4; to: 1; duration: Theme.tFast; easing.type: Easing.OutQuad }
     onVisibleChanged: { quiet = true; if (!visible) { current = -1; openSub = -1 } }
     // Una sola fila resaltada, venga del puntero o del teclado (cada fila miraba al puntero por su cuenta y a veces
     // quedaban dos azules al abrirse el menú)

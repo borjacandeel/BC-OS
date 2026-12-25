@@ -42,7 +42,7 @@ Rectangle {
 
     // Fijadas
     Column {
-        visible: !card.searching
+        opacity: card.searching ? 0 : 1; visible: opacity > 0; enabled: !card.searching; Behavior on opacity { NumberAnimation { duration: card.searching ? Theme.tPress : Theme.tBase } }
         x: 24; y: 88; width: parent.width - 48; spacing: 14
         Text { text: qsTr("Fijadas"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.DemiBold }
         Grid {
@@ -53,7 +53,7 @@ Rectangle {
                     id: pc
                     required property var modelData
                     width: (card.width - 48 - 24) / 4; height: 96; radius: 12
-                    color: pma.containsMouse ? Qt.rgba(1, 1, 1, 0.1) : "transparent"
+                    color: Qt.rgba(1, 1, 1, pma.pressed ? 0.16 : pma.containsMouse ? 0.1 : 0); Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
                     AppIcon { kind: pc.modelData.kind; size: 48; anchors.horizontalCenter: parent.horizontalCenter; y: 10 }
                     Text { anchors.horizontalCenter: parent.horizontalCenter; y: 66; text: pc.modelData.name
                            color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
@@ -66,13 +66,13 @@ Rectangle {
     // Resultados
     ListView {
         id: list
-        visible: card.searching
+        opacity: card.searching ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: card.searching ? Theme.tBase : Theme.tPress } }
         x: 20; y: 84; width: parent.width - 40; height: parent.height - 84 - 72
         clip: true
         model: card.results
         delegate: Rectangle {
             width: list.width; height: 48; radius: 10
-            color: rma.containsMouse ? Qt.rgba(1, 1, 1, 0.1) : "transparent"
+            color: Qt.rgba(1, 1, 1, rma.pressed ? 0.16 : rma.containsMouse ? 0.1 : 0)
             Image { visible: modelData.iconPath !== ""; x: 8; anchors.verticalCenter: parent.verticalCenter; width: 32; height: 32
                     source: modelData.iconPath !== "" ? Theme.app(modelData.iconPath) : ""; sourceSize: Qt.size(64, 64)
                     fillMode: Image.PreserveAspectFit; asynchronous: true }
@@ -102,7 +102,7 @@ Rectangle {
                 model: [{ i: Icons.lock, a: "lock" }, { i: Icons.reboot, a: "reboot" }, { i: Icons.shutdown, a: "poweroff" }]
                 delegate: Rectangle {
                     required property var modelData
-                    width: 38; height: 38; radius: 10; color: bma.containsMouse ? Qt.rgba(1, 1, 1, 0.14) : "transparent"
+                    width: 38; height: 38; radius: 10; color: Qt.rgba(1, 1, 1, bma.pressed ? 0.2 : bma.containsMouse ? 0.14 : 0); Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
                     Icon { anchors.centerIn: parent; name: modelData.i; size: 20 }
                     MouseArea { id: bma; anchors.fill: parent; hoverEnabled: true
                                 onClicked: { UiState.closePopups(); UiState.run(modelData.a === "lock" ? "bc:lock" : "bc:power:" + modelData.a) } }

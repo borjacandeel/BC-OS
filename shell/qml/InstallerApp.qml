@@ -12,6 +12,11 @@ AppWindow {
     minimumWidth: 720 + 2 * sh; minimumHeight: 520 + 2 * sh
     title: qsTr("Instalar BC OS")
     property int page: 0
+    // Página dibujada: la de antes sale hacia un lado y la nueva entra por el otro
+    property int drawn: 0
+    property bool live: false
+    onPageChanged: if (live) pageSw.run(page > drawn ? 1 : -1); else drawn = page
+    Swap { id: pageSw; target: content; shift: 24; onSwap: win.drawn = win.page }
     readonly property var steps: [qsTr("Introducción"), qsTr("Licencia"), qsTr("Destino"), qsTr("Tu cuenta"), qsTr("Región"),
                                   qsTr("Resumen"), qsTr("Instalación")]
     // Elecciones
@@ -60,6 +65,7 @@ AppWindow {
         Installer.refreshDisks()
         // --open <n>: abrir en un paso (capturas y pruebas)
         const n = parseInt(AppConfig.openArg); if (n >= 0 && n <= 6) page = n
+        live = true
     }
 
     function install() {
@@ -102,10 +108,12 @@ AppWindow {
                     required property int index
                     spacing: 10
                     Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 8; height: 8; radius: 4
-                                color: index === win.page ? Theme.accent : (index < win.page ? Theme.textSecondary : "transparent")
-                                border.width: index > win.page ? 1 : 0; border.color: Theme.textSecondary }
+                                color: index === win.page ? Theme.accent : index < win.page ? Theme.textSecondary : Theme.off(Theme.textSecondary)
+                                border.width: 1; border.color: index > win.page ? Theme.textSecondary : Theme.off(Theme.textSecondary)
+                                Behavior on color { ColorAnimation { duration: Theme.tBase } } Behavior on border.color { ColorAnimation { duration: Theme.tBase } } }
                     Text { text: modelData; color: index === win.page ? Theme.textPrimary : Theme.textSecondary; font.family: Theme.fontFamily
-                           font.pixelSize: 13; font.weight: index === win.page ? Font.Bold : Font.Normal }
+                           font.pixelSize: 13; font.weight: index === win.page ? Font.Bold : Font.Normal
+                           Behavior on color { ColorAnimation { duration: Theme.tBase } } }
                 }
             }
         }
@@ -127,7 +135,9 @@ AppWindow {
             Text { text: fld.label; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
             Rectangle {
                 y: 20; width: parent.width; height: 32; radius: 8; color: Theme.tileFill
-                border.width: inp.activeFocus ? 2 : 1; border.color: inp.activeFocus ? Theme.accent : Theme.hairline
+                border.width: 1; border.color: Theme.hairline
+                Rectangle { anchors.fill: parent; radius: parent.radius; color: "transparent"; border.width: 2; border.color: Theme.accent; opacity: inp.activeFocus ? 1 : 0; visible: opacity > 0
+                            Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
                 TextInput {
                     cursorDelegate: TextCursor {}
                     id: inp; x: 10; width: parent.width - 20; anchors.verticalCenter: parent.verticalCenter; color: Theme.textPrimary
@@ -143,7 +153,8 @@ AppWindow {
             property bool selected: false
             signal picked()
             width: content.width; height: 34; radius: 8
-            color: selected ? Theme.accent : (cm.containsMouse ? Theme.tileFill : "transparent")
+            color: selected ? Theme.accent : cm.containsMouse ? Theme.tileFill : Theme.off(Theme.tileFill)
+            Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
             Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: ch.label; color: ch.selected ? "white" : Theme.textPrimary
                    font.family: Theme.fontFamily; font.pixelSize: 13 }
             MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; onClicked: ch.picked() }
@@ -152,7 +163,7 @@ AppWindow {
 
         // 0 Introducción
         Column {
-            visible: win.page === 0; width: parent.width; spacing: 16; y: 40
+            visible: win.drawn === 0; width: parent.width; spacing: 16; y: 40
             Title { text: qsTr("Te damos la bienvenida al instalador de BC OS") }
             Body { text: qsTr("Este asistente instala BC OS en el disco de este equipo en unos minutos. Te pedirá el disco, tu cuenta y la región.\n\nAntes de seguir, guarda una copia de lo que tengas en el disco: la instalación lo borra por completo.") }
             Row { spacing: 10
@@ -162,7 +173,7 @@ AppWindow {
 
         // 1 Licencia
         Column {
-            visible: win.page === 1; width: parent.width; spacing: 12; y: 20
+            visible: win.drawn === 1; width: parent.width; spacing: 12; y: 20
             Title { text: qsTr("Licencia") }
             Rectangle {
                 width: parent.width; height: content.height - 90; radius: 10; color: Theme.tileFill; clip: true
@@ -174,7 +185,7 @@ AppWindow {
 
         // 2 Destino
         Column {
-            visible: win.page === 2; width: parent.width; spacing: 12; y: 20
+            visible: win.drawn === 2; width: parent.width; spacing: 12; y: 20
             Title { text: qsTr("Selecciona el disco donde quieres instalar BC OS") }
             Body { text: qsTr("El disco elegido se borrará por completo.") }
             Flow {
@@ -186,8 +197,9 @@ AppWindow {
                         readonly property bool usable: !modelData.inUse && !modelData.tooSmall
                         readonly property bool sel: win.disk === modelData.path
                         width: 150; height: 150; radius: 14
-                        color: sel ? Theme.accentSelected : (dm.containsMouse && usable ? Theme.tileFill : "transparent")
-                        border.width: sel ? 2 : 0; border.color: Theme.accent
+                        color: sel ? Theme.accentSelected : dm.containsMouse && usable ? Theme.tileFill : Theme.off(Theme.tileFill)
+                        border.width: 2; border.color: sel ? Theme.accent : Theme.off(Theme.accent)
+                        Behavior on color { ColorAnimation { duration: Theme.tFast } } Behavior on border.color { ColorAnimation { duration: Theme.tFast } }
                         opacity: usable ? 1 : 0.45
                         Image { anchors.horizontalCenter: parent.horizontalCenter; y: 14; width: 64; height: 64; sourceSize: Qt.size(128, 128)
                                 source: Quick.mini(Quick.iconPath(modelData.removable ? "drive-removable-media-usb" : "drive-harddisk") || Quick.iconPath("drive-harddisk")) }
@@ -205,14 +217,16 @@ AppWindow {
                     }
                 }
             }
-            Body { visible: Installer.disks.length === 0; text: qsTr("No se ha encontrado ningún disco. Comprueba que la máquina tiene un disco conectado.") }
-            Body { visible: text !== ""; text: win.disk !== "" ? win.windowsNote : "" }
+            Desplegable { open: Installer.disks.length === 0; Body { text: qsTr("No se ha encontrado ningún disco. Comprueba que la máquina tiene un disco conectado.") } }
+            Desplegable { id: noteD; readonly property string now: win.disk !== "" ? win.windowsNote : ""; open: now !== ""
+                          Body { Binding on text { when: noteD.now !== ""; value: noteD.now; restoreMode: Binding.RestoreNone } } }
             Rectangle {
                 width: parent.width; height: Math.max(44, encT.height + 20); radius: 10; color: Theme.tileFill
                 Text { id: encT; x: 12; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 80; wrapMode: Text.Wrap
                        text: qsTr("Cifrar el disco (como FileVault; pide la contraseña al arrancar)"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
                 Rectangle { id: encSw; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
                             width: 38; height: 22; radius: 11; color: win.encrypt ? Theme.accent : (Theme.lightUi ? Qt.rgba(0, 0, 0, 0.12) : Qt.rgba(1, 1, 1, 0.22))
+                            Behavior on color { ColorAnimation { duration: Theme.tFast } }
                             Rectangle { y: 2; x: win.encrypt ? parent.width - width - 2 : 2; width: 18; height: 18; radius: 9; color: "white"
                                         Behavior on x { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } } }
                             MouseArea { anchors.fill: parent; onClicked: win.encrypt = !win.encrypt } }
@@ -221,7 +235,7 @@ AppWindow {
 
         // 3 Cuenta
         Column {
-            visible: win.page === 3; width: parent.width; spacing: 6; y: 20
+            visible: win.drawn === 3; width: parent.width; spacing: 6; y: 20
             Title { text: qsTr("Crea una cuenta de ordenador") }
             Body { text: qsTr("Será la cuenta de administrador de este equipo.") }
             Item { width: 1; height: 4 }
@@ -232,14 +246,14 @@ AppWindow {
                 Field { width: (content.width - 12) / 2; label: qsTr("Contraseña"); secret: true; text: win.pass; onTextChanged: win.pass = text }
                 Field { width: (content.width - 12) / 2; label: qsTr("Verificar"); secret: true; text: win.pass2; onTextChanged: win.pass2 = text } }
             Field { label: qsTr("Nombre del equipo"); placeholder: "bcos"; text: win.host; onTextChanged: win.host = text }
-            Body { visible: win.pass2 !== "" && win.pass !== win.pass2; color: Theme.red; text: qsTr("Las contraseñas no coinciden.") }
-            Body { visible: win.user !== "" && !/^[a-z_][a-z0-9_-]{0,31}$/.test(win.user); color: Theme.red
-                   text: qsTr("El nombre de la cuenta solo admite minúsculas, números, «-» y «_».") }
+            Desplegable { open: win.pass2 !== "" && win.pass !== win.pass2; Body { color: Theme.red; text: qsTr("Las contraseñas no coinciden.") } }
+            Desplegable { open: win.user !== "" && !/^[a-z_][a-z0-9_-]{0,31}$/.test(win.user); Body { color: Theme.red
+                   text: qsTr("El nombre de la cuenta solo admite minúsculas, números, «-» y «_».") } }
         }
 
         // 4 Región
         Item {
-            visible: win.page === 4; width: parent.width; height: content.height
+            visible: win.drawn === 4; width: parent.width; height: content.height
             Title { y: 20; text: qsTr("Región") }
             Column {
                 y: 64; width: (parent.width - 20) / 2; spacing: 2
@@ -261,7 +275,7 @@ AppWindow {
 
         // 5 Resumen
         Column {
-            visible: win.page === 5; width: parent.width; spacing: 10; y: 20
+            visible: win.drawn === 5; width: parent.width; spacing: 10; y: 20
             Title { text: qsTr("Listo para instalar") }
             Body { text: qsTr("Revisa los datos. Al pulsar «Instalar» se borrará el disco elegido.") }
             Rectangle {
@@ -286,50 +300,45 @@ AppWindow {
                     }
                 }
             }
-            Body { visible: win.problem !== ""; color: Theme.red; text: win.problem }
+            Desplegable { open: win.problem !== ""; Body { color: Theme.red; Binding on text { when: win.problem !== ""; value: win.problem; restoreMode: Binding.RestoreNone } } }
         }
 
         // 6 Instalación
         Column {
-            visible: win.page === 6; width: parent.width; spacing: 14; y: 60
+            id: go
+            // Instalando → terminado o fallo: el texto y la barra cambian con un fundido
+            readonly property string phase: Installer.finished ? "fin" : Installer.error !== "" ? "mal" : "va"
+            property string seen: "va"
+            Component.onCompleted: seen = phase
+            onPhaseChanged: goSw.run(0)
+            Swap { id: goSw; target: go; onSwap: go.seen = go.phase }
+            visible: win.drawn === 6; width: parent.width; spacing: 14; y: 60
             Image { anchors.horizontalCenter: parent.horizontalCenter; width: 96; height: 96; sourceSize: Qt.size(192, 192)
                     source: "qrc:/BCShell/apps/bc-installer.svg" }
             Title { horizontalAlignment: Text.AlignHCenter
-                    text: Installer.finished ? qsTr("BC OS se ha instalado") : (Installer.error !== "" ? qsTr("No se pudo instalar BC OS") : qsTr("Instalando BC OS…")) }
+                    text: go.seen === "fin" ? qsTr("BC OS se ha instalado") : (go.seen === "mal" ? qsTr("No se pudo instalar BC OS") : qsTr("Instalando BC OS…")) }
             // Barra de progreso fina como la del instalador de macOS
             Rectangle {
-                visible: !Installer.finished && Installer.error === ""
+                visible: go.seen === "va"
                 anchors.horizontalCenter: parent.horizontalCenter; width: Math.min(parent.width, 380); height: 6; radius: 3
                 color: Theme.lightUi ? Qt.rgba(0, 0, 0, 0.10) : Qt.rgba(1, 1, 1, 0.14)
                 Rectangle { width: parent.width * Installer.progress / 100; height: parent.height; radius: 3; color: Theme.accent
                             Behavior on width { NumberAnimation { duration: Theme.tSlower; easing: Theme.springSmooth } } }
             }
             Body { horizontalAlignment: Text.AlignHCenter
-                   text: Installer.finished ? [qsTr("Retira el medio de instalación y reinicia el equipo para empezar a usar BC OS.")].concat(Installer.notes).join("\n\n")
-                         : (Installer.error !== "" ? Installer.error : (Installer.step !== "" ? Installer.step + "  ·  " : "") + Installer.progress + " %") }
+                   text: go.seen === "fin" ? [qsTr("Retira el medio de instalación y reinicia el equipo para empezar a usar BC OS.")].concat(Installer.notes).join("\n\n")
+                         : (go.seen === "mal" ? Installer.error : (Installer.step !== "" ? Installer.step + "  ·  " : "") + Installer.progress + " %") }
         }
     }
 
     // ---- Botones (abajo a la derecha, como en macOS) ----
     Row {
         anchors.right: parent.right; anchors.rightMargin: 28; anchors.bottom: parent.bottom; anchors.bottomMargin: 22; spacing: 10
-        component Btn: Rectangle {
-            id: b
-            property string text
-            property bool primary: false
-            signal clicked()
-            width: Math.max(96, bt.implicitWidth + 32); height: 30; radius: 15
-            color: !enabled ? Theme.tileFill : (primary ? Theme.accent : Theme.tileFill)
-            opacity: enabled ? 1 : 0.5
-            Text { id: bt; anchors.centerIn: parent; text: b.text; color: b.primary && b.enabled ? "white" : Theme.textPrimary
-                   font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: b.primary ? Font.DemiBold : Font.Normal }
-            MouseArea { anchors.fill: parent; enabled: b.enabled; onClicked: b.clicked() }
-            KeyFocus { name: b.text; onPress: b.clicked() }
-        }
-        Btn { visible: win.page > 0 && !win.installing; text: qsTr("Atrás"); onClicked: { win.problem = ""; win.page-- } }
-        Btn { visible: !win.installing; primary: true; enabled: win.canContinue(); text: win.page === 5 ? qsTr("Instalar") : qsTr("Continuar"); onClicked: win.next() }
-        Btn { visible: win.installing && Installer.finished; primary: true; text: qsTr("Reiniciar"); onClicked: Installer.reboot() }
-        Btn { visible: win.installing && Installer.error !== ""; text: qsTr("Volver"); onClicked: win.page = Installer.windowsFound !== "" ? 2 : 5 }
+        component Btn: PushBtn { property bool on: true; opacity: !on ? 0 : enabled ? 1 : 0.45; visible: opacity > 0; height: 30 }
+        Btn { on: win.page > 0 && !win.installing; text: qsTr("Atrás"); onClicked: { win.problem = ""; win.page-- } }
+        Btn { on: !win.installing; primary: true; enabled: on && win.canContinue(); text: win.page === 5 ? qsTr("Instalar") : qsTr("Continuar"); onClicked: win.next() }
+        Btn { on: win.installing && Installer.finished; primary: true; text: qsTr("Reiniciar"); onClicked: Installer.reboot() }
+        Btn { on: win.installing && Installer.error !== ""; text: qsTr("Volver"); onClicked: win.page = Installer.windowsFound !== "" ? 2 : 5 }
     }
 
     // ---- Hoja de licencia (baja desde la barra de título, como las hojas de macOS) ----
@@ -347,12 +356,8 @@ AppWindow {
             Text { x: 20; y: 18; width: parent.width - 40; wrapMode: Text.WordWrap; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13
                    text: qsTr("Para continuar con la instalación, debes aceptar los términos de la licencia.") }
             Row { anchors.right: parent.right; anchors.rightMargin: 20; anchors.bottom: parent.bottom; anchors.bottomMargin: 20; spacing: 8
-                Rectangle { width: 96; height: 30; radius: 15; color: Theme.tileFill
-                    Text { anchors.centerIn: parent; text: qsTr("No acepto"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
-                    MouseArea { anchors.fill: parent; onClicked: licenseSheet.open = false } }
-                Rectangle { width: 96; height: 30; radius: 15; color: Theme.accent
-                    Text { anchors.centerIn: parent; text: qsTr("Acepto"); color: "white"; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.DemiBold }
-                    MouseArea { anchors.fill: parent; onClicked: { win.accepted = true; licenseSheet.open = false; win.page = 2 } } }
+                PushBtn { text: qsTr("No acepto"); height: 30; onClicked: licenseSheet.open = false }
+                PushBtn { text: qsTr("Acepto"); primary: true; height: 30; onClicked: { win.accepted = true; licenseSheet.open = false; win.page = 2 } }
             }
         }
     }
@@ -374,12 +379,8 @@ AppWindow {
             Text { id: wsText; x: 20; anchors.top: wsTitle.bottom; anchors.topMargin: 6; width: parent.width - 40; wrapMode: Text.WordWrap; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13
                    text: qsTr("El disco %1 contiene Windows. Si sigues, Windows y todos sus archivos se borrarán para siempre.").arg(win.diskText) }
             Row { anchors.right: parent.right; anchors.rightMargin: 20; anchors.bottom: parent.bottom; anchors.bottomMargin: 20; spacing: 8
-                Rectangle { width: 130; height: 30; radius: 15; color: Theme.tileFill
-                    Text { anchors.centerIn: parent; text: qsTr("Borrar Windows"); color: Theme.red; font.family: Theme.fontFamily; font.pixelSize: 13 }
-                    MouseArea { anchors.fill: parent; onClicked: { windowsSheet.open = false; win.eraseWindows = true; win.install() } } }
-                Rectangle { width: 140; height: 30; radius: 15; color: Theme.accent
-                    Text { anchors.centerIn: parent; text: qsTr("Elegir otro disco"); color: "white"; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.DemiBold }
-                    MouseArea { anchors.fill: parent; onClicked: { windowsSheet.open = false; win.page = 2 } } }
+                PushBtn { text: qsTr("Borrar Windows"); danger: true; height: 30; onClicked: { windowsSheet.open = false; win.eraseWindows = true; win.install() } }
+                PushBtn { text: qsTr("Elegir otro disco"); primary: true; height: 30; onClicked: { windowsSheet.open = false; win.page = 2 } }
             }
         }
     }
