@@ -10,7 +10,7 @@ AppWindow {
     width: 820 + 2 * sh
     height: 580 + 2 * sh
     minimumWidth: 720 + 2 * sh; minimumHeight: 520 + 2 * sh
-    title: qsTr("Instalar BC OS")
+    title: qsTr("Instalar BC OS"); titleShift: side.width / 2
     property int page: 0
     // Página dibujada: la de antes sale hacia un lado y la nueva entra por el otro
     property int drawn: 0
@@ -143,7 +143,7 @@ AppWindow {
                     id: inp; x: 10; width: parent.width - 20; anchors.verticalCenter: parent.verticalCenter; color: Theme.textPrimary
                             font.family: Theme.fontFamily; font.pixelSize: 13; clip: true; echoMode: fld.secret ? TextInput.Password : TextInput.Normal
                             selectByMouse: true
-                            Text { x: 2; visible: !parent.text; text: fld.placeholder; color: Theme.textSecondary; font: parent.font } }
+                            Text { visible: !parent.text; text: fld.placeholder; color: Theme.textSecondary; font: parent.font } }
                 CapsMark { input: fld.secret ? inp : null; anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter }
             }
         }
@@ -177,7 +177,9 @@ AppWindow {
             Title { text: qsTr("Licencia") }
             Rectangle {
                 width: parent.width; height: content.height - 90; radius: 10; color: Theme.tileFill; clip: true
-                Flickable { anchors.fill: parent; anchors.margins: 14; contentHeight: lic.height; clip: true
+                Flickable { id: licFlick; anchors.fill: parent; anchors.margins: 14; contentHeight: lic.height; clip: true
+                    EdgeFade { flick: licFlick; color: Qt.tint(Theme.windowBg, Theme.tileFill) }
+                    OverlayScroll { flick: licFlick; edge: -11 }
                     Body { id: lic; width: parent.width; color: Theme.textPrimary
                            text: qsTr("BC OS es software libre. El código propio de BC OS se distribuye bajo la licencia GNU GPL versión 3 o posterior: puedes usarlo, estudiarlo, compartirlo y modificarlo, siempre que mantengas esas mismas libertades para los demás.\n\nIncluye programas de Arch Linux y de otros proyectos, cada uno con su licencia (GPL, LGPL, MIT, BSD, Apache y otras); las encontrarás en /usr/share/licenses. Los iconos MacOS-Like y el tema MacTahoe son GPL-3.0.\n\nBC OS se ofrece TAL CUAL, SIN NINGUNA GARANTÍA, en la medida permitida por la ley. Esta es una versión beta: úsala bajo tu responsabilidad y guarda copia de tus datos.\n\nBC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escritorio de BC OS.") } }
             }
@@ -258,11 +260,15 @@ AppWindow {
             Column {
                 y: 64; width: (parent.width - 20) / 2; spacing: 2
                 Text { text: qsTr("Zona horaria"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12; bottomPadding: 6 }
-                Flickable { width: parent.width; height: content.height - 110; contentHeight: zc.height; clip: true
-                    Column { id: zc; width: parent.width
+                Item { width: parent.width; height: content.height - 110
+                Flickable { id: zoneFlick; anchors.fill: parent; contentHeight: zc.height; clip: true
+                    EdgeFade { flick: zoneFlick }
+                    OverlayScroll { flick: zoneFlick }
+                    Column { id: zc; width: parent.width; spacing: 2
                         Repeater { model: win.zones
                             Choice { required property var modelData; width: parent.width; label: modelData.t; selected: win.timezone === modelData.v
                                      onPicked: win.timezone = modelData.v } } } }
+                }
             }
             Column {
                 x: (parent.width + 20) / 2; y: 64; width: (parent.width - 20) / 2; spacing: 2

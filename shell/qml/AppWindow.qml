@@ -7,6 +7,7 @@ Window {
     id: win
     default property alias content: contentArea.data
     property alias titlebarContent: tbSlot.data
+    property real titleShift: 0                 // título suelto: cuánto se aparta del centro (con barra lateral, el del contenido)
     property alias cover: coverSlot.data        // contenido a ventana completa
     property bool darkTop: Theme.dark           // lo de arriba es oscuro (también en claro: editar una foto, «Reproduciendo»): brillo tenue
     property bool covered: false                // con él a la vista, la barra solo deja el semáforo
@@ -211,7 +212,7 @@ Window {
             }
             Text {
                 visible: tbSlot.children.length === 0
-                anchors.centerIn: parent
+                anchors.centerIn: parent; anchors.horizontalCenterOffset: win.titleShift
                 text: win.title
                 color: Theme.gg && !win.active ? Theme.labelSecondary : Theme.textPrimary
                 font.family: Theme.fontFamily
