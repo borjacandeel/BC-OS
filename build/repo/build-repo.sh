@@ -126,7 +126,11 @@ fi
 # ellos, al actualizar el kernel el equipo se quedaba sin escritorio. Los coloca bc-modulos. Si la pantalla no compila,
 # no se publica nada: los equipos siguen con su kernel hasta que haya módulos.
 if [ "${BC_ARCH:-aarch64}" = aarch64 ]; then
-  sh "pacman -S --needed --noconfirm --disable-sandbox linux-aarch64"
+  # A veces pilla a Arch Linux ARM a medio subir un kernel (404 en las cabeceras): se vuelve a mirar en unos minutos
+  for i in 1 2 3 4; do
+    sh "pacman -Syu --needed --noconfirm --disable-sandbox linux-aarch64 linux-aarch64-headers" && break
+    [ "$i" = 4 ] || { echo "Los espejos de Arch Linux ARM se están actualizando; nuevo intento en 3 minutos"; sleep 180; }
+  done
   KV="$(ls "$R/usr/lib/modules" | grep aarch64-ARCH | sort -V | tail -1)"
   bc_umount "$R"; trap - EXIT
   bash "$HERE/build-efidrm.sh" "$R"
