@@ -8,7 +8,7 @@ import QtQuick
 QtObject {
     readonly property var names: ({
         "bc-files": qsTr("Archivos"), "bc-monitor": qsTr("Monitor de Actividad"), "bc-settings": qsTr("Ajustes del Sistema"),
-        "bc-installer": qsTr("Instalar BC OS"), "bc-store": qsTr("Tienda"), "bc-calculator": qsTr("Calculadora"), "bc-notes": qsTr("Notas"), "bc-preview": qsTr("Vista previa"), "bc-photos": qsTr("Fotos"), "bc-backup": qsTr("Copias de seguridad"), "bc-passwords": qsTr("Contraseñas"), "bc-reminders": qsTr("Recordatorios"), "bc-calendar": qsTr("Calendario"), "bc-clock": qsTr("Reloj"), "bc-music": qsTr("Música"), "foot": qsTr("Terminal"), "Alacritty": qsTr("Terminal"), "com.mitchellh.ghostty": qsTr("Terminal"),
+        "bc-installer": qsTr("Instalar BC OS"), "bc-store": qsTr("Tienda"), "bc-calculator": qsTr("Calculadora"), "bc-notes": qsTr("Notas"), "bc-preview": qsTr("Vista previa"), "bc-photos": qsTr("Fotos"), "bc-backup": qsTr("Copias de seguridad"), "bc-passwords": qsTr("Contraseñas"), "bc-camera": qsTr("Cámara"), "bc-reminders": qsTr("Recordatorios"), "bc-calendar": qsTr("Calendario"), "bc-clock": qsTr("Reloj"), "bc-music": qsTr("Música"), "foot": qsTr("Terminal"), "Alacritty": qsTr("Terminal"), "com.mitchellh.ghostty": qsTr("Terminal"),
         "firefox": qsTr("Firefox"), "": qsTr("Archivos")
     })
     function nameFor(appId) {
@@ -26,7 +26,7 @@ QtObject {
         const quit = appId === "" ? [] : [sep, { label: qsTr("Salir de %1").arg(n), key: "Ctrl+Q", cmd: appId.indexOf("bc-") === 0 ? "app:close" : "sway:kill" }]
         return [
             { label: qsTr("Acerca de %1").arg(n), cmd: "bc:about" }, sep,
-            { label: qsTr("Ajustes…"), key: "Ctrl+,", cmd: appId === "bc-passwords" ? "app:prefs" : appId.indexOf("bc-") === 0 && appId !== "bc-settings" ? "sway:exec bc-shell --app settings" : "app:settings", disabled: appId !== "" && appId.indexOf("bc-") !== 0 },
+            { label: qsTr("Ajustes…"), key: "Ctrl+,", cmd: appId === "bc-passwords" || appId === "bc-camera" ? "app:prefs" : appId.indexOf("bc-") === 0 && appId !== "bc-settings" ? "sway:exec bc-shell --app settings" : "app:settings", disabled: appId !== "" && appId.indexOf("bc-") !== 0 },
             sep,
             { label: qsTr("Ocultar %1").arg(n), key: "Súper+H", cmd: "sway:move scratchpad", disabled: appId === "" },
             { label: qsTr("Ocultar otros"), key: "Súper+Alt+H", cmd: "bc:hideOthers", disabled: appId === "" },
@@ -153,6 +153,11 @@ QtObject {
             { title: qsTr("Archivo"), items: [ { label: qsTr("Contraseña nueva…"), key: "Ctrl+N", cmd: "app:new" }, sep, { label: qsTr("Importar de Firefox"), cmd: "app:firefox" }, { label: qsTr("Importar un archivo…"), cmd: "app:import" }, { label: qsTr("Exportar todas…"), cmd: "app:export" }, sep, { label: qsTr("Cerrar con llave"), key: "Ctrl+L", cmd: "app:lock" }, { label: qsTr("Cerrar ventana"), key: "Ctrl+W", cmd: "app:close" } ] },
             { title: qsTr("Edición"), items: [ { label: qsTr("Copiar el usuario"), cmd: "app:copyUser" }, { label: qsTr("Copiar la contraseña"), key: "Ctrl+Mayús+C", cmd: "app:copyPass" }, { label: qsTr("Copiar el código"), key: "Ctrl+Alt+C", cmd: "app:copyCode" }, sep, { label: qsTr("Editar"), key: "Intro", cmd: "app:edit" }, { label: qsTr("Abrir la web"), cmd: "app:site" }, { label: qsTr("Eliminar"), key: "Supr", cmd: "app:trash" }, sep, { label: qsTr("Buscar"), key: "Ctrl+F", cmd: "app:search" } ] },
             viewMenu([ { label: qsTr("Todas"), key: "Ctrl+1", cmd: "app:view-todas" }, { label: qsTr("Códigos"), key: "Ctrl+2", cmd: "app:view-codigos" }, { label: qsTr("Wi-Fi"), key: "Ctrl+3", cmd: "app:view-wifi" }, { label: qsTr("Seguridad"), key: "Ctrl+4", cmd: "app:view-seguridad" }, { label: qsTr("Eliminadas"), key: "Ctrl+5", cmd: "app:view-eliminadas" } ]),
+            windowMenu(), helpMenu() ]
+        if (appId === "bc-camera") return [
+            { title: qsTr("Archivo"), items: [ { label: qsTr("Disparar"), key: qsTr("Espacio"), cmd: "app:shoot" }, sep, { label: qsTr("Ver la última"), cmd: "app:last" }, { label: qsTr("Abrir la carpeta"), cmd: "app:folder" }, sep, { label: qsTr("Cerrar ventana"), key: "Ctrl+W", cmd: "app:close" } ] },
+            viewMenu([ { label: qsTr("Vídeo"), key: "Ctrl+1", cmd: "app:mode-video" }, { label: qsTr("Foto"), key: "Ctrl+2", cmd: "app:mode-foto" }, { label: qsTr("Cuatro"), key: "Ctrl+3", cmd: "app:mode-cuatro" }, { label: qsTr("Código QR"), key: "Ctrl+4", cmd: "app:mode-codigo" }, sep,
+                       { label: qsTr("Efectos"), key: "Ctrl+E", cmd: "app:effects" }, { label: qsTr("Imagen en espejo"), cmd: "app:mirror" }, { label: qsTr("Cuadrícula"), cmd: "app:grid" } ]),
             windowMenu(), helpMenu() ]
         if (appId === "bc-photos") return [
             { title: qsTr("Archivo"), items: [

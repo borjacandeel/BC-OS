@@ -1156,6 +1156,54 @@
         <source>Eliminadas</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Cámara</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disparar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Espacio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ver la última</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Abrir la carpeta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vídeo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Foto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cuatro</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Código QR</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Efectos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Imagen en espejo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cuadrícula</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AskSheet</name>
@@ -2050,7 +2098,10 @@
     </message>
     <message numerus="yes">
         <source>%n contraseña(s) nueva(s)</source>
-        <translation><numerusform>%n contraseña nueva</numerusform><numerusform>%n contraseñas nuevas</numerusform></translation>
+        <translation>
+            <numerusform>%n contraseña nueva</numerusform>
+            <numerusform>%n contraseñas nuevas</numerusform>
+        </translation>
     </message>
     <message>
         <source>No se puede leer lo que hay guardado.</source>
@@ -2066,7 +2117,10 @@
     </message>
     <message numerus="yes">
         <source>%n ya estaba(n) y no se han repetido.</source>
-        <translation><numerusform>%n ya estaba y no se ha repetido.</numerusform><numerusform>%n ya estaban y no se han repetido.</numerusform></translation>
+        <translation>
+            <numerusform>%n ya estaba y no se ha repetido.</numerusform>
+            <numerusform>%n ya estaban y no se han repetido.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Si las has traído de un archivo, bórralo: no va cifrado.</source>
@@ -2306,6 +2360,272 @@
     </message>
     <message>
         <source>Todo el día</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Camera</name>
+    <message>
+        <source>Cámara</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> · %1 fps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vídeo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Foto</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CameraApp</name>
+    <message>
+        <source>Cámara</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vídeo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Foto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cuatro</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Código QR</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Original</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Intenso</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cálido</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frío</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dramático</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mono</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Noir</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sepia</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Térmica</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rayos X</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Espejo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Abombar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contraer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remolino</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ojo de pez</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Túnel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se ha podido grabar el vídeo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se ha podido guardar la foto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Conectando a «%1»…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copiado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Abrir %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Conectar a «%1»</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir a Contraseñas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Escribir a %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Llamar al %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copiar: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Temporizador</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sin temporizador</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>3 segundos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>5 segundos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>10 segundos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opciones</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Resolución</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Automática</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Imagen en espejo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cuadrícula</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grabar el sonido</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Abrir la carpeta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se encuentra ninguna cámara</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Otra app está usando la cámara</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No hay permiso para usar la cámara</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Esta cámara no es compatible</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Se ha perdido la cámara</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Conecta una por USB y aparecerá sola. En una máquina virtual, actívala en Dispositivos ▸ Cámaras web.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ciérrala y la imagen volverá sola.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tu usuario no puede abrirla. Cierra la sesión y vuelve a entrar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No ofrece ningún formato de imagen conocido.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Comprueba el cable: volverá en cuanto conteste.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ampliar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grabar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hacer foto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ver la última</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Efectos</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5152,10 +5472,6 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Cancelar</source>
-        <translation type="unfinished">Cancelar</translation>
-    </message>
-    <message>
         <source>Forzar salida</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5520,6 +5836,10 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Contraseñas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cámara</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5992,7 +6312,10 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message numerus="yes">
         <source>%n elemento(s)</source>
-        <translation><numerusform>%n elemento</numerusform><numerusform>%n elementos</numerusform></translation>
+        <translation>
+            <numerusform>%n elemento</numerusform>
+            <numerusform>%n elementos</numerusform>
+        </translation>
     </message>
     <message>
         <source>Buscar</source>
@@ -6008,7 +6331,10 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message numerus="yes">
         <source>Quedan %n día(s)</source>
-        <translation><numerusform>Queda %n día</numerusform><numerusform>Quedan %n días</numerusform></translation>
+        <translation>
+            <numerusform>Queda %n día</numerusform>
+            <numerusform>Quedan %n días</numerusform>
+        </translation>
     </message>
     <message>
         <source>Código copiado</source>
@@ -9993,14 +10319,6 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     <message>
         <source>Para instalar o quitar software hace falta permiso de administrador.</source>
         <translation>Para instalar o quitar software hace falta permiso de administrador.</translation>
-    </message>
-    <message>
-        <source>Cancelar</source>
-        <translation>Cancelar</translation>
-    </message>
-    <message>
-        <source>Aceptar</source>
-        <translation>Aceptar</translation>
     </message>
     <message>
         <source>Instalando o quitando software…</source>

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Cámara
+Name[en]=Camera
+GenericName=Cámara
+GenericName[en]=Camera
+Comment=Fotos y vídeos con la cámara, con efectos y lector de códigos QR
+Comment[en]=Photos and videos with your camera, with effects and a QR code reader
+Keywords=cámara;webcam;foto;vídeo;grabar;selfi;qr;efectos;camera;photo booth;
+Exec=bc-shell --app camera
+Icon=bc-camera
+Categories=AudioVideo;Video;Photography;
+StartupNotify=false

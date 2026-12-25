@@ -10,7 +10,7 @@ Item {
     width: 38; height: width
     // Las apps de BC avisan con su nombre visible («Tienda», «Reloj»…): se traduce a su icono
     readonly property var own: ({ [qsTr("Archivos")]: "bc-files", [qsTr("Tienda")]: "bc-store", [qsTr("Reloj")]: "bc-clock", [qsTr("Calendario")]: "bc-calendar",
-                                  [qsTr("Recordatorios")]: "bc-reminders", [qsTr("Notas")]: "bc-notes", [qsTr("Música")]: "bc-music", [qsTr("Fotos")]: "bc-photos", [qsTr("Copias de seguridad")]: "bc-backup", [qsTr("Contraseñas")]: "bc-passwords" })
+                                  [qsTr("Recordatorios")]: "bc-reminders", [qsTr("Notas")]: "bc-notes", [qsTr("Música")]: "bc-music", [qsTr("Fotos")]: "bc-photos", [qsTr("Copias de seguridad")]: "bc-backup", [qsTr("Contraseñas")]: "bc-passwords", [qsTr("Cámara")]: "bc-camera" })
     readonly property bool system: app === "" || app === "BC OS" || app === "bc-shell"
     readonly property string file: Quick.iconPath(icon) || Quick.iconPath(own[app] || "") || (system ? "" : Quick.iconPath(app) || Quick.iconPath(app.toLowerCase().replace(/ /g, "-")))
     Image { anchors.fill: parent; visible: ni.file !== "" && !vivo.visible; source: ni.file !== "" ? Quick.mini(ni.file) : ""

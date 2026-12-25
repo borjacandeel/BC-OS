@@ -1156,6 +1156,54 @@
         <source>Eliminadas</source>
         <translation>Deleted</translation>
     </message>
+    <message>
+        <source>Cámara</source>
+        <translation>Camera</translation>
+    </message>
+    <message>
+        <source>Disparar</source>
+        <translation>Take</translation>
+    </message>
+    <message>
+        <source>Espacio</source>
+        <translation>Space</translation>
+    </message>
+    <message>
+        <source>Ver la última</source>
+        <translation>View Latest</translation>
+    </message>
+    <message>
+        <source>Abrir la carpeta</source>
+        <translation>Open Folder</translation>
+    </message>
+    <message>
+        <source>Vídeo</source>
+        <translation>Video</translation>
+    </message>
+    <message>
+        <source>Foto</source>
+        <translation>Photo</translation>
+    </message>
+    <message>
+        <source>Cuatro</source>
+        <translation>Four</translation>
+    </message>
+    <message>
+        <source>Código QR</source>
+        <translation>QR Code</translation>
+    </message>
+    <message>
+        <source>Efectos</source>
+        <translation>Effects</translation>
+    </message>
+    <message>
+        <source>Imagen en espejo</source>
+        <translation>Mirror Image</translation>
+    </message>
+    <message>
+        <source>Cuadrícula</source>
+        <translation>Grid</translation>
+    </message>
 </context>
 <context>
     <name>AskSheet</name>
@@ -2050,7 +2098,10 @@
     </message>
     <message numerus="yes">
         <source>%n contraseña(s) nueva(s)</source>
-        <translation><numerusform>%n new password</numerusform><numerusform>%n new passwords</numerusform></translation>
+        <translation>
+            <numerusform>%n new password</numerusform>
+            <numerusform>%n new passwords</numerusform>
+        </translation>
     </message>
     <message>
         <source>No se puede leer lo que hay guardado.</source>
@@ -2066,7 +2117,10 @@
     </message>
     <message numerus="yes">
         <source>%n ya estaba(n) y no se han repetido.</source>
-        <translation><numerusform>%n was already there and wasn’t duplicated.</numerusform><numerusform>%n were already there and weren’t duplicated.</numerusform></translation>
+        <translation>
+            <numerusform>%n was already there and wasn’t duplicated.</numerusform>
+            <numerusform>%n were already there and weren’t duplicated.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Si las has traído de un archivo, bórralo: no va cifrado.</source>
@@ -2307,6 +2361,272 @@
     <message>
         <source>Todo el día</source>
         <translation>All day</translation>
+    </message>
+</context>
+<context>
+    <name>Camera</name>
+    <message>
+        <source>Cámara</source>
+        <translation>Camera</translation>
+    </message>
+    <message>
+        <source> · %1 fps</source>
+        <translation> · %1 fps</translation>
+    </message>
+    <message>
+        <source>Vídeo</source>
+        <translation>Video</translation>
+    </message>
+    <message>
+        <source>Foto</source>
+        <translation>Photo</translation>
+    </message>
+</context>
+<context>
+    <name>CameraApp</name>
+    <message>
+        <source>Cámara</source>
+        <translation>Camera</translation>
+    </message>
+    <message>
+        <source>Vídeo</source>
+        <translation>Video</translation>
+    </message>
+    <message>
+        <source>Foto</source>
+        <translation>Photo</translation>
+    </message>
+    <message>
+        <source>Cuatro</source>
+        <translation>Four</translation>
+    </message>
+    <message>
+        <source>Código QR</source>
+        <translation>QR Code</translation>
+    </message>
+    <message>
+        <source>Original</source>
+        <translation>Original</translation>
+    </message>
+    <message>
+        <source>Intenso</source>
+        <translation>Vivid</translation>
+    </message>
+    <message>
+        <source>Cálido</source>
+        <translation>Warm</translation>
+    </message>
+    <message>
+        <source>Frío</source>
+        <translation>Cool</translation>
+    </message>
+    <message>
+        <source>Dramático</source>
+        <translation>Dramatic</translation>
+    </message>
+    <message>
+        <source>Mono</source>
+        <translation>Mono</translation>
+    </message>
+    <message>
+        <source>Noir</source>
+        <translation>Noir</translation>
+    </message>
+    <message>
+        <source>Sepia</source>
+        <translation>Sepia</translation>
+    </message>
+    <message>
+        <source>Térmica</source>
+        <translation>Thermal</translation>
+    </message>
+    <message>
+        <source>Rayos X</source>
+        <translation>X-Ray</translation>
+    </message>
+    <message>
+        <source>Pop</source>
+        <translation>Pop</translation>
+    </message>
+    <message>
+        <source>Espejo</source>
+        <translation>Mirror</translation>
+    </message>
+    <message>
+        <source>Abombar</source>
+        <translation>Bulge</translation>
+    </message>
+    <message>
+        <source>Contraer</source>
+        <translation>Dent</translation>
+    </message>
+    <message>
+        <source>Remolino</source>
+        <translation>Twirl</translation>
+    </message>
+    <message>
+        <source>Ojo de pez</source>
+        <translation>Fisheye</translation>
+    </message>
+    <message>
+        <source>Túnel</source>
+        <translation>Tunnel</translation>
+    </message>
+    <message>
+        <source>No se ha podido grabar el vídeo</source>
+        <translation>The video couldn’t be recorded</translation>
+    </message>
+    <message>
+        <source>No se ha podido guardar la foto</source>
+        <translation>The photo couldn’t be saved</translation>
+    </message>
+    <message>
+        <source>Conectando a «%1»…</source>
+        <translation>Connecting to “%1”…</translation>
+    </message>
+    <message>
+        <source>Copiado</source>
+        <translation>Copied</translation>
+    </message>
+    <message>
+        <source>Abrir %1</source>
+        <translation>Open %1</translation>
+    </message>
+    <message>
+        <source>Conectar a «%1»</source>
+        <translation>Connect to “%1”</translation>
+    </message>
+    <message>
+        <source>Añadir a Contraseñas</source>
+        <translation>Add to Passwords</translation>
+    </message>
+    <message>
+        <source>Escribir a %1</source>
+        <translation>Write to %1</translation>
+    </message>
+    <message>
+        <source>Llamar al %1</source>
+        <translation>Call %1</translation>
+    </message>
+    <message>
+        <source>Copiar: %1</source>
+        <translation>Copy: %1</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
+    <message>
+        <source>Temporizador</source>
+        <translation>Timer</translation>
+    </message>
+    <message>
+        <source>Sin temporizador</source>
+        <translation>No Timer</translation>
+    </message>
+    <message>
+        <source>3 segundos</source>
+        <translation>3 seconds</translation>
+    </message>
+    <message>
+        <source>5 segundos</source>
+        <translation>5 seconds</translation>
+    </message>
+    <message>
+        <source>10 segundos</source>
+        <translation>10 seconds</translation>
+    </message>
+    <message>
+        <source>Opciones</source>
+        <translation>Options</translation>
+    </message>
+    <message>
+        <source>Resolución</source>
+        <translation>Resolution</translation>
+    </message>
+    <message>
+        <source>Automática</source>
+        <translation>Automatic</translation>
+    </message>
+    <message>
+        <source>Imagen en espejo</source>
+        <translation>Mirror Image</translation>
+    </message>
+    <message>
+        <source>Cuadrícula</source>
+        <translation>Grid</translation>
+    </message>
+    <message>
+        <source>Grabar el sonido</source>
+        <translation>Record Sound</translation>
+    </message>
+    <message>
+        <source>Abrir la carpeta</source>
+        <translation>Open Folder</translation>
+    </message>
+    <message>
+        <source>No se encuentra ninguna cámara</source>
+        <translation>No camera found</translation>
+    </message>
+    <message>
+        <source>Otra app está usando la cámara</source>
+        <translation>Another app is using the camera</translation>
+    </message>
+    <message>
+        <source>No hay permiso para usar la cámara</source>
+        <translation>No permission to use the camera</translation>
+    </message>
+    <message>
+        <source>Esta cámara no es compatible</source>
+        <translation>This camera isn’t supported</translation>
+    </message>
+    <message>
+        <source>Se ha perdido la cámara</source>
+        <translation>The camera was lost</translation>
+    </message>
+    <message>
+        <source>Conecta una por USB y aparecerá sola. En una máquina virtual, actívala en Dispositivos ▸ Cámaras web.</source>
+        <translation>Connect one over USB and it will appear by itself. In a virtual machine, turn it on in Devices ▸ Webcams.</translation>
+    </message>
+    <message>
+        <source>Ciérrala y la imagen volverá sola.</source>
+        <translation>Close it and the picture will come back by itself.</translation>
+    </message>
+    <message>
+        <source>Tu usuario no puede abrirla. Cierra la sesión y vuelve a entrar.</source>
+        <translation>Your user can’t open it. Log out and log in again.</translation>
+    </message>
+    <message>
+        <source>No ofrece ningún formato de imagen conocido.</source>
+        <translation>It doesn’t offer any known image format.</translation>
+    </message>
+    <message>
+        <source>Comprueba el cable: volverá en cuanto conteste.</source>
+        <translation>Check the cable: it will be back as soon as it responds.</translation>
+    </message>
+    <message>
+        <source>Ampliar</source>
+        <translation>Zoom In</translation>
+    </message>
+    <message>
+        <source>Parar</source>
+        <translation>Stop</translation>
+    </message>
+    <message>
+        <source>Grabar</source>
+        <translation>Record</translation>
+    </message>
+    <message>
+        <source>Hacer foto</source>
+        <translation>Take photo</translation>
+    </message>
+    <message>
+        <source>Ver la última</source>
+        <translation>View Latest</translation>
+    </message>
+    <message>
+        <source>Efectos</source>
+        <translation>Effects</translation>
     </message>
 </context>
 <context>
@@ -5160,10 +5480,6 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <translation>“Force Quit” closes the process without saving changes.</translation>
     </message>
     <message>
-        <source>Cancelar</source>
-        <translation>Cancel</translation>
-    </message>
-    <message>
         <source>Forzar salida</source>
         <translation>Force Quit</translation>
     </message>
@@ -5529,6 +5845,10 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Contraseñas</source>
         <translation>Passwords</translation>
+    </message>
+    <message>
+        <source>Cámara</source>
+        <translation>Camera</translation>
     </message>
 </context>
 <context>
@@ -6000,7 +6320,10 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     </message>
     <message numerus="yes">
         <source>%n elemento(s)</source>
-        <translation><numerusform>%n item</numerusform><numerusform>%n items</numerusform></translation>
+        <translation>
+            <numerusform>%n item</numerusform>
+            <numerusform>%n items</numerusform>
+        </translation>
     </message>
     <message>
         <source>Buscar</source>
@@ -6016,7 +6339,10 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     </message>
     <message numerus="yes">
         <source>Quedan %n día(s)</source>
-        <translation><numerusform>%n day left</numerusform><numerusform>%n days left</numerusform></translation>
+        <translation>
+            <numerusform>%n day left</numerusform>
+            <numerusform>%n days left</numerusform>
+        </translation>
     </message>
     <message>
         <source>Código copiado</source>
@@ -10001,14 +10327,6 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Para instalar o quitar software hace falta permiso de administrador.</source>
         <translation>Installing or removing software requires administrator permission.</translation>
-    </message>
-    <message>
-        <source>Cancelar</source>
-        <translation>Cancel</translation>
-    </message>
-    <message>
-        <source>Aceptar</source>
-        <translation>OK</translation>
     </message>
     <message>
         <source>Instalando o quitando software…</source>

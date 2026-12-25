@@ -8,6 +8,7 @@ Window {
     default property alias content: contentArea.data
     property alias titlebarContent: tbSlot.data
     property alias cover: coverSlot.data        // contenido a ventana completa
+    readonly property alias corner: frame.radius
     property bool darkTop: Theme.dark           // lo de arriba es oscuro (también en claro: editar una foto, «Reproduciendo»): brillo tenue
     property bool covered: false                // con él a la vista, la barra solo deja el semáforo
     property int titlebarHeight: Theme.gg ? 52 : 44

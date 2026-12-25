@@ -15,6 +15,7 @@
 #include <QMutex>
 #include "revision.h"
 #include "peek.h"
+#include "camera.h"
 #include "coverprovider.h"
 #include "backup.h"
 #include "passwords.h"
@@ -146,7 +147,7 @@ int main(int argc, char *argv[]) {
     const bool espera = p.isSet(oEspera);
     const bool appMode = espera || !appName.isEmpty();
     if (appMode && !espera) {
-        static const QStringList known{"files", "monitor", "settings", "store", "calculator", "notes", "preview", "reminders", "calendar", "music", "photos", "backup", "passwords", "installer", "chooser", "clock"};
+        static const QStringList known{"files", "monitor", "settings", "store", "calculator", "notes", "preview", "reminders", "calendar", "music", "photos", "backup", "passwords", "camera", "installer", "chooser", "clock"};
         if (!known.contains(appName)) { qCritical() << "App desconocida:" << appName; return 2; }
         app.setDesktopFileName("bc-" + appName);  // app_id en sway
         app.setApplicationName("bc-" + appName);
@@ -195,6 +196,8 @@ int main(int argc, char *argv[]) {
     qmlRegisterSingletonType<Photos>("BCShell", 1, 0, "Photos", [](QQmlEngine *, QJSEngine *) { return new Photos; });   // solo se crea si la app lo usa
     qmlRegisterSingletonType<Passwords>("BCShell", 1, 0, "Passwords", [](QQmlEngine *, QJSEngine *) { return new Passwords; });
     qmlRegisterType<QrCode>("BCShell", 1, 0, "QrCode");
+    qmlRegisterSingletonType<Camera>("BCShell", 1, 0, "Camera", [](QQmlEngine *, QJSEngine *) { return new Camera; });
+    qmlRegisterType<CameraView>("BCShell", 1, 0, "CameraView");
     qmlRegisterType<GenieItem>("BCShell", 1, 0, "GenieItem");
     qmlRegisterType<MiniMonthItem>("BCShell", 1, 0, "MiniMonthItem");
     qmlRegisterType<GenieMesh>("BCShell", 1, 0, "GenieMesh");   // genio en la GPU

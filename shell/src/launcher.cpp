@@ -40,6 +40,7 @@ QString Launcher::bcAppName(const QString &kind) {
     if (kind == "fotos") return "photos";
     if (kind == "copias") return "backup";
     if (kind == "contrasenas") return "passwords";
+    if (kind == "camara") return "camera";
     return {};
 }
 
