@@ -100,7 +100,7 @@ Item {
         id: card
         width: px(360); height: px(48) + px(24) + Math.ceil(7 * grid.cell) + px(44)     // siete filas enteras: ninguna a medias al abrir
         anchors.horizontalCenter: parent.horizontalCenter; y: parent.height * 0.22
-        scale: UiState.emojiOpen ? 1 : 0.96
+        scale: UiState.emojiOpen || !Render.scaleAnimations ? 1 : 0.96
         Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
         MouseArea { anchors.fill: parent }
         Glass { anchors.fill: parent; radius: px(Theme.menuRadius); tintBoost: 0.6 }
@@ -123,6 +123,10 @@ Item {
         }
         // Desplazamiento continuo por todas las categorías con cabecera flotante translúcida (como el visor de macOS)
         readonly property var sections: ep.query.trim() !== "" ? [{ name: qsTr("Resultados"), items: ep.shown }] : ep.cats
+        // Entre las categorías y los resultados, un fundido (con cada letra, los resultados cambian en el sitio)
+        readonly property bool searching: ep.query.trim() !== ""
+        onSearchingChanged: { grid.contentY = grid.originY; gridSw.now(0) }
+        Swap { id: gridSw; target: grid }
         ListView {
             id: grid
             x: px(8); y: px(48); width: parent.width - px(16); height: parent.height - px(48) - px(44)
@@ -153,7 +157,7 @@ Item {
                             required property var modelData
                             width: grid.cell; height: grid.cell
                             opacity: Theme.edge(grid, sec.y + px(24) + y, height)      // se desvanecen al salir, en vez de cortarse
-                            Rectangle { anchors.fill: parent; anchors.margins: px(2); radius: px(8); color: Theme.accent; opacity: ema.containsMouse ? 0.35 : 0 }
+                            Rectangle { anchors.fill: parent; anchors.margins: px(2); radius: px(8); color: Theme.accent; opacity: ema.pressed ? 0.55 : ema.containsMouse ? 0.35 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durHover) } } }
                             Text { anchors.centerIn: parent; text: modelData[0]; font.pixelSize: px(22); color: Theme.label; font.family: Theme.emojiFont }
                             MouseArea { id: ema; anchors.fill: parent; hoverEnabled: true; onClicked: ep.pick(modelData[0]) }
                         }
@@ -178,7 +182,8 @@ Item {
             }
         }
         OverlayScroll { flick: grid }
-        Text { anchors.centerIn: grid; visible: ep.shown.length === 0; text: qsTr("Sin resultados"); color: Theme.labelSecondary
+        Text { anchors.centerIn: grid; opacity: ep.shown.length === 0 ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+               text: qsTr("Sin resultados"); color: Theme.labelSecondary
                font.family: Theme.font; font.pixelSize: px(13) }
         // Categorías abajo, como el visor de macOS
         Row {
@@ -191,9 +196,9 @@ Item {
                     required property int index
                     width: px(34); height: px(28); radius: px(7)
                     Behavior on color { ColorAnimation { duration: Theme.tFast } }
-                    color: ep.cat === index && !ep.query ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.3) : "transparent"
+                    color: ep.cat === index && !ep.query ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.3) : ctm.containsMouse ? Theme.fillHover : Theme.off(Theme.accent)
                     Text { anchors.centerIn: parent; text: modelData.icon; font.pixelSize: px(16); font.family: Theme.emojiFont }
-                    MouseArea { anchors.fill: parent; onClicked: { search.text = ""; ep.cat = index; grid.go(index) } }
+                    MouseArea { id: ctm; anchors.fill: parent; hoverEnabled: true; onClicked: { search.text = ""; ep.cat = index; grid.go(index) } }
                 }
             }
         }

@@ -88,19 +88,34 @@ Item {
         property int order: 0
         readonly property real baseH: root.tall(wid)
         readonly property real baseW: root.wide(wid)
-        readonly property string tam: root.sizeOf(wid)
+        // Al cambiar de tamaño, lo de dentro se funde mientras el cristal crece o encoge
+        property string tam: "m"
+        readonly property string size: root.sizeOf(wid)
+        onSizeChanged: if (live && opacity > 0) tamSw.run(0); else tam = size
+        Swap { id: tamSw; target: inner; onSwap: w.tam = w.size }
+        // Al ponerlo o quitarlo aparece y se va en su sitio (sin él, posOf ya no sabe dónde estaba)
+        readonly property bool on: root.isOn(wid)
+        readonly property point goal: root.posOf(wid)
+        property point at: Qt.point(0, 0)
+        property bool live: false
+        function place() { if (on) at = goal }
+        onGoalChanged: place()
+        onOnChanged: place()
+        Component.onCompleted: { place(); tam = size; Qt.callLater(() => w.live = true) }
+        opacity: on ? 1 : 0
+        Behavior on opacity { enabled: w.live; NumberAnimation { duration: Theme.tBase; easing.type: Easing.OutQuad } }
         signal tapped()                 // clic sin arrastrar
         default property alias content: inner.data
         width: root.px(baseW); height: root.px(baseH)
-        visible: root.isOn(wid)
-        x: root.posOf(wid).x
-        y: root.posOf(wid).y
+        visible: opacity > 0; enabled: on
+        x: at.x
+        y: at.y
         z: grab.drag.active ? 5 : 0
         function dragged() { if (grab.drag.active || grab.pressed && grab.moved) { grab.moved = true; root.guiding = root.snap(wid, x, y) } }
         onXChanged: dragged()
         onYChanged: dragged()
-        Behavior on width { enabled: !Theme.reduced; NumberAnimation { duration: Theme.d(Theme.durPopover); easing: Theme.springSmooth } }
-        Behavior on height { enabled: !Theme.reduced; NumberAnimation { duration: Theme.d(Theme.durPopover); easing: Theme.springSmooth } }
+        Behavior on width { enabled: w.live && w.opacity > 0; NumberAnimation { duration: Theme.d(Theme.durPopover); easing: Theme.springSmooth } }
+        Behavior on height { enabled: w.live && w.opacity > 0; NumberAnimation { duration: Theme.d(Theme.durPopover); easing: Theme.springSmooth } }
         Glass { anchors.fill: parent; radius: root.px(Theme.widgetRadius); tintBoost: Theme.dark ? 0.42 : 0.18; soft: false }   // oscuro: tinte firme, el mismo tono en todos caiga lo que caiga detrás
         Item { id: inner; anchors.fill: parent }
         // Arrastrar desde cualquier zona sin controles (como en macOS: se coge el widget entero)
@@ -118,19 +133,19 @@ Item {
                 if (g) root.savePos(w.wid, g.x, g.y)
                 else if (moved) root.savePos(w.wid, w.x, w.y)
                 // Si vuelve al mismo sitio el valor no cambia: hay que pedirle que vaya
-                if (moved) { w.x = Qt.binding(() => root.posOf(w.wid).x); w.y = Qt.binding(() => root.posOf(w.wid).y) }
+                if (moved) { w.x = Qt.binding(() => w.at.x); w.y = Qt.binding(() => w.at.y) }
             }
             onPressed: moved = false
             onClicked: (m) => { if (m.button === Qt.LeftButton && !moved) w.tapped(); if (m.button === Qt.RightButton) UiState.openContextMenu([
                 { label: qsTr("Editar widgets…"), cmd: "bc:widgetGallery" }]
                 .concat(root.sizes[w.wid].length > 1 ? [{ sep: true }].concat(["p", "m", "g"].filter(t => root.sizes[w.wid].indexOf(t) >= 0).map(t => (
-                    { label: ({ p: qsTr("Pequeño"), m: qsTr("Mediano"), g: qsTr("Grande") })[t], checked: w.tam === t, cmd: "bc:widgetSize:" + w.wid + ":" + t }))) : [])
+                    { label: ({ p: qsTr("Pequeño"), m: qsTr("Mediano"), g: qsTr("Grande") })[t], checked: w.size === t, cmd: "bc:widgetSize:" + w.wid + ":" + t }))) : [])
                 .concat([{ sep: true }, { label: qsTr("Eliminar widget"), cmd: "bc:widgetOff:" + w.wid }, { sep: true },
                 { label: qsTr("Volver a colocar los widgets"), cmd: "bc:widgetsReset" },
                 { label: qsTr("Ocultar widgets"), cmd: "bc:toggleWidgets" } ]), w.mapToItem(null, m.x, m.y)) }
         }
-        Behavior on x { enabled: !Theme.reduced; NumberAnimation { duration: Theme.d(Theme.durPopover); easing: Theme.springSmooth } }
-        Behavior on y { enabled: !Theme.reduced; NumberAnimation { duration: Theme.d(Theme.durPopover); easing: Theme.springSmooth } }
+        Behavior on x { enabled: w.live && w.opacity > 0; NumberAnimation { duration: Theme.d(Theme.durPopover); easing: Theme.springSmooth } }
+        Behavior on y { enabled: w.live && w.opacity > 0; NumberAnimation { duration: Theme.d(Theme.durPopover); easing: Theme.springSmooth } }
     }
     Connections { target: UiState; function onCommand(kind, arg) {
         if (kind !== "bc") return
@@ -162,10 +177,17 @@ Item {
         for (const a of xs) for (const b of ys) { const d = Math.hypot(a[0] - x, b[0] - y); if (d < far && free(a[0], b[0])) { far = d; win = at(a, b) } }
         return win
     }
-    Rectangle { visible: root.guiding !== null; x: root.guiding ? root.guiding.x : 0; y: root.guiding ? root.guiding.y : 0; width: root.guiding ? root.guiding.w : 0; height: root.guiding ? root.guiding.h : 0
+    // Aparecen y se van con un fundido, y el hueco se desliza de un sitio a otro (se guarda el último para apagarse con él)
+    property var hint: null
+    onGuidingChanged: if (guiding) hint = guiding
+    property real hintT: guiding ? 1 : 0
+    Behavior on hintT { NumberAnimation { duration: Theme.tFast } }
+    Rectangle { opacity: root.hintT; visible: opacity > 0; x: root.hint ? root.hint.x : 0; y: root.hint ? root.hint.y : 0; width: root.hint ? root.hint.w : 0; height: root.hint ? root.hint.h : 0
+                Behavior on x { enabled: root.hintT > 0; NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
+                Behavior on y { enabled: root.hintT > 0; NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
                 radius: root.px(Theme.widgetRadius); color: Qt.rgba(1, 1, 1, 0.14); border.width: 2; border.color: Qt.rgba(1, 1, 1, 0.7) }
-    Rectangle { visible: root.guiding !== null && root.guiding.lx >= 0; x: root.guiding ? root.guiding.lx : 0; y: UiState.topInset; width: 1; height: UiState.sh - y; color: Theme.accent; opacity: 0.8 }
-    Rectangle { visible: root.guiding !== null && root.guiding.ly >= 0; y: root.guiding ? root.guiding.ly : 0; width: UiState.sw; height: 1; color: Theme.accent; opacity: 0.8 }
+    Rectangle { visible: opacity > 0; x: root.hint ? root.hint.lx : 0; y: UiState.topInset; width: 1; height: UiState.sh - y; color: Theme.accent; opacity: root.hint && root.hint.lx >= 0 ? 0.8 * root.hintT : 0 }
+    Rectangle { visible: opacity > 0; y: root.hint ? root.hint.ly : 0; width: UiState.sw; height: 1; color: Theme.accent; opacity: root.hint && root.hint.ly >= 0 ? 0.8 * root.hintT : 0 }
 
     component Label: Text {
         color: Theme.label; font.family: Theme.font; font.pixelSize: root.px(Theme.widgetBodyPx)
@@ -178,7 +200,7 @@ Item {
         Rectangle { id: b; width: parent.width - root.px(2); height: parent.height; radius: root.px(3.5); color: "transparent"
                     border.width: 1; border.color: Qt.rgba(Theme.label.r, Theme.label.g, Theme.label.b, 0.5)
                     Rectangle { x: root.px(2); y: root.px(2); height: parent.height - root.px(4); radius: root.px(2)
-                                width: Math.max(1, (parent.width - root.px(4)) * percent / 100)
+                                width: Math.max(1, (parent.width - root.px(4)) * percent / 100); Behavior on width { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
                                 color: percent <= 15 ? Theme.red : Theme.label } }
         Rectangle { anchors.left: b.right; anchors.verticalCenter: parent.verticalCenter; width: root.px(1.5); height: root.px(5); radius: width / 2; color: Qt.rgba(Theme.label.r, Theme.label.g, Theme.label.b, 0.5) }
     }
@@ -231,10 +253,10 @@ Item {
             Label { text: appW.info.title; font.pixelSize: root.px(Theme.widgetTitlePx); font.weight: Font.Bold; anchors.verticalCenter: parent.verticalCenter }
         }
         Repeater {
-            model: appW.info.rows
+            model: appW.info.rows.length          // número, no lista: con cada lectura se rehacían las filas y las barras saltaban
             delegate: Item {
-                required property var modelData
                 required property int index
+                readonly property var modelData: appW.info.rows[index] || ({ label: "", detail: "", right: "", value: 0, hasValue: false })
                 x: root.px(Theme.widgetPad); y: root.px(50 + index * 34); width: parent.width - 2 * root.px(Theme.widgetPad); height: root.px(30)
                 Row {
                     spacing: root.px(4)
@@ -266,26 +288,30 @@ Item {
         readonly property int shown: list.length <= fitAll ? list.length
                                      : Math.max(0, Math.floor((rowsSpace - root.px(16)) / root.px(Theme.reminderRowH)))
         Label { id: remN; x: root.px(Theme.widgetPad); anchors.verticalCenter: listBtn.verticalCenter; text: Reminders.pending; font.pixelSize: root.px(Theme.reminderCountPx - 3); font.weight: Font.Bold }
-        Label { x: remN.x + remN.implicitWidth + root.px(9); anchors.verticalCenter: listBtn.verticalCenter; text: qsTr("Recordatorios"); font.pixelSize: root.px(Theme.widgetTitlePx); font.weight: Font.Bold }
+        Label { x: remN.x + remN.implicitWidth + root.px(9); Behavior on x { enabled: remW.live; NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
+                anchors.verticalCenter: listBtn.verticalCenter; text: qsTr("Recordatorios"); font.pixelSize: root.px(Theme.widgetTitlePx); font.weight: Font.Bold }
         // Botón circular de lista: añadir un recordatorio
         Rectangle {
             id: listBtn
             x: parent.width - root.px(Theme.widgetPad - 4) - width; y: root.px(11)
-            width: root.px(30); height: width; radius: width / 2; color: lbMa.containsMouse ? Theme.fillHover : Theme.fill
-            Icon { anchors.centerIn: parent; name: remW.adding ? "window-close-symbolic" : "view-list-symbolic"; size: root.px(16); color: Theme.label }
+            width: root.px(30); height: width; radius: width / 2; color: lbMa.pressed ? Theme.fillPressed : lbMa.containsMouse ? Theme.fillHover : Theme.fill
+            Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+            IconFade { anchors.centerIn: parent; name: remW.adding ? "window-close-symbolic" : "view-list-symbolic"; size: root.px(16); color: Theme.label }
             MouseArea { id: lbMa; anchors.fill: parent; hoverEnabled: true; onClicked: { remW.adding = !remW.adding; if (remW.adding) input.forceActiveFocus() } }
         }
         Rectangle { x: root.px(Theme.widgetPad); y: root.px(50); width: parent.width - 2 * root.px(Theme.widgetPad); height: 1; color: Theme.separator }
         Text {
             readonly property int more: remW.list.length - remW.shown
-            visible: more > 0
+            property int last: 1
+            onMoreChanged: if (more > 0) last = more
+            opacity: more > 0 ? 1 : 0; visible: opacity > 0; Behavior on opacity { enabled: remW.live; NumberAnimation { duration: Theme.tBase } }
             x: root.px(Theme.widgetPad) + root.px(32); y: remW.height - root.px(8) - height
-            text: qsTr("y %1 más").arg(more); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: root.px(12)
+            text: qsTr("y %1 más").arg(last); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: root.px(12)
         }
         Column {
             x: root.px(Theme.widgetPad); y: root.px(remW.topY); width: parent.width - 2 * root.px(Theme.widgetPad)
-            Item {
-                visible: remW.adding; width: parent.width; height: root.px(Theme.reminderRowH)
+            Desplegable { open: remW.adding; Item {
+                width: parent.width; height: root.px(Theme.reminderRowH)
                 Rectangle { x: root.px(10) - width / 2 + root.px(0); anchors.verticalCenter: parent.verticalCenter; width: root.px(Theme.reminderCircle); height: width; radius: width / 2
                             color: "transparent"; border.width: 1.5; border.color: Theme.labelTertiary }
                 TextInput {
@@ -296,26 +322,31 @@ Item {
                     onAccepted: { Reminders.add(text); text = ""; remW.adding = false }
                     Keys.onEscapePressed: { text = ""; remW.adding = false }
                 }
-            }
+            } }
+            // Solo los que caben en el alto del widget (el resto: «y N más»), nunca se salen
+            Keyed { id: kRem; list: remW.list.slice(0, remW.shown); linger: Theme.tSlow }
             Repeater {
-                // Solo los que caben en el alto del widget (el resto: «y N más»), nunca se salen
-                model: remW.list.slice(0, remW.shown)
-                delegate: Item {
-                    required property var modelData
-                    width: parent.width; height: root.px(Theme.reminderRowH)
+                model: kRem.model
+                delegate: Desplegable { id: rr; required property string k; required property bool out; open: !out; arrive: !kRem.quiet; readonly property var modelData: kRem.map[k]
+                  Item {
+                    width: rr.width; height: root.px(Theme.reminderRowH)
                     Rectangle {
                         x: root.px(10) - width / 2; anchors.verticalCenter: parent.verticalCenter
                         width: root.px(Theme.reminderCircle); height: width; radius: width / 2
                         color: modelData.done ? Theme.selection : "transparent"; border.width: 1.5
                         border.color: modelData.done ? Theme.selection : Theme.labelTertiary
-                        Text { anchors.centerIn: parent; visible: modelData.done; text: "✓"; color: "white"; font.pixelSize: root.px(11); font.weight: Font.Bold }
+                        Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                        Behavior on border.color { ColorAnimation { duration: Theme.tFast } }
+                        Icon { anchors.centerIn: parent; name: "object-select-symbolic"; size: root.px(12); color: "white"; opacity: modelData.done ? 1 : 0; scale: 0.5 + 0.5 * opacity; visible: opacity > 0
+                               Behavior on opacity { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutQuad } } }
                         MouseArea { anchors.fill: parent; anchors.margins: -root.px(6); onClicked: { const k = Object.assign({}, remW.keep); k[modelData.id] = true; remW.keep = k; Reminders.toggle(modelData.id); purge.restart() } }
                     }
                     Label { x: root.px(32); anchors.verticalCenter: parent.verticalCenter; width: parent.width - x
-                            text: modelData.title; font.pixelSize: root.px(13); color: modelData.done ? Theme.labelSecondary : Theme.label }
+                            text: modelData.title; font.pixelSize: root.px(13); color: modelData.done ? Theme.labelSecondary : Theme.label; Behavior on color { ColorAnimation { duration: Theme.tFast } } }
+                  }
                 }
             }
-            Label { visible: remW.list.length === 0 && !remW.adding; topPadding: root.px(8); text: qsTr("Sin recordatorios"); color: Theme.labelSecondary; font.pixelSize: root.px(13) }
+            Desplegable { open: remW.list.length === 0 && !remW.adding; Label { topPadding: root.px(8); text: qsTr("Sin recordatorios"); color: Theme.labelSecondary; font.pixelSize: root.px(13) } }
         }
         // Como en macOS, los completados desaparecen al poco
         Timer { id: purge; interval: 2500; onTriggered: { Reminders.clearDone(); remW.keep = ({}) } }
@@ -396,22 +427,34 @@ Item {
         onTapped: Launcher.run("bc-shell", ["--app", "music"])
         CoverArt { id: musArt; turn: true; x: root.px(16); y: root.px(16); width: root.px(musW.wideOne ? 132 : 56); height: width; radius: root.px(musW.wideOne ? 14 : 10)
                    path: musW.art; name: musW.on ? musW.m.title : "Música" }
+        // Otra canción: el título se apaga y entra el nuevo
+        property string t1; property string t2
+        readonly property string w1: on ? m.title : qsTr("Nada en reproducción")
+        readonly property string w2: on ? m.artist : qsTr("Abre Música")
+        Component.onCompleted: { t1 = w1; t2 = w2 }
+        onW1Changed: musSw.run(0)
+        onW2Changed: musSw.run(0)
+        Swap { id: musSw; target: musBox; onSwap: { musW.t1 = musW.w1; musW.t2 = musW.w2 } }
         Item {
+            id: musBox
             x: musW.wideOne ? musArt.x + musArt.width + root.px(16) : root.px(16); width: musW.width - x - root.px(16)
             y: root.px(musW.wideOne ? 26 : 80); height: root.px(40)
-            Label { id: musT; width: parent.width; text: musW.on ? musW.m.title : qsTr("Nada en reproducción"); font.pixelSize: root.px(musW.wideOne ? 15 : 13); font.weight: Font.DemiBold
+            Label { id: musT; width: parent.width; text: musW.t1; font.pixelSize: root.px(musW.wideOne ? 15 : 13); font.weight: Font.DemiBold
                     wrapMode: musW.wideOne ? Text.Wrap : Text.NoWrap; maximumLineCount: musW.wideOne ? 2 : 1; elide: Text.ElideRight }
-            Label { anchors.top: musT.bottom; anchors.topMargin: root.px(1); width: parent.width; text: musW.on ? musW.m.artist : qsTr("Abre Música"); color: Theme.labelSecondary; font.pixelSize: root.px(12) }
+            Label { anchors.top: musT.bottom; anchors.topMargin: root.px(1); width: parent.width; text: musW.t2; color: Theme.labelSecondary; font.pixelSize: root.px(12) }
         }
         Row {
             anchors.bottom: parent.bottom; anchors.bottomMargin: root.px(musW.wideOne ? 18 : 10); opacity: musW.on ? 1 : 0.4
+            Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
             x: musW.wideOne ? musArt.x + musArt.width + root.px(8) : (musW.width - width) / 2; spacing: root.px(4)
             Repeater {
-                model: [{ c: "previous", i: "" }, { c: "play-pause", i: musW.on && musW.m.playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic" }, { c: "next", i: "" }]
-                Rectangle { required property var modelData; width: root.px(38); height: root.px(32); radius: height / 2; color: musMa.containsMouse && musW.on ? Theme.fillHover : "transparent"
-                            Icon { anchors.centerIn: parent; name: modelData.i; size: root.px(24); color: Theme.label; visible: modelData.i !== "" }
-                            SkipGlyph { anchors.centerIn: parent; u: root.s; visible: modelData.i === ""; back: modelData.c === "previous" }
-                            MouseArea { id: musMa; anchors.fill: parent; hoverEnabled: true; onClicked: if (musW.on) Quick.mediaCommand(modelData.c) } }
+                model: ["previous", "play-pause", "next"]
+                Rectangle { required property string modelData; readonly property bool mid: modelData === "play-pause"
+                            width: root.px(38); height: root.px(32); radius: height / 2; color: !musW.on ? Theme.off(Theme.fillHover) : musMa.pressed ? Theme.fillPressed : musMa.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover)
+                            Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                            IconFade { anchors.centerIn: parent; name: musW.on && musW.m.playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic"; size: root.px(24); color: Theme.label; visible: parent.mid }
+                            SkipGlyph { anchors.centerIn: parent; u: root.s; visible: !parent.mid; back: modelData === "previous" }
+                            MouseArea { id: musMa; anchors.fill: parent; hoverEnabled: true; onClicked: if (musW.on) Quick.mediaCommand(modelData) } }
             }
         }
     }
@@ -427,10 +470,15 @@ Item {
         Component.onCompleted: if (visible) read()
         Timer { interval: 1800000; running: root.vivo("fotos"); repeat: true; onTriggered: { phoW.read(); phoW.turn++ } }
         onTapped: if (phoW.now !== "") Launcher.run("bc-shell", ["--app", "preview", "--open", phoW.now])
-        Image { anchors.fill: parent; asynchronous: true; smooth: true
-                source: phoW.now === "" || width < 20 ? "" : "image://caratula/r" + root.px(Theme.widgetRadius) + "@" + root.px(phoW.baseW) + "x" + root.px(phoW.baseH) + "/" + encodeURIComponent(phoW.now)
+        property string drawn: ""
+        onNowChanged: phoSw.run(0)
+        Swap { id: phoSw; target: phoBox; busy: phoI.status === Image.Loading; onSwap: phoW.drawn = phoW.now }
+        Item { id: phoBox; anchors.fill: parent
+        Image { id: phoI; anchors.fill: parent; asynchronous: true; smooth: true
+                source: phoW.drawn === "" || width < 20 ? "" : "image://caratula/r" + root.px(Theme.widgetRadius) + "@" + root.px(phoW.baseW) + "x" + root.px(phoW.baseH) + "/" + encodeURIComponent(phoW.drawn)
                 opacity: status === Image.Ready ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: Theme.tSlower } } }
+        }
         Rectangle { anchors.fill: parent; radius: root.px(Theme.widgetRadius); color: "transparent"; border.width: 1; border.color: Theme.glassRim; visible: phoW.now !== "" }
         Column { visible: phoW.now === ""; anchors.centerIn: parent; spacing: root.px(6); width: parent.width - root.px(28)
                  Icon { anchors.horizontalCenter: parent.horizontalCenter; name: "folder-pictures-symbolic"; size: root.px(34); color: Theme.labelSecondary }

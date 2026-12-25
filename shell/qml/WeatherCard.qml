@@ -25,11 +25,13 @@ Item {
     }
     Rectangle { anchors.fill: parent; radius: wc.radius; color: "transparent"; border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.12) }
     Item {
-        anchors.fill: parent; visible: Weather.ready
+        anchors.fill: parent; opacity: Weather.ready ? 1 : 0; visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: Theme.tSlow } }
         Row {
             x: wc.px(18); y: wc.px(24) - height / 2; spacing: wc.px(4)
             T { id: city; text: Weather.city; font.pixelSize: wc.px(14); width: Math.min(implicitWidth, wc.px(200)); elide: Text.ElideRight }
-            Icon { visible: cityMa.containsMouse; anchors.verticalCenter: parent.verticalCenter; name: "pan-down-symbolic"; size: wc.px(12); color: "white" }
+            Icon { opacity: cityMa.containsMouse ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durHover) } }
+                   anchors.verticalCenter: parent.verticalCenter; name: "pan-down-symbolic"; size: wc.px(12); color: "white" }
         }
         MouseArea { id: cityMa; x: wc.px(12); y: wc.px(12); width: city.width + wc.px(28); height: wc.px(24); hoverEnabled: true; onClicked: wc.cityClicked() }
         T { x: wc.px(17); y: wc.px(56) - height / 2; text: Math.round(wc.n.temp) + "°"; font.family: Theme.displayFor(wc.px(38)); font.pixelSize: wc.px(38); font.weight: Font.Normal; font.letterSpacing: Theme.track(wc.px(38)) }
@@ -49,7 +51,8 @@ Item {
         }
     }
     Column {
-        visible: !Weather.ready; anchors.centerIn: parent; width: parent.width - wc.px(40); spacing: wc.px(6)
+        opacity: Weather.ready ? 0 : 1; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+        anchors.centerIn: parent; width: parent.width - wc.px(40); spacing: wc.px(6)
         Icon { anchors.horizontalCenter: parent.horizontalCenter; name: "weather-few-clouds-symbolic"; size: wc.px(30); color: "white" }
         T { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap
             text: Weather.city === "" ? qsTr("Elige tu ciudad") : Weather.failed ? qsTr("Sin datos del tiempo") : qsTr("Cargando el tiempo de %1…").arg(Weather.city) }

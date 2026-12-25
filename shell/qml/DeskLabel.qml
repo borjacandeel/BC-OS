@@ -27,7 +27,8 @@ Item {
         const at = cut > n * 0.35 ? Math.min(cut, n) : n
         return text.substring(0, at).trim() + "\n" + fm.elidedText(text.substring(at).trim(), Text.ElideMiddle, w)
     }
-    Rectangle { visible: root.selected; anchors.centerIn: main; width: main.implicitWidth + Math.round(root.pixelSize * 0.7); height: main.height + 2
+    Rectangle { id: sel; opacity: root.selected ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tPress } }
+                anchors.centerIn: main; width: main.implicitWidth + Math.round(root.pixelSize * 0.7); height: main.height + 2
                 radius: Math.round(root.pixelSize * 0.4); color: root.fill }
     // Fondos con rayas o mucho contraste: una placa tenue detrás, que la sombra sola no basta
     Rectangle { visible: root.busy && !root.selected && !root.plain; anchors.centerIn: main; width: main.implicitWidth + Math.round(root.pixelSize * 0.9); height: main.height + 2
