@@ -51,6 +51,7 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
 - **Calendario** con día, semana, mes y año, eventos que se repiten, avisos, invitados, arrastrar para mover o alargar, archivos `.ics` y festivos de España.
 - **Recordatorios** con listas inteligentes (Hoy, Programados, Con indicador…), listas con color y símbolo, subtareas, prioridades y fechas que se entienden al escribirlas («mañana a las 18:30»).
 - **Cuentas de internet**: calendarios de iCloud, Google, Nextcloud y cualquier servidor CalDAV, sincronizados en los dos sentidos, y calendarios por suscripción. Los recordatorios, con Nextcloud y CalDAV (Apple y Google no los abren).
+- **Cámara**: fotos, tira de cuatro y vídeo con sonido, con 16 efectos en directo, temporizador, ampliación, espejo y cuadrícula; lee códigos QR (se conecta a la Wi-Fi, abre la web o guarda el código de verificación). Funciona con cualquier cámara USB o integrada compatible con Linux, en x86 y ARM, y se apaga sola al minimizar o bloquear.
 - **Contraseñas**: claves y códigos de verificación cifrados en el llavero, contraseñas de las Wi-Fi guardadas con su código QR, avisos de las fáciles, repetidas o filtradas, e importación de Firefox y de archivos CSV. Se abre con la huella o tu contraseña y se cierra sola.
 - **Ajustes del Sistema** como macOS 27: General con subpáginas, Almacenamiento, Accesibilidad, Barra de menús, Aspecto, Escritorio y Dock, Pantallas…
 - **«Novedades»** tras cada actualización y confeti al completar el último recordatorio.
@@ -240,9 +241,13 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
     <td width="50%"><img src="docs/escritorio/capturas/74-contrasenas.jpg" alt="Contraseñas: una ficha con su código de verificación"><br><sub><b>Contraseñas</b>: claves y códigos de verificación, cifrados en el llavero.</sub></td>
     <td width="50%"><img src="docs/escritorio/capturas/75-contrasenas-seguridad.jpg" alt="Avisos de seguridad y código QR de una red Wi-Fi"><br><sub><b>Seguridad y Wi-Fi</b>: avisa de las débiles o repetidas y comparte tu red con un código QR.</sub></td>
   </tr>
+  <tr>
+    <td width="50%"><img src="docs/escritorio/capturas/76-camara.jpg" alt="Cámara con la bandeja de efectos en directo"><br><sub><b>Cámara</b>: fotos, tiras de cuatro y vídeo, con efectos en directo.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/77-camara-video-y-qr.jpg" alt="Cámara grabando un vídeo y leyendo un código QR"><br><sub><b>Vídeo y códigos QR</b>: graba con sonido y se conecta a una Wi-Fi con solo enseñarle el código.</sub></td>
+  </tr>
 </table>
 
-<sub>Capturas del shell real dibujado en el anfitrión de desarrollo, con usuario, archivos y eventos inventados. Las de varias ventanas se componen pegando cada ventana sobre el escritorio. Las fotos de ejemplo son de dominio público (<a href="https://scikit-image.org/docs/stable/api/skimage.data.html">scikit-image</a>).</sub>
+<sub>Capturas del shell real dibujado en el anfitrión de desarrollo, con usuario, archivos y eventos inventados. Las de varias ventanas se componen pegando cada ventana sobre el escritorio. Las fotos de ejemplo son de dominio público (<a href="https://scikit-image.org/docs/stable/api/skimage.data.html">scikit-image</a>); las de Cámara, de <a href="https://unsplash.com/photos/U5rMrSI7Pn4">Matthew Wiebe</a> y <a href="https://unsplash.com/photos/sseiVD2XsOk">Samuel Scrimshaw</a> (Unsplash).</sub>
 
 ### Fondos de pantalla
 

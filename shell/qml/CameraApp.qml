@@ -31,8 +31,8 @@ AppWindow {
 
     Component.onCompleted: { const o = AppConfig.openArg; if (modes.some(m => m.k === o)) mode = o; Camera.start(); keys.forceActiveFocus(); if (AppConfig.demo !== "") demo.start() }
     onCloseRequested: Camera.stop()
-    // Capturas: BC_DEMO=camara-efectos | camara-remolino… | camara-codigo | camara-cuenta
-    Timer { id: demo; interval: 900; onTriggered: { const d = AppConfig.demo.replace("camara-", ""); if (d === "efectos") tray.open = true; else if (win.names[d] !== undefined) { Camera.effect = d; tray.open = true } else if (d === "cuenta") { win.saveUi({ timer: 3 }); win.press() } } }
+    // Capturas: BC_DEMO=camara-efectos | camara-remolino… | camara-grabar | camara-cuenta
+    Timer { id: demo; interval: 900; onTriggered: { const d = AppConfig.demo.replace("camara-", ""); if (d === "efectos") tray.open = true; else if (win.names[d] !== undefined) { Camera.effect = d; tray.open = true } else if (d === "grabar") { win.mode = "video"; win.press() } else if (d === "cuenta") { win.saveUi({ timer: 3 }); win.press() } } }
 
     Connections {
         target: Camera
@@ -144,7 +144,7 @@ AppWindow {
                        Item { required property int index; width: 34; height: 34; x: index % 2 ? aim.width - 34 : 0; y: index > 1 ? aim.height - 34 : 0; rotation: [0, 90, 270, 180][index]; clip: true
                               Rectangle { width: 80; height: 80; radius: 18; color: "transparent"; border.width: 4; border.color: win.found ? "#FFD60A" : "white"; Behavior on border.color { ColorAnimation { duration: Theme.tBase } } } } }
         }
-        Glass { id: codeBtn; height: 40; anchors.horizontalCenter: parent.horizontalCenter; y: Math.min(bar.y - 8, aim.y + aim.height + 22); text: win.codeLabel(shownCode); property var shownCode: null; on: true; enabled: !!win.found && win.mode === "codigo"; opacity: enabled ? 1 : 0; visible: opacity > 0; onHit: win.useCode()
+        Glass { id: codeBtn; z: 1; height: 40; anchors.horizontalCenter: parent.horizontalCenter; y: Math.min(bar.y - 8, aim.y + aim.height + 22); text: win.codeLabel(shownCode); property var shownCode: null; on: true; enabled: !!win.found && win.mode === "codigo"; opacity: enabled ? 1 : 0; visible: opacity > 0; onHit: win.useCode()
                 Connections { target: win; function onFoundChanged() { if (win.found) codeBtn.shownCode = win.found } } }
 
         // Sin imagen: por qué y qué hacer

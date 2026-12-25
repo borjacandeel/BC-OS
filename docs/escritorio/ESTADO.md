@@ -327,6 +327,19 @@ el modo de una salida virtual).
 - `build/lib/extras.sh`: lista única de estas piezas para la imagen y el paquete.
 - Comprobado: impresora IPP simulada (buscar, añadir, imprimir, pausar, cancelar y quitar), NetworkManager real aislado (importar WireGuard y OpenVPN, contraseña, fallo de conexión) y reglas en una red aislada. Sin comprobar: impresora física y túnel VPN conectado a un servidor de verdad.
 
+## Cámara (2026-12-25)
+
+- **Captura** (`src/camera`): V4L2 directo (`mmap`, 4 búferes) en un hilo propio, sin dependencias nuevas ni Qt Multimedia. Entiende MJPEG, YUYV, UYVY, NV12 y gris; elige la mayor resolución hasta 1080p que vaya a 30 por segundo y, a igualdad, la que no hay que descomprimir. Antiparpadeo a 50 o 60 Hz según el país.
+- **Vista previa:** cada fotograma se reduce ya al descomprimir y solo se prepara si el anterior se pintó, así que nunca acumula retraso. Las esquinas se recortan en la propia imagen (en 6.4 no hay otro modo sin capas).
+- **Efectos** (`src/camfx`): los de color, con una tabla 3D sacada de los filtros de Fotos; los de forma, con mapas de coordenadas. Entre uno y otro hay un fundido de 240 ms. A 720p: 0,5 ms los de color y 1,4 ms los de forma (4 núcleos).
+- **Foto:** a resolución completa, JPEG con EXIF (fecha, zona y cámara).
+- **Vídeo:** `ffmpeg` (ya venía con `mpv`) recibe los fotogramas tal como salen de la cámara, metidos en Matroska con su hora real; H.264 + AAC en MP4. Solo pasan por la app si hay efecto o ampliación (hasta 720p). El micrófono es el predeterminado de PipeWire; si lo predeterminado es «lo que suena», se graba sin sonido, y si el micrófono falla, también.
+- **Se apaga** al minimizar, tapar o bloquear (a los 2 s), salvo si graba. Vuelve sola al enchufarla.
+- **Códigos QR:** `zbar`, cuatro veces por segundo y solo en ese modo.
+- **Capturas y pruebas:** `BC_CAMARA_DEMO=<imagen>` hace de cámara; `BC_CAMARA_QUIETA=1` la deja quieta.
+- **No hace:** cámaras MIPI con ISP (libcamera), propias de algunas placas ARM.
+- Comprobado: `tst_camara`, con una cámara simulada que contesta como el núcleo (fotogramas dañados, filas con relleno, desenchufar, ocupada, sin permiso), vídeos reales leídos con `ffprobe` y sonido real sincronizado (25 ms). Sin comprobar: una webcam de verdad.
+
 ## Contraseñas (2026-12-24)
 
 - **Datos** (`src/passwords`, `src/keychain`): cada ficha es un elemento del llavero (`application=bc-os`, `what=contrasena`); web, usuario, clave, notas y código van juntos en el JSON cifrado, y los atributos solo llevan el identificador. En claro no queda nada.
