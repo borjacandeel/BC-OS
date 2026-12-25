@@ -640,6 +640,8 @@ private slots:
     void datosDelSistema() {
         QCOMPARE(SysMonitor::cpuNameFromInfo("processor\t: 0\nCPU implementer\t: 0x61\nCPU part\t: 0x022\n"), QString("Apple Silicon (ARM64)"));
         QCOMPARE(SysMonitor::cpuNameFromInfo("model name\t: Cortex-A72\n"), QString("Cortex-A72"));
+        QCOMPARE(SysMonitor::cpuNameFromInfo("model name\t: Intel(R) Core(TM) i5-4590 CPU @ 3.30GHz\n"), QString("Intel Core i5-4590"));
+        QCOMPARE(SysMonitor::cpuNameFromInfo("model name\t: AMD Ryzen 7 5800X 8-Core Processor\n"), QString("AMD Ryzen 7 5800X"));
         QCOMPARE(SysMonitor::cpuNameFromInfo(""), QString("ARM64"));
         QCOMPARE(SysMonitor::osNameFromRelease("NAME=\"BC OS\"\nPRETTY_NAME=\"BC OS 0.4.1-beta\"\n"), QString("BC OS 0.4.1-beta"));
         QCOMPARE(SysMonitor::osNameFromRelease(""), QString("BC OS"));

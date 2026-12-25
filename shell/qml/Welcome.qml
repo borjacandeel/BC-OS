@@ -270,8 +270,7 @@ Item {
                                     Row { x: 5; y: 5; spacing: 3; Repeater { model: [Theme.close, Theme.minimize, Theme.zoom]
                                           Rectangle { required property color modelData; width: 5; height: 5; radius: 2.5; color: modelData } } } }
                                 Item { visible: modelData.v === "auto"; x: parent.width / 2; width: parent.width / 2; height: parent.height; clip: true
-                                       Rectangle { x: -parent.x; width: parent.parent.width; height: parent.height; radius: 12 - 4 * apB.t
-                                                   gradient: Gradient { GradientStop { position: 0; color: "#27305A" } GradientStop { position: 1; color: "#141A30" } } }
+                                       RoundGrad { x: -parent.x; width: parent.parent.width; height: parent.height; radius: 12 - 4 * apB.t; from: "#27305A"; to: "#141A30" }
                                        Rectangle { x: 8 - parent.x; y: 8; width: parent.parent.width * 0.62; height: parent.parent.height - 16; radius: 6; color: "#2C2C31" } }
                             }
                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Settings.appearance = modelData.v }

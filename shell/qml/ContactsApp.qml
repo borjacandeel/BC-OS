@@ -355,7 +355,7 @@ AppWindow {
         EmptyState { visible: !win.has && win.many.length < 2 && card.opacity === 1 && win.rows.length > 0; parent: body; anchors.centerIn: parent; icon: "contact-symbolic"; title: qsTr("Ningún contacto seleccionado") }
         Column {
             parent: body; anchors.centerIn: parent; spacing: 12; visible: win.many.length > 1
-            Row { anchors.horizontalCenter: parent.horizontalCenter; spacing: -14; Repeater { model: win.many.length > 1 ? win.many.slice(0, 6) : []; Face { required property string modelData; readonly property var r: Contacts.items.find(x => x.id === modelData) || ({}); size: 56; name: r.name || ""; photo: r.photo || ""; border.width: 2; border.color: Theme.windowBg } } }
+            Row { anchors.horizontalCenter: parent.horizontalCenter; spacing: -14; Repeater { model: win.many.length > 1 ? win.many.slice(0, 6) : []; Face { required property string modelData; readonly property var r: Contacts.items.find(x => x.id === modelData) || ({}); size: 56; name: r.name || ""; photo: r.photo || ""; ring: 2 } } }
             T { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("%n contacto(s) seleccionado(s)", "", win.many.length); font.pixelSize: 17; font.weight: Font.Bold }
             Row { anchors.horizontalCenter: parent.horizontalCenter; spacing: 8; PushBtn { text: qsTr("Escribir…"); onClicked: win.act("mailMany") } PushBtn { text: qsTr("Lista nueva…"); onClicked: win.newList(win.many) } PushBtn { text: qsTr("Eliminar"); danger: true; onClicked: win.remove(win.many) } }
         }

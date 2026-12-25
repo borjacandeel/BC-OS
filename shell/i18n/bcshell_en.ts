@@ -10936,10 +10936,6 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <translation>Show Scroll Bars</translation>
     </message>
     <message>
-        <source>Automáticamente, según el ratón o el trackpad</source>
-        <translation>Automatically based on mouse or trackpad</translation>
-    </message>
-    <message>
         <source>Al desplazarse</source>
         <translation>When scrolling</translation>
     </message>
@@ -12574,6 +12570,22 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>%1 %</source>
         <translation>%1 %</translation>
+    </message>
+    <message>
+        <source>Según el ratón o el trackpad</source>
+        <translation>Based on mouse or trackpad</translation>
+    </message>
+    <message>
+        <source>Administrador</source>
+        <translation>Admin</translation>
+    </message>
+    <message>
+        <source>Estándar</source>
+        <translation>Standard</translation>
+    </message>
+    <message>
+        <source>%1 · %2 hilos</source>
+        <translation>%1 · %2 threads</translation>
     </message>
 </context>
 <context>

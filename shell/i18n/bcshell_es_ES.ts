@@ -10928,10 +10928,6 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Automáticamente, según el ratón o el trackpad</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Al desplazarse</source>
         <translation type="unfinished"></translation>
     </message>
@@ -12565,6 +12561,22 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>%1 %</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Según el ratón o el trackpad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Administrador</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Estándar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2 hilos</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

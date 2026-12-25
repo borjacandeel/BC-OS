@@ -34,7 +34,10 @@ QString SysMonitor::cpuNameFromInfo(const QString &info) {
     for (const QString &l : info.split('\n')) {
         if (l.startsWith("model name") || l.startsWith("Model") || l.startsWith("Hardware")) {
             const QString v = l.section(':', 1).trimmed();
-            if (!v.isEmpty()) return v;
+            // Como lo diría una persona: sin marcas registradas, «CPU», «Processor» ni la frecuencia
+            static const QRegularExpression noise(R"(\((R|TM|C)\)|\b(CPU|Processor|\d+-Core)\b|@.*$|\bw/.*$|\bwith .*Graphics.*$)", QRegularExpression::CaseInsensitiveOption);
+            const QString clean = QString(v).remove(noise).simplified();
+            if (!clean.isEmpty()) return clean;
         } else if (l.startsWith("CPU implementer") && implementer.isEmpty()) {
             implementer = l.section(':', 1).trimmed().toLower();
         }

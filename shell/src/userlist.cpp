@@ -4,6 +4,10 @@
 
 QVariantList UserList::parse(const QString &passwdPath) {
     QVariantList out;
+    // Administradores: los del grupo wheel (sudo en otras distribuciones)
+    QStringList admins;
+    if (QFile g(qEnvironmentVariable("BC_GROUP", "/etc/group")); g.open(QIODevice::ReadOnly | QIODevice::Text))
+        for (const QByteArray &l : g.readAll().split('\n')) if (l.startsWith("wheel:") || l.startsWith("sudo:")) admins += QString::fromUtf8(l.mid(l.lastIndexOf(':') + 1).trimmed()).split(',');
     QFile f(passwdPath);
     if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) return out;
     while (!f.atEnd()) {
@@ -17,7 +21,7 @@ QVariantList UserList::parse(const QString &passwdPath) {
         if (shell.endsWith("nologin") || shell.endsWith("/false")) continue;
         QString display = p[4].split(',').value(0).trimmed();
         if (display.isEmpty()) display = p[0];
-        out.append(QVariantMap{{"name", p[0]}, {"display", display}, {"uid", uid}});
+        out.append(QVariantMap{{"name", p[0]}, {"display", display}, {"uid", uid}, {"admin", admins.contains(p[0])}});
     }
     return out;
 }

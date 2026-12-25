@@ -242,7 +242,7 @@ LayerWindow {
                 genieWin.fxScreen = cp.screen
                 fxBox(lr, null, 0)
                 genieWin.shown = true
-                closeShot.source = ""; closeShot.sourceSize = Qt.size(cp.rect.width, cp.rect.height); closeShot.source = "image://redonda/" + Theme.windowRadius + "/0/" + path
+                closeShot.source = ""; closeShot.sourceSize = Qt.size(cp.rect.width, cp.rect.height); closeShot.source = "image://redonda/" + Theme.windowRadius + "@" + Math.round(cp.rect.width) + "/0/" + path
                 closeShot.x = lr.x - genieWin.box.x; closeShot.y = lr.y - genieWin.box.y; closeShot.width = lr.width; closeShot.height = lr.height
                 closeAnim.restart()
                 return

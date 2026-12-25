@@ -186,8 +186,7 @@ AppWindow {
         property string letter
         property color tint: Theme.blue
         width: 56; height: 56; radius: 12
-        gradient: at.iconFile !== "" ? null : grad
-        Gradient { id: grad; GradientStop { position: 0; color: Qt.lighter(at.tint, 1.25) } GradientStop { position: 1; color: at.tint } }
+        RoundGrad { anchors.fill: parent; visible: at.iconFile === ""; radius: at.radius; from: Qt.lighter(at.tint, 1.25); to: at.tint }
         border.width: at.iconFile !== "" ? 0 : 1; border.color: Qt.rgba(1, 1, 1, 0.12)
         Text { visible: at.iconFile === ""; anchors.centerIn: parent; text: at.letter; color: "white"; font.family: Theme.displayFor(26); font.pixelSize: 26; font.letterSpacing: Theme.track(26); font.weight: Font.Bold }
         // Icono real del tema (MacOS-Like) si existe: entonces la placa de color desaparece

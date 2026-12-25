@@ -21,7 +21,7 @@ Rectangle {
     Item {
         x: 9; anchors.verticalCenter: parent.verticalCenter; width: 34; height: 34
         Image { anchors.fill: parent; visible: !a.pic; source: a.pic ? "" : a.glyph; sourceSize: Qt.size(34, 34); asynchronous: true; smooth: true; opacity: a.done >= 0 ? 0.35 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tBase } } }
-        Image { anchors.fill: parent; visible: a.pic; source: a.pic ? "image://redonda/6/0/" + a.path : ""; sourceSize: Qt.size(34, 34); asynchronous: true; smooth: true; opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } } }
+        Image { anchors.fill: parent; visible: a.pic; source: a.pic ? "image://redonda/6@34/0/" + a.path : ""; sourceSize: Qt.size(34, 34); asynchronous: true; smooth: true; opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } } }
         CodeRing { anchors.centerIn: parent; visible: a.done >= 0; size: 22; remain: Math.max(0.02, a.done); period: 1; color: Theme.accent }
     }
     Text { x: 51; y: 9; width: parent.width - x - 12; elide: Text.ElideMiddle; text: a.f.name || ""; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium }

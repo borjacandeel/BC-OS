@@ -74,7 +74,7 @@ Item {
         id: scaled
         visible: g.scaleMode && g.source !== ""
         sourceSize: Qt.size(g.from.width, g.from.height)
-        source: g.scaleMode && g.source.indexOf("file://") === 0 ? "image://redonda/" + Theme.windowRadius + "/0/" + g.source.substring(7) : ""
+        source: g.scaleMode && g.source.indexOf("file://") === 0 ? "image://redonda/" + Theme.windowRadius + "@" + Math.round(g.from.width) + "/0/" + g.source.substring(7) : ""
         cache: false; smooth: true; mipmap: true; asynchronous: false
         // Tamaño final: el lado mayor de la ventana cabe en el icono (proporciones de la ventana intactas)
         readonly property real k1: g.iconSize / Math.max(1, Math.max(g.from.width, g.from.height))

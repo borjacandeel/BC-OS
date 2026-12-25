@@ -13,8 +13,8 @@ Rectangle {
     readonly property var tints: [["#5AC8FA", "#0A84FF"], ["#FF9F6B", "#FF5E3A"], ["#7EE08A", "#28B446"], ["#C39BFF", "#8E4DF0"], ["#FFCF5C", "#F59A0B"], ["#FF8FA8", "#F0355F"], ["#7FDCD6", "#0FA3A3"], ["#A9B4C6", "#6B778C"]]
     readonly property var tint: { let h = 2166136261; for (let i = 0; i < word.length; ++i) h = Math.imul(h ^ word.charCodeAt(i), 16777619) >>> 0; h = (h ^ (h >>> 13)) >>> 0; return glyph !== "" ? tints[0] : tints[h % tints.length] }
     width: size; height: size; radius: size * 0.235
-    color: pic ? "white" : tint[1]
-    gradient: Gradient { GradientStop { position: 0; color: st.pic ? "white" : st.tint[0] } GradientStop { position: 1; color: st.pic ? "white" : st.tint[1] } }
+    color: pic ? "white" : "transparent"
+    RoundGrad { anchors.fill: parent; visible: !st.pic; radius: st.radius; from: st.tint[0]; to: st.tint[1] }
     Text { visible: !st.pic && st.glyph === ""; anchors.centerIn: parent; text: { const m = (st.row.title || st.word).match(/[a-z0-9áéíóúñç]/i); return m ? m[0].toUpperCase() : "•" }
            color: "white"; font.family: Theme.displayFor(20); font.pixelSize: Math.round(st.size * 0.52); font.weight: Font.DemiBold }
     Icon { visible: st.glyph !== ""; anchors.centerIn: parent; name: st.glyph; size: Math.round(st.size * 0.58); color: "white" }

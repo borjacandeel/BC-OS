@@ -34,7 +34,7 @@ SheetCard {
         s.error = error === "sin-programa" ? qsTr("Falta el lector de códigos QR (paquete «zbar»)") : error === "otro" ? qsTr("Ese código QR no es de verificación") : qsTr("No se ha visto ningún código QR. Ponlo entero a la vista y vuelve a probar.") } }
     Column {
         width: s.inner; spacing: 12
-        Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: 52; height: 52; radius: 13; gradient: Gradient { GradientStop { position: 0; color: "#FFD45E" } GradientStop { position: 1; color: "#F5A800" } } Icon { anchors.centerIn: parent; name: "verification-code-symbolic"; size: 32; color: "white" } }
+        RoundGrad { anchors.horizontalCenter: parent.horizontalCenter; width: 52; height: 52; radius: 13; from: "#FFD45E"; to: "#F5A800"; Icon { anchors.centerIn: parent; name: "verification-code-symbolic"; size: 32; color: "white" } }
         Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: qsTr("Configurar código de verificación"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 17; font.letterSpacing: Theme.track(17); font.weight: Font.Bold }
         Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; lineHeight: 1.1; text: qsTr("Al activar la verificación en dos pasos, la web enseña un código QR o una clave."); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 13 }
         Row { anchors.horizontalCenter: parent.horizontalCenter; spacing: 8; topPadding: 2
