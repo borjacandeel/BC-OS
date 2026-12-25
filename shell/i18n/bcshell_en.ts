@@ -459,6 +459,21 @@
     </message>
 </context>
 <context>
+    <name>AppChecklist</name>
+    <message>
+        <source>Buscar</source>
+        <translation>Search</translation>
+    </message>
+    <message>
+        <source>Ver las apps</source>
+        <translation>Show the apps</translation>
+    </message>
+    <message>
+        <source>Sin resultados</source>
+        <translation>No results</translation>
+    </message>
+</context>
+<context>
     <name>AppMenus</name>
     <message>
         <source>Archivos</source>
@@ -3227,6 +3242,13 @@
     <message>
         <source>Reanudar</source>
         <translation>Resume</translation>
+    </message>
+</context>
+<context>
+    <name>CodeField</name>
+    <message>
+        <source>Código</source>
+        <translation>Code</translation>
     </message>
 </context>
 <context>
@@ -8282,6 +8304,45 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
             <numerusform>And %n more messages</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Tiempo de uso</source>
+        <translation>Screen Time</translation>
+    </message>
+    <message>
+        <source>Se acerca el tiempo de inactividad</source>
+        <translation>Downtime is coming up</translation>
+    </message>
+    <message numerus="yes">
+        <source>Quedan %n minuto(s) de %1</source>
+        <translation>
+            <numerusform>%n minute left for %1</numerusform>
+            <numerusform>%n minutes left for %1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Empieza en cinco minutos. Guarda lo que tengas abierto.</source>
+        <translation>It starts in five minutes. Save anything you have open.</translation>
+    </message>
+    <message>
+        <source>Guarda lo que tengas abierto.</source>
+        <translation>Save anything you have open.</translation>
+    </message>
+    <message>
+        <source>Tu semana: %1 al día de media</source>
+        <translation>Your week: %1 a day on average</translation>
+    </message>
+    <message>
+        <source>Pulsa para ver el detalle.</source>
+        <translation>Click to see the details.</translation>
+    </message>
+    <message>
+        <source>Un %1 % más que la anterior.</source>
+        <translation>%1% more than the previous one.</translation>
+    </message>
+    <message>
+        <source>Un %1 % menos que la anterior.</source>
+        <translation>%1% less than the previous one.</translation>
+    </message>
 </context>
 <context>
     <name>PasswordSheet</name>
@@ -12264,6 +12325,256 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <source>Signos que puedes decir</source>
         <translation>Marks you can say</translation>
     </message>
+    <message>
+        <source>Tiempo de uso</source>
+        <translation>Screen Time</translation>
+    </message>
+    <message>
+        <source>Actividad</source>
+        <translation>Activity</translation>
+    </message>
+    <message>
+        <source>Tiempo de inactividad</source>
+        <translation>Downtime</translation>
+    </message>
+    <message>
+        <source>Límites de uso</source>
+        <translation>App Limits</translation>
+    </message>
+    <message>
+        <source>Siempre permitidas</source>
+        <translation>Always Allowed</translation>
+    </message>
+    <message>
+        <source>Informe semanal</source>
+        <translation>Weekly report</translation>
+    </message>
+    <message>
+        <source>Código de Tiempo de uso</source>
+        <translation>Screen Time code</translation>
+    </message>
+    <message>
+        <source>Uso de las apps</source>
+        <translation>App usage</translation>
+    </message>
+    <message>
+        <source>Avisos recibidos</source>
+        <translation>Notifications received</translation>
+    </message>
+    <message>
+        <source>Limitar una app</source>
+        <translation>Limit an app</translation>
+    </message>
+    <message>
+        <source>Hora de descansar</source>
+        <translation>Time to rest</translation>
+    </message>
+    <message>
+        <source>Apps siempre permitidas</source>
+        <translation>Always Allowed Apps</translation>
+    </message>
+    <message>
+        <source>%1 % respecto a la semana anterior</source>
+        <translation>%1% from last week</translation>
+    </message>
+    <message>
+        <source>Mira cuánto usas cada app y ponte límites. Todo se queda en este equipo: nada sale a internet.</source>
+        <translation>See how much you use each app and set limits. Everything stays on this computer: nothing goes to the internet.</translation>
+    </message>
+    <message>
+        <source>Activar Tiempo de uso</source>
+        <translation>Turn On Screen Time</translation>
+    </message>
+    <message>
+        <source>Media diaria</source>
+        <translation>Daily Average</translation>
+    </message>
+    <message>
+        <source>Hoy: %1</source>
+        <translation>Today: %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n límite(s)</source>
+        <translation>
+            <numerusform>%n limit</numerusform>
+            <numerusform>%n limits</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Ninguno</source>
+        <translation>None</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n app(s)</source>
+        <translation>
+            <numerusform>%n app</numerusform>
+            <numerusform>%n apps</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Poner un código…</source>
+        <translation>Set a Code…</translation>
+    </message>
+    <message>
+        <source>Los lunes llega un aviso con la media de la semana anterior. El código evita saltarse los límites o cambiarlos sin querer.</source>
+        <translation>Every Monday you get a notification with last week's average. The code prevents skipping or changing limits by accident.</translation>
+    </message>
+    <message>
+        <source>¿Borrar todo lo apuntado?</source>
+        <translation>Delete everything recorded?</translation>
+    </message>
+    <message>
+        <source>Borrar</source>
+        <translation>Clear</translation>
+    </message>
+    <message>
+        <source>Borrar el historial…</source>
+        <translation>Clear History…</translation>
+    </message>
+    <message>
+        <source>Desactivar Tiempo de uso</source>
+        <translation>Turn Off Screen Time</translation>
+    </message>
+    <message>
+        <source>Hoy</source>
+        <translation>Today</translation>
+    </message>
+    <message>
+        <source>Ayer</source>
+        <translation>Yesterday</translation>
+    </message>
+    <message>
+        <source>Esta semana</source>
+        <translation>This Week</translation>
+    </message>
+    <message>
+        <source>Uso</source>
+        <translation>Usage</translation>
+    </message>
+    <message>
+        <source>Consultas</source>
+        <translation>Pickups</translation>
+    </message>
+    <message>
+        <source>Semana</source>
+        <translation>Week</translation>
+    </message>
+    <message>
+        <source>Día</source>
+        <translation>Day</translation>
+    </message>
+    <message>
+        <source>al día</source>
+        <translation>a day</translation>
+    </message>
+    <message>
+        <source>Otras</source>
+        <translation>Other</translation>
+    </message>
+    <message>
+        <source>Apps más usadas</source>
+        <translation>Most Used Apps</translation>
+    </message>
+    <message>
+        <source>Apps que más avisan</source>
+        <translation>Apps That Notify Most</translation>
+    </message>
+    <message>
+        <source>Lo primero que abres al volver al equipo</source>
+        <translation>First App Used After Pickup</translation>
+    </message>
+    <message>
+        <source>Cambiar su límite</source>
+        <translation>Change its limit</translation>
+    </message>
+    <message>
+        <source>Ponerle un límite</source>
+        <translation>Set a limit</translation>
+    </message>
+    <message>
+        <source>Ver menos</source>
+        <translation>Show Less</translation>
+    </message>
+    <message>
+        <source>Ver todas</source>
+        <translation>Show All</translation>
+    </message>
+    <message>
+        <source>Todavía no hay nada</source>
+        <translation>Nothing Yet</translation>
+    </message>
+    <message>
+        <source>Tiempo de uso está desactivado</source>
+        <translation>Screen Time Is Off</translation>
+    </message>
+    <message>
+        <source>Aquí aparecerá lo que uses en este equipo.</source>
+        <translation>What you use on this computer will appear here.</translation>
+    </message>
+    <message>
+        <source> y </source>
+        <translation> and </translation>
+    </message>
+    <message>
+        <source>%1 y %2 más</source>
+        <translation>%1 and %2 more</translation>
+    </message>
+    <message>
+        <source>%1 al día</source>
+        <translation>%1 a day</translation>
+    </message>
+    <message>
+        <source>Hoy, %1; cada día el suyo</source>
+        <translation>%1 today; varies by day</translation>
+    </message>
+    <message>
+        <source>Pon un tope diario a las apps o a categorías enteras. Al llegar, la app se tapa; siempre puedes pedir un poco más. Se pone a cero a medianoche.</source>
+        <translation>Set a daily cap for apps or whole categories. When it's reached, the app is covered; you can always ask for a little more. It resets at midnight.</translation>
+    </message>
+    <message>
+        <source>se ha acabado por hoy</source>
+        <translation>used up for today</translation>
+    </message>
+    <message>
+        <source>quedan %1</source>
+        <translation>%1 left</translation>
+    </message>
+    <message>
+        <source>Añadir límite…</source>
+        <translation>Add Limit…</translation>
+    </message>
+    <message>
+        <source>Los límites funcionan con Tiempo de uso activado.</source>
+        <translation>Limits work when Screen Time is turned on.</translation>
+    </message>
+    <message>
+        <source>Un rato para dejar el equipo. Solo funcionan las apps que hayas permitido; cinco minutos antes llega un aviso.</source>
+        <translation>Time away from the computer. Only the apps you allow will work; you get a notification five minutes before.</translation>
+    </message>
+    <message>
+        <source>Días</source>
+        <translation>Days</translation>
+    </message>
+    <message>
+        <source>Termina a la mañana siguiente. El día elegido es el que empieza.</source>
+        <translation>Ends the next morning. The chosen day is the one it starts on.</translation>
+    </message>
+    <message>
+        <source>Empieza y termina el mismo día.</source>
+        <translation>Starts and ends on the same day.</translation>
+    </message>
+    <message>
+        <source>Estas apps funcionan siempre: ni el tiempo de inactividad ni los límites las paran. Ajustes también se puede abrir siempre.</source>
+        <translation>These apps always work: neither downtime nor limits stop them. Settings can always be opened too.</translation>
+    </message>
+    <message>
+        <source>Elegir apps…</source>
+        <translation>Choose Apps…</translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation>%1 %</translation>
+    </message>
 </context>
 <context>
     <name>Spotlight</name>
@@ -12601,6 +12912,222 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Contraseña</source>
         <translation>Password</translation>
+    </message>
+</context>
+<context>
+    <name>Usage</name>
+    <message>
+        <source>0 min</source>
+        <translation>0 min</translation>
+    </message>
+    <message>
+        <source>menos de 1 min</source>
+        <translation>under 1 min</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <source>%1 h %2 min</source>
+        <translation>%1h %2m</translation>
+    </message>
+    <message>
+        <source>%1 h</source>
+        <translation>%1h</translation>
+    </message>
+    <message>
+        <source>Todas las apps</source>
+        <translation>All Apps</translation>
+    </message>
+    <message>
+        <source>Productividad</source>
+        <translation>Productivity</translation>
+    </message>
+    <message>
+        <source>Social</source>
+        <translation>Social</translation>
+    </message>
+    <message>
+        <source>Entretenimiento</source>
+        <translation>Entertainment</translation>
+    </message>
+    <message>
+        <source>Juegos</source>
+        <translation>Games</translation>
+    </message>
+    <message>
+        <source>Creatividad</source>
+        <translation>Creativity</translation>
+    </message>
+    <message>
+        <source>Información y lectura</source>
+        <translation>Information &amp; Reading</translation>
+    </message>
+    <message>
+        <source>Desarrollo</source>
+        <translation>Development</translation>
+    </message>
+    <message>
+        <source>Utilidades</source>
+        <translation>Utilities</translation>
+    </message>
+</context>
+<context>
+    <name>UsageChart</name>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <source>%1 h</source>
+        <translation>%1h</translation>
+    </message>
+    <message>
+        <source>media</source>
+        <translation>avg</translation>
+    </message>
+    <message>
+        <source>Otras</source>
+        <translation>Other</translation>
+    </message>
+</context>
+<context>
+    <name>UsageSheet</name>
+    <message>
+        <source>Escribe el código de Tiempo de uso</source>
+        <translation>Enter the Screen Time code</translation>
+    </message>
+    <message>
+        <source>Elige un código de cuatro cifras</source>
+        <translation>Choose a four-digit code</translation>
+    </message>
+    <message>
+        <source>Vuelve a escribir el código</source>
+        <translation>Enter the code again</translation>
+    </message>
+    <message>
+        <source>Demasiados intentos. Prueba dentro de %1 s.</source>
+        <translation>Too many attempts. Try again in %1 s.</translation>
+    </message>
+    <message>
+        <source>Hace falta para cambiar los límites.</source>
+        <translation>It's needed to change the limits.</translation>
+    </message>
+    <message>
+        <source>Se pedirá para cambiar los límites y para seguir usando una app cuando se acabe su tiempo.</source>
+        <translation>You'll need it to change limits and to keep using an app when its time runs out.</translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Añadir límite de uso</source>
+        <translation>Add App Limit</translation>
+    </message>
+    <message>
+        <source>Editar límite de uso</source>
+        <translation>Edit App Limit</translation>
+    </message>
+    <message>
+        <source>Todos los días</source>
+        <translation>Every Day</translation>
+    </message>
+    <message>
+        <source>Según el día</source>
+        <translation>By Day</translation>
+    </message>
+    <message>
+        <source>cada %1</source>
+        <translation>every %1</translation>
+    </message>
+    <message>
+        <source>al día</source>
+        <translation>a day</translation>
+    </message>
+    <message>
+        <source>Eliminar límite</source>
+        <translation>Delete Limit</translation>
+    </message>
+    <message>
+        <source>Añadir</source>
+        <translation>Add</translation>
+    </message>
+    <message>
+        <source>Guardar</source>
+        <translation>Save</translation>
+    </message>
+    <message>
+        <source>Apps siempre permitidas</source>
+        <translation>Always Allowed Apps</translation>
+    </message>
+    <message>
+        <source>Aceptar</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Tiempo máximo</source>
+        <translation>Time allowed</translation>
+    </message>
+</context>
+<context>
+    <name>UsageShield</name>
+    <message>
+        <source>Tiempo de inactividad</source>
+        <translation>Downtime</translation>
+    </message>
+    <message>
+        <source>Límite de uso</source>
+        <translation>Time Limit</translation>
+    </message>
+    <message>
+        <source>esta app</source>
+        <translation>this app</translation>
+    </message>
+    <message>
+        <source>%1 descansa hasta las %2.</source>
+        <translation>%1 is resting until %2.</translation>
+    </message>
+    <message>
+        <source>Hoy ya has gastado el tiempo de %1.</source>
+        <translation>You've used up today's time for %1.</translation>
+    </message>
+    <message>
+        <source>Aceptar</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Ignorar límite…</source>
+        <translation>Ignore Limit…</translation>
+    </message>
+    <message>
+        <source>Un minuto más</source>
+        <translation>One More Minute</translation>
+    </message>
+    <message>
+        <source>Recordármelo en 15 minutos</source>
+        <translation>Remind Me in 15 Minutes</translation>
+    </message>
+    <message>
+        <source>Ignorar por hoy</source>
+        <translation>Ignore for Today</translation>
+    </message>
+    <message>
+        <source>Volver</source>
+        <translation>Go Back</translation>
+    </message>
+    <message>
+        <source>Demasiados intentos. Prueba dentro de %1 s.</source>
+        <translation>Too many attempts. Try again in %1 s.</translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Código de Tiempo de uso</source>
+        <translation>Screen Time Passcode</translation>
     </message>
 </context>
 <context>

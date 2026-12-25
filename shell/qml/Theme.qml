@@ -69,6 +69,9 @@ QtObject {
     readonly property bool english: AppConfig.language.indexOf("en") === 0
     // «17:30» como se lee: 17:30 o 5:30 p. m., según el formato de hora elegido
     function hour(t) { if (Settings.clock24 || !t) return t || ""; const h = parseInt(t); return (h % 12 || 12) + t.slice(2) + (Theme.english ? (h < 12 ? " AM" : " PM") : h < 12 ? "\u202fa.\u202fm." : "\u202fp.\u202fm.") }
+    // Días de la semana, empezando en lunes: «L» y «lunes»
+    function dayLetter(i) { return Qt.locale(AppConfig.language).dayName((i + 1) % 7, Locale.NarrowFormat).toUpperCase() }
+    function dayName(i) { return Qt.locale(AppConfig.language).dayName((i + 1) % 7, Locale.LongFormat) }
     function dfmt(f) {
         return !english ? f : f.replace("d 'de' MMMM 'de' yyyy", "MMMM d, yyyy").replace("d 'de' MMMM", "MMMM d").replace("MMMM 'de' yyyy", "MMMM yyyy")
             .replace("dddd MMMM", "dddd, MMMM").replace("d MMM yyyy", "MMM d, yyyy").replace(/\bd MMM\b/, "MMM d").replace(", H:mm", ", h:mm AP")
@@ -185,6 +188,7 @@ QtObject {
     // Colores del sistema (los de macOS en oscuro, que también se usan sobre teselas negras). Texto y no «color»: los
     // eventos del calendario y las etiquetas los guardan tal cual y los comparan
     readonly property string blue: "#0A84FF"
+    readonly property string violet: "#7D7AFF"
     readonly property string green: "#30D158"
     readonly property string orange: "#FF9F0A"
     readonly property string red: "#FF453A"

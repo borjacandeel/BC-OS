@@ -67,7 +67,7 @@ AppWindow {
     ]
     readonly property var keys: ({ dictado: 13, about: 5, acerca: 5, red: 2, sonido: 1, energia: 3, usuarios: 4, aspecto: 6, dock: 7, fondo: 8, notificaciones: 9, general: 0,
                   wifi: 10, bluetooth: 11, pantallas: 12, teclado: 13, fecha: 14, accesibilidad: 15, barra: 16, actualizacion: 17,
-                  almacenamiento: 18, idioma: 19, inicio: 20, instantaneas: 21, rendimiento: 22, huella: 23, envio: 24, vpn: 25, cortafuegos: 26, impresoras: 27, copias: 28, cuentas: 29 })
+                  almacenamiento: 18, idioma: 19, inicio: 20, instantaneas: 21, rendimiento: 22, huella: 23, envio: 24, vpn: 25, cortafuegos: 26, impresoras: 27, copias: 28, cuentas: 29, uso: 30, actividad: 31, limites: 32, inactividad: 33, permitidas: 34 })
     Component.onCompleted: {
         Monitor.active = Qt.binding(() => win.visible && (win.page === 5 || win.page === 18))
         const o = keys[AppConfig.openArg]
@@ -104,6 +104,7 @@ AppWindow {
         { sep: true },
         { idx: 9, name: qsTr("Notificaciones"), icon: "notification-fill-symbolic", c: Theme.red },
         { idx: 1, name: qsTr("Sonido"), icon: "audio-volume-high-fill-symbolic", c: Theme.pink },
+        { idx: 30, name: qsTr("Tiempo de uso"), icon: "hourglass-symbolic", c: Theme.violet },
         { sep: true },
         { idx: 13, name: qsTr("Teclado"), icon: "input-keyboard-symbolic", c: grey },
         { idx: 23, name: qsTr("Huella y contraseña"), icon: "fingerprint-symbolic", c: Theme.pink },
@@ -123,7 +124,11 @@ AppWindow {
         { idx: 14, grp: 2, name: qsTr("Fecha y hora"), icon: "", g: "reloj", c: Theme.blue },
         { idx: 19, grp: 2, name: qsTr("Idioma y región"), icon: "preferences-locale-symbolic", c: Theme.blue },
         { idx: 20, grp: 2, name: qsTr("Inicio de sesión"), icon: "login-items-symbolic", c: grey },
-        { idx: 26, grp: 9, up: 2, name: qsTr("Cortafuegos"), icon: "firewall-symbolic", c: Theme.orange }
+        { idx: 26, grp: 9, up: 2, name: qsTr("Cortafuegos"), icon: "firewall-symbolic", c: Theme.orange },
+        { idx: 31, grp: 9, up: 30, name: qsTr("Actividad"), icon: "view-app-grid-symbolic", c: Theme.blue },
+        { idx: 33, grp: 9, up: 30, name: qsTr("Tiempo de inactividad"), icon: "focus-moon-fill-symbolic", c: Theme.violet },
+        { idx: 32, grp: 9, up: 30, name: qsTr("Límites de uso"), icon: "hourglass-symbolic", c: Theme.orange },
+        { idx: 34, grp: 9, up: 30, name: qsTr("Siempre permitidas"), icon: "object-select-symbolic", c: Theme.green }
     ]
     // Ajustes sueltos que encuentra el buscador, con la página donde están
     readonly property var finds: [
@@ -139,6 +144,7 @@ AppWindow {
         [25, qsTr("WireGuard")], [25, qsTr("OpenVPN")], [26, qsTr("Bloquear todas las conexiones entrantes")], [26, qsTr("Modo oculto")], [26, qsTr("Puertos permitidos")],
         [28, qsTr("Disco de copias")], [28, qsTr("Frecuencia de las copias")], [28, qsTr("Recuperar archivos")], [28, qsTr("Carpetas que no se copian")],
         [29, qsTr("iCloud")], [29, qsTr("Google")], [29, qsTr("Nextcloud")], [29, qsTr("Suscribirse a un calendario")], [29, qsTr("Añadir una cuenta")],
+        [30, qsTr("Informe semanal")], [30, qsTr("Código de Tiempo de uso")], [31, qsTr("Uso de las apps")], [31, qsTr("Avisos recibidos")], [32, qsTr("Limitar una app")], [33, qsTr("Hora de descansar")], [34, qsTr("Apps siempre permitidas")],
         [27, qsTr("Añadir impresora")], [27, qsTr("Impresora predeterminada")], [27, qsTr("Nivel de tinta")], [27, qsTr("Cola de impresión")], [13, qsTr("Dictado")], [13, qsTr("Escribir con la voz")], [13, qsTr("Puntuación automática")]
     ]
     property string query: ""
@@ -305,6 +311,13 @@ AppWindow {
     Loader { id: accL; anchors.fill: parent; z: 80; active: false; readonly property bool want: win.page === 29; onWantChanged: if (want) active = true
              Component.onCompleted: if (want) active = true
              sourceComponent: Component { AccountSheet { topInset: win.titlebarHeight } } }
+    // Hojas de Tiempo de uso: código, límites y apps permitidas. Al salir de sus páginas, el código se vuelve a pedir
+    readonly property Item useSheet: useL.item
+    readonly property bool usePart: win.page >= 30 && win.page <= 34
+    onUsePartChanged: if (useL.item) useL.item.key = ""
+    Loader { id: useL; anchors.fill: parent; z: 80; active: false; readonly property bool want: win.usePart; onWantChanged: if (want) active = true
+             Component.onCompleted: { if (want) active = true; Usage.watch(); if (AppConfig.demo.indexOf("uso") === 0) Usage.demo() }
+             sourceComponent: Component { UsageSheet { topInset: win.titlebarHeight } } }
     Item {
         id: popMenu
         property bool up: false
@@ -415,7 +428,7 @@ AppWindow {
         SymTile { anchors.horizontalCenter: parent.horizontalCenter; y: 26; size: 48; m: hc.m }
         Text { anchors.horizontalCenter: parent.horizontalCenter; y: 85; text: hc.m.name || ""; color: Theme.textPrimary
                font.family: Theme.fontFamily; font.pixelSize: 22; font.letterSpacing: Theme.track(22); font.weight: Font.Bold }
-        Text { id: hcT; x: 20; y: 112; width: parent.width - 40; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; text: hc.text; color: Theme.textSecondary
+        Text { id: hcT; x: 20; y: 115; width: parent.width - 40; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; text: hc.text; color: Theme.textSecondary
                font.family: Theme.fontFamily; font.pixelSize: 13; font.letterSpacing: Theme.letterSpacing; lineHeightMode: Text.FixedHeight; lineHeight: 17 }
     }
     // Fila que lleva a otra página: tesela de 22, nombre y flecha
@@ -433,6 +446,18 @@ AppWindow {
         Icon { id: lrC; anchors.right: parent.right; anchors.rightMargin: 7; anchors.verticalCenter: parent.verticalCenter; name: "pan-end-symbolic"; size: 15; color: Theme.textSecondary; opacity: 0.7 }
         MouseArea { id: lrM; anchors.fill: parent; onClicked: win.page = lr.m.idx }
         KeyFocus { gap: -3; name: lr.m.name || ""; onPress: win.page = lr.m.idx }
+    }
+    // Tiempo de uso: cuánto ha cambiado respecto a la semana anterior
+    component UseTrend: Row {
+        id: ut
+        property var rep: ({})
+        property real room: 9999            // si la frase no cabe, solo el porcentaje
+        readonly property int p: rep.percent || 0
+        spacing: 5; visible: !!rep.known && p !== 0
+        Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; radius: 8; color: Theme.textSecondary
+                    Icon { anchors.centerIn: parent; name: ut.p > 0 ? "go-up-symbolic" : "go-down-symbolic"; size: 11; color: Theme.cardBg } }
+        Label { anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 12; color: Theme.textSecondary; text: utL.implicitWidth + 21 <= ut.room ? utL.text : qsTr("%1 %").arg(Math.abs(ut.p)) }
+        Label { id: utL; visible: false; font.pixelSize: 12; text: qsTr("%1 % respecto a la semana anterior").arg(Math.abs(ut.p)) }
     }
     component SwRow: Row2 {
         id: swr
@@ -1740,6 +1765,221 @@ AppWindow {
                    SmallBtn { id: acS; visible: Accounts.list.length > 0; anchors.right: acA.left; anchors.rightMargin: 8; text: qsTr("Sincronizar ahora"); onClicked: Accounts.sync() }
                    SmallBtn { id: acA; anchors.right: parent.right; text: qsTr("Añadir cuenta…"); onClicked: accSheet.create() } }
             Hint { width: parent.width; text: qsTr("Se sincroniza al cambiar algo, al abrir las apps y cada quince minutos. Sin internet se sigue trabajando igual: los cambios suben cuando vuelve la conexión.") }
+        } }
+
+        // 30 Tiempo de uso: resumen de la semana, límites y código
+        Page { idx: 30; sourceComponent: Column {
+            id: usP
+            spacing: 10
+            property bool sure: false
+            readonly property var rep: { Usage.rev; return Usage.report("uso", new Date(), true) }
+            Component.onCompleted: if (AppConfig.demo === "uso-codigo") Qt.callLater(() => win.useSheet.newCode())
+            HeaderCard { m: win.pages.find((x) => x.idx === 30); text: qsTr("Mira cuánto usas cada app y ponte límites. Todo se queda en este equipo: nada sale a internet.") }
+            Desplegable { open: !Usage.on
+                Item { width: parent.width; height: 44; PushBtn { anchors.centerIn: parent; primary: true; text: qsTr("Activar Tiempo de uso"); onClicked: Usage.on = true } } }
+            Desplegable { open: Usage.on
+                Group {
+                    Item {
+                        width: parent.width; height: 214
+                        Label { x: 14; y: 12; text: qsTr("Media diaria"); color: Theme.textSecondary; font.pixelSize: 12 }
+                        Row { x: 14; y: 28; spacing: 12
+                              Text { id: usV; text: Usage.span(usP.rep.average); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 24; font.letterSpacing: Theme.track(24); font.weight: Font.DemiBold }
+                              UseTrend { anchors.verticalCenter: parent.verticalCenter; rep: usP.rep; room: usP.width - 28 - usV.width - 12 } }
+                        UsageChart { x: 14; y: 74; width: parent.width - 24; height: 128; rep: usP.rep; small: true }
+                        MouseArea { anchors.fill: parent; onClicked: win.page = 31 }
+                    }
+                    LinkRow { m: win.subs.find((x) => x.idx === 31); note: usP.rep.today >= 0 && usP.rep.bars ? qsTr("Hoy: %1").arg(Usage.span(usP.rep.bars[usP.rep.today].total)) : "" }
+                }
+                Group {
+                    LinkRow { m: win.subs.find((x) => x.idx === 33); note: Usage.downtime.on ? Theme.hour(Usage.downtime.from) + " – " + Theme.hour(Usage.downtime.to) : qsTr("Desactivado") }
+                    LinkRow { m: win.subs.find((x) => x.idx === 32); note: Usage.limits.length ? qsTr("%n límite(s)", "", Usage.limits.length) : qsTr("Ninguno") }
+                    LinkRow { m: win.subs.find((x) => x.idx === 34); note: Usage.allowed.length ? qsTr("%n app(s)", "", Usage.allowed.length) : "" }
+                }
+                Group {
+                    SwRow { label: qsTr("Informe semanal"); on: Usage.weekly; onToggled: (v) => Usage.weekly = v }
+                    Row2 { height: 46; label: qsTr("Código de Tiempo de uso")
+                           Row { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; spacing: 8
+                                 SmallBtn { visible: Usage.hasCode; text: qsTr("Quitar"); onClicked: win.useSheet.guard(() => { Usage.setCode(win.useSheet.key, ""); win.useSheet.key = "" }) }
+                                 SmallBtn { text: Usage.hasCode ? qsTr("Cambiar…") : qsTr("Poner un código…"); onClicked: win.useSheet.guard(() => win.useSheet.newCode()) } } }
+                }
+                Hint { width: parent.width; text: qsTr("Los lunes llega un aviso con la media de la semana anterior. El código evita saltarse los límites o cambiarlos sin querer.") }
+                Item { width: parent.width; height: 26
+                       TextFade { x: 10; anchors.verticalCenter: parent.verticalCenter; text: usP.sure ? qsTr("¿Borrar todo lo apuntado?") : ""; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                       Row { anchors.right: parent.right; spacing: 8
+                             SmallBtn { visible: usP.sure; text: qsTr("Cancelar"); onClicked: usP.sure = false }
+                             SmallBtn { text: usP.sure ? qsTr("Borrar") : qsTr("Borrar el historial…"); onClicked: if (usP.sure) { Usage.clear(); usP.sure = false } else usP.sure = true }
+                             SmallBtn { visible: !usP.sure; text: qsTr("Desactivar Tiempo de uso"); onClicked: win.useSheet.guard(() => { Usage.on = false }) } } }
+            }
+        } }
+
+        // 31 Actividad: horas de uso, avisos y consultas, por semanas y por días
+        Page { idx: 31; sourceComponent: Column {
+            id: acT
+            spacing: 10
+            property string what: AppConfig.demo === "uso-avisos" ? "avisos" : "uso"
+            property bool week: AppConfig.demo !== "uso-dia"
+            property date day: new Date()
+            property bool all: false
+            readonly property var rep: { Usage.rev; return Usage.report(what, day, week) }
+            readonly property date first: Usage.weekStart(Usage.oldest())
+            readonly property bool back: week ? rep.from > first : day > Usage.oldest()
+            readonly property bool ahead: { const n = new Date(day); n.setDate(n.getDate() + (week ? 7 : 1)); return (week ? Usage.weekStart(n) : n) <= new Date() }
+            function go(n) { const d = new Date(day); d.setDate(d.getDate() + n * (week ? 7 : 1)); const now = new Date(); day = d > now ? now : d; acSw.run(n) }
+            function text(v) { return what === "uso" ? Usage.span(v) : String(v) }
+            readonly property string title: { const n = new Date(), L = Qt.locale(AppConfig.language), d0 = Usage.weekStart(n), w = rep.from
+                if (!week) { const k = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(day.getFullYear(), day.getMonth(), day.getDate())) / 864e5)
+                             return k === 0 ? qsTr("Hoy") : k === 1 ? qsTr("Ayer") : day.toLocaleDateString(L, Theme.dfmt("dddd, d 'de' MMMM")).replace(/^./, (c) => c.toUpperCase()) }
+                if (w.getTime() === d0.getTime()) return qsTr("Esta semana")
+                const e = new Date(w); e.setDate(e.getDate() + 6); return w.toLocaleDateString(L, Theme.dfmt("d MMM")) + " – " + e.toLocaleDateString(L, Theme.dfmt("d MMM")) }
+            // Lo que enseñan la leyenda y la lista: al cambiar de día o de dato se funde; con datos nuevos del mismo día, se actualiza al momento
+            property var shown: rep
+            property string kind: what
+            onRepChanged: if (!acSw.leaving) { shown = rep; kind = what }
+            Swap { id: acSw; target: acD; shift: 18; onSwap: { acT.shown = acT.rep; acT.kind = acT.what; acT.all = false } }
+            Item { id: acH; readonly property bool tight: width < acA.width + acB.width + 12
+                   width: parent.width; height: tight ? Theme.toolH * 2 + 8 : Theme.toolH
+                   Segmented { id: acA; options: [{ k: "uso", t: qsTr("Uso") }, { k: "avisos", t: qsTr("Notificaciones") }, { k: "consultas", t: qsTr("Consultas") }]; current: acT.what; onPicked: (k) => { if (k !== acT.what) { acT.what = k; acSw.run(0) } } }
+                   Segmented { id: acB; x: acH.tight ? 0 : parent.width - width - 1; y: acH.tight ? Theme.toolH + 8 : 0; options: [{ k: true, t: qsTr("Semana") }, { k: false, t: qsTr("Día") }]; current: acT.week; onPicked: (k) => { if (k !== acT.week) { acT.week = k; acSw.run(0) } } } }
+            Rectangle {
+                width: parent.width; height: 262; radius: 12; color: Theme.cardBg
+                Row { anchors.right: parent.right; anchors.rightMargin: 10; y: 12; spacing: 6
+                      ToolBtn { height: 26; iconSize: 15; icon: "pan-start-symbolic"; enabled: acT.back; onClicked: acT.go(-1) }
+                      ToolBtn { height: 26; iconSize: 15; icon: "pan-end-symbolic"; enabled: acT.ahead; onClicked: acT.go(1) } }
+                TextFade { x: 14; y: 13; text: acT.title; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                Row { id: acN; x: 14; y: 30; spacing: 12
+                      TextFade { id: acV; text: acT.text(acT.week ? acT.rep.average : acT.rep.total); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 24; font.letterSpacing: Theme.track(24); font.weight: Font.DemiBold }
+                      Label { id: acU; visible: acT.week; anchors.verticalCenter: parent.verticalCenter; text: qsTr("al día"); color: Theme.textSecondary }
+                      UseTrend { visible: acT.week && !!acT.rep.known && !!acT.rep.percent; anchors.verticalCenter: parent.verticalCenter; rep: acT.rep; room: acH.width - 28 - acV.width - acU.width - 24 } }
+                UsageChart { x: 14; y: 80; width: parent.width - 24; height: 170; rep: acT.rep; week: acT.week; time: acT.what === "uso"
+                             onPicked: (i) => { const d = new Date(acT.rep.from); d.setDate(d.getDate() + i); acT.day = d; acT.week = false; acSw.run(1) } }
+            }
+            Item {
+                width: parent.width; height: acD.height; clip: hAn.running
+                Behavior on height { NumberAnimation { id: hAn; duration: Theme.tSlow; easing: Theme.springSmooth } }
+                Column {
+                    id: acD
+                    width: parent.width; spacing: 10
+                    // Leyenda: las tres categorías con más tiempo y el resto
+                    Flow { visible: acT.kind === "uso" && acT.shown.total > 0; x: 10; width: parent.width - 20; spacing: 16; topPadding: 2; bottomPadding: 2
+                          Repeater { model: { const c = acT.shown.cats || [], t = acT.shown.top || [], o = []; let rest = 0
+                                              for (const x of c) { const i = t.indexOf(x.id); if (i < 0) rest += x.v; else if (x.v >= 60) o.push({ i: i, n: Usage.catName(x.id), v: x.v }) }
+                                              if (rest >= 60) o.push({ i: 3, n: qsTr("Otras"), v: rest }); return o.sort((a, b) => a.i - b.i) }
+                              Row { required property var modelData; spacing: 7
+                                    Rectangle { y: 4; width: 9; height: 9; radius: 3; color: inkOf.inks[modelData.i] }
+                                    Column { spacing: 1; Label { text: modelData.n; font.pixelSize: 12 } Label { text: Usage.span(modelData.v); font.pixelSize: 12; color: Theme.textSecondary } } } }
+                          UsageChart { id: inkOf; visible: false; width: 0; height: 0 } }
+                    Section { visible: acT.shown.total > 0; text: acT.kind === "uso" ? qsTr("Apps más usadas") : acT.kind === "avisos" ? qsTr("Apps que más avisan") : qsTr("Lo primero que abres al volver al equipo") }
+                    Group {
+                        visible: acT.shown.total > 0
+                        Repeater {
+                            model: (acT.shown.apps || []).slice(0, acT.all ? 60 : 8)
+                            Rectangle {
+                                id: ar
+                                required property var modelData
+                                required property int index
+                                readonly property var lim: { Usage.limits; return Usage.limitFor(modelData.id) }
+                                width: parent.width; height: 44; radius: 12; color: Theme.clear
+                                Line { visible: ar.index > 0; x: 48; width: parent.width - 58 }
+                                UsageIcon { x: 12; anchors.verticalCenter: parent.verticalCenter; app: ar.modelData.id; size: 26 }
+                                Label { x: 48; y: 7; width: parent.width - 220; elide: Text.ElideRight; text: ar.modelData.name || ar.modelData.id }
+                                Rectangle { x: 48; y: 28; width: parent.width - 220; height: 5; radius: 2.5; color: Theme.tileFill
+                                            Rectangle { width: Math.max(5, parent.width * ar.modelData.v / Math.max(1, acT.shown.apps[0].v)); height: 5; radius: 2.5; color: acT.kind === "uso" ? inkOf.inks[Math.max(0, (acT.shown.top || []).indexOf(ar.modelData.cat)) + ((acT.shown.top || []).indexOf(ar.modelData.cat) < 0 ? 3 : 0)] : inkOf.inks[0] } }
+                                Label { anchors.right: parent.right; anchors.rightMargin: hg.visible ? 48 : 14; anchors.verticalCenter: parent.verticalCenter; text: acT.kind === "uso" ? Usage.span(ar.modelData.v) : ar.modelData.v; color: Theme.textSecondary }
+                                Rectangle { id: hg; visible: acT.kind === "uso"; readonly property bool has: !!ar.lim.id; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; width: 26; height: 26; radius: 13; color: hgM.pressed ? Theme.fillPressed : hgM.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                                            Icon { anchors.centerIn: parent; name: "hourglass-symbolic"; size: 16; color: hg.has ? Theme.accent : Theme.textSecondary }
+                                            MouseArea { id: hgM; anchors.fill: parent; hoverEnabled: true; onClicked: win.useSheet.guard(() => win.useSheet.limit(hg.has ? ar.lim : { apps: [ar.modelData.id], cats: [], min: [60] })) }
+                                            Tip { text: hg.has ? qsTr("Cambiar su límite") : qsTr("Ponerle un límite") }
+                                            KeyFocus { radius: 13; name: hg.has ? qsTr("Cambiar su límite") : qsTr("Ponerle un límite"); onPress: hgM.clicked(null) } }
+                            }
+                        }
+                    }
+                    SmallBtn { visible: (acT.shown.apps || []).length > 8; anchors.horizontalCenter: parent.horizontalCenter; text: acT.all ? qsTr("Ver menos") : qsTr("Ver todas"); onClicked: acT.all = !acT.all }
+                    EmptyState { visible: !(acT.shown.total > 0); width: parent.width; height: 170; icon: "hourglass-symbolic"; title: Usage.on ? qsTr("Todavía no hay nada") : qsTr("Tiempo de uso está desactivado"); note: Usage.on ? qsTr("Aquí aparecerá lo que uses en este equipo.") : "" }
+                }
+            }
+        } }
+
+        // 32 Límites de uso
+        Page { idx: 32; sourceComponent: Column {
+            id: liP
+            spacing: 10
+            Component.onCompleted: if (AppConfig.demo === "uso-limite") Qt.callLater(() => win.useSheet.limit(Usage.limits[1]))
+            function names(l) { const o = l.cats.map((c) => Usage.catName(c)).concat(l.apps.map((a) => Apps.infoFor(a).name || a)); return o.length < 3 ? o.join(qsTr(" y ")) : qsTr("%1 y %2 más").arg(o[0]).arg(o.length - 1) }
+            function when(l) { const m = l.min, d = (new Date().getDay() + 6) % 7; return m.every((x) => x === m[0]) ? qsTr("%1 al día").arg(Usage.span(m[0] * 60)) : qsTr("Hoy, %1; cada día el suyo").arg(Usage.span(m[d] * 60)) }
+            HeaderCard { m: win.subs.find((x) => x.idx === 32); text: qsTr("Pon un tope diario a las apps o a categorías enteras. Al llegar, la app se tapa; siempre puedes pedir un poco más. Se pone a cero a medianoche.") }
+            Keyed { id: liK; list: Usage.limits; key: "id"; linger: Theme.tSlow }
+            Desplegable { open: Usage.limits.length > 0
+                Group {
+                    Repeater {
+                        model: liK.model
+                        Row2 {
+                            id: lr2
+                            required property string k
+                            required property bool out
+                            readonly property var l: liK.map[k] || ({ apps: [], cats: [], min: [60], on: false })
+                            readonly property int cap: l.min[l.min.length === 7 ? (new Date().getDay() + 6) % 7 : 0] * 60
+                            readonly property int used: { Usage.rev; return Usage.usedToday(l) }
+                            arrive: !liK.quiet; shown: !out; rowH: 62; label: ""
+                            Item { x: 12; width: 34; height: parent.height
+                                   Icon { visible: lr2.l.cats.length > 0; anchors.centerIn: parent; name: Icons.usage(lr2.l.cats[0] || ""); size: 22; color: Theme.textPrimary }
+                                   Repeater { model: lr2.l.cats.length ? [] : lr2.l.apps.slice(0, 2); UsageIcon { required property string modelData; required property int index; readonly property bool two: lr2.l.apps.length > 1; app: modelData; size: two ? 22 : 30; x: two ? index * 11 : 2; y: (parent.height - height) / 2 + (two ? index * 8 - 4 : 0) } } }
+                            Label { x: 58; y: 9; width: parent.width - 130; elide: Text.ElideRight; text: liP.names(lr2.l); font.weight: Font.Medium }
+                            Text { x: 58; y: 26; width: parent.width - 130; elide: Text.ElideRight; font.family: Theme.fontFamily; font.pixelSize: 11; color: Theme.textSecondary; text: liP.when(lr2.l) + "  ·  " + (lr2.used >= lr2.cap ? qsTr("se ha acabado por hoy") : qsTr("quedan %1").arg(Usage.span(lr2.cap - lr2.used))) }
+                            Rectangle { x: 58; y: 46; width: parent.width - 130; height: 5; radius: 2.5; color: Theme.tileFill; opacity: lr2.l.on ? 1 : 0.4; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                                        Rectangle { width: Math.max(5, parent.width * Math.min(1, lr2.used / Math.max(1, lr2.cap))); height: 5; radius: 2.5; color: lr2.used >= lr2.cap ? Theme.red : lr2.used >= lr2.cap * 0.8 ? Theme.orange : Theme.accent; Behavior on width { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } } Behavior on color { ColorAnimation { duration: Theme.tBase } } } }
+                            MouseArea { anchors.fill: parent; anchors.rightMargin: 64; onClicked: win.useSheet.guard(() => win.useSheet.limit(lr2.l)) }
+                            KeyFocus { name: liP.names(lr2.l); onPress: win.useSheet.guard(() => win.useSheet.limit(lr2.l)) }
+                            Switch { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; on: lr2.l.on; onToggled: (v) => win.useSheet.guard(() => Usage.setLimit(Object.assign({}, lr2.l, { on: v }))) }
+                        }
+                    }
+                }
+            }
+            Item { width: parent.width; height: 26; SmallBtn { anchors.right: parent.right; text: qsTr("Añadir límite…"); onClicked: win.useSheet.guard(() => win.useSheet.limit({})) } }
+            Hint { visible: !Usage.on; width: parent.width; text: qsTr("Los límites funcionan con Tiempo de uso activado.") }
+        } }
+
+        // 33 Tiempo de inactividad
+        Page { idx: 33; sourceComponent: Column {
+            id: doP
+            spacing: 10
+            readonly property var d: Usage.downtime
+            readonly property bool live: !!d.on
+            readonly property var days: d.days && d.days.length === 7 ? d.days : [1, 1, 1, 1, 1, 1, 1]
+            function put(o) { win.useSheet.guard(() => Usage.setDowntime(Object.assign({ on: false, from: "22:00", to: "07:00", days: doP.days }, doP.d, o))) }
+            HeaderCard { m: win.subs.find((x) => x.idx === 33); text: qsTr("Un rato para dejar el equipo. Solo funcionan las apps que hayas permitido; cinco minutos antes llega un aviso.") }
+            Group {
+                SwRow { label: qsTr("Tiempo de inactividad"); on: doP.live; onToggled: (v) => doP.put({ on: v }) }
+                Row2 { shown: doP.live; rowH: 44; label: qsTr("Desde"); TimeStep { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; name: qsTr("Desde"); time: doP.d.from || "22:00"; onPicked: (t) => doP.put({ from: t }) } }
+                Row2 { shown: doP.live; rowH: 44; label: qsTr("Hasta"); value: ""; TimeStep { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; name: qsTr("Hasta"); time: doP.d.to || "07:00"; onPicked: (t) => doP.put({ to: t }) } }
+                Row2 { shown: doP.live; rowH: 52; label: qsTr("Días")
+                       Row { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; spacing: 6
+                             Repeater { model: 7
+                                 Rectangle { id: dy; required property int index; readonly property bool on: !!doP.days[index]; width: 28; height: 28; radius: 14; color: on ? Theme.accent : dyM.containsMouse ? Theme.fillHover : Theme.tileFill; Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                                             function flip() { const l = doP.days.slice(); l[index] = l[index] ? 0 : 1; doP.put({ days: l }) }
+                                             Text { anchors.centerIn: parent; text: Theme.dayLetter(dy.index); color: dy.on ? "white" : Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium; Behavior on color { ColorAnimation { duration: Theme.tFast } } }
+                                             MouseArea { id: dyM; anchors.fill: parent; hoverEnabled: true; onClicked: dy.flip() }
+                                             KeyFocus { radius: 14; role: Accessible.CheckBox; on: dy.on; name: Theme.dayName(dy.index); onPress: dy.flip() } } } } }
+            }
+            Desplegable { open: doP.live || !Usage.on; Hint { width: parent.width; text: !Usage.on ? qsTr("Los límites funcionan con Tiempo de uso activado.") : (doP.d.from || "22:00") > (doP.d.to || "07:00") ? qsTr("Termina a la mañana siguiente. El día elegido es el que empieza.") : qsTr("Empieza y termina el mismo día.") } }
+        } }
+
+        // 34 Siempre permitidas
+        Page { idx: 34; sourceComponent: Column {
+            spacing: 10
+            HeaderCard { m: win.subs.find((x) => x.idx === 34); text: qsTr("Estas apps funcionan siempre: ni el tiempo de inactividad ni los límites las paran. Ajustes también se puede abrir siempre.") }
+            Keyed { id: peK; list: Usage.allowed; key: ""; linger: Theme.tSlow }
+            Desplegable { open: Usage.allowed.length > 0
+                Group {
+                    Repeater {
+                        model: peK.model
+                        Row2 { id: pr; required property string k; required property bool out; arrive: !peK.quiet; shown: !out; rowH: 42; label: ""
+                               UsageIcon { x: 12; anchors.verticalCenter: parent.verticalCenter; app: pr.k; size: 24 }
+                               Label { x: 46; anchors.verticalCenter: parent.verticalCenter; text: Apps.infoFor(pr.k).name || pr.k }
+                               SmallBtn { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Quitar"); onClicked: win.useSheet.guard(() => Usage.setAllowed(Usage.allowed.filter((a) => a !== pr.k))) } }
+                    }
+                }
+            }
+            Item { width: parent.width; height: 26; SmallBtn { anchors.right: parent.right; text: qsTr("Elegir apps…"); onClicked: win.useSheet.guard(() => win.useSheet.pick()) } }
         } }
 
         // 3 Energía

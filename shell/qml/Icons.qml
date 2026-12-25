@@ -47,4 +47,6 @@ QtObject {
         const lv = percent >= 90 ? 100 : (percent >= 70 ? 80 : (percent >= 50 ? 60 : (percent >= 30 ? 40 : (percent >= 10 ? 20 : 0))))
         return "battery-level-" + lv + (charging ? "-charging" : "") + "-symbolic"
     }
+    // Categorías de Tiempo de uso
+    function usage(c) { return ({ todas: "view-app-grid", productividad: "briefcase", social: "system-users", entretenimiento: "folder-videos", juegos: "input-gaming", creatividad: "color-select", informacion: "book", desarrollo: "tools", utilidades: "emblem-system" }[c] || "emblem-system") + "-symbolic" }
 }

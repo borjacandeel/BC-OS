@@ -327,6 +327,15 @@ el modo de una salida virtual).
 - `build/lib/extras.sh`: lista única de estas piezas para la imagen y el paquete.
 - Comprobado: impresora IPP simulada (buscar, añadir, imprimir, pausar, cancelar y quitar), NetworkManager real aislado (importar WireGuard y OpenVPN, contraseña, fallo de conexión) y reglas en una red aislada. Sin comprobar: impresora física y túnel VPN conectado a un servidor de verdad.
 
+## Tiempo de uso (2026-12-25)
+
+- **Motor** (`src/usage`): el panel apunta la app de delante, segundo a segundo, con un reloj monótono (ni el reposo ni un cambio de hora cuentan) y solo se despierta cuando algo cambia o una vez por minuto. Apagado, no hace nada. `tst_uso` lo prueba con un reloj de mentira.
+- **Datos:** un archivo por día en `~/.local/share/bc/uso/` (cinco semanas) que solo escribe el panel; ajustes y límites en `~/.config/bc/tiempo-uso.json`, que solo escribe Ajustes. Cada uno vigila lo del otro.
+- **Qué no cuenta:** pantalla bloqueada, salvapantallas o tres minutos sin nadie (`bc-idle` → `bc-ctl away`/`back`). Lo que impide el reposo, como un vídeo a pantalla completa, sí cuenta.
+- **Límites:** por app o por categoría (`AppIndex::categoryFor`), con minutos por día de la semana. La ventana de delante se tapa con una capa (`UsageShield.qml`) y el icono se apaga en el Dock. Ajustes nunca se tapa: nadie puede quedarse fuera de su equipo.
+- **Código:** cuatro cifras, guardado con PBKDF2; cinco fallos, un minuto de espera. Es una ayuda, no un control parental infranqueable: quien administra el equipo puede borrar el archivo.
+- **Gráfica** (`UsageChart.qml`): tres categorías en color y el resto en gris, con colores comprobados para daltonismo en claro y en oscuro.
+
 ## Dictado sin internet (2026-12-25)
 
 - **Motor:** Vosk (`vosk-api`, Apache 2.0; existe en Arch x86_64 y ARM64) en un proceso aparte, `bc-dictado` (`src/dictado_main.cpp`), que carga `libvosk` y `libpulse-simple` con `dlopen` y solo vive mientras se dicta: el panel no gasta nada el resto del tiempo. Si falta la biblioteca, Dictado lo dice y no aparece en los menús.

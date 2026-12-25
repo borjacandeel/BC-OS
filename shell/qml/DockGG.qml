@@ -439,6 +439,14 @@ Item {
                             SequentialAnimation on x { running: dock.storeBusy; loops: Animation.Infinite
                                 NumberAnimation { from: -busyBar.width; to: busyBar.parent.width; duration: 1100; easing.type: Easing.InOutQuad } } }
             }
+            // Tiempo de uso: sin tiempo por hoy, el icono se apaga y lleva un reloj de arena
+            Rectangle {
+                readonly property string uid: { const a = cell.appIdForAttention || ""; return a === "" || cell.trash || cell.stack ? "" : a }
+                readonly property bool shut: { Usage.shut; if (!Usage.on || Usage.shut === "" || uid === "") return false; const i = Apps.infoFor(uid); return Usage.isBlocked((i.id || uid).replace(/\.desktop$/, ""), i.category || "") }
+                z: 4; anchors.fill: parent; anchors.margins: cell.sz * 0.05; radius: width * 0.24; color: Qt.rgba(0, 0, 0, 0.55); opacity: shut ? 1 : 0; visible: opacity > 0
+                Behavior on opacity { NumberAnimation { duration: Theme.tSlow } }
+                Icon { anchors.centerIn: parent; name: "hourglass-symbolic"; size: Math.round(cell.sz * 0.4); color: "white" }
+            }
             // Globo rojo con el número de avisos (como macOS)
             Rectangle {
                 readonly property int n: cell.minimizedWindow || cell.trash ? 0 : dock.badgeFor(cell.name)

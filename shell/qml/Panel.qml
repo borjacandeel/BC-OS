@@ -354,6 +354,8 @@ LayerWindow {
     Connections {
         target: Shell
         function onActionRequested(name) {
+            if (name === "away") { root.idle = true; return }
+            if (name === "back") { root.idle = false; return }
             if (UiState.locked) return
             if (name === "spotlight") UiState.toggleSpotlight()
             else if (name === "assistant") UiState.toggleAssistant()
@@ -879,6 +881,50 @@ LayerWindow {
     Connections { target: UiState; function onDictationAsked() { dictL.active = true; Dictation.toggle() } function onLockedChanged() { if (UiState.locked && dictL.active) Dictation.cancel() } }
     Connections { target: Sway; function onControlTapped() { if (!UiState.locked) Dictation.controlTap() } }
     Connections { target: Dictation; function onStateChanged() { if (Dictation.state !== "") dictL.active = true } }
+    // Tiempo de uso: se apunta la app de delante mientras hay alguien usando el equipo, y su ventana se tapa al llegar al límite
+    property bool idle: false
+    readonly property bool notHere: idle || UiState.locked || UiState.screensaver
+    onNotHereChanged: Usage.away(notHere)
+    function usageId(a) { const i = Apps.infoFor(a); return { id: (i.id || a).replace(/\.desktop$/, ""), name: i.name || AppMenus.nameFor(a), cat: i.category || "" } }
+    function usageFront() {
+        if (!Usage.on || shield.typing) return          // escribiendo el código, el teclado lo tiene el panel
+        const a = Sway.focusedAppId, w = a ? root.usageId(a) : null
+        Usage.front(w ? w.id : "", w ? w.name : "", w ? w.cat : "")
+    }
+    Connections { target: Sway; function onWindowsChanged() { root.usageFront() } }
+    Connections { target: Apps; function onChanged() { root.usageFront() } }
+    Connections { target: Notifications; enabled: Usage.on; function onArrived(app) { if (app === "BC OS") return; const w = root.usageId(app), n = Apps.search(app).find((x) => x.name === app); Usage.note(n ? n.id.replace(/\.desktop$/, "") : w.id, app, n ? n.category : w.cat) } }
+    Connections {
+        target: Usage
+        function onChanged() { root.usageFront() }
+        function onWarned(kind, app, minutes) {
+            Notifications.push(qsTr("Tiempo de uso"), kind === "inactividad" ? qsTr("Se acerca el tiempo de inactividad") : qsTr("Quedan %n minuto(s) de %1", "", minutes).arg(app),
+                               kind === "inactividad" ? qsTr("Empieza en cinco minutos. Guarda lo que tengas abierto.") : qsTr("Guarda lo que tengas abierto."), "", 9000, ["bc-shell", "--app", "settings", "--open", kind === "inactividad" ? "inactividad" : "limites"])
+        }
+        function onWeeklyReport(perDay, percent) {
+            Notifications.push(qsTr("Tiempo de uso"), qsTr("Tu semana: %1 al día de media").arg(Usage.span(perDay)), percent === 0 ? qsTr("Pulsa para ver el detalle.") : percent > 0 ? qsTr("Un %1 % más que la anterior.").arg(percent) : qsTr("Un %1 % menos que la anterior.").arg(-percent), "", 12000, ["bc-shell", "--app", "settings", "--open", "actividad"])
+        }
+    }
+    LayerWindow {
+        id: shieldWin
+        layer: "top"; edges: ["top", "bottom", "left", "right"]; scope: "bc-limite"
+        width: UiState.sw; height: UiState.sh
+        readonly property var w: Usage.block.kind ? Sway.windows.find((v) => v.focused && !v.minimized) || null : null
+        property rect at: Qt.rect(0, 0, 0, 0)
+        function place() { if (!w) return; const r = Sway.frameOf(w, width); at = Qt.rect(r.x - (screen ? screen.virtualX : 0), r.y - (screen ? screen.virtualY : 0), r.width, r.height) }
+        onWChanged: place()
+        onWidthChanged: place()
+        shown: (shield.on || shield.visible) && !UiState.locked
+        keyboard: shield.typing ? "exclusive" : "none"
+        inputRect: shield.on ? at : Qt.rect(0, 0, 1, 1)
+        UsageShield {
+            id: shield
+            x: shieldWin.at.x; y: shieldWin.at.y; width: shieldWin.at.width; height: shieldWin.at.height
+            block: Usage.block; on: !!Usage.block.kind && (shieldWin.w !== null || typing)
+            onAccepted: root.minimizeGenie(Sway.focusedId)
+        }
+        Component.onCompleted: { if (AppConfig.demo === "uso-tapa") { Usage.demo(); Usage.setLimit({ id: "a", on: true, apps: ["bc-music"], cats: [], min: [0] }); at = Qt.binding(() => Qt.rect(Math.round(UiState.sw / 2) - 430, 150, 860, 560)); shield.block = { kind: "limite", key: "a", app: "bc-music", name: "Música", cats: [] }; shield.on = true } Usage.record(); root.usageFront() }
+    }
     // Miniatura flotante de captura (como macOS): entra deslizándose abajo a la derecha, 5 s, pulsar = Vista previa
     LayerWindow {
         id: shotThumb

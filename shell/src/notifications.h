@@ -37,6 +37,7 @@ public:
     Q_INVOKABLE void removeAt(int i) { if (i >= 0 && i < m_history.size()) { m_history.removeAt(i); emit changed(); } }
 signals:
     void ran(const QStringList &command);
+    void arrived(const QString &app);        // cada aviso, también con No molestar (Tiempo de uso los cuenta)
     void changed();
     void dismissedByUser();
 

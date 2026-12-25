@@ -459,6 +459,21 @@
     </message>
 </context>
 <context>
+    <name>AppChecklist</name>
+    <message>
+        <source>Buscar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ver las apps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sin resultados</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>AppMenus</name>
     <message>
         <source>Archivos</source>
@@ -3226,6 +3241,13 @@
     </message>
     <message>
         <source>Reanudar</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CodeField</name>
+    <message>
+        <source>Código</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -8274,6 +8296,45 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
             <numerusform>Y %n mensajes más</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Tiempo de uso</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Se acerca el tiempo de inactividad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Quedan %n minuto(s) de %1</source>
+        <translation>
+            <numerusform>Queda %n minuto de %1</numerusform>
+            <numerusform>Quedan %n minutos de %1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Empieza en cinco minutos. Guarda lo que tengas abierto.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Guarda lo que tengas abierto.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tu semana: %1 al día de media</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pulsa para ver el detalle.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Un %1 % más que la anterior.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Un %1 % menos que la anterior.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>PasswordSheet</name>
@@ -12256,6 +12317,256 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <source>Signos que puedes decir</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Tiempo de uso</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Actividad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tiempo de inactividad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Límites de uso</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Siempre permitidas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Informe semanal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Código de Tiempo de uso</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Uso de las apps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Avisos recibidos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Limitar una app</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hora de descansar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apps siempre permitidas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 % respecto a la semana anterior</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mira cuánto usas cada app y ponte límites. Todo se queda en este equipo: nada sale a internet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Activar Tiempo de uso</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Media diaria</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hoy: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n límite(s)</source>
+        <translation>
+            <numerusform>%n límite</numerusform>
+            <numerusform>%n límites</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Ninguno</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n app(s)</source>
+        <translation>
+            <numerusform>%n app</numerusform>
+            <numerusform>%n apps</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Poner un código…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Los lunes llega un aviso con la media de la semana anterior. El código evita saltarse los límites o cambiarlos sin querer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>¿Borrar todo lo apuntado?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Borrar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Borrar el historial…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Desactivar Tiempo de uso</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hoy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ayer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Esta semana</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Uso</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Consultas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Semana</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Día</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>al día</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Otras</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apps más usadas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apps que más avisan</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lo primero que abres al volver al equipo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cambiar su límite</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ponerle un límite</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ver menos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ver todas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Todavía no hay nada</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tiempo de uso está desactivado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aquí aparecerá lo que uses en este equipo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> y </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 y %2 más</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 al día</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hoy, %1; cada día el suyo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pon un tope diario a las apps o a categorías enteras. Al llegar, la app se tapa; siempre puedes pedir un poco más. Se pone a cero a medianoche.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>se ha acabado por hoy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>quedan %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir límite…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Los límites funcionan con Tiempo de uso activado.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Un rato para dejar el equipo. Solo funcionan las apps que hayas permitido; cinco minutos antes llega un aviso.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Días</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Termina a la mañana siguiente. El día elegido es el que empieza.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Empieza y termina el mismo día.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Estas apps funcionan siempre: ni el tiempo de inactividad ni los límites las paran. Ajustes también se puede abrir siempre.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Elegir apps…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Spotlight</name>
@@ -12592,6 +12903,222 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Contraseña</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Usage</name>
+    <message>
+        <source>0 min</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>menos de 1 min</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 h %2 min</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 h</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Todas las apps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Productividad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Social</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Entretenimiento</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Juegos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Creatividad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Información y lectura</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Desarrollo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Utilidades</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>UsageChart</name>
+    <message>
+        <source>%1 min</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 h</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>media</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Otras</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>UsageSheet</name>
+    <message>
+        <source>Escribe el código de Tiempo de uso</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Elige un código de cuatro cifras</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vuelve a escribir el código</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Demasiados intentos. Prueba dentro de %1 s.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hace falta para cambiar los límites.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Se pedirá para cambiar los límites y para seguir usando una app cuando se acabe su tiempo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir límite de uso</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Editar límite de uso</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Todos los días</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Según el día</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>cada %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>al día</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eliminar límite</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Guardar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apps siempre permitidas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aceptar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tiempo máximo</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>UsageShield</name>
+    <message>
+        <source>Tiempo de inactividad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Límite de uso</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>esta app</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 descansa hasta las %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hoy ya has gastado el tiempo de %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aceptar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ignorar límite…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Un minuto más</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recordármelo en 15 minutos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ignorar por hoy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Volver</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Demasiados intentos. Prueba dentro de %1 s.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Código de Tiempo de uso</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

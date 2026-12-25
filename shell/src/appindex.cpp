@@ -231,7 +231,7 @@ QVariantMap AppIndex::infoFor(const QString &appId) const {
     if (a.endsWith(QLatin1String(".desktop"))) a.chop(8);   // «app:bc-restore.desktop» del Dock salía con el icono genérico
     // Las terminales reales (ocultas en el lanzador) se presentan como «Terminal» de BC
     if (a == "com.mitchellh.ghostty" || a == "alacritty" || a == "foot") a = "bc-terminal";
-    auto info = [](const Entry &e) { return QVariantMap{{"id", e.id}, {"name", e.name}, {"icon", e.icon}, {"iconPath", resolveIcon(e.icon)}}; };
+    auto info = [](const Entry &e) { return QVariantMap{{"id", e.id}, {"name", e.name}, {"icon", e.icon}, {"iconPath", resolveIcon(e.icon)}, {"category", e.category}}; };
     // 1) coincidencias exactas: StartupWMClass (Electron, Chrome…), nombre del .desktop SIN extensión (antes se comparaba
     //    con «.desktop» incluido y apps como Claude o VS Code salían sin icono ni nombre), ID inverso y programa
     for (const Entry &e : m_entries) {

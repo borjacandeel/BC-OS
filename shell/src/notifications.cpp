@@ -15,6 +15,7 @@ void NotificationQueue::push(const QString &app, const QString &title, const QSt
     QVariantMap h{{"app", app}, {"title", title}, {"body", body}, {"icon", icon},
                   {"time", QDateTime::currentDateTime().toString(Qt::ISODate)}, {"action", action}};
     m_history.prepend(h);
+    emit arrived(app);
     while (m_history.size() > 50) m_history.removeLast();
     if (!m_dnd) {
         m_app = app; m_title = title; m_body = body; m_icon = icon; m_action = action;

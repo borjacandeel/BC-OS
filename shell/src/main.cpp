@@ -21,6 +21,7 @@
 #include "mailwatch.h"
 #include "contacts.h"
 #include "dictation.h"
+#include "usage.h"
 #include "richedit.h"
 #include "coverprovider.h"
 #include "backup.h"
@@ -206,6 +207,7 @@ int main(int argc, char *argv[]) {
     qmlRegisterType<CameraView>("BCShell", 1, 0, "CameraView");
     qmlRegisterSingletonType<Mail>("BCShell", 1, 0, "Mail", [](QQmlEngine *, QJSEngine *) { return new Mail; });
     qmlRegisterSingletonType<Contacts>("BCShell", 1, 0, "Contacts", [](QQmlEngine *, QJSEngine *) { return new Contacts; });
+    qmlRegisterSingletonType<Usage>("BCShell", 1, 0, "Usage", [](QQmlEngine *, QJSEngine *) { return new Usage; });
     qmlRegisterSingletonType<Dictation>("BCShell", 1, 0, "Dictation", [](QQmlEngine *, QJSEngine *) { return new Dictation; });
     qmlRegisterSingletonType<MailWatch>("BCShell", 1, 0, "MailWatch", [](QQmlEngine *, QJSEngine *) { return new MailWatch; });
     qmlRegisterType<HtmlView>("BCShell", 1, 0, "HtmlView");
@@ -230,7 +232,8 @@ int main(int argc, char *argv[]) {
     if (!appMode) nearby = std::make_unique<NearbyShare>();
     Fingerprints fingerprints;
     qmlRegisterSingletonInstance("BCShell", 1, 0, "Fingerprints", &fingerprints);
-    AppIndex apps({}, lang);
+    AppIndex apps(appMode ? QStringList{QStringLiteral("/dev/null")} : QStringList(), lang);      // las apps no leen los .desktop al abrir; solo si lo piden (Tiempo de uso)
+    if (appMode) qmlRegisterSingletonType<AppIndex>("BCShell", 1, 0, "Apps", [lang](QQmlEngine *, QJSEngine *) { return new AppIndex({}, lang); });
     std::unique_ptr<SwayControl> swayPtr;
     ShellControl shell;
     NotificationQueue notifications;
