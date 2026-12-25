@@ -14,7 +14,7 @@ MailStore::MailStore(const QString &d) : db(made(d) + "/correo.db"), m_dir(made(
     db.script(R"(BEGIN IMMEDIATE;
 CREATE TABLE IF NOT EXISTS box(id INTEGER PRIMARY KEY, account TEXT NOT NULL, path TEXT NOT NULL, name TEXT, sep TEXT, use TEXT, pick INT DEFAULT 1, validity INT DEFAULT 0, next INT DEFAULT 0, first INT DEFAULT 0, mod INT DEFAULT 0, total INT DEFAULT 0, unseen INT DEFAULT 0, synced INT DEFAULT 0, UNIQUE(account, path));
 CREATE TABLE IF NOT EXISTS msg(id INTEGER PRIMARY KEY, account TEXT NOT NULL, box INT NOT NULL, sbox INT, uid INT, mid TEXT, thread INT, subject TEXT, who TEXT, mail TEXT, too TEXT, cc TEXT, bcc TEXT, reply TEXT, date INT, size INT, flags INT DEFAULT 0, color INT DEFAULT 0, files INT DEFAULT 0, snippet TEXT, state INT DEFAULT 0, refs TEXT, unsub TEXT, struct BLOB, UNIQUE(sbox, uid));
-CREATE INDEX IF NOT EXISTS msg_box ON msg(box, date); CREATE INDEX IF NOT EXISTS msg_thread ON msg(thread); CREATE INDEX IF NOT EXISTS msg_mid ON msg(account, mid);
+CREATE INDEX IF NOT EXISTS msg_box ON msg(box, date); CREATE INDEX IF NOT EXISTS msg_thread ON msg(thread); CREATE INDEX IF NOT EXISTS msg_unseen ON msg(box) WHERE (flags&33)=0; CREATE INDEX IF NOT EXISTS msg_mid ON msg(account, mid);
 CREATE TABLE IF NOT EXISTS body(msg INTEGER PRIMARY KEY REFERENCES msg(id) ON DELETE CASCADE, html TEXT, plain TEXT, files TEXT);
 CREATE TABLE IF NOT EXISTS pic(msg INT REFERENCES msg(id) ON DELETE CASCADE, cid TEXT, type TEXT, data BLOB, PRIMARY KEY(msg, cid)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS ref(account TEXT, mid TEXT, thread INT, PRIMARY KEY(account, mid)) WITHOUT ROWID;
@@ -169,7 +169,10 @@ QList<qint64> MailStore::conversation(qint64 thread, qint64 around) {
     const qint64 here = db.number("SELECT box FROM msg WHERE id=?", {around}); struct M { qint64 id, box; QString mid; }; QList<M> l; db.each("SELECT msg.id, msg.box, msg.mid, box.use FROM msg LEFT JOIN box ON box.id=msg.box WHERE thread=? AND (flags&32)=0 ORDER BY date, msg.id", {thread}, [&](const Db::Row &r) { const QString u = r.s(3); if ((u == "trash" || u == "junk") && r.n(1) != here) return; l << M{r.n(0), r.n(1), r.s(2)}; });
     QList<qint64> o; QHash<QString, qsizetype> seen; for (const M &m : std::as_const(l)) { if (!m.mid.isEmpty() && seen.contains(m.mid)) { if (m.box == here || m.id == around) o[seen[m.mid]] = m.id; continue; } if (!m.mid.isEmpty()) seen[m.mid] = o.size(); o << m.id; } return o;
 }
-int MailStore::recount(const QString &a) { db.run("UPDATE box SET unseen=(SELECT count(*) FROM msg WHERE msg.box=box.id AND (flags&33)=0) WHERE account=?", {a}); return db.changes(); }
+int MailStore::recount(const QString &a) {       // solo se escribe si ha cambiado algo
+    QList<QPair<qint64, qint64>> l; db.each("SELECT b.id, b.unseen, (SELECT count(*) FROM msg WHERE box=b.id AND (flags&33)=0) FROM box b" + QByteArray(a.isEmpty() ? "" : " WHERE account=?"), a.isEmpty() ? QVariantList() : QVariantList{a}, [&](const Db::Row &r) { if (r.n(1) != r.n(2)) l << QPair{r.n(0), r.n(2)}; });
+    for (const auto &p : std::as_const(l)) db.run("UPDATE box SET unseen=? WHERE id=?", {p.second, p.first}); return int(l.size());
+}
 
 // ---- Por hacer ------------------------------------------------------------------------------------------------------------------------
 void MailStore::op(const QString &a, const QString &k, const QVariantMap &d) { db.run("INSERT INTO op(account, kind, data, time) VALUES(?,?,?,?)", {a, k, QString::fromUtf8(QJsonDocument(QJsonObject::fromVariantMap(d)).toJson(QJsonDocument::Compact)), QDateTime::currentSecsSinceEpoch()}); }
