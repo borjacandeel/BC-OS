@@ -22,6 +22,17 @@ for f in sorted((S / 'qml').glob('*.qml')):
         while d: d += {'{': 1, '}': -1}.get(s[i], 0); i += 1
         for c in re.findall(r'(?:duration|easing(?:\.type)?):\s*(?:Theme\.\w+\()?([^?;{}]+?)\s*\?', s[m.start():i]):
             if not any(v in c for v in VALE): mal.append(f"{f.name}:{s[:m.start()].count(chr(10)) + 1}: la animación de «{m[1]}» elige con «{c}», que aún no ha cambiado: usar targetValue")
+# El inicio de sesión lleva sus propias piezas: si una usa otra que no está en BC_GREETER_QML, no arranca y nadie puede entrar
+Q = {f.stem for f in (S / 'qml').glob('*.qml')}
+tiene = set(re.findall(r'qml/(\w+)\.qml', re.search(r'set\(BC_GREETER_QML ([^)]*)\)', (S / 'CMakeLists.txt').read_text())[1]))
+cola, vistas = [('Greeter', '')], set()
+while cola:
+    n, por = cola.pop()
+    if n in vistas: continue
+    vistas.add(n)
+    if n not in tiene: mal.append(f'{por}.qml usa {n}.qml, que falta en BC_GREETER_QML (CMakeLists.txt): el inicio de sesión no arrancaría')
+    t = re.sub(r'//[^\n]*|/\*.*?\*/|"(?:[^"\\\n]|\\.)*"', '', (S / 'qml' / f'{n}.qml').read_text(), flags=re.S)
+    cola += [(x, n) for x in set(re.findall(r'\b([A-Z]\w*)\b', t)) & Q]
 # Qt 6.12: una animación en marcha cuya duración pasa a 0 muere sin avisar (Reloj y Música se quedaron en blanco): mínimo, 1 ms
 for f in sorted((S / 'qml').glob('*.qml')):
     for n, l in enumerate(f.read_text().split('\n'), 1):

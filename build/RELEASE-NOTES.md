@@ -369,6 +369,7 @@ El mayor cambio hasta ahora: casi todo el escritorio se ha rehecho con las medid
 
 **Arreglos**
 - **Música y la hora mundial del Reloj salían en blanco** en algunos equipos con la última actualización: ya se ven siempre.
+- **Ajustes ▸ Accesibilidad**: con el puntero grande, las muestras ya no se salen de su tarjeta. **Vista previa**: el aviso de abajo se ensancha en vez de cambiar de tamaño de golpe.
 - Buscar en Ajustes nada más abrirlo, o abrir Música directamente en Canciones, podía dejar la ventana vacía.
 - Vista previa, Correo, Fotos y Copias de seguridad ya no dejan errores en el registro.
 - **La hora del bloqueo y del inicio de sesión** sigue tu formato de 12 o 24 horas (salía siempre en 24), y al cambiar de minuto se funde.

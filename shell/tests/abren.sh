@@ -46,11 +46,18 @@ bloqueo|UiState.locked=true
 bienvenida|UiState.welcomeOpen=true
 J
 # Algo grande con contenido que sigue transparente cuando ya tendría que verse: una transición que se quedó a medias
-BLANCO='(function f(i) { if (i.opacity < 0.02 && i.visible && i.width > 250 && i.height > 150 && i.children.length > 0) console.log("EN BLANCO", i, i.width, i.height, i.children.length); for (const c of i.children) f(c) })(contentItem)'; export BLANCO
+BLANCO='(function f(i) { if (i.opacity < 0.02 && i.visible && i.width > 250 && i.height > 150 && i.children.length > 0) console.log("EN BLANCO", i, i.width, i.height, i.children.length); for (let n = 0; n < i.children.length; ++n) f(i.children[n]) })(contentItem)'; export BLANCO
 MAL='EN BLANCO|qrc:/|is not a type|failed to load|ReferenceError|TypeError|Cannot (assign|override)|unavailable|loop detected|Unable to assign'; export MAL
+# El inicio de sesión, junto al escritorio: si no arranca, nadie puede entrar
+G="$(dirname "$1")/bc-greeter"; if [ -x "$G" ]; then
+  ln "$G" "$T/bc-greeter" 2>/dev/null || cp "$G" "$T/bc-greeter"; G="$T/bc-greeter"
+  timeout 40 "$G" --check --size 1280x800 --lang es_ES --screenshot "$T/login.png" >"$T/login.log" 2>&1; r=$?
+  if [ $r != 0 ] || [ ! -s "$T/login.png" ] || grep -E "$MAL" "$T/login.log"; then echo "FALLA inicio de sesión ($r)"; head -8 "$T/login.log"; FALLO=1; fi
+fi
 { while IFS='|' read -r n d o; do printf '%s\0%s\0\0%s\0' "$n" "$d" "$o"; done <"$T/apps"; while IFS='|' read -r n j; do printf 'panel-%s\0\0%s\0--panel\0' "$n" "$j"; done <"$T/panel"; } |
 xargs -0 -P4 -n4 sh -c 'n=$0; d=$1; j=$2; mkdir -p "$T/r-$n"; chmod 700 "$T/r-$n"; export XDG_RUNTIME_DIR="$T/r-$n"
   [ -n "$d" ] && export BC_DEMO="$d"; case "$3" in --app*) j=$BLANCO; export BC_SHOT_DELAY=1200;; esac; [ -n "$j" ] && export BC_BURST=x:4 BC_BURST_MS=150 BC_BURST_JS="$j"
   timeout 40 "$T/bc-shell" $3 --lang es_ES --screenshot "$T/$n.png" >"$T/$n.log" 2>&1
   r=0; { [ -s "$T/$n.png" ] || [ -n "$(ls "$T/$n"* | grep -v log)" ]; } || r=1; grep -E "$MAL" "$T/$n.log" >"$T/$n.mal" && r=1
   [ $r = 0 ] && exit 0; echo "FALLA $n"; sort "$T/$n.mal" | uniq -c | head -8; exit 1'
+r=$?; [ -z "${FALLO:-}" ] || r=1; exit $r

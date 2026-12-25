@@ -830,14 +830,15 @@ AppWindow {
                         anchors.fill: parent; anchors.margins: 10; spacing: 8
                         Repeater { model: ["#FFFFFF", "#1C1C1E", "#3D7BD9"]
                             Rectangle { id: sw3; required property string modelData; width: (parent.width - 16) / 3; height: parent.height; radius: 8; color: modelData; border.width: 1; border.color: Theme.hairline
-                                Row { anchors.centerIn: parent; spacing: 14
-                                      // Al cambiar de tamaño crecen; de color, se funden; los otros dos se apartan cuando no caben
+                                Row { anchors.centerIn: parent
+                                      // Al cambiar de tamaño crecen; de color, se funden; los que no caben en la tarjeta se apartan
                                       Repeater { model: ["default", "pointer", "text"]
-                                                 PicFade { id: pim; required property string modelData; required property int index; readonly property real full: Pointer.size * 4 / 3
-                                                           property real side: full; Behavior on side { NumberAnimation { duration: Theme.tBase; easing.type: Easing.OutCubic } }
-                                                           property real room: Pointer.size < 60 || index === 0 ? 1 : 0; Behavior on room { NumberAnimation { duration: Theme.tBase; easing.type: Easing.OutCubic } }
-                                                           opacity: room; visible: room > 0; width: side * room; height: side; instant: true
-                                                           px: Qt.size(full * 2, full * 2); source: { Pointer.fill; Pointer.outline; return Pointer.image(modelData) } } } } } }
+                                                 Item { id: pit; required property string modelData; required property int index; readonly property real full: Pointer.size * 4 / 3; readonly property int gap: index > 0 ? 14 : 0
+                                                        property real side: full; Behavior on side { NumberAnimation { duration: Theme.tBase; easing.type: Easing.OutCubic } }
+                                                        property real room: index === 0 || full * (index + 1) + 14 * index <= sw3.width ? 1 : 0; Behavior on room { NumberAnimation { duration: Theme.tBase; easing.type: Easing.OutCubic } }
+                                                        opacity: room; visible: room > 0; width: (side + gap) * room; height: side
+                                                        PicFade { anchors.right: parent.right; width: pit.side * pit.room; height: pit.side; instant: true
+                                                                  px: Qt.size(pit.full * 2, pit.full * 2); source: { Pointer.fill; Pointer.outline; return Pointer.image(pit.modelData) } } } } } } }
                     }
                 }
                 Row2 { label: qsTr("Tamaño del puntero"); rowH: 46

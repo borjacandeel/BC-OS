@@ -407,14 +407,14 @@ AppWindow {
                         sourceSize: Qt.size(c.px, c.px); source: c.px > 0 ? (c.stamp, Quick.mini(c.path, win.fit ? "encaja" : "recorta")) : ""
                     } }
                     Rectangle { visible: c.video && opacity > 0; opacity: im.opacity; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 6; width: tt.implicitWidth + 24; height: 18; radius: 9; color: Qt.rgba(0, 0, 0, 0.55)
-                                Icon { x: 6; anchors.verticalCenter: parent.verticalCenter; name: "media-playback-start-symbolic"; size: 9; color: "white" }
+                                Icon { now: true; x: 6; anchors.verticalCenter: parent.verticalCenter; name: "media-playback-start-symbolic"; size: 9; color: "white" }
                                 Text { id: tt; x: 18; anchors.verticalCenter: parent.verticalCenter; text: c.time || qsTr("Vídeo"); color: "white"; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.DemiBold } }
                     Item {
                         property real k: (c.fav || ma.containsMouse) && !win.device && grid.cellWidth > 70 ? 1 : 0; Behavior on k { enabled: !grid.moving; NumberAnimation { duration: Theme.tFast } }
                         opacity: k * im.opacity; visible: opacity > 0      // entra con su foto
                         x: 5; y: parent.height - 27; width: 22; height: 22
-                        IconFade { anchors.centerIn: parent; anchors.horizontalCenterOffset: 0.5; anchors.verticalCenterOffset: 1; name: c.fav ? "heart-fill-symbolic" : "heart-symbolic"; size: 16; color: Qt.rgba(0, 0, 0, 0.45) }
-                        IconFade { anchors.centerIn: parent; name: c.fav ? "heart-fill-symbolic" : "heart-symbolic"; size: 16; color: "white" }
+                        IconFade { now: true; anchors.centerIn: parent; anchors.horizontalCenterOffset: 0.5; anchors.verticalCenterOffset: 1; name: c.fav ? "heart-fill-symbolic" : "heart-symbolic"; size: 16; color: Qt.rgba(0, 0, 0, 0.45) }
+                        IconFade { now: true; anchors.centerIn: parent; name: c.fav ? "heart-fill-symbolic" : "heart-symbolic"; size: 16; color: "white" }
                     }
                     Rectangle { visible: opacity > 0; opacity: c.on ? 1 : 0; Behavior on opacity { enabled: !grid.moving; NumberAnimation { duration: Theme.tPress } }
                                 anchors.fill: parent; color: "transparent"; border.width: 3; border.color: win.active ? Theme.accent : Theme.textSecondary; Behavior on border.color { ColorAnimation { duration: Theme.cFast } }

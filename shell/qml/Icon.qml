@@ -9,6 +9,7 @@ Item {
     property color color: Theme.paper
     property real size: 24
     property bool filled: false
+    property bool now: false            // desde el primer fotograma (encima de algo que ya se ve, como el corazón de una foto)
     width: size
     height: size
 
@@ -29,7 +30,7 @@ Item {
         opacity: root.symbolic ? root.color.a : 1
         // La primera vez, en segundo plano (abrir rápido); después, en el momento: cambiar de color o de dibujo no lo hace parpadear
         property bool shown: false
-        asynchronous: root.symbolic && !shown
+        asynchronous: root.symbolic && !shown && !root.now
         onStatusChanged: if (status === Image.Ready) shown = true; else if (status === Image.Error && root.filled && !root.noFill) root.noFill = true
         source: root.name === "" ? ""
               : root.symbolic ? "image://icono/" + root.resolved + "/" + root.hex(root.color)

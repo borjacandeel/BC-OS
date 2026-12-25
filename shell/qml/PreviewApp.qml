@@ -287,7 +287,7 @@ AppWindow {
         x: view.x + (view.width - width) / 2; anchors.bottom: parent.bottom; anchors.bottomMargin: 14
         transform: Translate { y: hud.up ? 0 : 14; Behavior on y { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } } }
         property real wide: hudRow.width + 12
-        Behavior on wide { enabled: hud.opacity === 1; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
+        Behavior on wide { enabled: hud.opacity > 0.05; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
         clip: Math.abs(wide - hudRow.width - 12) > 0.5
         width: Math.round(wide); height: 40; radius: 20; color: Qt.rgba(0.11, 0.11, 0.13, 0.88); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.14)
         Row {
