@@ -24,6 +24,12 @@ Item {
     // Sin sondeo: FileModel vigila la carpeta con inotify
     Timer { interval: 5000; running: desk.visible && !fm.available; repeat: true; onTriggered: fm.reload() }
 
+    // Al arrancar o cambiar de pantalla o de escala, los iconos se colocan sin viajar
+    property bool settled: false
+    readonly property string frame: width + "x" + height + "@" + s
+    onFrameChanged: { settled = false; settle.restart() }
+    Timer { id: settle; interval: 600; running: true; onTriggered: desk.settled = true }
+
     property var layout: { try { return JSON.parse(Settings.widgetLayout || "{}") } catch (e) { return {} } }
     readonly property int gridRows: Math.max(1, Math.floor((height - UiState.topInset - px(8) - px(84)) / cellH))
     readonly property int gridCols: Math.max(1, Math.floor((width - px(4) - UiState.dockRightInset) / cellW))
@@ -131,7 +137,7 @@ Item {
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         property point a
         property bool banding: false
-        onPressed: (m) => { a = Qt.point(m.x, m.y); banding = m.button === Qt.LeftButton; if (!(m.modifiers & Qt.ControlModifier)) desk.selected = ({}) }
+        onPressed: (m) => { a = Qt.point(m.x, m.y); banding = m.button === Qt.LeftButton; if (banding) { band.width = band.height = 0 } if (!(m.modifiers & Qt.ControlModifier)) desk.selected = ({}) }
         onPositionChanged: (m) => {
             if (!banding) return
             band.x = Math.min(a.x, m.x); band.y = Math.min(a.y, m.y); band.width = Math.abs(m.x - a.x); band.height = Math.abs(m.y - a.y)
@@ -142,7 +148,7 @@ Item {
             }
             desk.selected = sel
         }
-        onReleased: { banding = false; band.width = 0; band.height = 0 }
+        onReleased: banding = false
         onClicked: (m) => {
             UiState.closePopups()
             if (m.button === Qt.RightButton) UiState.openContextMenu([
@@ -224,41 +230,55 @@ Item {
     Connections { target: Quick; function onPasted(dir, made, ok) { if (dir === fm.path) fm.pasted(made, ok) } }
     // Panel «Obtener información» (como el del Finder): vidrio con nombre, tipo, tamaño, fechas y ubicación
     Item {
-        visible: desk.info !== null && desk.info.name !== undefined
+        id: infoBox
+        readonly property bool on: desk.info !== null && desk.info.name !== undefined
+        property var inf: null                                  // se apaga con lo que decía
+        Binding on inf { when: infoBox.on; value: desk.info; restoreMode: Binding.RestoreNone }
+        opacity: on ? 1 : 0; visible: opacity > 0; enabled: on
+        Behavior on opacity { NumberAnimation { duration: infoBox.on ? Theme.tFast : Theme.tPress } }
+        transform: Translate { y: (1 - infoBox.opacity) * -px(6) }
         z: 50; width: px(300); height: infoCol.height + px(28)
         x: (desk.width - width) / 2; y: (desk.height - height) / 3
         Glass { anchors.fill: parent; radius: px(14); tintBoost: 0.45 }
         Column {
             id: infoCol; x: px(16); y: px(14); width: parent.width - px(32); spacing: px(6)
-            Text { text: desk.info ? desk.info.name : ""; color: Theme.label; font.family: Theme.font; font.pixelSize: px(15); font.weight: Font.Bold; width: parent.width; elide: Text.ElideMiddle }
-            Text { text: desk.info ? desk.info.kind + " · " + desk.info.size : ""; color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(12) }
+            Text { text: infoBox.inf ? infoBox.inf.name : ""; color: Theme.label; font.family: Theme.font; font.pixelSize: px(15); font.weight: Font.Bold; width: parent.width; elide: Text.ElideMiddle }
+            Text { text: infoBox.inf ? infoBox.inf.kind + " · " + infoBox.inf.size : ""; color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(12) }
             Rectangle { width: parent.width; height: 1; color: Theme.separator }
             Repeater {
-                model: desk.info ? [[qsTr("Ubicación"), desk.info.path], [qsTr("Creado"), desk.info.created], [qsTr("Modificado"), desk.info.modified]] : []
+                model: infoBox.inf ? [[qsTr("Ubicación"), infoBox.inf.path], [qsTr("Creado"), infoBox.inf.created], [qsTr("Modificado"), infoBox.inf.modified]] : []
                 Row { required property var modelData; spacing: px(8)
                       Text { width: px(80); text: modelData[0]; color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(12); horizontalAlignment: Text.AlignRight }
-                      Text { width: infoCol.width - px(88); text: modelData[1]; color: Theme.label; font.family: Theme.font; font.pixelSize: px(12); wrapMode: Text.WrapAnywhere } }
+                      Text { width: infoCol.width - px(88); text: modelData[1]; color: Theme.label; font.family: Theme.font; font.pixelSize: px(12); wrapMode: Text.Wrap } }
             }
         }
-        Rectangle { x: parent.width - px(30); y: px(10); width: px(20); height: width; radius: width / 2; color: Theme.fill
-                    Text { anchors.centerIn: parent; text: "×"; color: Theme.label; font.pixelSize: px(13) }
-                    MouseArea { anchors.fill: parent; anchors.margins: -px(4); onClicked: desk.info = null } }
+        Rectangle { x: parent.width - px(30); y: px(10); width: px(20); height: width; radius: width / 2; color: ixm.pressed ? Theme.fillPressed : ixm.containsMouse ? Theme.fillHover : Theme.fill
+                    Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                    Icon { anchors.centerIn: parent; name: "window-close-symbolic"; size: px(12); color: Theme.label }
+                    MouseArea { id: ixm; anchors.fill: parent; anchors.margins: -px(4); hoverEnabled: true; onClicked: desk.info = null } }
     }
-    Rectangle { id: band; color: Qt.rgba(1, 1, 1, 0.12); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.5); radius: 2 }
+    Rectangle { id: band; opacity: bg.banding ? 1 : 0; visible: opacity > 0; Behavior on opacity { enabled: !bg.banding; NumberAnimation { duration: Theme.tFast } }
+                color: Qt.rgba(1, 1, 1, 0.12); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.5); radius: 2 }
 
     // Pilas: tres hojas desplazadas con el primer archivo encima y el nombre del tipo (como macOS)
+    Keyed { id: kStacks; list: desk.plan.stacks; key: "key"; linger: Theme.tBase }
     Repeater {
-        model: desk.plan.stacks
+        model: kStacks.model
         Item {
             id: st
-            required property var modelData
+            required property string k
+            required property bool out
+            readonly property var modelData: kStacks.map[k]
+            property bool born: kStacks.quiet
+            Component.onCompleted: born = true
+            opacity: born && !out ? 1 : 0; enabled: !out
+            Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
             readonly property bool isOpen: desk.openStack === modelData.key
             x: desk.defaultPos(modelData.slot + desk.nv).x; y: desk.defaultPos(modelData.slot + desk.nv).y
-            Behavior on x { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
-            Behavior on y { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
+            Behavior on x { enabled: desk.settled; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
+            Behavior on y { enabled: desk.settled; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
             width: desk.cellW; height: desk.cellH
-            Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: px(1); width: px(70); height: px(68); radius: px(8)
-                        color: st.isOpen ? Qt.rgba(1, 1, 1, 0.16) : "transparent"; border.width: st.isOpen ? 1 : 0; border.color: Qt.rgba(1, 1, 1, 0.3) }
+            Plate { t: st.isOpen ? 1 : 0 }
             FileGlyph { visible: st.modelData.third !== ""; x: (parent.width - width) / 2 + px(8); y: px(3); rotation: 8; kind: st.modelData.third; path: ""; width: px(56); height: px(56); opacity: 0.85 }
             FileGlyph { x: (parent.width - width) / 2 + px(4); y: px(5); rotation: 4; kind: st.modelData.second; path: ""; width: px(58); height: px(58); opacity: 0.92 }
             FileGlyph { visible: st.modelData.kind !== "imagen" || sthumb.status !== Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: desk.iconY; kind: st.modelData.kind; path: st.modelData.first; width: desk.iconS; height: desk.iconS }
@@ -269,29 +289,44 @@ Item {
             MouseArea { anchors.fill: parent; onClicked: desk.openStack = st.isOpen ? "" : st.modelData.key }
         }
     }
+    // Fondo de lo elegido (0–1) y de la carpeta que va a recibir (hasta 2): se funde de uno a otro
+    component Plate: Rectangle {
+        property real t: 0
+        anchors.horizontalCenter: parent.horizontalCenter; y: px(1); width: px(70); height: px(68); radius: px(8)
+        Behavior on t { NumberAnimation { duration: Theme.tFast } }
+        visible: t > 0
+        color: Qt.rgba(1, 1, 1, 0.16 * Math.min(1, t) + 0.12 * Math.max(0, t - 1)); border.width: 1
+        border.color: Qt.rgba(1, 1, 1, 0.3 * Math.min(1, t) + 0.4 * Math.max(0, t - 1))
+    }
+    Keyed { id: kVols; list: desk.vols; key: "id"; linger: Theme.tBase }
     Repeater {
         id: volIcons
-        model: desk.vols
+        model: kVols.model
         delegate: Item {
             id: vo
-            required property int index
-            required property var modelData
+            required property string k
+            required property bool out
+            readonly property var modelData: kVols.map[k]
+            readonly property int index: desk.vols.findIndex(v => String(v.id) === k)
             readonly property string name: "vol:" + (modelData.uuid || modelData.id)
-            readonly property string dropPath: modelData.path
+            readonly property string dropPath: out ? "" : modelData.path
             readonly property bool dropHere: desk.dropOn !== "" && desk.dropOn === name
-            readonly property point spot: desk.volSpots[index] || desk.defaultPos(index)
+            property point spot                       // al expulsarla se apaga donde estaba
+            Binding on spot { when: vo.index >= 0; value: desk.volSpots[vo.index] || desk.defaultPos(Math.max(0, vo.index)); restoreMode: Binding.RestoreNone }
             function place() { x = Qt.binding(() => spot.x); y = Qt.binding(() => spot.y) }
             function flyTo(p, done) { done() }
             function bump(done) { done() }
             x: spot.x; y: spot.y; z: vma.drag.active ? 10 : 0
             width: desk.cellW; height: desk.cellH
-            opacity: modelData.mounted ? 1 : 0.55
+            enabled: !out
+            opacity: out ? 0 : modelData.mounted ? 1 : 0.55
+            Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
+            Behavior on x { enabled: desk.settled && !vma.drag.active; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
+            Behavior on y { enabled: desk.settled && !vma.drag.active; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
             // Aparece creciendo, como al conectar un disco en macOS
             Component.onCompleted: volIn.start()
             NumberAnimation { id: volIn; target: vo; property: "scale"; from: 0.5; to: 1; duration: Theme.tSlow; easing: Theme.springSnappy }
-            Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: px(1); width: px(70); height: px(68); radius: px(8)
-                        color: vo.dropHere ? Qt.rgba(1, 1, 1, 0.28) : desk.isSel(vo.name) ? Qt.rgba(1, 1, 1, 0.16) : "transparent"
-                        border.width: vo.dropHere || desk.isSel(vo.name) ? 1 : 0; border.color: Qt.rgba(1, 1, 1, vo.dropHere ? 0.7 : 0.3) }
+            Plate { t: vo.dropHere ? 2 : desk.isSel(vo.name) ? 1 : 0 }
             Image { anchors.horizontalCenter: parent.horizontalCenter; y: desk.iconY; width: desk.iconS; height: desk.iconS; sourceSize: Qt.size(width * 2, height * 2); asynchronous: true
                     source: { const k = vo.modelData.kind, n = k === "red" ? ["folder-remote", "network-server"] : k === "cd" ? ["media-optical", "drive-optical"] : k === "tarjeta" ? ["media-flash", "drive-removable-media"] : ["drive-removable-media-usb", "drive-removable-media"]
                               return Quick.mini(Quick.iconPath(n[0]) || Quick.iconPath(n[1]) || Quick.iconPath("drive-harddisk")) } }
@@ -310,7 +345,7 @@ Item {
                     UiState.trashHover = false
                     // Soltarla en la Papelera la expulsa, como en macOS
                     if (overTrash()) Volumes.eject(vo.modelData.id); else desk.savePos(vo.name, vo.x, vo.y)
-                    vo.place()
+                    Qt.callLater(vo.place)          // ya sin arrastrar: si vuelve a su sitio, vuelve deslizándose
                 }
                 onDoubleClicked: Volumes.open(vo.modelData.id)
                 onClicked: (m) => {
@@ -339,11 +374,15 @@ Item {
             // Arrastrar rompe el enlace de x e y: se rehace al soltar (si no, «Arreglar» u «Ordenar por» no lo movían)
             function place() { x = Qt.binding(() => spot.x); y = Qt.binding(() => spot.y) }
             x: spot.x; y: spot.y
-            Behavior on x { enabled: (desk.auto || desk.snap) && !ima.drag.active && !flyAnim.running; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
-            Behavior on y { enabled: (desk.auto || desk.snap) && !ima.drag.active && !flyAnim.running; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
+            Behavior on x { enabled: desk.settled && !ima.drag.active && !flyAnim.running; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
+            Behavior on y { enabled: desk.settled && !ima.drag.active && !flyAnim.running; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
             visible: opacity > 0.01
-            opacity: tucked ? 0 : 1
-            scale: tucked ? 0.6 : 1
+            // Lo que llega con el escritorio ya puesto entra con un fundido; lo que va a la papelera por el menú se apaga antes
+            property bool born: !desk.settled
+            property bool leaving: false
+            Component.onCompleted: born = true
+            opacity: tucked || leaving || !born ? 0 : 1
+            scale: tucked || leaving ? 0.6 : 1
             Behavior on opacity { enabled: !flyAnim.running; NumberAnimation { duration: Theme.tBase } }
             Behavior on scale { enabled: !flyAnim.running && !bumpAnim.running; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
             width: desk.cellW; height: desk.cellH
@@ -371,18 +410,19 @@ Item {
                 NumberAnimation { target: ic; property: "scale"; to: 1; duration: Theme.tSlow; easing: Theme.springSnappy }
                 onFinished: if (ic.afterBump) ic.afterBump()
             }
-            Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: px(1); width: px(70); height: px(68); radius: px(8)
-                        color: ic.dropHere ? Qt.rgba(1, 1, 1, 0.28) : desk.isSel(ic.name) ? Qt.rgba(1, 1, 1, 0.16) : "transparent"
-                        border.width: ic.dropHere || desk.isSel(ic.name) ? 1 : 0; border.color: Qt.rgba(1, 1, 1, ic.dropHere ? 0.7 : 0.3) }
-            FileGlyph { visible: ic.kind !== "imagen" || dthumb.status !== Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: desk.iconY; kind: ic.kind; path: ic.filePath; width: desk.iconS; height: desk.iconS }
-            Rectangle { visible: dthumb.status === Image.Ready; anchors.centerIn: dthumb; width: dthumb.paintedWidth + px(4); height: dthumb.paintedHeight + px(4); color: "white"; radius: px(2) }
-            Image { id: dthumb; visible: status === Image.Ready; anchors.horizontalCenter: parent.horizontalCenter; y: px(9); width: px(58); height: px(54)
+            Plate { t: ic.dropHere ? 2 : desk.isSel(ic.name) ? 1 : 0 }
+            FileGlyph { opacity: 1 - dthumb.opacity; visible: opacity > 0; anchors.horizontalCenter: parent.horizontalCenter; y: desk.iconY; kind: ic.kind; path: ic.filePath; width: desk.iconS; height: desk.iconS }
+            Rectangle { opacity: dthumb.opacity; visible: opacity > 0; anchors.centerIn: dthumb; width: dthumb.paintedWidth + px(4); height: dthumb.paintedHeight + px(4); color: "white"; radius: px(2) }
+            Image { id: dthumb; opacity: status === Image.Ready ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                    anchors.horizontalCenter: parent.horizontalCenter; y: px(9); width: px(58); height: px(54)
                     fillMode: Image.PreserveAspectFit; asynchronous: true; sourceSize: Qt.size(width, height); source: ic.kind === "imagen" ? Quick.mini(ic.filePath, "encaja") : "" }
             DeskLabel { visible: desk.renaming !== ic.index; anchors.horizontalCenter: parent.horizontalCenter; y: desk.labelY; maxW: desk.cellW - px(6); pixelSize: px(13)
                         text: ic.name; selected: desk.isSel(ic.name); light: desk.lightWall; busy: desk.busyWall }
             // Renombrar: caja opaca con anillo de enfoque, como en el Finder
             Rectangle {
                 visible: desk.renaming === ic.index
+                onVisibleChanged: if (visible) renIn.restart()
+                NumberAnimation on opacity { id: renIn; running: false; from: 0; to: 1; duration: Theme.tFast }
                 anchors.horizontalCenter: parent.horizontalCenter; y: desk.labelY - px(2)
                 width: Math.min(desk.cellW, Math.max(px(40), ren.contentWidth + px(14))); height: ren.contentHeight + px(5); radius: px(4)
                 color: Theme.dark ? "#1E1E1E" : "white"; border.width: Math.max(1, px(2)); border.color: Theme.selection
@@ -425,7 +465,7 @@ Item {
                         ic.flyTo(Qt.point(f.x + f.width / 2, f.y + desk.iconY + desk.iconS / 2), () => f.bump(() => desk.drop(src, dir, copy, false)))
                     } else {          // con pilas u orden automático vuelve a su casilla; si no, se queda donde se suelta
                         if (!ic.stacked) { const p = desk.snap ? desk.snapPos(ic.x, ic.y, desk.takenBy(ic)) : ic; desk.savePos(ic.name, p.x, p.y) }
-                        ic.place()
+                        Qt.callLater(ic.place)      // ya sin arrastrar: si vuelve a su casilla, vuelve deslizándose
                     }
                 }
                 onDoubleClicked: Quick.open(ic.filePath)
@@ -444,6 +484,8 @@ Item {
             }
         }
     }
+    Timer { id: away; interval: Theme.tBase; property string path
+            onTriggered: { if (fm.trashFile(path)) Sounds.play("trash"); else for (let i = 0; i < icons.count; ++i) icons.itemAt(i).leaving = false; fm.reload() } }
     Connections {
         target: UiState
         function onCommand(kind, arg) {
@@ -457,7 +499,12 @@ Item {
             else if (arg === "desktopSnap") { const on = !desk.snap; desk.setKey("orden", ""); desk.setKey("cuadricula", on); if (on) desk.cleanUp() }
             else if (arg === "desktopClean") desk.cleanUp()
             else if (arg === "desktopSort") { const l = Object.assign({}, desk.layout); for (const k in l) if (k.indexOf("icono:") === 0) delete l[k]; Settings.widgetLayout = JSON.stringify(l) }
-            else if (arg.indexOf("desktopTrash:") === 0) { if (fm.trashAt(parseInt(arg.substring(13)))) Sounds.play("trash"); fm.reload() }
+            else if (arg.indexOf("desktopTrash:") === 0) {
+                const it = icons.itemAt(parseInt(arg.substring(13))), f = it ? it.filePath : ""
+                if (f === "") return
+                it.leaving = true
+                away.path = f; away.restart()
+            }
             else if (arg.indexOf("open:") === 0) Quick.open(arg.substring(5))
             else if (arg.indexOf("desktopCopy:") === 0) Quick.copyFiles([arg.substring(12)])
             else if (arg === "desktopPaste") Quick.pasteFilesInto(fm.path)

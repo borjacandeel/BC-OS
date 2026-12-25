@@ -39,6 +39,7 @@ Item {
         return wins.some((o, j) => j > i && o.decoX < w.decoX + w.rectW && w.decoX < o.decoX + o.rectW && o.decoY < w.decoY + w.rectH && w.decoY < o.decoY + o.rectH)
     }
     function start() {
+        ++round
         wins = Sway.windows.filter(w => !w.minimized && current && w.workspace === current.name && w.rectW > 0
                                         && (UiState.missionApp === "" || w.appId === UiState.missionApp)).map(framed)
         shot = ""
@@ -54,6 +55,10 @@ Item {
     // tarjetas negras hasta que llegaba la captura. Si tarda demasiado, empieza igual y aparecen por el camino
     property int ready: 0
     property bool begun: false
+    property int round: 0                       // cada vez que se abre: las ventanas se ponen de nuevo, sin animar
+    Keyed { id: kWins; list: mc.wins; key: "id"; scope: () => mc.round; linger: Theme.tBase }
+    // La que se suelta en otro escritorio se va, y las que quedan se reparten el sitio
+    function sent(id) { mc.wins = mc.wins.filter(w => w.id !== id) }
     onReadyChanged: if (waiting.running && ready >= wins.length) begin()
     function begin() { waiting.stop(); begun = true; inAnim.restart() }
     Timer { id: waiting; interval: 400; onTriggered: mc.begin() }
@@ -113,28 +118,48 @@ Item {
         visible: UiState.missionApp === ""   // Exposé de app: sin barra de escritorios, como macOS
         anchors.horizontalCenter: parent.horizontalCenter
         y: px(18) - (1 - mc.t) * px(140)
-        spacing: px(18)
+        Keyed { id: kSp; list: mc.spaces; key: "name"; linger: Theme.tSlow }
         Repeater {
-            model: mc.spaces
-            delegate: Column {
-                required property var modelData
+            model: kSp.model
+            delegate: Item {
+                id: sp
+                required property string k
+                required property bool out
+                readonly property var modelData: kSp.map[k]
+                // Un escritorio nuevo abre hueco (y uno que desaparece lo cierra)
+                property bool born: kSp.quiet
+                Component.onCompleted: born = true
+                property real t: born && !out ? 1 : 0
+                Behavior on t { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
+                width: Math.round(px(192 + 18) * t); height: spCol.height; opacity: Math.max(0, 1.6 * t - 0.6)
+              Column {
+                id: spCol
                 spacing: px(6)
-                Rectangle {
+                Item {
                     id: thumb
-                    width: px(192); height: width * UiState.sh / UiState.sw; radius: px(8); clip: true
-                    color: "transparent"
-                    border.width: modelData.focused ? px(3) : 1
-                    border.color: modelData.focused ? "white" : Qt.rgba(1, 1, 1, 0.3)
-                    Image { anchors.fill: parent; anchors.margins: parent.border.width; asynchronous: true; fillMode: Image.PreserveAspectCrop; sourceSize.width: 480
-                            source: Settings.wallpaper !== "" ? "file://" + Settings.wallpaper : "qrc:/BCShell/assets/wallpaper-default.png" }
+                    width: px(192); height: Math.round(width * UiState.sh / UiState.sw)
+                    scale: spDrop.containsDrag ? 1.06 : 1
+                    Behavior on scale { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
+                    Image { anchors.fill: parent; asynchronous: true; sourceSize: Qt.size(width, height)
+                            opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                            source: "image://redonda/" + px(8) + "@" + px(192) + "/50/" + (Settings.wallpaper !== "" ? Settings.wallpaper : ":/BCShell/assets/wallpaper-default.png") }
+                  Item {
+                    anchors.fill: parent; clip: true
                     // Ventanas del escritorio en miniatura, en su sitio (como macOS), con el icono de su app
+                    Keyed { id: kMin; list: Sway.windows.filter(w => w.workspace === sp.k && !w.minimized && w.rectW > 0).map(mc.framed); key: "id"; linger: Theme.tBase }
                     Repeater {
-                        model: Sway.windows.filter(w => w.workspace === modelData.name && !w.minimized && w.rectW > 0).map(mc.framed)
+                        model: kMin.model
                         delegate: Rectangle {
-                            required property var modelData
-                            readonly property real k: thumb.width / Math.max(1, UiState.sw)
-                            x: (modelData.decoX - mc.origin.x) * k; y: (modelData.decoY - mc.origin.y) * k
-                            width: Math.max(px(6), modelData.rectW * k); height: Math.max(px(4), modelData.rectH * k)
+                            id: mini
+                            required property string k
+                            required property bool out
+                            readonly property var modelData: kMin.map[k]
+                            property bool born: kMin.quiet
+                            Component.onCompleted: born = true
+                            opacity: born && !out ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
+                            readonly property real u: thumb.width / Math.max(1, UiState.sw)
+                            x: (modelData.decoX - mc.origin.x) * u; y: (modelData.decoY - mc.origin.y) * u
+                            width: Math.max(px(6), modelData.rectW * u); height: Math.max(px(4), modelData.rectH * u)
                             radius: px(3); color: Theme.windowBg; border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.18)
                             Image {
                                 readonly property var info: Apps.infoFor(parent.modelData.appId)
@@ -145,21 +170,28 @@ Item {
                             }
                         }
                     }
-                    DropArea { anchors.fill: parent; keys: ["bc-window"]
-                               onDropped: (d) => { Sway.moveToWorkspace(d.source.winId, modelData.name) } }
-                    MouseArea { anchors.fill: parent; onClicked: { Sway.switchWorkspace(modelData.name); mc.close() } }
+                  }
+                    Rectangle { anchors.fill: parent; radius: px(8); color: "transparent"; border.width: 1; border.color: Qt.rgba(1, 1, 1, spMa.containsMouse ? 0.6 : 0.3)
+                                Behavior on border.color { ColorAnimation { duration: Theme.d(Theme.durHover) } } }
+                    Rectangle { anchors.fill: parent; radius: px(8); color: "transparent"; border.width: px(3); border.color: "white"
+                                opacity: sp.modelData.focused || spDrop.containsDrag ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
+                    DropArea { id: spDrop; anchors.fill: parent; keys: ["bc-window"]
+                               onDropped: (d) => { const id = d.source.winId; Sway.moveToWorkspace(id, sp.k); if (!mc.current || mc.current.name !== sp.k) mc.sent(id) } }
+                    MouseArea { id: spMa; anchors.fill: parent; hoverEnabled: true; onClicked: { Sway.switchWorkspace(sp.k); mc.close() } }
                 }
-                Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Escritorio %1").arg(modelData.num >= 0 ? modelData.num : modelData.name)
-                       color: "white"; font.family: Theme.font; font.pixelSize: px(12); font.weight: modelData.focused ? Font.DemiBold : Font.Normal }
+                Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Escritorio %1").arg(sp.modelData.num >= 0 ? sp.modelData.num : sp.modelData.name)
+                       color: "white"; font.family: Theme.font; font.pixelSize: px(12); font.weight: sp.modelData.focused ? Font.DemiBold : Font.Normal }
+              }
             }
         }
         // Añadir escritorio
         Rectangle {
-            width: px(56); height: px(108); radius: px(8); color: Qt.rgba(1, 1, 1, addMa.containsMouse || addDrop.containsDrag ? 0.22 : 0.12)
+            width: px(56); height: Math.round(px(192) * UiState.sh / UiState.sw); radius: px(8); color: Qt.rgba(1, 1, 1, addMa.pressed ? 0.30 : addMa.containsMouse || addDrop.containsDrag ? 0.22 : 0.12)
+            Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
             Text { anchors.centerIn: parent; text: "+"; color: "white"; font.pixelSize: px(30); font.weight: Font.Light }
             // Soltar una ventana aquí crea un escritorio nuevo con ella (como arrastrarla arriba en macOS)
             DropArea { id: addDrop; anchors.fill: parent; keys: ["bc-window"]
-                       onDropped: (d) => { let n = 1; for (const w of mc.spaces) n = Math.max(n, w.num + 1); Sway.moveToWorkspace(d.source.winId, String(n)) } }
+                       onDropped: (d) => { let n = 1; for (const w of mc.spaces) n = Math.max(n, w.num + 1); const id = d.source.winId; Sway.moveToWorkspace(id, String(n)); mc.sent(id) } }
             scale: addDrop.containsDrag ? 1.15 : 1
             Behavior on scale { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
             MouseArea { id: addMa; anchors.fill: parent; hoverEnabled: true
@@ -198,26 +230,52 @@ Item {
                        area.y + r * ch + (ch - hh - spread) / 2 + p.j * off, ww, hh)
     }
     Repeater {
-        model: mc.wins
+        model: kWins.model
         delegate: Item {
             id: wd
-            required property var modelData
-            required property int index
+            required property string k
+            required property bool out
+            readonly property var modelData: kWins.map[k]
+            readonly property int index: mc.wins.findIndex(w => String(w.id) === k)
             readonly property int winId: modelData.id
             readonly property rect a: Qt.rect(modelData.decoX - mc.origin.x, modelData.decoY - mc.origin.y, modelData.rectW, modelData.rectH)
-            readonly property rect b: mc.slot(index, modelData)
+            readonly property rect b: index < 0 ? Qt.rect(bx, by, bw, bh) : mc.slot(index, modelData)
+            property real bx: b.x; property real by: b.y; property real bw: b.width; property real bh: b.height
+            component Move: NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth }
+            Behavior on bx { enabled: mc.t === 1; Move { } }
+            Behavior on by { enabled: mc.t === 1; Move { } }
+            Behavior on bw { enabled: mc.t === 1; Move { } }
+            Behavior on bh { enabled: mc.t === 1; Move { } }
             readonly property var pl: mc.place.list[index] || { j: 0, n: 1 }
             readonly property bool front: pl.j === pl.n - 1
             visible: mc.begun || mc.t > 0
             z: dma.containsMouse ? 100 : pl.j
-            x: a.x + (b.x - a.x) * mc.t; y: a.y + (b.y - a.y) * mc.t
-            width: a.width + (b.width - a.width) * mc.t; height: a.height + (b.height - a.height) * mc.t
-            Drag.active: dma.drag.active; Drag.keys: ["bc-window"]; Drag.source: wd; Drag.hotSpot: Qt.point(width / 2, height / 2)
+            readonly property real tx: a.x + (bx - a.x) * mc.t
+            readonly property real ty: a.y + (by - a.y) * mc.t
+            x: tx; y: ty
+            width: a.width + (bw - a.width) * mc.t; height: a.height + (bh - a.height) * mc.t
+            opacity: out ? 0 : 1; Behavior on opacity { enabled: wd.out; NumberAnimation { duration: Theme.tBase } }
+            // Soltada donde no toca: vuelve a su hueco
+            function bind() { wd.x = Qt.binding(() => wd.tx); wd.y = Qt.binding(() => wd.ty) }
+            function home() { if (out) return; if (Theme.reduced) bind(); else backAnim.restart() }
+            ParallelAnimation {
+                id: backAnim
+                Move { target: wd; property: "x"; to: wd.tx }
+                Move { target: wd; property: "y"; to: wd.ty }
+                onFinished: wd.bind()
+            }
+            Connections { target: mc; function onOpenChanged() { if (backAnim.running) { backAnim.stop(); wd.bind() } } }
+            Drag.active: dma.drag.active; Drag.keys: ["bc-window"]; Drag.source: wd; Drag.hotSpot: Qt.point(dma.gx, dma.gy)
+            // Al llevarla hacia los escritorios encoge alrededor del puntero (se ve dónde cae), como en macOS
+            property real k2: dma.drag.active ? 0.3 + 0.7 * Math.max(0, Math.min(1, (y + dma.gy - px(110)) / px(150))) : out ? 0.15 : 1
+            Behavior on k2 { enabled: !dma.held; Move { } }
+            transform: Scale { origin.x: dma.gx; origin.y: dma.gy; xScale: wd.k2; yScale: wd.k2 }
             Rectangle { anchors.fill: parent; anchors.margins: -px(4); radius: px(12); color: "transparent"; border.width: px(3)
-                        border.color: Theme.selection; visible: dma.containsMouse && mc.t > 0.95 }
+                        border.color: Theme.selection; opacity: dma.containsMouse && mc.t > 0.95 ? 1 : 0; visible: opacity > 0
+                        Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durHover) } } }
             // Sin captura (aún no lista o sin grim): tarjeta con el nombre de la ventana en vez de un rectángulo vacío
             Rectangle {
-                anchors.fill: parent; radius: px(10); color: Theme.windowBg; visible: foto.status !== Image.Ready
+                anchors.fill: parent; radius: px(10); color: Theme.windowBg; visible: foto.opacity < 1
                 border.width: 1; border.color: Theme.hairline
                 Text { anchors.centerIn: parent; width: parent.width - px(24); horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
                        text: modelData.title || AppMenus.nameFor(modelData.appId); color: Theme.labelSecondary
@@ -226,7 +284,7 @@ Item {
             // La captura de una ventana sola no trae la barra de título que dibuja sway
             Rectangle {
                 readonly property real k: wd.width / Math.max(1, wd.a.width)
-                visible: !!foto.alone && modelData.decoH > 0 && foto.status === Image.Ready
+                visible: !!foto.alone && modelData.decoH > 0 && foto.status === Image.Ready; opacity: foto.opacity
                 width: parent.width; height: (modelData.decoH + Theme.windowRadius) * k; radius: Theme.windowRadius * k; color: Theme.windowBg
                 Text { anchors.horizontalCenter: parent.horizontalCenter; y: (modelData.decoH * parent.k - height) / 2; width: parent.width * 0.7; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
                        text: modelData.title; color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: Math.max(1, 13 * parent.k); font.weight: Font.Bold }
@@ -235,6 +293,7 @@ Item {
                 id: foto
                 readonly property var alone: mc.own[modelData.id]
                 onStatusChanged: if (status === Image.Ready) mc.ready++
+                opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { enabled: mc.t > 0; NumberAnimation { duration: Theme.tFast } }
                 anchors.fill: parent; smooth: true; cache: false; asynchronous: true   // leer la captura no frena el gesto
                 // Solo la ventana, con sus esquinas redondas
                 function part(x, y, path) { return "image://redonda/trozo/" + Theme.windowRadius + "/" + [x, y, wd.a.width, wd.a.height].map(Math.round).join("_") + "/" + path }
@@ -252,7 +311,8 @@ Item {
                 LiveIcon { anchors.fill: parent; appId: modelData.appId }
             }
             Rectangle {
-                visible: dma.containsMouse && mc.t > 0.95; anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.bottom; anchors.topMargin: px(10)
+                opacity: dma.containsMouse && !dma.drag.active && mc.t > 0.95 ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durHover) } }
+                anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.bottom; anchors.topMargin: px(10)
                 width: lbl.implicitWidth + px(20); height: px(24); radius: height / 2; color: Qt.rgba(0, 0, 0, 0.55)
                 Text { id: lbl; anchors.centerIn: parent; text: modelData.title || AppMenus.nameFor(modelData.appId); color: "white"
                        font.family: Theme.font; font.pixelSize: px(12); elide: Text.ElideRight; width: Math.min(implicitWidth, px(300)) }
@@ -260,13 +320,17 @@ Item {
             MouseArea {
                 id: dma; anchors.fill: parent; hoverEnabled: true
                 drag.target: mc.t >= 1 ? wd : null
-                onReleased: { if (drag.active) { wd.Drag.drop(); x = Qt.binding(() => a.x + (b.x - a.x) * mc.t); y = Qt.binding(() => a.y + (b.y - a.y) * mc.t) } }
+                property real gx: 0; property real gy: 0       // por dónde está cogida
+                property bool held: false
+                onCanceled: held = false
+                onPressed: (m) => { backAnim.stop(); held = true; gx = m.x; gy = m.y }
+                onReleased: { held = false; if (drag.active) { wd.Drag.drop(); wd.home() } else if (wd.x !== wd.tx || wd.y !== wd.ty) wd.home() }
                 onClicked: mc.close(modelData.id)
             }
         }
     }
     Text {
-        visible: mc.wins.length === 0 && mc.t > 0.5
+        opacity: mc.wins.length === 0 ? Math.max(0, 2 * mc.t - 1) : 0; visible: opacity > 0
         anchors.centerIn: parent; text: qsTr("No hay ventanas en este escritorio"); color: Qt.rgba(1, 1, 1, 0.8)
         font.family: Theme.font; font.pixelSize: px(16)
     }
