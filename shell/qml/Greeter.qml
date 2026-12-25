@@ -56,12 +56,23 @@ Window {
             required property var modelData
             x: modelData.x; y: modelData.y; width: modelData.width; height: modelData.height; clip: true
             Image {
+                id: wall
                 // Llega con un leve acercamiento que se asienta (como el fondo del login de macOS)
                 visible: Theme.gg; anchors.fill: parent; smooth: true; asynchronous: true
+                property bool ready: false
+                opacity: status === Image.Ready || ready ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: Theme.tSlow } }
+                onStatusChanged: if (status === Image.Ready) { ready = true; if (old.opacity > 0) oldOut.start() }
                 scale: Render.software ? 1 : 1.045 - 0.045 * win.enter + 0.02 * win.out   // sin GPU, sin escalar la imagen entera
                 sourceSize: Qt.size(Math.max(640, bg.width), Math.max(400, bg.height))
-                source: "image://fondo/" + encodeURIComponent("/var/lib/bc-greeter/fondo-" + win.current.name)
+                source: "image://fondo/" + encodeURIComponent("/var/lib/bc-greeter/fondo-" + bg.who)
             }
+            // Al elegir otro usuario, su fondo se funde con el del anterior (que se queda hasta que el nuevo está listo)
+            property string who: win.current.name
+            readonly property string whoNow: win.current.name
+            onWhoNowChanged: { if (Theme.gg && wall.ready && !Theme.reduced) { oldOut.stop(); old.source = wall.source; old.opacity = 1 } who = whoNow }
+            Image { id: old; opacity: 0; visible: opacity > 0; anchors.fill: parent; smooth: true; scale: wall.scale; sourceSize: wall.sourceSize }
+            NumberAnimation { id: oldOut; target: old; property: "opacity"; to: 0; duration: Theme.tSlower; easing.type: Easing.InOutQuad; onFinished: old.source = "" }
             Rectangle {
                 anchors.fill: parent
                 gradient: Gradient {
@@ -123,10 +134,12 @@ Window {
             visible: Sessions.sessions.length > 1
             x: parent.width - width - 24; y: parent.height - height - 24
             height: 26; width: sesT.implicitWidth + 34; radius: 13
-            color: sesM.containsMouse ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.12)
+            Behavior on width { enabled: win.enter === 1; NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
+            color: sesM.pressed ? Qt.rgba(1, 1, 1, 0.3) : sesM.containsMouse ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.12)
+            Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
             border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.16)
             opacity: win.eBottom * (1 - win.out)
-            Text { id: sesT; anchors.centerIn: parent; anchors.horizontalCenterOffset: -5
+            TextFade { id: sesT; anchors.centerIn: parent; anchors.horizontalCenterOffset: -5
                    text: Sessions.sessions.length ? Sessions.sessions[Math.max(0, Sessions.current)].name : ""
                    color: Theme.white; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium }
             Text { anchors.verticalCenter: parent.verticalCenter; anchors.right: parent.right; anchors.rightMargin: 10
@@ -148,10 +161,11 @@ Window {
                 model: win.userList
                 Rectangle {
                     width: 38; height: 38; radius: 19
-                    color: index === win.userIndex ? Qt.rgba(1, 1, 1, 0.9) : Qt.rgba(1, 1, 1, 0.18)
+                    color: Qt.rgba(1, 1, 1, index === win.userIndex ? 0.9 : usm.pressed ? 0.36 : usm.containsMouse ? 0.28 : 0.18)
+                    Behavior on color { ColorAnimation { duration: Theme.tFast } }
                     Avatar { anchors.centerIn: parent; width: 34; user: modelData.name; display: modelData.display
-                             from: "transparent"; to: "transparent"; ink: index === win.userIndex ? Theme.midnight : Theme.white }
-                    MouseArea { anchors.fill: parent; onClicked: { win.userIndex = index; panel.clear(); panel.focusField() } }
+                             from: "transparent"; to: "transparent"; ink: index === win.userIndex ? Theme.midnight : Theme.white; Behavior on ink { ColorAnimation { duration: Theme.tFast } } }
+                    MouseArea { id: usm; anchors.fill: parent; hoverEnabled: true; onClicked: { win.userIndex = index; panel.clear(); panel.focusField() } }
                 }
             }
         }
@@ -172,7 +186,7 @@ Window {
                     Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: 40; height: 40; radius: 20
-                        color: pbm.containsMouse ? Qt.rgba(1, 1, 1, 0.26) : Qt.rgba(1, 1, 1, 0.14)
+                        color: pbm.pressed ? Qt.rgba(1, 1, 1, 0.36) : pbm.containsMouse ? Qt.rgba(1, 1, 1, 0.26) : Qt.rgba(1, 1, 1, 0.14)
                         border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.18)
                         Behavior on color { ColorAnimation { duration: Theme.tFast } }
                         Icon { anchors.centerIn: parent; name: modelData.i; size: 18; color: Theme.white }

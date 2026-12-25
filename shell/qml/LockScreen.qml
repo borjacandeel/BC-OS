@@ -12,7 +12,10 @@ Item {
     z: 5000
     opacity: active ? 1 : 0
     visible: opacity > 0
-    Behavior on opacity { NumberAnimation { duration: Theme.d(active ? Theme.durLock : Theme.durUnlock); easing.type: Easing.InOutCubic } }
+    // Al arrancar ya bloqueado (se reinició el panel) sale puesto: el escritorio no se deja ver ni un instante
+    property bool live: false
+    Component.onCompleted: Qt.callLater(() => root.live = true)
+    Behavior on opacity { enabled: root.live; NumberAnimation { duration: Theme.d(active ? Theme.durLock : Theme.durUnlock); easing.type: Easing.InOutCubic } }
     // Golden Gate: al desbloquear el reloj sube y se desvanece; al bloquear baja a su sitio
     property real lift: active ? 0 : -60
     Behavior on lift { NumberAnimation { duration: Theme.d(Theme.durUnlock); easing: Theme.springSmooth } }
