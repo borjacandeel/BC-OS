@@ -18,6 +18,8 @@ Item {
     function close() { if (sending) Nearby.cancelSend(); closeRequested() }
     // Hecho: se queda un momento y se cierra solo
     onStChanged: if (st === "hecho") { Sounds.play("notify"); bye.restart() }
+    property var devs: Nearby.devices
+    Keyed { id: kDev; list: np.devs.slice(0, 6); key: "id"; linger: Theme.tSlow }     // cada búsqueda trae la lista entera: solo se mueve lo que cambia
     Timer { id: bye; interval: 1700; onTriggered: np.closeRequested() }
 
     Rectangle { anchors.fill: parent; color: "black"; opacity: 0.12 * card.t }
@@ -34,8 +36,8 @@ Item {
         Text { x: 22; y: 18; text: qsTr("Envío cercano"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 17; font.weight: Font.Bold }
         Text { x: 22; y: 41; width: parent.width - 80; elide: Text.ElideMiddle; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12
                text: (np.what.title ? "«" + np.what.title + "»" : np.what.count === 1 ? qsTr("1 archivo") : qsTr("%1 archivos").arg(np.what.count)) + " · " + np.sizeText(np.what.size) }
-        Rectangle { anchors.right: parent.right; anchors.rightMargin: 18; y: 18; width: 28; height: 28; radius: 14; color: xm.pressed ? Theme.fillHover : Theme.fill
-                    Icon { anchors.centerIn: parent; name: "window-close-symbolic"; size: 14; color: Theme.textPrimary } MouseArea { id: xm; anchors.fill: parent; onClicked: np.close() } }
+        Rectangle { anchors.right: parent.right; anchors.rightMargin: 18; y: 18; width: 28; height: 28; radius: 14; color: xm.pressed ? Theme.fillPressed : xm.containsMouse ? Theme.fillHover : Theme.fill; Behavior on color { ColorAnimation { duration: Theme.tFast } }
+                    Icon { anchors.centerIn: parent; name: "window-close-symbolic"; size: 14; color: Theme.textPrimary } MouseArea { id: xm; anchors.fill: parent; hoverEnabled: true; onClicked: np.close() } }
 
         // Ondas: tres anillos que crecen y se apagan desde el centro
         Item {
@@ -54,35 +56,44 @@ Item {
                     SequentialAnimation on p { running: np.open && !Theme.reduced && np.st !== "hecho"; loops: 1; PauseAnimation { duration: index * 850 } NumberAnimation { from: 0; to: 1; duration: 3400; loops: Animation.Infinite; easing.type: Easing.OutSine } }
                 }
             }
+            // Las ondas se pierden por abajo en vez de cortarse en una línea
+            Rectangle { visible: card.t >= 1; y: parent.height - height; width: parent.width; height: 64      // en el fundido se notaría la doble capa
+                        gradient: Gradient { GradientStop { position: 0; color: Theme.off(Theme.popupFill) } GradientStop { position: 1; color: Theme.popupFill } } }
             Rectangle { x: radar.cx - 32; y: radar.cy - 32; width: 64; height: 64; radius: 32; color: Theme.accent
                         Icon { anchors.centerIn: parent; name: "nearby-share-symbolic"; size: 34; color: "white" } }
             Text { x: 0; y: radar.cy + 42; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: Nearby.alias; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 }
             // Equipos en arco alrededor
             Repeater {
-                model: Nearby.devices
+                model: kDev.model
                 Item {
                     id: dv
-                    required property var modelData
-                    required property int index
-                    readonly property int n: Math.min(6, Nearby.devices.length)
-                    readonly property real ang: Math.PI * (n === 1 ? 0.5 : 0.5 - span / 2 + span * (index % 6) / (n - 1))
+                    required property string k
+                    required property bool out
+                    readonly property var modelData: kDev.map[k] || ({})
+                    readonly property int n: Math.min(6, np.devs.length)
+                    readonly property int slot: np.devs.findIndex(d => String(d.id) === k)
                     readonly property real span: n < 3 ? 0.40 : n === 3 ? 0.62 : 0.82
+                    // Al llegar o irse otro equipo, se corre por el arco hasta su sitio nuevo
+                    property real ang: Math.PI / 2
+                    property bool settled: false
+                    Binding on ang { when: dv.slot >= 0 && !dv.out; value: Math.PI * (dv.n < 2 ? 0.5 : 0.5 - dv.span / 2 + dv.span * dv.slot / (dv.n - 1)); restoreMode: Binding.RestoreNone }
+                    Behavior on ang { enabled: dv.settled; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
                     readonly property bool me: Nearby.outgoing.id === modelData.id
                     readonly property string s: me ? np.st : ""
                     readonly property real prog: me ? (Nearby.outgoing.progress || 0) : 0
-                    visible: index < 6
                     width: 96; height: 92; x: radar.cx - Math.cos(ang) * 172 - 48; y: radar.cy - Math.sin(ang) * 158 - 34
-                    opacity: np.sending && !me ? 0.35 : 1
+                    opacity: out ? 0 : np.sending && !me ? 0.35 : 1
                     Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
-                    scale: 0; Component.onCompleted: scale = 1
+                    property real pop: 0
+                    scale: out ? 0.6 : pop; Component.onCompleted: { pop = 1; Qt.callLater(() => { if (dv) dv.settled = true }) }
                     Behavior on scale { NumberAnimation { duration: Theme.tSlower; easing: Theme.springBouncy } }
                     Item {
                         id: bub; width: 58; height: 58; anchors.horizontalCenter: parent.horizontalCenter
                         Rectangle { anchors.fill: parent; anchors.margins: 4; radius: 24; color: dv.s === "hecho" ? Theme.green : dm.pressed ? Theme.fillHover : Theme.tone("#48484C", "#D9DADF"); Behavior on color { ColorAnimation { duration: Theme.tBase } }
-                                    Icon { anchors.centerIn: parent; size: 26; color: dv.s === "hecho" ? "white" : Theme.textPrimary
+                                    IconFade { anchors.centerIn: parent; size: 26; color: dv.s === "hecho" ? "white" : Theme.textPrimary
                                            name: dv.s === "hecho" ? "object-select-symbolic" : dv.modelData.type === "mobile" ? "phone-fill-symbolic" : dv.modelData.type === "laptop" ? "laptop-fill-symbolic" : "computer-symbolic" } }
                         Canvas {
-                            id: ring; anchors.fill: parent; visible: dv.s === "enviando" || dv.s === "esperando" || dv.s === "hecho"
+                            id: ring; anchors.fill: parent; opacity: dv.s === "enviando" || dv.s === "esperando" || dv.s === "hecho" ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
                             property real p: dv.s === "hecho" ? 1 : dv.prog; property real spin: 0
                             Behavior on p { NumberAnimation { duration: Theme.tBase } }
                             NumberAnimation on spin { running: dv.s === "esperando"; from: 0; to: Math.PI * 2; duration: 1100; loops: Animation.Infinite }
@@ -101,7 +112,9 @@ Item {
                 }
             }
         }
-        Text { x: 40; width: parent.width - 80; anchors.bottom: parent.bottom; anchors.bottomMargin: 20; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11
-               text: Nearby.devices.length === 0 ? qsTr("Buscando equipos… Activa la recepción en el otro equipo BC OS o abre LocalSend en el móvil.") : qsTr("Pulsa el equipo al que quieres enviarlo.") }
+        component Foot: Text { property bool on; x: 40; width: parent.width - 80; anchors.bottom: parent.bottom; anchors.bottomMargin: 20; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11
+                               opacity: on ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } } }
+        Foot { on: np.devs.length === 0; text: qsTr("Buscando equipos… Activa la recepción en el otro equipo BC OS o abre LocalSend en el móvil.") }
+        Foot { on: np.devs.length > 0; text: qsTr("Pulsa el equipo al que quieres enviarlo.") }
     }
 }
