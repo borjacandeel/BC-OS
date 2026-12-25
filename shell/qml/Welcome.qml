@@ -12,6 +12,11 @@ Item {
     function wash(a) { return Theme.lightUi ? Qt.rgba(0, 0, 0, a * 0.7) : Qt.rgba(1, 1, 1, a) }
     property int step: 0
     readonly property int steps: 4
+    // Paso dibujado: el de antes sale hacia un lado y el nuevo entra por el otro (antes se veían los dos encimados)
+    property int drawn: 0
+    onStepChanged: if (visible && opacity > 0.5) { const d = step > drawn ? 1 : -1; pageSw.run(d); headSw.run(d) } else drawn = step
+    Swap { id: pageSw; target: body; shift: 36; onSwap: root.drawn = root.step }
+    Swap { id: headSw; target: head; shift: 18; onSwap: root.drawn = root.step }
     signal finished()
     readonly property string wallDir: "/usr/share/bc/wallpapers/"
     readonly property var wallpapers: [
@@ -56,9 +61,10 @@ Item {
         property bool sel: false
         signal clicked()
         height: 34; width: chipT.implicitWidth + 32; radius: 17
-        color: sel ? Theme.accent : root.wash(0.1)
+        color: sel ? (chm.pressed ? Theme.accentSelected : Theme.accent) : root.wash(chm.pressed ? 0.24 : chm.containsMouse ? 0.17 : 0.1)
+        Behavior on color { ColorAnimation { duration: Theme.tFast } }
         Text { id: chipT; anchors.centerIn: parent; text: parent.text; color: parent.sel ? "white" : root.ink; font.family: Theme.fontFamily; font.pixelSize: 14 }
-        MouseArea { anchors.fill: parent; onClicked: parent.clicked() }
+        MouseArea { id: chm; anchors.fill: parent; hoverEnabled: true; onClicked: parent.clicked() }
         KeyFocus { name: parent.text; onPress: parent.clicked() }
     }
     component Card: Rectangle {
@@ -70,16 +76,16 @@ Item {
         default property alias preview: pv.data
         signal clicked()
         width: 230; height: 270; radius: 16
-        color: root.wash(sel ? 0.12 : 0.06)
-        border.width: sel ? 2 : 1; border.color: sel ? Theme.accent : Theme.hairline
+        color: root.wash(cam.pressed ? 0.16 : sel ? 0.12 : cam.containsMouse ? 0.10 : 0.06)
+        border.width: 1; border.color: Theme.hairline
         Behavior on color { ColorAnimation { duration: Theme.tFast } }
-        scale: hov.containsMouse ? 1.025 : 1
-        Behavior on scale { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
-        HoverHandler { id: hov }
+        property real t: sel ? 1 : 0            // elegida: el borde de color y la marca se funden
+        Behavior on t { NumberAnimation { duration: Theme.tFast } }
+        Rectangle { anchors.fill: parent; radius: parent.radius; color: "transparent"; border.width: 2; border.color: Theme.accent; opacity: cardRoot.t; visible: opacity > 0 }
         KeyFocus { role: Accessible.RadioButton; on: cardRoot.sel; name: cardRoot.title; onPress: cardRoot.clicked() }
         Item { id: pv; x: 10; y: 10; width: parent.width - 20; height: 140; clip: true }
-        Rectangle { visible: cardRoot.sel; x: parent.width - 36; y: 18; width: 22; height: 22; radius: 11; color: Theme.accent
-                    Text { anchors.centerIn: parent; text: "✓"; color: Theme.white; font.pixelSize: 13 } }
+        Rectangle { opacity: cardRoot.t; visible: opacity > 0; scale: 0.6 + 0.4 * cardRoot.t; x: parent.width - 36; y: 18; width: 22; height: 22; radius: 11; color: Theme.accent
+                    Icon { anchors.centerIn: parent; name: "object-select-symbolic"; size: 14; color: "white" } }
         Row { x: 16; y: 162; spacing: 8
               Text { text: cardRoot.title; color: root.ink; font.family: Theme.fontFamily; font.pixelSize: 17; font.weight: Font.DemiBold }
               Rectangle { visible: cardRoot.badge !== ""; anchors.verticalCenter: parent.verticalCenter; width: bT.implicitWidth + 12; height: 18; radius: 9
@@ -87,7 +93,7 @@ Item {
                           Text { id: bT; anchors.centerIn: parent; text: cardRoot.badge; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 } } }
         Text { x: 16; y: 192; width: parent.width - 32; text: cardRoot.desc; wrapMode: Text.WordWrap
                color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 13 }
-        MouseArea { anchors.fill: parent; onClicked: cardRoot.clicked() }
+        MouseArea { id: cam; anchors.fill: parent; hoverEnabled: true; onClicked: cardRoot.clicked() }
     }
     // Maqueta de pantalla para las vistas previas
     component Mock: Rectangle {
@@ -146,8 +152,8 @@ Item {
         Row { anchors.horizontalCenter: parent.horizontalCenter; spacing: 8
               Brand { logoHeight: 14; anchors.verticalCenter: parent.verticalCenter; color: root.ink }
               Text { text: qsTr("¡Bienvenido a BC OS!"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 14 } }
-        Text { anchors.horizontalCenter: parent.horizontalCenter; color: root.ink; font.family: Theme.displayFor(32); font.pixelSize: 32; font.letterSpacing: Theme.track(32); font.weight: Font.DemiBold
-               text: root.step === 0 ? qsTr("¿Dónde está instalado BC OS?") : root.step === 1 ? qsTr("Elige cómo se ve tu escritorio") : (root.step === 2 ? qsTr("Elige tus colores y tu fondo") : qsTr("Elige cómo se organizan tus ventanas")) }
+        Text { id: head; anchors.horizontalCenter: parent.horizontalCenter; color: root.ink; font.family: Theme.displayFor(32); font.pixelSize: 32; font.letterSpacing: Theme.track(32); font.weight: Font.DemiBold
+               text: root.drawn === 0 ? qsTr("¿Dónde está instalado BC OS?") : root.drawn === 1 ? qsTr("Elige cómo se ve tu escritorio") : (root.drawn === 2 ? qsTr("Elige tus colores y tu fondo") : qsTr("Elige cómo se organizan tus ventanas")) }
         Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Puedes cambiarlo cuando quieras en Ajustes del Sistema."); color: Theme.textSecondary
                font.family: Theme.fontFamily; font.pixelSize: 14 }
     }
@@ -160,8 +166,7 @@ Item {
 
         // Paso 0: dónde se ejecuta (adapta el render: por software en VM, GPU y efectos en equipo físico)
         Column {
-            opacity: root.step === 0 ? 1 : 0; visible: opacity > 0
-            Behavior on opacity { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
+            visible: root.drawn === 0
             anchors.horizontalCenter: parent.horizontalCenter; spacing: 16
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter; spacing: 18
@@ -184,21 +189,21 @@ Item {
                            Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: parent.height / 2 + 34; width: 40; height: 6; radius: 3; color: "#3A4256" } } }
             }
             // En máquina virtual: resolución de la pantalla (se aplica ya y se recuerda en cada inicio)
-            Column {
-                visible: root.machine === "vm" && !root.fixedRes
-                anchors.horizontalCenter: parent.horizontalCenter; spacing: 8
+            Desplegable {
+                open: root.machine === "vm" && !root.fixedRes; cut: false
+                width: resRow.width; anchors.horizontalCenter: parent.horizontalCenter; spacing: 8
                 Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Resolución de la pantalla")
                        color: root.ink; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.DemiBold }
                 Row {
-                    anchors.horizontalCenter: parent.horizontalCenter; spacing: 8
+                    id: resRow; spacing: 8
                     Repeater {
                         model: ["auto", "1280x800", "1440x900", "1470x956", "1512x982", "1710x1112", "1920x1080", "2560x1440"]
                         Rectangle {
                             required property string modelData
                             readonly property bool on: root.resolution === modelData
                             width: rtxt.implicitWidth + 26; height: 30; radius: 15
-                            color: on ? Theme.accent : root.wash(rhov.containsMouse ? 0.16 : 0.1)
-                            border.width: on ? 0 : 1; border.color: root.wash(0.16)
+                            color: on ? Theme.accent : root.wash(rhov.pressed ? 0.24 : rhov.containsMouse ? 0.16 : 0.1)
+                            border.width: 1; border.color: on ? Theme.off(root.wash(0.16)) : root.wash(0.16)
                             Behavior on color { ColorAnimation { duration: Theme.tFast } }
                             readonly property var mac: ({ "1470x956": "Air 13″", "1512x982": "Pro 14″", "1710x1112": "Air 15″" })
                             Text { id: rtxt; anchors.centerIn: parent; text: modelData === "auto" ? qsTr("Automática") : (parent.mac[modelData] ? parent.mac[modelData] : modelData.replace("x", " × "))
@@ -217,10 +222,7 @@ Item {
 
         // Paso 1: estilo
         Row {
-            opacity: root.step === 1 ? 1 : 0; visible: opacity > 0
-            Behavior on opacity { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
-            scale: root.step === 1 ? 1 : 0.97
-            Behavior on scale { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
+            visible: root.drawn === 1
             anchors.horizontalCenter: parent.horizontalCenter; spacing: 18
             Card { title: qsTr("Windows"); badge: qsTr("Lo de siempre"); desc: qsTr("Barra de tareas abajo con menú Inicio y los atajos de siempre.")
                    sel: UiState.style === "win" && !root.dotfilesChosen; onClicked: root.pickStyle("win"); Mock { kind: "win" } }
@@ -231,7 +233,8 @@ Item {
         }
 
         Row {
-            visible: root.step === 1 && root.dotfilesChosen
+            opacity: root.drawn === 1 && root.dotfilesChosen ? 1 : 0; visible: opacity > 0 && root.drawn === 1
+            Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
             anchors.horizontalCenter: parent.horizontalCenter
             y: 282; spacing: 12
             Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Cierra la sesión y vuelve a entrar para usar Dotfiles."); color: Theme.textSecondary
@@ -243,10 +246,7 @@ Item {
 
         // Paso 1: colores y fondo
         Column {
-            opacity: root.step === 2 ? 1 : 0; visible: opacity > 0
-            Behavior on opacity { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
-            scale: root.step === 2 ? 1 : 0.97
-            Behavior on scale { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
+            visible: root.drawn === 2
             anchors.horizontalCenter: parent.horizontalCenter; spacing: 22
             // Aspecto: tres miniaturas como en Ajustes ▸ Aspecto de macOS
             Row {
@@ -256,24 +256,27 @@ Item {
                     Column {
                         required property var modelData
                         readonly property bool sel: Settings.appearance === modelData.v
+                        property real t: sel ? 1 : 0
+                        Behavior on t { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
                         spacing: 8
                         Rectangle {
+                            id: apB; readonly property real t: parent.t
                             width: 112; height: 72; radius: 12; color: "transparent"
-                            border.width: parent.sel ? 3 : 0; border.color: Theme.accent
+                            Rectangle { anchors.fill: parent; radius: parent.radius; color: "transparent"; border.width: 3; border.color: Theme.accent; opacity: apB.t; visible: opacity > 0 }
                             RoundGrad {
-                                anchors.fill: parent; anchors.margins: parent.parent.sel ? 5 : 0; radius: 8; clip: true
+                                anchors.fill: parent; anchors.margins: 5 * apB.t; radius: 12 - 4 * apB.t; clip: true
                                 from: modelData.v === "dark" ? "#27305A" : "#CFE3FA"; to: modelData.v === "dark" ? "#141A30" : "#8DB6E6"
                                 Rectangle { x: 8; y: 8; width: parent.width * 0.62; height: parent.height - 16; radius: 6; color: modelData.v === "dark" ? "#2C2C31" : "#FFFFFF"
                                     Row { x: 5; y: 5; spacing: 3; Repeater { model: [Theme.close, Theme.minimize, Theme.zoom]
                                           Rectangle { required property color modelData; width: 5; height: 5; radius: 2.5; color: modelData } } } }
                                 Item { visible: modelData.v === "auto"; x: parent.width / 2; width: parent.width / 2; height: parent.height; clip: true
-                                       Rectangle { x: -parent.x; width: parent.parent.width; height: parent.height
+                                       Rectangle { x: -parent.x; width: parent.parent.width; height: parent.height; radius: 12 - 4 * apB.t
                                                    gradient: Gradient { GradientStop { position: 0; color: "#27305A" } GradientStop { position: 1; color: "#141A30" } } }
                                        Rectangle { x: 8 - parent.x; y: 8; width: parent.parent.width * 0.62; height: parent.parent.height - 16; radius: 6; color: "#2C2C31" } }
                             }
                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Settings.appearance = modelData.v }
                         }
-                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.t; color: parent.sel ? root.ink : Theme.textSecondary
+                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.t; color: parent.sel ? root.ink : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tFast } }
                                font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: parent.sel ? Font.DemiBold : Font.Normal }
                     }
                 }
@@ -287,16 +290,20 @@ Item {
                         required property var modelData
                         readonly property bool sel: Settings.wallpaper === root.wallDir + modelData.f || (Settings.wallpaper === "" && modelData.f === "liquid-abismo.jpg")
                         spacing: 5
+                        property real t: sel ? 1 : 0
+                        Behavior on t { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
                         Rectangle {
+                            id: waB; readonly property real t: parent.t
                             width: 132; height: 80; radius: 10; color: "transparent"
-                            border.width: parent.sel ? 3 : 0; border.color: Theme.accent
-                            Rectangle { anchors.fill: parent; anchors.margins: parent.parent.sel ? 4 : 0; radius: parent.parent.sel ? 7 : 10; clip: true; color: "#0A1020"
-                                Image { anchors.fill: parent; property bool full: false; onStatusChanged: if (status === Image.Error && !full) full = true
-                                        source: root.step !== 2 ? "" : full ? "file://" + root.wallDir + modelData.f : "file://" + root.wallDir + "mini/" + modelData.f; fillMode: Image.PreserveAspectCrop
-                                        asynchronous: true; sourceSize.width: 280; smooth: true } }
+                            Rectangle { anchors.fill: parent; radius: parent.radius; color: "transparent"; border.width: 3; border.color: Theme.accent; opacity: waB.t; visible: opacity > 0 }
+                            Rectangle { anchors.fill: parent; anchors.margins: 4 * waB.t; radius: 10 - 3 * waB.t; color: Qt.rgba(0.04, 0.063, 0.125, 1 - wim.opacity)      // sin cerco oscuro detrás de la foto
+                                Image { id: wim; anchors.fill: parent; property bool full: false; onStatusChanged: if (status === Image.Error && !full) full = true
+                                        opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                                        source: root.drawn !== 2 && root.step !== 2 ? "" : "image://caratula/r10@132x80/" + encodeURIComponent(root.wallDir + (full ? "" : "mini/") + modelData.f)   // ya con las esquinas redondas
+                                        asynchronous: true; smooth: true } }
                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.pickWallpaper(modelData.f) }
                         }
-                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.n; color: parent.sel ? root.ink : Theme.textSecondary
+                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.n; color: parent.sel ? root.ink : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.tFast } }
                                font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: parent.sel ? Font.DemiBold : Font.Normal }
                     }
                 }
@@ -309,8 +316,10 @@ Item {
                       delegate: Rectangle {
                           required property string modelData
                           readonly property bool sel: AppConfig.accent.toLowerCase() === modelData.toLowerCase()
-                          width: 28; height: 28; radius: 14; color: "transparent"; border.width: sel ? 2 : 0; border.color: modelData
-                          Rectangle { anchors.centerIn: parent; width: parent.sel ? 20 : 26; height: width; radius: width / 2; color: modelData }
+                          property real t: sel ? 1 : 0; Behavior on t { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
+                          width: 28; height: 28; radius: 14; color: "transparent"
+                          Rectangle { anchors.fill: parent; radius: 14; color: "transparent"; border.width: 2; border.color: modelData; opacity: parent.t; visible: opacity > 0 }
+                          Rectangle { anchors.centerIn: parent; width: 26 - 6 * parent.t; height: width; radius: width / 2; color: modelData }
                           MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.pickAccent(modelData) }
                       }
                   } }
@@ -318,10 +327,7 @@ Item {
 
         // Paso 2: ventanas
         Column {
-            opacity: root.step === 3 ? 1 : 0; visible: opacity > 0
-            Behavior on opacity { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
-            scale: root.step === 3 ? 1 : 0.97
-            Behavior on scale { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
+            visible: root.drawn === 3
             anchors.horizontalCenter: parent.horizontalCenter; spacing: 22
             Row { anchors.horizontalCenter: parent.horizontalCenter; spacing: 18
                   Card { title: qsTr("Flotantes"); badge: qsTr("Como siempre"); desc: qsTr("Las ventanas se colocan y se mueven libremente.")
@@ -340,20 +346,20 @@ Item {
     // Pie
     Row {
         anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: root.height < 720 ? 22 : 56; spacing: 18
-        Rectangle { visible: root.step === 0; width: 90; height: 38; radius: 19; color: root.wash(0.1)
-                    Text { anchors.centerIn: parent; text: qsTr("Saltar"); color: root.ink; font.family: Theme.fontFamily; font.pixelSize: 14 }
-                    MouseArea { anchors.fill: parent; onClicked: root.finish() } }
-        Rectangle { visible: root.step > 0; width: 90; height: 38; radius: 19; color: root.wash(0.1)
-                    Text { anchors.centerIn: parent; text: qsTr("Atrás"); color: root.ink; font.family: Theme.fontFamily; font.pixelSize: 14 }
-                    MouseArea { anchors.fill: parent; onClicked: root.step-- } }
+        Rectangle { width: 90; height: 38; radius: 19; color: root.wash(bkM.pressed ? 0.24 : bkM.containsMouse ? 0.17 : 0.1); Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                    TextFade { anchors.centerIn: parent; text: root.step === 0 ? qsTr("Saltar") : qsTr("Atrás"); color: root.ink; font.family: Theme.fontFamily; font.pixelSize: 14 }
+                    MouseArea { id: bkM; anchors.fill: parent; hoverEnabled: true; onClicked: if (root.step === 0) root.finish(); else root.step-- } }
         Row { anchors.verticalCenter: parent.verticalCenter; spacing: 8
               Repeater { model: root.steps
                          delegate: Rectangle { required property int index; width: index === root.step ? 22 : 8; height: 8; radius: 4
                                                color: index === root.step ? Theme.accent : root.wash(0.3)
-                                               Behavior on width { NumberAnimation { duration: Theme.tFast } } } } }
-        Rectangle { width: root.step === root.steps - 1 ? 220 : 130; height: 38; radius: 19; color: Theme.accent
-                    Text { anchors.centerIn: parent; text: root.step === root.steps - 1 ? qsTr("Empezar a usar BC OS") : qsTr("Continuar"); color: Theme.white
+                                               Behavior on color { ColorAnimation { duration: Theme.tBase } }
+                                               Behavior on width { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } } } } }
+        Rectangle { width: root.step === root.steps - 1 ? 220 : 130; height: 38; radius: 19; color: nxM.pressed ? Theme.accentSelected : nxM.containsMouse ? Qt.lighter(Theme.accent, 1.12) : Theme.accent
+                    Behavior on width { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
+                    Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
+                    TextFade { anchors.centerIn: parent; text: root.step === root.steps - 1 ? qsTr("Empezar a usar BC OS") : qsTr("Continuar"); color: Theme.white
                            font.family: Theme.fontFamily; font.pixelSize: 14; font.weight: Font.DemiBold }
-                    MouseArea { anchors.fill: parent; onClicked: root.next() } }
+                    MouseArea { id: nxM; anchors.fill: parent; hoverEnabled: true; onClicked: root.next() } }
     }
 }

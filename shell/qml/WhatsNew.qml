@@ -50,9 +50,10 @@ Item {
             }
             Item { width: 1; height: 16 }
             Rectangle {
-                anchors.horizontalCenter: parent.horizontalCenter; width: 220; height: 34; radius: 17; color: cm.pressed ? Qt.darker(Theme.accent, 1.15) : Theme.accent
+                anchors.horizontalCenter: parent.horizontalCenter; width: 220; height: 34; radius: 17; color: cm.pressed ? Theme.accentSelected : cm.containsMouse ? Qt.lighter(Theme.accent, 1.12) : Theme.accent
+                Behavior on color { ColorAnimation { duration: Theme.d(Theme.durHover) } }
                 Text { anchors.centerIn: parent; text: qsTr("Continuar"); color: "white"; font.family: Theme.fontFamily; font.pixelSize: 14; font.weight: Font.Medium }
-                MouseArea { id: cm; anchors.fill: parent; onClicked: wn.closeRequested() }
+                MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; onClicked: wn.closeRequested() }
             }
         }
     }
