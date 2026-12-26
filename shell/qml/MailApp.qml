@@ -338,7 +338,7 @@ AppWindow {
     // ---- Lista -----------------------------------------------------------------------------------------------
     Item {
         id: listCol
-        x: win.sidebarWidth; width: Math.max(290, Math.min(380, (win.width - 2 * win.sh) * 0.28)); height: parent.height; opacity: win.lit; visible: win.lit > 0; enabled: !win.none
+        x: win.sidebarWidth; width: Math.round(Math.max(290, Math.min(380, (win.width - 2 * win.sh) * 0.28))); height: parent.height; opacity: win.lit; visible: win.lit > 0; enabled: !win.none
         Line { vertical: true; anchors.right: parent.right; y: -win.titlebarHeight; height: parent.height + win.titlebarHeight }
         Item {
             id: scope
@@ -503,7 +503,7 @@ AppWindow {
             MouseArea { id: ubM; anchors.fill: parent; anchors.margins: -9; onClicked: win.act("undoSend") } }
     }
     Rectangle { id: hud; property bool up: false; function say(t) { hudT.text = t; up = true; hudO.restart() } Timer { id: hudO; interval: 1900; onTriggered: hud.up = false }
-                anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 26; z: 800; width: hudT.implicitWidth + 36; height: 38; radius: 19; color: Theme.tone("#3A3A3E", "#2C2C2E"); opacity: up ? 1 : 0; visible: opacity > 0; scale: 0.92 + 0.08 * opacity; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
+                anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 26; z: 800; width: Math.ceil(hudT.implicitWidth) + 36; height: 38; radius: 19; color: Theme.tone("#3A3A3E", "#2C2C2E"); opacity: up ? 1 : 0; visible: opacity > 0; scale: 0.92 + 0.08 * opacity; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
                 T { id: hudT; anchors.centerIn: parent; color: "white"; font.weight: Font.Medium } }
     PopMenu { id: menu; edge: win.sh }
     AskSheet { id: ask; anchors.fill: parent; topInset: win.titlebarHeight }

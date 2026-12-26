@@ -4505,10 +4505,6 @@
         <translation>CPU</translation>
     </message>
     <message>
-        <source>% libre</source>
-        <translation>% free</translation>
-    </message>
-    <message>
         <source>Memoria</source>
         <translation>Memory</translation>
     </message>
@@ -4555,6 +4551,10 @@
     <message>
         <source>Guarda fotos en Imágenes</source>
         <translation>Save photos to Pictures</translation>
+    </message>
+    <message>
+        <source>%1 % libre</source>
+        <translation>%1% free</translation>
     </message>
 </context>
 <context>

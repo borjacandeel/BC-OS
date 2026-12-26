@@ -111,7 +111,7 @@ AppWindow {
             }
         }
         Rectangle {
-            anchors.bottom: parent.bottom; anchors.bottomMargin: 12; x: 12; width: nf.implicitWidth + 30; height: 26; radius: 8
+            anchors.bottom: parent.bottom; anchors.bottomMargin: 12; x: 12; width: Math.ceil(nf.implicitWidth) + 30; height: 26; radius: 8
             color: nfm.pressed ? Theme.fillHover : nfm.containsMouse ? Theme.tileFill : Theme.clear
             Behavior on color { ColorAnimation { duration: Theme.cFast } }
             Text { id: nf; anchors.centerIn: parent; text: "⊕  " + qsTr("Nota nueva"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }

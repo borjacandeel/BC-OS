@@ -76,7 +76,7 @@ Item {
         property real at: c.rep.average || 0; Behavior on at { enabled: c.live && c.visible; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
         y: Math.round(c.plotH * (1 - at / c.scale_)); width: c.width; opacity: c.week && at > 0 ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
         Row { clip: true; width: c.plotW; spacing: 4; Repeater { model: c.week ? Math.max(0, Math.ceil(c.plotW / 10)) : 0; Rectangle { width: 6; height: 1.5; color: avT.color } } }
-        Rectangle { x: c.plotW + 4; y: -8; width: avT.implicitWidth + 8; height: 16; color: Theme.cardBg
+        Rectangle { x: c.plotW + 4; y: -8; width: Math.ceil(avT.implicitWidth) + 8; height: 16; color: Theme.cardBg
                     Text { id: avT; x: 4; anchors.verticalCenter: parent.verticalCenter; text: qsTr("media"); color: Theme.tone(Theme.green, "#248A3D"); font.family: Theme.fontFamily; font.pixelSize: 11 } }
     }
     // Detalle de la barra que hay bajo el puntero

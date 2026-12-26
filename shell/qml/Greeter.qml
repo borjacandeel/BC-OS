@@ -134,7 +134,7 @@ Window {
         Rectangle {
             visible: Sessions.sessions.length > 1
             x: parent.width - width - 24; y: parent.height - height - 24
-            height: 26; width: sesT.implicitWidth + 34; radius: 13
+            height: 26; width: Math.ceil(sesT.implicitWidth) + 34; radius: 13
             Behavior on width { enabled: win.enter === 1; NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
             color: sesM.pressed ? Qt.rgba(1, 1, 1, 0.3) : sesM.containsMouse ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.12)
             Behavior on color { ColorAnimation { duration: Theme.cHover } }

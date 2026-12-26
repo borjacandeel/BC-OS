@@ -196,7 +196,7 @@ AppWindow {
         }
         Rectangle {
             id: prefBtn
-            x: 10; anchors.bottom: parent.bottom; anchors.bottomMargin: 8; width: pfT.implicitWidth + 40; height: 26; radius: 8; color: pfM.pressed ? Theme.fillPressed : pfM.containsMouse || prefs.open ? Theme.fillHover : Theme.off(Theme.fillHover)
+            x: 10; anchors.bottom: parent.bottom; anchors.bottomMargin: 8; width: Math.ceil(pfT.implicitWidth) + 40; height: 26; radius: 8; color: pfM.pressed ? Theme.fillPressed : pfM.containsMouse || prefs.open ? Theme.fillHover : Theme.off(Theme.fillHover)
             Behavior on color { ColorAnimation { duration: Theme.cPress } }
             Icon { x: 8; anchors.verticalCenter: parent.verticalCenter; name: "emblem-system-symbolic"; size: 14; color: Theme.textSecondary }
             T { id: pfT; x: 28; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Opciones"); color: Theme.textSecondary; font.weight: Font.Medium }
@@ -238,7 +238,7 @@ AppWindow {
     // ---- Lista ------------------------------------------------------------------------------------------------------
     Item {
         id: listCol
-        x: win.sidebarWidth; width: Math.max(240, Math.min(310, (win.width - 2 * win.sh) * 0.27)); height: parent.height
+        x: win.sidebarWidth; width: Math.round(Math.max(240, Math.min(310, (win.width - 2 * win.sh) * 0.27))); height: parent.height
         Line { vertical: true; anchors.right: parent.right; y: -win.titlebarHeight; height: parent.height + win.titlebarHeight }
         Item {
             id: listBox
@@ -344,7 +344,7 @@ AppWindow {
                         text: { const f = win.full, l = []; if (f.nick) l.push("«" + f.nick + "»"); if (f.job) l.push(f.job); if (f.dept) l.push(f.dept); if (f.org && !f.company) l.push(f.org); return l.join(" · ") } }
                 }
                 Row {
-                    anchors.horizontalCenter: parent.horizontalCenter; spacing: 10
+                    x: Math.round((parent.width - width) / 2); spacing: 10
                     Act { icon: "mail-unread-symbolic"; text: qsTr("correo"); data1: win.first("emails"); onClicked: win.pickOne("emails", this) }
                     Act { icon: "phone-symbolic"; text: qsTr("llamar"); data1: win.first("phones"); onClicked: win.pickOne("phones", this) }
                     Act { icon: "mark-location-symbolic"; text: qsTr("mapa"); data1: win.first("addresses"); onClicked: win.pickOne("addresses", this) }
@@ -399,8 +399,8 @@ AppWindow {
         property var data1: null
         readonly property bool can: !!data1
         signal clicked()
-        width: Math.min(74, (card.width - 30) / 4); height: 54; opacity: can ? 1 : 0.38; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
-        Rectangle { anchors.fill: parent; radius: 14; color: am.pressed ? Theme.fillPressed : am.containsMouse && ac.can ? Theme.tone(Qt.rgba(1, 1, 1, 0.16), "white") : Theme.tone(Qt.rgba(1, 1, 1, 0.1), Qt.rgba(1, 1, 1, 0.72)); Behavior on color { ColorAnimation { duration: Theme.cFast } } border.width: Theme.dark ? 0 : 0.5; border.color: Theme.hairline }
+        width: Math.min(74, Math.floor((card.width - 30) / 4)); height: 54; opacity: can ? 1 : 0.38; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+        Rectangle { anchors.fill: parent; radius: 14; color: am.pressed ? Theme.fillPressed : am.containsMouse && ac.can ? Theme.tone(Qt.rgba(1, 1, 1, 0.16), "white") : Theme.tone(Qt.rgba(1, 1, 1, 0.1), Qt.rgba(1, 1, 1, 0.72)); Behavior on color { ColorAnimation { duration: Theme.cFast } } border.width: Theme.dark ? 0 : 1; border.color: Theme.hairline }
         Icon { anchors.horizontalCenter: parent.horizontalCenter; y: 9; name: ac.icon; size: 19; color: ac.can ? Theme.accentText : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
         T { anchors.horizontalCenter: parent.horizontalCenter; y: 33; text: ac.text; font.pixelSize: 11; color: ac.can ? Theme.accentText : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
         scale: am.pressed && can ? 0.96 : 1; Behavior on scale { NumberAnimation { duration: Theme.tPress; easing.type: Easing.OutCubic } }

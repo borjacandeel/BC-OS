@@ -129,7 +129,7 @@ Item {
     WheelHandler { enabled: card.tall; onWheel: (e) => card.scroll(e.angleDelta.y > 0 ? -2 : 2) }
     readonly property var all: query.trim() === "" ? items
         : items.slice(0, 1).concat(hits.length ? [{ sep: true }].concat(hits) : [{ label: qsTr("Sin resultados"), disabled: true }])
-    width: Math.max(Math.round(230 * s), measure.width)
+    width: Math.max(Math.round(230 * s), Math.ceil(measure.width))
     height: col.height + pad * 2
     transformOrigin: Item.TopLeft
 

@@ -89,7 +89,7 @@ Item {
             component Card: Rectangle { width: col.width; radius: ap.px(16); color: Theme.tone(Qt.rgba(1, 1, 1, 0.08), Qt.rgba(1, 1, 1, 0.55)); border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.06), Qt.rgba(0, 0, 0, 0.05)) }
             component Pill: Rectangle {
                 property alias text: pt.text; signal clicked()
-                width: pt.implicitWidth + ap.px(24); height: ap.px(28); radius: height / 2; color: Qt.rgba(0.5, 0.5, 0.5, pm.pressed ? 0.42 : pm.containsMouse ? 0.3 : 0.2); Behavior on color { ColorAnimation { duration: Theme.cHover } }
+                width: Math.ceil(pt.implicitWidth) + ap.px(24); height: ap.px(28); radius: height / 2; color: Qt.rgba(0.5, 0.5, 0.5, pm.pressed ? 0.42 : pm.containsMouse ? 0.3 : 0.2); Behavior on color { ColorAnimation { duration: Theme.cHover } }
                 Text { id: pt; anchors.centerIn: parent; color: Theme.label; font.family: Theme.font; font.pixelSize: ap.px(12); font.weight: Font.Medium } MouseArea { id: pm; anchors.fill: parent; hoverEnabled: true; onClicked: parent.clicked() }
             }
             Component { id: big

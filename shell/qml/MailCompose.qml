@@ -229,7 +229,7 @@ AppWindow {
     PopMenu { id: menu; edge: win.sh }
     AskSheet { id: ask; anchors.fill: parent; topInset: win.titlebarHeight }
     Rectangle { id: hud; property bool up: false; function say(t) { hudT.text = t; up = true; hudO.restart() } Timer { id: hudO; interval: 1900; onTriggered: hud.up = false }
-                anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 24; z: 800; width: hudT.implicitWidth + 36; height: 36; radius: 18; color: Theme.tone("#3A3A3E", "#2C2C2E"); opacity: up ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } } T { id: hudT; anchors.centerIn: parent; color: "white"; font.weight: Font.Medium } }
+                anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 24; z: 800; width: Math.ceil(hudT.implicitWidth) + 36; height: 36; radius: 18; color: Theme.tone("#3A3A3E", "#2C2C2E"); opacity: up ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } } T { id: hudT; anchors.centerIn: parent; color: "white"; font.weight: Font.Medium } }
     Shortcut { sequence: "Ctrl+Shift+D"; onActivated: win.send() }
     Shortcut { sequence: "Ctrl+S"; onActivated: win.save(() => hud.say(qsTr("Guardado en Borradores"))) }
     Shortcut { sequence: "Ctrl+Shift+A"; onActivated: Mail.choose(win.token, false) }

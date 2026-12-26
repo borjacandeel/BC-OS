@@ -165,7 +165,7 @@ AppWindow {
                     width: 96; height: Theme.toolH
                     property real v: (win.target - 80) / 280; Behavior on v { enabled: !sizeM.drag; NumberAnimation { duration: Theme.tBase; easing.type: Easing.OutCubic } }
                     Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 4; radius: 2; color: Theme.toolFill; Rectangle { width: 9 + parent.parent.v * (parent.width - 18); height: 4; radius: 2; color: Theme.accent } }
-                    Rectangle { x: parent.v * (parent.width - width); anchors.verticalCenter: parent.verticalCenter; width: 18; height: 18; radius: 9; color: "white"; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.18) }
+                    Rectangle { x: Math.round(parent.v * (parent.width - width)); anchors.verticalCenter: parent.verticalCenter; width: 18; height: 18; radius: 9; color: "white"; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.18) }
                     MouseArea { id: sizeM; property bool drag: false; property real x0: 0; anchors.fill: parent; preventStealing: true; function put(x) { grid.resize(80 + 280 * Math.max(0, Math.min(1, (x - 9) / (width - 18)))) } onPressed: (m) => { x0 = m.x; put(m.x) } onPositionChanged: (m) => { if (Math.abs(m.x - x0) > 2) drag = true; put(m.x) } onReleased: drag = false; onCanceled: drag = false }
                     KeyFocus { name: qsTr("Tamaño de las miniaturas"); onPress: {} Keys.onLeftPressed: grid.zoom(0.85); Keys.onRightPressed: grid.zoom(1.18) }
                 }
@@ -410,7 +410,7 @@ AppWindow {
                         anchors.fill: parent; anchors.margins: win.fit ? 6 : 1; asynchronous: true; cache: true; smooth: c.px !== grid.wantPx || win.fit; fillMode: win.fit ? Image.PreserveAspectFit : Image.PreserveAspectCrop
                         sourceSize: Qt.size(c.px, c.px); source: c.px > 0 ? (c.stamp, Quick.mini(c.path, win.fit ? "encaja" : "recorta")) : ""
                     } }
-                    Rectangle { visible: c.video && opacity > 0; opacity: im.opacity; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 6; width: tt.implicitWidth + 24; height: 18; radius: 9; color: Qt.rgba(0, 0, 0, 0.55)
+                    Rectangle { visible: c.video && opacity > 0; opacity: im.opacity; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 6; width: Math.ceil(tt.implicitWidth) + 24; height: 18; radius: 9; color: Qt.rgba(0, 0, 0, 0.55)
                                 Icon { now: true; x: 6; anchors.verticalCenter: parent.verticalCenter; name: "media-playback-start-symbolic"; size: 9; color: "white" }
                                 Text { id: tt; x: 18; anchors.verticalCenter: parent.verticalCenter; text: c.time || qsTr("Vídeo"); color: "white"; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.DemiBold } }
                     Item {

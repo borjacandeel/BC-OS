@@ -134,7 +134,7 @@ Item {
             // Fondos con rayas o detalle: placa tenue detrás del título
             Rectangle { opacity: nc.plate; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
                         readonly property bool two: nc.rows.length === 0       // también detrás de «No hay notificaciones»
-                        x: -px(10); y: px(16); width: ncT.implicitWidth + px(22); height: two ? px(59) : px(32); radius: px(16)
+                        x: -px(10); y: px(16); width: Math.ceil(ncT.implicitWidth) + px(22); height: two ? px(59) : px(32); radius: px(16)
                         Behavior on height { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
                         color: nc.covered ? Theme.tone(Qt.rgba(0.13, 0.13, 0.14, 0.92), Qt.rgba(0.97, 0.97, 0.98, 0.94)) : nc.lightBg ? Qt.rgba(1, 1, 1, 0.55) : Qt.rgba(0, 0, 0, 0.34)
                         border.width: nc.covered ? 1 : 0; border.color: Theme.hairline }

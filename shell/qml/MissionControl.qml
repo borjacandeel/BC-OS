@@ -329,7 +329,7 @@ Item {
             Rectangle {
                 opacity: dma.containsMouse && !dma.drag.active && mc.t > 0.95 ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durHover) } }
                 anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.bottom; anchors.topMargin: px(10)
-                width: lbl.implicitWidth + px(20); height: px(24); radius: height / 2; color: Qt.rgba(0, 0, 0, 0.55)
+                width: Math.ceil(lbl.implicitWidth) + px(20); height: px(24); radius: height / 2; color: Qt.rgba(0, 0, 0, 0.55)
                 Text { id: lbl; anchors.centerIn: parent; text: modelData.title || AppMenus.nameFor(modelData.appId); color: "white"
                        font.family: Theme.font; font.pixelSize: px(12); elide: Text.ElideRight; width: Math.min(implicitWidth, px(300)) }
             }

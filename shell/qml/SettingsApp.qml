@@ -214,7 +214,7 @@ AppWindow {
             return m }
         TextFade { id: r2l; x: Theme.gg ? 10 : 14; anchors.verticalCenter: parent.verticalCenter; text: parent.label; font.family: Theme.fontFamily; font.pixelSize: Theme.gg ? 13 : 15
                 width: Math.min(implicitWidth, Math.max(60, r2.free - x)); height: implicitHeight; align: Text.AlignLeft; wrap: Text.Wrap; lines: 2; elide: Text.ElideRight }
-        TextFade { id: r2v; width: Math.min(implicitWidth, r2.width * 0.6); height: implicitHeight; align: Text.AlignRight; elide: Text.ElideMiddle; font.family: Theme.fontFamily; font.pixelSize: Theme.gg ? 13 : 15; anchors.right: parent.right; anchors.rightMargin: Theme.gg ? 10 : 14; anchors.verticalCenter: parent.verticalCenter
+        TextFade { id: r2v; width: Math.min(implicitWidth, Math.round(r2.width * 0.6)); height: implicitHeight; align: Text.AlignRight; elide: Text.ElideMiddle; font.family: Theme.fontFamily; font.pixelSize: Theme.gg ? 13 : 15; anchors.right: parent.right; anchors.rightMargin: Theme.gg ? 10 : 14; anchors.verticalCenter: parent.verticalCenter
                 text: parent.value; color: Theme.textSecondary }
     }
     // Deslizador como el de macOS 27: pista fina y tirador en cápsula blanca con sombra
@@ -245,7 +245,7 @@ AppWindow {
         Rectangle { id: gtr; anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 4; radius: 2
                     color: Theme.tone(Qt.rgba(1, 1, 1, 0.16), Qt.rgba(0, 0, 0, 0.10))
             Rectangle { width: gs.at * parent.width; height: parent.height; radius: 2; color: Theme.accent } }
-        Rectangle { x: gs.at * (gs.width - width); anchors.verticalCenter: parent.verticalCenter
+        Rectangle { x: Math.round(gs.at * (gs.width - width)); anchors.verticalCenter: parent.verticalCenter
                     width: 22; height: 16; radius: 8; color: "white"; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.12)
                     Rectangle { z: -1; x: 0; y: 1; width: parent.width; height: parent.height; radius: 8; color: Qt.rgba(0, 0, 0, 0.12) } }
         MouseArea { anchors.fill: parent; anchors.margins: -6
@@ -272,7 +272,7 @@ AppWindow {
         Row { id: pbR; anchors.right: pbC.left; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter; spacing: 8
               Rectangle { visible: pb.dots.length > 0; anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; radius: 8; color: pb.dots[Math.max(0, pb.current)] || "transparent"
                           border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.24), Qt.rgba(0, 0, 0, 0.16)) }      // sin filo, el blanco (y el negro en oscuro) no se veía
-              TextFade { anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, Math.max(80, (pb.parent ? pb.parent.width : 600) * 0.6 - 28)); height: implicitHeight; wrap: Text.Wrap; lines: 2; elide: Text.ElideRight; align: Text.AlignRight
+              TextFade { anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, Math.round(Math.max(80, (pb.parent ? pb.parent.width : 600) * 0.6 - 28))); height: implicitHeight; wrap: Text.Wrap; lines: 2; elide: Text.ElideRight; align: Text.AlignRight
                      text: pb.current >= 0 && pb.current < pb.options.length ? pb.options[pb.current] : pb.placeholder
                      color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 } }
         Rectangle { id: pbC; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20; radius: 10
@@ -366,7 +366,7 @@ AppWindow {
         id: sb
         property string text
         signal clicked()
-        width: sbT.now.implicitWidth + 22; height: 24; radius: 6
+        width: Math.ceil(sbT.now.implicitWidth) + 22; height: 24; radius: 6
         Behavior on width { enabled: sb.live; NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutQuad } }
         property bool live: false; Component.onCompleted: Qt.callLater(() => { live = true })
         color: sbM.pressed ? Theme.fillPressed : Theme.tone(Qt.rgba(1, 1, 1, sbM.containsMouse ? 0.17 : 0.12), (sbM.containsMouse ? "#F4F4F6" : "white"))
@@ -398,11 +398,11 @@ AppWindow {
                 Rectangle { required property int index; x: parent.width / 2 - width / 2; y: 0; width: 4.2 * st.k; height: 5 * st.k; radius: width / 2
                             color: "transparent"; border.width: 1.1 * st.k; border.color: st.m.c || "white"
                             transform: Rotation { origin.x: 2.1 * st.k; origin.y: 7 * st.k; angle: index * 45 } } } }
-        Rectangle { visible: st.m.g === "reloj"; anchors.centerIn: parent; width: 13 * st.k; height: width; radius: width / 2
+        Rectangle { visible: st.m.g === "reloj"; anchors.centerIn: parent; width: Math.round(13 * st.k); height: width; radius: width / 2
                     color: "transparent"; border.width: 1.4 * st.k; border.color: st.m.c || "white"
             Rectangle { x: 5.8 * st.k; y: 2.8 * st.k; width: 1.4 * st.k; height: 4.4 * st.k; radius: width / 2; color: st.m.c || "white" }
             Rectangle { x: 5.8 * st.k; y: 5.8 * st.k; width: 4 * st.k; height: 1.4 * st.k; radius: height / 2; color: st.m.c || "white" } }
-        Rectangle { visible: st.m.g === "dock"; anchors.centerIn: parent; width: 14 * st.k; height: 11 * st.k; radius: 2.5 * st.k
+        Rectangle { visible: st.m.g === "dock"; anchors.centerIn: parent; width: Math.round(14 * st.k); height: Math.round(11 * st.k); radius: 2.5 * st.k
                     color: "transparent"; border.width: 1.3 * st.k; border.color: st.m.c || "white"
             Rectangle { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 2.3 * st.k
                         width: 9 * st.k; height: 2.4 * st.k; radius: 1 * st.k; color: st.m.c || "white" } }

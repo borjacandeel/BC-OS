@@ -40,7 +40,7 @@ Rectangle {
                 id: seg
                 required property var modelData
                 required property int index
-                readonly property real natural: Math.max(s.minSeg, modelData.icon ? 38 : t.implicitWidth + 28)
+                readonly property real natural: Math.ceil(Math.max(s.minSeg, modelData.icon ? 38 : t.implicitWidth + 28))
                 width: s.equal ? s.widest : natural; height: row.height
                 Text { id: t; visible: !seg.modelData.icon; anchors.centerIn: parent; text: seg.modelData.t || ""; color: s.ink
                        font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Medium; opacity: ma.pressed ? 0.6 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }

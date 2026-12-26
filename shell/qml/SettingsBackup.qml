@@ -153,7 +153,7 @@ Column {
                 } }
             Row { anchors.right: parent.right; spacing: 8
                   SettingsApp.SmallBtn { text: qsTr("Cancelar"); onClicked: bkP.wipe = null }
-                  Rectangle { opacity: bkP.keyOk ? 1 : 0.4; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } width: wpT.implicitWidth + 22; height: 24; radius: 6; color: wpM.pressed ? Qt.darker(Theme.red, 1.2) : Theme.red; Behavior on color { ColorAnimation { duration: Theme.cPress } }
+                  Rectangle { opacity: bkP.keyOk ? 1 : 0.4; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } width: Math.ceil(wpT.implicitWidth) + 22; height: 24; radius: 6; color: wpM.pressed ? Qt.darker(Theme.red, 1.2) : Theme.red; Behavior on color { ColorAnimation { duration: Theme.cPress } }
                               Text { id: wpT; anchors.centerIn: parent; text: qsTr("Borrar el disco"); color: "white"; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium }
                               MouseArea { id: wpM; anchors.fill: parent; enabled: bkP.keyOk; onClicked: bkP.wipeNow() }
                               KeyFocus { name: wpT.text; enabled: bkP.keyOk; onPress: bkP.wipeNow() } } }

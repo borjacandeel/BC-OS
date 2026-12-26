@@ -242,11 +242,11 @@ Item {
         wid: "app"; order: 1
         readonly property var info: WidgetHost.widgets.length > 0 ? WidgetHost.widgets[0] : {
             title: qsTr("Uso del equipo"), icon: "power-profile-performance-symbolic",
-            rows: [ { label: qsTr("CPU"), detail: Monitor.cpu.toFixed(0) + " %", value: Monitor.cpu / 100, hasValue: true, right: (100 - Monitor.cpu).toFixed(0) + qsTr("% libre") },
+            rows: [ { label: qsTr("CPU"), detail: Monitor.cpu.toFixed(0) + " %", value: Monitor.cpu / 100, hasValue: true, right: qsTr("%1 % libre").arg((100 - Monitor.cpu).toFixed(0)) },
                     { label: qsTr("Memoria"), detail: Theme.dec(Monitor.memUsed / 1073741824, 1) + " GB", value: Monitor.memTotal > 0 ? Monitor.memUsed / Monitor.memTotal : 0, hasValue: true,
-                      right: Monitor.memTotal > 0 ? (100 - 100 * Monitor.memUsed / Monitor.memTotal).toFixed(0) + qsTr("% libre") : "" },
+                      right: Monitor.memTotal > 0 ? qsTr("%1 % libre").arg((100 - 100 * Monitor.memUsed / Monitor.memTotal).toFixed(0)) : "" },
                     { label: qsTr("Disco"), detail: (Monitor.diskUsed / 1073741824).toFixed(0) + " GB", value: Monitor.diskTotal > 0 ? Monitor.diskUsed / Monitor.diskTotal : 0, hasValue: true,
-                      right: Monitor.diskTotal > 0 ? (100 - 100 * Monitor.diskUsed / Monitor.diskTotal).toFixed(0) + qsTr("% libre") : "" } ] }
+                      right: Monitor.diskTotal > 0 ? qsTr("%1 % libre").arg((100 - 100 * Monitor.diskUsed / Monitor.diskTotal).toFixed(0)) : "" } ] }
         Row {
             x: root.px(Theme.widgetPad); y: root.px(20); spacing: root.px(8)
             Icon { name: "power-profile-performance-symbolic"; size: root.px(18); color: Theme.label; anchors.verticalCenter: parent.verticalCenter }
@@ -303,11 +303,11 @@ Item {
         TextFade {
             align: Text.AlignLeft
             readonly property int more: remW.list.length - remW.shown
-            property int last: 1
-            onMoreChanged: if (more > 0) last = more
+            property int kept: 1      // al irse, el último que hubo
+            onMoreChanged: if (more > 0) kept = more
             opacity: more > 0 ? 1 : 0; visible: opacity > 0; Behavior on opacity { enabled: remW.live; NumberAnimation { duration: Theme.tBase } }
             x: root.px(Theme.widgetPad) + root.px(32); y: remW.height - root.px(12) - height
-            text: qsTr("y %1 más").arg(last); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: root.px(12)
+            text: qsTr("y %1 más").arg(kept); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: root.px(12)
         }
         Column {
             x: root.px(Theme.widgetPad); y: root.px(remW.topY); width: parent.width - 2 * root.px(Theme.widgetPad)

@@ -230,7 +230,7 @@ AppWindow {
                     Text { width: parent.width; elide: Text.ElideRight; visible: win.sec === "albums"; text: win.alb ? win.alb.sub : ""; color: win.red; font.family: Theme.fontFamily; font.pixelSize: 17 }
                     Text { text: win.alb ? qsTr("%n canciones", "", win.alb.songs.length) : ""; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                     Item { width: 1; height: 8 }
-                    Rectangle { width: pt.implicitWidth + 52; height: 32; radius: 16; color: win.red; opacity: pb.pressed ? 0.8 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tPress } }
+                    Rectangle { width: Math.ceil(pt.implicitWidth) + 52; height: 32; radius: 16; color: win.red; opacity: pb.pressed ? 0.8 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tPress } }
                                 Icon { x: 16; anchors.verticalCenter: parent.verticalCenter; name: "media-playback-start-symbolic"; size: 16; color: "white" }
                                 Text { id: pt; x: 37; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Reproducir"); color: "white"; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.DemiBold }
                                 Accessible.role: Accessible.Button; Accessible.name: pt.text

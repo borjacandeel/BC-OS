@@ -284,7 +284,7 @@ AppWindow {
         }
         Rectangle {
             id: addList
-            x: 10; anchors.bottom: parent.bottom; anchors.bottomMargin: 8; width: alT.implicitWidth + 40; height: 26; radius: 8; color: alM.pressed ? Theme.fillPressed : alM.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover)
+            x: 10; anchors.bottom: parent.bottom; anchors.bottomMargin: 8; width: Math.ceil(alT.implicitWidth) + 40; height: 26; radius: 8; color: alM.pressed ? Theme.fillPressed : alM.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover)
             Behavior on color { ColorAnimation { duration: Theme.cPress } }
             Icon { x: 8; anchors.verticalCenter: parent.verticalCenter; name: "list-add-symbolic"; size: 14; color: Theme.textSecondary }
             T { id: alT; x: 28; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Añadir lista"); color: Theme.textSecondary; font.weight: Font.Medium }

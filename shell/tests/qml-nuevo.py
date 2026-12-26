@@ -82,11 +82,34 @@ for f in sorted((S / 'qml').glob('*.qml')):
             de = re.search(r'\bid: ' + o + r'\b', s); q = de and re.search(r'property \w+ ' + v + r': ([a-zA-Z_][^;\n]*)', bloque(s, de.start()))
             if not q or re.match(r'(true|false|null|undefined|qsTr)\b', q[1]) or re.search(r'(?<![\w.=!<>])(?:' + o + r'\.)?' + v + r' = ', fuera): continue
             mal.append(f'{f.name}: «{o}.{v}» lo cambia un Swap y está atado a «{q[1].split("//")[0].strip()}»: darle el valor al crear, no una atadura')
-# Una app no puede llamar a algo suyo como algo de AppWindow: lo tapa sin avisar y la ventana base deja de hacer lo suyo
-def nombres(t): return {next(x for x in m.groups() if x) for m in re.finditer(r'^    (?:(?:default |readonly |required )*property\s+[\w<>.]+\s+(\w+)|function\s+(\w+)|signal\s+(\w+))', t, re.M)}
-base = nombres((S / 'qml/AppWindow.qml').read_text())
-for f in sorted((S / 'qml').glob('*.qml')):
-    if re.search(r'^AppWindow \{', f.read_text(), re.M): mal += [f'{f.name}: «{n}» ya es de AppWindow: otro nombre' for n in sorted(nombres(f.read_text()) & base)]
+# Ni una app ni ninguna pieza puede llamar a algo suyo como algo del componente que usa: lo tapa sin avisar y el de dentro deja
+# de hacer lo suyo (el menú de Ayuda no crecía con lo encontrado: el panel le había puesto otro «all»)
+DECL = re.compile(r'(?:(?:default |readonly |required )*property\s+[\w<>.]+\s+(\w+)|function\s+(\w+)|signal\s+(\w+))')
+def propios(t, i):   # lo que declara el objeto cuya llave está en i, sin contar lo de sus hijos
+    fuera, n, k = [], 0, i
+    while k < len(t):
+        c = t[k]
+        if c in '"\'':
+            m = re.compile(c + r'(?:\\.|[^\\\n' + c + r'])*' + c).match(t, k)
+            if m: k = m.end(); continue
+        elif t.startswith('//', k): k = (t.find('\n', k) + 1 or len(t)) - 1; continue
+        if c in '{[(': n += 1; fuera.append(' ')
+        elif c in '}])':
+            n -= 1
+            if not n: break
+        elif n == 1: fuera.append(c)
+        k += 1
+    return {next(x for x in m.groups() if x) for m in DECL.finditer(''.join(fuera))}
+textos = {f.stem: f.read_text() for f in sorted((S / 'qml').glob('*.qml'))}
+raiz = {n: m for n, t in textos.items() if (m := re.search(r'^([A-Z][\w.]*) \{', t, re.M))}
+def tiene(n, visto=()):   # lo que declara el componente n y aquello en lo que se basa
+    m = raiz.get(n)
+    return set() if not m or n in visto else propios(textos[n], m.end() - 1) | tiene(m[1], (*visto, n))
+piezas = {n: tiene(n) for n in raiz}
+for n, t in textos.items():
+    for m in re.finditer(r'(?<![\w.])([A-Z]\w*) \{', t):
+        if m[1] in piezas and piezas[m[1]]:
+            mal += [f'{n}.qml:{t.count(chr(10), 0, m.start()) + 1}: «{x}» ya es de {m[1]}: otro nombre' for x in sorted(propios(t, m.end() - 1) & piezas[m[1]])]
 gen = os.environ.get('BC_QMLCACHEGEN')
 if gen:
     with tempfile.TemporaryDirectory() as t:

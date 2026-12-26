@@ -133,9 +133,9 @@ Column {
             label: qsTr("Temperatura de color"); value: ""
             Row {
                 anchors.right: parent.right; anchors.rightMargin: 13; anchors.verticalCenter: parent.verticalCenter; spacing: 10
-                SettingsApp.Label { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Menos cálida"); color: Theme.textSecondary; font.pixelSize: 11 }
+                SettingsApp.Label { anchors.verticalCenter: parent.verticalCenter; width: Math.ceil(implicitWidth); text: qsTr("Menos cálida"); color: Theme.textSecondary; font.pixelSize: 11 }
                 SettingsApp.GSlider { width: 160; value: (5500 - Settings.nightTemp) / 2800; onMoved: (v) => Settings.nightTemp = Math.round((5500 - v * 2800) / 50) * 50 }
-                SettingsApp.Label { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Más cálida"); color: Theme.textSecondary; font.pixelSize: 11 }
+                SettingsApp.Label { anchors.verticalCenter: parent.verticalCenter; width: Math.ceil(implicitWidth); text: qsTr("Más cálida"); color: Theme.textSecondary; font.pixelSize: 11 }
             }
         }
     }

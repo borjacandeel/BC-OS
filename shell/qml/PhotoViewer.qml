@@ -220,7 +220,7 @@ Item {
                 TB { icon: "photo-enhance-symbolic"; tip: qsTr("Mejorar"); onHit: edit.enhance() }
             }
             Rectangle {
-                width: okT.implicitWidth + 32; height: Theme.toolH; radius: height / 2; color: okM.pressed ? Qt.darker(Theme.accent, 1.15) : Theme.accent; Behavior on color { ColorAnimation { duration: Theme.cPress } } opacity: edit.ready && !edit.saving ? 1 : 0.6; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                width: Math.ceil(okT.implicitWidth) + 32; height: Theme.toolH; radius: height / 2; color: okM.pressed ? Qt.darker(Theme.accent, 1.15) : Theme.accent; Behavior on color { ColorAnimation { duration: Theme.cPress } } opacity: edit.ready && !edit.saving ? 1 : 0.6; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                 Text { id: okT; anchors.centerIn: parent; text: edit.saving ? qsTr("Guardando…") : qsTr("OK"); color: "white"; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.DemiBold }
                 MouseArea { id: okM; anchors.fill: parent; enabled: edit.ready && !edit.saving; onClicked: pv.stopEdit(true) }
                 KeyFocus { name: qsTr("OK"); onPress: pv.stopEdit(true) }

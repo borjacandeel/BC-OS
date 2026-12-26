@@ -151,7 +151,7 @@ Column {
                         id: is
                         required property var modelData
                         readonly property bool sel: Settings.iconStyle === modelData.v
-                        width: isT.implicitWidth; height: 52
+                        width: Math.ceil(isT.implicitWidth); height: 52
                         Rectangle { opacity: is.sel ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } anchors.horizontalCenter: parent.horizontalCenter; y: -4; width: 38; height: 38; radius: 12; color: "transparent"; border.width: 3; border.color: Theme.accent }
                         Image { anchors.horizontalCenter: parent.horizontalCenter; y: -2; width: 34; height: 34; sourceSize: Qt.size(34, 34); smooth: true; mipmap: true
                                 source: Quick.mini(":/BCShell/apps/system-file-manager.svg", is.modelData.v === "" ? "" : "" + AppConfig.accent) }
@@ -181,7 +181,7 @@ Column {
                         readonly property bool sel: Settings.widgetStyle === modelData.v
                         readonly property color sun: modelData.s || Qt.darker(Theme.accent, 1.5)
                         readonly property color cloud: modelData.n || Theme.accent
-                        width: wsT.implicitWidth; height: 52
+                        width: Math.ceil(wsT.implicitWidth); height: 52
                         Rectangle { opacity: ws.sel ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } anchors.horizontalCenter: parent.horizontalCenter; y: -4; width: 38; height: 38; radius: 12; color: "transparent"; border.width: 3; border.color: Theme.accent }
                         RoundGrad { anchors.horizontalCenter: parent.horizontalCenter; width: 30; height: 30; radius: 8; from: ws.modelData.a; to: ws.modelData.b
                             Rectangle { x: 14; y: 7; width: 9; height: 9; radius: 4.5; color: ws.sun }

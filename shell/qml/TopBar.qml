@@ -32,7 +32,7 @@ Rectangle {
         spacing: 0
         Item {
             id: logoBtn
-            width: brandLogo.implicitWidth + 24
+            width: Math.ceil(brandLogo.implicitWidth) + 24
             height: bar.height
             Rectangle { anchors.fill: parent; anchors.margins: 4; radius: 8; color: UiState.menu === "system" ? Qt.rgba(1, 1, 1, 0.18) : (logoMa.containsMouse ? Qt.rgba(1, 1, 1, 0.1) : "transparent") }
             Brand { id: brandLogo; logoHeight: 15; anchors.centerIn: parent }
@@ -40,7 +40,7 @@ Rectangle {
                         onClicked: UiState.openMenu("system", leftRow.x + logoBtn.x) }
         }
         Item {
-            width: appName.implicitWidth + 24
+            width: Math.ceil(appName.implicitWidth) + 24
             height: bar.height
             Text { id: appName; anchors.centerIn: parent; text: { Apps.count; return AppMenus.nameFor(UiState.frontApp) }
                    color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.DemiBold }
@@ -51,7 +51,7 @@ Rectangle {
                 id: mi
                 required property var modelData
                 required property int index
-                width: t.implicitWidth + 22
+                width: Math.ceil(t.implicitWidth) + 22
                 height: bar.height
                 Rectangle { anchors.fill: parent; anchors.margins: 4; radius: 8
                             color: UiState.menu === "m" + mi.index ? Qt.rgba(1, 1, 1, 0.18) : (ma.containsMouse ? Qt.rgba(1, 1, 1, 0.1) : "transparent") }

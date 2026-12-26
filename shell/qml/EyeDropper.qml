@@ -62,7 +62,7 @@ Window {
         // Código del color
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter; y: parent.height + 12
-            width: hx.implicitWidth + 16; height: 22; radius: 11; color: Qt.rgba(0.1, 0.1, 0.12, 0.85)
+            width: Math.ceil(hx.implicitWidth) + 16; height: 22; radius: 11; color: Qt.rgba(0.1, 0.1, 0.12, 0.85)
             Text { id: hx; anchors.centerIn: parent; text: ed.centerHex; color: "white"; font.family: Theme.fontMono; font.pixelSize: 12 }
         }
     }

@@ -126,7 +126,7 @@ Rectangle {
                          PushBtn { anchors.horizontalCenter: parent.horizontalCenter; visible: c.failed !== "falta"; text: qsTr("Reintentar"); onClicked: { c.failed = ""; Mail.want(c.mid) } } }
             }
             Rectangle {
-                visible: view.quoted && !view.quotes; width: vm.implicitWidth + 24; height: 24; radius: 12; color: vmM.pressed ? Theme.fillPressed : vmM.containsMouse ? Theme.fillHover : Theme.toolFill; Behavior on color { ColorAnimation { duration: Theme.cPress } }
+                visible: view.quoted && !view.quotes; width: Math.ceil(vm.implicitWidth) + 24; height: 24; radius: 12; color: vmM.pressed ? Theme.fillPressed : vmM.containsMouse ? Theme.fillHover : Theme.toolFill; Behavior on color { ColorAnimation { duration: Theme.cPress } }
                 T { id: vm; anchors.centerIn: parent; text: qsTr("Ver más"); font.pixelSize: 12; font.weight: Font.Medium; color: Theme.textSecondary }
                 MouseArea { id: vmM; anchors.fill: parent; hoverEnabled: true; onClicked: view.quotes = true }
                 KeyFocus { name: vm.text; onPress: view.quotes = true }

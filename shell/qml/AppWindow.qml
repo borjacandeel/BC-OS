@@ -11,7 +11,8 @@ Window {
     property alias cover: coverSlot.data        // contenido a ventana completa
     readonly property alias corner: frame.radius
     property real topLight: darkTop ? 0 : 1; Behavior on topLight { NumberAnimation { duration: Theme.tSlower; easing.type: Easing.InOutQuad } }
-    property bool darkTop: Theme.dark           // lo de arriba es oscuro (también en claro: editar una foto, «Reproduciendo»): brillo tenue
+    property bool darkTop: Theme.dark || allDark           // lo de arriba es oscuro (también en claro: editar una foto, «Reproduciendo»): brillo tenue
+    property bool allDark: false                // la ventana entera es oscura aunque el aspecto sea claro (Cámara, Copias): su filo también
     property bool dialog: false                 // «Abrir», «Guardar»: ni se minimiza ni se amplía (botones en gris, como en macOS)
     property bool covered: false                // con él a la vista, la barra solo deja el semáforo
     property int titlebarHeight: Theme.gg ? 52 : 44
@@ -201,10 +202,10 @@ Window {
         anchors.fill: parent
         anchors.margins: win.sh
         radius: Theme.radiusWindow
-        color: Theme.gg && !win.awake ? Theme.windowBgInactive : Theme.windowFill
+        color: win.allDark ? "#101218" : Theme.gg && !win.awake ? Theme.windowBgInactive : Theme.windowFill
         border.width: 1
         // Mezclado con el fondo: en Qt 6.12 el relleno no llega bajo el borde y uno translúcido dejaba ver el escritorio
-        border.color: Qt.tint(color, Theme.blend(Theme.gg ? Theme.tone(Qt.rgba(1, 1, 1, 0.14), Qt.rgba(0, 0, 0, 0.16)) : Theme.hairline, Theme.tone(Qt.rgba(1, 1, 1, 0.6), Qt.rgba(0, 0, 0, 0.55)), Theme.firm))
+        border.color: win.allDark ? Qt.tint(color, Theme.blend(Qt.rgba(1, 1, 1, 0.14), Qt.rgba(1, 1, 1, 0.6), Theme.firm)) : Qt.tint(color, Theme.blend(Theme.gg ? Theme.tone(Qt.rgba(1, 1, 1, 0.14), Qt.rgba(0, 0, 0, 0.16)) : Theme.hairline, Theme.tone(Qt.rgba(1, 1, 1, 0.6), Qt.rgba(0, 0, 0, 0.55)), Theme.firm))
         Behavior on color { ColorAnimation { duration: Theme.cHover } }
         clip: true
         // Por software se abre solo con fundido: escalar toda la ventana en cada fotograma cuesta mucha CPU

@@ -12,7 +12,7 @@ AppWindow {
     minimumHeight: 420 + 2 * sh
     title: qsTr("Cámara")
     edgeFade: false
-    darkTop: true
+    allDark: true
 
     readonly property bool live: Camera.state === "viva"
     readonly property bool rec: Camera.recording
@@ -210,7 +210,7 @@ AppWindow {
                     readonly property Item now: modeRep.count > win.modeAt && win.modeAt >= 0 ? modeRep.itemAt(win.modeAt) : null
                     height: parent.height; x: now ? Math.round(wheel.width / 2 - now.x - now.width / 2) : 0; Behavior on x { enabled: wheel.set; NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
                     Repeater { id: modeRep; model: win.modes
-                               Item { id: mi; required property var modelData; readonly property bool on: win.mode === modelData.k; width: mt.implicitWidth + 24; height: 28
+                               Item { id: mi; required property var modelData; readonly property bool on: win.mode === modelData.k; width: Math.ceil(mt.implicitWidth) + 24; height: 28
                                       T { id: mt; anchors.centerIn: parent; text: mi.modelData.t; font.weight: Font.DemiBold; color: mi.on ? "#FFD60A" : Qt.rgba(1, 1, 1, mm.containsMouse ? 1 : 0.82); Behavior on color { ColorAnimation { duration: Theme.cBase } } }
                                       MouseArea { id: mm; anchors.fill: parent; hoverEnabled: true; onClicked: win.setMode(mi.modelData.k) } KeyFocus { name: mi.modelData.t; on: mi.on; onPress: win.setMode(mi.modelData.k) } } }
                 }
@@ -291,7 +291,7 @@ AppWindow {
             property bool up: false
             function say(t) { hudT.text = t; up = true; hudOff.restart() }
             Timer { id: hudOff; interval: 2200; onTriggered: hud.up = false }
-            anchors.horizontalCenter: parent.horizontalCenter; y: 58; width: hudT.implicitWidth + 32; height: 34; radius: 17; color: Qt.rgba(0.12, 0.12, 0.13, 0.86); opacity: up ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
+            anchors.horizontalCenter: parent.horizontalCenter; y: 58; width: Math.ceil(hudT.implicitWidth) + 32; height: 34; radius: 17; color: Qt.rgba(0.12, 0.12, 0.13, 0.86); opacity: up ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
             T { id: hudT; anchors.centerIn: parent; font.weight: Font.Medium }
         }
     }

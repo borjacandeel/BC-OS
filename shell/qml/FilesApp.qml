@@ -681,7 +681,7 @@ AppWindow {
                     model: [ { all: true, t: qsTr("Todo Inicio") }, { all: false, t: qsTr("«%1»").arg(Files.path === Files.placePath("home") ? qsTr("Inicio") : Files.path.split("/").pop() || "/") } ]
                     Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
-                        width: st.implicitWidth + 16; height: 22; radius: 11; color: win.searchAll === modelData.all ? Theme.accent : Theme.tileFill
+                        width: Math.ceil(st.implicitWidth) + 16; height: 22; radius: 11; color: win.searchAll === modelData.all ? Theme.accent : Theme.tileFill
                         Behavior on color { ColorAnimation { duration: Theme.cFast } }
                         Text { id: st; anchors.centerIn: parent; text: modelData.t; color: win.searchAll === modelData.all ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.cPress } } font.family: Theme.fontFamily; font.pixelSize: 12 }
                         MouseArea { anchors.fill: parent; onClicked: { if (modelData.all) Quick.searchFiles(Files.filter); else win.recents = false; win.searchAll = modelData.all } }
@@ -1165,7 +1165,7 @@ AppWindow {
             Rectangle {
                 id: pane
                 visible: win.paneT > 0; opacity: win.paneT
-                x: area.width; y: area.y; width: Math.min(300, Math.max(220, body.width * 0.3)); height: area.height
+                x: area.width; y: area.y; width: Math.round(Math.min(300, Math.max(220, body.width * 0.3))); height: area.height
                 color: "transparent"
                 Line { vertical: true; height: parent.height }
                 Preview { anchors.fill: parent; anchors.margins: 16; anchors.leftMargin: 17; info: win.sel }

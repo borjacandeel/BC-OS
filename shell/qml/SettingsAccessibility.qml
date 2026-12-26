@@ -39,10 +39,10 @@ Column {
         }
         SettingsApp.Row2 { label: qsTr("Tamaño del puntero"); rowH: 46
                Row { anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; spacing: 8
-                     SettingsApp.Hint { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Normal") }
+                     SettingsApp.Hint { anchors.verticalCenter: parent.verticalCenter; width: Math.ceil(implicitWidth); text: qsTr("Normal") }
                      SettingsApp.GSlider { width: 190; ticks: ptr.sizes.length; value: { let b = 0; for (let i = 0; i < ptr.sizes.length; i++) if (ptr.sizes[i] <= Pointer.size) b = i; return b / (ptr.sizes.length - 1) }
                                onMoved: (v) => Pointer.size = ptr.sizes[Math.round(v * (ptr.sizes.length - 1))] }
-                     SettingsApp.Hint { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Grande") } } }
+                     SettingsApp.Hint { anchors.verticalCenter: parent.verticalCenter; width: Math.ceil(implicitWidth); text: qsTr("Grande") } } }
         SettingsApp.Row2 { label: qsTr("Color del contorno")
                SettingsApp.PopSel { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; options: ptr.inkNames; dots: ptr.inks; current: Math.max(0, ptr.inks.indexOf(Pointer.outline || "#FFFFFF")); onPicked: (i) => Pointer.outline = ptr.inks[i] } }
         SettingsApp.Row2 { label: qsTr("Color del relleno")

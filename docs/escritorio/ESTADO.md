@@ -447,6 +447,9 @@ el modo de una salida virtual).
 - **Listas con `currentIndex` ligado y un modelo de JavaScript que pasa de vacío a lleno:** Qt vuelve solo a la primera fila y la ligadura no se entera. En Vista previa se pone a mano (`thumbs.here()`). Caso `vista-lateral`.
 - **Centro de notificaciones** (`overDock`): si el Dock llega hasta su columna, acaba encima de él. Caso `notificaciones-dock`.
 - **`Theme.edge(…, k)`**: las filas altas se desvanecen más despacio al salir de la lista; si no, dejan un hueco.
+- **Bordes en puntos enteros:** un marco o una línea en medio punto sale borroso o con un lado más grueso. Posiciones proporcionales, `Math.round`; cajas a la medida de un texto, `Math.ceil(x.implicitWidth)`. Lo vigila `tests/medio.js`, que `abren.sh` mete en todos los casos («MEDIO PUNTO»). El Dock solo redondea quieto: al ampliarse daría saltitos.
+- **Nombres tapados:** si al usar un componente se declara una propiedad o función con un nombre que ya es suyo, lo tapa sin avisar y deja de hacer lo suyo. Pasó tres veces: `show` en la vista rápida de Copias (salía vacía), `all` en el menú de Ayuda (no crecía con los resultados) y `last` en un widget. Lo impide `qml-nuevo.py`.
+- **`AppWindow.allDark`:** ventana oscura entera también en tema claro (Cámara, Copias): su marco no lleva el filo blanco.
 - **Base de Arch al compilar** (`bc_base`): prueba varios servidores y comprueba la suma en cada uno; un mirror caído dejó una vez sin paquetes ARM. Prueba `base_de_otro_servidor`.
 
 ## Sin negro entre pantallas (2026-12-26)

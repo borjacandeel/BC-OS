@@ -151,7 +151,7 @@ AppWindow {
                 // Mientras llega la miniatura (o si no se puede leer), su hueco
                 Rectangle { anchors.centerIn: th; width: 118; height: 76; radius: 5; visible: opacity > 0; opacity: 1 - th.opacity
                             color: Theme.tone(Qt.rgba(1, 1, 1, 0.07), Qt.rgba(0, 0, 0, 0.05)) }
-                Rectangle { visible: opacity > 0; opacity: th.opacity; anchors.centerIn: th; width: th.paintedWidth + 8; height: th.paintedHeight + 8; radius: 6; color: "transparent"
+                Rectangle { visible: opacity > 0; opacity: th.opacity; anchors.centerIn: th; width: 2 * Math.round(th.paintedWidth / 2) + 8; height: 2 * Math.round(th.paintedHeight / 2) + 8; radius: 6; color: "transparent"
                             border.width: 3; border.color: win.index === cell.modelData ? Theme.accent : Theme.off(Theme.accent)
                             Behavior on border.color { ColorAnimation { duration: Theme.cFast } } }
                 Image { id: th; opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }

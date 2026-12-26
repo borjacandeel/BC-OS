@@ -55,8 +55,8 @@ Column {
             // Tirador
             Rectangle {
                 readonly property real a: cp.h * 2 * Math.PI
-                x: wheel.width / 2 + Math.cos(a) * cp.s * (wheel.width / 2 - 2) - width / 2
-                y: wheel.height / 2 - Math.sin(a) * cp.s * (wheel.height / 2 - 2) - height / 2
+                x: Math.round(wheel.width / 2 + Math.cos(a) * cp.s * (wheel.width / 2 - 2) - width / 2)
+                y: Math.round(wheel.height / 2 - Math.sin(a) * cp.s * (wheel.height / 2 - 2) - height / 2)
                 width: 16; height: 16; radius: 8; color: cp.value
                 border.width: 2.5; border.color: "white"
                 Rectangle { anchors.fill: parent; anchors.margins: -1; radius: width / 2; color: "transparent"; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.24) }
@@ -87,7 +87,7 @@ Column {
             border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.14)
         }
         Rectangle {
-            x: cp.v * (parent.width - width); anchors.verticalCenter: parent.verticalCenter
+            x: Math.round(cp.v * (parent.width - width)); anchors.verticalCenter: parent.verticalCenter
             width: 16; height: 16; radius: 8; color: "white"; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.2)
         }
         MouseArea {
@@ -116,7 +116,7 @@ Column {
     Row {
         spacing: 8
         Rectangle { width: 44; height: 24; radius: 6; color: cp.value; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.14) }
-        Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Hex"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
+        Text { anchors.verticalCenter: parent.verticalCenter; width: Math.ceil(implicitWidth); text: qsTr("Hex"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
         Rectangle {
             width: cp.width - 44 - 8 - 8 - 26 - 8 - 26; height: 24; radius: 6
             color: Theme.tone(Qt.rgba(1, 1, 1, 0.08), "white")

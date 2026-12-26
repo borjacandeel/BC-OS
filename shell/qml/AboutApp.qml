@@ -58,7 +58,7 @@ Item {
                 id: link
                 visible: ab.ours || !!ab.more.url
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: lt.implicitWidth + px(32); height: px(28); radius: height / 2
+                width: Math.ceil(lt.implicitWidth) + px(32); height: px(28); radius: height / 2
                 color: Theme.tone(Qt.rgba(1, 1, 1, lm.pressed ? 0.28 : lm.containsMouse ? 0.2 : 0.12), Qt.rgba(0, 0, 0, lm.pressed ? 0.18 : lm.containsMouse ? 0.12 : 0.07))
                 Behavior on color { ColorAnimation { duration: Theme.cHover } }
                 Text { id: lt; anchors.centerIn: parent; text: qsTr("Más información…"); color: Theme.label; font.family: Theme.font; font.pixelSize: px(13) }

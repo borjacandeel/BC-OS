@@ -25,7 +25,7 @@ Item {
     readonly property Item other: ld.item ? ld.item.side : null
     readonly property Item now: second && other ? other : ta      // el que se queda
     // El ancho es el del que se queda; el que se va puede asomar mientras se apaga
-    implicitWidth: now.implicitWidth
+    implicitWidth: Math.ceil(now.implicitWidth)      // entero: lo que va a su lado cae en puntos enteros
     implicitHeight: fold ? Math.round(now.implicitHeight * part) : now.implicitHeight
     property bool fold: false           // sin texto no ocupa alto, y el alto entra y sale con él (una segunda línea que no siempre está)
     property real part: text !== "" ? 1 : 0

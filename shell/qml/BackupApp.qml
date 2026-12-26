@@ -10,6 +10,7 @@ AppWindow {
     minimumWidth: 860 + 2 * sh; minimumHeight: 600 + 2 * sh
     title: qsTr("Copias de seguridad")
     edgeFade: false
+    allDark: true
 
     // ———— Dónde estamos: carpeta (dentro de la personal) y copia ————
     property string rel: ""
@@ -35,7 +36,7 @@ AppWindow {
     function join(n) { return rel === "" ? n : rel + "/" + n }
     function pick(n, mods) { if (mods & (Qt.ControlModifier | Qt.MetaModifier)) { const s = sel.slice(), i = s.indexOf(n); if (i >= 0) s.splice(i, 1); else s.push(n); sel = s } else sel = [n] }
     function say(t) { toast = t; toastT.restart() }
-    function open(it) { if (it.dir) enter(join(it.name)); else preview.show(it) }
+    function open(it) { if (it.dir) enter(join(it.name)); else preview.peek(it) }
     function restore() {
         if (id === "" || !sel.length || Backup.restoring) return
         const c = Backup.conflicts(id, rel, sel)
@@ -238,7 +239,7 @@ AppWindow {
             // Fecha de la que señala el puntero, o de la elegida
             Glassy {
                 readonly property int i: line.over >= 0 ? line.over : win.at
-                anchors.right: parent.right; anchors.rightMargin: 72; height: 24; radius: 12; width: tl.implicitWidth + 20
+                anchors.right: parent.right; anchors.rightMargin: 72; height: 24; radius: 12; width: Math.ceil(tl.implicitWidth) + 20
                 y: Math.max(0, Math.min(line.height - height, line.height - 10 - i * line.step - height / 2 + 1))
                 opacity: line.over >= 0 ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                 color: Qt.rgba(0.08, 0.09, 0.12, 0.92)
@@ -278,7 +279,7 @@ AppWindow {
             id: tip
             property string held: ""
             Connections { target: win; function onToastChanged() { if (win.toast !== "") tip.held = win.toast } }
-            anchors.horizontalCenter: parent.horizontalCenter; y: 62; height: 32; radius: 16; width: tt.implicitWidth + 32; color: Qt.rgba(0.08, 0.09, 0.12, 0.94)
+            anchors.horizontalCenter: parent.horizontalCenter; y: 62; height: 32; radius: 16; width: Math.ceil(tt.implicitWidth) + 32; color: Qt.rgba(0.08, 0.09, 0.12, 0.94)
             opacity: win.toast !== "" ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
             Text { id: tt; anchors.centerIn: parent; text: tip.held; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 13 }
         }
@@ -301,7 +302,7 @@ AppWindow {
     QuickLookCard {
         id: preview
         anchors.fill: parent; anchors.topMargin: -win.titlebarHeight; z: 60; visible: busy; topInset: 20
-        function show(it) { from = win.fromIcon.width > 0 ? win.fromIcon : Qt.rect(width / 2 - 24, height / 2 - 24, 48, 48); paths = [it.path]; index = 0; open = true }
+        function peek(it) { from = win.fromIcon.width > 0 ? win.fromIcon : Qt.rect(width / 2 - 24, height / 2 - 24, 48, 48); paths = [it.path]; index = 0; open = true }
         onCloseRequested: { open = false; keys.forceActiveFocus() }
     }
     Item {
@@ -315,7 +316,7 @@ AppWindow {
             const ctrl = e.modifiers & (Qt.ControlModifier | Qt.MetaModifier), cols = Math.max(1, Math.floor((deck.cw - 22) / 118))
             e.accepted = true
             if (e.key === Qt.Key_Escape) { if (preview.open) preview.open = false; else win.closeRequested() }
-            else if (e.key === Qt.Key_Space) { if (preview.open) preview.open = false; else { const i = cur(); if (i >= 0 && !shown[i].dir) preview.show(shown[i]) } }
+            else if (e.key === Qt.Key_Space) { if (preview.open) preview.open = false; else { const i = cur(); if (i >= 0 && !shown[i].dir) preview.peek(shown[i]) } }
             else if (e.key === Qt.Key_PageUp || (ctrl && e.key === Qt.Key_Up)) win.goTo(win.at + 1)
             else if (e.key === Qt.Key_PageDown || (ctrl && e.key === Qt.Key_Down)) win.goTo(win.at - 1)
             else if (e.key === Qt.Key_End) win.goTo(0)

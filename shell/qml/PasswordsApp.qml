@@ -177,7 +177,7 @@ AppWindow {
             }
             Rectangle {
                 id: prefBtn
-                x: 10; anchors.bottom: parent.bottom; anchors.bottomMargin: 8; width: pfT.implicitWidth + 40; height: 26; radius: 8; color: pfM.pressed ? Theme.fillPressed : pfM.containsMouse || prefs.open ? Theme.fillHover : Theme.off(Theme.fillHover)
+                x: 10; anchors.bottom: parent.bottom; anchors.bottomMargin: 8; width: Math.ceil(pfT.implicitWidth) + 40; height: 26; radius: 8; color: pfM.pressed ? Theme.fillPressed : pfM.containsMouse || prefs.open ? Theme.fillHover : Theme.off(Theme.fillHover)
                 Behavior on color { ColorAnimation { duration: Theme.cPress } }
                 Icon { x: 8; anchors.verticalCenter: parent.verticalCenter; name: "emblem-system-symbolic"; size: 14; color: Theme.textSecondary }
                 T { id: pfT; x: 28; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Opciones"); color: Theme.textSecondary; font.weight: Font.Medium }
@@ -189,7 +189,7 @@ AppWindow {
         // ---- Lista ------------------------------------------------------------------------------------------------
         Item {
             id: listCol
-            x: win.sidebarWidth; width: Math.max(248, Math.min(320, (win.width - 2 * win.sh) * 0.29)); height: parent.height
+            x: win.sidebarWidth; width: Math.round(Math.max(248, Math.min(320, (win.width - 2 * win.sh) * 0.29))); height: parent.height
             Line { vertical: true; anchors.right: parent.right; y: -win.titlebarHeight; height: parent.height + win.titlebarHeight }
             Item {
                 id: listBox

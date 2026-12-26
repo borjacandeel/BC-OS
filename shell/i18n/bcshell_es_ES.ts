@@ -4505,10 +4505,6 @@
         <translation type="unfinished">CPU</translation>
     </message>
     <message>
-        <source>% libre</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Memoria</source>
         <translation type="unfinished">Memoria</translation>
     </message>
@@ -4554,6 +4550,10 @@
     </message>
     <message>
         <source>Guarda fotos en Imágenes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 % libre</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

@@ -72,7 +72,7 @@ Item {
     property real userW: 0; property real userH: 0; property real userX: 0; property real userY: 0
     readonly property size gridSize: Qt.size(Math.round(Math.min(width * 0.8, 820)), Math.round(Math.min((height - topInset) * 0.86, 560)))
     readonly property size want: {
-        const maxW = width * 0.8, maxH = (height - topInset) * 0.86
+        const maxW = Math.round(width * 0.8), maxH = Math.round((height - topInset) * 0.86)
         if (grid) return gridSize
         if (media && info.w > 0) {
             const turned = rot % 180 !== 0, w = turned ? info.h : info.w, h = turned ? info.w : info.h
@@ -80,14 +80,14 @@ Item {
             // Las imágenes pequeñas no se amplían, pero la ventana no baja de un tamaño útil
             return Qt.size(Math.round(Math.max(Math.min(420, maxW), w * k + 16)), Math.round(Math.max(Math.min(260, maxH), h * k + barH + 8)))   // con el margen de 8 alrededor
         }
-        if (kind === "pdf") { const r = info.w > 0 ? info.h / info.w : 1.414, h = maxH; return Qt.size(Math.min(maxW, Math.max(420, (h - barH) / Math.min(r, 1.5) + 32)), h) }
+        if (kind === "pdf") { const r = info.w > 0 ? info.h / info.w : 1.414, h = maxH; return Qt.size(Math.min(maxW, Math.round(Math.max(420, (h - barH) / Math.min(r, 1.5) + 32))), h) }
         if (kind === "texto" || kind === "codigo") return Qt.size(Math.min(maxW, 680), Math.min(maxH, 760))
         return Qt.size(Math.min(maxW, 560), Math.min(maxH, 300))
     }
     property real goalW: full ? width : sized ? userW : want.width
     property real goalH: full ? height : sized ? userH : want.height
-    readonly property real goalX: (1 - fullT) * (moved ? userX : (width - goalW) / 2)
-    readonly property real goalY: (1 - fullT) * (moved ? userY : topInset + (height - topInset - goalH) / 2)
+    readonly property real goalX: (1 - fullT) * (moved ? userX : Math.round((width - goalW) / 2))
+    readonly property real goalY: (1 - fullT) * (moved ? userY : topInset + Math.round((height - topInset - goalH) / 2))
     // Al pasar a otro archivo la ventana cambia de tamaño con suavidad; al arrastrar, al instante
     Behavior on goalW { enabled: ql.t > 0.02 && !dragging; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
     Behavior on goalH { enabled: ql.t > 0.02 && !dragging; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
@@ -190,7 +190,7 @@ Item {
                         Spinner { anchors.centerIn: parent; visible: pg.status === Image.Loading; running: visible }
                     }
                 }
-                Rectangle { visible: ql.info.pages > 1; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 14; width: pn.implicitWidth + 18; height: 24; radius: 12; color: Qt.rgba(0, 0, 0, 0.55)
+                Rectangle { visible: ql.info.pages > 1; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 14; width: Math.ceil(pn.implicitWidth) + 18; height: 24; radius: 12; color: Qt.rgba(0, 0, 0, 0.55)
                             Text { id: pn; anchors.centerIn: parent; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 12
                                    text: qsTr("%1 de %2").arg(Math.max(1, pages.indexAt(10, pages.contentY + pages.height / 2) + 1)).arg(ql.info.pages || 0) } }
             }

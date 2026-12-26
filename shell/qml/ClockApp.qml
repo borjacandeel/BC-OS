@@ -145,8 +145,9 @@ AppWindow {
             Rectangle { x: parent.width / 2 - width / 2; y: parent.height * 0.08; width: Math.max(1, dial.size * 0.012); height: parent.height * 0.52; radius: width / 2
                         color: Theme.orange; antialiasing: true }
         }
-        Rectangle { anchors.centerIn: parent; width: dial.size * 0.07; height: width; radius: width / 2; color: Theme.orange
-                    border.width: dial.size * 0.015; border.color: dial.night ? "#1C1C1E" : Theme.paper }
+        // El eje: dos círculos de medidas pares y enteras (uno solo con borde salía cuadrado sin gráfica)
+        Rectangle { anchors.centerIn: parent; width: hub.width + 2 * Math.max(1, Math.round(dial.size * 0.015)); height: width; radius: width / 2; color: dial.night ? "#1C1C1E" : Theme.paper }
+        Rectangle { id: hub; anchors.centerIn: parent; width: 2 * Math.max(1, Math.round(dial.size * 0.02)); height: width; radius: width / 2; color: Theme.orange }
     }
 
     Item {

@@ -88,7 +88,7 @@ FocusScope {
                 height: row.height
                 Rectangle {
                     readonly property bool on: w.activeFocus && w.at === pt.index
-                    anchors.verticalCenter: parent.verticalCenter; width: tx.implicitWidth + 4; height: 18; radius: 4; color: on ? Theme.accent : Theme.off(Theme.accent)
+                    anchors.verticalCenter: parent.verticalCenter; width: Math.ceil(tx.implicitWidth) + 4; height: 18; radius: 4; color: on ? Theme.accent : Theme.off(Theme.accent)
                     Behavior on color { ColorAnimation { duration: Theme.cPress } }
                     TabularText { id: tx; anchors.centerIn: parent; text: w.show(pt.modelData); color: parent.on ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.cPress } } font.family: Theme.fontFamily; font.pixelSize: 13 }
                 }

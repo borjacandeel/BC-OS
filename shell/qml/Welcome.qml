@@ -60,7 +60,7 @@ Item {
         property string text
         property bool sel: false
         signal clicked()
-        height: 34; width: chipT.implicitWidth + 32; radius: 17
+        height: 34; width: Math.ceil(chipT.implicitWidth) + 32; radius: 17
         color: sel ? (chm.pressed ? Theme.accentSelected : Theme.accent) : root.wash(chm.pressed ? 0.24 : chm.containsMouse ? 0.17 : 0.1)
         Behavior on color { ColorAnimation { duration: Theme.cFast } }
         Text { id: chipT; anchors.centerIn: parent; text: parent.text; color: parent.sel ? "white" : root.ink; Behavior on color { ColorAnimation { duration: Theme.cPress } } font.family: Theme.fontFamily; font.pixelSize: 14 }
@@ -88,7 +88,7 @@ Item {
                     Icon { anchors.centerIn: parent; name: "object-select-symbolic"; size: 14; color: "white" } }
         Row { x: 16; y: 162; spacing: 8
               Text { text: cardRoot.title; color: root.ink; font.family: Theme.fontFamily; font.pixelSize: 17; font.weight: Font.DemiBold }
-              Rectangle { visible: cardRoot.badge !== ""; anchors.verticalCenter: parent.verticalCenter; width: bT.implicitWidth + 12; height: 18; radius: 9
+              Rectangle { visible: cardRoot.badge !== ""; anchors.verticalCenter: parent.verticalCenter; width: Math.ceil(bT.implicitWidth) + 12; height: 18; radius: 9
                           color: root.wash(0.14)
                           Text { id: bT; anchors.centerIn: parent; text: cardRoot.badge; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11 } } }
         Text { x: 16; y: 192; width: parent.width - 32; text: cardRoot.desc; wrapMode: Text.WordWrap
@@ -201,7 +201,7 @@ Item {
                         Rectangle {
                             required property string modelData
                             readonly property bool on: root.resolution === modelData
-                            width: rtxt.implicitWidth + 26; height: 30; radius: 15
+                            width: Math.ceil(rtxt.implicitWidth) + 26; height: 30; radius: 15
                             color: on ? Theme.accent : root.wash(rhov.pressed ? 0.24 : rhov.containsMouse ? 0.16 : 0.1)
                             border.width: 1; border.color: on ? Theme.off(root.wash(0.16)) : root.wash(0.16)
                             Behavior on color { ColorAnimation { duration: Theme.cFast } }
@@ -239,7 +239,7 @@ Item {
             y: 282; spacing: 12
             Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Cierra la sesión y vuelve a entrar para usar Dotfiles."); color: Theme.textSecondary
                    font.family: Theme.fontFamily; font.pixelSize: 14 }
-            Rectangle { height: 30; width: lo.implicitWidth + 28; radius: 15; color: Theme.accent
+            Rectangle { height: 30; width: Math.ceil(lo.implicitWidth) + 28; radius: 15; color: Theme.accent
                         Text { id: lo; anchors.centerIn: parent; text: qsTr("Cerrar sesión ahora"); color: Theme.white; font.family: Theme.fontFamily; font.pixelSize: 13 }
                         MouseArea { anchors.fill: parent; onClicked: { Settings.welcomed = true; root.finished(); UiState.openPower("logout") } } }
         }

@@ -1455,7 +1455,7 @@ LayerWindow {
                                     Item {
                                         required property var modelData
                                         readonly property bool on: gallery.act.indexOf(modelData.k) >= 0
-                                        width: (gallery.width - Theme.px(48) - 7 * Theme.px(14)) / 8; height: Theme.px(150)
+                                        width: Math.floor((gallery.width - Theme.px(48) - 7 * Theme.px(14)) / 8); height: Theme.px(150)
                                         Rectangle { anchors.fill: parent; radius: Theme.px(18); color: gam.pressed ? Theme.fillPressed : gam.containsMouse ? Theme.fillHover : Theme.fill; border.width: 1; border.color: Theme.separator
                                                     Behavior on color { ColorAnimation { duration: Theme.cHover } } }
                                         Rectangle { anchors.fill: parent; radius: Theme.px(18); color: "transparent"; border.width: 2; border.color: Theme.accent; opacity: parent.on ? 1 : 0; visible: opacity > 0
@@ -1576,18 +1576,17 @@ LayerWindow {
                 SlideIn { target: menu; dy: -6; duration: Theme.tFast; fade: false }
                 MenuPopup {
                     id: menu
-                    readonly property var all: UiState.menu === "system" ? AppMenus.systemItems
+                    readonly property var wanted: UiState.menu === "system" ? AppMenus.systemItems
                         : UiState.menu === "app" ? AppMenus.appMenu(UiState.frontApp)
                         : (UiState.menu.indexOf("m") === 0 ? (AppMenus.menusFor(UiState.frontApp)[parseInt(UiState.menu.substring(1))] || {items: []}).items : [])
                     property var keep: []
-                    readonly property bool opened: UiState.menu !== "" && all.length > 0
-                    onAllChanged: if (all.length) keep = all
+                    readonly property bool opened: UiState.menu !== "" && wanted.length > 0
+                    onWantedChanged: if (wanted.length) keep = wanted
                     items: keep
                     readonly property var menusNow: UiState.menu.indexOf("m") === 0 ? AppMenus.menusFor(UiState.frontApp) : null
                     onMenusNowChanged: if (menusNow) searchMenus = menusNow      // al cerrar conserva lo encontrado mientras se apaga
                     readonly property bool helpSearch: opened && keep.length > 0 && keep[0].search === true
                     Binding { target: UiState; property: "menuSearch"; value: menu.helpSearch }
-                    onHelpSearchChanged: if (helpSearch && AppConfig.demo === "ayuda") Qt.callLater(() => menu.query = "ventana")   // capturas
                     visible: opacity > 0
                     opacity: opened ? 1 : 0
                     Behavior on opacity { id: bh9; NumberAnimation { duration: Theme.d(bh9.targetValue === 1 ? Theme.durMenuOpen : Theme.durMenuClose) } }
@@ -1729,7 +1728,6 @@ LayerWindow {
         else if (d === "center") UiState.centerOpen = true
         else if (d === "pila") UiState.stackOpen = true
         else if (d === "mission") UiState.toggleMission()
-        else if (d === "ayuda") { const ms = AppMenus.menusFor(UiState.frontApp); UiState.openMenu("m" + (ms.length - 1), Theme.px(420)) }
         else if (d === "tile") UiState.tilePop = { x: 300, y: 90 }
         else if (d === "center-edit") { UiState.centerOpen = true; if (ccRef) ccRef.editing = true }
         else if (d === "notif") UiState.notifCenterOpen = true

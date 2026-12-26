@@ -368,7 +368,7 @@ Item {
                             id: chip
                             readonly property var modelData: parent.modelData
                             readonly property bool on: lp.pick === modelData.k
-                            width: ct.implicitWidth + px(20); height: px(26); radius: px(9)
+                            width: Math.ceil(ct.implicitWidth) + px(20); height: px(26); radius: px(9)
                             // La que asoma por el borde se desvanece (como macOS)
                             readonly property real over: parent.x + width - chipsFlick.contentX - chipsFlick.width + px(8)
                             opacity: over > 0 ? Math.max(0.25, 1 - over / Math.max(1, width)) : 1

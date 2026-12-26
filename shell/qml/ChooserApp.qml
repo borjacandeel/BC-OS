@@ -201,7 +201,7 @@ AppWindow {
                 color: pathMa.containsMouse || win.pathMenu ? Theme.tileFill : Theme.off(Theme.tileFill)
                 Behavior on color { ColorAnimation { duration: Theme.cFast } }
                 Icon { id: ptI; x: 8; anchors.verticalCenter: parent.verticalCenter; name: "folder"; size: 16; color: Theme.accent }
-                Text { id: ptT; x: 30; anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 190, Math.max(60, win.width - 2 * win.sh - win.sideW - 384)); elide: Text.ElideMiddle      // en ventanas estrechas cede sitio al buscador
+                Text { id: ptT; x: 30; anchors.verticalCenter: parent.verticalCenter; width: Math.min(Math.ceil(implicitWidth), 190, Math.max(60, win.width - 2 * win.sh - win.sideW - 384)); elide: Text.ElideMiddle      // en ventanas estrechas cede sitio al buscador
                        text: Files.crumbs.length ? (Files.crumbs[Files.crumbs.length - 1].name || qsTr("Inicio")) : "/"
                        color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 14; font.weight: Font.DemiBold }
                 Text { anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; text: "⌄"; color: Theme.textSecondary; font.pixelSize: 12 }
@@ -281,7 +281,7 @@ AppWindow {
                 width: parent.width; height: visible ? 46 : 0
                 Row {
                     anchors.centerIn: parent; spacing: 10
-                    Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Guardar como:"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
+                    Text { anchors.verticalCenter: parent.verticalCenter; width: Math.ceil(implicitWidth); text: qsTr("Guardar como:"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
                     Rectangle {
                         width: Math.min(320, main.width - 160); height: 26; radius: 6; color: Theme.tone(Qt.rgba(1, 1, 1, 0.08), "white")
                         border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.11), Qt.rgba(0, 0, 0, 0.12))

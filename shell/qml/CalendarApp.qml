@@ -251,7 +251,7 @@ AppWindow {
     titlebarContent: [
         ToolBtn { id: addBtn; x: win.sidebarWidth + 8; anchors.verticalCenter: parent.verticalCenter; icon: "list-add-symbolic"; onClicked: win.newNow() },
         Segmented {
-            x: win.sidebarWidth + (parent.width - win.sidebarWidth - width) / 2; anchors.verticalCenter: parent.verticalCenter
+            x: Math.round(win.sidebarWidth + (parent.width - win.sidebarWidth - width) / 2); anchors.verticalCenter: parent.verticalCenter
             minSeg: 68; current: win.view; onPicked: (k) => win.open(k)
             options: [ { k: "dia", t: qsTr("Día") }, { k: "semana", t: qsTr("Semana") }, { k: "mes", t: qsTr("Mes") }, { k: "ano", t: qsTr("Año") } ]
         },
@@ -808,7 +808,7 @@ AppWindow {
                         y: shownNow ? 6 + (win.today.getHours() + win.today.getMinutes() / 60) * tv.hh : -100; width: tv.width; visible: shownNow
                         Rectangle { x: tv.lw; width: parent.width - x; height: 1; color: win.todayRed; opacity: 0.45 }
                         Rectangle { x: tv.cx(nowLine.col); width: tv.cx(nowLine.col + 1) - x; height: 2; y: -0.5; color: win.todayRed }
-                        Rectangle { x: tv.lw - width; anchors.verticalCenter: parent.top; width: nt.implicitWidth + 10; height: 17; radius: 8.5; color: win.todayRed
+                        Rectangle { x: tv.lw - width; anchors.verticalCenter: parent.top; width: Math.ceil(nt.implicitWidth) + 10; height: 17; radius: 8.5; color: win.todayRed
                                     T { id: nt; anchors.centerIn: parent; text: Settings.clock24 ? win.two(win.today.getHours()) + ":" + win.two(win.today.getMinutes()) : (win.today.getHours() % 12 || 12) + ":" + win.two(win.today.getMinutes()); font.pixelSize: 11; font.weight: Font.DemiBold; color: "white" } }
                     }
                 }

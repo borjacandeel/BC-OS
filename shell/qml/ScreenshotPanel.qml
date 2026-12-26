@@ -48,7 +48,7 @@ Item {
         Rectangle {   // nombre al pasar el puntero, como macOS
             opacity: ma.containsMouse ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
             anchors.horizontalCenter: parent.horizontalCenter; y: -height - sp.px(8)
-            width: tt.implicitWidth + sp.px(16); height: sp.px(24); radius: sp.px(6); color: Theme.tone("#2A2A30", "#FFFFFF")
+            width: Math.ceil(tt.implicitWidth) + sp.px(16); height: sp.px(24); radius: sp.px(6); color: Theme.tone("#2A2A30", "#FFFFFF")
             border.width: 1; border.color: Theme.separator
             Text { id: tt; anchors.centerIn: parent; text: mb.tip; color: Theme.label; font.family: Theme.font; font.pixelSize: sp.px(11) }
         }
@@ -99,7 +99,7 @@ Item {
                                c.fillStyle = ink; c.beginPath(); c.arc(width / 2, height / 2, sp.px(4), 0, 2 * Math.PI); c.fill() } } }
             Sep {}
             Rectangle {   // Opciones ▾
-                width: ot.implicitWidth + sp.px(24); height: sp.px(32); radius: sp.px(8); anchors.verticalCenter: parent.verticalCenter
+                width: Math.ceil(ot.implicitWidth) + sp.px(24); height: sp.px(32); radius: sp.px(8); anchors.verticalCenter: parent.verticalCenter
                 color: Qt.rgba(1, 1, 1, om.containsMouse || sp.optionsOpen ? 0.14 : 0); Behavior on color { ColorAnimation { duration: Theme.cHover } }
                 Text { id: ot; anchors.centerIn: parent; text: qsTr("Opciones") + "  ▾"; color: Theme.label; font.family: Theme.font; font.pixelSize: sp.px(13) }
                 MouseArea { id: om; anchors.fill: parent; hoverEnabled: true; onClicked: sp.optionsOpen = !sp.optionsOpen }

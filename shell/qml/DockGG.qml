@@ -486,8 +486,10 @@ Item {
                     model: 3
                     Rectangle {
                         required property int index
-                        width: parent.width * 0.62; height: parent.height * 0.78; radius: px(3)
-                        x: parent.width * 0.19 + (index - 1) * parent.width * 0.06; y: parent.height * 0.12 - index * px(1)
+                        // Quieto, en puntos enteros (hojas nítidas); al ampliarse, sin redondear, para que no dé saltitos
+                        function fit(v) { return cell.sz === dock.bs ? Math.round(v) : v }
+                        width: fit(parent.width * 0.62); height: fit(parent.height * 0.78); radius: px(3)
+                        x: fit(parent.width * 0.19 + (index - 1) * parent.width * 0.06); y: fit(parent.height * 0.12 - index * px(1))
                         rotation: (index - 1) * 7
                         color: index === 2 ? "#F5F6F8" : (index === 1 ? "#DADDE3" : "#BFC4CC")
                         border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.15)
@@ -526,7 +528,7 @@ Item {
             rotation: -dock.turn
             transform: Scale { origin.x: lblBox.width / 2; origin.y: lblBox.height / 2; xScale: dock.mirrored ? -1 : 1 }
             id: lblBox
-            width: lbl.implicitWidth + px(20); height: px(26)
+            width: Math.ceil(lbl.implicitWidth) + px(20); height: px(26)
             Glass { anchors.fill: parent; radius: height / 2; tintBoost: 0.4; shadow: false }
             Text { id: lbl; anchors.centerIn: parent; text: cell.name; color: Theme.label; font.family: Theme.font; font.pixelSize: px(13) }
         }

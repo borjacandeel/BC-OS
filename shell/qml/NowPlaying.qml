@@ -151,7 +151,7 @@ Item {
             Rectangle {
                 required property var modelData
                 readonly property bool on: np.side === modelData.k
-                width: bt.implicitWidth + 24; height: 28; radius: 14; color: Qt.rgba(1, 1, 1, on ? 0.92 : bm.containsMouse ? 0.24 : 0.14); Behavior on color { ColorAnimation { duration: Theme.cFast } }
+                width: Math.ceil(bt.implicitWidth) + 24; height: 28; radius: 14; color: Qt.rgba(1, 1, 1, on ? 0.92 : bm.containsMouse ? 0.24 : 0.14); Behavior on color { ColorAnimation { duration: Theme.cFast } }
                 Text { id: bt; anchors.centerIn: parent; text: parent.modelData.t; color: parent.on ? Theme.ink : "white"; Behavior on color { ColorAnimation { duration: Theme.cFast } } font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.DemiBold }
                 Accessible.role: Accessible.Button; Accessible.name: modelData.t
                 MouseArea { id: bm; anchors.fill: parent; hoverEnabled: true; onClicked: np.side = parent.on ? "" : parent.modelData.k }
