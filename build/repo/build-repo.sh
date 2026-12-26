@@ -152,6 +152,16 @@ if [ "${BC_ARCH:-aarch64}" = aarch64 ]; then
   bash "$HERE/build-vbox-guest.sh" "$R" || echo "AVISO: Guest Additions de VirtualBox sin compilar para $KV"
   bc_mount "$R"; trap 'bc_umount "$R"' EXIT
   M="$R/usr/lib/modules/$KV/extra"
+  # Sin las fuentes del kernel (sus servidores a veces no responden): valen los ya publicados para este mismo kernel,
+  # firmados por BC OS. Un corte ajeno no puede dejar a los equipos sin una corrección
+  if [ ! -f "$M/bc-efidrm.ko" ]; then
+    for p in "${BC_REPO_CACHE:-/nonexistent}"/bc-escritorio-*.pkg.tar.zst; do
+      [ -f "$p" ] || continue
+      mkdir -p "$W/mod" "$M"; bsdtar -xf "$p" -C "$W/mod" "usr/lib/bc/modulos/$KV" 2>/dev/null || continue
+      for k in "$W/mod/usr/lib/bc/modulos/$KV"/*.ko; do [ -f "$M/${k##*/}" ] || cp "$k" "$M/"; done
+      [ ! -f "$M/bc-efidrm.ko" ] || { echo "::warning::bc-efidrm para $KV: se aprovecha el ya publicado (${p##*/})"; break; }
+    done
+  fi
   [ -f "$M/bc-efidrm.ko" ] || { echo "ERROR: falta bc-efidrm para $KV" >&2; exit 1; }
   install -D -m644 -t "$E2/usr/lib/bc/modulos/$KV" "$M"/*.ko
   for b in VBoxService VBoxClient VBoxDRMClient VBoxControl; do

@@ -23,8 +23,9 @@ for f in efidrm.c drm_sysfb_helper.h drm_sysfb.c drm_sysfb_modeset.c drm_sysfb_s
   ok=0
   for u in "https://raw.githubusercontent.com/gregkh/linux/$FULL/drivers/gpu/drm/sysfb/$f" \
            "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/plain/drivers/gpu/drm/sysfb/$f?h=$FULL" \
-           "https://raw.githubusercontent.com/torvalds/linux/$TAG/drivers/gpu/drm/sysfb/$f"; do
-    curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors -o "$T/$f" "$u" && { ok=1; break; }
+           "https://raw.githubusercontent.com/torvalds/linux/$TAG/drivers/gpu/drm/sysfb/$f" \
+           "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/drivers/gpu/drm/sysfb/$f?h=$TAG"; do
+    curl -fsSL --retry 2 --retry-delay 2 -m 60 -o "$T/$f" "$u" && { ok=1; break; }   # un 404 (la x.y.0 no tiene etiqueta) no se repite
     echo "  (falló $u)"
   done
   [ $ok = 1 ] || { echo "AVISO: sin fuentes de efidrm para $FULL (se omite la pantalla de respaldo)"; exit 0; }
