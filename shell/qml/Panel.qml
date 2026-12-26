@@ -1490,7 +1490,7 @@ LayerWindow {
                             Binding on at { when: UiState.tilePop !== null; value: UiState.tilePop; restoreMode: Binding.RestoreNone }
                             opacity: lzTile.on ? 1 : 0; visible: opacity > 0
                             Behavior on opacity { id: bh7; NumberAnimation { duration: Theme.d(bh7.targetValue === 1 ? Theme.durMenuOpen : Theme.durMenuClose) } }
-                            width: Theme.px(232); height: tpCol.height + Theme.px(16)
+                            width: Theme.px(232); height: Math.ceil(tpCol.height) + Theme.px(16)
                             x: at ? Math.min(pop.width - width - 8, at.x) : 0
                             y: at ? at.y - UiState.topInset + Theme.px(4) : 0
                             Glass { anchors.fill: parent; radius: Theme.px(14); tintBoost: 0.4 }

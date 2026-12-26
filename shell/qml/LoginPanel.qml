@@ -24,7 +24,7 @@ Item {
     Swap { id: whoSw; target: who; onSwap: { root.drawnUser = root.userName; root.drawnName = root.displayName } }
     signal submitted(string password)
     width: 320
-    height: avatar.height + 18 + nameText.height + 18 + field.height + 36 + hint.height
+    height: Math.ceil(avatar.height + nameText.height + field.height + hint.height) + 72
 
     function focusField() { pw.forceActiveFocus() }
     function fail(text) {

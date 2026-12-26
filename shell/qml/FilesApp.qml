@@ -1320,7 +1320,7 @@ AppWindow {
             opacity: 0.85
             Rectangle {   // nombre bajo el icono, como en el Finder
                 anchors.horizontalCenter: parent.horizontalCenter; y: parent.height + 2
-                width: Math.min(150, pn.implicitWidth + 10); height: pn.implicitHeight + 2; radius: 4; color: Theme.accent
+                width: Math.min(150, pn.implicitWidth + 10); height: Math.ceil(pn.implicitHeight) + 2; radius: 4; color: Theme.accent
                 Text { id: pn; anchors.centerIn: parent; width: Math.min(implicitWidth, 140); elide: Text.ElideMiddle; text: !win.drag ? "" : win.nPicked > 1 ? qsTr("%1 ítems").arg(win.nPicked) : win.drag.name
                        color: "white"; font.family: Theme.fontFamily; font.pixelSize: 11 }
             }
@@ -1599,7 +1599,7 @@ AppWindow {
             opacity: on ? 1 : 0; visible: opacity > 0; enabled: on
             Behavior on opacity { id: bh1; NumberAnimation { duration: bh1.targetValue === 1 ? Theme.tFast : Theme.tPress } }
             transform: Translate { y: (1 - infoBox.opacity) * -6 }
-            z: 65; width: 300; height: infoC.height + 32; x: Math.round((parent.width - width) / 2); y: Math.max(6, Math.round((parent.height - height) / 2))
+            z: 65; width: 300; height: Math.ceil(infoC.height) + 32; x: Math.round((parent.width - width) / 2); y: Math.max(6, Math.round((parent.height - height) / 2))
             ShadowFrame { anchors.fill: parent; anchors.margins: -32; opacity: 0.7 }
             Rectangle { anchors.fill: parent; radius: Theme.sheetRadius; color: Qt.rgba(Theme.popupFill.r, Theme.popupFill.g, Theme.popupFill.b, 1); border.width: 1; border.color: Theme.hairline }     // opaca: los iconos de detrás se traslucían
             MouseArea { anchors.fill: parent }

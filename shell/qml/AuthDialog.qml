@@ -37,7 +37,7 @@ Item {
         SequentialAnimation { id: shake
             NumberAnimation { target: card; property: "dx"; to: -12; duration: Theme.d(45) } NumberAnimation { target: card; property: "dx"; to: 10; duration: Theme.d(80) }
             NumberAnimation { target: card; property: "dx"; to: -7; duration: Theme.d(75) } NumberAnimation { target: card; property: "dx"; to: 4; duration: Theme.d(65) } NumberAnimation { target: card; property: "dx"; to: 0; duration: Theme.d(55) } }
-        width: 268; height: col.height + 36
+        width: 268; height: Math.ceil(col.height) + 36
         x: Math.round((parent.width - width) / 2 + dx); y: Math.round((parent.height - height) * 0.36 + (1 - t) * 10); opacity: t
         // La misma sombra de 9 trozos que las ventanas: suave y sin coste
         ShadowFrame { anchors.fill: parent; anchors.margins: -32 }

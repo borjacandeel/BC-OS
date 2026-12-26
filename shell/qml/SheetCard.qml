@@ -19,7 +19,7 @@ Item {
     SheetScrim { anchors.fill: parent; anchors.topMargin: -s.topInset; level: 0.4 }
     MouseArea { anchors.fill: parent; anchors.topMargin: -s.topInset; hoverEnabled: true; onWheel: (w) => w.accepted = true }
     Rectangle {
-        width: s.sheetWidth; height: box.childrenRect.height + 2 * s.pad; radius: Theme.sheetRadius; anchors.horizontalCenter: parent.horizontalCenter; y: Math.max(4, Math.round((parent.height - s.topInset - height) * 0.42))
+        width: s.sheetWidth; height: Math.ceil(box.childrenRect.height) + 2 * s.pad; radius: Theme.sheetRadius; anchors.horizontalCenter: parent.horizontalCenter; y: Math.max(4, Math.round((parent.height - s.topInset - height) * 0.42))
         color: Qt.rgba(Theme.windowBg.r, Theme.windowBg.g, Theme.windowBg.b, 1); border.width: 1; border.color: Theme.hairline; clip: true
         Behavior on height { enabled: s.visible && s.opacity === 1; NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
         scale: s.open ? 1 : 0.95; Behavior on scale { id: bh1; NumberAnimation { duration: Theme.d(bh1.targetValue === 1 ? 280 : 150); easing: bh1.targetValue === 1 ? Theme.springSnappy : Theme.springSmooth } }

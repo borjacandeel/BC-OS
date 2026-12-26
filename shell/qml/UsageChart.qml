@@ -92,7 +92,7 @@ Item {
         property int i: 0
         Connections { target: c; function onHotChanged() { if (c.hot >= 0) tip.i = c.hot } }
         readonly property var d: c.bars[i] || ({ total: 0, parts: [0, 0, 0, 0] })
-        z: 5; width: tc.width + 24; height: tc.height + 18; radius: 10; color: Theme.tone("#2C2C2E", "white"); border.width: 1; border.color: Theme.hairline
+        z: 5; width: tc.width + 24; height: Math.ceil(tc.height) + 18; radius: 10; color: Theme.tone("#2C2C2E", "white"); border.width: 1; border.color: Theme.hairline
         x: Math.max(0, Math.min(c.width - width, c.plotW * (i + 0.5) / c.n - width / 2)); y: Math.max(-14, c.plotH * (1 - d.total / c.scale_) - height - 8)
         opacity: c.hot >= 0 ? 1 : 0; visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: Theme.tFast } }

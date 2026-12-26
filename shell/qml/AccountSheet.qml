@@ -95,7 +95,7 @@ Item {
     Swap { id: sw; target: page; shift: 26; onSwap: { s.drawn = s.step; const f = s.turn; s.turn = null; if (f) f() } }
     Rectangle {
         id: card
-        width: Math.min(420, s.width - 24); height: page.height + 40; radius: Theme.sheetRadius
+        width: Math.min(420, s.width - 24); height: Math.ceil(page.height) + 40; radius: Theme.sheetRadius
         anchors.horizontalCenter: parent.horizontalCenter
         y: s.open ? 20 : -40
         Behavior on y { NumberAnimation { duration: Theme.d(Theme.durSheet); easing: Theme.springSmooth } }

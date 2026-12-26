@@ -50,7 +50,7 @@ Column {
     Desplegable { open: vpnP.ask !== null
     SettingsApp.Section { text: qsTr("Entrar en «%1»").arg(vpnP.asked ? vpnP.asked.name : "") }
     Rectangle {
-        width: parent.width; height: vAsk.height + 24; radius: 12; color: Theme.cardBg
+        width: parent.width; height: Math.ceil(vAsk.height) + 24; radius: 12; color: Theme.cardBg
         Column { id: vAsk; x: 12; y: 12; width: parent.width - 24; spacing: 8
                  SheetField { id: vUser; labelW: 110; label: qsTr("Usuario"); onAccepted: vPass.input.forceActiveFocus(); onRejected: vpnP.ask = null }
                  SheetField { id: vPass; labelW: 110; label: qsTr("Contraseña"); input.echoMode: TextInput.Password; onAccepted: vGo.clicked(); onRejected: vpnP.ask = null }

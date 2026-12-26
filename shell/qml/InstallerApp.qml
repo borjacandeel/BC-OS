@@ -285,7 +285,7 @@ AppWindow {
             Title { text: qsTr("Listo para instalar") }
             Body { text: qsTr("Revisa los datos. Al pulsar «Instalar» se borrará el disco elegido.") }
             Rectangle {
-                width: parent.width; height: sumCol.height + 8; radius: 12; color: Theme.tileFill
+                width: parent.width; height: Math.ceil(sumCol.height) + 8; radius: 12; color: Theme.tileFill
                 Column {
                     id: sumCol; y: 4; width: parent.width
                     Repeater {

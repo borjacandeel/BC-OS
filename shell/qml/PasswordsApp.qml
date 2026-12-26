@@ -278,7 +278,7 @@ AppWindow {
                         id: alert
                         readonly property var is: alertBox.seen
                         readonly property bool bad: is.indexOf("filtrada") >= 0
-                        width: parent.width; height: alC.height + 26; radius: 12; color: Theme.tone(Qt.rgba(1, 1, 1, 0.06), Qt.rgba(0, 0, 0, 0.035))
+                        width: parent.width; height: Math.ceil(alC.height) + 26; radius: 12; color: Theme.tone(Qt.rgba(1, 1, 1, 0.06), Qt.rgba(0, 0, 0, 0.035))
                         Icon { x: 14; y: 13; name: "dialog-warning-symbolic"; size: 20; color: alert.bad ? Theme.red : Theme.orange; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
                         Column {
                             id: alC
@@ -405,7 +405,7 @@ AppWindow {
               SiteTile { row: win.row || ({}); size: 56 }
               FormField { id: tI; anchors.verticalCenter: parent.verticalCenter; width: card.width - 78; hint: Passwords.host(ed.siteList[0] || "") || qsTr("Título"); onAccepted: win.act("save"); onRejected: win.setEdit(false) } }
         Rectangle {
-            width: parent.width; height: eCol.height + 24; radius: 12; color: Theme.tone(Qt.rgba(1, 1, 1, 0.06), Qt.rgba(0, 0, 0, 0.035))
+            width: parent.width; height: Math.ceil(eCol.height) + 24; radius: 12; color: Theme.tone(Qt.rgba(1, 1, 1, 0.06), Qt.rgba(0, 0, 0, 0.035))
             Column {
                 id: eCol
                 x: 14; y: 12; width: parent.width - 28; spacing: 10

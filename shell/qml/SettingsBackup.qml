@@ -112,7 +112,7 @@ Column {
     }
     Desplegable { id: opCard; open: bkP.opening !== null; onMovingChanged: if (open && !moving) win.uncover(opCard)
     Rectangle {
-        width: parent.width; height: opC.height + 28; radius: 12; color: Theme.cardBg; border.width: 1; border.color: Theme.hairline
+        width: parent.width; height: Math.ceil(opC.height) + 28; radius: 12; color: Theme.cardBg; border.width: 1; border.color: Theme.hairline
         Column {
             id: opC; x: 16; y: 14; width: parent.width - 32; spacing: 10
             SettingsApp.Label { width: parent.width; wrapMode: Text.WordWrap; font.weight: Font.Bold; text: qsTr("«%1» está cifrado").arg(bkP.opened) }
@@ -130,7 +130,7 @@ Column {
     // Borrar un disco: con su nombre y su tamaño, y en rojo
     Desplegable { id: wpCard; open: bkP.wipe !== null && Backup.preparing === ""; onMovingChanged: if (open && !moving) win.uncover(wpCard)
     Rectangle {
-        width: parent.width; height: wpC.height + 28; radius: 12; color: Theme.cardBg; border.width: 1; border.color: Theme.red
+        width: parent.width; height: Math.ceil(wpC.height) + 28; radius: 12; color: Theme.cardBg; border.width: 1; border.color: Theme.red
         Column {
             id: wpC; x: 16; y: 14; width: parent.width - 32; spacing: 8
             SettingsApp.Label { width: parent.width; wrapMode: Text.WordWrap; font.weight: Font.Bold; text: bkP.doomed ? qsTr("¿Borrar todo lo que hay en «%1»?").arg(bkP.doomed.name) : "" }

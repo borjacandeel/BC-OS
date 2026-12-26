@@ -143,7 +143,7 @@ AppWindow {
         signal picked(int i)
         FontMetrics { id: popFm; font.family: Theme.fontFamily; font.pixelSize: 13 }
         readonly property real natural: { let w = 0; for (const it of items) w = Math.max(w, popFm.advanceWidth(it.text)); return w }
-        width: Math.max(180, natural + 66); height: popCol.height + 10; radius: 10
+        width: Math.max(180, natural + 66); height: Math.ceil(popCol.height) + 10; radius: 10
         color: Theme.tone(Qt.rgba(0.17, 0.17, 0.19, 1), Qt.rgba(0.98, 0.98, 0.99, 1))
         border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.11), Qt.rgba(0, 0, 0, 0.1))
         z: 50
@@ -337,7 +337,7 @@ AppWindow {
                                 source: cell.kind === "imagen" ? Quick.mini(cell.filePath, "encaja") : "" }
                         Rectangle {
                             anchors.horizontalCenter: parent.horizontalCenter; y: 68
-                            width: Math.min(parent.width - 8, nm.implicitWidth + 8); height: nm.height + 2; radius: 4
+                            width: Math.min(parent.width - 8, nm.implicitWidth + 8); height: Math.ceil(nm.height) + 2; radius: 4
                             color: cell.on ? Theme.accent : Theme.off(Theme.accent)
                             Behavior on color { ColorAnimation { duration: Theme.cPress } }
                             Text { id: nm; x: 4; width: Math.min(implicitWidth, grid.cellWidth - 16); text: cell.name; elide: Text.ElideMiddle

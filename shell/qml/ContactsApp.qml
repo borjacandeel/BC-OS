@@ -426,7 +426,7 @@ AppWindow {
                     required property int index
                     readonly property string value: gr.kind === "addresses" ? win.place(modelData) : String(modelData.v || "")
                     readonly property string shownValue: gr.kind === "urls" ? value.replace(/^https?:\/\//, "").replace(/\/$/, "") : value
-                    width: gc1.width; height: dv.height + 36
+                    width: gc1.width; height: Math.ceil(dv.height) + 36
                     Line { visible: dt.index > 0; x: 14; width: parent.width - 28 }
                     Rectangle { anchors.fill: parent; anchors.margins: 3; radius: 10; color: dm.pressed || ctx.up && ctx.owner === dt ? Theme.fillPressed : dm.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.cFast } } }
                     T { x: 14; y: 9; text: gr.kind === "social" ? String(dt.modelData.t || "").replace(/^./, c => c.toUpperCase()) : win.tag(dt.modelData.t); font.pixelSize: 11; color: Theme.textSecondary }
@@ -468,7 +468,7 @@ AppWindow {
         function empty(v) { return !v.first && !v.last && !v.org && !v.nick && !v.note && !v.phones.length && !v.emails.length && !v.addresses.length && !v.urls.length }
         function save() { const v = value(); if (!was.id && empty(v)) return ""; if (was.id && !dirty()) return was.id; return Contacts.save(v) }
         Rectangle {
-            width: parent.width; height: nmC.height + 24; radius: 13; color: Theme.tone(Qt.rgba(1, 1, 1, 0.06), Qt.rgba(0, 0, 0, 0.035))
+            width: parent.width; height: Math.ceil(nmC.height) + 24; radius: 13; color: Theme.tone(Qt.rgba(1, 1, 1, 0.06), Qt.rgba(0, 0, 0, 0.035))
             Column {
                 id: nmC
                 x: 14; y: 12; width: parent.width - 28; spacing: 8
@@ -492,7 +492,7 @@ AppWindow {
         Many { id: daE; kind: "dates"; hint: qsTr("24/12/2015"); tags: ["aniversario", "otro"]; dates: true }
         Many { id: reE; kind: "related"; hint: qsTr("Nombre"); tags: ["pareja", "conyuge", "madre", "padre", "hermana", "hermano", "hija", "hijo", "amistad", "asistente", "otro"] }
         Rectangle {
-            width: parent.width; height: noteI.height + 24; radius: 13; color: Theme.tone(Qt.rgba(1, 1, 1, 0.06), Qt.rgba(0, 0, 0, 0.035))
+            width: parent.width; height: Math.ceil(noteI.height) + 24; radius: 13; color: Theme.tone(Qt.rgba(1, 1, 1, 0.06), Qt.rgba(0, 0, 0, 0.035))
             FormField { id: noteI; x: 14; y: 12; width: parent.width - 28; labelW: 110; label: qsTr("Notas"); area: true; onRejected: win.setEdit(false) }
         }
         PushBtn { visible: !!ed.was.id; danger: true; text: qsTr("Eliminar contacto"); onClicked: win.remove([ed.was.id]) }
@@ -510,7 +510,7 @@ AppWindow {
         function free() { const used = []; for (let i = 0; i < rowsM.count; ++i) used.push(rowsM.get(i).tag); return tags.find(t => used.indexOf(t) < 0) || "otro" }     // la primera etiqueta sin usar
         function push(x) { rowsM.append({ n: ++serial, tag: x ? x.t || "otro" : free(), raw: x ? JSON.stringify(x) : "{}" }) }
         function value() { const o = []; for (let i = 0; i < rp.count; ++i) { const it = rp.itemAt(i); if (!it) continue; const v = it.value(); if (v) o.push(v) } return o }
-        width: parent ? parent.width : 0; height: mc.height + 24; radius: 13; color: Theme.tone(Qt.rgba(1, 1, 1, 0.06), Qt.rgba(0, 0, 0, 0.035))
+        width: parent ? parent.width : 0; height: Math.ceil(mc.height) + 24; radius: 13; color: Theme.tone(Qt.rgba(1, 1, 1, 0.06), Qt.rgba(0, 0, 0, 0.035))
         ListModel { id: rowsM }
         Column {
             id: mc
