@@ -4,6 +4,7 @@
 #include <QColor>
 #include <QFileInfo>
 #include <QObject>
+#include <QRectF>
 #include <QTimer>
 #include <QVariantList>
 #include <QVariantMap>
@@ -69,6 +70,7 @@ class QuickTools : public QObject {
     Q_PROPERTY(QStringList refreshRates READ refreshRates NOTIFY displayModesChanged)
     // Posición de la ventana de esta app en la pantalla (para el cristal de las barras laterales); se sigue con sway
     Q_PROPERTY(QPoint windowPos READ windowPos NOTIFY windowPosChanged)
+    Q_PROPERTY(QRectF windowArea READ windowArea NOTIFY windowPosChanged)      // la zona entre la barra de menús y el Dock (sway)
     Q_PROPERTY(bool trackWindow READ trackWindow WRITE setTrackWindow NOTIFY windowPosChanged)
     Q_PROPERTY(bool active READ active WRITE setActive NOTIFY activeChanged)   // sondeo de reproducción solo con el panel visible
     // Con Hyprland el compositor desenfoca de verdad lo que hay detrás: el cristal no pinta el fondo precalculado
@@ -93,6 +95,7 @@ public:
     QStringList displayModes() const { return m_modes; }
     QStringList refreshRates() const { return m_rates; }
     QPoint windowPos() const { return m_winPos; }
+    QRectF windowArea() const { return m_winArea; }
     bool trackWindow() const { return m_track; }
     void setTrackWindow(bool on);
     Q_INVOKABLE void refreshWindowPos() { if (m_track) { pollWindow(); m_winTimer.start(); } }
@@ -236,6 +239,7 @@ private:
     QStringList m_modes;
     QStringList m_rates;
     QPoint m_winPos;
+    QRect m_winArea;
     bool m_active = false, m_wifiSeen = false, m_btSeen = false, m_audioSeen = false;
     void look();                      // «buscando…» durante unos segundos
     bool m_track = false;

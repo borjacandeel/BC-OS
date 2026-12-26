@@ -23,4 +23,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
-        run: build/publicar.sh "$VERSION" out
+          RUN_ID: ${{ inputs.run_id }}
+        # La etiqueta, en el código del que salieron las imágenes, no en lo último de main
+        run: COMMIT="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" -q .head_sha)" build/publicar.sh "$VERSION" out

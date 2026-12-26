@@ -23,8 +23,8 @@ Window {
     // Posición en pantalla (sway) para que el cristal de las barras laterales recorte el fondo correcto
     // Sombra de ventana tipo macOS dibujada por la propia app (sway por software no hace sombras; Hyprland sí)
     readonly property int sh: Theme.gg && !Quick.realBlur && !win.zoomed && win.visibility !== Window.FullScreen && win.visibility !== Window.Maximized ? 32 : 0
-    // Ampliada con el botón verde: sin sombra exterior, para ocupar la pantalla exacta (sway no deja ventanas flotantes
-    // más grandes que la pantalla: con la sombra de 32 px quedaba un hueco a la derecha)
+    // Ampliada con el botón verde: sin margen para la sombra (sway no deja ventanas flotantes más grandes que la pantalla: con
+    // los 32 px quedaba un hueco a la derecha)
     property bool zoomed: false
     readonly property real originX: Quick.windowPos.x
     readonly property real originY: Quick.windowPos.y
@@ -78,6 +78,12 @@ Window {
             else if (a === "minimize") win.minimizeAnimated()
         }
     }
+    // Botón verde: al dejar el puntero encima, el panel saca el menú para organizar la ventana (como en macOS)
+    property point greenSpot
+    property bool greenShown: false
+    function greenAsk(how) { greenDwell.stop(); greenShown = how === ""; Launcher.run("bc-ctl", ["green"].concat(how ? [how] : [], [Math.round(greenSpot.x) + "," + Math.round(greenSpot.y)])) }
+    function greenLeft(how) { greenDwell.stop(); if (greenShown) Launcher.run("bc-ctl", ["green", how]); greenShown = false }
+    Timer { id: greenDwell; interval: 700; onTriggered: win.greenAsk("") }
     // Minimizar: la ventana se encoge hacia el Dock y pasa al scratchpad de sway; al volver, se despliega.
     function minimizeAnimated() {
         if (Theme.reducedMotion) { WindowControl.minimize(); return }
@@ -91,8 +97,8 @@ Window {
         if (!ok) minAnim.restart()
     }
     onActiveChanged: if (active) Quick.refreshWindowPos()
-    onWidthChanged: { zoomArrived(); if (sized.ready) { resizing = true; sized.restart() } Quick.refreshWindowPos() }
-    onHeightChanged: { if (sized.ready) { resizing = true; sized.restart() } Quick.refreshWindowPos() }
+    onWidthChanged: { zoomArrived(); if (zoomBack) zoomSettled.restart(); if (sized.ready) { resizing = true; sized.restart() } Quick.refreshWindowPos() }
+    onHeightChanged: { if (zoomBack) zoomSettled.restart(); if (sized.ready) { resizing = true; sized.restart() } Quick.refreshWindowPos() }
     // Mientras se arrastra un borde, las imágenes hechas a medida (portadas, degradados, banderolas) se estiran y solo se
     // vuelven a generar al parar: rehacerlas en cada paso era lo que hacía ir a tirones en Música, la Tienda y Ajustes
     property bool resizing: false
@@ -117,24 +123,41 @@ Window {
 
     // Al arrastrar la ventana se «levanta»: sombra algo más marcada y un toque de transparencia, que vuelven con
     // suavidad al soltarla
-    // Zoom (doble clic en la barra de título o botón verde): ocupa la pantalla bajo la barra de menús; otra vez, vuelve
+    // Zoom (doble clic en la barra de título o botón verde): ocupa el sitio entre la barra de menús y el Dock; otra vez, vuelve
     // al tamaño y sitio de antes. Con animación de crecer (expandAnim)
     property var zoomBack: null
+    property rect zoomGoal
+    property bool zoomThere: false
     function toggleZoom() {
-        const s = win.screen, bar = Math.round(30 * Math.max(0.7, Math.min(2.0, (s ? s.height : 1080) / 1080)))
+        zoomThere = false
         if (zoomBack) {
             const b = zoomBack; zoomBack = null
             setZoomed(false)
             WindowControl.setGeometry(b.x, b.y, b.w, b.h)
-            if (!Theme.reducedMotion && !WindowControl.smooth) expandAnim.restart()
         } else {
+            const s = win.screen, bar = Math.round(30 * Math.max(0.7, Math.min(2.0, (s ? s.height : 1080) / 1080)))
+            const a = WindowControl.zoomArea(Quick.windowArea, s ? Qt.rect(s.virtualX, s.virtualY + bar, s.width, s.height - bar) : Qt.rect(0, bar, 1280, 800 - bar))
             zoomBack = { x: Quick.windowPos.x, y: Quick.windowPos.y, w: win.width, h: win.height }
-            // Sin sombra mientras está ampliada: el marco ocupa justo la pantalla bajo la barra de menús
+            zoomGoal = a
+            // Sin el margen de la sombra mientras está ampliada: el marco ocupa justo ese sitio
             setZoomed(true)
-            WindowControl.setGeometry(0, bar, s ? s.width : 1280, (s ? s.height : 800) - bar)
-            if (!Theme.reducedMotion && !WindowControl.smooth) expandAnim.restart()
+            WindowControl.setGeometry(a.x, a.y, a.width, a.height)
         }
+        if (!Theme.reducedMotion && !WindowControl.smooth) expandAnim.restart()
     }
+    // Ampliada y luego movida, estirada o puesta en mosaico: ya no lo está. Recupera su sombra creciendo lo que ocupa el margen,
+    // así el marco no se mueve del sitio
+    function zoomSettle() {
+        if (!zoomBack || zoomNext !== null || !win.visible) return
+        const g = zoomGoal, p = Quick.windowPos
+        if (Math.abs(p.x - g.x) <= 2 && Math.abs(p.y - g.y) <= 2 && Math.abs(win.width - g.width) <= 2 && Math.abs(win.height - g.height) <= 2) { zoomThere = true; return }
+        if (!zoomThere || win.visibility === Window.FullScreen) return
+        zoomThere = false; zoomBack = null
+        setZoomed(false)
+        const m = Theme.gg && !Quick.realBlur ? 32 : 0
+        if (m) WindowControl.setGeometry(p.x - m, p.y - m, win.width + 2 * m, win.height + 2 * m, false)
+    }
+    Timer { id: zoomSettled; interval: 260; onTriggered: win.zoomSettle() }
     // Con el sway de BC el margen de la sombra se quita o se pone al llegar el tamaño nuevo: si no, la ventana daba un
     // respingo de 32 px dentro de su tamaño de antes
     property var zoomNext: null
@@ -146,7 +169,7 @@ Window {
                                   ? Qt.rect(win.sh + 1, win.sh + 1, frame.width - 2, frame.height - 2) : Qt.rect(0, 0, 0, 0)
     onSolidChanged: Layer.setOpaque(win, solid, frame.radius)
     property bool lifting: false
-    Connections { target: Quick; function onWindowPosChanged() { if (win.active && Quick.trackWindow) { win.lifting = true; liftOff.restart() } } }
+    Connections { target: Quick; function onWindowPosChanged() { if (win.zoomBack) zoomSettled.restart(); if (win.active && Quick.trackWindow) { win.lifting = true; liftOff.restart() } } }
     Timer { id: liftOff; interval: 220; onTriggered: win.lifting = false }
     ShadowFrame {
         visible: win.sh > 0
@@ -220,7 +243,13 @@ Window {
                         MouseArea {
                             id: tlMa
                             anchors.fill: parent; anchors.margins: -3
-                            onClicked: modelData.a === 0 ? win.closeRequested() : (modelData.a === 1 ? win.minimizeAnimated() : win.toggleZoom())
+                            readonly property bool green: Theme.gg && modelData.a === 2
+                            acceptedButtons: green ? Qt.LeftButton | Qt.RightButton : Qt.LeftButton
+                            pressAndHoldInterval: 400
+                            onPressed: if (green) win.greenLeft("off")
+                            onPressAndHold: (m) => { m.accepted = green; if (green) win.greenAsk("menu") }
+                            onClicked: (m) => { if (modelData.a === 0) win.closeRequested(); else if (modelData.a === 1) win.minimizeAnimated(); else if (m.button === Qt.RightButton) win.greenAsk("menu"); else win.toggleZoom() }
+                            HoverHandler { enabled: tlMa.green; onHoveredChanged: { if (hovered && win.active) { win.greenSpot = tlMa.mapToItem(frame, tlMa.width / 2, tlMa.height / 2); greenDwell.restart() } else win.greenLeft("out") } }
                         }
                     }
                 }

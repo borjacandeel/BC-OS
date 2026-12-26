@@ -4,11 +4,13 @@
 #include <gmodule.h>
 #include <string.h>
 
-static GtkWidget *barra, *boton;
+static GtkWidget *barra, *boton, *botones[8];
+static int nb;
 static void busca(GtkWidget *w, gpointer d) {
     GtkStyleContext *c = gtk_widget_get_style_context(w);
     if (!barra && gtk_style_context_has_class(c, "titlebar")) barra = w;
     if (!boton && gtk_style_context_has_class(c, "titlebutton") && gtk_widget_get_mapped(w)) boton = w;
+    if (nb < 8 && gtk_style_context_has_class(c, "titlebutton") && gtk_widget_get_mapped(w)) botones[nb++] = w;
     if (g_getenv("DETALLE")) { char *s = gtk_style_context_to_string(c, 0); g_print("%s%s", (char *)d, s); g_free(s); }
     if (GTK_IS_CONTAINER(w)) gtk_container_forall(GTK_CONTAINER(w), busca, d);
 }
@@ -47,6 +49,19 @@ int main(int argc, char **argv) {
         if (!boton) { g_print("FALLO (%d) sin botones\n", k); mal = 1; }
         else if (gtk_widget_translate_coordinates(boton, barra, 0, 0, NULL, &y) && ABS(y + ab / 2.0 - alto / 2.0) > 1) { g_print("FALLO (%d) los botones no están centrados (%d + %d de %d)\n", k, y, ab, alto); mal = 1; }
         if (gtk_text_view_get_left_margin(GTK_TEXT_VIEW(t)) < 8) { g_print("FALLO (%d) el texto empieza pegado al borde\n", k); mal = 1; }
+        // El puntero en un botón enciende los símbolos de los tres, como en macOS; al salir se apagan
+        if (boton && barra) {
+            GdkEvent *e = gdk_event_new(GDK_ENTER_NOTIFY);
+            gboolean r;
+            g_signal_emit_by_name(boton, "enter-notify-event", e, &r);
+            if (!gtk_style_context_has_class(gtk_widget_get_style_context(barra), "bc-encima")) { g_print("FALLO (%d) al pasar por el semáforo no salen los símbolos\n", k); mal = 1; }
+            for (int i = 0; i < nb; i++) { GdkRGBA c; gtk_style_context_get_color(gtk_widget_get_style_context(botones[i]), GTK_STATE_FLAG_NORMAL, &c); if (c.alpha < 0.3) { g_print("FALLO (%d) botón %d sin símbolo\n", k, i); mal = 1; } }
+            g_signal_emit_by_name(boton, "leave-notify-event", e, &r);
+            g_timeout_add(300, fin, NULL); gtk_main();
+            if (gtk_style_context_has_class(gtk_widget_get_style_context(barra), "bc-encima")) { g_print("FALLO (%d) los símbolos se quedan encendidos\n", k); mal = 1; }
+            gdk_event_free(e);
+        }
+        nb = 0;
         gtk_widget_destroy(w);
     }
     return mal;

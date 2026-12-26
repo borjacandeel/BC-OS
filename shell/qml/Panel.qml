@@ -107,21 +107,28 @@ LayerWindow {
     property var genieShots: ({})       // id de ventana → { path, rect }
     property var geniePending: null
     // Botón verde de las apps que no son de BC: sway no atiende la petición de maximizar de las ventanas, así que lo hace
-    // el panel. Ocupa la pantalla bajo la barra de menús; otra vez, vuelve a su tamaño y sitio
+    // el panel. Ocupa el sitio entre la barra de menús y el Dock; otra vez, vuelve a su tamaño y sitio
     property var zoomBack: ({})
     function zoomWindow(id) { Sway.fresh(() => zoomNow(id)) }
+    // Ese sitio en la pantalla de la ventana: lo sabe sway; en Hyprland se calcula
+    function areaOf(w) { return w.area && w.area.width > 0 ? w.area : workArea(screenOf(w)) }
     // ¿Sigue donde la dejó el zoom? Hay apps que no llegan a ocuparlo todo: las terminales crecen por letras enteras y los
     // vídeos guardan su proporción
-    function zoomed(w, top) {
-        return Math.abs(w.decoX) <= 2 && Math.abs(w.decoY - top) <= 2 && (w.rectW >= UiState.sw * 0.94 || w.rectH >= (UiState.sh - top) * 0.94)
+    function zoomed(f, a) {
+        return Math.abs(f.x - a.x) <= 2 && Math.abs(f.y - a.y) <= 2 && (f.width >= a.width * 0.94 || f.height >= a.height * 0.94)
+    }
+    // Las de BC llevan su sombra dentro de la ventana: lo que se coloca es el marco
+    function placeFrame(w, r) {
+        const m = w.rectW > 0 ? Math.round(Sway.frameOf(w, screenOf(w).width).x - w.decoX) : 0
+        Sway.command("[con_id=" + w.id + "] " + morph + "resize set " + Math.round(r.width + 2 * m) + " " + Math.round(r.height + 2 * m) + ", move absolute position " + Math.round(r.x - m) + " " + Math.round(r.y - m))
     }
     function zoomNow(id) {
         const w = Sway.windows.find(x => x.id === id)
         if (!w || w.rectW <= 0 || Sway.tiling) return
-        const o = zoomBack[id], top = UiState.barH, full = zoomed(w, top)
-        let r = Qt.rect(0, top, UiState.sw, UiState.sh - top)
-        if (o && full) { r = o; delete zoomBack[id] } else zoomBack[id] = Qt.rect(w.decoX, w.decoY, w.rectW, w.rectH)
-        Sway.command("[con_id=" + id + "] " + morph + "resize set " + Math.round(r.width) + " " + Math.round(r.height) + ", move absolute position " + Math.round(r.x) + " " + Math.round(r.y))
+        const o = zoomBack[id], a = areaOf(w), f = Sway.frameOf(w, screenOf(w).width)
+        let r = a
+        if (o && zoomed(f, a)) { r = o; delete zoomBack[id] } else zoomBack[id] = f
+        placeFrame(w, r)
     }
     // El sway de BC lleva la ventana de un tamaño a otro sin saltos; los demás no conocen la orden
     readonly property string morph: Sway.frames ? "bc_morph, " : ""
@@ -130,13 +137,31 @@ LayerWindow {
         function onFramePressed(id, button) {
             if (button === "minimize") root.minimizeGenie(id)
             else if (button === "zoom") root.zoomWindow(id)
-            else Sway.fresh(() => {
-                const w = Sway.windows.find(x => x.id === id)
-                if (!w) return
-                Sway.focusWindow(id); UiState.closePopups()
-                UiState.tilePop = { x: w.decoX + Theme.trafficLeft + 2 * (Theme.trafficSize + Theme.trafficGap) - 8, y: w.decoY + w.decoH }
-            })
+            else if (button === "tile-out") root.greenOver = false
+            else root.greenMenu(id, Theme.trafficLeft + 2 * (Theme.trafficSize + Theme.trafficGap) + Theme.trafficSize / 2, 16, button === "tile-near")
         }
+    }
+    // Menú del botón verde. Como en macOS, sale al dejar el puntero encima (`near`): entonces solo coge el puntero dentro de él y
+    // se va al apartarlo. Con clic derecho o manteniéndolo pulsado es un menú como los demás. (gx, gy): el centro del botón
+    property bool greenOver: false
+    property rect tileRect
+    function greenMenu(id, gx, gy, near) {
+        if (near && UiState.popupOpen) return
+        greenOver = near
+        Sway.fresh(() => {
+            const w = Sway.windows.find(x => x.id === id)
+            if (!w || w.fullscreen || Sway.tiling || (near && (!greenOver || !w.focused || UiState.popupOpen))) return
+            const f = Sway.frameOf(w, screenOf(w).width)
+            if (!near) Sway.focusWindow(id)
+            UiState.closePopups()
+            UiState.tilePop = { id: id, x: f.x + gx - 15, y: f.y + gy + 13, near: near }
+        })
+    }
+    function greenOrder(o) {
+        const p = o.split(":"), at = (p[1] || p[0]).split(",").map(Number)
+        if (p[0] === "out") greenOver = false
+        else if (p[0] === "off") { greenOver = false; if (UiState.tilePop && UiState.tilePop.near) UiState.tilePop = null }
+        else if (at.length === 2 && at.every(isFinite)) greenMenu(Sway.focusedId, at[0], at[1], p[0] !== "menu")
     }
     // Sitio para las ventanas nuevas: el sway de BC las abre ya entre la barra de menús y el Dock
     readonly property rect openArea: Sway.frames ? workArea(UiState.scr) : Qt.rect(0, 0, 0, 0)
@@ -170,7 +195,7 @@ LayerWindow {
     function fitWindow(id) {
         const w = Sway.windows.find(x => x.id === id)
         if (!w || Sway.tiling || !w.floating || w.fullscreen || w.minimized || w.rectW <= 0) return false
-        const r = Sway.fitRect(Qt.rect(w.decoX, w.decoY, w.rectW, w.rectH), root.workArea(root.screenOf(w)), Theme.px(12))
+        const r = Sway.fitRect(Qt.rect(w.decoX, w.decoY, w.rectW, w.rectH), root.areaOf(w), Theme.px(12))
         if (r.width <= 0) return false
         Sway.command("[con_id=" + id + "] resize set " + r.width + " " + r.height + ", move absolute position " + r.x + " " + r.y)
         return true
@@ -429,6 +454,7 @@ LayerWindow {
             else if (name === "restore") { const m = Sway.windows.filter(w => w.minimized && !w.hidden); if (m.length) root.restoreGenie(m[m.length - 1].id) }
             else if (name === "zoom") root.zoomWindow(Sway.focusedId)
             else if (name === "close") root.closeAnimated(Sway.focusedId)
+            else if (name.indexOf("green:") === 0) root.greenOrder(name.slice(6))
             else if (name === "forcequit") UiState.run("bc:forcequit")
             else if (name === "emoji") UiState.run("bc:emoji")
             else if (name === "dictation") UiState.run("bc:dictation")
@@ -503,22 +529,12 @@ LayerWindow {
     }
 
     // Mover y redimensionar (menú Ventana y menú del botón verde): mitades, rellenar y centrar
-    function tile(how) {
-        const id = Sway.focusedId
-        if (id < 0) return
-        const top = UiState.topInset, bottom = Settings.dockAutohide || dockWin.side ? 0 : dockWin.exclusive
-        const W = UiState.sw, H = UiState.sh - top - bottom, g = Theme.px(8)
-        let r
-        if (how === "left") r = [g, top + g, W / 2 - 1.5 * g, H - 2 * g]
-        else if (how === "right") r = [W / 2 + 0.5 * g, top + g, W / 2 - 1.5 * g, H - 2 * g]
-        else if (how === "fill") r = [g, top + g, W - 2 * g, H - 2 * g]
-        else if (how === "top") r = [g, top + g, W - 2 * g, H / 2 - 1.5 * g]
-        else if (how === "bottom") r = [g, top + H / 2 + 0.5 * g, W - 2 * g, H / 2 - 1.5 * g]
-        else if (how === "leftq") r = [g, top + g, W / 3 - 1.5 * g, H - 2 * g]
-        else if (how === "rightq") r = [W / 3 + 0.5 * g, top + g, W * 2 / 3 - 1.5 * g, H - 2 * g]
-        else r = [W * 0.15, top + H * 0.1, W * 0.7, H * 0.8]
-        Sway.command("[con_id=" + id + "] floating enable, " + morph + "resize set " + Math.round(r[2]) + " " + Math.round(r[3]) + ", move absolute position " + Math.round(r[0]) + " " + Math.round(r[1]))
-    }
+    function tile(how) { Sway.fresh(() => {
+        const w = Sway.windows.find(x => x.id === Sway.focusedId)
+        if (!w) return
+        if (!w.floating) Sway.command("[con_id=" + w.id + "] floating enable")
+        placeFrame(w, Sway.tileRect(how, areaOf(w), Theme.px(8)))
+    }) }
     function runningKinds() {
         const ids = Sway.windows.map(w => w.appId), out = []
         for (const k of ["archivos", "ajustes", "monitor", "terminal", "tienda", "navegador"]) {
@@ -1117,6 +1133,8 @@ LayerWindow {
         keyboard: root.menuKeys ? "exclusive" : "ondemand"
         Binding { target: UiState; property: "panelKeys"; value: popWin.active && popWin.visible }
         width: UiState.sw; height: UiState.sh - margins[0] - margins[2]      // lo que le da el compositor (anclada a los cuatro bordes)
+        // Mientras se desvanece no coge el puntero (un clic justo después de cerrar un menú se perdía)
+        inputRect: !UiState.popupOpen ? Qt.rect(0, 0, 1, 1) : UiState.tilePop && UiState.tilePop.near ? root.tileRect : Qt.rect(0, 0, 0, 0)
         // Al cerrar, la capa sigue visible un momento para que menús, Spotlight y paneles se desvanezcan
         shown: UiState.popupOpen || popHold.running
         Timer { id: popHold; interval: Theme.reduced ? 1 : Math.max(1, Theme.tSlow) }   // lo que dura el fundido de salida (sigue la escala de animación)
@@ -1378,6 +1396,10 @@ LayerWindow {
                             y: at ? at.y - UiState.topInset + Theme.px(4) : 0
                             Glass { anchors.fill: parent; radius: Theme.px(14); tintBoost: 0.4 }
                             MouseArea { anchors.fill: parent }
+                            Binding { target: root; property: "tileRect"; value: Qt.rect(tilePop.x, tilePop.y, tilePop.width, tilePop.height); restoreMode: Binding.RestoreNone }
+                            HoverHandler { id: tpOver }
+                            Timer { interval: 350; onTriggered: UiState.tilePop = null
+                                    running: UiState.tilePop !== null && UiState.tilePop.near === true && !tpOver.hovered && !(root.greenOver && Sway.focusedId === UiState.tilePop.id) }
                             component TileBtn: Rectangle {
                                 property string how; property var cells: []   // [x, y, w, h] en fracciones del icono
                                 width: Theme.px(40); height: Theme.px(32); radius: Theme.px(8); color: tb.pressed ? Theme.fillPressed : tb.containsMouse ? Theme.fillHover : Theme.off(Theme.fillHover)

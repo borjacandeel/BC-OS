@@ -13,6 +13,9 @@ case "$1" in
   option)   [ -n "$3" ] || { echo "uso: bc-ctl option <clave> <valor>" >&2; exit 2; }; m=SetOption; k="$2"; v="$3"; set -- ss "$k" "$v" ;;
   power)    m=Power; a="$2"; set -- s "$a" ;;
   focus)    [ -n "$2" ] || exit 2; m=Action; a="focus:$2"; set -- s "$a" ;;   # trae delante la ventana de esa app
+  # Botón verde de una ventana: «green 75,26» (el puntero se ha parado en él; su centro dentro de la ventana), «green menu 75,26»
+  # (clic derecho o mantenido), «green out» (el puntero se ha ido) y «green off» (se ha pulsado)
+  green)    [ -n "$2" ] || exit 2; m=Action; a="green:$2${3:+:$3}"; set -- s "$a" ;;
   thumb)    [ -f "$2" ] || exit 2; m=Action; a="thumb:$2"; set -- s "$a" ;;   # miniatura flotante de una captura
   spotlight|assistant|mission|switcher|switcher-back|launchpad|notifications|minimize|restore|hide|hide-others|zoom|close|appearance|desktop|forcequit|emoji|dictation|screenshot|recording-on|recording-off|screensaver|screensaver-off|away|back|whatsnew) m=Action; a="$1"; set -- s "$a" ;;
   *) echo "uso: bc-ctl launcher|center|lock|tiling|welcome|style <mac|win|minimal>|option <clave> <valor>|power <poweroff|reboot|suspend|logout>" >&2; exit 2 ;;

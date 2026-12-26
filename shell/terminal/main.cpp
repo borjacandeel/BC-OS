@@ -5,6 +5,7 @@
 // El texto lo dibuja QTermWidget con la CPU (QPainter): rápido aunque no haya aceleración 3D.
 #include <qtermwidget.h>
 
+#include "../src/usablearea.h"
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -98,6 +99,7 @@ public:
         lay->addWidget(term);
 
         connect(term, &QTermWidget::finished, this, &QWidget::close);
+        green.setSingleShot(true); connect(&green, &QTimer::timeout, this, [this] { greenShown = true; greenAsk({}); });
         connect(term, &QTermWidget::titleChanged, this, [this] { update(); });
         // Cambio de aspecto en caliente (Ajustes ▸ Aspecto escribe el archivo de configuración de BC)
         const QString conf = QSettings("BC-OS", "bc-shell").fileName();
@@ -218,22 +220,37 @@ protected:
         p.drawText(QRectF(r.right() - dimsW - 14, r.y(), dimsW + 2, kTitleH), Qt::AlignVCenter | Qt::AlignLeft, dims);
     }
 
+    // Botón verde: al dejar el puntero encima, el panel de BC saca el menú para organizar la ventana (como en macOS)
+    QTimer green; bool greenOn = false, greenShown = false;
+    void greenAsk(QStringList how) {
+        const QPointF c = light(2).center() - frameRect().topLeft();
+        QProcess::startDetached(QStringLiteral("bc-ctl"), QStringList{"green"} + how + QStringList{QStringLiteral("%1,%2").arg(qRound(c.x())).arg(qRound(c.y()))});
+    }
+    void greenLeft(const char *how) { green.stop(); if (greenShown) QProcess::startDetached(QStringLiteral("bc-ctl"), {"green", QString::fromLatin1(how)}); greenShown = false; }
+    void overGreen(bool on) { if (on == greenOn) return; greenOn = on; if (!on) greenLeft("out"); else if (isActiveWindow()) green.start(700); }
     void mousePressEvent(QMouseEvent *e) override {
+        if (light(2).adjusted(-3, -3, 3, 3).contains(e->position())) { greenLeft("off"); if (e->button() == Qt::RightButton) { greenAsk({"menu"}); return; } }
         if (e->button() != Qt::LeftButton) return;
         for (int i = 0; i < 3; ++i) if (light(i).adjusted(-3, -3, 3, 3).contains(e->position())) { lightClicked(i); return; }
         if (const Qt::Edges ed = edgesAt(e->position()); ed && windowHandle()) { windowHandle()->startSystemResize(ed); return; }
         if (titleRect().contains(e->position()) && windowHandle()) windowHandle()->startSystemMove();
     }
     void mouseDoubleClickEvent(QMouseEvent *e) override { if (titleRect().contains(e->position())) toggleZoom(); }
-    void mouseMoveEvent(QMouseEvent *e) override {
-        const Qt::Edges ed = edgesAt(e->position());
-        setCursor(cursorFor(ed));
-        const bool h = QRectF(light(0).topLeft() - QPointF(4, 4), light(2).bottomRight() + QPointF(4, 4)).contains(e->position());
+public:
+    QPointF greenAt() const { return light(2).center(); }
+protected:
+    void pointerAt(const QPointF &p) {
+        setCursor(cursorFor(edgesAt(p)));
+        const bool h = QRectF(light(0).topLeft() - QPointF(4, 4), light(2).bottomRight() + QPointF(4, 4)).contains(p);
         if (h != hoverLights) { hoverLights = h; update(titleRect().toRect()); }
+        overGreen(light(2).contains(p));
     }
-    void leaveEvent(QEvent *) override { if (hoverLights) { hoverLights = false; update(); } }
+    void mouseMoveEvent(QMouseEvent *e) override { pointerAt(e->position()); }
+    void enterEvent(QEnterEvent *e) override { pointerAt(e->position()); }      // puede llegar de golpe hasta el semáforo, sin ningún movimiento dentro
+    void leaveEvent(QEvent *) override { overGreen(false); if (hoverLights) { hoverLights = false; update(); } }
     void changeEvent(QEvent *e) override { if (e->type() == QEvent::ActivationChange || e->type() == QEvent::WindowStateChange) update(); QWidget::changeEvent(e); }
     void contextMenuEvent(QContextMenuEvent *e) override {
+        if (titleRect().contains(e->pos())) return;
         QMenu m(this);
         m.addAction(txt("Copiar", "Copy"), term, &QTermWidget::copyClipboard);
         m.addAction(txt("Pegar", "Paste"), term, &QTermWidget::pasteClipboard);
@@ -276,37 +293,27 @@ private:
         else if (i == 1) { if (!QProcess::startDetached(QStringLiteral("bc-ctl"), {QStringLiteral("minimize")})) showMinimized(); }
         else toggleZoom();
     }
-    // Zoom de macOS (botón verde o doble clic en la barra): sway ignora «maximizar» en ventanas flotantes, así que se
-    // pide al compositor que la ventana ocupe el área bajo la barra de menús y, otra vez, que vuelva a su sitio
+    // Zoom de macOS (botón verde o doble clic en la barra): sway ignora «maximizar» en ventanas flotantes, así que se pide
+    // al compositor que la ventana ocupe el sitio entre la barra de menús y el Dock y, otra vez, que vuelva al suyo
     QRect zoomBack;
     void toggleZoom() {
-        const QString pid = QString::number(QCoreApplication::applicationPid());
         if (!qEnvironmentVariableIsEmpty("HYPRLAND_INSTANCE_SIGNATURE")) { QProcess::startDetached("hyprctl", {"dispatch", "fullscreen", "1"}); return; }
         if (qEnvironmentVariableIsEmpty("SWAYSOCK")) { if (isMaximized()) showNormal(); else showMaximized(); return; }
-        auto sway = [&](const QString &cmd) { QProcess::startDetached("swaymsg", {QString("[pid=%1] %2").arg(pid, cmd)}); };
-        if (zoomBack.isValid()) {
-            sway(QString("resize set %1 %2, move absolute position %3 %4").arg(zoomBack.width()).arg(zoomBack.height()).arg(zoomBack.x()).arg(zoomBack.y()));
-            zoomBack = QRect();
-            return;
-        }
-        // Posición actual (para volver): del árbol de sway
+        QRect now, area;
         QProcess q; q.start("swaymsg", {"-t", "get_tree", "-r"}); q.waitForFinished(1500);
-        std::function<bool(const QJsonObject &)> find = [&](const QJsonObject &n) {
-            if (n.value("pid").toInt() == QCoreApplication::applicationPid()) {
-                const QJsonObject r = n.value("rect").toObject();
-                zoomBack = QRect(r.value("x").toInt(), r.value("y").toInt(), r.value("width").toInt(), r.value("height").toInt());
-                return true;
-            }
-            for (const char *k : {"nodes", "floating_nodes"})
-                for (const QJsonValue &c : n.value(k).toArray()) if (find(c.toObject())) return true;
-            return false;
-        };
-        find(QJsonDocument::fromJson(q.readAllStandardOutput()).object());
-        if (!zoomBack.isValid()) zoomBack = QRect(geometry());
-        const QRect sg = screen() ? screen()->geometry() : QRect(0, 0, 1280, 800);
-        const int bar = qRound(30 * qBound(0.7, sg.height() / 1080.0, 2.0));
-        sway(QString("resize set %1 %2, move absolute position %3 %4").arg(sg.width() + 2 * kShadow).arg(sg.height() - bar + 2 * kShadow)
-                 .arg(sg.x() - kShadow).arg(sg.y() + bar - kShadow));
+        findWindow(QJsonDocument::fromJson(q.readAllStandardOutput()).object(), QCoreApplication::applicationPid(), &now, &area);
+        if (!now.isValid()) now = geometry();
+        if (!area.isValid()) {
+            area = screen() ? screen()->geometry() : QRect(0, 0, 1280, 800);
+            area.setTop(area.top() + qRound(30 * qBound(0.7, area.height() / 1080.0, 2.0)));
+        }
+        const QRect full = area.adjusted(-kShadow, -kShadow, kShadow, kShadow);
+        const QPoint d = now.topLeft() - full.topLeft();
+        const bool on = qAbs(d.x()) <= 2 && qAbs(d.y()) <= 2 && qAbs(now.width() - full.width()) <= 2 && qAbs(now.height() - full.height()) <= 2;
+        const QRect to = on && zoomBack.isValid() ? zoomBack : full;
+        zoomBack = on ? QRect() : now;      // si se ha movido o estirado desde entonces, vuelve a ampliarse
+        QProcess::startDetached("swaymsg", {QString("[pid=%1] %2resize set %3 %4, move absolute position %5 %6").arg(QCoreApplication::applicationPid())
+            .arg(qEnvironmentVariable("BC_SWAY") == "1" ? "bc_morph, " : "").arg(to.width()).arg(to.height()).arg(to.x()).arg(to.y())});
     }
     void applyAppearance() {
         const bool d = systemDark();
@@ -343,6 +350,10 @@ int main(int argc, char **argv) {
     w.show();
     // Pruebas: BC_TERMINAL_SHOT=<png> guarda una captura a los 2,5 s y sale
     if (const QString shot = qEnvironmentVariable("BC_TERMINAL_SHOT"); !shot.isEmpty())
-        QTimer::singleShot(2500, &app, [&w, shot] { w.grab().save(shot); QCoreApplication::exit(0); });
+        QTimer::singleShot(2500, &app, [&w, shot] {
+            const QPointF p = w.greenAt();       // BC_TERMINAL_OVER: con el puntero recién llegado al botón verde
+            if (QEnterEvent e(p, p, w.mapToGlobal(p)); qEnvironmentVariableIsSet("BC_TERMINAL_OVER")) QCoreApplication::sendEvent(&w, &e);
+            w.grab().save(shot); QCoreApplication::exit(0);
+        });
     return app.exec();
 }

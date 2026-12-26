@@ -31,6 +31,7 @@ centro-concentracion|UiState.centerOpen=true;UiState.centerPanel="focus"
 notificaciones|UiState.notifCenterOpen=true
 ciudad|UiState.notifCenterOpen=true;UiState.cityEdit=true
 spotlight|UiState.spotlightOpen=true
+boton-verde|root.greenOver=true;UiState.tilePop={id:Sway.focusedId,x:300,y:90,near:true};Qt.callLater(()=>{const r=popWin.inputRect;if(r.width<100||r.width>600)console.log("BAILA el menú del botón verde coge el puntero de toda la pantalla",r);const t=Qt.createQmlObject("import QtQuick; Timer{interval:600;running:true}",root);t.triggered.connect(()=>{if(UiState.tilePop===null)console.log("BAILA el menú del botón verde se va con el puntero aún en el botón");root.greenOver=false;const u=Qt.createQmlObject("import QtQuick; Timer{interval:600;running:true}",root);u.triggered.connect(()=>{if(UiState.tilePop!==null)console.log("BAILA el menú del botón verde no se va al apartar el puntero")})})})
 spotlight-nada|UiState.spotlightOpen=true;spotlightRef.setText("qwxzqwxz");spotlightRef.refresh();const r=spotlightRef.results;if(!r.length||r[r.length-1].kind!=="web"||r[spotlightRef.selected].kind==="header")console.log("BAILA Spotlight sin resultados se queda mudo")
 launchpad|UiState.launcherOpen=true
 mission|UiState.missionOpen=true

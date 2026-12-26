@@ -135,6 +135,24 @@ menu = Panel("bc-popups"); time.sleep(1)
 comprueba(rojo and activa(), "con un menú de BC abierto, la ventana sigue activa")
 menu.s.close(); time.sleep(0.5)
 comprueba(rojo and activa(), "y al cerrarlo")
+# El puntero quieto en el verde ofrece el menú para organizar la ventana y, al apartarlo, lo retira. De paso o tras pulsarlo, no
+def avisos(hace):
+    o = socket.socket(socket.AF_UNIX); o.connect(env["SWAYSOCK"]); o.settimeout(0.3)
+    q = b'["window"]'; o.sendall(b"i3-ipc" + struct.pack("<II", len(q), 2) + q); time.sleep(0.2); hace(); t = b""
+    try:
+        while True:
+            b = o.recv(65536)
+            if not b: break
+            t += b
+    except TimeoutError: pass
+    o.close(); q = t.replace(b" ", b"").split(b'"change":"bc-')[1:]
+    return [x.split(b'"')[0].decode() for x in q]
+def pone(x, y, seg): manda(f"seat - cursor set {x} {y}"); time.sleep(seg)
+if rojo:
+    vx, vy = sum(a for a, _ in rojo) // len(rojo) + 46, sum(b for _, b in rojo) // len(rojo)
+    comprueba(avisos(lambda: (pone(vx, vy, 1.1), pone(vx + 200, vy + 200, 0.2))) == ["tile-near", "tile-out"], "el verde ofrece su menú al parar el puntero en él")
+    comprueba(avisos(lambda: (pone(vx, vy, 0.3), pone(vx + 200, vy + 200, 0.9))) == [], "y no si solo pasa por encima")
+    comprueba(avisos(lambda: (clic(vx, vy), time.sleep(1.1), pone(vx + 200, vy + 200, 0.2))) == ["zoom"], "ni después de pulsarlo")
 if rojo:
     cx, cy = sum(a for a, _ in rojo) // len(rojo), sum(b for _, b in rojo) // len(rojo)
     clic(cx, cy)

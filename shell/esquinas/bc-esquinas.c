@@ -83,11 +83,50 @@ static void pedir(const char *que) {
     g_spawn_async(NULL, orden, NULL, G_SPAWN_SEARCH_PATH | G_SPAWN_STDOUT_TO_DEV_NULL | G_SPAWN_STDERR_TO_DEV_NULL, NULL, NULL, NULL, NULL);
 }
 
+// Los tres símbolos del semáforo salen a la vez, como en macOS (GTK solo sabe del botón señalado), y al dejar el puntero en el
+// verde el panel saca el menú para organizar la ventana
+static guint verde, fuera;
+static gboolean ofrecido;
+static gboolean ofrecer(gpointer b) {
+    GtkWidget *cab = gtk_widget_get_ancestor(b, GTK_TYPE_HEADER_BAR);
+    int x = 0, y = 0;
+    char *orden[] = {"bc-ctl", "green", NULL, NULL};
+    verde = 0;
+    if (!cab || !gtk_widget_translate_coordinates(b, cab, gtk_widget_get_allocated_width(b) / 2, gtk_widget_get_allocated_height(b) / 2, &x, &y)) return G_SOURCE_REMOVE;
+    ofrecido = TRUE;
+    orden[2] = g_strdup_printf("%d,%d", x, y);
+    g_spawn_async(NULL, orden, NULL, G_SPAWN_SEARCH_PATH | G_SPAWN_STDOUT_TO_DEV_NULL | G_SPAWN_STDERR_TO_DEV_NULL, NULL, NULL, NULL, NULL);
+    g_free(orden[2]);
+    return G_SOURCE_REMOVE;
+}
+static void retirar(const char *como) {
+    char *orden[] = {"bc-ctl", "green", (char *)como, NULL};
+    if (verde) g_source_remove(verde);
+    if (ofrecido) g_spawn_async(NULL, orden, NULL, G_SPAWN_SEARCH_PATH | G_SPAWN_STDOUT_TO_DEV_NULL | G_SPAWN_STDERR_TO_DEV_NULL, NULL, NULL, NULL, NULL);
+    verde = 0; ofrecido = FALSE;
+}
+static gboolean apagar(gpointer cab) { fuera = 0; gtk_style_context_remove_class(gtk_widget_get_style_context(cab), "bc-encima"); return G_SOURCE_REMOVE; }
+static gboolean al_pasar(GSignalInvocationHint *h, guint n, const GValue *v, gpointer entra) {
+    (void)h; (void)n;
+    GtkWidget *b = g_value_get_object(v), *cab;
+    if (!GTK_IS_BUTTON(b) || !gtk_style_context_has_class(gtk_widget_get_style_context(b), "titlebutton") || !(cab = gtk_widget_get_ancestor(b, GTK_TYPE_HEADER_BAR))) return TRUE;
+    const gboolean es_verde = gtk_style_context_has_class(gtk_widget_get_style_context(b), "maximize");
+    GtkWidget *w = gtk_widget_get_toplevel(b);
+    if (fuera) { g_source_remove(fuera); fuera = 0; }
+    if (entra) gtk_style_context_add_class(gtk_widget_get_style_context(cab), "bc-encima");
+    // De un botón a otro hay un hueco: los símbolos no se apagan por cruzarlo
+    else fuera = g_timeout_add_full(G_PRIORITY_DEFAULT, 90, apagar, g_object_ref(cab), g_object_unref);
+    if (es_verde && !entra) retirar("out");
+    else if (es_verde && !verde && GTK_IS_WINDOW(w) && gtk_window_is_active(GTK_WINDOW(w))) verde = g_timeout_add_full(G_PRIORITY_DEFAULT, 700, ofrecer, g_object_ref(b), g_object_unref);
+    return TRUE;
+}
+
 static gboolean al_pulsar(GSignalInvocationHint *h, guint n, const GValue *v, gpointer data) {
     (void)h; (void)n; (void)data;
     GtkWidget *b = g_value_get_object(v);
     GtkStyleContext *c = gtk_widget_get_style_context(b);
     if (!gtk_style_context_has_class(c, "titlebutton")) return TRUE;
+    if (gtk_style_context_has_class(c, "maximize")) retirar("off");
     if (gtk_style_context_has_class(c, "minimize")) pedir("minimize");
     else if (gtk_style_context_has_class(c, "maximize") && !g_getenv("HYPRLAND_INSTANCE_SIGNATURE")) pedir("zoom");
     return TRUE;
@@ -225,6 +264,7 @@ static void barra_de_titulo(GObject *ajustes, GParamSpec *cual, gpointer d) {
     antes = noche;
     oscuro = oscuro || noche;
     #define BOTON(x) "headerbar.titlebar button.titlebutton" x
+    #define ENCIMA(x) "headerbar.titlebar.bc-encima button.titlebutton" x
     #define CIRCULO(c) " { background-color: " c "; }"
     #define BARRAS(x) "headerbar.titlebar.default-decoration" x ", .mousepad > headerbar.titlebar" x
     char *css = g_strdup_printf(
@@ -234,13 +274,14 @@ static void barra_de_titulo(GObject *ajustes, GParamSpec *cual, gpointer d) {
         // El semáforo, con los colores y la separación del de las demás ventanas; al pasar por encima, su símbolo
         BOTON("") " { min-width: 14px; min-height: 14px; padding: 0; border: 1px solid transparent; border-radius: 8px; background-clip: padding-box; box-shadow: none; margin: 0 0 0 1px; opacity: 1; color: transparent; -gtk-icon-transform: scale(0.62); transition: none; background-image: none; background-color: %s; }"
         BOTON(" image") " { margin: -1px; }"
+        BOTON(".minimize") " { -gtk-icon-transform: translate(0, -3px) scale(0.62); }"      // el dibujo del tema va pegado abajo
         BOTON(".close:not(:backdrop)") CIRCULO("#FF5F57") BOTON(".minimize:not(:backdrop)") CIRCULO("#FEBC2E")
         BOTON(".maximize:not(:backdrop)") CIRCULO("#28C840")
-        BOTON(".close:hover") CIRCULO("#FF5F57") BOTON(".minimize:hover") CIRCULO("#FEBC2E") BOTON(".maximize:hover") CIRCULO("#28C840")
-        BOTON(":hover") " { color: rgba(0,0,0,0.55); }"
+        ENCIMA(".close") CIRCULO("#FF5F57") ENCIMA(".minimize") CIRCULO("#FEBC2E") ENCIMA(".maximize") CIRCULO("#28C840")
+        ENCIMA("") " { color: rgba(0,0,0,0.55); }"
         // El verde, con las dos flechas de «pantalla completa» y no con un cuadrado
-        BOTON(".maximize:hover") " image { opacity: 0; }"
-        BOTON(".maximize:hover") " { background-image: -gtk-icontheme(\"view-fullscreen-symbolic\"); background-size: 10px 10px; background-position: center; background-repeat: no-repeat; }"
+        ENCIMA(".maximize") " image { opacity: 0; }"
+        ENCIMA(".maximize") " { background-image: -gtk-icontheme(\"view-fullscreen-symbolic\"); background-size: 10px 10px; background-position: center; background-repeat: no-repeat; }"
         BOTON(":active") " { opacity: 0.75; }",
         oscuro ? "#2C2C31" : "#ECECEE", oscuro ? "#ECECEE" : "#1D1D1F", oscuro ? "#1F1F23" : "#F6F6F7", oscuro ? "#7D7D83" : "#A1A1A6",
         oscuro ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.18)");
@@ -265,6 +306,9 @@ static gboolean al_nacer(GSignalInvocationHint *i, guint n, const GValue *v, gpo
 static void esquinas_redondas(void) {
     g_type_class_ref(GTK_TYPE_BUTTON);
     g_signal_add_emission_hook(g_signal_lookup("clicked", GTK_TYPE_BUTTON), 0, al_pulsar, NULL, NULL);
+    g_type_class_ref(GTK_TYPE_WIDGET);
+    g_signal_add_emission_hook(g_signal_lookup("enter-notify-event", GTK_TYPE_WIDGET), 0, al_pasar, GINT_TO_POINTER(1), NULL);
+    g_signal_add_emission_hook(g_signal_lookup("leave-notify-event", GTK_TYPE_WIDGET), 0, al_pasar, NULL, NULL);
     // Fallo del tema MacTahoe: una regla pensada para otra app deja transparente el papel del editor de Mousepad (texto
     // claro sobre blanco, ilegible en el aspecto oscuro)
     GtkCssProvider *f = gtk_css_provider_new();

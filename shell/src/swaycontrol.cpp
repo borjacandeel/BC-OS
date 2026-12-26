@@ -15,9 +15,10 @@
 #include <QTimer>
 #include <memory>
 #include <cstring>
+#include "usablearea.h"
 
 namespace {
-void walk(const QJsonObject &n, bool inScratch, QVariantList &out, const QString &ws = QString(), const QString &outName = QString()) {
+void walk(const QJsonObject &n, bool inScratch, QVariantList &out, const QString &ws = QString(), const QString &outName = QString(), const QRect &area = QRect()) {
     const QString type = n.value("type").toString();
     const QJsonArray kids = n.value("nodes").toArray(), fkids = n.value("floating_nodes").toArray();
     const bool leaf = kids.isEmpty() && fkids.isEmpty();
@@ -35,7 +36,7 @@ void walk(const QJsonObject &n, bool inScratch, QVariantList &out, const QString
                                // barra de título dibujada por sway (x, y, ancho, alto): ahí se colocan los botones de la ventana
                                {"decoX", rect.value("x").toInt()}, {"decoY", rect.value("y").toInt() - deco.value("height").toInt()},
                                {"decoW", deco.value("width").toInt()}, {"decoH", deco.value("height").toInt()},
-                               {"workspace", ws}, {"output", outName},
+                               {"workspace", ws}, {"output", outName}, {"area", area},
                                {"handle", n.value("foreign_toplevel_identifier").toString()},   // sway ≥ 1.11: para capturar solo esta ventana
                                {"rectW", rect.value("width").toInt()}, {"rectH", rect.value("height").toInt() + deco.value("height").toInt()}});
         return;
@@ -43,8 +44,9 @@ void walk(const QJsonObject &n, bool inScratch, QVariantList &out, const QString
     const bool scratch = inScratch || (type == "workspace" && n.value("name").toString() == "__i3_scratch");
     const QString w = type == "workspace" ? n.value("name").toString() : ws;
     const QString o = type == "output" ? n.value("name").toString() : outName;
-    for (const QJsonValue &v : kids) walk(v.toObject(), scratch, out, w, o);
-    for (const QJsonValue &v : fkids) walk(v.toObject(), scratch, out, w, o);
+    const QRect a = scratch ? QRect() : type == "workspace" ? jsonRect(n.value("rect")) : area;
+    for (const QJsonValue &v : kids) walk(v.toObject(), scratch, out, w, o, a);
+    for (const QJsonValue &v : fkids) walk(v.toObject(), scratch, out, w, o, a);
 }
 }  // namespace
 
@@ -170,7 +172,8 @@ void SwayControl::refresh() {
 QString SwayControl::frameButton(const QByteArray &event, int *id) {
     const QJsonObject ev = QJsonDocument::fromJson(event).object();
     const QString c = ev.value("change").toString();
-    if (c != QLatin1String("bc-minimize") && c != QLatin1String("bc-zoom") && c != QLatin1String("bc-tile")) return {};
+    static const QStringList known{"bc-minimize", "bc-zoom", "bc-tile", "bc-tile-near", "bc-tile-out"};
+    if (!known.contains(c)) return {};
     *id = ev.value("container").toObject().value("id").toInt();
     return c.mid(3);
 }
@@ -323,9 +326,22 @@ QRectF SwayControl::frameOf(const QVariantMap &w, qreal screenWidth) const {
     const QString app = w.value("appId").toString();
     const qreal W = w.value("rectW").toDouble(), H = w.value("rectH").toDouble();
     // 32 px (AppWindow.qml, «sh») y 18 la Terminal (kShadow); ninguno en Hyprland ni con la ventana ampliada
+    const QRectF a = w.value("area").toRectF();
+    // Con «Rellenar» también pasa del ancho de la pantalla, por la sombra: ampliada es la que ocupa el sitio exacto
+    const bool zoomed = a.width() > 0 ? qAbs(W - a.width()) <= 2 && qAbs(w.value("decoX").toDouble() - a.x()) <= 2 : qAbs(W - screenWidth) <= 2;
     const qreal m = !app.startsWith("bc-") || m_hypr || w.value("fullscreen").toBool() ? 0
-                  : app == "bc-terminal" ? 18 : !tiling() && W >= screenWidth ? 0 : 32;
+                  : app == "bc-terminal" ? 18 : !tiling() && zoomed ? 0 : 32;
     return QRectF(w.value("decoX").toDouble() + m, w.value("decoY").toDouble() + m, qMax(1.0, W - 2 * m), qMax(1.0, H - 2 * m));
+}
+// Menú del botón verde: dónde va la ventana dentro de `a` (la zona entre la barra y el Dock), con `g` de aire
+QRect SwayControl::tileRect(const QString &how, const QRectF &a, qreal g) {
+    const qreal W = a.width(), H = a.height();
+    const QRectF r = how == "left" ? QRectF(g, g, W / 2 - 1.5 * g, H - 2 * g) : how == "right" ? QRectF(W / 2 + 0.5 * g, g, W / 2 - 1.5 * g, H - 2 * g)
+                   : how == "fill" ? QRectF(g, g, W - 2 * g, H - 2 * g)
+                   : how == "top" ? QRectF(g, g, W - 2 * g, H / 2 - 1.5 * g) : how == "bottom" ? QRectF(g, H / 2 + 0.5 * g, W - 2 * g, H / 2 - 1.5 * g)
+                   : how == "leftq" ? QRectF(g, g, W / 3 - 1.5 * g, H - 2 * g) : how == "rightq" ? QRectF(W / 3 + 0.5 * g, g, W * 2 / 3 - 1.5 * g, H - 2 * g)
+                   : QRectF(W * 0.15, H * 0.1, W * 0.7, H * 0.8);
+    return r.translated(a.topLeft()).toRect();
 }
 QString SwayControl::geom(const QRectF &r) {
     return QStringLiteral("%1,%2 %3x%4").arg(qRound(r.x())).arg(qRound(r.y())).arg(qRound(r.width())).arg(qRound(r.height()));
@@ -573,15 +589,9 @@ void SwayControl::snapTick() {
             QRect zone;
             for (const QJsonValue &mv : QJsonDocument::fromJson(m_snapMonitors).array()) {
                 const QJsonObject m = mv.toObject();
-                const double sc = m.value("scale").toDouble(1) > 0 ? m.value("scale").toDouble(1) : 1;
-                int mw = qRound(m.value("width").toInt() / sc), mh = qRound(m.value("height").toInt() / sc);
-                if (m.value("transform").toInt() % 2) std::swap(mw, mh);
-                const QRect mon(m.value("x").toInt(), m.value("y").toInt(), mw, mh);
+                QRect mon;
+                const QRect area = monitorArea(m, &mon);
                 if (!mon.contains(p)) continue;
-                const QJsonArray rs = m.value("reserved").toArray();
-                const int l = rs.size() > 3 ? rs.at(0).toInt() : 0, t = rs.size() > 3 ? rs.at(1).toInt() : 0;
-                const int r = rs.size() > 3 ? rs.at(2).toInt() : 0, b = rs.size() > 3 ? rs.at(3).toInt() : 0;
-                const QRect area = mon.adjusted(l, t, -r, -b);   // sin la barra de menús ni el Dock (zonas exclusivas)
                 zone = snapZone(p, mon, area);
                 break;
             }

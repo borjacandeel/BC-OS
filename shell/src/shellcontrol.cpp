@@ -1,5 +1,7 @@
 #include "shellcontrol.h"
 #include "applink.h"
+#include "usablearea.h"
+#include <QJsonDocument>
 #include <QColor>
 #include <QCoreApplication>
 #include <QFileInfo>
@@ -94,7 +96,17 @@ static void swayForSelf(const QString &verb) {
 }
 void WindowControl::minimize() { swayForSelf("move scratchpad"); }
 void WindowControl::toggleFullscreen() { swayForSelf("fullscreen toggle"); }
-void WindowControl::setGeometry(int x, int y, int w, int h) {
+QRectF WindowControl::zoomArea(const QRectF &area, const QRectF &rest) {
+    if (area.width() > 100) return area;
+    const QString exe = qEnvironmentVariableIsEmpty("HYPRLAND_INSTANCE_SIGNATURE") ? QString() : QStandardPaths::findExecutable("hyprctl");
+    if (exe.isEmpty()) return rest;
+    QProcess p; p.start(exe, {"-j", "monitors"});
+    if (!p.waitForFinished(500)) return rest;
+    for (const QJsonValue &m : QJsonDocument::fromJson(p.readAllStandardOutput()).array())
+        if (m.toObject().value("focused").toBool()) return monitorArea(m.toObject());
+    return rest;
+}
+void WindowControl::setGeometry(int x, int y, int w, int h, bool glide) {
     if (w < 100 || h < 100) return;   // x, y pueden ser negativos (sombra fuera de la pantalla)
     if (!qEnvironmentVariableIsEmpty("HYPRLAND_INSTANCE_SIGNATURE")) {
         const QString exe = QStandardPaths::findExecutable("hyprctl");
@@ -103,7 +115,7 @@ void WindowControl::setGeometry(int x, int y, int w, int h) {
         QProcess::startDetached(exe, {"--batch", QString("dispatch resizewindowpixel exact %1 %2,%3 ; dispatch movewindowpixel exact %4 %5,%3").arg(w).arg(h).arg(win).arg(x).arg(y)});
         return;
     }
-    swayForSelf((smooth() ? QStringLiteral("bc_morph, ") : QString()) + QString("resize set %1 %2, move absolute position %3 %4").arg(w).arg(h).arg(x).arg(y));
+    swayForSelf((smooth() && glide ? QStringLiteral("bc_morph, ") : QString()) + QString("resize set %1 %2, move absolute position %3 %4").arg(w).arg(h).arg(x).arg(y));
 }
 
 bool NotificationClient::quickLook(const QStringList &paths, int index, const QRectF &r, bool full) {

@@ -1,7 +1,7 @@
 name: Imagen (ARM64 y x86_64)
 
 # Construye la imagen de BC OS en un runner ARM64 NATIVO (sin qemu-user: el chroot de Arch Linux ARM corre directo).
-# Solo publica un prerelease si se marca "publicar" (o si se hace push de build/PUBLICAR).
+# Solo publica si se marca "publicar" (o si se hace push de build/PUBLICAR). Sin apellido («1.0.0») es una versión estable.
 # Pasos largos: build-all.sh descarga el rootfs de Arch Linux ARM, instala paquetes con pacman, compila BC Shell
 # (Qt 6) y swayfx con meson dentro del chroot, y monta la imagen. En ARM64 nativo tarda ~15-25 min; con qemu-user
 # (x86_64) sería bastante más, por eso el timeout del trabajo es holgado.
@@ -16,7 +16,7 @@ on:
         required: false
         default: "0.1.0-alpha"
       publicar:
-        description: "Publicar como PRERELEASE en GitHub Releases"
+        description: "Publicar en GitHub Releases (mejor: probar antes las imágenes y publicarlas con publicar.yml)"
         type: boolean
         default: false
       vdi:
@@ -139,9 +139,9 @@ jobs:
           retention-days: 14
 
   publicar:
-    name: Publicar prerelease (ARM64 + x86_64)
+    name: Publicar (ARM64 + x86_64)
     needs: imagen
-    if: ${{ always() && needs.imagen.outputs.publicar == 'true' }}
+    if: ${{ needs.imagen.outputs.publicar == 'true' }}      # si falla una arquitectura, no se publica ninguna
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -149,7 +149,7 @@ jobs:
         with:
           path: out
           merge-multiple: true
-      - name: Publicar prerelease
+      - name: Publicar
         # Sube solo lo que falta y reintenta. Si aun así falla: publicar.yml con el número de esta ejecución.
         env:
           GH_TOKEN: ${{ github.token }}

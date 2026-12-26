@@ -228,6 +228,8 @@ add_test(NAME apps_de_serie COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/apps_serie
 if(BC_TERMINAL_APP)
     add_test(NAME terminal_con_programa COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/terminal.sh $<TARGET_FILE:bc-terminal-app>)
 endif()
+add_test(NAME publicar_version_entera COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/publicar.sh ${CMAKE_CURRENT_SOURCE_DIR}/../build/publicar.sh)
+add_test(NAME se_ejecutan_todas COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/todas.sh ${CMAKE_BINARY_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/tests)
 add_test(NAME montajes_al_compilar COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/montajes.sh ${CMAKE_CURRENT_SOURCE_DIR}/../build/lib/chroot.sh)
 set_tests_properties(montajes_al_compilar PROPERTIES SKIP_RETURN_CODE 77)
 find_program(XVFB_RUN xvfb-run)

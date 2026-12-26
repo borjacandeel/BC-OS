@@ -10,6 +10,7 @@
 #include <QImageReader>
 #include <QHash>
 #include "desktopdata.h"
+#include "usablearea.h"
 #include "filebrowser.h"
 #include "fileindex.h"
 #include <QElapsedTimer>
@@ -821,19 +822,11 @@ void QuickTools::pollWindow() {
     m_ipc->flush();
 }
 void QuickTools::handleTree(const QByteArray &json) {
-    const qint64 me = QCoreApplication::applicationPid();
-    std::function<bool(const QJsonObject &)> walk = [&](const QJsonObject &n) -> bool {
-        if (n.value("pid").toInteger() == me) {
-            const QJsonObject r = n.value("rect").toObject();
-            const QPoint pt(r.value("x").toInt(), r.value("y").toInt());
-            if (pt != m_winPos) { m_winPos = pt; emit windowPosChanged(); }
-            return true;
-        }
-        for (const QJsonValue &k : n.value("nodes").toArray()) if (walk(k.toObject())) return true;
-        for (const QJsonValue &k : n.value("floating_nodes").toArray()) if (walk(k.toObject())) return true;
-        return false;
-    };
-    walk(QJsonDocument::fromJson(json).object());
+    QRect win, area;
+    if (!findWindow(QJsonDocument::fromJson(json).object(), QCoreApplication::applicationPid(), &win, &area)) return;
+    if (win.topLeft() == m_winPos && area == m_winArea) return;
+    m_winPos = win.topLeft(); m_winArea = area;
+    emit windowPosChanged();
 }
 
 #include <QUrl>

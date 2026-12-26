@@ -7,3 +7,6 @@ timeout 30 "$A" -e sh -c 'printf "%s|" "$@" > "$HOME/fin"' x "dos palabras" --wo
 [ "$(cat "$T/fin" 2>/dev/null)" = "dos palabras|--working-directory|$T|-e|" ] || { echo "argumentos: $(cat "$T/fin" 2>/dev/null)"; exit 1; }
 printf '#!/bin/sh\necho shell > "$HOME/queda"\n' > "$T/sh"; chmod +x "$T/sh"          # sin el programa: se dice y queda la shell
 SHELL="$T/sh" timeout 30 "$A" -e no-existe-este-programa; [ -f "$T/queda" ] || { echo "sin el programa no queda la shell"; exit 1; }
+# El puntero llega de un salto al semáforo (sin moverse dentro): los símbolos salen igual
+BC_TERMINAL_SHOT="$T/a.png" timeout 30 "$A" -e sleep 9; BC_TERMINAL_OVER=1 BC_TERMINAL_SHOT="$T/b.png" timeout 30 "$A" -e sleep 9
+[ -s "$T/a.png" ] && ! cmp -s "$T/a.png" "$T/b.png" || { echo "el semáforo no se enciende al llegar el puntero"; exit 1; }

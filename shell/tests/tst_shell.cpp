@@ -21,6 +21,7 @@
 #include "../src/systemstatus.h"
 #include "../src/userlist.h"
 #include "../src/swaycontrol.h"
+#include "../src/usablearea.h"
 #include "../src/installer.h"
 #include "../src/weather.h"
 #include "../src/appsettings.h"
@@ -702,6 +703,12 @@ private slots:
         QCOMPARE(SwayControl::fitRect({0, 0, 1280, 800}, util, 12), QRect(12, 42, 1256, 666));
         QCOMPARE(SwayControl::fitRect({300, 10, 600, 400}, util, 12), QRect(300, 30, 600, 400));       // cabe: solo baja de la barra
         QVERIFY(SwayControl::fitRect({150, 89, 980, 560}, util, 12).isEmpty());                       // ya está bien
+        // Menú del botón verde, también en una segunda pantalla: siempre dentro del sitio que dejan la barra y el Dock
+        const QRectF dos(1440, 28, 1000, 700);
+        QCOMPARE(SwayControl::tileRect("fill", dos, 8), QRect(1448, 36, 984, 684));
+        QCOMPARE(SwayControl::tileRect("left", dos, 8), QRect(1448, 36, 488, 684));
+        QCOMPARE(SwayControl::tileRect("right", dos, 8), QRect(1944, 36, 488, 684));
+        for (const char *h : {"left", "right", "top", "bottom", "fill", "center", "leftq", "rightq"}) QVERIFY2(dos.toRect().contains(SwayControl::tileRect(h, dos, 8)), h);
         QVERIFY(SwayControl::snapZone({700, 400}, mon, area).isEmpty());                              // lejos de los bordes
         QCOMPARE(SwayControl::snapZone({0, 400}, mon, area), QRect(8, 36, 708, 766));                  // mitad izquierda
         QCOMPARE(SwayControl::snapZone({1439, 400}, mon, area), QRect(724, 36, 708, 766));             // mitad derecha
@@ -769,9 +776,26 @@ private slots:
             {"type":"floating_con","id":13,"pid":103,"app_id":"bc-store","name":"Tienda","nodes":[],"floating_nodes":[]}]}]}]})";
         // Semáforo dibujado por el sway de BC: llega como un cambio de ventana con nombre propio
         int fid = 0;
-        const QByteArray zoom = R"({"change":"bc-zoom","container":{"id":42,"app_id":"foot"}})", titulo = R"({"change":"title","container":{"id":7,"name":"\"bc-zoom\""}})";
+        const QByteArray zoom = R"({"change":"bc-zoom","container":{"id":42,"app_id":"foot"}})", titulo = "{\"change\":\"title\",\"container\":{\"id\":7,\"name\":\"\\\"bc-zoom\\\"\"}}";
         QCOMPARE(SwayControl::frameButton(zoom, &fid), QString("zoom")); QCOMPARE(fid, 42);
         QCOMPARE(SwayControl::frameButton(titulo, &fid), QString()); QCOMPARE(fid, 42);
+        const QByteArray cerca = R"({"change":"bc-tile-near","container":{"id":43}})", fuera = R"({"change":"bc-tile-out","container":{"id":43}})";
+        QCOMPARE(SwayControl::frameButton(cerca, &fid), QString("tile-near")); QCOMPARE(fid, 43);
+        QCOMPARE(SwayControl::frameButton(fuera, &fid), QString("tile-out"));
+        // El sitio entre la barra y el Dock (el escritorio de sway ya viene sin ellos): el que ocupa el botón verde
+        const QByteArray sitio = R"({"type":"root","nodes":[{"type":"output","nodes":[{"type":"workspace","name":"1","rect":{"x":0,"y":22,"width":1280,"height":695},"nodes":[],
+          "floating_nodes":[{"type":"floating_con","id":3,"pid":77,"app_id":"bc-files","rect":{"x":0,"y":22,"width":1280,"height":695},"nodes":[],"floating_nodes":[]}]}]}]})";
+        const QVariantMap ampliada = SwayControl::parseTree(sitio).value(0).toMap();
+        QCOMPARE(ampliada.value("area").toRect(), QRect(0, 22, 1280, 695));
+        QCOMPARE(SwayControl().frameOf(ampliada, 1920), QRectF(0, 22, 1280, 695));       // ampliada: sin margen de sombra
+        QVariantMap rellena = ampliada;       // «Rellenar»: con su sombra es más ancha que la pantalla, pero no está ampliada
+        rellena["decoX"] = -24; rellena["decoY"] = -2; rellena["rectW"] = 1328; rellena["rectH"] = 743;
+        QCOMPARE(SwayControl().frameOf(rellena, 1280), QRectF(8, 30, 1264, 679));
+        QRect win, util;
+        QVERIFY(findWindow(QJsonDocument::fromJson(sitio).object(), 77, &win, &util)); QCOMPARE(util, QRect(0, 22, 1280, 695));
+        QRect mon;
+        const QByteArray hypr = R"({"x":1920,"y":0,"width":3840,"height":2160,"scale":2,"transform":0,"reserved":[0,30,0,86]})";
+        QCOMPARE(monitorArea(QJsonDocument::fromJson(hypr).object(), &mon), QRect(1920, 30, 1920, 964)); QCOMPARE(mon, QRect(1920, 0, 1920, 1080));
         // Dónde publica sus menús una ventana ajena
         const QByteArray con = R"({"type":"root","nodes":[{"type":"con","id":5,"pid":9,"app_id":"org.xfce.mousepad","bc_menu":[":1.7","/org/appmenu/gtk/window/0"],"nodes":[],"floating_nodes":[]}]})";
         QCOMPARE(SwayControl::parseTree(con).value(0).toMap().value("menuAt").toString(), QString(":1.7 /org/appmenu/gtk/window/0"));
@@ -896,6 +920,10 @@ private slots:
         const auto m = QRegularExpression("\\n  (spotlight\\|[a-z|-]+)\\) m=Action").match(ctl); QVERIFY(m.hasMatch());
         const QString ok = h.mid(h.indexOf("QStringList ok{"), h.indexOf("};", h.indexOf("QStringList ok{")) - h.indexOf("QStringList ok{"));
         for (const QString &a : m.captured(1).split('|')) { QVERIFY2(ok.contains('"' + a + '"'), qPrintable(a)); QVERIFY2(panel.contains("name === \"" + a + '"'), qPrintable(a)); }
+        // Y las que llevan algo detrás («focus:…», «thumb:…», «green:…»)
+        auto it = QRegularExpression("a=\"([a-z]+:)").globalMatch(ctl); int n = 0;
+        for (; it.hasNext(); ++n) { const QString a = it.next().captured(1); QVERIFY2(h.mid(h.indexOf("void Action(")).section("public:", 0, 0).contains(a), qPrintable(a)); QVERIFY2(panel.contains('"' + a) || panel.contains("on" + a.left(1).toUpper() + a.mid(1).chopped(1) + "Requested"), qPrintable(a)); }
+        QVERIFY(n >= 3);
     }
 };
 

@@ -1,6 +1,7 @@
 #pragma once
 #include <QDir>
 #include <QObject>
+#include <QRegularExpression>
 #include <QRectF>
 #include <QVariantMap>
 
@@ -42,6 +43,8 @@ public slots:
         // «thumb:<ruta>»: miniatura de una captura recién hecha (solo PNG en la carpeta de imágenes del usuario)
         else if (name.startsWith("thumb:") && name.endsWith(".png") && !name.contains("..") && name.mid(6).startsWith(QDir::homePath() + "/"))
             emit actionRequested(name);
+        // «green:75,26», «green:menu:75,26», «green:out», «green:off»: el puntero y el botón verde de la ventana de delante
+        else if (static const QRegularExpression green("^green:(out|off|(menu:)?\\d{1,4},\\d{1,4})$"); green.match(name).hasMatch()) emit actionRequested(name);
         else if (name.startsWith("focus:bc-")) emit focusRequested(name.section(':', 1, 1), name.section(':', 2, 2).toInt());   // traer una app: focus:<app_id>[:<proceso>]
     }
 signals:
@@ -126,5 +129,8 @@ public:
     Q_INVOKABLE void minimize();
     Q_INVOKABLE void toggleFullscreen();
     // Zoom de macOS (doble clic en la barra o botón verde): ocupar el área útil y volver al tamaño de antes
-    Q_INVOKABLE void setGeometry(int x, int y, int w, int h);
+    // `glide`: que el sway de BC la lleve hasta ahí; si no, cambia de una vez
+    Q_INVOKABLE void setGeometry(int x, int y, int w, int h, bool glide = true);
+    // Dónde se amplía: `area` (Quick.windowArea) en sway; en Hyprland se le pregunta; `rest` si nadie lo sabe
+    Q_INVOKABLE static QRectF zoomArea(const QRectF &area, const QRectF &rest);
 };

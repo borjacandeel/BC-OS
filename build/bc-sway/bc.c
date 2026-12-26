@@ -57,7 +57,7 @@
 static struct wl_list moving; // bc_deco.link
 static struct wl_list ghosts; // bc_ghost.link
 static struct wl_event_source *ticker, *hold;
-static struct sway_container *hovered, *held;
+static struct sway_container *hovered, *held, *green;
 static struct wlr_box area;
 static int radius = -1;
 static float slow = 1; // BC_LENTO: animaciones a cámara lenta, para revisarlas
@@ -1129,6 +1129,9 @@ void bc_container_finish(struct sway_container *con) {
 	if (held == con) {
 		held = NULL;
 	}
+	if (green == con) {
+		green = NULL;
+	}
 }
 
 static bool build(struct sway_container *con) {
@@ -1302,6 +1305,35 @@ static void hover(struct sway_container *con) {
 	}
 }
 
+// El puntero, quieto sobre el botón verde: el panel saca el menú para organizar la ventana, como en macOS; al apartarlo, se va
+static struct wl_event_source *dwell;
+static bool offered, spent; // spent: ya se ha pulsado; hasta que no salga y vuelva no se ofrece otra vez
+
+static int offer(void *data) {
+	if (green && green->view) {
+		offered = true;
+		ipc_event_window(green, "bc-tile-near");
+	}
+	return 0;
+}
+
+static void over_green(struct sway_container *con) {
+	if (green == con) {
+		return;
+	}
+	if (offered && green && green->view) {
+		ipc_event_window(green, "bc-tile-out");
+	}
+	offered = false;
+	green = con;
+	if (con && !dwell) {
+		dwell = wl_event_loop_add_timer(server.wl_event_loop, offer, NULL);
+	}
+	if (dwell) {
+		wl_event_source_timer_update(dwell, con ? 700 : 0);
+	}
+}
+
 void bc_pointer_motion(struct sway_seat *seat, struct sway_container *con,
 		struct wlr_surface *surface, double lx, double ly) {
 	bool group = false;
@@ -1310,6 +1342,8 @@ void bc_pointer_motion(struct sway_seat *seat, struct sway_container *con,
 		i = button_at(con, lx, ly, &group);
 	}
 	hover(group ? con : NULL);
+	spent = spent && i == 2;
+	over_green(i == 2 && !spent && con->current.focused ? con : NULL);
 	if (held) {
 		go(held, &held->bc.down, held == con && i == held->bc.pressed, 80);
 	}
@@ -1355,6 +1389,8 @@ bool bc_pointer_button(struct sway_seat *seat, struct sway_container *con,
 	if (i < 0) {
 		return group;
 	}
+	spent = i == 2;
+	over_green(NULL);
 	if (button == BTN_RIGHT && i == 2) {
 		act(con, i, true);
 	} else if (button == BTN_LEFT) {

@@ -85,6 +85,7 @@ public:
     static QString frameButton(const QByteArray &event, int *id);
     // Una ventana que no cabe en el área útil (sin barra de menús ni Dock) se encoge a ella y se centra, como en macOS. Muchas
     // apps piden 1440 × 920 sin mirar la pantalla y se abrían con su barra de título fuera de ella. Vacío: ya está bien
+    Q_INVOKABLE static QRect tileRect(const QString &how, const QRectF &area, qreal gap);      // menú del botón verde
     Q_INVOKABLE static QRect fitRect(const QRectF &window, const QRectF &area, int gap);
     // Hyprland: traduce una orden de sway (las que usa BC Shell) a despachos de hyprctl (pruebas)
     static QStringList translateToHyprland(const QString &swayCmd, const QHash<int, QString> &addr, const QString &activeWs);
