@@ -17,13 +17,14 @@ public:
     void setAutomount(bool on);                              // solo el panel
     Q_INVOKABLE void open(const QString &id);                // la monta si hace falta; al acabar, opened(ruta)
     Q_INVOKABLE void eject(const QString &id);
-    Q_INVOKABLE void unlock(const QString &id, const QString &pass, bool remember, bool show = true);   // un disco cifrado (LUKS)
+    Q_INVOKABLE void unlock(const QString &id, const QString &pass, bool remember, bool show = true, bool ask = true);   // un disco cifrado (LUKS)
     Q_INVOKABLE QString idOf(const QString &path);           // unidad a la que pertenece una ruta («» si a ninguna)
 signals:
     void changed();
     void opened(const QString &id, const QString &path);
     void notice(const QString &title, const QString &body);
     void passwordNeeded(const QString &id, const QString &name, bool wrong);   // cifrado y sin contraseña en el llavero, o no era esa
+    void denied(const QString &id);                                            // falta permiso (o se ha cancelado): la contraseña del disco no tiene la culpa
     void unlocked(const QString &id);
     void gone(const QString &id);                                              // se ha pedido abrirlo y ya no está
 private:

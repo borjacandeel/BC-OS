@@ -249,6 +249,19 @@ protected:
     void mouseMoveEvent(QMouseEvent *e) override { pointerAt(e->position()); }
     void enterEvent(QEnterEvent *e) override { pointerAt(e->position()); }      // puede llegar de golpe hasta el semáforo, sin ningún movimiento dentro
     void leaveEvent(QEvent *) override { overGreen(false); if (hoverLights) { hoverLights = false; update(); } }
+    // La sombra no recibe el puntero: lo que hay detrás se puede pulsar (como «QuickTools::hitRegion» en las demás apps)
+    void hits() {
+        if (!windowHandle()) return;
+        QRegion m;
+        if (kShadow && !isMaximized() && !isFullScreen()) {
+            const QRect f = frameRect().toRect(); const int out = 12, box = 14 + out;
+            m = f.adjusted(-kGrip, -kGrip, kGrip, kGrip);
+            for (const int x : {f.left() - out, f.right() + 1 + out - box}) for (const int y : {f.top() - out, f.bottom() + 1 + out - box}) m += QRect(x, y, box, box);
+        }
+        windowHandle()->setMask(m);
+    }
+    void resizeEvent(QResizeEvent *e) override { QWidget::resizeEvent(e); hits(); }
+    void showEvent(QShowEvent *e) override { QWidget::showEvent(e); hits(); }
     void changeEvent(QEvent *e) override { if (e->type() == QEvent::ActivationChange || e->type() == QEvent::WindowStateChange) wake(); QWidget::changeEvent(e); }
     // Con un menú de la barra abierto el teclado lo tiene el panel, pero la ventana sigue delante y no se pone en gris
     void wake() { awake = isActiveWindow() || FrontHeld::mine(); if (awake && !isActiveWindow()) QTimer::singleShot(120, this, [this] { wake(); }); update(); }

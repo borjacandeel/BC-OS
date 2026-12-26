@@ -2,6 +2,7 @@
 #include <functional>
 #include <dirent.h>
 #include <algorithm>
+#include <QWindow>
 #include <QTimeZone>
 #include <QPointer>
 #include <QThreadPool>
@@ -761,6 +762,15 @@ bool QuickTools::writeData(const QString &name, const QString &json) {
 
 // La posición se mira cuando sway avisa de un cambio en alguna ventana (antes, cada 1,5 s aunque no pasara nada), al
 // cambiar de tamaño y mientras se arrastra (followWindowMove)
+QRegion QuickTools::hitRegion(const QSize &z, int sh) {
+    if (sh <= 0) return {};
+    const QRect f = QRect(QPoint(0, 0), z).adjusted(sh, sh, -sh, -sh);
+    const int side = 6, out = qMin(sh, 12), box = 22 + out;       // las medidas de «Edge» en AppWindow.qml
+    QRegion r(f.adjusted(-side, -side, side, side));
+    for (const int x : {f.left() - out, f.right() + 1 + out - box}) for (const int y : {f.top() - out, f.bottom() + 1 + out - box}) r += QRect(x, y, box, box);
+    return r;
+}
+void QuickTools::hitArea(QObject *window, int sh) { if (auto *w = qobject_cast<QWindow *>(window)) w->setMask(hitRegion(w->size(), sh)); }
 void QuickTools::setTrackWindow(bool on) {
     const QString path = qEnvironmentVariable("SWAYSOCK");
     if (on == m_track || path.isEmpty()) return;

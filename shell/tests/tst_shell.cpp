@@ -959,6 +959,15 @@ private slots:
         const QStringList l = QDir(d.filePath("c/bc/glass")).entryList({"fondo-*.png"}); QCOMPARE(l.size(), 1);
         QCOMPARE(QImage(d.filePath("c/bc/glass/" + l[0])).size(), QSize(256, 144));
     }
+    // La sombra de una ventana no recibe el puntero: antes se tragaba los clics en la ventana de detrás, a menos de 32 px
+    void sombraDejaPulsar() {
+        const QRegion r = QuickTools::hitRegion({980, 560}, 32); const QRect marco(32, 32, 916, 496);
+        QVERIFY(QRegion(marco).subtracted(r).isEmpty()); QVERIFY(QuickTools::hitRegion({980, 560}, 0).isEmpty());        // sin sombra, la ventana entera
+        for (const QPoint &p : {QPoint(26, 280), QPoint(953, 280), QPoint(490, 26), QPoint(490, 533), QPoint(20, 20), QPoint(959, 539), QPoint(20, 539)}) QVERIFY(r.contains(p));     // bordes y esquinas se agarran
+        for (const QPoint &p : {QPoint(25, 280), QPoint(954, 280), QPoint(490, 25), QPoint(490, 534), QPoint(19, 19), QPoint(5, 5), QPoint(970, 280)}) QVERIFY(!r.contains(p));     // el resto pasa a lo de detrás
+        QFile w(BC_SRC "/qml/AppWindow.qml"); QVERIFY(w.open(QIODevice::ReadOnly)); const QString q = w.readAll();
+        for (const char *h : {"onShChanged: touchArea()", "Component.onCompleted: touchArea()", "onWidthChanged: { touchArea();", "onHeightChanged: { touchArea();"}) QVERIFY2(q.contains(h), h);
+    }
 };
 
 QTEST_GUILESS_MAIN(TstShell)

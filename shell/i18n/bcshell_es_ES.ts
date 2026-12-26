@@ -4649,6 +4649,10 @@
         <source>Recordar en el llavero</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Sin permiso para abrirlo.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Dock</name>
@@ -11688,6 +11692,10 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Dejar de usar este disco…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sin permiso para abrirlo.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

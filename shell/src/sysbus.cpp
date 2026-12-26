@@ -80,7 +80,7 @@ void ObjectMirror::call(const QString &path, const QString &iface, const QString
     QDBusMessage m = QDBusMessage::createMethodCall(m_service, path, iface, method);
     m.setArguments(args);
     auto *w = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(m, timeoutMs), this);
-    connect(w, &QDBusPendingCallWatcher::finished, this, [w, done] { w->deleteLater(); if (done) done(!w->isError()); });
+    connect(w, &QDBusPendingCallWatcher::finished, this, [this, w, done] { w->deleteLater(); m_error = w->isError() ? w->error().name() : QString(); if (done) done(!w->isError()); });
 }
 void ObjectMirror::set(const QString &path, const QString &iface, const QString &prop, const QVariant &v, std::function<void(bool)> done) {
     call(path, kProps, "Set", {iface, prop, QVariant::fromValue(QDBusVariant(v))}, done);

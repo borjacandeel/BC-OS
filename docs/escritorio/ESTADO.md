@@ -290,6 +290,7 @@ el modo de una salida virtual).
 ## Disco de las máquinas virtuales y widgets (2026-12-24)
 
 - **Disco lleno al actualizar (V36):** los `.vdi` publicados tenían 6 GB y pacman fallaba al escribir. `bc-actualizar` exige 1500 MB libres en `/var` (`BC_LIBRE_MIN`): si no los hay, borra descargas a medias, paquetes viejos (deja 1 versión), registros por encima de 30 MB y todas las instantáneas menos 2; si aún no llega, también los paquetes descargados; si ni así, para con un mensaje y no toca nada más.
+- **Zona que recibe el puntero** (`QuickTools::hitRegion`, `AppWindow.touchArea`, `hits` en la Terminal): el marco, 6 px alrededor para cambiar de tamaño y las cuatro esquinas; la sombra (32 px, 18 en la Terminal) queda fuera con `QWindow::setMask`, que en Wayland es la zona de entrada de la superficie y no recorta el dibujo.
 - **`bc-ampliar-disco`** (servicio al arrancar, solo en máquinas virtuales): si la raíz es ext4 y la última partición de un disco GPT con 128 MiB o más sin usar detrás, la extiende con `sfdisk`, `partx` y `resize2fs`, en caliente. Nunca actúa en equipos reales (ese sitio puede ser de otro sistema), ni con LVM o cifrado. Probado en QEMU: 450 MB → 60 GB.
 - **Imágenes `.vdi`:** disco virtual de 64 GB que solo ocupa lo que se usa.
 - **Widgets (V37):** fuera el apagado con una ventana activa (macOS lo hace; el creador no lo quiere).
@@ -467,7 +468,7 @@ Aquí y en la CI se compila con Qt 6.4–6.8; los paquetes, con el de Arch (6.11
 - **Recuperar** (`src/backup`): primero se copia entero al lado y después se cambia; lo de ahora va a la papelera, o se conservan los dos.
 - **App:** nueve tarjetas que se reciclan (cada una se queda con su copia mientras se ve), con las vecinas ya leídas; por eso no hay saltos al avanzar.
 - Comprobado: ext4 real de 60 MB (lleno, sin sitio, limpieza por antigüedad) y de 1,5 GB (progreso, parar, seguir y batería), 8 pruebas en `tst_copias` y borrado de disco contra un udisks simulado. Sin comprobar: un disco USB físico.
-- **Cifrado (2026-12-26):** opcional al preparar el disco: LUKS2 hecho por udisks. `copias.conf` guarda el UUID del volumen (`DISCO`) y el del cifrado (`CIFRADO`). La contraseña va al llavero, y con ella se abre solo al conectarlo; sin ella, sale en Archivos con un candado. Comprobado en QEMU con un USB emulado: preparar y copiar. Falta volver a conectarlo sin que pida la contraseña de administrador.
+- **Cifrado (2026-12-26):** opcional al preparar el disco: LUKS2 hecho por udisks. `copias.conf` guarda el UUID del volumen (`DISCO`) y el del cifrado (`CIFRADO`). La contraseña va al llavero, y con ella se abre solo al conectarlo; sin ella, sale en Archivos con un candado. Comprobado en QEMU con un USB emulado: preparar y copiar. También comprobado allí: desconectar sin expulsar, reconectar (se abre solo y copia lo que toque), sin contraseña en el llavero, con la mala y con la buena, y copiar con el disco cerrado. Si udisks responde `NotAuthorized…`, lo que falta es permiso (`Volumes::denied`), no la contraseña; al conectarlo se prueba siempre sin interacción.
 
 ## Fotos (2026-12-24)
 

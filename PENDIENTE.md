@@ -17,7 +17,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
   - [x] V42.1 Ajustes ▸ Impresoras, VPN y Cortafuegos (falta probar con una impresora física y una VPN real; el creador vio feo el icono del cortafuegos: rediseñado)
   - [x] V42.2 App Fotos: biblioteca por fechas, álbumes, favoritos y edición básica (falta probar con una foto HEIC real y una cámara por USB; los iconos de las siete apps nuevas, rehechos como los de macOS: «asimílalos más»)
   - [x] V42.3 Copias de seguridad en un disco externo, y recuperar archivos antiguos (falta probar con un disco USB físico)
-  - [~] V42.3b Cifrar el disco de copias (LUKS): hecho y probado en QEMU (preparar y copiar). Falta volver a conectarlo y abrirlo solo
+  - [x] V42.3b Cifrar el disco de copias (LUKS). Comprobado en QEMU (2026-12-26): preparar, copiar, desconectar sin expulsar (avisa), reconectar (se abre solo y copia lo que toque, sin preguntar nada), sin contraseña guardada (candado y aviso), contraseña mala y buena, y copia con el disco cerrado. **Arreglado por el camino:** si lo que faltaba era permiso, decía que la contraseña estaba mal
   - [x] V42.4 Calendario y Recordatorios sincronizados (CalDAV: Google, iCloud, Nextcloud), página «Cuentas de internet» y las dos apps rehechas (falta probar con cuentas reales; para el botón «Entrar con Google» hace falta registrar BC OS en Google Cloud con la cuenta del creador)
   - [x] V42.5 App Contraseñas, con códigos de verificación (falta probar en un equipo real la huella, las claves Wi-Fi y leer el QR de la pantalla)
     - [ ] V42.5b Rellenar contraseñas en Firefox: hace falta una extensión firmada con la cuenta de Mozilla del creador
@@ -54,6 +54,8 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
   - [ ] V46.2 Cerrar V44 con lo que dejó el subagente
   - [ ] V46.3 Auditoría de fallos: errores de QML en todas las apps y estados, y una prueba que los impida
   - [~] V46.4 Máquina virtual (QEMU): recorrido completo con el sistema de verdad, y discos externos en Archivos
+    - Hallado y arreglado (2026-12-26): la sombra de una ventana de BC (32 px; 18 en la Terminal) se tragaba los clics dirigidos a la de detrás. Con prueba `sombraDejaPulsar`
+    - Los menús de la barra actúan solo sobre la ventana de delante, con dos de Archivos abiertas
     - Montada con la ISO 0.9.33 publicada: `bc-actualizar` de verdad hasta 087b495, sin errores; arranca y pide la contraseña.
     - Hallado y arreglado (grave): sin aceleración, `bc-session` daba por hecho que la gráfica era la de VirtualBox en cualquier equipo (vmwgfx va siempre en el arranque). Con otra gráfica virtual, o en un PC sin controlador, sway no encendía la pantalla, se caía y **se volvía al inicio de sesión una y otra vez**. Ahora mira qué gráfica hay y, si no se enciende ninguna pantalla, prueba de otras dos formas. Prueba: `sesion.sh`.
     - Hallado y arreglado: al cerrar sesión (Hyprland) o si el compositor se caía, el panel se relanzaba sin fin.

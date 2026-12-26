@@ -223,6 +223,7 @@ AppWindow {
         target: Volumes
         function onOpened(id, path) { win.go(() => Files.open(path)) }
         function onPasswordNeeded(id, name, wrong) { diskLoader.active = true; diskLoader.item.ask(id, name, wrong) }
+        function onDenied(id) { if (diskLoader.item) diskLoader.item.denied(id) }
         function onUnlocked(id) { if (diskLoader.item) diskLoader.item.done(id) }
         function onGone(id) { if (diskLoader.item) diskLoader.item.done(id) }
         function onChanged() { if (win.onVolume !== "" && !Volumes.list.some(v => v.path === win.onVolume)) { const p = win.onVolume; win.onVolume = ""; win.leaveVolume(p) } else win.findVolume() }

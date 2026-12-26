@@ -6,11 +6,13 @@ FileSheet {
     id: s
     property string disk: ""             // unidad que espera la contraseña
     property bool wrong: false
+    property bool barred: false          // ha faltado el permiso, no la contraseña del disco
     property bool busy: false
     function ask(id, name, bad) {
-        if (bad && open && id === disk) { busy = false; wrong = true; shake.restart(); f.input.selectAll(); f.input.forceActiveFocus(); return }
+        if (bad && open && id === disk) { busy = false; barred = false; wrong = true; shake.restart(); f.input.selectAll(); f.input.forceActiveFocus(); return }
         disk = id; title = qsTr("«%1» está cifrado").arg(name); f.text = ""; wrong = false; busy = false; open = true; f.input.forceActiveFocus()
     }
+    function denied(id) { if (id !== disk || !open) return; busy = false; barred = true; wrong = true; f.input.forceActiveFocus() }
     function done(id) { if (id === disk && open) { f.text = ""; rejected() } }
     okText: qsTr("Abrir"); okEnabled: f.text !== "" && !busy
     onAccepted: { if (!okEnabled) return; busy = true; wrong = false; Volumes.unlock(disk, f.text, keep.on) }
@@ -29,7 +31,7 @@ FileSheet {
     // Lo que pasa, siempre en la misma línea: la hoja no cambia de alto
     Item { width: parent.width; height: 24
         Text { anchors.verticalCenter: parent.verticalCenter; opacity: s.wrong ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
-               text: qsTr("No es esa. Prueba otra vez."); color: Theme.red; font.family: Theme.fontFamily; font.pixelSize: 12 }
+               text: s.barred ? qsTr("Sin permiso para abrirlo.") : qsTr("No es esa. Prueba otra vez."); color: Theme.red; font.family: Theme.fontFamily; font.pixelSize: 12 }
         Row { anchors.verticalCenter: parent.verticalCenter; spacing: 7; opacity: s.busy ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
               Spinner { size: 14; anchors.verticalCenter: parent.verticalCenter }
               Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Abriendo…"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 } }

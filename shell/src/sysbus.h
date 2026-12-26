@@ -25,6 +25,7 @@ public:
     ObjectMirror(const QString &service, const QString &root, QObject *parent = nullptr, bool start = false);   // start: arrancar el servicio si está parado
     bool live() const { return m_live; }
     const DbusObjects &objects() const { return m_objs; }
+    QString error() const { return m_error; }       // nombre del error de la última respuesta (vale dentro de «done»)
     void fetch();
     void call(const QString &path, const QString &iface, const QString &method, const QVariantList &args, std::function<void(bool)> done = {}, int timeoutMs = 25000);
     void set(const QString &path, const QString &iface, const QString &prop, const QVariant &v, std::function<void(bool)> done = {});
@@ -34,7 +35,7 @@ private slots:
     void onProps(const QDBusMessage &m);
     void onIfaces(const QDBusMessage &m);
 private:
-    QString m_service, m_root;
+    QString m_service, m_root, m_error;
     DbusObjects m_objs;
     bool m_live = false, m_busy = false, m_again = false, m_start = false;
     QTimer m_settle, m_note;

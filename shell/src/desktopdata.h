@@ -1,5 +1,6 @@
 #pragma once
 #include <memory>
+#include <QRegion>
 #include <QSize>
 #include <QColor>
 #include <QFileInfo>
@@ -80,6 +81,10 @@ class QuickTools : public QObject {
 public:
     bool active() const { return m_active; }
     static bool softwareRender() { return qEnvironmentVariable("QT_QUICK_BACKEND") == "software" || qEnvironmentVariable("QT_QUICK_BACKEND") == "softwarecontext"; }   // = Render.software (RenderEngine lo fija)
+    // Lo que de una ventana recibe el puntero: el marco y la franja para cambiar de tamaño, no su sombra. Si no, los clics en
+    // la ventana de detrás, a menos de 32 px de la de delante, se perdían en la sombra
+    static QRegion hitRegion(const QSize &window, int shadow);
+    Q_INVOKABLE void hitArea(QObject *window, int shadow);
     static bool realBlur() { return qEnvironmentVariable("BC_COMPOSITOR") == "hyprland" || !qEnvironmentVariable("HYPRLAND_INSTANCE_SIGNATURE").isEmpty(); }
     void setActive(bool on);
     explicit QuickTools(QObject *parent = nullptr);

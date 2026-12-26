@@ -20,7 +20,7 @@ public:
     bool handleMessage(const QDBusMessage &m, const QDBusConnection &c) override {
         if (m.member() == "GetManagedObjects") return c.send(m.createReply(QVariant::fromValue(objs)));
         calls << m.path() + " " + m.member() + (m.member() == "Format" ? " " + m.arguments().value(0).toString() : QString());
-        if (m.member() == fail) return c.send(m.createErrorReply("org.freedesktop.UDisks2.Error.Failed", "no"));
+        if (m.member() == fail) return c.send(m.createErrorReply("org.freedesktop.UDisks2.Error." + why, "no"));
         const QString B = "org.freedesktop.UDisks2.Block", E = "org.freedesktop.UDisks2.Encrypted", in = m.path() + "_dentro";
         if (m.member() == "Lock") { objs.remove(objs[QDBusObjectPath(m.path())][E]["CleartextDevice"].value<QDBusObjectPath>()); objs[QDBusObjectPath(m.path())].remove(E); }
         if (m.member() == "Unlock") {
@@ -36,7 +36,7 @@ public:
         } else if (m.member() == "Format") { auto &b = objs[QDBusObjectPath(m.path())][QStringLiteral("org.freedesktop.UDisks2.Block")]; b["IdType"] = "ext4"; b["IdUUID"] = "nuevo-uuid"; }
         return c.send(m.createReply());
     }
-    QDBusConnection bus; DbusObjects objs; QStringList calls; QString fail, key; QVariantMap opts;
+    QDBusConnection bus; DbusObjects objs; QStringList calls; QString fail, key, why = "Failed"; QVariantMap opts;
 };
 
 class T : public QObject {
@@ -173,6 +173,12 @@ private slots:
         { Volumes v; QSignalSpy no(&v, &Volumes::passwordNeeded), si(&v, &Volumes::unlocked);
           v.unlock(ex, "mala", false); QTRY_COMPARE(no.count(), 1); QVERIFY(no[0][2].toBool()); QCOMPARE(si.count(), 0);
           v.unlock(ex, "clave larga", false); QTRY_COMPARE(si.count(), 1); QCOMPARE(si[0][0].toString(), ex); QCOMPARE(no.count(), 1); }
+        // Si lo que falta es permiso (o se cancela la ventana de administrador), no se dice que la contraseña del disco esté mal
+        u.objs[QDBusObjectPath(ex)]["org.freedesktop.UDisks2.Encrypted"]["CleartextDevice"] = QVariant::fromValue(QDBusObjectPath("/")); u.fail = "Unlock"; u.why = "NotAuthorizedDismissed";
+        { Volumes v; QSignalSpy no(&v, &Volumes::passwordNeeded), sin(&v, &Volumes::denied);
+          v.unlock(ex, "clave larga", false); QTRY_COMPARE(sin.count(), 1); QCOMPARE(sin[0][0].toString(), ex); QCOMPARE(no.count(), 0);
+          v.unlock(ex, "clave larga", false, false, false); QTest::qWait(300); QCOMPARE(sin.count(), 1); QCOMPARE(no.count(), 0); }     // al conectarlo, en silencio
+        u.fail.clear();
         { Volumes v; QSignalSpy ido(&v, &Volumes::gone); v.unlock("/org/freedesktop/UDisks2/block/quitado", "x", false); QTRY_COMPARE(ido.count(), 1); }
     }
     // El motor abre solo el disco cifrado con la contraseña del llavero, y lo deja como estaba

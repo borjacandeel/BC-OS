@@ -14,11 +14,13 @@ Column {
     property var opening: null
     property string opened: ""
     property bool badKey: false
+    property bool barred: false          // ha faltado el permiso, no la contraseña del disco
     property bool trying: false
     onOpeningChanged: { if (opening) { opened = opening.name; wipe = null } okey.text = ""; badKey = false; trying = false; if (opening) okey.input.forceActiveFocus() }
     function openDisk() { if (!opening || okey.text === "" || trying) return; badKey = false; trying = true; Volumes.unlock(opening.id, okey.text, true) }
     Connections { target: Volumes; enabled: bkP.opening !== null
-                  function onPasswordNeeded(id, name, wrong) { if (wrong && id === bkP.opening.id) { bkP.trying = false; bkP.badKey = true; okey.input.selectAll(); okey.input.forceActiveFocus() } }
+                  function onPasswordNeeded(id, name, wrong) { if (wrong && id === bkP.opening.id) { bkP.trying = false; bkP.barred = false; bkP.badKey = true; okey.input.selectAll(); okey.input.forceActiveFocus() } }
+                  function onDenied(id) { if (id === bkP.opening.id) { bkP.trying = false; bkP.barred = true; bkP.badKey = true; okey.input.forceActiveFocus() } }
                   function onUnlocked(id) { bkP.opening = null }
                   function onGone(id) { bkP.opening = null } }
     // Contraseña nueva: ocho letras o más y dos veces igual
@@ -117,7 +119,7 @@ Column {
             SheetField { id: okey; labelW: 110; label: qsTr("Contraseña"); caps: true; input.readOnly: bkP.trying; input.echoMode: TextInput.Password; input.passwordCharacter: "•"; onEdited: bkP.badKey = false; onAccepted: bkP.openDisk(); onRejected: bkP.opening = null }
             Item { width: parent.width; height: 24
                    Text { anchors.verticalCenter: parent.verticalCenter; x: 110; opacity: bkP.badKey ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
-                          text: qsTr("No es esa. Prueba otra vez."); color: Theme.red; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                          text: bkP.barred ? qsTr("Sin permiso para abrirlo.") : qsTr("No es esa. Prueba otra vez."); color: Theme.red; font.family: Theme.fontFamily; font.pixelSize: 12 }
                    Row { anchors.right: parent.right; spacing: 8
                          Spinner { anchors.verticalCenter: parent.verticalCenter; size: 14; opacity: bkP.trying ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
                          SettingsApp.SmallBtn { text: qsTr("Cancelar"); onClicked: bkP.opening = null }

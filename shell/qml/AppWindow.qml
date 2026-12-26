@@ -23,6 +23,10 @@ Window {
     property real edgeBlur: 1           // 0: solo la línea, sin difuminar lo de debajo (una foto quieta que empieza justo ahí)
     // Posición en pantalla (sway) para que el cristal de las barras laterales recorte el fondo correcto
     // Sombra de ventana tipo macOS dibujada por la propia app (sway por software no hace sombras; Hyprland sí)
+    // La sombra no recibe el puntero: lo que hay detrás se puede pulsar
+    function touchArea() { Quick.hitArea(win, sh) }
+    onShChanged: touchArea()
+    Component.onCompleted: touchArea()
     readonly property int sh: Theme.gg && !Quick.realBlur && !win.zoomed && win.visibility !== Window.FullScreen && win.visibility !== Window.Maximized ? 32 : 0
     // Ampliada con el botón verde: sin margen para la sombra (sway no deja ventanas flotantes más grandes que la pantalla: con
     // los 32 px quedaba un hueco a la derecha)
@@ -103,8 +107,8 @@ Window {
         if (!ok) minAnim.restart()
     }
     onActiveChanged: { wake(); if (active) Quick.refreshWindowPos() }
-    onWidthChanged: { zoomArrived(); if (zoomBack) zoomSettled.restart(); if (sized.ready) { resizing = true; sized.restart() } Quick.refreshWindowPos() }
-    onHeightChanged: { if (zoomBack) zoomSettled.restart(); if (sized.ready) { resizing = true; sized.restart() } Quick.refreshWindowPos() }
+    onWidthChanged: { touchArea(); zoomArrived(); if (zoomBack) zoomSettled.restart(); if (sized.ready) { resizing = true; sized.restart() } Quick.refreshWindowPos() }
+    onHeightChanged: { touchArea(); if (zoomBack) zoomSettled.restart(); if (sized.ready) { resizing = true; sized.restart() } Quick.refreshWindowPos() }
     // Mientras se arrastra un borde, las imágenes hechas a medida (portadas, degradados, banderolas) se estiran y solo se
     // vuelven a generar al parar: rehacerlas en cada paso era lo que hacía ir a tirones en Música, la Tienda y Ajustes
     property bool resizing: false

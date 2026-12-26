@@ -4649,6 +4649,10 @@
         <source>Recordar en el llavero</source>
         <translation>Remember in keychain</translation>
     </message>
+    <message>
+        <source>Sin permiso para abrirlo.</source>
+        <translation>No permission to open it.</translation>
+    </message>
 </context>
 <context>
     <name>Dock</name>
@@ -11697,6 +11701,10 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Dejar de usar este disco…</source>
         <translation>Stop using this disk…</translation>
+    </message>
+    <message>
+        <source>Sin permiso para abrirlo.</source>
+        <translation>No permission to open it.</translation>
     </message>
 </context>
 <context>

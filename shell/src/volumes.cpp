@@ -136,7 +136,7 @@ void Volumes::refresh() {
         if (m.value("locked").toBool()) {       // cifrada: se abre sola si su contraseña está en el llavero
             Keychain::ask(this, Keychain::account(m.value("uuid").toString(), "disco"), [this, id, name = m.value("name").toString()](const QString &pass) {
                 if (pass.isEmpty()) tellLocked(id, name);
-                else unlock(id, pass, false, false); });
+                else unlock(id, pass, false, false, false); });
             continue;
         }
         if (!m.value("mounted").toBool())
@@ -198,19 +198,26 @@ void Volumes::open(const QString &id) {
     // Lo pide la persona: si de verdad hace falta permiso de administrador, aquí sí se pregunta
     mount(id, !m.value("crypt").toString().isEmpty(), [this, id, done](bool ok) { if (ok) done(true); else m_mirror->call(id, kFs, "Mount", {QVariantMap()}, done, 60000); });
 }
-void Volumes::unlock(const QString &id, const QString &pass, bool remember, bool show) {
+void Volumes::unlock(const QString &id, const QString &pass, bool remember, bool show, bool ask) {
     begin();
     const QVariantMap m = find(id);
     if (pass.isEmpty()) return;
     // Quien no ha pedido la lista (Ajustes ▸ Copias) llega antes que ella: se espera, no se calla
     if (m.isEmpty() && !m_mirror->live()) {
-        connect(m_mirror, &ObjectMirror::changed, this, [this, id, pass, remember, show] { if (m_mirror->live()) unlock(id, pass, remember, show); else emit gone(id); }, Qt::SingleShotConnection);
+        connect(m_mirror, &ObjectMirror::changed, this, [this, id, pass, remember, show, ask] { if (m_mirror->live()) unlock(id, pass, remember, show, ask); else emit gone(id); }, Qt::SingleShotConnection);
         return;
     }
     if (m.isEmpty()) { emit gone(id); return; }
     if (!m.value("locked").toBool()) { emit unlocked(id); return; }              // ya está abierto
-    m_mirror->call(id, kCrypt, "Unlock", {pass, QVariantMap()}, [this, id, pass, remember, show, uuid = m.value("uuid").toString(), name = m.value("name").toString()](bool ok) {
-        if (!ok) { emit passwordNeeded(id, name, true); return; }
+    // Al conectarlo se prueba en silencio; si lo pide la persona y el disco es del equipo, puede salir la ventana de administrador
+    const QVariantMap how = ask ? QVariantMap() : QVariantMap{{"auth.no_user_interaction", true}};
+    m_mirror->call(id, kCrypt, "Unlock", {pass, how}, [this, id, pass, remember, show, ask, uuid = m.value("uuid").toString(), name = m.value("name").toString()](bool ok) {
+        if (!ok) {
+            if (!ask) tellLocked(id, name);
+            else if (m_mirror->error().contains("NotAuthorized")) emit denied(id);
+            else emit passwordNeeded(id, name, true);
+            return;
+        }
         if (remember) Keychain::keep(tr("Disco cifrado «%1»").arg(name), Keychain::account(uuid, "disco"), pass);
         emit unlocked(id);
         // El volumen de dentro llega con el aviso de cambio; el panel lo monta, y si no hay panel, se monta aquí
