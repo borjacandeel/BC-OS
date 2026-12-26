@@ -61,6 +61,7 @@ Item {
     function hurry() { if (width * height > 420000) return; fresh = true; freshT.restart(); Qt.callLater(loadNow) }
     Timer { id: freshT; interval: 90; onTriggered: g.fresh = false }
     function loadNow() {
+        if (gone) return
         const f = front === 0 ? bufA : bufB
         if (want === "" || !visible || (f.source == want && f.status === Image.Ready)) return
         mixGo.complete()
@@ -129,7 +130,8 @@ Item {
         put(back, u)
     }
     onWantChanged: { if (fresh) Qt.callLater(loadNow); else if (!throttle.running) Qt.callLater(ask); else throttle.pending = true }
-    function ask() { request(want); throttle.restart() }       // con todo lo que cambia a la vez ya puesto (posición, tamaño, colores)
+    property bool gone: false; Component.onDestruction: gone = true      // un submenú que se cierra nada más abrirse
+    function ask() { if (gone) return; request(want); throttle.restart() }       // con todo lo que cambia a la vez ya puesto (posición, tamaño, colores)
     Timer { id: throttle; interval: g.moving ? 16 : 70; property bool pending: false
             onTriggered: if (pending) { pending = false; g.request(g.want); restart() } }
     Image {

@@ -1,17 +1,30 @@
 diff --git a/include/sway/commands.h b/include/sway/commands.h
-index 389c382..32c9020 100644
+index 389c382..12b1d83 100644
 --- a/include/sway/commands.h
 +++ b/include/sway/commands.h
-@@ -107,6 +107,9 @@ sway_cmd cmd_exec_process;
+@@ -107,6 +107,10 @@ sway_cmd cmd_exec_process;
  sway_cmd cmd_allow_tearing;
  sway_cmd cmd_assign;
  sway_cmd cmd_bar;
 +sway_cmd cmd_bc_area;
++sway_cmd cmd_bc_press;
 +sway_cmd cmd_bc_fade;
 +sway_cmd cmd_bc_morph;
  sway_cmd cmd_bindcode;
  sway_cmd cmd_bindgesture;
  sway_cmd cmd_bindswitch;
+diff --git a/include/sway/input/keyboard.h b/include/sway/input/keyboard.h
+index 571d9e6..25464b1 100644
+--- a/include/sway/input/keyboard.h
++++ b/include/sway/input/keyboard.h
+@@ -66,6 +66,7 @@ struct sway_keyboard {
+ 	struct sway_shortcut_state state_keycodes;
+ 	struct sway_shortcut_state state_pressed_sent;
+ 	struct sway_binding *held_binding;
++	uint32_t bc_command;	// BC: tecla que la app ve con Ctrl en vez de ⌘, más uno (0: ninguna)
+ 
+ 	struct wl_event_source *key_repeat_source;
+ 	struct sway_binding *repeat_binding;
 diff --git a/include/sway/scene_descriptor.h b/include/sway/scene_descriptor.h
 index 2649d7c..a7b3a8e 100644
 --- a/include/sway/scene_descriptor.h
@@ -70,18 +83,19 @@ index a1cb353..4b6d4c0 100644
  
  wl_protos_src = []
 diff --git a/sway/commands.c b/sway/commands.c
-index c2c12ee..723bb3b 100644
+index c2c12ee..eced820 100644
 --- a/sway/commands.c
 +++ b/sway/commands.c
-@@ -44,6 +44,7 @@ struct cmd_results *checkarg(int argc, const char *name, enum expected_args type
+@@ -44,6 +44,8 @@ struct cmd_results *checkarg(int argc, const char *name, enum expected_args type
  static const struct cmd_handler handlers[] = {
  	{ "assign", cmd_assign },
  	{ "bar", cmd_bar },
 +	{ "bc_area", cmd_bc_area },
++	{ "bc_press", cmd_bc_press },
  	{ "bindcode", cmd_bindcode },
  	{ "bindgesture", cmd_bindgesture },
  	{ "bindswitch", cmd_bindswitch },
-@@ -113,6 +114,8 @@ static const struct cmd_handler config_handlers[] = {
+@@ -113,6 +115,8 @@ static const struct cmd_handler config_handlers[] = {
  /* Runtime-only commands. Keep alphabetized */
  static const struct cmd_handler command_handlers[] = {
  	{ "allow_tearing", cmd_allow_tearing },
@@ -171,6 +185,50 @@ index 7217e13..04d92b4 100644
  }
  
  static void handle_set_title(struct wl_listener *listener, void *data) {
+diff --git a/sway/input/keyboard.c b/sway/input/keyboard.c
+index d182373..d7cbe8f 100644
+--- a/sway/input/keyboard.c
++++ b/sway/input/keyboard.c
+@@ -8,6 +8,7 @@
+ #include <wlr/types/wlr_keyboard.h>
+ #include <wlr/types/wlr_keyboard_group.h>
+ #include <xkbcommon/xkbcommon-names.h>
++#include "sway/bc.h"
+ #include "sway/commands.h"
+ #include "sway/input/input-manager.h"
+ #include "sway/input/keyboard.h"
+@@ -471,6 +472,21 @@ static void handle_key_event(struct sway_keyboard *keyboard,
+ 			shortcuts_inhibited, device_identifier,
+ 			exact_identifier, keyboard->effective_layout);
+ 
++	// BC: ⌘ como en macOS
++	if (event->state == WL_KEYBOARD_KEY_STATE_RELEASED && keyboard->bc_command == event->keycode + 1) {
++		bc_command_end(keyboard, event->time_msec);
++		free(device_identifier);
++		return;
++	}
++	if (event->state == WL_KEYBOARD_KEY_STATE_PRESSED) {
++		bc_command_end(keyboard, event->time_msec);
++		if (bc_command_key(keyboard, binding_released, event->time_msec, event->keycode)) {
++			keyboard->held_binding = NULL;
++			free(device_identifier);
++			return;
++		}
++	}
++
+ 	// Execute stored release binding once no longer active
+ 	if (keyboard->held_binding && binding_released != keyboard->held_binding &&
+ 			event->state == WL_KEYBOARD_KEY_STATE_RELEASED) {
+@@ -691,6 +707,9 @@ static void determine_bar_visibility(uint32_t modifiers) {
+ }
+ 
+ static void handle_modifier_event(struct sway_keyboard *keyboard) {
++	struct timespec now;
++	clock_gettime(CLOCK_MONOTONIC, &now);
++	bc_command_end(keyboard, now.tv_sec * 1000 + now.tv_nsec / 1000000);
+ 	if (!keyboard->wlr->group) {
+ 		struct wlr_input_method_keyboard_grab_v2 *kb_grab = keyboard_get_im_grab(keyboard);
+ 
 diff --git a/sway/input/seat.c b/sway/input/seat.c
 index 0434d63..532ad8f 100644
 --- a/sway/input/seat.c
@@ -188,7 +246,7 @@ index 0434d63..532ad8f 100644
  }
  
 diff --git a/sway/input/seatop_default.c b/sway/input/seatop_default.c
-index df8232a..3b863c3 100644
+index df8232a..c4c9a7c 100644
 --- a/sway/input/seatop_default.c
 +++ b/sway/input/seatop_default.c
 @@ -79,6 +79,10 @@ static enum wlr_edges find_edge(struct sway_container *cont,
@@ -202,7 +260,18 @@ index df8232a..3b863c3 100644
  	if (cont->pending.border == B_NONE || !cont->pending.border_thickness ||
  			cont->pending.border == B_CSD) {
  		return WLR_EDGE_NONE;
-@@ -363,6 +367,12 @@ static void handle_button(struct sway_seat *seat, uint32_t time_msec,
+@@ -339,6 +343,10 @@ static void handle_button(struct sway_seat *seat, uint32_t time_msec,
+ 	double sx, sy;
+ 	struct sway_node *node = node_at_coords(seat,
+ 			cursor->cursor->x, cursor->cursor->y, &surface, &sx, &sy);
++	// BC: el filo de una ventana ajena se agarra también por dentro
++	if (bc_rim(node, surface, cursor->cursor->x, cursor->cursor->y)) {
++		surface = NULL;
++	}
+ 
+ 	struct sway_container *cont = node && node->type == N_CONTAINER ?
+ 		node->sway_container : NULL;
+@@ -363,6 +371,12 @@ static void handle_button(struct sway_seat *seat, uint32_t time_msec,
  	bool mod_resize_btn_pressed = mod_pressed && button == mod_resize_btn;
  	bool titlebar_left_btn_pressed = on_titlebar && button == BTN_LEFT;
  
@@ -215,7 +284,15 @@ index df8232a..3b863c3 100644
  	// Handle mouse bindings
  	if (trigger_pointer_button_binding(seat, device, button, state, modifiers,
  			on_titlebar, on_border, on_contents, on_workspace)) {
-@@ -611,6 +621,8 @@ static void handle_pointer_motion(struct sway_seat *seat, uint32_t time_msec) {
+@@ -607,10 +621,16 @@ static void handle_pointer_motion(struct sway_seat *seat, uint32_t time_msec) {
+ 	double sx, sy;
+ 	struct sway_node *node = node_at_coords(seat,
+ 			cursor->cursor->x, cursor->cursor->y, &surface, &sx, &sy);
++	// BC: el filo de una ventana ajena se agarra también por dentro
++	if (bc_rim(node, surface, cursor->cursor->x, cursor->cursor->y)) {
++		surface = NULL;
++	}
+ 
  	if (config->focus_follows_mouse != FOLLOWS_NO) {
  		check_focus_follows_mouse(seat, e, node);
  	}
@@ -224,15 +301,39 @@ index df8232a..3b863c3 100644
  
  	if (surface) {
  		if (seat_is_input_allowed(seat, surface)) {
-@@ -1109,6 +1121,8 @@ static void handle_rebase(struct sway_seat *seat, uint32_t time_msec) {
+@@ -1109,6 +1129,12 @@ static void handle_rebase(struct sway_seat *seat, uint32_t time_msec) {
  	double sx = 0.0, sy = 0.0;
  	e->previous_node = node_at_coords(seat,
  			cursor->cursor->x, cursor->cursor->y, &surface, &sx, &sy);
++	// BC: el filo de una ventana ajena se agarra también por dentro
++	if (bc_rim(e->previous_node, surface, cursor->cursor->x, cursor->cursor->y)) {
++		surface = NULL;
++	}
 +	bc_pointer_motion(seat, e->previous_node && e->previous_node->type == N_CONTAINER ?
 +		e->previous_node->sway_container : NULL, surface, cursor->cursor->x, cursor->cursor->y);
  
  	if (surface) {
  		if (seat_is_input_allowed(seat, surface) && !cursor->hidden) {
+diff --git a/sway/input/seatop_move_floating.c b/sway/input/seatop_move_floating.c
+index 83668d8..70af845 100644
+--- a/sway/input/seatop_move_floating.c
++++ b/sway/input/seatop_move_floating.c
+@@ -1,4 +1,5 @@
+ #include <wlr/types/wlr_cursor.h>
++#include "sway/bc.h"
+ #include "sway/desktop/transaction.h"
+ #include "sway/input/cursor.h"
+ #include "sway/input/seat.h"
+@@ -37,7 +38,8 @@ static void handle_tablet_tool_tip(struct sway_seat *seat,
+ static void handle_pointer_motion(struct sway_seat *seat, uint32_t time_msec) {
+ 	struct seatop_move_floating_event *e = seat->seatop_data;
+ 	struct wlr_cursor *cursor = seat->cursor->cursor;
+-	container_floating_move_to(e->con, cursor->x - e->dx, cursor->y - e->dy);
++	container_floating_move_to(e->con, cursor->x - e->dx,
++		bc_below_bar(e->con, cursor->x, cursor->y, cursor->y - e->dy));
+ 	transaction_commit_dirty();
+ }
+ 
 diff --git a/sway/ipc-json.c b/sway/ipc-json.c
 index 3b69ad3..2b41b61 100644
 --- a/sway/ipc-json.c

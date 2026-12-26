@@ -1,0 +1,16 @@
+#!/bin/sh
+# bc-tecla -M ctrl -M shift -k t: pulsa ese atajo en la app de delante (menús de la barra, ⌘ con el sway normal). Se escribe como
+# en wtype. Lo hace el compositor con el teclado de verdad; wtype solo si no hay otra: las apps de GTK no atienden sus atajos.
+if [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]; then
+  mods=""; key=""; prev=""
+  for a in "$@"; do
+    case "$prev" in -M) mods="$mods $(printf %s "$a" | tr '[:lower:]' '[:upper:]')" ;; -k) key="$a" ;; esac
+    prev="$a"
+  done
+  # Solo nombres de tecla: esto acaba dentro de una orden Lua
+  case "$mods$key" in *[!A-Za-z0-9_\ ]*) exit 2 ;; esac
+  [ "$(hyprctl eval "hl.dispatch(hl.dsp.send_shortcut({ mods = \"${mods# }\", key = \"$key\" }))" 2>/dev/null)" = ok ] && exit 0
+elif [ -n "$SWAYSOCK" ]; then
+  swaymsg -q -- "bc_press $*" >/dev/null 2>&1 && exit 0
+fi
+exec wtype "$@"

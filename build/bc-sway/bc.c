@@ -25,6 +25,8 @@
 #include "sway/bc.h"
 #include "sway/commands.h"
 #include "sway/config.h"
+#include "sway/input/keyboard.h"
+#include "sway/input/seat.h"
 #include "sway/ipc-server.h"
 #include "sway/output.h"
 #include "sway/scene_descriptor.h"
@@ -1406,31 +1408,36 @@ bool bc_pointer_button(struct sway_seat *seat, struct sway_container *con,
 }
 
 bool bc_find_edge(struct sway_container *con, struct wlr_surface *surface, double lx, double ly, uint32_t *edge) {
-	if (!con->view || !con->bc.active || surface || !container_is_floating(con)) {
+	// Las que se dibujan su marco (GTK, Firefox) ya se agarran por fuera ellas; por dentro, no
+	const bool alien = con->view && !con->bc.own && (con->bc.active || con->current.border == B_CSD);
+	if (!alien || surface || !container_is_floating(con)) {
 		return false;
 	}
 	const double x = lx - con->current.x, y = ly - con->current.y, w = con->current.width, h = con->current.height;
+	// El filo se agarra por fuera y 3 px por dentro; cerca de una esquina, de las dos direcciones a la vez
+	const double in = 3, c = radius + 4, arc = radius * 0.3;
+	const bool left = x < in, right = x >= w - in, top = y < in, bottom = y >= h - in;
+	const bool corner = y < arc && (x < arc || x >= w - arc);      // las de la barra de título, que están redondeadas
 	*edge = 0;
-	if (x >= 0 && y >= 0 && x < w && y < h) {
-		// Dentro solo cuentan las esquinas de la barra de título, que están redondeadas
-		const double c = radius * 0.3;
-		if (y < c && (x < c || x >= w - c)) {
-			*edge = WLR_EDGE_TOP | (x < c ? WLR_EDGE_LEFT : WLR_EDGE_RIGHT);
-		}
-		return true;
-	}
-	const double c = radius + 4;
-	if (x < 0 || ((y < 0 || y >= h) && x < c)) {
+	if (left || ((top || bottom || corner) && x < c)) {
 		*edge |= WLR_EDGE_LEFT;
-	} else if (x >= w || ((y < 0 || y >= h) && x >= w - c)) {
+	} else if (right || ((top || bottom || corner) && x >= w - c)) {
 		*edge |= WLR_EDGE_RIGHT;
 	}
-	if (y < 0 || ((x < 0 || x >= w) && y < c)) {
+	if (top || ((left || right || corner) && y < c)) {
 		*edge |= WLR_EDGE_TOP;
-	} else if (y >= h || ((x < 0 || x >= w) && y >= h - c)) {
+	} else if (bottom || ((left || right) && y >= h - c)) {
 		*edge |= WLR_EDGE_BOTTOM;
 	}
 	return true;
+}
+
+bool bc_rim(struct sway_node *node, struct wlr_surface *surface, double lx, double ly) {
+	struct sway_container *con = node && node->type == N_CONTAINER ? node->sway_container : NULL;
+	uint32_t edge;
+	return surface && con && con->view && !con->pending.fullscreen_mode
+		&& wlr_surface_get_root_surface(surface) == con->view->surface      // un menú de la app que asoma por ahí es suyo
+		&& bc_find_edge(con, NULL, lx, ly, &edge) && edge;
 }
 
 // ---- Sitio útil ---------------------------------------------------------------------------------------------------
@@ -1449,11 +1456,160 @@ bool bc_usable_area(struct sway_container *con, struct wlr_box *box) {
 	return true;
 }
 
+double bc_below_bar(struct sway_container *con, double lx, double ly, double y) {
+	struct wlr_output *wlr_output = wlr_output_layout_output_at(root->output_layout, lx, ly);
+	struct sway_output *output = wlr_output ? wlr_output->data : NULL;
+	if (!con->view || !output) {
+		return y;
+	}
+	// Las de BC llevan la sombra dentro de la ventana: 18 px la Terminal y 32 las demás, salvo ampliadas (como SwayControl::frameOf)
+	double margin = 0;
+	const struct wlr_box *free = &output->usable_area;
+	if (con->bc.own) {
+		const char *id = view_get_app_id(con->view);
+		margin = id && strcmp(id, "bc-terminal") == 0 ? 18 :
+			fabs(con->pending.width - free->width) <= 2 && fabs(con->pending.height - free->height) <= 2 ? 0 : 32;
+	}
+	return MAX(y, output->ly + free->y - margin);
+}
+
 struct cmd_results *cmd_bc_area(int argc, char **argv) {
 	struct cmd_results *error = NULL;
 	if ((error = checkarg(argc, "bc_area", EXPECTED_EQUAL_TO, 4))) {
 		return error;
 	}
 	area = (struct wlr_box){ atoi(argv[0]), atoi(argv[1]), atoi(argv[2]), atoi(argv[3]) };
+	return cmd_results_new(CMD_SUCCESS, NULL);
+}
+
+// ---- ⌘ como en macOS ----------------------------------------------------------------------------------------------
+// «bindsym --release $mod+c exec bc-cmd c»: con el sway normal, bc-cmd fabrica un Ctrl+C con un teclado virtual al soltar la
+// tecla (las apps de GTK no lo entienden: escribían la letra). Aquí es la propia tecla la que llega a la app con Ctrl en vez
+// de ⌘: al pulsarla, y se repite si se mantiene.
+
+static bool is_terminal(struct sway_seat *seat) {
+	// Los mismos que bc-cmd
+	static const char *known[] = { "bc-terminal", "com.mitchellh.ghostty", "Alacritty", "alacritty", "foot", "kitty",
+		"org.wezfurlong.wezterm", "org.gnome.Console", "xterm", "XTerm", "URxvt" };
+	struct sway_container *con = seat_get_focused_container(seat);
+	struct wlr_surface *surface = seat->wlr_seat->keyboard_state.focused_surface;
+	if (!con || !con->view || !surface || wlr_surface_get_root_surface(surface) != con->view->surface) {
+		return false;
+	}
+	const char *id = view_get_app_id(con->view);
+	if (!id) {
+		id = view_get_class(con->view);
+	}
+	for (size_t i = 0; id && i < sizeof(known) / sizeof(known[0]); i++) {
+		if (strcmp(id, known[i]) == 0) {
+			return true;
+		}
+	}
+	return false;
+}
+
+void bc_command_end(struct sway_keyboard *keyboard, uint32_t time_msec) {
+	if (!keyboard->bc_command) {
+		return;
+	}
+	struct wlr_seat *seat = keyboard->seat_device->sway_seat->wlr_seat;
+	const uint32_t keycode = keyboard->bc_command - 1;
+	keyboard->bc_command = 0;
+	wlr_seat_set_keyboard(seat, keyboard->wlr);
+	wlr_seat_keyboard_notify_key(seat, time_msec, keycode, WL_KEYBOARD_KEY_STATE_RELEASED);
+	wlr_seat_keyboard_notify_modifiers(seat, &keyboard->wlr->modifiers);
+}
+
+bool bc_command_key(struct sway_keyboard *keyboard, struct sway_binding *binding, uint32_t time_msec, uint32_t keycode) {
+	static const char prefix[] = "exec bc-cmd ";
+	if (!binding || !binding->command || strncmp(binding->command, prefix, sizeof(prefix) - 1) != 0) {
+		return false;
+	}
+	const char *key = binding->command + sizeof(prefix) - 1;
+	struct sway_seat *seat = keyboard->seat_device->sway_seat;
+	struct wlr_keyboard_modifiers mods = keyboard->wlr->modifiers;
+	mods.depressed = (mods.depressed & ~WLR_MODIFIER_LOGO) | WLR_MODIFIER_CTRL;
+	if (is_terminal(seat) && strcmp(key, "plus") != 0 && strcmp(key, "minus") != 0) {
+		// En una terminal Ctrl+C interrumpe: allí van como Ctrl+Mayús, y las que no sirven de nada no se mandan
+		if (strlen(key) != 1 || !strchr("cvtnfka", key[0])) {
+			return true;
+		}
+		mods.depressed |= WLR_MODIFIER_SHIFT;
+	}
+	wlr_seat_set_keyboard(seat->wlr_seat, keyboard->wlr);
+	wlr_seat_keyboard_notify_modifiers(seat->wlr_seat, &mods);
+	wlr_seat_keyboard_notify_key(seat->wlr_seat, time_msec, keycode, WL_KEYBOARD_KEY_STATE_PRESSED);
+	keyboard->bc_command = keycode + 1;
+	return true;
+}
+
+// «bc_press -M ctrl -M shift -k t»: pulsa esas teclas en la app de delante, con el teclado y el idioma de verdad. Se escribe
+// como en wtype, pero las apps de GTK sí lo entienden (de wtype solo les llega el texto; los atajos los pasan por alto)
+static xkb_keycode_t find_key(struct wlr_keyboard *keyboard, xkb_keysym_t sym, bool *shift) {
+	if (xkb_keymap_max_keycode(keyboard->keymap) < 60) {
+		return XKB_KEYCODE_INVALID;      // de wtype
+	}
+	const xkb_layout_index_t group = keyboard->modifiers.group;
+	for (xkb_level_index_t level = 0; level < 2; level++) {
+		for (xkb_keycode_t k = xkb_keymap_min_keycode(keyboard->keymap); k <= xkb_keymap_max_keycode(keyboard->keymap); k++) {
+			const xkb_keysym_t *syms;
+			if (xkb_keymap_key_get_syms_by_level(keyboard->keymap, k, group, level, &syms) == 1 && syms[0] == sym) {
+				*shift = level == 1;
+				return k;
+			}
+		}
+	}
+	return XKB_KEYCODE_INVALID;
+}
+
+struct cmd_results *cmd_bc_press(int argc, char **argv) {
+	struct cmd_results *error = NULL;
+	if ((error = checkarg(argc, "bc_press", EXPECTED_AT_LEAST, 2))) {
+		return error;
+	}
+	uint32_t depressed = 0;
+	const char *name = NULL;
+	for (int i = 0; i + 1 < argc; i += 2) {
+		if (strcmp(argv[i], "-M") == 0) {
+			depressed |= strcmp(argv[i + 1], "ctrl") == 0 ? WLR_MODIFIER_CTRL : strcmp(argv[i + 1], "shift") == 0 ? WLR_MODIFIER_SHIFT :
+				strcmp(argv[i + 1], "alt") == 0 ? WLR_MODIFIER_ALT : strcmp(argv[i + 1], "logo") == 0 ? WLR_MODIFIER_LOGO : 0;
+		} else if (strcmp(argv[i], "-k") == 0) {
+			name = argv[i + 1];
+		}
+	}
+	struct sway_seat *seat = config->handler_context.seat;
+	struct wlr_seat *wlr_seat = seat ? seat->wlr_seat : NULL;
+	struct wlr_keyboard *keyboard = NULL;
+	bool shift = false;
+	xkb_keycode_t key = XKB_KEYCODE_INVALID;
+	struct sway_seat_device *device;
+	const xkb_keysym_t sym = name ? xkb_keysym_from_name(name, XKB_KEYSYM_NO_FLAGS) : XKB_KEY_NoSymbol;
+	if (wlr_seat && sym != XKB_KEY_NoSymbol) {
+		keyboard = wlr_seat_get_keyboard(wlr_seat);
+		key = keyboard && keyboard->keymap ? find_key(keyboard, sym, &shift) : XKB_KEYCODE_INVALID;
+		wl_list_for_each(device, &seat->devices, link) {
+			if (key != XKB_KEYCODE_INVALID) {
+				break;
+			}
+			if (device->input_device->wlr_device->type == WLR_INPUT_DEVICE_KEYBOARD) {
+				keyboard = wlr_keyboard_from_input_device(device->input_device->wlr_device);
+				key = keyboard->keymap ? find_key(keyboard, sym, &shift) : XKB_KEYCODE_INVALID;
+			}
+		}
+	}
+	if (key == XKB_KEYCODE_INVALID || !wlr_seat->keyboard_state.focused_surface) {
+		return cmd_results_new(CMD_FAILURE, "bc_press: esa tecla no está en el teclado, o no hay app delante");
+	}
+	struct wlr_keyboard_modifiers mods = keyboard->modifiers;
+	mods.depressed = depressed | (shift ? WLR_MODIFIER_SHIFT : 0);
+	mods.latched = 0;
+	struct timespec now;
+	clock_gettime(CLOCK_MONOTONIC, &now);
+	const uint32_t t = now.tv_sec * 1000 + now.tv_nsec / 1000000;
+	wlr_seat_set_keyboard(wlr_seat, keyboard);
+	wlr_seat_keyboard_notify_modifiers(wlr_seat, &mods);
+	wlr_seat_keyboard_notify_key(wlr_seat, t, key - 8, WL_KEYBOARD_KEY_STATE_PRESSED);
+	wlr_seat_keyboard_notify_key(wlr_seat, t, key - 8, WL_KEYBOARD_KEY_STATE_RELEASED);
+	wlr_seat_keyboard_notify_modifiers(wlr_seat, &keyboard->modifiers);
 	return cmd_results_new(CMD_SUCCESS, NULL);
 }

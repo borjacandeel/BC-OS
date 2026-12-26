@@ -8,7 +8,7 @@ import QtQuick
 //   1) sus propios menús, si los publican (GlobalMenu: GTK, Qt, Firefox, KDE…), con «Acerca de», «Ajustes…» y «Salir» en el
 //      menú de la app y los de Ventana y Ayuda de BC, como hace macOS;
 //   2) si no, los de su clase (terminal, navegador, reproductor, juego, documentos), con lo que la app sabe hacer de verdad:
-//      las acciones de su .desktop, las que atiende por D-Bus (GTK 4) y, para lo demás, las teclas de siempre (wtype).
+//      las acciones de su .desktop, las que atiende por D-Bus (GTK 4) y, para lo demás, las teclas de siempre (bc-tecla).
 QtObject {
     // «Terminal» es una sola app aunque la abra la de BC o una de las de respaldo: un icono y un punto en el Dock
     readonly property var terminals: ["bc-terminal", "com.mitchellh.ghostty", "Alacritty", "foot"]
@@ -116,7 +116,7 @@ QtObject {
     }
 
     readonly property var sep: ({ sep: true })
-    function keys(combo) { return "sway:exec wtype " + combo }
+    function keys(combo) { return "sway:exec bc-tecla " + combo }
 
     // Menú de la app (nombre en negrita)
     function appMenu(appId) {

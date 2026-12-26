@@ -24,7 +24,11 @@ Item {
     // salen las órdenes que coinciden con su ruta («Archivo ▸ Nueva carpeta»), como en macOS.
     property var searchMenus: []
     property string query: ""
-    onItemsChanged: { query = ""; current = -1; first = 0; roll.d = 0; quiet = true; glass.hurry(); if (glide && visible && opacity > 0.3) swapIn.restart() }
+    // Una app avisa de cambios con el menú abierto (rellena un submenú, enciende una opción): si las órdenes son las mismas, las
+    // filas se quedan y solo se pone al día lo que cambia. Rehacerlas borraba lo resaltado y cerraba y abría el submenú
+    function outline(list) { return (list || []).map(m => (m.sep ? "-" : m.search ? "?" : m.arrow !== undefined ? "^" + m.arrow : m.items !== undefined ? "›" + m.label : "=" + (m.label || "")).replace(/\n/g, " ")).join("\n") }
+    property string known: ""
+    onItemsChanged: { const o = outline(items); if (o === known && visible) return; known = o; query = ""; current = -1; openSub = -1; first = 0; roll.d = 0; quiet = true; glass.hurry(); if (glide && visible && opacity > 0.3) swapIn.restart() }
     // Barra de menús: al pasar al de al lado, el cuadro se desliza y cambia de tamaño y las órdenes nuevas aparecen encima
     property bool glide: false
     readonly property bool morph: glide && visible && opacity > 0.3
@@ -118,6 +122,9 @@ Item {
     onTallChanged: if (!tall) first = 0
     function scroll(d) { const f = Math.max(0, Math.min(all.length - fit, first + d)); if (f === first) { roll.d = 0; return } first = f; current = -1; openSub = -1 }
     readonly property var shown: !tall ? all : [{ arrow: -1, disabled: first === 0 }].concat(all.slice(first, first + fit), [{ arrow: 1, disabled: first + fit >= all.length }])
+    function cut(o) { return o === "" ? [] : o.split("\n") }
+    readonly property string shape: outline(shown)
+    readonly property var lines: cut(shape)
     Timer { id: roll; property int d: 0; interval: 55; repeat: true; running: d !== 0; onTriggered: card.scroll(d) }
     WheelHandler { enabled: card.tall; onWheel: (e) => card.scroll(e.angleDelta.y > 0 ? -2 : 2) }
     readonly property var all: query.trim() === "" ? items
@@ -144,8 +151,9 @@ Item {
     // Ancho según el elemento más largo
     Row {
         id: measure; visible: false
-        Repeater { model: card.shown
-                   Text { text: (modelData.dot ? "      " : "") + (modelData.label || "") + "        " + card.glyphs(modelData.key); font.family: Theme.font; font.pixelSize: Math.round(13 * card.s) } }
+        Repeater { model: card.cut(card.outline(card.all))       // todas, también las que asoman al desplazarlo: así no cambia de ancho
+                   Text { required property int index; readonly property var it: card.all[index] || ({})
+                          text: (it.dot ? "      " : "") + (it.label || "") + "        " + card.glyphs(it.key); font.family: Theme.font; font.pixelSize: Math.round(13 * card.s) } }
         width: { let w = 0; for (let i = 0; i < children.length; ++i) w = Math.max(w, children[i].implicitWidth || 0); return w + Math.round(56 * card.s) }
     }
 
@@ -162,11 +170,11 @@ Item {
         width: parent.width
         Repeater {
             id: rows
-            model: card.shown
+            model: card.lines
             Item {
                 id: row
-                required property var modelData
                 required property int index
+                readonly property var modelData: card.shown[index] || ({})
                 readonly property bool hasSub: modelData.items !== undefined
                 function go() { if (hasSub) card.openSub = index; else if (modelData.cmd && !blinkA.running) { if (Theme.reduced) card.activated(modelData.cmd); else blinkA.start() } }
                 width: col.width
@@ -277,7 +285,7 @@ Item {
                     }
                     z: 10
                     source: "MenuPopup.qml"     // submenú (Loader por URL: un componente no puede instanciarse a sí mismo)
-                    onLoaded: { if (on) card.subItem = item; item.sub = true; item.solid = card.solid; item.items = row.modelData.items; item.activated.connect((c) => card.activated(c)); item.subShown.connect((t) => card.subShown(t))
+                    onLoaded: { if (on) card.subItem = item; item.sub = true; item.solid = card.solid; item.items = Qt.binding(() => row.modelData.items || []); item.activated.connect((c) => card.activated(c)); item.subShown.connect((t) => card.subShown(t))
                                  if (on && row.modelData.top !== undefined) card.subShown(row.modelData.top) }
                 }
             }

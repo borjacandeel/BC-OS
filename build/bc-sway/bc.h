@@ -7,6 +7,9 @@
 #include <wlr/util/box.h>
 
 struct sway_container;
+struct sway_node;
+struct sway_keyboard;
+struct sway_binding;
 struct sway_view;
 struct sway_seat;
 struct wlr_scene_tree;
@@ -87,7 +90,15 @@ bool bc_pointer_button(struct sway_seat *seat, struct sway_container *con,
 // Bordes para cambiar el tamaño con el ratón: una franja por fuera de la ventana
 bool bc_find_edge(struct sway_container *con, struct wlr_surface *surface, double lx, double ly,
 	uint32_t *edge);
+// ¿El puntero está en el filo de dentro de una ventana ajena? Entonces no es de la app: sirve para cambiarle el tamaño
+bool bc_rim(struct sway_node *node, struct wlr_surface *surface, double lx, double ly);
+// ⌘+letra de «exec bc-cmd …»: la tecla llega a la app con Ctrl en vez de ⌘. Devuelve true si ya está atendida
+bool bc_command_key(struct sway_keyboard *keyboard, struct sway_binding *binding, uint32_t time_msec, uint32_t keycode);
+// Se suelta la tecla, se suelta ⌘ o se pulsa otra: la app deja de verla pulsada y vuelve a ver los modificadores de verdad
+void bc_command_end(struct sway_keyboard *keyboard, uint32_t time_msec);
 // Sitio útil (sin barra de menús ni Dock): lo dice el panel con «bc_area x y ancho alto»
 bool bc_usable_area(struct sway_container *con, struct wlr_box *box);
+// Al arrastrar una ventana, su barra de título no se mete bajo la de menús, como en macOS
+double bc_below_bar(struct sway_container *con, double lx, double ly, double y);
 
 #endif

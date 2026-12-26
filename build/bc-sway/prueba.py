@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """prueba.py <sway de BC> — abre una app cualquiera (foot, que no dibuja marco) en una pantalla que no existe y mira que lleve
 semáforo, las cuatro esquinas redondas y sombra, que sus botones respondan y que aguante un rato de ventanas que van y vienen."""
-import json, os, random, shutil, socket, struct, subprocess, sys, tempfile, time
+import ctypes, json, os, random, shutil, socket, struct, subprocess, sys, tempfile, time
 
 SWAY = sys.argv[1]
 d = tempfile.mkdtemp(prefix="bc-sway-")
@@ -9,7 +9,8 @@ env = dict(os.environ, XDG_RUNTIME_DIR=d, WLR_BACKENDS="headless", WLR_LIBINPUT_
 for v in ("WAYLAND_DISPLAY", "SWAYSOCK", "DISPLAY"): env.pop(v, None)
 cfg = d + "/cfg"
 open(cfg, "w").write("xwayland disable\noutput HEADLESS-1 resolution 1280x800\ndefault_border normal\ntitlebar_padding 8 6\nfloating_modifier Mod4\n"
-                     'for_window [app_id=".*"] floating enable\n')
+                     'for_window [app_id=".*"] floating enable\n'
+                     "bindsym --release Mod4+a exec bc-cmd a\nbindsym --release Mod4+Shift+z exec bc-cmd z shift\nbindsym --release Mod4+s exec bc-cmd s\n")
 log = open(d + "/log", "w")
 srv = subprocess.Popen([SWAY, "-c", cfg], env=env, stdout=log, stderr=log)
 apps = []
@@ -59,9 +60,9 @@ def comprueba(ok, que):
 def clic(x, y):
     for o in (f"cursor set {x} {y}", "cursor press button1", "cursor release button1"): manda("seat - " + o)
 
-class Panel:
-    """Lo mínimo de Wayland para poner una superficie como los menús de BC: encima de todo y con el teclado para ella."""
-    def __init__(self, nombre):
+class Wayland:
+    """Lo mínimo de Wayland: conecta y se queda con los globales que se le piden (ids 4, 5…)."""
+    def __init__(self, *globales):
         self.s = socket.socket(socket.AF_UNIX); self.s.connect(d + "/" + env["WAYLAND_DISPLAY"]); self.s.settimeout(10)
         self.b, self.n, g = b"", 2, {}
         self.pide(1, 1, struct.pack("<I", 2)); self.pide(1, 0, struct.pack("<I", 3))      # registro y vuelta
@@ -70,17 +71,8 @@ class Panel:
             if o == 3: break
             if o == 2 and op == 0:
                 k = struct.unpack_from("<I", c, 4)[0]; g[c[8:8 + k - 1].decode()] = struct.unpack_from("<I", c)[0]
-        for i, (que, v) in enumerate((("wl_compositor", 4), ("wl_shm", 1), ("zwlr_layer_shell_v1", 4))):
+        for i, (que, v) in enumerate(globales):
             self.pide(2, 0, struct.pack("<I", g[que]) + self.texto(que) + struct.pack("<II", v, 4 + i))
-        self.pide(4, 0, struct.pack("<I", 7))                                                        # 7: superficie
-        self.pide(6, 0, struct.pack("<IIII", 8, 7, 0, 3) + self.texto(nombre))                       # 8: capa, encima de todo
-        self.pide(8, 0, struct.pack("<II", 60, 40)); self.pide(8, 4, struct.pack("<I", 1)); self.pide(7, 6)
-        while True:
-            o, op, c = self.lee()
-            if o == 8 and op == 0: break
-        f = os.memfd_create("bc"); os.ftruncate(f, 9600)
-        self.pide(8, 6, c[:4]); self.pide(5, 0, struct.pack("<Ii", 9, 9600), f)
-        self.pide(9, 0, struct.pack("<IiiiiI", 10, 0, 60, 40, 240, 1)); self.pide(7, 1, struct.pack("<Iii", 10, 0, 0)); self.pide(7, 6)
     def texto(self, t):
         t = t.encode() + b"\0"
         return struct.pack("<I", len(t)) + t + b"\0" * (-len(t) % 4)
@@ -94,6 +86,45 @@ class Panel:
         o, m = struct.unpack_from("<II", self.b); c = self.b[8:m >> 16]; self.b = self.b[m >> 16:]
         if o == 1 and m & 0xffff == 0: raise OSError("error de protocolo: " + repr(c))
         return o, m & 0xffff, c
+
+class Panel(Wayland):
+    """Una superficie como los menús de BC: encima de todo y con el teclado para ella."""
+    def __init__(self, nombre, zona=0):
+        super().__init__(("wl_compositor", 4), ("wl_shm", 1), ("zwlr_layer_shell_v1", 4))
+        self.pide(4, 0, struct.pack("<I", 7))                                                        # 7: superficie
+        self.pide(6, 0, struct.pack("<IIII", 8, 7, 0, 3) + self.texto(nombre))                       # 8: capa, encima de todo
+        self.pide(8, 0, struct.pack("<II", 60, 40)); self.pide(8, 4, struct.pack("<I", 0 if zona else 1))
+        if zona: self.pide(8, 1, struct.pack("<I", 1)); self.pide(8, 2, struct.pack("<i", zona))      # pegada arriba y con su sitio reservado
+        self.pide(7, 6)
+        while True:
+            o, op, c = self.lee()
+            if o == 8 and op == 0: break
+        f = os.memfd_create("bc"); os.ftruncate(f, 9600)
+        self.pide(8, 6, c[:4]); self.pide(5, 0, struct.pack("<Ii", 9, 9600), f)
+        self.pide(9, 0, struct.pack("<IiiiiI", 10, 0, 60, 40, 240, 1)); self.pide(7, 1, struct.pack("<Iii", 10, 0, 0)); self.pide(7, 6)
+class Raton(Wayland):
+    """Un ratón: las órdenes «cursor» de sway no sirven para arrastrar, no generan movimiento."""
+    def __init__(self):
+        super().__init__(("zwlr_virtual_pointer_manager_v1", 1)); self.pide(4, 0, struct.pack("<II", 0, 5))
+    def va(self, x, y): self.pide(5, 1, struct.pack("<IIIII", 0, x, y, 1280, 800)); self.pide(5, 4); time.sleep(0.05)
+    def boton(self, abajo): self.pide(5, 2, struct.pack("<III", 0, 0x110, abajo)); self.pide(5, 4); time.sleep(0.05)
+    def arrastra(self, x, y, dx, dy):
+        self.va(x - 1, y); self.va(x, y); self.boton(1)
+        for i in range(1, 6): self.va(x + dx * i // 5, y + dy * i // 5)
+        self.boton(0); time.sleep(0.8); return ventanas()[0]["rect"]
+
+class Teclado(Wayland):
+    """Un teclado estadounidense de verdad, con sus modificadores."""
+    def __init__(self):
+        super().__init__(("wl_seat", 1), ("zwp_virtual_keyboard_manager_v1", 1)); self.pide(5, 0, struct.pack("<II", 4, 6))
+        x = ctypes.CDLL("libxkbcommon.so.0"); x.xkb_context_new.restype = x.xkb_keymap_new_from_names.restype = ctypes.c_void_p; x.xkb_keymap_get_as_string.restype = ctypes.c_char_p
+        x.xkb_keymap_new_from_names.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int]; x.xkb_keymap_get_as_string.argtypes = [ctypes.c_void_p, ctypes.c_int]
+        t = x.xkb_keymap_get_as_string(x.xkb_keymap_new_from_names(x.xkb_context_new(0), None, 0), 1) + b"\0"
+        f = os.memfd_create("teclas"); os.write(f, t); self.pide(6, 0, struct.pack("<II", 1, len(t)), f); self.mods = 0
+    def tecla(self, k, abajo, mod=0):
+        self.pide(6, 1, struct.pack("<III", 0, k, abajo))
+        if mod: self.mods = self.mods | mod if abajo else self.mods & ~mod; self.pide(6, 2, struct.pack("<IIII", self.mods, 0, 0, 0))
+        time.sleep(0.05)
 
 sock = espera(lambda: next((d + "/" + f for f in os.listdir(d) if f.startswith("sway-ipc")), None))
 if not sock: print("FALLO: el compositor no arranca"); fin(1)
@@ -128,6 +159,23 @@ p = foto()
 comprueba(all(lejos(p(x, y), dentro) < 12 for x, y in ((r["x"] + 300, r["y"] + 1), (r["x"] + 1, r["y"] + 100), (r["x"] + r["width"] - 2, r["y"] + 100), (r["x"] + 300, r["y"] + r["height"] - 2))),
           "sin hueco entre la ventana y su contenido")
 rojo = [(x, y) for y in range(r["y"] - barra, r["y"]) for x in range(r["x"], r["x"] + 40) if p(x, y)[0] > 200 and p(x, y)[1] < 130 and p(x, y)[2] < 130]
+# El filo se agarra por fuera y también por dentro (3 px); más adentro es de la app
+raton = Raton()
+r = v["rect"]
+n = raton.arrastra(r["x"] + r["width"] - 2, r["y"] + 120, 60, 0)
+comprueba(abs(n["width"] - r["width"] - 60) < 12, f"el filo derecho, por dentro ({r['width']} → {n['width']})")
+m = raton.arrastra(n["x"] + 200, n["y"] + n["height"] - 1, 0, 60)
+comprueba(abs(m["height"] - n["height"] - 60) < 24, f"y el de abajo ({n['height']} → {m['height']})")
+f = raton.arrastra(m["x"] - 2, m["y"] + 120, -60, 0)
+comprueba(abs(f["width"] - m["width"] - 60) < 12, f"el izquierdo, por fuera ({m['width']} → {f['width']})")
+m = f
+q = raton.arrastra(m["x"] + m["width"] - 8, m["y"] + 120, 60, 0)
+comprueba(q["width"] == m["width"], "más adentro es de la app")
+# Al arrastrarla hacia arriba no se mete bajo la barra de menús (22 px)
+b = Panel("barra", 22); n = ventanas()[0]["rect"]
+g = raton.arrastra(n["x"] + 300, n["y"] - 14, 0, 16 - n["y"]); comprueba(g["y"] == 22 + barra, f"arrastrada arriba se queda bajo la barra de menús ({g['y'] - barra})")
+b.s.close(); time.sleep(0.5)
+manda(f'[con_id={v["id"]}] resize set {r["width"]} {r["height"] + barra}, move absolute position {r["x"]} {r["y"] - barra}'); time.sleep(1)
 manda("seat - cursor set 5 5")
 # Con un menú de BC abierto (tiene el teclado) la ventana sigue activa y con su semáforo en color
 activa = lambda: ventanas()[0]["focused"] and lejos(foto()(*rojo[len(rojo) // 2]), p(*rojo[len(rojo) // 2])) < 12
@@ -157,6 +205,29 @@ if rojo:
     cx, cy = sum(a for a, _ in rojo) // len(rojo), sum(b for _, b in rojo) // len(rojo)
     clic(cx, cy)
     comprueba(espera(lambda: not ventanas(), 6) is not None, "el rojo cierra la ventana")
+# Una app que se dibuja su propio marco y su sombra (GTK; Firefox igual) también se agarra por el filo de dentro
+GTK = """import gi; gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk
+w = Gtk.Window(); w.connect("key-press-event", lambda w, e: print(e.hardware_keycode - 8, int(e.state) & 77, flush=True)); b = Gtk.HeaderBar(show_close_button=True, title="Prueba"); w.set_titlebar(b); w.add(Gtk.TextView()); w.set_default_size(600, 400); w.show_all(); Gtk.main()"""
+if subprocess.run([sys.executable, "-c", GTK.split("\n")[0]], capture_output=True).returncode == 0:
+    apps.append(subprocess.Popen([sys.executable, "-c", GTK], env=dict(env, GDK_BACKEND="wayland"), stdout=open(d + "/teclas", "w"), stderr=log))
+    comprueba(espera(ventanas), "se abre una app de GTK")
+    if ventanas():
+        time.sleep(1.5); w = ventanas()[0]; r = w["rect"]; n = raton.arrastra(r["x"] + r["width"] - 2, r["y"] + 120, 60, 0)
+        comprueba(w["border"] == "csd" and abs(n["width"] - r["width"] - 60) < 12, f"con marco propio, por dentro ({w['border']}, {r['width']} → {n['width']})")
+        n = raton.arrastra(n["x"] + 200, n["y"] + 200, 60, 0); comprueba(n["width"] - r["width"] < 72, "y más adentro es de la app")
+        # ⌘ como en macOS: la app recibe Ctrl+letra con la propia tecla, al pulsarla, y la ve suelta aunque ⌘ se suelte antes
+        clic(n["x"] + 200, n["y"] + 200); t = Teclado(); A, Z, S, MAYUS, META = 30, 44, 31, 42, 125
+        def pasan(*orden):
+            open(d + "/teclas", "r+").truncate(0); [t.tecla(*o) for o in orden]; time.sleep(0.4); return pasan.lee()
+        pasan.lee = lambda: [tuple(map(int, l.split())) for l in open(d + "/teclas").read().replace("\0", "").splitlines()]
+        g = pasan((META, 1, 64), (A, 1)); comprueba((A, 4) in g and (A, 64) not in g, f"⌘A llega a la app como Ctrl+A, al pulsar ({g})")
+        time.sleep(0.8); g = pasan(); comprueba((A, 4) in g and not [x for x in g if x != (A, 4)], f"y se repite si se mantiene ({len(g)})")
+        g = pasan((META, 0, 64)); time.sleep(0.8); g = pasan((A, 0)); comprueba(not g, f"al soltar ⌘ antes que la letra, no la escribe ({g})")
+        g = pasan((META, 1, 64), (MAYUS, 1, 1), (Z, 1), (Z, 0), (MAYUS, 0, 1), (META, 0, 64)); comprueba((Z, 5) in g, f"⇧⌘Z como Ctrl+Mayús+Z ({g})")
+        g = pasan((META, 1, 64), (A, 1), (S, 1), (S, 0), (A, 0), (META, 0, 64), (S, 1), (S, 0)); comprueba([x for x in g if x[0] in (A, S)] == [(A, 4), (S, 4), (S, 0)], f"dos seguidas, y después la letra sola ({g})")
+        pasan(); manda("bc_press -M ctrl -M shift -k s"); time.sleep(0.4); g = pasan.lee(); comprueba(g == [(S, 5)], f"los atajos de la barra de menús también ({g})")
+        clic(5, 5); manda(f'[con_id={w["id"]}] kill'); espera(lambda: not ventanas(), 6)
 # Un rato de ventanas que se abren, cambian, se esconden y se cierran a la vez
 random.seed(int(os.environ.get("SEMILLA", "7")))
 bien = True

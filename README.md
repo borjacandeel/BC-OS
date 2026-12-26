@@ -77,6 +77,7 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
 - **[opencode](https://opencode.ai) de serie**: programar con ayuda de la inteligencia artificial, en la Terminal de BC (libre, MIT; otros 103 MB, 76 en ARM64).
 - **Iconos tipo macOS en todo el sistema** (tema MacOS-Like): apps, carpetas especiales azules, tipos de archivo, y también en apps Qt y GTK de terceros.
 - **Botón verde**: su menú («Mover y redimensionar», «Rellenar y organizar») sale al dejar el puntero encima, en cualquier app, y se va al apartarlo; un clic amplía la ventana justo hasta el Dock; emergentes que brotan con un leve muelle (Liquid Glass).
+- **⌘ en todas las apps**: ⌘C, ⌘V, ⌘Z… valen también en Firefox, GTK, Qt y las terminales (allí ⌘C no interrumpe el programa).
 - **Instalador gráfico «Instalar BC OS»** al estilo de macOS en la ISO live: introducción, licencia, disco (con cifrado opcional y aviso de cuál tiene Windows), cuenta, región, resumen y barra de progreso real.
 - **Animaciones**: ventanas que se abren con muelle, se cierran encogiéndose, se minimizan con efecto genio y crecen al expandir; avisos que entran y salen deslizándose (se descartan deslizando); emergentes Liquid Glass que brotan desde su origen.
 - **Terminal como la de macOS**: 80×24, título «usuario — fish — 80×24» y «Último inicio de sesión».
