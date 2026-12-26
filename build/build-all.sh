@@ -26,6 +26,7 @@ bc_umount "$R"; trap - EXIT
 bash "$HERE/build-shell.sh" "$R"
 bash "$HERE/build-core.sh" "$R"
 bash "$HERE/build-swayfx.sh" "$R"
+bash "$HERE/build-bc-sway.sh" "$R" || echo "AVISO: no se pudo compilar el sway de BC; se usa el de Arch"
 # Programas y juegos x86_64 en ARM64 (box64); si falla la compilación, la imagen sigue sin él
 [ "$ARCH" = aarch64 ] && { bash "$HERE/build-box64.sh" "$R" || echo "AVISO: no se pudo compilar box64"; }
 # Guest Additions de VirtualBox en ARM64 (en x86_64 vienen con virtualbox-guest-utils)

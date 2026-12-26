@@ -111,9 +111,13 @@ AppWindow {
     Component.onCompleted: {
         try { const o = JSON.parse(Quick.readData("fotos-vista") || "{}"); if (o.target) target = Math.max(80, Math.min(360, o.target)); if (o.fit) fit = true } catch (e) {}
         Photos.scan(); Photos.findDevices()
-        const a = AppConfig.openArg
-        if (a.startsWith("/")) opening = a; else if (["favoritas", "videos", "capturas", "recuerdos"].indexOf(a) >= 0) go(a); else if (["meses", "anios"].indexOf(a) >= 0) mode = a
-        fx.forceActiveFocus(); tryOpen()
+        openThis(AppConfig.openArg); fx.forceActiveFocus()
+    }
+    // Una foto o una sección; también con la app ya abierta
+    function openThis(a) {
+        if (a.startsWith("/")) { if (viewer.open) viewer.close(); if (Photos.rowOf(a) < 0 && Photos.section !== "todas") go("todas", true); Photos.scan(); opening = a }
+        else if (["favoritas", "videos", "capturas", "recuerdos"].indexOf(a) >= 0) go(a); else if (["meses", "anios"].indexOf(a) >= 0) mode = a
+        tryOpen()
     }
     property string opening: ""
     function tryOpen() { if (opening === "") return; const r = Photos.rowOf(opening); if (r >= 0) { opening = ""; Qt.callLater(() => { grid.positionViewAtIndex(r, GridView.Center); win.openAt(r) }) } }
@@ -125,7 +129,7 @@ AppWindow {
     Connections { target: Photos
         function onListChanged() { win.tryOpen(); if (win.nSel) { const o = {}; for (const p of win.paths()) if (Photos.rowOf(p) >= 0) o[p] = true; win.setSel(o) } }
         function onImported(n, skipped) { win.say(n ? (n === 1 ? qsTr("1 elemento importado") : qsTr("%1 elementos importados").arg(n)) + (skipped ? " · " + qsTr("%1 ya estaban").arg(skipped) : "") : skipped ? qsTr("Ya estaba todo en la biblioteca") : qsTr("No se pudo importar nada")) } }
-    Connections { target: AppActions; function onActionInvoked(a) {
+    Connections { target: AppActions; function onOpenAsked(o) { win.openThis(o) } function onActionInvoked(a) {
         const l = viewer.open ? [viewer.it.path] : win.paths()
         if (a === "import") Photos.choose(qsTr("Importar")); else if (a === "newAlbum") win.newAlbum(l); else if (a === "undo") { if (viewer.editing) viewer.editor.undo(); else win.undo() } else if (a === "selectAll") win.selectAll()
         else if (a.startsWith("mode-")) { win.go("todas"); win.mode = a.slice(5) } else if (a === "zoomIn") grid.zoom(1.25); else if (a === "zoomOut") grid.zoom(0.8); else if (a === "aspect") win.flipFit()
@@ -513,7 +517,8 @@ AppWindow {
             Rectangle { x: 50; y: -8; width: Math.max(22, gn.implicitWidth + 12); height: 22; radius: 11; color: Theme.systemRed; Text { id: gn; anchors.centerIn: parent; text: win.nSel; color: "white"; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.Bold } }
         }
 
-        function step(d) { if (!grid.visible || !Photos.count) return; const n = win.cur < 0 ? Photos.count - 1 : Math.max(0, Math.min(Photos.count - 1, win.cur + d)); win.pick(n, 0); grid.positionViewAtIndex(n, GridView.Contain) }
+        function step(d) { if (!grid.visible || !Photos.count) return; const n = win.cur < 0 ? Photos.count - 1 : Math.max(0, Math.min(Photos.count - 1, win.cur + d)); win.pick(n, 0); glide.row(grid, n) }
+        Glide { id: glide }
         Keys.onPressed: (e) => {
             const ctrl = e.modifiers & Qt.ControlModifier
             e.accepted = true

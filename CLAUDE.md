@@ -16,7 +16,8 @@ son solo referencia: **no se suben** ni se usan sus datos personales en el repos
 - **Qué falta y en qué orden:** `PENDIENTE.md` (única lista viva; aquí no se repite).
 - **Decisiones técnicas:** `docs/escritorio/ESTADO.md`. **Medidas de macOS 27:** `docs/escritorio/REFERENCIA-MACOS27.md`.
 - **Escritorio y apps:** `shell/` (Qt 6/QML; compatible con Qt 6.4). Pruebas: `ctest` en la carpeta de compilación.
-- **Compositor:** Hyprland (`/etc/bc/hypr/hyprland.lua`) con aceleración 3D; sway o swayfx sin ella (VirtualBox).
+- **Compositor:** Hyprland (`/etc/bc/hypr/hyprland.lua`) con aceleración 3D; sin ella (VirtualBox), el sway de BC
+  (`build/bc-sway/`: parches de sway y wlroots; pone semáforo, esquinas y sombra a toda ventana), con swayfx y sway de respaldo.
 - **Terminal:** la propia de BC (`shell/terminal/`, QTermWidget); Ghostty va en el repositorio [bc] como alternativa.
 - **Repositorio [bc]:** GitHub Releases firmado (`repo.yml`, `build/repo/`); los equipos se actualizan con `bc-actualizar`.
 - **Fondo por defecto, para siempre:** «Abismo» (`assets/wallpapers/liquid-abismo.jpg`) en BC OS, web, README y todas las capturas.

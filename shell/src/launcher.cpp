@@ -1,4 +1,5 @@
 #include "launcher.h"
+#include "applink.h"
 #include "espera.h"
 #include <QCoreApplication>
 #include <QFile>
@@ -69,7 +70,9 @@ QString Launcher::launch(const QString &kind, const QString &open) {
         exe = QStandardPaths::findExecutable(prog);
         if (exe.isEmpty()) return "failed";
     }
-    if (m_pids.contains(kind)) return "started";
+    // Aún está saliendo. Si además se pide abrir algo, hay que atenderlo: antes se perdía (otra carpeta, otro disco, otro correo)
+    if (open.isEmpty() && m_pids.contains(kind)) return "started";
+    if (!bc.isEmpty() && AppLink::reuse(bc, open) > 0) return "started";
     qint64 pid = 0;
     if (!bc.isEmpty()) pid = AppPool::instance()->open(bc, open);   // la abre el proceso que ya estaba preparado
     if (pid <= 0 && (!QProcess::startDetached(exe, args, QString(), &pid) || pid <= 0)) return "failed";

@@ -318,5 +318,5 @@ AppWindow {
     Shortcut { sequence: "Ctrl+E"; onActivated: win.act("effects") }
     Shortcut { sequence: "Ctrl+,"; onActivated: win.act("prefs") }
     Repeater { model: 4; Item { required property int index; Shortcut { sequence: "Ctrl+" + (index + 1); onActivated: win.setMode(win.modes[index].k) } } }
-    Connections { target: AppActions; function onActionInvoked(a) { win.act(a) } }
+    Connections { target: AppActions; function onOpenAsked(o) { if (win.modes.some(m => m.k === o)) win.setMode(o) } function onActionInvoked(a) { win.act(a) } }
 }

@@ -1,4 +1,5 @@
 #include "polkitagent.h"
+#include <QRegularExpression>
 #include <QCoreApplication>
 #include <QDBusConnectionInterface>
 #include <QDBusMetaType>
@@ -55,7 +56,6 @@ void PolkitAgent::registerAgent() {
 
 void PolkitAgent::BeginAuthentication(const QString &action, const QString &message, const QString &, const QMap<QString, QString> &details,
                                       const QString &cookie, const QList<PolkitSubject> &ids) {
-    Q_UNUSED(action)
     setDelayedReply(true);
     // ¿Quién se identifica? El usuario de la sesión si puede; si no, el primer administrador de la lista
     QString user; const uint me = getuid();
@@ -66,10 +66,26 @@ void PolkitAgent::BeginAuthentication(const QString &action, const QString &mess
         if (pw && (user.isEmpty() || uid == me)) user = QString::fromLocal8Bit(pw->pw_name);
     }
     QString app;
-    if (const QString pid = details.value("polkit.caller-pid"); !pid.isEmpty()) { QFile f("/proc/" + pid + "/comm"); if (f.open(QIODevice::ReadOnly)) app = QString::fromUtf8(f.readAll()).trimmed(); }
+    const auto read = [](const QString &pid, const char *what) { QFile f("/proc/" + pid + '/' + what); return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray(); };
+    // Quien lo pide es el programa, no el servicio que lo hace («udisksd», «NetworkManager»…)
+    for (const char *k : {"polkit.subject-pid", "polkit.caller-pid"}) if (const QString pid = details.value(k); app.isEmpty() && !pid.isEmpty()) app = asker(read(pid, "comm"), read(pid, "cmdline"));
     if (user.isEmpty()) { QDBusConnection::systemBus().send(QDBusContext::message().createErrorReply("org.freedesktop.PolicyKit1.Error.Failed", "No hay ningún administrador")); return; }
-    m_queue.append({QDBusContext::message(), message, app, cookie, user});
+    m_queue.append({QDBusContext::message(), wording(action, message, details), app, cookie, user});
     if (!m_active) next();
+}
+QString PolkitAgent::asker(const QByteArray &comm, const QByteArray &cmdline) {
+    const QString c = QString::fromUtf8(comm).trimmed(); if (c != "bc-shell") return c;
+    const QList<QByteArray> a = cmdline.split('\0'); const int i = a.indexOf("--app"); return i > 0 && i + 1 < a.size() ? "bc-" + QString::fromUtf8(a[i + 1]) : c;
+}
+// Hay textos del sistema sin traducir (los de udisks, por ejemplo): se dicen en el idioma de BC OS y sin rutas técnicas
+QString PolkitAgent::wording(const QString &action, const QString &message, const QMap<QString, QString> &details) {
+    if (!message.startsWith("Authentication is required") || QLocale().language() == QLocale::English) return message;
+    if (!action.startsWith("org.freedesktop.udisks2.")) return tr("Hace falta tu permiso para hacer este cambio.");
+    QString d; for (const char *k : {"device.name", "drive", "device"}) if (d.isEmpty()) d = details.value(k);
+    d.remove(QRegularExpression("\\s*\\(/dev/[^)]*\\)")); d.remove(QRegularExpression("^/dev/(mapper/)?")); const QString w = action.section('.', 3);
+    if (w.contains("mount") || w.contains("unlock")) return tr("Hace falta tu permiso para abrir el disco «%1».").arg(d);
+    if (w.contains("eject") || w.contains("power-off")) return tr("Hace falta tu permiso para expulsar el disco «%1».").arg(d);
+    return tr("Hace falta tu permiso para hacer cambios en el disco «%1».").arg(d);
 }
 void PolkitAgent::next() {
     if (m_queue.isEmpty()) return;

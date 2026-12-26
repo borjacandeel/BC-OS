@@ -4,15 +4,113 @@ import QtQuick
 // Menús globales (Golden Gate) de la app enfocada (app_id de sway):
 //   [menú de la app en negrita] Archivo · Edición · Visualización · Ventana · Ayuda
 // Elemento: { label, key, cmd, disabled, checked, items (submenú) } o { sep: true }.
-// En las apps externas, Edición envía las pulsaciones reales a la ventana (wtype).
+// En las apps que no son de BC salen, por este orden:
+//   1) sus propios menús, si los publican (GlobalMenu: GTK, Qt, Firefox, KDE…), con «Acerca de», «Ajustes…» y «Salir» en el
+//      menú de la app y los de Ventana y Ayuda de BC, como hace macOS;
+//   2) si no, los de su clase (terminal, navegador, reproductor, juego, documentos), con lo que la app sabe hacer de verdad:
+//      las acciones de su .desktop, las que atiende por D-Bus (GTK 4) y, para lo demás, las teclas de siempre (wtype).
 QtObject {
+    // «Terminal» es una sola app aunque la abra la de BC o una de las de respaldo: un icono y un punto en el Dock
+    readonly property var terminals: ["bc-terminal", "com.mitchellh.ghostty", "Alacritty", "foot"]
     readonly property var names: ({
         "bc-files": qsTr("Archivos"), "bc-monitor": qsTr("Monitor de Actividad"), "bc-settings": qsTr("Ajustes del Sistema"),
         "bc-installer": qsTr("Instalar BC OS"), "bc-store": qsTr("Tienda"), "bc-calculator": qsTr("Calculadora"), "bc-notes": qsTr("Notas"), "bc-preview": qsTr("Vista previa"), "bc-photos": qsTr("Fotos"), "bc-backup": qsTr("Copias de seguridad"), "bc-passwords": qsTr("Contraseñas"), "bc-camera": qsTr("Cámara"), "bc-mail": qsTr("Correo"), "bc-contacts": qsTr("Contactos"), "bc-reminders": qsTr("Recordatorios"), "bc-calendar": qsTr("Calendario"), "bc-clock": qsTr("Reloj"), "bc-music": qsTr("Música"), "foot": qsTr("Terminal"), "Alacritty": qsTr("Terminal"), "com.mitchellh.ghostty": qsTr("Terminal"),
         "firefox": qsTr("Firefox"), "": qsTr("Archivos")
     })
+    property var lookup: null           // nombre de una app instalada (lo pone la barra: este módulo no puede cargar el índice de apps)
+    property var entry: null            // lo que se sabe de una app instalada: { id, kind, actions } (AppIndex)
+    property var books: ({})            // menús publicados por cada app: app_id → { menus, about, prefs, quit }
+    property var skills: ({})           // acciones que atiende por D-Bus (GTK 4): app_id → [nombres]
+    function learn(appId, menus) {
+        const b = Object.assign({}, books)
+        if (menus && menus.length) b[appId] = _book(menus); else delete b[appId]
+        books = b
+    }
+    function learnSkills(appId, names) { const k = Object.assign({}, skills); k[appId] = names; skills = k }
+
+    readonly property var _own: [["about", /^(acerca de|sobre|about)( |$)/i], ["prefs", /^(preferencias|ajustes|configuraci[oó]n|opciones|settings|preferences|options)(…| |$)/i], ["quit", /^(salir|quit|exit)( |$)/i]]
+    function _is(m, list) { return list.indexOf((m.title || "").toLowerCase()) >= 0 }
+    function _tidy(items) {
+        const out = []
+        for (const i of items) if (!i.sep || (out.length && !out[out.length - 1].sep)) out.push(i)
+        if (out.length && out[out.length - 1].sep) out.pop()
+        return out
+    }
+    function _book(menus) {
+        const b = { menus: [], about: null, prefs: null, quit: null }
+        for (const m of menus) {
+            const items = (m.items || []).filter(i => {
+                if (i.sep || i.items || i.top) return true
+                for (const o of _own) if (!b[o[0]] && o[1].test(i.label)) { b[o[0]] = i; return false }
+                return true
+            })
+            b.menus.push({ title: m.title, top: m.top, items: _tidy(items) })
+        }
+        return b
+    }
+    function _published(book) {
+        const out = [], mine = windowMenu()
+        let win = false, help = null
+        for (const m of book.menus) {
+            if (_is(m, ["ventana", "ventanas", "window", "windows"])) { win = true; out.push({ title: m.title, top: m.top, items: _tidy(mine.items.concat([sep], m.items)) }) }
+            else if (_is(m, ["ayuda", "help"])) help = m
+            else if (_is(m, ["edición", "editar", "edit"])) out.push({ title: m.title, top: m.top, items: _tidy(m.items.concat([sep], typing())) })
+            else if (m.items.length || m.top !== undefined) out.push(m)
+        }
+        if (!win) out.push(mine)
+        const h = helpMenu()
+        out.push(help ? { title: help.title, top: help.top, items: _tidy([h.items[0]].concat(help.items, [sep], h.items.slice(1))) } : h)
+        return out
+    }
+    // Una orden que la app atiende ella misma; si no la atiende, la tecla de siempre
+    function _can(appId, names, combo) {
+        const k = skills[appId] || []
+        for (const n of names) if (k.indexOf(n) >= 0) return "ga:" + n
+        return combo ? keys(combo) : ""
+    }
+    function _kind(appId) {
+        if (/^(bc-terminal|foot|footclient|alacritty|com\.mitchellh\.ghostty|kitty|xterm|urxvt|org\.wezfurlong\.wezterm|org\.gnome\.(console|ptyxis|terminal))$/i.test(appId)) return "terminal"
+        const e = entry ? entry(appId) : null
+        return e && e.kind ? e.kind : ""
+    }
+    function typing() { return [ { label: qsTr("Empezar a dictar"), key: "Súper+F5", cmd: "bc:dictation" }, { label: qsTr("Emoji y símbolos"), key: "Ctrl+Súper+Espacio", cmd: "bc:emoji" } ] }
+    function _external(appId) {
+        const kind = _kind(appId), e = entry ? entry(appId) : null
+        const close = { label: qsTr("Cerrar ventana"), key: "Súper+W", cmd: "bc:close:" }
+        // Lo que la app ofrece en su .desktop («Ventana privada nueva», «Escribir un correo»…)
+        const own = (e && e.actions ? e.actions : []).slice(0, 8).map(a => ({ label: a.name, cmd: "da:" + e.id + "/" + a.id }))
+        const news = own.some(a => /ventana nueva|nueva ventana|new window/i.test(a.label))
+        const zoom = [ { label: qsTr("Aumentar"), key: "Ctrl++", cmd: keys("-M ctrl -k plus -m ctrl") }, { label: qsTr("Reducir"), key: "Ctrl+-", cmd: keys("-M ctrl -k minus -m ctrl") },
+                       { label: qsTr("Tamaño real"), key: "Ctrl+0", cmd: keys("-M ctrl -k 0 -m ctrl") } ]
+        const file = (items) => ({ title: qsTr("Archivo"), items: _tidy(own.concat(own.length ? [sep] : [], items, [sep, close])) })
+        const fresh = news ? [] : [ { label: qsTr("Nueva ventana"), key: "Ctrl+N", cmd: _can(appId, ["new-window"], kind === "terminal" ? "-M ctrl -M shift -k n -m shift -m ctrl" : "-M ctrl -k n -m ctrl") } ]
+        const tail = [windowMenu(), helpMenu()]
+        if (kind === "juego") return [file([])].concat(tail)
+        if (kind === "terminal") return [ file(fresh),
+            { title: qsTr("Edición"), items: [ { label: qsTr("Copiar"), key: "Ctrl+C", cmd: "sway:exec bc-cmd c" }, { label: qsTr("Pegar"), key: "Ctrl+V", cmd: "sway:exec bc-cmd v" }, sep,
+                                               { label: qsTr("Limpiar la pantalla"), key: "Ctrl+K", cmd: keys("-M ctrl -k l -m ctrl") }, sep ].concat(typing()) },
+            viewMenu(zoom) ].concat(tail)
+        if (kind === "reproductor") return [ file([ { label: qsTr("Abrir…"), key: "Ctrl+O", cmd: keys("-M ctrl -k o -m ctrl") } ]),
+            { title: qsTr("Reproducción"), items: [ { label: qsTr("Reproducir o pausar"), key: "Espacio", cmd: keys("-k space") }, sep,
+                                                    { label: qsTr("Avanzar"), key: "→", cmd: keys("-k Right") }, { label: qsTr("Retroceder"), key: "←", cmd: keys("-k Left") } ] },
+            viewMenu([]) ].concat(tail)
+        if (kind === "web") return [
+            file(fresh.concat([ { label: qsTr("Nueva pestaña"), key: "Ctrl+T", cmd: keys("-M ctrl -k t -m ctrl") }, sep,
+                                { label: qsTr("Guardar página…"), key: "Ctrl+S", cmd: keys("-M ctrl -k s -m ctrl") }, { label: qsTr("Imprimir…"), key: "Ctrl+P", cmd: keys("-M ctrl -k p -m ctrl") }, sep,
+                                { label: qsTr("Cerrar pestaña"), key: "Ctrl+W", cmd: keys("-M ctrl -k w -m ctrl") } ])),
+            editMenu(true),
+            viewMenu([ { label: qsTr("Recargar"), key: "Ctrl+R", cmd: keys("-M ctrl -k r -m ctrl") }, sep ].concat(zoom)),
+            { title: qsTr("Historial"), items: [ { label: qsTr("Atrás"), key: "Alt+←", cmd: keys("-M alt -k Left -m alt") }, { label: qsTr("Adelante"), key: "Alt+→", cmd: keys("-M alt -k Right -m alt") } ] },
+            { title: qsTr("Marcadores"), items: [ { label: qsTr("Añadir a marcadores"), key: "Ctrl+D", cmd: keys("-M ctrl -k d -m ctrl") } ] } ].concat(tail)
+        return [
+            file(fresh.concat([ { label: qsTr("Abrir…"), key: "Ctrl+O", cmd: _can(appId, ["open", "open-file"], "-M ctrl -k o -m ctrl") }, sep,
+                                { label: qsTr("Guardar"), key: "Ctrl+S", cmd: _can(appId, ["save"], "-M ctrl -k s -m ctrl") }, { label: qsTr("Guardar como…"), key: "Ctrl+Mayús+S", cmd: _can(appId, ["save-as"], "-M ctrl -M shift -k s -m shift -m ctrl") }, sep,
+                                { label: qsTr("Imprimir…"), key: "Ctrl+P", cmd: _can(appId, ["print"], "-M ctrl -k p -m ctrl") } ])),
+            editMenu(true), viewMenu(zoom) ].concat(tail)
+    }
     function nameFor(appId) {
         if (names[appId] !== undefined) return names[appId]
+        const real = lookup ? lookup(appId) : ""; if (real) return real          // el nombre que la app se da a sí misma
         const base = appId.split(".").pop()
         return base.length > 0 ? base.charAt(0).toUpperCase() + base.slice(1) : names[""]
     }
@@ -22,13 +120,20 @@ QtObject {
 
     // Menú de la app (nombre en negrita)
     function appMenu(appId) {
-        const n = nameFor(appId)
-        const quit = appId === "" ? [] : [sep, { label: qsTr("Salir de %1").arg(n), key: "Ctrl+Q", cmd: appId.indexOf("bc-") === 0 ? "app:close" : "sway:kill" }]
+        const n = nameFor(appId), own = (appId.indexOf("bc-") === 0 && appId !== "bc-terminal") || appId === "", book = books[appId] || {}
+        // La orden de la propia app, con el texto de macOS
+        const take = (k, names) => book[k] && !book[k].disabled ? book[k].cmd : own ? "" : _can(appId, names, "")
+        const quit = appId === "" ? [] : [sep, { label: qsTr("Salir de %1").arg(n), key: "Ctrl+Q", cmd: own ? "app:close" : take("quit", ["quit"]) || "bc:close:" }]
+        if (!own) return [
+            { label: qsTr("Acerca de %1").arg(n), cmd: take("about", ["about", "show-about", "show-about-dialog"]) || "bc:aboutApp:" + appId }, sep,
+            { label: qsTr("Ajustes…"), key: "Ctrl+,", cmd: take("prefs", ["preferences", "settings", "show-preferences"]), disabled: !take("prefs", ["preferences", "settings", "show-preferences"]) }, sep,
+            { label: qsTr("Ocultar %1").arg(n), key: "Súper+H", cmd: "bc:hide" }, { label: qsTr("Ocultar otros"), key: "Súper+Alt+H", cmd: "bc:hideOthers" }, { label: qsTr("Mostrar todo"), cmd: "bc:showAll" }
+        ].concat(quit)
         return [
-            { label: qsTr("Acerca de %1").arg(n), cmd: "bc:about" }, sep,
-            { label: qsTr("Ajustes…"), key: "Ctrl+,", cmd: appId === "bc-passwords" || appId === "bc-camera" || appId === "bc-mail" || appId === "bc-contacts" ? "app:prefs" : appId.indexOf("bc-") === 0 && appId !== "bc-settings" ? "sway:exec bc-shell --app settings" : "app:settings", disabled: appId !== "" && appId.indexOf("bc-") !== 0 },
+            { label: qsTr("Acerca de %1").arg(n), cmd: appId === "" || appId === "bc-settings" ? "bc:about" : "bc:aboutApp:" + appId }, sep,
+            { label: qsTr("Ajustes…"), key: "Ctrl+,", cmd: appId === "bc-passwords" || appId === "bc-camera" || appId === "bc-mail" || appId === "bc-contacts" ? "app:prefs" : appId !== "bc-settings" ? "sway:exec bc-shell --app settings" : "app:settings" },
             sep,
-            { label: qsTr("Ocultar %1").arg(n), key: "Súper+H", cmd: "sway:move scratchpad", disabled: appId === "" },
+            { label: qsTr("Ocultar %1").arg(n), key: "Súper+H", cmd: "bc:hide", disabled: appId === "" },
             { label: qsTr("Ocultar otros"), key: "Súper+Alt+H", cmd: "bc:hideOthers", disabled: appId === "" },
             { label: qsTr("Mostrar todo"), cmd: "bc:showAll" }
         ].concat(quit)
@@ -44,14 +149,14 @@ QtObject {
             { label: qsTr("Empezar a dictar"), key: "Súper+F5", cmd: "bc:dictation" },
             { label: qsTr("Emoji y símbolos"), key: "Ctrl+Súper+Espacio", cmd: "bc:emoji" } ] }
         return { title: qsTr("Edición"), items: [
-            { label: qsTr("Deshacer"), key: "Ctrl+Z", cmd: keys("-M ctrl z -m ctrl") },
-            { label: qsTr("Rehacer"), key: "Ctrl+Mayús+Z", cmd: keys("-M ctrl -M shift z -m shift -m ctrl") }, sep,
-            { label: qsTr("Cortar"), key: "Ctrl+X", cmd: keys("-M ctrl x -m ctrl") },
-            { label: qsTr("Copiar"), key: "Ctrl+C", cmd: keys("-M ctrl c -m ctrl") },
-            { label: qsTr("Pegar"), key: "Ctrl+V", cmd: keys("-M ctrl v -m ctrl") },
-            { label: qsTr("Seleccionar todo"), key: "Ctrl+A", cmd: keys("-M ctrl a -m ctrl") }, sep,
-            { label: qsTr("Buscar"), items: [ { label: qsTr("Buscar…"), key: "Ctrl+F", cmd: keys("-M ctrl f -m ctrl") },
-                                              { label: qsTr("Buscar siguiente"), key: "Ctrl+G", cmd: keys("-M ctrl g -m ctrl") } ] },
+            { label: qsTr("Deshacer"), key: "Ctrl+Z", cmd: keys("-M ctrl -k z -m ctrl") },
+            { label: qsTr("Rehacer"), key: "Ctrl+Mayús+Z", cmd: keys("-M ctrl -M shift -k z -m shift -m ctrl") }, sep,
+            { label: qsTr("Cortar"), key: "Ctrl+X", cmd: keys("-M ctrl -k x -m ctrl") },
+            { label: qsTr("Copiar"), key: "Ctrl+C", cmd: keys("-M ctrl -k c -m ctrl") },
+            { label: qsTr("Pegar"), key: "Ctrl+V", cmd: keys("-M ctrl -k v -m ctrl") },
+            { label: qsTr("Seleccionar todo"), key: "Ctrl+A", cmd: keys("-M ctrl -k a -m ctrl") }, sep,
+            { label: qsTr("Buscar"), items: [ { label: qsTr("Buscar…"), key: "Ctrl+F", cmd: keys("-M ctrl -k f -m ctrl") },
+                                              { label: qsTr("Buscar siguiente"), key: "Ctrl+G", cmd: keys("-M ctrl -k g -m ctrl") } ] },
             { label: qsTr("Historial del portapapeles"), key: "Súper+Mayús+V", cmd: "bc:clipboard" },
             { label: qsTr("Empezar a dictar"), key: "Súper+F5", cmd: "bc:dictation" },
             { label: qsTr("Emoji y símbolos"), key: "Ctrl+Súper+Espacio", cmd: "bc:emoji" } ] }
@@ -59,7 +164,7 @@ QtObject {
     function windowMenu() {
         return { title: qsTr("Ventana"), items: [
             { label: qsTr("Minimizar"), key: "Súper+M", cmd: "bc:minimize:" },
-            { label: qsTr("Zoom"), cmd: "sway:fullscreen toggle" },
+            { label: qsTr("Zoom"), cmd: "bc:zoom" },
             { label: qsTr("Mover y redimensionar"), items: [
                 { label: qsTr("Mitad izquierda"), cmd: "bc:tile:left" }, { label: qsTr("Mitad derecha"), cmd: "bc:tile:right" },
                 { label: qsTr("Rellenar"), cmd: "bc:tile:fill" }, { label: qsTr("Centrar"), cmd: "bc:tile:center" } ] },
@@ -212,13 +317,7 @@ QtObject {
                 { label: qsTr("Inicio"), cmd: "sway:exec bc-shell --app files" },
                 { label: qsTr("Aplicaciones"), cmd: "bc:launcher" } ] },
             windowMenu(), helpMenu() ]
-        // Aplicaciones externas (Terminal, Firefox…)
-        return [
-            { title: qsTr("Archivo"), items: [
-                { label: qsTr("Nueva ventana"), key: "Ctrl+N", cmd: keys("-M ctrl n -m ctrl") },
-                { label: qsTr("Nueva pestaña"), key: "Ctrl+T", cmd: keys("-M ctrl t -m ctrl") }, sep,
-                { label: qsTr("Cerrar ventana"), key: "Ctrl+Q", cmd: "sway:kill" } ] },
-            editMenu(true), viewMenu([]), windowMenu(), helpMenu() ]
+        return books[appId] ? _published(books[appId]) : _external(appId)
     }
 
     // Menú del logo BC (equivalente al menú Apple)

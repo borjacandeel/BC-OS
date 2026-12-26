@@ -128,7 +128,8 @@ AppWindow {
         draft = { after: after || "", parent: r && r.parent || "", list: r ? r.list : cur ? listId : lists[0].id, due: drawn === "hoy" || drawn === "prog" ? today : "", flag: drawn === "flag", prio: 0, time: "" }
         edit = sel = "nuevo"; Qt.callLater(show, "nuevo")
     }
-    function show(k) { const i = rows.findIndex(r => r.k === k); if (i >= 0) lv.positionViewAtIndex(i, ListView.Contain) }
+    function show(k) { const i = rows.findIndex(r => r.k === k); glide.row(lv, i) }
+    Glide { id: glide }
     function write(k, text, again) {
         const t = text.trim()
         if (k !== "nuevo") { const r = all.find(x => x.id === k); if (r && t !== "" && t !== r.title) Reminders.change(k, { title: t }); else if (r && t === "") Reminders.remove(k); return k }
@@ -174,6 +175,7 @@ AppWindow {
         syncT.start()
     }
     Timer { id: syncT; interval: 900; onTriggered: Accounts.refresh() }
+    Timer { id: seeT; interval: 2 * Theme.tSlow; onTriggered: win.show(win.sel) }
     // Capturas: BC_DEMO=recordatorio-nuevo | recordatorio-info | lista-nueva
     Timer { running: AppConfig.demo.indexOf("recordatorio-") === 0 || AppConfig.demo === "lista-nueva"; interval: 350
             onTriggered: if (AppConfig.demo === "lista-nueva") listPop.create(addList, ""); else if (AppConfig.demo === "recordatorio-nuevo") win.begin(""); else { const r = win.rows.find(x => x.id && x.time); if (r) { win.sel = r.k; const i = lv.itemAtIndex(win.rows.indexOf(r)); if (i) info.edit(i.infoBtn, r.id) } } }
@@ -294,7 +296,7 @@ AppWindow {
         for (const a of Accounts.list) { if (!a.reminders) continue; o.push({ head: true, t: a.name, acc: a.id, error: a.error }); for (const l of lists) if (l.account === a.id) o.push(l) }
         return o
     }
-    function accounts() { Launcher.run("bc-shell --app settings --open cuentas", false, false) }
+    function accounts() { Launcher.launch("ajustes", "cuentas") }
     function newList() {
         const acc = Accounts.list.filter(a => a.reminders); if (!acc.length) { listPop.create(addList, ""); return }
         ctx.at(addList, 0, -8 - 26 * (acc.length + 1), [{ label: qsTr("En este equipo"), cmd: "=" }].concat(acc.map(a => ({ label: a.name, cmd: "=" + a.id }))), (c) => listPop.create(addList, c.slice(1)))
@@ -597,5 +599,11 @@ AppWindow {
     Repeater { model: win.smart; Item { required property var modelData; required property int index; Shortcut { sequence: "Ctrl+" + (index + 1); onActivated: win.go(modelData.k) } } }
     onClosing: finish()
     Confetti { id: party; anchors.fill: parent; z: 70 }
-    Connections { target: AppActions; function onActionInvoked(a) { win.act(a) } }
+    Connections { target: AppActions
+        // Desde un aviso, con la app ya abierta: a su lista y con él elegido
+        function onOpenAsked(o) {
+            if (o.indexOf("r:") !== 0) { if (win.listOf[o]) win.go("l:" + o); else if (win.smart.some(s => s.k === o)) win.go(o); return }
+            const r = Reminders.get(o.slice(2)); if (r.id) { win.go("l:" + r.list); win.sel = r.id; seeT.restart() }
+        }
+        function onActionInvoked(a) { win.act(a) } }
 }

@@ -96,11 +96,10 @@ LayerWindow {
         if (kind === "lanzador") { UiState.toggleLauncher(); return }
         const appId = Launcher.appIdFor(kind)
         if (kind === "papelera") {
-            if (Sway.hasApp("bc-files")) { Shell.invokeApp("files", "trash"); Sway.focusApp("bc-files") }
-            else Launcher.launch("archivos", "trash")
+            Launcher.launch("archivos", "trash")        // si alguna ventana ya la enseña, la trae
             return
         }
-        if (Sway.focusApp(appId) || (kind === "terminal" && (Sway.focusApp("bc-terminal") || Sway.focusApp("com.mitchellh.ghostty") || Sway.focusApp("foot") || Sway.focusApp("Alacritty")))) return
+        if (Sway.focusApp(appId) || (kind === "terminal" && AppMenus.terminals.some(t => Sway.focusApp(t)))) return
         const r = Launcher.launch(kind)
         if (r === "failed") Notifications.push("BC OS", name, qsTr("No se pudo abrir la aplicación"), "", 4000)
     }
@@ -111,14 +110,38 @@ LayerWindow {
     // el panel. Ocupa la pantalla bajo la barra de menús; otra vez, vuelve a su tamaño y sitio
     property var zoomBack: ({})
     function zoomWindow(id) { Sway.fresh(() => zoomNow(id)) }
+    // ¿Sigue donde la dejó el zoom? Hay apps que no llegan a ocuparlo todo: las terminales crecen por letras enteras y los
+    // vídeos guardan su proporción
+    function zoomed(w, top) {
+        return Math.abs(w.decoX) <= 2 && Math.abs(w.decoY - top) <= 2 && (w.rectW >= UiState.sw * 0.94 || w.rectH >= (UiState.sh - top) * 0.94)
+    }
     function zoomNow(id) {
         const w = Sway.windows.find(x => x.id === id)
         if (!w || w.rectW <= 0 || Sway.tiling) return
-        const o = zoomBack[id], top = UiState.barH, full = w.rectW >= UiState.sw - 2 && w.rectH >= UiState.sh - top - 2
+        const o = zoomBack[id], top = UiState.barH, full = zoomed(w, top)
         let r = Qt.rect(0, top, UiState.sw, UiState.sh - top)
         if (o && full) { r = o; delete zoomBack[id] } else zoomBack[id] = Qt.rect(w.decoX, w.decoY, w.rectW, w.rectH)
-        Sway.command("[con_id=" + id + "] resize set " + Math.round(r.width) + " " + Math.round(r.height) + ", move absolute position " + Math.round(r.x) + " " + Math.round(r.y))
+        Sway.command("[con_id=" + id + "] " + morph + "resize set " + Math.round(r.width) + " " + Math.round(r.height) + ", move absolute position " + Math.round(r.x) + " " + Math.round(r.y))
     }
+    // El sway de BC lleva la ventana de un tamaño a otro sin saltos; los demás no conocen la orden
+    readonly property string morph: Sway.frames ? "bc_morph, " : ""
+    Connections {
+        target: Sway
+        function onFramePressed(id, button) {
+            if (button === "minimize") root.minimizeGenie(id)
+            else if (button === "zoom") root.zoomWindow(id)
+            else Sway.fresh(() => {
+                const w = Sway.windows.find(x => x.id === id)
+                if (!w) return
+                Sway.focusWindow(id); UiState.closePopups()
+                UiState.tilePop = { x: w.decoX + Theme.trafficLeft + 2 * (Theme.trafficSize + Theme.trafficGap) - 8, y: w.decoY + w.decoH }
+            })
+        }
+    }
+    // Sitio para las ventanas nuevas: el sway de BC las abre ya entre la barra de menús y el Dock
+    readonly property rect openArea: Sway.frames ? workArea(UiState.scr) : Qt.rect(0, 0, 0, 0)
+    onOpenAreaChanged: areaLater.restart()
+    Timer { id: areaLater; interval: 120; onTriggered: { const a = root.openArea; if (a.width > 0) Sway.command("bc_area " + [a.x, a.y, a.width, a.height].map(Math.round).join(" ")) } }
     function minimizeGenie(id) { Sway.fresh(() => minimizeNow(id)) }
     function minimizeNow(id) {
         if (id === undefined || id < 0 || isNaN(id)) id = Sway.focusedId
@@ -136,6 +159,22 @@ LayerWindow {
         geniePending = { id: w.id, rect: fr, back: false, screen: sc, shadow: ownShadow(w, sc) }
         Quick.capture("genie-" + w.id, Sway.geom(fr))
     }
+    // Sitio libre para ventanas en una pantalla: sin la barra de menús ni el Dock
+    function workArea(sc) {
+        const main = !sc || sc === UiState.scr, fixed = main && !Settings.dockAutohide && !UiState.classic && !UiState.win, d = fixed ? dockWin.exclusive : 0
+        const l = dockWin.pos === "left" ? d : 0, r = dockWin.pos === "right" ? d : 0, b = l + r > 0 ? 0 : d
+        const x = sc ? sc.virtualX : 0, y = sc ? sc.virtualY : 0, w = sc ? sc.width : UiState.sw, h = sc ? sc.height : UiState.sh
+        return Qt.rect(x + l, y + UiState.topInset, w - l - r, h - UiState.topInset - b)
+    }
+    // Ventana ajena recién abierta: si no cabe entre la barra y el Dock, se ajusta a ese sitio (SwayControl::fitRect)
+    function fitWindow(id) {
+        const w = Sway.windows.find(x => x.id === id)
+        if (!w || Sway.tiling || !w.floating || w.fullscreen || w.minimized || w.rectW <= 0) return false
+        const r = Sway.fitRect(Qt.rect(w.decoX, w.decoY, w.rectW, w.rectH), root.workArea(root.screenOf(w)), Theme.px(12))
+        if (r.width <= 0) return false
+        Sway.command("[con_id=" + id + "] resize set " + r.width + " " + r.height + ", move absolute position " + r.x + " " + r.y)
+        return true
+    }
     // Abrir ventanas externas: aparecen con un fundido rápido (sway no escala ventanas; la opacidad sí)
     property var seenWins: null
     property var fading: ({})
@@ -147,6 +186,7 @@ LayerWindow {
             if (root.seenWins !== null && !UiState.classic && !Theme.reduced)
                 for (const w of Sway.windows)
                     if (!root.seenWins[w.id] && !(w.appId || "").startsWith("bc-")) root.fadeIn(w.id)
+            if (root.seenWins !== null) for (const w of Sway.windows) if (!root.seenWins[w.id] && !(w.appId || "").startsWith("bc-")) { root.fitWindow(w.id); fitLater.add(w.id) }
             // Miniaturas del Dock: se recoge la que deja cada app de BC y se borran las de ventanas que ya no están
             const ms = Object.assign({}, UiState.minShots); let ch = false
             for (const w of Sway.windows) if (w.minimized && !ms[w.id]) { const p = Quick.minShot(w.pid); if (p !== "") { ms[w.id] = "file://" + p; ch = true } }
@@ -190,11 +230,24 @@ LayerWindow {
         genieWin.shown = true
         genie.run("file://" + path, r, t, dockGG.bs, g.back)
     }
+    // La ventana se esconde en cuanto sway avisa de que existe, antes de que se vea entera, y entra ya en su sitio
     function fadeIn(id) {
-        if (Sway.hyprland) return   // Hyprland anima la apertura
-        fading[id] = 0.35
-        Sway.command("[con_id=" + id + "] opacity 0.35")
+        if (Sway.hyprland || Sway.frames || fading[id] !== undefined || Theme.reduced || UiState.classic) return   // Hyprland y el sway de BC animan la apertura
+        fading[id] = -0.45                       // los primeros pasos, invisible: el tiempo de recolocarse
+        Sway.command("[con_id=" + id + "] opacity 0")
         fadeTick.start()
+    }
+    Connections { target: Sway; function onOpening(id, appId) { if (!appId.startsWith("bc-")) root.fadeIn(id) } }
+    // Algunas apps piden su tamaño después de abrirse: se vuelve a mirar un par de veces
+    Timer {
+        id: fitLater; interval: 350; repeat: true
+        property var left: ({})
+        function add(id) { left[id] = 3; restart() }
+        onTriggered: Sway.fresh(() => {
+            let any = false
+            for (const k of Object.keys(left)) { if (root.fitWindow(Number(k)) || --left[k] <= 0) delete left[k]; else any = true }
+            if (!any) stop()
+        })
     }
     Timer {
         id: fadeTick; interval: 30; repeat: true
@@ -202,7 +255,7 @@ LayerWindow {
             let any = false
             for (const k of Object.keys(root.fading)) {
                 const v = Math.min(1, root.fading[k] + 0.13)
-                Sway.command("[con_id=" + k + "] opacity " + v.toFixed(2))
+                if (v > 0) Sway.command("[con_id=" + k + "] opacity " + (1 - (1 - v) * (1 - v)).toFixed(2))
                 if (v >= 1) delete root.fading[k]; else { root.fading[k] = v; any = true }
             }
             if (!any) stop()
@@ -214,15 +267,21 @@ LayerWindow {
     function closeNow(id) {
         if (id === undefined || id < 0 || isNaN(id)) id = Sway.focusedId
         const w = Sway.windows.find(x => x.id === id)
-        // Hyprland ya anima el cierre (encoger + desvanecer) en el compositor
-        if (!w || Sway.hyprland || UiState.classic || Theme.reduced || !Render.genie || w.rectW <= 0 || w.minimized) { if (w) Sway.closeWindow(w.id); return }
+        // Hyprland y el sway de BC ya animan el cierre en el compositor
+        if (!w || Sway.hyprland || Sway.frames || UiState.classic || Theme.reduced || !Render.genie || w.rectW <= 0 || w.minimized) { if (w) Sway.closeWindow(w.id); return }
         const sc = screenOf(w)
         closePending = { id: w.id, rect: Sway.frameOf(w, sc.width), screen: sc }
         Quick.capture("close-" + w.id, Sway.geom(closePending.rect))
     }
+    // «Ocultar» (⌘H): todas las ventanas de la app de delante; «Ocultar otros» (⌥⌘H): las de las demás
+    function hideApp(others) {
+        const app = Sway.focusedAppId
+        if (app === "") return
+        for (const w of Sway.windows) if (!w.minimized && (w.appId === app) !== others) Sway.hideWindow(w.id)
+    }
     function restoreGenie(id) {
         const shot = genieShots[id]
-        if (!shot || geniePending || UiState.classic || Theme.reduced || !Render.genie) { Sway.command("[con_id=" + id + "] scratchpad show"); return }
+        if (!shot || geniePending || UiState.classic || Theme.reduced || !Render.genie) { Sway.showWindow(id); return }
         let sc = UiState.scr
         const l = Qt.application.screens      // (Qt 6.4: no se puede recorrer con for…of)
         for (let i = 0; i < l.length; ++i) if (l[i].name === shot.screen) sc = l[i]
@@ -365,7 +424,9 @@ LayerWindow {
             else if (name === "launchpad") UiState.toggleLaunchpad()
             else if (name === "notifications") UiState.toggleNotifCenter()
             else if (name === "minimize") root.minimizeGenie(Sway.focusedId)
-            else if (name === "restore") { const m = Sway.windows.filter(w => w.minimized); if (m.length) root.restoreGenie(m[m.length - 1].id) }
+            else if (name === "hide") root.hideApp(false)
+            else if (name === "hide-others") root.hideApp(true)
+            else if (name === "restore") { const m = Sway.windows.filter(w => w.minimized && !w.hidden); if (m.length) root.restoreGenie(m[m.length - 1].id) }
             else if (name === "zoom") root.zoomWindow(Sway.focusedId)
             else if (name === "close") root.closeAnimated(Sway.focusedId)
             else if (name === "forcequit") UiState.run("bc:forcequit")
@@ -378,7 +439,6 @@ LayerWindow {
             else if (name === "recording-on") UiState.recording = true
             else if (name === "recording-off") UiState.recording = false
             else if (name.indexOf("thumb:") === 0) shotThumb.show(name.substring(6))
-            else if (name.indexOf("focus:") === 0) Sway.focusApp(name.substring(6))   // una app pide ponerse delante (sin esto el compositor no la deja)
             else if (name === "appearance") Settings.appearance = Theme.dark ? "light" : "dark"
             else if (name === "desktop") root.showDesktop()
         }
@@ -457,13 +517,13 @@ LayerWindow {
         else if (how === "leftq") r = [g, top + g, W / 3 - 1.5 * g, H - 2 * g]
         else if (how === "rightq") r = [W / 3 + 0.5 * g, top + g, W * 2 / 3 - 1.5 * g, H - 2 * g]
         else r = [W * 0.15, top + H * 0.1, W * 0.7, H * 0.8]
-        Sway.command("[con_id=" + id + "] floating enable, resize set " + Math.round(r[2]) + " " + Math.round(r[3]) + ", move absolute position " + Math.round(r[0]) + " " + Math.round(r[1]))
+        Sway.command("[con_id=" + id + "] floating enable, " + morph + "resize set " + Math.round(r[2]) + " " + Math.round(r[3]) + ", move absolute position " + Math.round(r[0]) + " " + Math.round(r[1]))
     }
     function runningKinds() {
         const ids = Sway.windows.map(w => w.appId), out = []
         for (const k of ["archivos", "ajustes", "monitor", "terminal", "tienda", "navegador"]) {
             const id = Launcher.appIdFor(k)
-            if (ids.indexOf(id) >= 0 || (k === "terminal" && (ids.indexOf("bc-terminal") >= 0 || ids.indexOf("foot") >= 0 || ids.indexOf("com.mitchellh.ghostty") >= 0 || ids.indexOf("Alacritty") >= 0))) out.push(k)
+            if (ids.indexOf(id) >= 0 || (k === "terminal" && AppMenus.terminals.some(t => ids.indexOf(t) >= 0))) out.push(k)
         }
         return out
     }
@@ -473,16 +533,22 @@ LayerWindow {
         function onCommand(kind, arg) {
             if (kind === "sway") {
                 const id = Sway.focusedId
-                Sway.command(arg.indexOf("exec ") === 0 || id < 0 ? arg : "[con_id=" + id + "] " + arg)
+                if (arg.indexOf("exec ") === 0) UiState.whenBack(() => Sway.command(arg))      // las teclas, cuando la app vuelva a tener el teclado
+                else Sway.command(id < 0 ? arg : "[con_id=" + id + "] " + arg)
             } else if (kind === "app") {
-                Shell.invokeApp(Sway.focusedAppId.replace(/^bc-/, ""), arg)
-            } else if (kind === "bc") {
+                Shell.invokeApp(Sway.focusedAppId.replace(/^bc-/, ""), arg, Sway.focusedPid())
+            } else if (kind === "gm") UiState.whenBack(() => GlobalMenu.activate(parseInt(arg)))       // orden de los menús que publica la app
+            else if (kind === "ga") UiState.whenBack(() => GlobalMenu.act(arg))                        // acción de una app GTK 4
+            else if (kind === "da") { const i = arg.lastIndexOf("/"); Apps.launchAction(arg.slice(0, i), arg.slice(i + 1)) }   // acción de su .desktop
+            else if (kind === "bc") {
                 if (arg === "tiling") Sway.toggleTiling()
                 else if (arg === "appearance") Settings.appearance = Theme.dark ? "light" : "dark"
                 else if (arg === "trash:open") root.launch("papelera", qsTr("Papelera"))
                 else if (arg === "trash:empty") { if (Files.emptyTrash()) Sounds.play("trash") }
-                else if (arg === "hideOthers") { for (const w of Sway.windows) if (!w.focused && !w.minimized) Sway.minimizeWindow(w.id) }
-                else if (arg === "showAll") { for (const w of Sway.windows) if (w.minimized) Sway.command("[con_id=" + w.id + "] scratchpad show") }
+                else if (arg === "hide") root.hideApp(false)
+                else if (arg === "hideOthers") root.hideApp(true)
+                else if (arg === "showAll") { for (const w of Sway.windows) if (w.hidden) Sway.showWindow(w.id) }
+                else if (arg === "zoom") root.zoomWindow(Sway.focusedId)
                 else if (arg.indexOf("tile:") === 0) root.tile(arg.substring(5))
                 else if (arg.indexOf("minimize:") === 0) root.minimizeGenie(parseInt(arg.substring(9)))
                 else if (arg.indexOf("close:") === 0) root.closeAnimated(parseInt(arg.substring(6)))
@@ -618,12 +684,13 @@ LayerWindow {
     // tarjeta; el teclado se queda en quien la abrió, así las flechas siguen cambiando de archivo
     property string quickApp: ""          // app que la abrió («» = escritorio)
     property int quickWin: 0
+    property int quickPid: 0
     function quickLook(app, paths, index, rect, full) {
         if (!paths.length) { quick.open = false; return }
         const w = app === "" ? null : Sway.windows.find(v => v.focused), sc = quickLookWin.screen
         const ox = (w ? w.decoX : 0) - (w && sc ? sc.virtualX : 0), oy = (w ? w.decoY : 0) - (w && sc ? sc.virtualY : 0)
         quick.from = rect.width > 0 ? Qt.rect(rect.x + ox, rect.y + oy, rect.width, rect.height) : Qt.rect(quickLookWin.width / 2 - 24, quickLookWin.height / 2 - 24, 48, 48)
-        quickApp = app; UiState.quickDesk = app === ""; quickWin = w ? w.id : 0
+        quickApp = app; UiState.quickDesk = app === ""; quickWin = w ? w.id : 0; quickPid = w && w.appId === app ? w.pid : 0
         quick.paths = paths; quick.index = index; quick.open = true; if (full) quick.full = true
     }
     function quickKey(k) {
@@ -634,6 +701,8 @@ LayerWindow {
         target: Shell
         function onQuickLookRequested(app, paths, index, x, y, w, h, full) { root.quickLook(app, paths, index, Qt.rect(x, y, w, h), full) }
         function onQuickLookKey(k) { root.quickKey(k) }
+        // Una app pide ponerse delante (sin esto el compositor no la deja) o la que se pide ya estaba abierta
+        function onFocusRequested(app, pid) { if (!Sway.focusApp(app, pid)) Sway.fresh(() => Sway.focusApp(app, pid)) }
     }
     Connections {      // al pasar a otra ventana (o al cerrar la suya) se cierra, como al cambiar de app en macOS
         target: Sway
@@ -651,7 +720,7 @@ LayerWindow {
             anchors.fill: parent; topInset: UiState.barH
             onCloseRequested: open = false
             onOpened: (p) => { open = false; Quick.open(p) }
-            onOpenChanged: { UiState.quickOpen = open; if (!open && root.quickApp !== "") Shell.invokeApp(root.quickApp.replace(/^bc-/, ""), "quickLookClosed") }
+            onOpenChanged: { UiState.quickOpen = open; if (!open && root.quickApp !== "") Shell.invokeApp(root.quickApp.replace(/^bc-/, ""), "quickLookClosed", root.quickPid) }
         }
     }
     LayerWindow {
@@ -727,7 +796,41 @@ LayerWindow {
     property var ccRef: null
     Timer { id: welcomeTimer; interval: 700; onTriggered: if (!UiState.locked) UiState.welcomeOpen = true }
 
-    Splash { }      // entrada al escritorio
+    Splash { Component.onCompleted: { AppMenus.lookup = (id) => Apps.infoFor(id).name || ""; AppMenus.entry = (id) => Apps.infoFor(id) } }      // entrada al escritorio (y lo que se sabe de cada app, para la barra)
+
+    // Menús de las apps que no son de BC, en la barra
+    Binding { target: GlobalMenu; property: "wanted"; value: !UiState.win }
+    Connections {
+        target: Sway
+        function onWindowsChanged() { root.settleFront() }
+    }
+    // La app de la barra. Mientras el panel tiene el teclado (Spotlight, Aplicaciones, «Acerca de»…) el compositor no da ninguna
+    // ventana por activa, pero la barra sigue con la de antes, como en macOS; y al soltarlo espera a que vuelva
+    // Los menús se manejan con el teclado. Hyprland se lo da al abrirse; sway solo si se pide entero (y a cambio Hyprland, pidiéndolo
+    // entero, no dejaría pasar de un menú a otro por la barra). El de colocar ventanas sale al pasar por el botón verde: no quita nada
+    readonly property bool menuKeys: UiState.typing || (UiState.popupOpen && UiState.tilePop === null && !Sway.hyprland)
+    readonly property bool grabbing: menuKeys || UiState.missionOpen || UiState.switcherOpen || UiState.quickOpen || UiState.locked || UiState.welcomeOpen
+                                     || UiState.screensaver || newsWin.shown || nearWin.shown || authWin.shown
+    onGrabbingChanged: if (!grabbing) frontBack.restart()
+    Timer { id: frontBack; interval: 400; onTriggered: root.settleFront() }
+    function settleFront() {
+        if (Sway.focusedAppId === "" && (grabbing || frontBack.running)) return
+        UiState.frontApp = Sway.focusedAppId
+        if (UiState.menu === "") GlobalMenu.follow(Sway.focusedWindow())
+    }
+    Connections {
+        target: UiState
+        function onMenuChanged() {
+            if (UiState.menu.indexOf("m") !== 0) { GlobalMenu.closed(); root.settleFront(); return }
+            const m = AppMenus.menusFor(UiState.frontApp)[parseInt(UiState.menu.substring(1))]
+            if (m && m.top !== undefined) GlobalMenu.aboutToShow(m.top)
+        }
+    }
+    Connections {
+        target: GlobalMenu
+        function onFound(app, menus) { AppMenus.learn(app, menus) }
+        function onSkillsFound(app, names) { AppMenus.learnSkills(app, names) }
+    }
 
     // Botones de ventana para las apps que no son de BC
     WindowChrome { }
@@ -1010,7 +1113,9 @@ LayerWindow {
     LayerWindow {
         layer: "overlay"; edges: ["top", "bottom", "left", "right"]; scope: "bc-popups"
         margins: [UiState.topInset, 0, UiState.win ? UiState.taskH : 0, 0]
-        keyboard: (UiState.centerOpen && UiState.centerPanel === "wifi") || (UiState.notifCenterOpen && UiState.cityEdit) || UiState.launcherOpen || UiState.clipboardOpen || UiState.startOpen || UiState.spotlightOpen || UiState.assistantOpen || UiState.emojiOpen || UiState.screenshotOpen || UiState.forceQuitOpen || UiState.powerAction !== "" || UiState.menuSearch ? "exclusive" : "ondemand"
+        id: popWin
+        keyboard: root.menuKeys ? "exclusive" : "ondemand"
+        Binding { target: UiState; property: "panelKeys"; value: popWin.active && popWin.visible }
         width: UiState.sw; height: UiState.sh - margins[0] - margins[2]      // lo que le da el compositor (anclada a los cuatro bordes)
         // Al cerrar, la capa sigue visible un momento para que menús, Spotlight y paneles se desvanezcan
         shown: UiState.popupOpen || popHold.running
@@ -1023,6 +1128,14 @@ LayerWindow {
                 id: pop
                 focus: true
                 Keys.onEscapePressed: UiState.closePopups()
+                // Flechas, letras e Intro para el menú abierto, esté donde esté el foco (un campo que se cierra lo deja en nadie)
+                Keys.onPressed: (e) => { if (UiState.menu !== "" ? menu.press(e) : UiState.contextItems.length > 0 && ctx.press(e)) e.accepted = true }
+                function catchKeys() { if (UiState.popupOpen && !UiState.typing) forceActiveFocus() }
+                Connections {
+                    target: UiState
+                    function onMenuChanged() { Qt.callLater(pop.catchKeys) }
+                    function onPopupOpenChanged() { Qt.callLater(pop.catchKeys) }
+                }
                 readonly property real m: Math.round(14 * root.u)
 
                 Rectangle { anchors.fill: parent; color: "#000"; opacity: UiState.dim && UiState.classic ? 0.35 : 0
@@ -1343,13 +1456,13 @@ LayerWindow {
                 MenuPopup {
                     id: menu
                     readonly property var all: UiState.menu === "system" ? AppMenus.systemItems
-                        : UiState.menu === "app" ? AppMenus.appMenu(Sway.focusedAppId)
-                        : (UiState.menu.indexOf("m") === 0 ? (AppMenus.menusFor(Sway.focusedAppId)[parseInt(UiState.menu.substring(1))] || {items: []}).items : [])
+                        : UiState.menu === "app" ? AppMenus.appMenu(UiState.frontApp)
+                        : (UiState.menu.indexOf("m") === 0 ? (AppMenus.menusFor(UiState.frontApp)[parseInt(UiState.menu.substring(1))] || {items: []}).items : [])
                     property var keep: []
                     readonly property bool opened: UiState.menu !== "" && all.length > 0
                     onAllChanged: if (all.length) keep = all
                     items: keep
-                    readonly property var menusNow: UiState.menu.indexOf("m") === 0 ? AppMenus.menusFor(Sway.focusedAppId) : null
+                    readonly property var menusNow: UiState.menu.indexOf("m") === 0 ? AppMenus.menusFor(UiState.frontApp) : null
                     onMenusNowChanged: if (menusNow) searchMenus = menusNow      // al cerrar conserva lo encontrado mientras se apaga
                     readonly property bool helpSearch: opened && keep.length > 0 && keep[0].search === true
                     Binding { target: UiState; property: "menuSearch"; value: menu.helpSearch }
@@ -1362,6 +1475,8 @@ LayerWindow {
                     Behavior on x { enabled: menu.morph; NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
                     y: 4
                     onActivated: (cmd) => { UiState.closePopups(); UiState.run(cmd) }
+                    onSubShown: (top) => GlobalMenu.aboutToShow(top)
+                    onSide: (d) => { if (bar.item && bar.item.side) bar.item.side(d) }
                 }
                 Lazy {
                     id: lzLP; open: UiState.launcherOpen && !UiState.classic
@@ -1449,6 +1564,8 @@ LayerWindow {
                 }
                 Lazy { id: lzFQ; open: UiState.forceQuitOpen
                        sourceComponent: Item { width: pop.width; height: pop.height; ForceQuit { opacity: lzFQ.on ? 1 : 0 } } }
+                Lazy { id: lzAbout; open: UiState.aboutApp !== ""
+                       sourceComponent: Item { width: pop.width; height: pop.height; AboutApp { opacity: lzAbout.on ? 1 : 0 } } }
                 Lazy { id: lzShot; open: UiState.screenshotOpen
                        sourceComponent: Item { width: pop.width; height: pop.height; ScreenshotPanel { on: lzShot.on } } }
                 Lazy { id: lzEmoji; open: UiState.emojiOpen
@@ -1499,7 +1616,7 @@ LayerWindow {
         else if (d === "center") UiState.centerOpen = true
         else if (d === "pila") UiState.stackOpen = true
         else if (d === "mission") UiState.toggleMission()
-        else if (d === "ayuda") { const ms = AppMenus.menusFor(Sway.focusedAppId); UiState.openMenu("m" + (ms.length - 1), Theme.px(420)) }
+        else if (d === "ayuda") { const ms = AppMenus.menusFor(UiState.frontApp); UiState.openMenu("m" + (ms.length - 1), Theme.px(420)) }
         else if (d === "tile") UiState.tilePop = { x: 300, y: 90 }
         else if (d === "center-edit") { UiState.centerOpen = true; if (ccRef) ccRef.editing = true }
         else if (d === "notif") UiState.notifCenterOpen = true

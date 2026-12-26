@@ -52,11 +52,10 @@ AppWindow {
     function step(d, shift) { const n = Mail.list.count; if (!n) return; const i = cur < 0 ? (d > 0 ? -1 : n) : Mail.list.indexOf(cur), j = Math.max(0, Math.min(n - 1, i + d)), r = Mail.list.at(j); if (r.key === undefined) return; pick(r.key, shift ? Qt.ShiftModifier : 0); showRow(j) }
     // Deja la fila entera a la vista, sin que la tape el fundido de los bordes
     Timer { id: rowLater; property int row; interval: 30; onTriggered: win.showRow(row) }
+    Glide { id: rowGlide }
     function showRow(i) {
         if (lv.height < 80) { rowLater.row = i; rowLater.start(); return }      // recién abierta: la lista aún no tiene tamaño
-        lv.positionViewAtIndex(i, ListView.Contain); const it = lv.itemAtIndex(i), m = 24; if (!it) return
-        const first = lv.originY - lv.topMargin, last = Math.max(first, lv.originY + lv.contentHeight + lv.bottomMargin - lv.height)
-        lv.contentY = Math.max(first, Math.min(last, it.y < lv.contentY + m ? it.y - m : it.y + it.height > lv.contentY + lv.height - m ? it.y + it.height - lv.height + m : lv.contentY))
+        rowGlide.row(lv, i)
     }
     property double wanted: -1
     function open(k) { if (k === wanted) return; wanted = k; seenT.stop(); if (k === shown && !cardSw.running) return; settled = false; cardSw.run(0) }

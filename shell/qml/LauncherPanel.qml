@@ -54,7 +54,8 @@ Rectangle {
             clip: true
             model: card.results
             currentIndex: card.selected
-            onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
+            Glide { id: glide }
+            onCurrentIndexChanged: glide.row(list, currentIndex)
             delegate: Rectangle {
                 width: list.width; height: 52; radius: 12
                 color: index === card.selected ? Theme.accentSelected : (ma.containsMouse ? Qt.rgba(1, 1, 1, 0.07) : "transparent")

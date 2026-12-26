@@ -4,7 +4,7 @@ import BCShell
 Rectangle {
     id: bar
     color: Theme.barFill
-    readonly property var menus: AppMenus.menusFor(Sway.focusedAppId)
+    readonly property var menus: AppMenus.menusFor(UiState.frontApp)
 
     property date now: new Date()
     readonly property var loc: Qt.locale(AppConfig.language)
@@ -42,7 +42,7 @@ Rectangle {
         Item {
             width: appName.implicitWidth + 24
             height: bar.height
-            Text { id: appName; anchors.centerIn: parent; text: AppMenus.nameFor(Sway.focusedAppId)
+            Text { id: appName; anchors.centerIn: parent; text: { Apps.count; return AppMenus.nameFor(UiState.frontApp) }
                    color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.DemiBold }
         }
         Repeater {

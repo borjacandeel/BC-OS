@@ -104,14 +104,24 @@ AppWindow {
     function listsOf(uid, book) { return Contacts.groups.filter(g => g.book === book && !g.ro) }
     function newList(ids) { const p = places.length > 1 ? (group ? group.book : drawn.indexOf("l:") === 0 ? drawn.slice(2) : ids && ids.length ? Contacts.get(ids[0]).book || "" : Contacts.book) : Contacts.book; namer.ask(qsTr("Lista nueva"), "", (t) => { const g = Contacts.newGroup(t, p); if (ids && ids.length) Contacts.addTo(g, ids); go("g:" + g) }) }
 
+    // Lo que se pide desde fuera: «nuevo», «nuevo:{datos}», «cumples», una tarjeta .vcf, o una persona (ficha, correo o nombre)
+    function dataOf(o) {
+        try { const d = JSON.parse(o.slice(6)), w = (d.name || "").trim().split(/\s+/); if (d.email) d.emails = [{ t: "casa", v: d.email }]; if (d.name) { d.first = w[0]; d.last = w.slice(1).join(" ") } delete d.name; delete d.email; return d } catch (e) { return ({}) }
+    }
+    function idOf(o) { return o === "" ? "" : Contacts.get(o).id ? o : (Contacts.who(o).id || (Contacts.items.find(r => r.name === o) || {}).id || "") }
+    function openThis(o) {
+        if (o.indexOf("nuevo") === 0) { create(dataOf(o)); return } if (o === "cumples") { go(o); return } if (/\.v(cf|card)$/i.test(o)) { bring(o); return }
+        const w = idOf(o); if (w === "") return
+        if (find.text !== "" || !rows.some(r => r.id === w)) go("todos"); choose(w); seeT.restart()
+    }
+    Timer { id: seeT; interval: 2 * Theme.tSlow; onTriggered: { const at = win.rows.findIndex(r => r.id === win.sel); if (at >= 0) lv.reveal(at) } }
     Component.onCompleted: {
         const o = AppConfig.openArg; if (rows.length) { sel = shown = rows[0].id }
-        if (o.indexOf("nuevo:") === 0) { try { const d = JSON.parse(o.slice(6)), w = (d.name || "").trim().split(/\s+/); if (d.email) d.emails = [{ t: "casa", v: d.email }]; if (d.name) { d.first = w[0]; d.last = w.slice(1).join(" ") } delete d.name; delete d.email; draft = Object.assign({ book: Contacts.book }, d) } catch (e) { draft = { book: Contacts.book } } sel = shown = ""; editing = true; edit.load() }
-        else if (o === "nuevo") { draft = { book: Contacts.book }; sel = shown = ""; editing = true; edit.load() }
+        if (o.indexOf("nuevo") === 0) { draft = Object.assign({ book: Contacts.book }, dataOf(o)); sel = shown = ""; editing = true; edit.load() }
         else if (o === "cumples") { view = drawn = "cumples"; sel = shown = rows.length ? rows[0].id : "" }
         else if (/\.v(cf|card)$/i.test(o)) bringT.start()
-        else if (o !== "") { const w = Contacts.get(o).id ? o : (Contacts.who(o).id || (Contacts.items.find(r => r.name === o) || {}).id); if (w) sel = shown = w }
-        demo.start(); const at = rows.findIndex(r => r.id === sel); if (at > 0) Qt.callLater(() => lv.reveal(at))
+        else { const w = idOf(o); if (w) sel = shown = w }
+        demo.start(); const at = rows.findIndex(r => r.id === sel); if (at > 0) Qt.callLater(() => lv.reveal(at, true))
     }
     Timer { id: bringT; interval: 350; onTriggered: win.bring(AppConfig.openArg) }
     // Capturas: BC_DEMO=contacto-editar | contacto-nuevo | contacto-qr
@@ -597,7 +607,7 @@ AppWindow {
             e.accepted = true
         }
     }
-    Connections { target: AppActions; function onActionInvoked(a) { win.act(a) } }
+    Connections { target: AppActions; function onOpenAsked(o) { win.openThis(o) } function onActionInvoked(a) { win.act(a) } }
     function act(a) {
         const ids = targets()
         if (a === "close") closeRequested(); else if (a === "new") create(); else if (a === "newList" || a === "listNew") newList(a === "listNew" ? ids : []); else if (a === "search") find.forceActiveFocus(); else if (a === "prefs") prefs.toggle(prefBtn)

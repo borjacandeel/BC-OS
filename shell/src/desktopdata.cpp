@@ -10,6 +10,7 @@
 #include <QImageReader>
 #include <QHash>
 #include "desktopdata.h"
+#include "filebrowser.h"
 #include "fileindex.h"
 #include <QElapsedTimer>
 #include <sys/resource.h>
@@ -372,30 +373,32 @@ struct QuickTools::FileSearch {
 };
 QuickTools::~QuickTools() = default;
 void QuickTools::warmFiles() { searchFiles(QString()); }
-void QuickTools::searchFiles(const QString &text) {
+void QuickTools::searchFiles(const QString &text, bool fresh) {
     if (!m_search) m_search = std::make_unique<FileSearch>();
     FileSearch *fs = m_search.get();
     const QString t = text.trimmed();
     const int seq = ++m_searchSeq;
     fs->pool.clear();                        // las que esperaban ya no hacen falta
     if (t.size() < 2 && !m_files.isEmpty()) { m_files.clear(); emit filesChanged(); }
-    fs->pool.start([this, fs, t, seq] {
-        const auto answer = [&] {
+    fs->pool.start([this, fs, t, seq, fresh] {
+        // «done»: ya se ha mirado todo, y si no hay nada es que no lo hay
+        const auto answer = [&](bool done) {
             if (t.size() < 2) return;
             const QString home = QDir::homePath();
             QVariantList out;
             for (const FileIndex::Hit &h : fs->index.search(t)) {
                 const int cut = h.path.lastIndexOf('/');
                 const QString dir = h.path.left(cut);
-                out.append(QVariantMap{{"path", h.path}, {"name", h.path.mid(cut + 1)}, {"dir", h.dir}, {"parent", dir.startsWith(home) ? "~" + dir.mid(home.size()) : dir}});
+                out.append(QVariantMap{{"path", h.path}, {"name", h.path.mid(cut + 1)}, {"dir", h.dir}, {"kind", h.dir ? QStringLiteral("carpeta") : FileBrowser::kindFor(QFileInfo(h.path))}, {"parent", dir.startsWith(home) ? "~" + dir.mid(home.size()) : dir}});
             }
-            QMetaObject::invokeMethod(this, [this, out, seq] { if (seq == m_searchSeq && out != m_files) { m_files = out; emit filesChanged(); } }, Qt::QueuedConnection);
+            QMetaObject::invokeMethod(this, [this, out, seq, t, done] { const QString q = done || !out.isEmpty() ? t : m_fileQuery; if (seq == m_searchSeq && (out != m_files || q != m_fileQuery)) { m_files = out; m_fileQuery = q; emit filesChanged(); } }, Qt::QueuedConnection);
         };
-        if (fs->index.folders() > 0) answer();                       // al momento, con lo que ya se sabe…
-        if (!fs->age.isValid() || fs->age.elapsed() > 2000) {        // …y otra vez si algo cambió en el disco
-            const bool changed = fs->index.refresh();
+        const bool old = fresh || !fs->age.isValid() || fs->age.elapsed() > 2000;
+        if (fs->index.folders() > 0 && !fresh) answer(!old);                   // al momento, con lo que ya se sabe…
+        if (old) {                                                   // …y otra vez cuando se ha mirado el disco
+            fs->index.refresh();
             fs->age.start();
-            if (changed) answer();
+            answer(true);
         }
     });
 }
@@ -837,7 +840,6 @@ void QuickTools::handleTree(const QByteArray &json) {
 #include <QXmlStreamReader>
 #include <QDirIterator>
 #include <QDateTime>
-#include "filebrowser.h"
 QVariantList QuickTools::recentFiles(int max) {
     // Como Recientes de macOS: lo que las apps anotan en recently-used.xbel y, además, los archivos de la
     // carpeta personal modificados en los últimos 30 días (las apps BC y muchas de terminal no escriben el xbel).
@@ -1100,9 +1102,9 @@ static QString cornersPath() { return QStandardPaths::writableLocation(QStandard
 bool QuickTools::roundedCorners() {
     QFile f(cornersPath());
     if (f.open(QIODevice::ReadOnly)) return QString::fromUtf8(f.readAll()).trimmed() == "si";
-    // De serie: activadas si el compositor las dibuja (swayfx con GPU o Hyprland); en máquinas virtuales sin GPU se
-    // usa sway con pixman (fluido) y solo las ventanas que dibujan su marco (BC, Firefox, GTK) llevan esquinas
-    return !qEnvironmentVariableIsEmpty("BC_FX") || !qEnvironmentVariableIsEmpty("HYPRLAND_INSTANCE_SIGNATURE");
+    // De serie: activadas si el compositor las dibuja (el sway de BC, con o sin gráfica, swayfx o Hyprland). Con el sway de Arch,
+    // solo las ventanas que dibujan su marco (BC, Firefox, GTK) llevan esquinas
+    return !qEnvironmentVariableIsEmpty("BC_FX") || !qEnvironmentVariableIsEmpty("BC_SWAY") || !qEnvironmentVariableIsEmpty("HYPRLAND_INSTANCE_SIGNATURE");
 }
 void QuickTools::copyText(const QString &text) {
     const QString exe = QStandardPaths::findExecutable("wl-copy");

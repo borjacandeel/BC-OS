@@ -91,10 +91,8 @@ Item {
     function pick(e) {
         UiState.emojiOpen = false
         Quick.copyText(e)
-        typer.e = e; typer.restart()
+        UiState.whenBack(() => Launcher.run("wtype", [e]))      // cuando el panel ya se cerró y el foco volvió a la app
     }
-    // Se escribe cuando el panel ya se cerró y el foco volvió a la app
-    Timer { id: typer; interval: 180; property string e: ""; onTriggered: Launcher.run("wtype", [e]) }
 
     MouseArea { anchors.fill: parent; enabled: UiState.emojiOpen; onClicked: UiState.emojiOpen = false }
     Item {

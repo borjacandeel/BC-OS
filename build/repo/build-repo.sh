@@ -4,6 +4,7 @@
 #   bc-core       — servicios de BC Core (Rust) y sus unidades de usuario
 #   bc-escritorio — sesión, scripts bc-*, configuración de sway, .desktop, iconos de apps
 #   bc-fondos     — fondos de pantalla y sonidos (lo que más ocupa y casi nunca cambia)
+#   bc-sway       — el sway de BC: esquinas, sombra, semáforo y animaciones en las ventanas de cualquier app (build/bc-sway)
 #   ghostty       — (solo aarch64) Ghostty compilado: Arch Linux ARM no lo trae; en x86_64 viene de [extra].
 #                   Tarda ~10 min, así que se reutiliza el de la release si es de la misma versión (BC_GHOSTTY_CACHE).
 #   bc-os         — metapaquete: depende de los tres y de los paquetes base de la imagen (build/packages/base.txt)
@@ -55,6 +56,7 @@ install -D -m755 "$O/usr/lib/bc/bc-instantanea" "$E2/usr/lib/bc/bc-instantanea"
 install -D -m755 "$O/usr/lib/bc/bc-ampliar-disco" "$E2/usr/lib/bc/bc-ampliar-disco"
 install -D -m644 "$O/usr/lib/systemd/system/bc-ampliar-disco.service" "$E2/usr/lib/systemd/system/bc-ampliar-disco.service"
 install -D -m644 -t "$E2/usr/share/libalpm/hooks" "$O"/usr/share/libalpm/hooks/*.hook
+install -D -m644 -t "$E2/usr/share/glib-2.0/schemas" "$O"/usr/share/glib-2.0/schemas/*.gschema.override      # pacman los compila al instalar
 install -D -m755 "$O/usr/lib/bc/sin-huella" "$E2/usr/lib/bc/sin-huella"
 install -D -m644 "$O/usr/lib/tmpfiles.d/bc-huella.conf" "$E2/usr/lib/tmpfiles.d/bc-huella.conf"
 install -D -m644 "$O/etc/pam.d/polkit-1" "$E2/etc/pam.d/polkit-1"
@@ -68,7 +70,7 @@ install -D -m644 "$O/usr/share/xdg-desktop-portal/bc-portals.conf" "$E2/usr/shar
 install -D -m644 "$O/usr/lib/firefox/distribution/policies.json" "$E2/usr/lib/firefox/distribution/policies.json"
 install -D -m644 "$O/usr/lib/firefox/defaults/pref/bc-autoconfig.js" "$E2/usr/lib/firefox/defaults/pref/bc-autoconfig.js"
 install -m644 "$O/usr/lib/firefox/bc.cfg" "$O/usr/lib/firefox/bc-firefox.css" "$E2/usr/lib/firefox/"
-install -m644 "$O"/usr/share/applications/bc-*.desktop "$E2/usr/share/applications/"
+install -m644 "$O"/usr/share/applications/bc-*.desktop "$O/usr/share/applications/bc-mimeapps.list" "$E2/usr/share/applications/"
 install -Dm644 -t "$ST/bc-fondos/usr/share/bc/wallpapers" "$TOP"/assets/wallpapers/*.jpg
 install -Dm644 -t "$ST/bc-fondos/usr/share/bc/wallpapers/mini" "$TOP"/assets/wallpapers/mini/*.jpg
 install -Dm644 -t "$ST/bc-fondos/usr/share/sounds/bc" "$TOP"/assets/sounds/*.wav
@@ -111,6 +113,11 @@ done
 
 # --- yay (asistente del AUR, binario oficial) ---------------------------------------------------
 source "$HERE/lib/yay.sh"; bc_yay "$ST/yay" "${BC_ARCH:-aarch64}" || true
+
+# --- bc-sway: si no compila, no se publica nada (los equipos siguen con lo que tienen) ------------
+bc_umount "$R"; trap - EXIT
+BC_SWAY_DESTDIR=/tmp/bcrepo/stage/bc-sway bash "$HERE/build-bc-sway.sh" "$R"
+bc_mount "$R"; trap 'bc_umount "$R"' EXIT
 
 # --- ghostty (aarch64) ---------------------------------------------------------------------------
 GHOSTTY_TAG="${GHOSTTY_TAG:-v1.4.0}"; GV="${GHOSTTY_TAG#v}"; GPKG=""
@@ -172,13 +179,14 @@ A="${BC_ARCH:-aarch64}"
 mk bc-shell "$A" "BC Shell: escritorio Golden Gate y apps de BC OS" "'qt6-declarative' 'layer-shell-qt' 'qtermwidget' 'libpulse' 'gtk3'"
 mk bc-core "$A" "BC Core: servicios del sistema de BC OS" ""
 mk bc-fondos any "Fondos de pantalla y sonidos de BC OS" ""
-mk bc-escritorio any "Sesión y configuración de BC OS" "'bc-shell' 'bc-fondos' 'sway' 'wlr-randr' 'jq' 'grim' 'slurp' 'wl-clipboard' 'wf-recorder' 'xdg-desktop-portal' 'xdg-desktop-portal-gtk'"
+mk bc-escritorio any "Sesión y configuración de BC OS" "'bc-shell' 'bc-fondos' 'sway' 'bc-sway' 'wlr-randr' 'jq' 'grim' 'slurp' 'wl-clipboard' 'wf-recorder' 'xdg-desktop-portal' 'xdg-desktop-portal-gtk'"
+mk bc-sway "$A" "Compositor de BC OS: sway con el marco de ventanas de macOS para cualquier app" "'sway' 'wlroots0.20'"
 mk yay "$A" "yay: asistente del AUR (binario oficial de Jguer/yay, GPL-3.0)" "'pacman' 'git'"
 # Ghostty: la terminal por defecto en equipos con GPU (bc-terminal); en aarch64 desde [bc], en x86_64 desde [extra]
 DOTF="$(bc_packages_dotfiles | tr ' ' '\n' | grep -v '^$' | sed "s/.*/'&'/" | tr '\n' ' ')"
 mk bc-dotfiles any "Entorno Dotfiles de BC OS (bspwm, polybar, picom y rofi). Se puede quitar" "'bc-escritorio' $DOTF"
 mk bc-os any "BC OS: metapaquete del sistema completo" "'bc-shell' 'bc-core' 'bc-escritorio' 'yay' 'ghostty' $BASE"
-PKGS="bc-shell bc-core bc-fondos bc-escritorio yay bc-dotfiles bc-os"
+PKGS="bc-shell bc-core bc-fondos bc-sway bc-escritorio yay bc-dotfiles bc-os"
 if [ -d "$ST/ghostty/usr/bin" ]; then
   mk ghostty "$A" "Ghostty: terminal rápida por GPU (compilada para BC OS)" "'gtk4' 'libadwaita' 'gtk4-layer-shell'"
   sed -i "s/^pkgver=.*/pkgver=$GV/; s/^pkgrel=.*/pkgrel=1/; s/^options=.*/options=(!debug !lto)/" "$W/pkg/ghostty/PKGBUILD"
@@ -199,6 +207,15 @@ for n in $PKGS; do
 done
 find "$W/pkg" -name '*.pkg.tar.zst' -exec cp -t "$OUT/" {} +
 [ -z "$GPKG" ] || cp "$GPKG" "$OUT/"
+# WordCraft, GridCraft, PdfCraft y LightCraft: los paquetes de su autor, sin tocar (externos.txt)
+bash "$HERE/repo/externos.sh" "$A" "$OUT" "${BC_REPO_CACHE:-/nonexistent}"
+# ¿Arrancan con las bibliotecas de hoy de Arch? (en ARM64 el runner es ARM64: se prueba de verdad)
+while read -r n _ m _ u; do
+  [ "$m" = "$A" ] && [ -f "$OUT/${u##*/}" ] || continue
+  mkdir -p "$W/prueba"; bsdtar -xf "$OUT/${u##*/}" -C "$W/prueba" "usr/bin/$n"
+  sh "HOME=/tmp timeout 60 /tmp/bcrepo/prueba/usr/bin/$n --version" || echo "::warning::$n no arranca en $A"
+  rm -rf "$W/prueba"
+done < "$HERE/repo/externos.txt"
 # Base de datos del repositorio (bc.db/bc.files como archivos normales: GitHub Releases no admite enlaces)
 cp -a "$OUT" "$W/out"
 sh "cd /tmp/bcrepo/out && rm -f bc.db* bc.files* && repo-add -q bc.db.tar.gz \$(ls -t *.pkg.tar.zst)"

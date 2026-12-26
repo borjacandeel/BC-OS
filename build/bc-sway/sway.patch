@@ -1,0 +1,400 @@
+diff --git a/include/sway/commands.h b/include/sway/commands.h
+index 389c382..32c9020 100644
+--- a/include/sway/commands.h
++++ b/include/sway/commands.h
+@@ -107,6 +107,9 @@ sway_cmd cmd_exec_process;
+ sway_cmd cmd_allow_tearing;
+ sway_cmd cmd_assign;
+ sway_cmd cmd_bar;
++sway_cmd cmd_bc_area;
++sway_cmd cmd_bc_fade;
++sway_cmd cmd_bc_morph;
+ sway_cmd cmd_bindcode;
+ sway_cmd cmd_bindgesture;
+ sway_cmd cmd_bindswitch;
+diff --git a/include/sway/scene_descriptor.h b/include/sway/scene_descriptor.h
+index 2649d7c..a7b3a8e 100644
+--- a/include/sway/scene_descriptor.h
++++ b/include/sway/scene_descriptor.h
+@@ -19,6 +19,8 @@ enum sway_scene_descriptor_type {
+ 	SWAY_SCENE_DESC_XWAYLAND_UNMANAGED,
+ 	SWAY_SCENE_DESC_POPUP,
+ 	SWAY_SCENE_DESC_DRAG_ICON,
++	SWAY_SCENE_DESC_BC,
++	SWAY_SCENE_DESC_BC_GHOST,
+ };
+ 
+ bool scene_descriptor_assign(struct wlr_scene_node *node,
+diff --git a/include/sway/tree/container.h b/include/sway/tree/container.h
+index d878054..edfe1cd 100644
+--- a/include/sway/tree/container.h
++++ b/include/sway/tree/container.h
+@@ -1,5 +1,6 @@
+ #ifndef _SWAY_CONTAINER_H
+ #define _SWAY_CONTAINER_H
++#include "sway/bc.h"
+ #include <stdint.h>
+ #include <sys/types.h>
+ #include <wlr/types/wlr_compositor.h>
+@@ -141,6 +142,8 @@ struct sway_container {
+ 
+ 	list_t *marks; // char *
+ 
++	struct bc_deco bc;
++
+ 	struct {
+ 		struct wl_signal destroy;
+ 	} events;
+diff --git a/meson.build b/meson.build
+index ad26a5a..1bbf157 100644
+--- a/meson.build
++++ b/meson.build
+@@ -32,6 +32,7 @@ cc = meson.get_compiler('c')
+ is_freebsd = host_machine.system().startswith('freebsd')
+ datadir = get_option('datadir')
+ sysconfdir = get_option('sysconfdir')
++add_project_arguments('-DBC_DATA="/@0@"'.format(join_paths(get_option('prefix'), 'share')), language: 'c')
+ prefix = get_option('prefix')
+ 
+ if is_freebsd
+diff --git a/protocols/meson.build b/protocols/meson.build
+index a1cb353..4b6d4c0 100644
+--- a/protocols/meson.build
++++ b/protocols/meson.build
+@@ -13,6 +13,7 @@ protocols = [
+ 	wl_protocol_dir / 'unstable/xdg-output/xdg-output-unstable-v1.xml',
+ 	'wlr-layer-shell-unstable-v1.xml',
+ 	'wlr-output-power-management-unstable-v1.xml',
++	'appmenu.xml',
+ ]
+ 
+ wl_protos_src = []
+diff --git a/sway/commands.c b/sway/commands.c
+index c2c12ee..723bb3b 100644
+--- a/sway/commands.c
++++ b/sway/commands.c
+@@ -44,6 +44,7 @@ struct cmd_results *checkarg(int argc, const char *name, enum expected_args type
+ static const struct cmd_handler handlers[] = {
+ 	{ "assign", cmd_assign },
+ 	{ "bar", cmd_bar },
++	{ "bc_area", cmd_bc_area },
+ 	{ "bindcode", cmd_bindcode },
+ 	{ "bindgesture", cmd_bindgesture },
+ 	{ "bindswitch", cmd_bindswitch },
+@@ -113,6 +114,8 @@ static const struct cmd_handler config_handlers[] = {
+ /* Runtime-only commands. Keep alphabetized */
+ static const struct cmd_handler command_handlers[] = {
+ 	{ "allow_tearing", cmd_allow_tearing },
++	{ "bc_fade", cmd_bc_fade },
++	{ "bc_morph", cmd_bc_morph },
+ 	{ "border", cmd_border },
+ 	{ "create_output", cmd_create_output },
+ 	{ "exit", cmd_exit },
+diff --git a/sway/desktop/output.c b/sway/desktop/output.c
+index 12dc9cc..82f640f 100644
+--- a/sway/desktop/output.c
++++ b/sway/desktop/output.c
+@@ -218,7 +218,18 @@ void output_configure_scene(struct sway_output *output,
+ 	struct sway_container *con =
+ 		scene_descriptor_try_get(node, SWAY_SCENE_DESC_CONTAINER);
+ 	if (con) {
+-		opacity = con->alpha;
++		opacity = con->alpha * bc_open(con);
++	}
++	if (node->type == WLR_SCENE_NODE_TREE) {
++		// BC: el marco y las ventanas que se están yendo llevan su propia opacidad
++		struct sway_container *deco = scene_descriptor_try_get(node, SWAY_SCENE_DESC_BC);
++		if (deco) {
++			bc_apply_opacity(deco, wlr_scene_tree_from_node(node), opacity);
++			return;
++		}
++		if (bc_ghost_opacity(wlr_scene_tree_from_node(node))) {
++			return;
++		}
+ 	}
+ 
+ 	if (node->type == WLR_SCENE_NODE_BUFFER) {
+diff --git a/sway/desktop/transaction.c b/sway/desktop/transaction.c
+index 082fe20..d6a284c 100644
+--- a/sway/desktop/transaction.c
++++ b/sway/desktop/transaction.c
+@@ -214,6 +214,7 @@ static void transaction_add_node(struct sway_transaction *transaction,
+ 
+ static void apply_output_state(struct sway_output *output,
+ 		struct sway_output_state *state) {
++	bc_workspace_leaves(output, state->active_workspace);
+ 	list_free(output->current.workspaces);
+ 	memcpy(&output->current, state, sizeof(struct sway_output_state));
+ }
+@@ -459,6 +460,7 @@ static void arrange_container(struct sway_container *con,
+ 		wlr_scene_node_set_position(&con->view->output_handler->node,
+ 			-border_left, -border_top);
+ 		wlr_scene_buffer_set_dest_size(con->view->output_handler, width, height);
++		bc_arrange(con, width, height, title_bar);
+ 	} else {
+ 		// make sure to disable the title bar if the parent is not managing it
+ 		if (title_bar) {
+@@ -511,6 +513,9 @@ static void arrange_fullscreen(struct wlr_scene_tree *tree,
+ 	wlr_scene_node_reparent(fs_node, tree);
+ 	wlr_scene_node_lower_to_bottom(fs_node);
+ 	wlr_scene_node_set_position(fs_node, 0, 0);
++	if (fs->view) {
++		bc_fullscreen_arranged(fs);
++	}
+ }
+ 
+ static void arrange_workspace_floating(struct sway_workspace *ws) {
+diff --git a/sway/desktop/xdg_shell.c b/sway/desktop/xdg_shell.c
+index 7217e13..04d92b4 100644
+--- a/sway/desktop/xdg_shell.c
++++ b/sway/desktop/xdg_shell.c
+@@ -346,6 +346,22 @@ static void handle_commit(struct wl_listener *listener, void *data) {
+ 			view_send_frame_done(view);
+ 		}
+ 	}
++
++	// BC: a client may answer our size by staying as it was (terminals only
++	// grow by whole cells). The window then has to fit it, or the backdrop
++	// shows through between the title bar and the content.
++	struct sway_container *con = view->container;
++	if (!new_size && container_is_floating(con) && !con->node.dirty &&
++			con->pending.fullscreen_mode == FULLSCREEN_NONE &&
++			con->current.width && wl_list_empty(&xdg_surface->configure_list) &&
++			(con->pending.content_width != view->geometry.width ||
++			con->pending.content_height != view->geometry.height)) {
++		view_update_size(view);
++		wlr_xdg_toplevel_set_size(view->wlr_xdg_toplevel,
++			view->geometry.width, view->geometry.height);
++		transaction_commit_dirty_client();
++		view_center_and_clip_surface(view);
++	}
+ }
+ 
+ static void handle_set_title(struct wl_listener *listener, void *data) {
+diff --git a/sway/input/seat.c b/sway/input/seat.c
+index 0434d63..532ad8f 100644
+--- a/sway/input/seat.c
++++ b/sway/input/seat.c
+@@ -1321,7 +1321,10 @@ void seat_set_focus_layer(struct sway_seat *seat,
+ 	if (seat->focused_layer == layer) {
+ 		return;
+ 	}
+-	seat_set_focus_surface(seat, layer->surface, true);
++	// BC: con un menú, Spotlight o un panel de BC abierto, la ventana de delante
++	// sigue activa (semáforo en color), como en macOS
++	bool keep = layer->namespace && strcmp(layer->namespace, "bc-popups") == 0;
++	seat_set_focus_surface(seat, layer->surface, !keep);
+ 	seat->focused_layer = layer;
+ }
+ 
+diff --git a/sway/input/seatop_default.c b/sway/input/seatop_default.c
+index df8232a..3b863c3 100644
+--- a/sway/input/seatop_default.c
++++ b/sway/input/seatop_default.c
+@@ -79,6 +79,10 @@ static enum wlr_edges find_edge(struct sway_container *cont,
+ 	if (!cont->view || (surface && cont->view->surface != surface)) {
+ 		return WLR_EDGE_NONE;
+ 	}
++	uint32_t bc_edge;
++	if (!cont->pending.fullscreen_mode && bc_find_edge(cont, surface, cursor->cursor->x, cursor->cursor->y, &bc_edge)) {
++		return bc_edge;
++	}
+ 	if (cont->pending.border == B_NONE || !cont->pending.border_thickness ||
+ 			cont->pending.border == B_CSD) {
+ 		return WLR_EDGE_NONE;
+@@ -363,6 +367,12 @@ static void handle_button(struct sway_seat *seat, uint32_t time_msec,
+ 	bool mod_resize_btn_pressed = mod_pressed && button == mod_resize_btn;
+ 	bool titlebar_left_btn_pressed = on_titlebar && button == BTN_LEFT;
+ 
++	// BC: semáforo
++	if (bc_pointer_button(seat, cont, surface, cursor->cursor->x, cursor->cursor->y, button,
++			state == WL_POINTER_BUTTON_STATE_PRESSED)) {
++		return;
++	}
++
+ 	// Handle mouse bindings
+ 	if (trigger_pointer_button_binding(seat, device, button, state, modifiers,
+ 			on_titlebar, on_border, on_contents, on_workspace)) {
+@@ -611,6 +621,8 @@ static void handle_pointer_motion(struct sway_seat *seat, uint32_t time_msec) {
+ 	if (config->focus_follows_mouse != FOLLOWS_NO) {
+ 		check_focus_follows_mouse(seat, e, node);
+ 	}
++	bc_pointer_motion(seat, node && node->type == N_CONTAINER ? node->sway_container : NULL,
++		surface, cursor->cursor->x, cursor->cursor->y);
+ 
+ 	if (surface) {
+ 		if (seat_is_input_allowed(seat, surface)) {
+@@ -1109,6 +1121,8 @@ static void handle_rebase(struct sway_seat *seat, uint32_t time_msec) {
+ 	double sx = 0.0, sy = 0.0;
+ 	e->previous_node = node_at_coords(seat,
+ 			cursor->cursor->x, cursor->cursor->y, &surface, &sx, &sy);
++	bc_pointer_motion(seat, e->previous_node && e->previous_node->type == N_CONTAINER ?
++		e->previous_node->sway_container : NULL, surface, cursor->cursor->x, cursor->cursor->y);
+ 
+ 	if (surface) {
+ 		if (seat_is_input_allowed(seat, surface) && !cursor->hidden) {
+diff --git a/sway/ipc-json.c b/sway/ipc-json.c
+index 3b69ad3..2b41b61 100644
+--- a/sway/ipc-json.c
++++ b/sway/ipc-json.c
+@@ -590,6 +590,14 @@ static void ipc_json_describe_view(struct sway_container *c, json_object *object
+ 		c->view->ext_foreign_toplevel ?
+ 			json_object_new_string(c->view->ext_foreign_toplevel->identifier) : NULL);
+ 
++	const char *menu_service, *menu_path;
++	if (bc_menu_of(c->view->surface, &menu_service, &menu_path)) {
++		json_object *menu = json_object_new_array();
++		json_object_array_add(menu, json_object_new_string(menu_service));
++		json_object_array_add(menu, json_object_new_string(menu_path));
++		json_object_object_add(object, "bc_menu", menu);
++	}
++
+ 	bool visible = view_is_visible(c->view);
+ 	json_object_object_add(object, "visible", json_object_new_boolean(visible));
+ 
+diff --git a/sway/meson.build b/sway/meson.build
+index cb03a4d..94474bf 100644
+--- a/sway/meson.build
++++ b/sway/meson.build
+@@ -1,4 +1,6 @@
+ sway_sources = files(
++	'bc.c',
++	'bc_menu.c',
+ 	'commands.c',
+ 	'config.c',
+ 	'criteria.c',
+diff --git a/sway/server.c b/sway/server.c
+index 8fe79c0..0fd8276 100644
+--- a/sway/server.c
++++ b/sway/server.c
+@@ -56,6 +56,7 @@
+ #include "config.h"
+ #include "list.h"
+ #include "log.h"
++#include "sway/bc.h"
+ #include "sway/config.h"
+ #include "sway/desktop/idle_inhibit_v1.h"
+ #include "sway/input/input-manager.h"
+@@ -307,6 +308,7 @@ bool server_init(struct sway_server *server) {
+ 		return false;
+ 	}
+ 
++	bc_menu_init(server->wl_display);
+ 	server->compositor = wlr_compositor_create(server->wl_display, 6,
+ 		server->renderer);
+ 	if (!server->compositor) {
+diff --git a/sway/tree/container.c b/sway/tree/container.c
+index 6880841..378ab59 100644
+--- a/sway/tree/container.c
++++ b/sway/tree/container.c
+@@ -113,6 +113,7 @@ struct sway_container *container_create(struct sway_view *view) {
+ 	c->view = view;
+ 	c->alpha = 1.0f;
+ 	c->marks = create_list();
++	bc_container_init(c);
+ 
+ 	wl_signal_init(&c->events.destroy);
+ 	wl_signal_emit_mutable(&root->events.new_node, &c->node);
+@@ -198,10 +199,10 @@ static void scene_rect_set_color(struct wlr_scene_rect *rect,
+ }
+ 
+ void container_update(struct sway_container *con) {
+-	struct border_colors *colors = container_get_current_colors(con);
++	struct border_colors *colors = bc_colors(con, container_get_current_colors(con));
+ 	list_t *siblings = NULL;
+ 	enum sway_container_layout layout = L_NONE;
+-	float alpha = con->alpha;
++	float alpha = con->alpha * bc_open(con);
+ 
+ 	if (con->current.parent) {
+ 		siblings = con->current.parent->current.children;
+@@ -329,7 +330,9 @@ void container_arrange_title_bar(struct sway_container *con) {
+ 			h_padding = config->titlebar_h_padding;
+ 		}
+ 
+-		h_padding = MAX(h_padding, config->titlebar_h_padding);
++		// BC: el título nunca pasa por debajo del semáforo
++		int side = MAX(config->titlebar_h_padding, bc_title_margin(con));
++		h_padding = MAX(h_padding, side);
+ 
+ 		int alloc_width = MIN((int) node->width,
+ 			width - h_padding - config->titlebar_h_padding);
+@@ -452,6 +455,7 @@ void container_destroy(struct sway_container *con) {
+ 				"which is still referenced by transactions")) {
+ 		return;
+ 	}
++	bc_container_finish(con);
+ 	free(con->title);
+ 	free(con->formatted_title);
+ 	free(con->title_format);
+@@ -867,6 +871,19 @@ void container_floating_resize_and_center(struct sway_container *con) {
+ 	}
+ 
+ 	floating_natural_resize(con);
++	struct wlr_box use;
++	if (bc_usable_area(con, &use)) {
++		// BC: entre la barra de menús y el Dock, sin salirse (hay apps que piden 1440 × 920 sin mirar la pantalla)
++		con->pending.border_top = con->pending.border_bottom = true;
++		con->pending.border_left = con->pending.border_right = true;
++		const double top = con->pending.content_y - con->pending.y;
++		con->pending.content_width = fmin(con->pending.content_width, use.width);
++		con->pending.content_height = fmin(con->pending.content_height, use.height - top);
++		con->pending.content_x = use.x + (int)(use.width - con->pending.content_width) / 2;
++		con->pending.content_y = use.y + top + (int)(use.height - top - con->pending.content_height) / 2;
++		container_set_geometry_from_content(con);
++		return;
++	}
+ 	if (!con->view) {
+ 		if (con->pending.width > ws->width || con->pending.height > ws->height) {
+ 			con->pending.x = ob.x + (ob.width - con->pending.width) / 2;
+@@ -1300,6 +1317,7 @@ void container_set_fullscreen(struct sway_container *con,
+ 	if (con->pending.fullscreen_mode == mode) {
+ 		return;
+ 	}
++	bc_morph_begin(con, true);
+ 
+ 	switch (mode) {
+ 	case FULLSCREEN_NONE:
+diff --git a/sway/tree/view.c b/sway/tree/view.c
+index 83b4972..733b138 100644
+--- a/sway/tree/view.c
++++ b/sway/tree/view.c
+@@ -527,6 +527,9 @@ void view_set_csd_from_server(struct sway_view *view, bool enabled) {
+ void view_update_csd_from_client(struct sway_view *view, bool enabled) {
+ 	sway_log(SWAY_DEBUG, "View %p updated CSD to %i", view, enabled);
+ 	struct sway_container *con = view->container;
++	if (con && con->bc.frame) {
++		enabled = false; // BC: la barra de título ya la lleva
++	}
+ 	if (enabled && con && con->pending.border != B_CSD) {
+ 		con->saved_border = con->pending.border;
+ 		if (container_is_floating(con)) {
+@@ -915,6 +918,7 @@ void view_map(struct sway_view *view, struct wlr_surface *wlr_surface,
+ 		view->container->pending.border_thickness = config->border_thickness;
+ 		view_set_tiled(view, true);
+ 	}
++	bc_view_map(view);
+ 
+ 	if (config->popup_during_fullscreen == POPUP_LEAVE &&
+ 			container->pending.workspace &&
+@@ -991,6 +995,7 @@ void view_unmap(struct sway_view *view) {
+ 
+ 	struct sway_container *parent = view->container->pending.parent;
+ 	struct sway_workspace *ws = view->container->pending.workspace;
++	bc_view_unmap(view);
+ 	container_begin_destroy(view->container);
+ 	if (parent) {
+ 		container_reap_empty(parent);
+diff --git a/sway/xdg_decoration.c b/sway/xdg_decoration.c
+index fa8c627..c1ecf3a 100644
+--- a/sway/xdg_decoration.c
++++ b/sway/xdg_decoration.c
+@@ -82,7 +82,7 @@ void set_xdg_decoration_mode(struct sway_xdg_decoration *deco) {
+ 			view->impl->wants_floating(view);
+ 	}
+ 
+-	if (floating && client_mode) {
++	if (floating && client_mode && !(view->container && view->container->bc.frame)) {
+ 		mode = client_mode;
+ 	}
+ 

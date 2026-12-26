@@ -104,22 +104,12 @@ for pair in bc-files:system-file-manager bc-settings:preferences-system bc-monit
   [ -f "$src" ] && install -m644 "$src" "$HI/${pair%%:*}.svg"
 done
 sh "gtk-update-icon-cache -q -f /usr/share/icons/hicolor" 2>/dev/null || true
-# Vista previa abre las imágenes por defecto; Archivos, las carpetas
-install -D -m644 /dev/stdin "$R/etc/xdg/mimeapps.list" <<'MIME'
-[Default Applications]
-text/calendar=bc-calendar-importar.desktop
-x-scheme-handler/mailto=bc-mail.desktop
-text/vcard=bc-contacts.desktop
-text/x-vcard=bc-contacts.desktop
-image/png=bc-preview.desktop
-image/jpeg=bc-preview.desktop
-image/gif=bc-preview.desktop
-image/webp=bc-preview.desktop
-image/bmp=bc-preview.desktop
-image/svg+xml=bc-preview.desktop
-inode/directory=bc-files.desktop
-MIME
+# Con qué se abre cada archivo (también en el escritorio Dotfiles, que no se llama «BC»)
+install -m644 "$HERE/overlay/usr/share/applications/bc-mimeapps.list" "$R/usr/share/applications/"
+install -D -m644 "$HERE/overlay/usr/share/applications/bc-mimeapps.list" "$R/etc/xdg/mimeapps.list"
 install -D -m644 "$HERE/overlay/etc/xdg/foot/foot.ini" "$R/etc/xdg/foot/foot.ini"
+install -D -m644 -t "$R/usr/share/glib-2.0/schemas" "$HERE"/overlay/usr/share/glib-2.0/schemas/*.gschema.override
+sh "glib-compile-schemas /usr/share/glib-2.0/schemas" 2>/dev/null || true
 install -D -m644 "$HERE/../shell/assets/wallpaper-default.png" "$R/usr/share/bc/wallpaper-default.png"
 mkdir -p "$R/usr/share/bc/wallpapers"; install -m644 "$HERE"/../assets/wallpapers/*.jpg "$R/usr/share/bc/wallpapers/"
 install -Dm644 -t "$R/usr/share/bc/wallpapers/mini" "$HERE"/../assets/wallpapers/mini/*.jpg   # miniaturas para Ajustes y Bienvenida

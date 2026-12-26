@@ -1,0 +1,4 @@
+# Lo que cambia BC OS en las apps GTK que trae; quien lo cambie en la app, lo conserva
+[org.xfce.mousepad.preferences.window]
+path-in-title=false
+app-name-in-title=false

@@ -12,7 +12,8 @@ public:
     explicit ShellControl(QObject *parent = nullptr) : QObject(parent) {}
     bool start();
     // Envía una acción a una app de BC (org.bcos.App.<nombre>.Invoke).
-    Q_INVOKABLE void invokeApp(const QString &app, const QString &action);
+    // Con el proceso, a ESA ventana: con dos de Archivos abiertas, la orden iba siempre a la primera.
+    Q_INVOKABLE void invokeApp(const QString &app, const QString &action, int pid = 0);
 public slots:
     void ToggleLauncher() { emit launcherToggled(); }
     void ToggleControlCenter() { emit controlCenterToggled(); }
@@ -31,7 +32,7 @@ public slots:
     // Golden Gate: spotlight, mission, switcher, switcher-back, launchpad, notifications, minimize, appearance
 public:
     static const QStringList &actions() {      // las mismas que acepta bc-ctl (lo comprueba tst_shell)
-        static const QStringList ok{"spotlight", "assistant", "mission", "switcher", "switcher-back", "launchpad", "notifications", "minimize", "restore", "zoom", "close", "appearance", "desktop", "forcequit", "emoji", "dictation",
+        static const QStringList ok{"spotlight", "assistant", "mission", "switcher", "switcher-back", "launchpad", "notifications", "minimize", "restore", "hide", "hide-others", "zoom", "close", "appearance", "desktop", "forcequit", "emoji", "dictation",
                                     "screenshot", "recording-on", "recording-off", "screensaver", "screensaver-off", "away", "back", "whatsnew"};
         return ok;
     }
@@ -41,8 +42,10 @@ public slots:
         // «thumb:<ruta>»: miniatura de una captura recién hecha (solo PNG en la carpeta de imágenes del usuario)
         else if (name.startsWith("thumb:") && name.endsWith(".png") && !name.contains("..") && name.mid(6).startsWith(QDir::homePath() + "/"))
             emit actionRequested(name);
+        else if (name.startsWith("focus:bc-")) emit focusRequested(name.section(':', 1, 1), name.section(':', 2, 2).toInt());   // traer una app: focus:<app_id>[:<proceso>]
     }
 signals:
+    void focusRequested(const QString &appId, int pid);
     void actionRequested(const QString &name);
     void nearbyRequested(const QStringList &paths);
     void quickLookRequested(const QString &app, const QStringList &paths, int index, double x, double y, double w, double h, bool full);
@@ -59,21 +62,31 @@ signals:
     void optionChanged(const QString &key, const QString &value);
 };
 
-// Servicio D-Bus de una app de BC (org.bcos.App.<nombre>): recibe acciones del menú global.
+// Servicio D-Bus de una app de BC: recibe acciones del menú global y, si ya está abierta, lo que se le pida abrir.
+// org.bcos.App.<nombre> es la primera ventana; org.bcos.App.<nombre>.p<proceso>, esa en concreto.
 class AppActions : public QObject {
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "org.bcos.App")
+    Q_PROPERTY(QString showing READ showing WRITE setShowing NOTIFY showingChanged)   // carpeta o archivo a la vista
 public:
     explicit AppActions(const QString &name, QObject *parent = nullptr);
+    ~AppActions() override { leave(); }
     void setName(const QString &n) { m_name = n; }
     bool start();
+    Q_INVOKABLE void leave();                                  // se está cerrando: pedirla otra vez abre una nueva
+    QString showing() const { return m_showing; }
+    void setShowing(const QString &s);
 public slots:
     void Invoke(const QString &action) { emit actionInvoked(action); }
+    void Open(const QString &what) { emit openAsked(what); }
 signals:
+    void openAsked(const QString &what);
+    void showingChanged();
     void actionInvoked(const QString &action);
 
 private:
-    QString m_name;
+    QString m_name, m_showing;
+    bool m_on = false;
 };
 
 // Cliente de notificaciones para las apps (singleton «Notifications» en modo app): envía por D-Bus al panel.
@@ -90,7 +103,10 @@ public:
 // Control de la ventana propia de una app (minimizar a scratchpad / pantalla completa) vía swaymsg.
 class WindowControl : public QObject {
     Q_OBJECT
+    // El sway de BC lleva la ventana de un tamaño a otro él mismo: la app no añade su propia animación encima
+    Q_PROPERTY(bool smooth READ smooth CONSTANT)
 public:
+    static bool smooth() { return qEnvironmentVariable("BC_SWAY") == QLatin1String("1") && qEnvironmentVariableIsEmpty("HYPRLAND_INSTANCE_SIGNATURE"); }
     explicit WindowControl(QObject *parent = nullptr) : QObject(parent) {}
     Q_INVOKABLE void minimize();
     Q_INVOKABLE void toggleFullscreen();

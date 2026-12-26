@@ -51,7 +51,9 @@
 #include "userlist.h"
 #include "swaycontrol.h"
 #include "layerhelper.h"
+#include "applink.h"
 #include "shellcontrol.h"
+#include "globalmenu.h"
 #include "clipboardhistory.h"
 #include "updatechecker.h"
 #include "sessionlist.h"
@@ -162,6 +164,8 @@ int main(int argc, char *argv[]) {
         app.setDesktopFileName("bc-" + appName);  // app_id en sway
         app.setApplicationName("bc-" + appName);
     }
+    // Ya abierta: se trae la suya (con lo que se pida) en vez de sacar otra igual
+    if (appMode && !espera && !(p.isSet(oShot) || p.isSet(oCheck)) && (QGuiApplication::platformName() != "offscreen" || qEnvironmentVariableIsSet("BC_UNICA")) && AppLink::reuse(appName, p.value(oOpen)) > 0) return 0;
     const bool splash = !appMode && !(p.isSet(oShot) || p.isSet(oCheck)) && !p.isSet(oNoSplash);
     AppConfig cfg(lang, reduced, fixed, nullptr, splash);
     cfg.setOpenArg(p.value(oOpen));
@@ -239,6 +243,7 @@ int main(int argc, char *argv[]) {
     if (appMode) qmlRegisterSingletonType<AppIndex>("BCShell", 1, 0, "Apps", [lang](QQmlEngine *, QJSEngine *) { return new AppIndex({}, lang); });
     std::unique_ptr<SwayControl> swayPtr;
     ShellControl shell;
+    GlobalMenu globalMenu;
     NotificationQueue notifications;
     NotificationServer notifServer(&notifications);
     PowerControl power;
@@ -283,6 +288,7 @@ int main(int argc, char *argv[]) {
         qmlRegisterSingletonInstance("BCShell", 1, 0, "Nearby", nearby.get());
         qmlRegisterSingletonInstance("BCShell", 1, 0, "Apps", &apps);
         qmlRegisterSingletonInstance("BCShell", 1, 0, "Sway", swayPtr.get());
+        qmlRegisterSingletonInstance("BCShell", 1, 0, "GlobalMenu", &globalMenu);
         qmlRegisterSingletonInstance("BCShell", 1, 0, "Shell", &shell);
         qmlRegisterSingletonInstance("BCShell", 1, 0, "Notifications", &notifications);
         qmlRegisterSingletonInstance("BCShell", 1, 0, "Power", &power);

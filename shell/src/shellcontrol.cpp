@@ -1,4 +1,5 @@
 #include "shellcontrol.h"
+#include "applink.h"
 #include <QColor>
 #include <QCoreApplication>
 #include <QFileInfo>
@@ -29,18 +30,35 @@ void ShellControl::SetOption(const QString &key, const QString &value) {
     emit optionChanged(key, value);
 }
 
-void ShellControl::invokeApp(const QString &app, const QString &action) {
-    QDBusMessage m = QDBusMessage::createMethodCall("org.bcos.App." + app, "/org/bcos/App", "org.bcos.App", "Invoke");
+void ShellControl::invokeApp(const QString &app, const QString &action, int pid) {
+    QDBusMessage m = QDBusMessage::createMethodCall("org.bcos.App." + app + (pid > 0 ? QStringLiteral(".p%1").arg(pid) : QString()), "/org/bcos/App", "org.bcos.App", "Invoke");
     m << action;
     QDBusConnection::sessionBus().asyncCall(m);
 }
 
 AppActions::AppActions(const QString &name, QObject *parent) : QObject(parent), m_name(name) {}
 
+static QString ownName(const QString &app) { return QStringLiteral("org.bcos.App.%1.p%2").arg(app).arg(QCoreApplication::applicationPid()); }
 bool AppActions::start() {
     QDBusConnection bus = QDBusConnection::sessionBus();
-    if (!bus.isConnected() || !bus.registerService("org.bcos.App." + m_name)) return false;
-    return bus.registerObject("/org/bcos/App", this, QDBusConnection::ExportAllSlots);
+    if (!bus.isConnected() || !bus.registerService(ownName(m_name))) return false;
+    // El nombre sin más es de la primera; las demás esperan turno, por si esa se cierra
+    bus.interface()->registerService("org.bcos.App." + m_name, QDBusConnectionInterface::QueueService);
+    m_on = bus.registerObject("/org/bcos/App", this, QDBusConnection::ExportAllSlots);
+    if (m_on && !m_showing.isEmpty()) AppLink::show(m_name, m_showing);
+    return m_on;
+}
+void AppActions::leave() {
+    if (!m_on) return;
+    m_on = false;
+    AppLink::show(m_name, {});
+    QDBusConnection bus = QDBusConnection::sessionBus();
+    bus.interface()->unregisterService("org.bcos.App." + m_name); bus.unregisterService(ownName(m_name));
+}
+void AppActions::setShowing(const QString &s) {
+    if (s == m_showing) return;
+    m_showing = s; emit showingChanged();
+    if (m_on) AppLink::show(m_name, s);
 }
 
 void NotificationClient::push(const QString &app, const QString &title, const QString &body, const QString &icon, int timeoutMs) {
@@ -66,7 +84,7 @@ void WindowControl::setGeometry(int x, int y, int w, int h) {
         QProcess::startDetached(exe, {"--batch", QString("dispatch resizewindowpixel exact %1 %2,%3 ; dispatch movewindowpixel exact %4 %5,%3").arg(w).arg(h).arg(win).arg(x).arg(y)});
         return;
     }
-    swayForSelf(QString("resize set %1 %2, move absolute position %3 %4").arg(w).arg(h).arg(x).arg(y));
+    swayForSelf((smooth() ? QStringLiteral("bc_morph, ") : QString()) + QString("resize set %1 %2, move absolute position %3 %4").arg(w).arg(h).arg(x).arg(y));
 }
 
 bool NotificationClient::quickLook(const QStringList &paths, int index, const QRectF &r, bool full) {

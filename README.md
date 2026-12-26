@@ -38,6 +38,7 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
 - **Huella y autorización** propias para instalar y cambiar ajustes del sistema (lector de huellas o contraseña).
 - **Español e inglés completos**: textos, fechas, números y nombres de apps.
 - **Barra de menús transparente**: logo BC, app activa en negrita, menús globales (Archivo, Edición, Visualización, Ventana, Ayuda), iconos de estado y reloj.
+- **Los menús de cada app, en la barra**: Firefox y los programas GTK y Qt enseñan ahí los suyos, con sus atajos. Los que no los publican (Chromium, Electron) tienen unos que funcionan. Con flechas, letras, Intro y Esc.
 - **Widgets de vidrio**: baterías, uso del equipo, recordatorios, tiempo, calendario, reloj, notas, Música y Fotos, en dos tamaños; se arrastran con guías que los alinean.
 - **Dock de vidrio**: ampliación, punto de app abierta, rebote, apps **recientes**, **pila** de Descargas, **Papelera** (vacía/llena), minimizadas y ocultación automática.
 - **Liquid Glass** con **deslizador** de intensidad (sin shaders; ver limitaciones).
@@ -71,7 +72,8 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
 - **Todo con el teclado**: Tab recorre los controles con un marco visible; nombres para lectores de pantalla.
 - **Apps Qt ajenas** (VLC, qBittorrent, KeePassXC…) con los colores, la letra y los controles de BC.
 - **Sonidos propios** (aviso, papelera, bloqueo, volumen, captura, error).
-- **Esquinas redondeadas en todas las ventanas**, también sin 3D (swayfx con OpenGL ES por software; se desactiva en Ajustes ▸ General).
+- **Semáforo, esquinas redondas y sombra en las ventanas de cualquier programa**, también sin 3D: los pone el compositor de BC (sway con los arreglos de `build/bc-sway`), con sus animaciones. En Hyprland, por ahora, solo las esquinas y la sombra.
+- **Documentos, hojas de cálculo, PDF y fotos RAW de serie**: [WordCraft, GridCraft, PdfCraft y LightCraft](https://getartcraft.com), libres y en castellano. Se instalan solas con el primer internet (418 MB) y abren sus formatos con doble clic.
 - **Iconos tipo macOS en todo el sistema** (tema MacOS-Like): apps, carpetas especiales azules, tipos de archivo, y también en apps Qt y GTK de terceros.
 - **Botón verde** con «Mover y redimensionar / Rellenar y organizar»; emergentes que brotan con un leve muelle (Liquid Glass).
 - **Instalador gráfico «Instalar BC OS»** al estilo de macOS en la ISO live: introducción, licencia, disco (con cifrado opcional y aviso de cuál tiene Windows), cuenta, región, resumen y barra de progreso real.
@@ -260,6 +262,10 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
   <tr>
     <td width="50%"><img src="docs/escritorio/capturas/76-camara.jpg" alt="Cámara con la bandeja de efectos en directo"><br><sub><b>Cámara</b>: fotos, tiras de cuatro y vídeo, con efectos en directo.</sub></td>
     <td width="50%"><img src="docs/escritorio/capturas/77-camara-video-y-qr.jpg" alt="Cámara grabando un vídeo y leyendo un código QR"><br><sub><b>Vídeo y códigos QR</b>: graba con sonido y se conecta a una Wi-Fi con solo enseñarle el código.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/escritorio/capturas/84-menus-de-cualquier-app.jpg" alt="Mousepad con sus propios menús en la barra de arriba"><br><sub><b>Cualquier programa</b>: sus menús en la barra, y su ventana con semáforo y esquinas de BC.</sub></td>
+    <td width="50%"><img src="docs/escritorio/capturas/85-apps-de-oficina.jpg" alt="LightCraft, GridCraft, PdfCraft y WordCraft abiertas a la vez"><br><sub><b>De serie</b>: LightCraft, GridCraft, PdfCraft y WordCraft. Captura de la máquina virtual.</sub></td>
   </tr>
 </table>
 
@@ -470,7 +476,7 @@ En el login solo aparecen **BC OS** y **Dotfiles**. La sesión por defecto tambi
   bloqueo a prueba de fallos, **Ghostty**, box64 (programas x86_64 en ARM) y `bc-rendimiento`.
 
 **Hecho en 0.9.3-beta** (compilado, capturas en el anfitrión; sesión sin 3D probada en QEMU con GPU 2D):
-- Esquinas redondeadas en todas las ventanas también sin 3D (swayfx por software, con vuelta a sway si falla).
+- Esquinas redondeadas en todas las ventanas también sin 3D (compositor de BC; si falla, sway sin retoques).
 - Iconos tipo macOS en todo el sistema, Ajustes en tarjetas, botón verde, 20 fondos 4K, Terminal como macOS.
 - Arreglos de esquinas (barras laterales, Calculadora, Monitor, Vista previa, hojas), Spotlight con alto máximo.
 - **Instalador gráfico** tipo macOS (probado con un instalador simulado; la instalación real usa `bc-install`, ya probado en QEMU).
@@ -766,7 +772,7 @@ Hyprland, esquinas, sombras y desenfoque real detrás de las ventanas.
 | Pieza | Elección |
 |---|---|
 | Base | Arch Linux ARM (aarch64), kernel Linux estándar, systemd, pacman |
-| Gráficos | Wayland · compositor **sway** (mosaico y flotante) · respaldo por software · swayfx opcional con GPU real (`bc.gpu=1`: radios y desenfoque real) |
+| Gráficos | Wayland · **Hyprland** con aceleración 3D · **sway de BC** (`build/bc-sway`: semáforo, esquinas, sombras y animaciones en toda ventana) sin ella · swayfx y sway de respaldo |
 | Shell | **BC Shell**: Qt 6 / QML; proceso «panel» con superficies `layer-shell` (barra, Dock, widgets, Spotlight, Mission Control…) + apps BC (`bc-shell --app …`) |
 | Login | greetd + pantalla propia; sesiones BC OS y Dotfiles (bspwm) |
 | Control | D-Bus `org.bcos.Shell` · `bc-ctl` (`spotlight`, `mission`, `switcher`…) · `bc-session` · `bc-appearance` |

@@ -30,6 +30,7 @@ AppWindow {
         if (page === 2 || page === 25) Vpn.refresh()
     }
     property int prevPage: page
+    property bool wantDict: AppConfig.openArg === "dictado"
     property int drawn: 0        // la que se ve: `page` cambia al pulsar; esta, cuando la anterior ya se ha apagado
     function goBack() { if (!back.length) return; nav = true; fwd = [page].concat(fwd); const p = back[back.length - 1]; back = back.slice(0, -1); page = p; nav = false }
     function goFwd() { if (!fwd.length) return; nav = true; back = back.concat([page]); const p = fwd[0]; fwd = fwd.slice(1); page = p; nav = false }
@@ -83,6 +84,7 @@ AppWindow {
     Timer { id: demoT; interval: 700; onTriggered: win.demoMenu() }
     Connections {
         target: AppActions
+        function onOpenAsked(o) { if (win.keys[o] === undefined) return; win.page = win.keys[o]; win.wantDict = o === "dictado" }
         function onActionInvoked(a) { if (a.indexOf("page") === 0) win.page = parseInt(a.substring(4)) }
     }
 
@@ -569,6 +571,8 @@ AppWindow {
            onSwap: { win.drawn = win.page; pageFlick.cancelFlick(); pageFlick.contentY = 0 } }      // si seguía el impulso, la página nueva se abría ya desplazada
     // Cada panel se crea la primera vez que se entra en él y después se conserva (antes se creaban los 25 al abrir)
     // Abierta desde otra app en una sección concreta: la página baja hasta ella
+    // Algo que se acaba de desplegar y no cabe: la página baja lo justo para verlo entero
+    function uncover(it) { const y = it.mapToItem(pageFlick.contentItem, 0, 0).y, to = Math.min(y - 14, y + it.height + 14 - pageFlick.height); if (to > pageFlick.contentY + 1) { toSect.to = Math.max(0, Math.min(pageFlick.contentHeight - pageFlick.height, to)); toSect.restart() } }
     function revealIn(it) { const y = it.mapToItem(pageFlick.contentItem, 0, 0).y; toSect.to = Math.max(0, Math.min(pageFlick.contentHeight - pageFlick.height, y - 14)); toSect.restart() }
     NumberAnimation { id: toSect; target: pageFlick; property: "contentY"; duration: Theme.tSlow; easing: Theme.springSmooth }
     component Page: Loader {
@@ -1282,7 +1286,7 @@ AppWindow {
             // Dictado
             Section { id: dictS; text: qsTr("Dictado")
                       // Abierta desde el propio dictado: la página baja hasta aquí
-                      Timer { interval: 60; running: AppConfig.openArg === "dictado"; onTriggered: win.revealIn(dictS) } }
+                      Timer { interval: 60; running: win.wantDict; onTriggered: { win.wantDict = false; win.revealIn(dictS) } } }
             Group {
                 Row2 { label: qsTr("Escribir con la voz"); shown: Dictation.supported
                        Switch { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; on: Dictation.on; onToggled: (v) => Dictation.on = v } }
@@ -1636,13 +1640,29 @@ AppWindow {
             property bool adding: false
             property var wipe: null                    // disco que se va a borrar, esperando el sí
             property var doomed: null                  // el último: la tarjeta se pliega aún con su nombre
-            onWipeChanged: if (wipe) doomed = wipe
+            onWipeChanged: { if (wipe) { doomed = wipe; opening = null; enc.on = true } ek1.text = ""; ek2.text = ""; if (wipe) ek1.input.forceActiveFocus() }
+            // Disco cifrado que se quiere abrir para usarlo sin borrarlo
+            property var opening: null
+            property string opened: ""
+            property bool badKey: false
+            property bool trying: false
+            onOpeningChanged: { if (opening) { opened = opening.name; wipe = null } okey.text = ""; badKey = false; trying = false; if (opening) okey.input.forceActiveFocus() }
+            function openDisk() { if (!opening || okey.text === "" || trying) return; badKey = false; trying = true; Volumes.unlock(opening.id, okey.text, true) }
+            Connections { target: Volumes; enabled: bkP.opening !== null
+                          function onPasswordNeeded(id, name, wrong) { if (wrong && id === bkP.opening.id) { bkP.trying = false; bkP.badKey = true; okey.input.selectAll(); okey.input.forceActiveFocus() } }
+                          function onUnlocked(id) { bkP.opening = null }
+                          function onGone(id) { bkP.opening = null } }
+            // Contraseña nueva: ocho letras o más y dos veces igual
+            readonly property bool keyOk: !enc.on || (ek1.text.length >= 8 && ek1.text === ek2.text)
+            function wipeNow() { if (!wipe || !keyOk) return; const id = wipe.id, key = enc.on ? ek1.text : ""; Backup.erase(id, key); wipe = null }
             property bool leaving: false
             readonly property var every: ["hora", "dia", "semana", "manual"]
             Binding { target: Backup; property: "watching"; value: win.visible && win.page === 28 && (bkP.adding || !Backup.configured || Backup.preparing !== "") }
             Component.onCompleted: if (AppConfig.demo === "copias-borrar") demoW.start()
             Timer { id: demoW; interval: 900; onTriggered: { const d = Backup.disks.find((x) => !x.ready); if (d) bkP.wipe = d } }
-            Connections { target: Backup; function onChanged() { if (Backup.configured) { bkP.adding = false; bkP.wipe = null } } }
+            Connections { target: Backup; function onChanged() { if (Backup.configured) { bkP.adding = false; bkP.wipe = null } }
+                          // Si se desconecta el disco del que se estaba hablando, su tarjeta se pliega
+                          function onDisksChanged() { const here = d => d === null || Backup.disks.some(x => x.id === d.id); if (!here(bkP.wipe)) bkP.wipe = null; if (!here(bkP.opening)) bkP.opening = null } }
 
             Desplegable { open: !Backup.configured
               HeaderCard { m: win.subs.find((x) => x.idx === 28)
@@ -1650,12 +1670,12 @@ AppWindow {
             // El disco elegido: cuánto ocupa, última copia y, copiando, cómo va
             Desplegable { open: Backup.configured
             Rectangle {
-                id: bkD; width: parent.width; height: bkC.height + 28; radius: 12; color: Theme.cardBg; clip: bkH.running
+                id: bkD; width: parent.width; height: Math.max(84, bkC.height + 28); radius: 12; color: Theme.cardBg; clip: bkH.running
                 property bool live: false; Component.onCompleted: Qt.callLater(() => { live = true })
                 Behavior on height { enabled: bkD.live && bkD.visible; NumberAnimation { id: bkH; duration: Theme.tSlow; easing: Theme.springSmooth } }
                 Image { x: 16; y: 16; width: 52; height: 52; sourceSize: Qt.size(104, 104); source: "qrc:/BCShell/apps/bc-backup.svg"; opacity: Backup.present ? 1 : 0.55; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
                 Column {
-                    id: bkC; x: 82; y: 16; width: parent.width - 98; spacing: 4
+                    id: bkC; x: 82; y: 16 + Math.max(0, Math.round((52 - height) / 2)); width: parent.width - 98; spacing: 4
                     Label { width: parent.width - 150; elide: Text.ElideRight; text: Backup.diskName; font.pixelSize: 15; font.weight: Font.Bold }
                     Text { width: parent.width; elide: Text.ElideRight; font.family: Theme.fontFamily; font.pixelSize: 12; text: Backup.summary
                            color: Backup.state.estado === "error" && !Backup.running ? Theme.orange : Theme.textSecondary }
@@ -1705,12 +1725,13 @@ AppWindow {
                 Repeater {
                     model: kDk.model
                     Row2 { id: dk; required property string k; required property bool out; readonly property var modelData: kDk.map[k]; shown: !out; arrive: !kDk.quiet; rowH: 54; label: ""
-                           Icon { x: 13; anchors.verticalCenter: parent.verticalCenter; name: "drive-removable-media-usb-symbolic"; size: 24; color: Theme.textPrimary }
+                           Icon { x: 13; anchors.verticalCenter: parent.verticalCenter; name: dk.modelData.locked === true ? Icons.lock : "drive-removable-media-usb-symbolic"; size: 24; color: Theme.textPrimary }
                            Column { x: 50; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 210; spacing: 1
                                     Label { width: parent.width; elide: Text.ElideRight; text: dk.modelData.name; font.weight: Font.Medium }
                                     Text { width: parent.width; elide: Text.ElideRight; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; text: dk.modelData.note } }
-                           Spinner { visible: Backup.preparing === dk.modelData.id; anchors.right: parent.right; anchors.rightMargin: 24; anchors.verticalCenter: parent.verticalCenter; size: 16 }
-                           Row { visible: Backup.preparing === ""; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; spacing: 8
+                           Spinner { opacity: Backup.preparing === dk.modelData.id ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } anchors.right: parent.right; anchors.rightMargin: 24; anchors.verticalCenter: parent.verticalCenter; size: 16 }
+                           Row { enabled: Backup.preparing === ""; opacity: enabled ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; spacing: 8
+                                 SmallBtn { visible: dk.modelData.locked === true; text: qsTr("Abrir…"); onClicked: bkP.opening = dk.modelData }
                                  SmallBtn { text: dk.modelData.ready ? qsTr("Usar") : qsTr("Borrar y usar…"); onClicked: dk.modelData.ready ? Backup.use(dk.modelData.id) : bkP.wipe = dk.modelData } } }
                 }
                 Row2 { shown: !Backup.disks.length; rowH: 54; label: ""
@@ -1718,8 +1739,25 @@ AppWindow {
                        Label { x: 50; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Conecta un disco externo o un USB"); color: Theme.textSecondary } }
             }
             }
+            Desplegable { id: opCard; open: bkP.opening !== null; onMovingChanged: if (open && !moving) win.uncover(opCard)
+            Rectangle {
+                width: parent.width; height: opC.height + 28; radius: 12; color: Theme.cardBg; border.width: 1; border.color: Theme.hairline
+                Column {
+                    id: opC; x: 16; y: 14; width: parent.width - 32; spacing: 10
+                    Label { width: parent.width; wrapMode: Text.WordWrap; font.weight: Font.Bold; text: qsTr("«%1» está cifrado").arg(bkP.opened) }
+                    SheetField { id: okey; labelW: 110; label: qsTr("Contraseña"); caps: true; input.readOnly: bkP.trying; input.echoMode: TextInput.Password; input.passwordCharacter: "•"; onEdited: bkP.badKey = false; onAccepted: bkP.openDisk(); onRejected: bkP.opening = null }
+                    Item { width: parent.width; height: 24
+                           Text { anchors.verticalCenter: parent.verticalCenter; x: 110; opacity: bkP.badKey ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                                  text: qsTr("No es esa. Prueba otra vez."); color: Theme.red; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                           Row { anchors.right: parent.right; spacing: 8
+                                 Spinner { anchors.verticalCenter: parent.verticalCenter; size: 14; opacity: bkP.trying ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
+                                 SmallBtn { text: qsTr("Cancelar"); onClicked: bkP.opening = null }
+                                 SmallBtn { text: qsTr("Abrir"); enabled: okey.text !== "" && !bkP.trying; opacity: enabled ? 1 : 0.4; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } onClicked: bkP.openDisk() } } }
+                }
+            }
+            }
             // Borrar un disco: con su nombre y su tamaño, y en rojo
-            Desplegable { open: bkP.wipe !== null && Backup.preparing === ""
+            Desplegable { id: wpCard; open: bkP.wipe !== null && Backup.preparing === ""; onMovingChanged: if (open && !moving) win.uncover(wpCard)
             Rectangle {
                 width: parent.width; height: wpC.height + 28; radius: 12; color: Theme.cardBg; border.width: 1; border.color: Theme.red
                 Column {
@@ -1727,12 +1765,27 @@ AppWindow {
                     Label { width: parent.width; wrapMode: Text.WordWrap; font.weight: Font.Bold; text: bkP.doomed ? qsTr("¿Borrar todo lo que hay en «%1»?").arg(bkP.doomed.name) : "" }
                     Text { width: parent.width; wrapMode: Text.WordWrap; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12
                            text: bkP.doomed ? qsTr("Se perderán los archivos de este disco (%1) y no se podrán recuperar. Quedará preparado solo para las copias.").arg(bkP.doomed.sizeText) : "" }
+                    Item { width: parent.width; height: 28
+                           Label { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Cifrar las copias") }
+                           Switch { id: enc; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; on: true; onToggled: (v) => on = v; Accessible.name: qsTr("Cifrar las copias") } }
+                    Desplegable { open: enc.on
+                        Column { width: parent.width; spacing: 8
+                            SheetField { id: ek1; labelW: 110; label: qsTr("Contraseña"); hint: qsTr("Ocho letras o más"); caps: true; input.echoMode: TextInput.Password; input.passwordCharacter: "•"; onAccepted: ek2.input.forceActiveFocus(); onRejected: bkP.wipe = null }
+                            SheetField { id: ek2; labelW: 110; label: qsTr("Repítela"); caps: true; input.echoMode: TextInput.Password; input.passwordCharacter: "•"; onAccepted: bkP.wipeNow(); onRejected: bkP.wipe = null }
+                            // Mientras no valga, dice por qué; en la misma línea
+                            Item { id: ekN; width: parent.width; height: ekT.height; readonly property bool off: ek2.text !== "" && !ek1.text.startsWith(ek2.text)
+                                Text { width: parent.width; font.family: Theme.fontFamily; font.pixelSize: 12; color: Theme.red; text: qsTr("Las dos contraseñas no son iguales.")
+                                       opacity: ekN.off ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
+                                Text { id: ekT; width: parent.width; wrapMode: Text.WordWrap; font.family: Theme.fontFamily; font.pixelSize: 12; color: Theme.textSecondary
+                                       opacity: ekN.off ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                                       text: qsTr("Sin ella nadie podrá abrir las copias, tampoco tú: guárdala bien. En este equipo se queda en el llavero y no hay que volver a escribirla.") } }
+                        } }
                     Row { anchors.right: parent.right; spacing: 8
                           SmallBtn { text: qsTr("Cancelar"); onClicked: bkP.wipe = null }
-                          Rectangle { width: wpT.implicitWidth + 22; height: 24; radius: 6; color: wpM.pressed ? Qt.darker(Theme.red, 1.2) : Theme.red; Behavior on color { ColorAnimation { duration: Theme.cPress } }
+                          Rectangle { opacity: bkP.keyOk ? 1 : 0.4; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } width: wpT.implicitWidth + 22; height: 24; radius: 6; color: wpM.pressed ? Qt.darker(Theme.red, 1.2) : Theme.red; Behavior on color { ColorAnimation { duration: Theme.cPress } }
                                       Text { id: wpT; anchors.centerIn: parent; text: qsTr("Borrar el disco"); color: "white"; font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium }
-                                      MouseArea { id: wpM; anchors.fill: parent; onClicked: { Backup.erase(bkP.wipe.id); bkP.wipe = null } }
-                                      KeyFocus { name: wpT.text; onPress: { Backup.erase(bkP.wipe.id); bkP.wipe = null } } } }
+                                      MouseArea { id: wpM; anchors.fill: parent; enabled: bkP.keyOk; onClicked: bkP.wipeNow() }
+                                      KeyFocus { name: wpT.text; enabled: bkP.keyOk; onPress: bkP.wipeNow() } } }
                 }
             }
             }

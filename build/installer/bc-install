@@ -585,6 +585,19 @@ do_boot() {
   return 0
 }
 
+# Apps de serie de otros autores (WordCraft, GridCraft, PdfCraft y LightCraft): no caben en la ISO. Con internet quedan
+# puestas ya; si no hay, o tarda demasiado, las instala el propio sistema en su primer arranque con conexión
+do_apps() {
+  [[ -x "$TARGET/usr/lib/bc/bc-apps-serie" ]] || ((DRY)) || return 0
+  ((DRY)) || curl -sfI -m 8 https://github.com >/dev/null 2>&1 || { log "sin internet: las apps de serie se instalarán en el primer arranque"; return 0; }
+  progress "$P_APPS" 0
+  ((DRY)) || { rm -f "$TARGET/etc/resolv.conf"; cp /etc/resolv.conf "$TARGET/etc/resolv.conf" 2>/dev/null; }
+  crun timeout 900 /usr/lib/bc/bc-apps-serie || log "apps de serie: se terminarán en el primer arranque"
+  run rm -f "$TARGET/etc/resolv.conf" "$TARGET/var/lib/pacman/db.lck"
+  run ln -s ../run/systemd/resolve/stub-resolv.conf "$TARGET/etc/resolv.conf"
+  return 0
+}
+
 # GRUB (opcional, --bootloader grub): mismo par de entradas, menú con el nombre de BC OS
 do_grub() {
   progress "GRUB" 2
@@ -650,6 +663,7 @@ main() {
   do_config
   do_initramfs
   do_boot
+  do_apps
   progress "$P_CLEAN" 20
   trap - EXIT
   cleanup_ok

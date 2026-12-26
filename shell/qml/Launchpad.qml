@@ -40,8 +40,10 @@ Item {
         settle()
         if (!items.length) return
         selected = selected < 0 ? 0 : Math.max(0, Math.min(items.length - 1, selected + d))
-        if (selected < cols) grid.home(); else { grid.fresh = false; grid.positionViewAtIndex(selected, GridView.Contain) }
+        grid.fresh = false
+        if (selected < cols) glide.goTo(grid, grid.originY); else glide.row(grid, selected)
     }
+    Glide { id: glide }
     // ---- Carpetas (como el Launchpad de macOS) ----------------------------------------------------------------
     // Arrastrar una app sobre otra crea una carpeta; sobre una carpeta, la añade; fuera de la carpeta abierta, la saca.
     // Se guardan en Ajustes (carpetasApps). Con búsqueda o categoría, la lista es plana.
@@ -122,7 +124,8 @@ Item {
         all = all.filter(x => x.id !== a.id)
         reloadSoon.restart()
     }
-    Timer { id: reloadSoon; interval: 6000; onTriggered: { Apps.reload(); lp.all = Apps.search(field.text) } }
+    Connections { target: Apps; function onChanged() { lp.all = Apps.search(field.text) } }        // recién instalada: aparece sola
+    Timer { id: reloadSoon; interval: 6000; onTriggered: Apps.reload() }
 
     // Clic fuera: se cierra (el escritorio se ve detrás, nítido); en modo edición, solo termina la edición
     MouseArea { anchors.fill: parent; onClicked: { if (lp.editing) { lp.editing = false; lp.removing = null } else lp.done() } }

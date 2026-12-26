@@ -1,0 +1,590 @@
+diff --git a/include/render/gles2.h b/include/render/gles2.h
+index 6b852dc..38b8a22 100644
+--- a/include/render/gles2.h
++++ b/include/render/gles2.h
+@@ -35,6 +35,7 @@ struct wlr_gles2_tex_shader {
+ 	GLint tex;
+ 	GLint alpha;
+ 	GLint pos_attrib;
++	GLint round_dst, round_corner, round_look;
+ };
+ 
+ struct wlr_gles2_renderer {
+@@ -79,6 +80,7 @@ struct wlr_gles2_renderer {
+ 			GLint proj;
+ 			GLint color;
+ 			GLint pos_attrib;
++			GLint round_dst, round_corner, round_look;
+ 		} quad;
+ 		struct wlr_gles2_tex_shader tex_rgba;
+ 		struct wlr_gles2_tex_shader tex_rgbx;
+diff --git a/include/wlr/render/pass.h b/include/wlr/render/pass.h
+index 61ab771..56b5056 100644
+--- a/include/wlr/render/pass.h
++++ b/include/wlr/render/pass.h
+@@ -122,6 +122,10 @@ struct wlr_render_texture_options {
+ 	 */
+ 	struct wlr_drm_syncobj_timeline *wait_timeline;
+ 	uint64_t wait_point;
++
++	/* BC OS: rounded box (buffer coordinates) the result is cut to, radius 0 to disable */
++	struct wlr_box round_box;
++	float round_radius;
+ };
+ 
+ /**
+@@ -149,6 +153,10 @@ struct wlr_render_rect_options {
+ 	const pixman_region32_t *clip;
+ 	/* Blend mode */
+ 	enum wlr_render_blend_mode blend_mode;
++
++	/* BC OS: rounded box (buffer coordinates) the result is cut to, radius 0 to disable */
++	struct wlr_box round_box;
++	float round_radius;
+ };
+ 
+ /**
+diff --git a/include/wlr/types/wlr_scene.h b/include/wlr/types/wlr_scene.h
+index 6c627b1..453fbd2 100644
+--- a/include/wlr/types/wlr_scene.h
++++ b/include/wlr/types/wlr_scene.h
+@@ -92,8 +92,19 @@ struct wlr_scene_tree {
+ 	struct wlr_scene_node node;
+ 
+ 	struct wl_list children; // wlr_scene_node.link
++
++	// BC OS: everything below this tree is cut to this rounded box (tree coordinates)
++	struct wlr_box round_box;
++	int round_radius;
+ };
+ 
++/**
++ * BC OS: cut everything below this tree to a box with rounded corners. Corners the client
++ * already leaves transparent are not touched. A radius of 0 disables it.
++ */
++void wlr_scene_tree_set_rounded(struct wlr_scene_tree *tree,
++	const struct wlr_box *box, int radius);
++
+ /** The root scene-graph node. */
+ struct wlr_scene {
+ 	struct wlr_scene_tree tree;
+diff --git a/render/gles2/pass.c b/render/gles2/pass.c
+index a70ea13..ec4c014 100644
+--- a/render/gles2/pass.c
++++ b/render/gles2/pass.c
+@@ -1,5 +1,6 @@
+ #include <stdlib.h>
+ #include <assert.h>
++#include <math.h>
+ #include <pixman.h>
+ #include <time.h>
+ #include <unistd.h>
+@@ -124,6 +125,59 @@ static void render(const struct wlr_box *box, const pixman_region32_t *clip, GLi
+ 	pixman_region32_fini(&region);
+ }
+ 
++/**
++ * BC OS: draw cut to a box with rounded, antialiased corners. Everything but the four small
++ * corner squares is drawn exactly as usual. A corner the client already leaves transparent is
++ * left alone (the shader looks at its outermost pixel).
++ */
++static void render_rounded(const struct wlr_box *box, const pixman_region32_t *clip, GLint attrib,
++		GLint loc_dst, GLint loc_corner, GLint loc_look, const float *tex_matrix,
++		const struct wlr_box *round, float radius) {
++	glUniform4f(loc_corner, 0, 0, 0, 0);
++	const int r = ceilf(radius);
++	if (r <= 0 || round->width < 2 * r || round->height < 2 * r) {
++		render(box, clip, attrib);
++		return;
++	}
++	glUniform4f(loc_dst, box->x, box->y, box->width, box->height);
++
++	pixman_region32_t rest, corners[4];
++	pixman_region32_init_rect(&rest, box->x, box->y, box->width, box->height);
++	if (clip != NULL) {
++		pixman_region32_intersect(&rest, &rest, clip);
++	}
++	for (int i = 0; i < 4; i++) {
++		pixman_region32_init(&corners[i]);
++		pixman_region32_intersect_rect(&corners[i], &rest,
++			i & 1 ? round->x + round->width - r : round->x,
++			i & 2 ? round->y + round->height - r : round->y, r, r);
++		pixman_region32_subtract(&rest, &rest, &corners[i]);
++	}
++	if (!pixman_region32_empty(&rest)) {
++		render(box, &rest, attrib);
++	}
++	pixman_region32_fini(&rest);
++
++	glEnable(GL_BLEND);
++	for (int i = 0; i < 4; i++) {
++		if (!pixman_region32_empty(&corners[i])) {
++			const float px = i & 1 ? round->x + round->width - 0.5f : round->x + 0.5f;
++			const float py = i & 2 ? round->y + round->height - 0.5f : round->y + 0.5f;
++			const float x = (px - box->x) / box->width, y = (py - box->y) / box->height;
++			const bool look = tex_matrix != NULL && x > 0 && y > 0 && x < 1 && y < 1;
++			if (look) {
++				glUniform2f(loc_look, tex_matrix[0] * x + tex_matrix[1] * y + tex_matrix[2],
++					tex_matrix[3] * x + tex_matrix[4] * y + tex_matrix[5]);
++			}
++			glUniform4f(loc_corner,
++				i & 1 ? round->x + round->width - radius : round->x + radius,
++				i & 2 ? round->y + round->height - radius : round->y + radius, radius, look);
++			render(box, &corners[i], attrib);
++		}
++		pixman_region32_fini(&corners[i]);
++	}
++}
++
+ static void set_proj_matrix(GLint loc, float proj[9], const struct wlr_box *box) {
+ 	float gl_matrix[9];
+ 	wlr_matrix_identity(gl_matrix);
+@@ -134,8 +188,7 @@ static void set_proj_matrix(GLint loc, float proj[9], const struct wlr_box *box)
+ }
+ 
+ static void set_tex_matrix(GLint loc, enum wl_output_transform trans,
+-		const struct wlr_fbox *box) {
+-	float tex_matrix[9];
++		const struct wlr_fbox *box, float tex_matrix[9]) {
+ 	wlr_matrix_identity(tex_matrix);
+ 	wlr_matrix_translate(tex_matrix, box->x, box->y);
+ 	wlr_matrix_scale(tex_matrix, box->width, box->height);
+@@ -245,9 +298,11 @@ static void render_pass_add_texture(struct wlr_render_pass *wlr_pass,
+ 	glUniform1i(shader->tex, 0);
+ 	glUniform1f(shader->alpha, alpha);
+ 	set_proj_matrix(shader->proj, pass->projection_matrix, &dst_box);
+-	set_tex_matrix(shader->tex_proj, options->transform, &src_fbox);
++	float tex_matrix[9];
++	set_tex_matrix(shader->tex_proj, options->transform, &src_fbox, tex_matrix);
+ 
+-	render(&dst_box, options->clip, shader->pos_attrib);
++	render_rounded(&dst_box, options->clip, shader->pos_attrib, shader->round_dst, shader->round_corner,
++		shader->round_look, tex_matrix, &options->round_box, options->round_radius);
+ 
+ 	glBindTexture(texture->target, 0);
+ 	pop_gles2_debug(renderer);
+@@ -278,7 +333,9 @@ static void render_pass_add_rect(struct wlr_render_pass *wlr_pass,
+ 		glUseProgram(renderer->shaders.quad.program);
+ 		set_proj_matrix(renderer->shaders.quad.proj, pass->projection_matrix, &box);
+ 		glUniform4f(renderer->shaders.quad.color, color->r, color->g, color->b, color->a);
+-		render(&box, options->clip, renderer->shaders.quad.pos_attrib);
++		render_rounded(&box, options->clip, renderer->shaders.quad.pos_attrib, renderer->shaders.quad.round_dst,
++			renderer->shaders.quad.round_corner, renderer->shaders.quad.round_look, NULL,
++			&options->round_box, options->round_radius);
+ 	}
+ 
+ 	pop_gles2_debug(renderer);
+diff --git a/render/gles2/renderer.c b/render/gles2/renderer.c
+index e362dae..7c8dfa5 100644
+--- a/render/gles2/renderer.c
++++ b/render/gles2/renderer.c
+@@ -639,6 +639,9 @@ struct wlr_renderer *wlr_gles2_renderer_create(struct wlr_egl *egl) {
+ 		goto error;
+ 	}
+ 	renderer->shaders.quad.proj = glGetUniformLocation(prog, "proj");
++	renderer->shaders.quad.round_dst = glGetUniformLocation(prog, "round_dst");
++	renderer->shaders.quad.round_corner = glGetUniformLocation(prog, "round_corner");
++	renderer->shaders.quad.round_look = glGetUniformLocation(prog, "round_look");
+ 	renderer->shaders.quad.color = glGetUniformLocation(prog, "color");
+ 	renderer->shaders.quad.pos_attrib = glGetAttribLocation(prog, "pos");
+ 
+@@ -648,6 +651,9 @@ struct wlr_renderer *wlr_gles2_renderer_create(struct wlr_egl *egl) {
+ 		goto error;
+ 	}
+ 	renderer->shaders.tex_rgba.proj = glGetUniformLocation(prog, "proj");
++	renderer->shaders.tex_rgba.round_dst = glGetUniformLocation(prog, "round_dst");
++	renderer->shaders.tex_rgba.round_corner = glGetUniformLocation(prog, "round_corner");
++	renderer->shaders.tex_rgba.round_look = glGetUniformLocation(prog, "round_look");
+ 	renderer->shaders.tex_rgba.tex_proj = glGetUniformLocation(prog, "tex_proj");
+ 	renderer->shaders.tex_rgba.tex = glGetUniformLocation(prog, "tex");
+ 	renderer->shaders.tex_rgba.alpha = glGetUniformLocation(prog, "alpha");
+@@ -659,6 +665,9 @@ struct wlr_renderer *wlr_gles2_renderer_create(struct wlr_egl *egl) {
+ 		goto error;
+ 	}
+ 	renderer->shaders.tex_rgbx.proj = glGetUniformLocation(prog, "proj");
++	renderer->shaders.tex_rgbx.round_dst = glGetUniformLocation(prog, "round_dst");
++	renderer->shaders.tex_rgbx.round_corner = glGetUniformLocation(prog, "round_corner");
++	renderer->shaders.tex_rgbx.round_look = glGetUniformLocation(prog, "round_look");
+ 	renderer->shaders.tex_rgbx.tex_proj = glGetUniformLocation(prog, "tex_proj");
+ 	renderer->shaders.tex_rgbx.tex = glGetUniformLocation(prog, "tex");
+ 	renderer->shaders.tex_rgbx.alpha = glGetUniformLocation(prog, "alpha");
+@@ -671,6 +680,9 @@ struct wlr_renderer *wlr_gles2_renderer_create(struct wlr_egl *egl) {
+ 			goto error;
+ 		}
+ 		renderer->shaders.tex_ext.proj = glGetUniformLocation(prog, "proj");
++	renderer->shaders.tex_ext.round_dst = glGetUniformLocation(prog, "round_dst");
++	renderer->shaders.tex_ext.round_corner = glGetUniformLocation(prog, "round_corner");
++	renderer->shaders.tex_ext.round_look = glGetUniformLocation(prog, "round_look");
+ 		renderer->shaders.tex_ext.tex_proj = glGetUniformLocation(prog, "tex_proj");
+ 		renderer->shaders.tex_ext.tex = glGetUniformLocation(prog, "tex");
+ 		renderer->shaders.tex_ext.alpha = glGetUniformLocation(prog, "alpha");
+diff --git a/render/gles2/shaders/common.vert b/render/gles2/shaders/common.vert
+index f51548a..3f47381 100644
+--- a/render/gles2/shaders/common.vert
++++ b/render/gles2/shaders/common.vert
+@@ -3,8 +3,13 @@ uniform mat3 tex_proj;
+ attribute vec2 pos;
+ varying vec2 v_texcoord;
+ 
++// BC OS: position in the buffer, for the rounded corners
++uniform vec4 round_dst;
++varying vec2 v_at;
++
+ void main() {
+ 	vec3 pos3 = vec3(pos, 1.0);
+ 	gl_Position = vec4(pos3 * proj, 1.0);
+ 	v_texcoord = (pos3 * tex_proj).xy;
++	v_at = round_dst.xy + pos * round_dst.zw;
+ }
+diff --git a/render/gles2/shaders/quad.frag b/render/gles2/shaders/quad.frag
+index 97d3a31..102938d 100644
+--- a/render/gles2/shaders/quad.frag
++++ b/render/gles2/shaders/quad.frag
+@@ -8,6 +8,17 @@ varying vec4 v_color;
+ varying vec2 v_texcoord;
+ uniform vec4 color;
+ 
++varying vec2 v_at;
++uniform vec4 round_corner; // BC OS: centre, radius (0: off) and whether to look at the client's corner
++uniform vec2 round_look;   // texture coordinates of its outermost pixel
++
++float corner() {
++	if (round_corner.z <= 0.0 || (round_corner.w > 0.0 && 1.0 < 0.5)) {
++		return 1.0;
++	}
++	return clamp(round_corner.z - length(v_at - round_corner.xy) + 0.5, 0.0, 1.0);
++}
++
+ void main() {
+-	gl_FragColor = color;
++	gl_FragColor = color * corner();
+ }
+diff --git a/render/gles2/shaders/tex_external.frag b/render/gles2/shaders/tex_external.frag
+index 73909fe..20c07c4 100644
+--- a/render/gles2/shaders/tex_external.frag
++++ b/render/gles2/shaders/tex_external.frag
+@@ -10,6 +10,17 @@ varying vec2 v_texcoord;
+ uniform samplerExternalOES texture0;
+ uniform float alpha;
+ 
++varying vec2 v_at;
++uniform vec4 round_corner; // BC OS: centre, radius (0: off) and whether to look at the client's corner
++uniform vec2 round_look;   // texture coordinates of its outermost pixel
++
++float corner() {
++	if (round_corner.z <= 0.0 || (round_corner.w > 0.0 && texture2D(texture0, round_look).a < 0.5)) {
++		return 1.0;
++	}
++	return clamp(round_corner.z - length(v_at - round_corner.xy) + 0.5, 0.0, 1.0);
++}
++
+ void main() {
+-	gl_FragColor = texture2D(texture0, v_texcoord) * alpha;
++	gl_FragColor = texture2D(texture0, v_texcoord) * alpha * corner();
+ }
+diff --git a/render/gles2/shaders/tex_rgba.frag b/render/gles2/shaders/tex_rgba.frag
+index c0a0dea..21c7e82 100644
+--- a/render/gles2/shaders/tex_rgba.frag
++++ b/render/gles2/shaders/tex_rgba.frag
+@@ -8,6 +8,17 @@ varying vec2 v_texcoord;
+ uniform sampler2D tex;
+ uniform float alpha;
+ 
++varying vec2 v_at;
++uniform vec4 round_corner; // BC OS: centre, radius (0: off) and whether to look at the client's corner
++uniform vec2 round_look;   // texture coordinates of its outermost pixel
++
++float corner() {
++	if (round_corner.z <= 0.0 || (round_corner.w > 0.0 && texture2D(tex, round_look).a < 0.5)) {
++		return 1.0;
++	}
++	return clamp(round_corner.z - length(v_at - round_corner.xy) + 0.5, 0.0, 1.0);
++}
++
+ void main() {
+-	gl_FragColor = texture2D(tex, v_texcoord) * alpha;
++	gl_FragColor = texture2D(tex, v_texcoord) * alpha * corner();
+ }
+diff --git a/render/gles2/shaders/tex_rgbx.frag b/render/gles2/shaders/tex_rgbx.frag
+index ae40ad5..ba7e72e 100644
+--- a/render/gles2/shaders/tex_rgbx.frag
++++ b/render/gles2/shaders/tex_rgbx.frag
+@@ -8,6 +8,17 @@ varying vec2 v_texcoord;
+ uniform sampler2D tex;
+ uniform float alpha;
+ 
++varying vec2 v_at;
++uniform vec4 round_corner; // BC OS: centre, radius (0: off) and whether to look at the client's corner
++uniform vec2 round_look;   // texture coordinates of its outermost pixel
++
++float corner() {
++	if (round_corner.z <= 0.0 || (round_corner.w > 0.0 && 1.0 < 0.5)) {
++		return 1.0;
++	}
++	return clamp(round_corner.z - length(v_at - round_corner.xy) + 0.5, 0.0, 1.0);
++}
++
+ void main() {
+-	gl_FragColor = vec4(texture2D(tex, v_texcoord).rgb, 1.0) * alpha;
++	gl_FragColor = vec4(texture2D(tex, v_texcoord).rgb, 1.0) * alpha * corner();
+ }
+diff --git a/render/pixman/pass.c b/render/pixman/pass.c
+index af738bb..2e5a964 100644
+--- a/render/pixman/pass.c
++++ b/render/pixman/pass.c
+@@ -1,4 +1,5 @@
+ #include <assert.h>
++#include <math.h>
+ #include <stdlib.h>
+ #include "render/pixman.h"
+ 
+@@ -36,6 +37,92 @@ static pixman_op_t get_pixman_blending(enum wlr_render_blend_mode mode) {
+ 	abort();
+ }
+ 
++/**
++ * BC OS: composite cut to a box with rounded, antialiased corners. Only the four small corner
++ * squares pay for the mask; the rest is drawn as usual.
++ *
++ * With check_corners, a corner whose outermost pixel the client already leaves transparent is
++ * left alone: that window brings its own rounded corner (and maybe its shadow around it).
++ */
++static void composite_rounded(pixman_op_t op, pixman_image_t *src, pixman_image_t *mask, float alpha,
++		pixman_image_t *dst, const pixman_region32_t *clip, int src_x, int src_y,
++		const struct wlr_box *box, int width, int height,
++		const struct wlr_box *round, float radius, bool check_corners) {
++	int r = ceilf(radius);
++	if (r <= 0 || round->width < 2 * r || round->height < 2 * r) {
++		pixman_image_set_clip_region32(dst, clip);
++		pixman_image_composite32(op, src, mask, dst, src_x, src_y, 0, 0,
++			box->x, box->y, width, height);
++		return;
++	}
++
++	pixman_region32_t rest;
++	pixman_region32_init(&rest);
++	if (clip != NULL) {
++		pixman_region32_copy(&rest, clip);
++	} else {
++		pixman_region32_union_rect(&rest, &rest, box->x, box->y, width, height);
++	}
++
++	for (int i = 0; i < 4; i++) {
++		bool right = i & 1, bottom = i & 2;
++		int cx = right ? round->x + round->width - r : round->x;
++		int cy = bottom ? round->y + round->height - r : round->y;
++
++		pixman_region32_t corner;
++		pixman_region32_init(&corner);
++		pixman_region32_intersect_rect(&corner, &rest, cx, cy, r, r);
++		pixman_region32_intersect_rect(&corner, &corner, box->x, box->y, width, height);
++		if (pixman_region32_empty(&corner)) {
++			pixman_region32_fini(&corner);
++			continue;
++		}
++
++		int px = right ? cx + r - 1 : cx, py = bottom ? cy + r - 1 : cy;
++		if (check_corners && px >= box->x && py >= box->y && px < box->x + width && py < box->y + height) {
++			uint32_t pixel = 0;
++			pixman_image_t *one = pixman_image_create_bits_no_clear(PIXMAN_a8r8g8b8, 1, 1, &pixel, 4);
++			pixman_image_composite32(PIXMAN_OP_SRC, src, NULL, one,
++				src_x + px - box->x, src_y + py - box->y, 0, 0, 0, 0, 1, 1);
++			pixman_image_unref(one);
++			if ((pixel >> 24) < 0x80) {
++				pixman_region32_fini(&corner);
++				continue;
++			}
++		}
++
++		int stride = (r + 3) & ~3;
++		uint8_t *bits = calloc(r, stride);
++		if (bits == NULL) {
++			pixman_region32_fini(&corner);
++			continue;
++		}
++		for (int y = 0; y < r; y++) {
++			for (int x = 0; x < r; x++) {
++				float dx = right ? x + 0.5f - (r - radius) : radius - x - 0.5f;
++				float dy = bottom ? y + 0.5f - (r - radius) : radius - y - 0.5f;
++				float d = dx > 0 && dy > 0 ? sqrtf(dx * dx + dy * dy) : fmaxf(dx, dy);
++				float cover = radius - d + 0.5f;
++				bits[y * stride + x] = 255 * alpha * fminf(fmaxf(cover, 0), 1) + 0.5f;
++			}
++		}
++		pixman_image_t *cut = pixman_image_create_bits_no_clear(PIXMAN_a8, r, r, (uint32_t *)bits, stride);
++		pixman_image_set_clip_region32(dst, &corner);
++		pixman_image_composite32(PIXMAN_OP_OVER, src, cut, dst, src_x, src_y,
++			box->x - cx, box->y - cy, box->x, box->y, width, height);
++		pixman_image_unref(cut);
++		free(bits);
++
++		pixman_region32_subtract(&rest, &rest, &corner);
++		pixman_region32_fini(&corner);
++	}
++
++	pixman_image_set_clip_region32(dst, &rest);
++	pixman_image_composite32(op, src, mask, dst, src_x, src_y, 0, 0,
++		box->x, box->y, width, height);
++	pixman_region32_fini(&rest);
++}
++
+ static void render_pass_add_texture(struct wlr_render_pass *wlr_pass,
+ 		const struct wlr_render_texture_options *options) {
+ 	struct wlr_pixman_render_pass *pass = get_render_pass(wlr_pass);
+@@ -48,7 +135,6 @@ static void render_pass_add_texture(struct wlr_render_pass *wlr_pass,
+ 	}
+ 
+ 	pixman_op_t op = get_pixman_blending(options->blend_mode);
+-	pixman_image_set_clip_region32(buffer->image, options->clip);
+ 
+ 	struct wlr_fbox src_fbox;
+ 	wlr_render_texture_options_get_src_box(options, &src_fbox);
+@@ -172,20 +258,19 @@ static void render_pass_add_texture(struct wlr_render_pass *wlr_pass,
+ 		// width,height part of source crop is done here by the width and height we pass:
+ 		// because of the scaling, cropping at the end by dst_box.{width,height} is
+ 		// equivalent to if we cropped at the start by src_box.{width,height}.
+-		pixman_image_composite32(op, texture->image, mask, buffer->image,
++		composite_rounded(op, texture->image, mask, alpha, buffer->image, options->clip,
+ 			0, 0, // source x,y
+-			0, 0, // mask x,y
+-			dst_box.x, dst_box.y, // dest x,y
+-			dst_box.width, dst_box.height // composite width,height
+-		);
++			&dst_box, // dest x,y
++			dst_box.width, dst_box.height, // composite width,height
++			&options->round_box, options->round_radius, true);
+ 
+ 		pixman_image_set_transform(texture->image, NULL);
+ 	} else {
+ 		// No transforms or crop needed, just a straight blit from the source
+ 		pixman_image_set_transform(texture->image, NULL);
+-		pixman_image_composite32(op, texture->image, mask, buffer->image,
+-			src_box.x, src_box.y, 0, 0, dst_box.x, dst_box.y,
+-			src_box.width, src_box.height);
++		composite_rounded(op, texture->image, mask, alpha, buffer->image, options->clip,
++			src_box.x, src_box.y, &dst_box, src_box.width, src_box.height,
++			&options->round_box, options->round_radius, true);
+ 	}
+ 
+ 	pixman_image_set_clip_region32(buffer->image, NULL);
+@@ -218,9 +303,8 @@ static void render_pass_add_rect(struct wlr_render_pass *wlr_pass,
+ 
+ 	pixman_image_t *fill = pixman_image_create_solid_fill(&color);
+ 
+-	pixman_image_set_clip_region32(buffer->image, options->clip);
+-	pixman_image_composite32(op, fill, NULL, buffer->image,
+-		0, 0, 0, 0, box.x, box.y, box.width, box.height);
++	composite_rounded(op, fill, NULL, 1, buffer->image, options->clip, 0, 0,
++		&box, box.width, box.height, &options->round_box, options->round_radius, false);
+ 	pixman_image_set_clip_region32(buffer->image, NULL);
+ 
+ 	pixman_image_unref(fill);
+diff --git a/types/scene/wlr_scene.c b/types/scene/wlr_scene.c
+index 1242c77..312f726 100644
+--- a/types/scene/wlr_scene.c
++++ b/types/scene/wlr_scene.c
+@@ -256,8 +256,46 @@ static bool scene_nodes_in_box(struct wlr_scene_node *node, struct wlr_box *box,
+ 	return _scene_nodes_in_box(node, box, iterator, user_data, x, y);
+ }
+ 
++// BC OS: rounded box that cuts this node (layout coordinates), or a radius of 0
++static int scene_node_get_round(struct wlr_scene_node *node, int x, int y, struct wlr_box *box) {
++	while (node->parent != NULL) {
++		x -= node->x;
++		y -= node->y;
++		if (node->parent->round_radius > 0) {
++			*box = node->parent->round_box;
++			box->x += x;
++			box->y += y;
++			return node->parent->round_radius;
++		}
++		node = &node->parent->node;
++	}
++	return 0;
++}
++
++static void scene_node_opaque_region_square(struct wlr_scene_node *node, int x, int y,
++		pixman_region32_t *opaque);
++
+ static void scene_node_opaque_region(struct wlr_scene_node *node, int x, int y,
+ 		pixman_region32_t *opaque) {
++	scene_node_opaque_region_square(node, x, y, opaque);
++	struct wlr_box b;
++	int r = scene_node_get_round(node, x, y, &b);
++	if (r == 0 || pixman_region32_empty(opaque)) {
++		return;
++	}
++	pixman_region32_t corners;
++	pixman_region32_init_rects(&corners, (pixman_box32_t[4]){
++		{ b.x, b.y, b.x + r, b.y + r },
++		{ b.x + b.width - r, b.y, b.x + b.width, b.y + r },
++		{ b.x, b.y + b.height - r, b.x + r, b.y + b.height },
++		{ b.x + b.width - r, b.y + b.height - r, b.x + b.width, b.y + b.height },
++	}, 4);
++	pixman_region32_subtract(opaque, opaque, &corners);
++	pixman_region32_fini(&corners);
++}
++
++static void scene_node_opaque_region_square(struct wlr_scene_node *node, int x, int y,
++		pixman_region32_t *opaque) {
+ 	int width, height;
+ 	scene_node_get_size(node, &width, &height);
+ 
+@@ -1233,6 +1271,16 @@ void scene_node_get_size(struct wlr_scene_node *node, int *width, int *height) {
+ 	}
+ }
+ 
++void wlr_scene_tree_set_rounded(struct wlr_scene_tree *tree,
++		const struct wlr_box *box, int radius) {
++	if (tree->round_radius == radius && (radius == 0 || wlr_box_equal(&tree->round_box, box))) {
++		return;
++	}
++	tree->round_radius = radius;
++	tree->round_box = radius > 0 ? *box : (struct wlr_box){0};
++	scene_node_update(&tree->node, NULL);
++}
++
+ void wlr_scene_node_set_enabled(struct wlr_scene_node *node, bool enabled) {
+ 	if (node->enabled == enabled) {
+ 		return;
+@@ -1478,6 +1526,13 @@ static void scene_entry_render(struct render_list_entry *entry, const struct ren
+ 	logical_to_buffer_coords(&opaque, data, false);
+ 	pixman_region32_subtract(&opaque, &render_region, &opaque);
+ 
++	struct wlr_box round_box = {0};
++	float round_radius = scene_node_get_round(node, x, y, &round_box);
++	if (round_radius > 0) {
++		transform_output_box(&round_box, data);
++		round_radius *= data->scale;
++	}
++
+ 	switch (node->type) {
+ 	case WLR_SCENE_NODE_TREE:
+ 		assert(false);
+@@ -1494,6 +1549,8 @@ static void scene_entry_render(struct render_list_entry *entry, const struct ren
+ 				.a = scene_rect->color[3],
+ 			},
+ 			.clip = &render_region,
++			.round_box = round_box,
++			.round_radius = round_radius,
+ 		});
+ 		break;
+ 	case WLR_SCENE_NODE_BUFFER:;
+@@ -1511,6 +1568,8 @@ static void scene_entry_render(struct render_list_entry *entry, const struct ren
+ 						(float)UINT32_MAX * scene_buffer->opacity,
+ 				},
+ 				.clip = &render_region,
++				.round_box = round_box,
++				.round_radius = round_radius,
+ 			});
+ 			break;
+ 		}
+@@ -1556,6 +1615,8 @@ static void scene_entry_render(struct render_list_entry *entry, const struct ren
+ 			.luminance_multiplier = &luminance_multiplier,
+ 			.wait_timeline = scene_buffer->wait_timeline,
+ 			.wait_point = scene_buffer->wait_point,
++			.round_box = round_box,
++			.round_radius = round_radius,
+ 		});
+ 
+ 		struct wlr_scene_output_sample_event sample_event = {

@@ -27,6 +27,7 @@ public:
     bool handleMessage(const QDBusMessage &m, const QDBusConnection &c) override {
         const QList<QVariant> a = m.arguments();
         calls << m.path() + " " + m.member();
+        if (m.member() == "Mount") { quiet &= qdbus_cast<QVariantMap>(a.value(0)).value("auth.no_user_interaction").toBool(); if (refuse-- > 0) return c.send(m.createErrorReply("org.freedesktop.UDisks2.Error.NotAuthorized", "no")); }
         if (m.member() == "GetManagedObjects") return c.send(m.createReply(QVariant::fromValue(objs)));
         if (m.member() == "GetAll") return c.send(m.createReply(QVariant::fromValue(objs.value(QDBusObjectPath(m.path())).value(a[0].toString()))));
         if (m.member() == "Set") { c.send(m.createReply()); change(m.path(), a[0].toString(), {{a[1].toString(), a[2].value<QDBusVariant>().variant()}}); return true; }
@@ -45,7 +46,7 @@ public:
     }
     QDBusConnection bus;
     DbusObjects objs;
-    QStringList calls;
+    QStringList calls; int refuse = 0; bool quiet = true;
 };
 
 class TstVivo : public QObject {
@@ -222,6 +223,58 @@ private slots:
         QCOMPARE(l[0].toMap().value("path").toString(), QString("/run/media/ana/FOTOS"));
         QCOMPARE(l[1].toMap().value("name").toString(), QString("Mac Compartida"));
         QCOMPARE(l[1].toMap().value("canEject").toBool(), false);
+    }
+    // Disco cifrado: cerrado sale con candado; abierto sale lo de dentro, que cuelga del mismo disco; el del sistema, nunca
+    void unidadesCifradas() {
+        const auto path = [](const char *p) { return QVariant::fromValue(QDBusObjectPath(p)); };
+        const auto drive = [](bool rem) { return DbusIfaces{{"org.freedesktop.UDisks2.Drive", {{"Removable", rem}, {"ConnectionBus", rem ? "usb" : ""}, {"CanPowerOff", rem}}}}; };
+        const auto luks = [&](const char *id, const char *d, const char *clear) {
+            return DbusIfaces{{"org.freedesktop.UDisks2.Block", {{"Drive", path(d)}, {"CryptoBackingDevice", path("/")}, {"IdUsage", "crypto"}, {"IdType", "crypto_LUKS"}, {"IdUUID", id}, {"Size", quint64(64000000000)}}},
+                              {"org.freedesktop.UDisks2.Encrypted", {{"CleartextDevice", path(clear)}}}}; };
+        const auto clear = [&](const char *id, const char *label, const char *back, const QByteArrayList &mp) {
+            return DbusIfaces{{"org.freedesktop.UDisks2.Block", {{"Drive", path("/")}, {"CryptoBackingDevice", path(back)}, {"IdUsage", "filesystem"}, {"IdType", "ext4"}, {"IdLabel", label}, {"IdUUID", id}, {"Size", quint64(63000000000)}}},
+                              {"org.freedesktop.UDisks2.Filesystem", {{"MountPoints", QVariant::fromValue(mp)}}}}; };
+        DbusObjects o;
+        o[QDBusObjectPath("/d/usb")] = drive(true); o[QDBusObjectPath("/d/dos")] = drive(true); o[QDBusObjectPath("/d/sis")] = drive(true); o[QDBusObjectPath("/d/int")] = drive(false);
+        o[QDBusObjectPath("/b/sdb1")] = luks("L1", "/d/usb", "/");
+        o[QDBusObjectPath("/b/sdc1")] = luks("L2", "/d/dos", "/b/dm0"); o[QDBusObjectPath("/b/dm0")] = clear("C2", "Copias BC OS", "/b/sdc1", {QByteArray("/run/media/ana/Copias\0", 22)});
+        o[QDBusObjectPath("/b/sdd2")] = luks("L3", "/d/sis", "/b/dm1"); o[QDBusObjectPath("/b/dm1")] = clear("C3", "sistema", "/b/sdd2", {QByteArray("/\0", 2)});
+        o[QDBusObjectPath("/b/sda3")] = luks("L4", "/d/int", "/");
+        const QVariantList l = Volumes::read(o, {});
+        QCOMPARE(l.size(), 2);
+        const QVariantMap a = l[0].toMap(), b = l[1].toMap();
+        QCOMPARE(a.value("name").toString(), QString("Copias BC OS")); QCOMPARE(a.value("locked").toBool(), false);
+        QCOMPARE(a.value("drive").toString(), QString("/d/dos")); QCOMPARE(a.value("crypt").toString(), QString("/b/sdc1")); QVERIFY(a.value("mounted").toBool());
+        QCOMPARE(b.value("locked").toBool(), true); QCOMPARE(b.value("id").toString(), QString("/b/sdb1")); QCOMPARE(b.value("uuid").toString(), QString("L1")); QCOMPARE(b.value("mounted").toBool(), false);
+        QVERIFY(b.value("name").toString().startsWith("Disco de "));
+    }
+    // Recién abierto un disco cifrado, udisks lo toma un instante por uno del sistema: se reintenta sin que salga la ventana de administrador
+    void montarSinPreguntar() {
+        const auto path = [](const char *p) { return QVariant::fromValue(QDBusObjectPath(p)); };
+        const char *in = "/org/freedesktop/UDisks2/block/dm_0";
+        Fake u("org.freedesktop.UDisks2"); u.refuse = 2;
+        u.objs[QDBusObjectPath("/org/freedesktop/UDisks2/drives/usb")] = {{"org.freedesktop.UDisks2.Drive", {{"Removable", true}, {"ConnectionBus", "usb"}}}};
+        u.objs[QDBusObjectPath("/org/freedesktop/UDisks2/block/sdb")] = {{"org.freedesktop.UDisks2.Block", {{"Drive", path("/org/freedesktop/UDisks2/drives/usb")}, {"IdUsage", "crypto"}, {"IdType", "crypto_LUKS"}, {"IdUUID", "L9"}, {"Size", quint64(64000000000)}}},
+                                                                         {"org.freedesktop.UDisks2.Encrypted", {{"CleartextDevice", path(in)}}}};
+        u.objs[QDBusObjectPath(in)] = {{"org.freedesktop.UDisks2.Block", {{"Drive", path("/")}, {"CryptoBackingDevice", path("/org/freedesktop/UDisks2/block/sdb")}, {"IdUsage", "filesystem"}, {"IdType", "ext4"}, {"IdLabel", "Copias"}, {"IdUUID", "C9"}, {"Size", quint64(63000000000)}}},
+                                       {"org.freedesktop.UDisks2.Filesystem", {}}};
+        Volumes v; QSignalSpy n(&v, &Volumes::notice); v.setAutomount(true);
+        QTRY_COMPARE_WITH_TIMEOUT(u.calls.count(QString(in) + " Mount"), 3, 6000); QVERIFY(u.quiet); QTest::qWait(700); QCOMPARE(n.count(), 0); QCOMPARE(u.calls.count(QString(in) + " Mount"), 3);
+    }
+    // «Está cifrado» solo se avisa si se queda cerrado: mientras se prepara también lo parece, y salía un aviso de más
+    void avisoDeCifrado() {
+        const auto path = [](const char *p) { return QVariant::fromValue(QDBusObjectPath(p)); };
+        const char *disk = "/org/freedesktop/UDisks2/block/sdb", *job = "/org/freedesktop/UDisks2/jobs/1";
+        Fake u("org.freedesktop.UDisks2");
+        u.objs[QDBusObjectPath("/org/freedesktop/UDisks2/drives/usb")] = {{"org.freedesktop.UDisks2.Drive", {{"Removable", true}, {"ConnectionBus", "usb"}}}};
+        u.objs[QDBusObjectPath(disk)] = {{"org.freedesktop.UDisks2.Block", {{"Drive", path("/org/freedesktop/UDisks2/drives/usb")}, {"IdUsage", "crypto"}, {"IdType", "crypto_LUKS"}, {"IdUUID", "L9"}, {"Size", quint64(64000000000)}}},
+                                         {"org.freedesktop.UDisks2.Encrypted", {{"CleartextDevice", path("/")}}}};
+        u.objs[QDBusObjectPath(job)] = {{"org.freedesktop.UDisks2.Job", {{"Operation", "format-mkfs"}, {"Objects", QVariant::fromValue(QList<QDBusObjectPath>{QDBusObjectPath(disk)})}}}};
+        { Volumes v; QSignalSpy n(&v, &Volumes::notice); v.setAutomount(true);
+          QTRY_COMPARE(v.list().size(), 1); QTest::qWait(3000); QCOMPARE(n.count(), 0);                       // se está preparando
+          u.objs.remove(QDBusObjectPath(job)); u.added(disk); QTRY_COMPARE_WITH_TIMEOUT(n.count(), 1, 4000); }  // ha acabado y sigue cerrado
+        { Volumes v; QSignalSpy n(&v, &Volumes::notice); v.setAutomount(true); QTRY_COMPARE(v.list().size(), 1); QTest::qWait(300);
+          u.change(disk, "org.freedesktop.UDisks2.Encrypted", {{"CleartextDevice", path("/org/freedesktop/UDisks2/block/dm_0")}}); QTest::qWait(2500); QCOMPARE(n.count(), 0); }   // se ha abierto enseguida
     }
 };
 int main(int argc, char **argv) {

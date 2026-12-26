@@ -18,6 +18,7 @@ class Backup : public QObject {
     Q_PROPERTY(bool present READ present NOTIFY changed)          // el disco está conectado y abierto
     Q_PROPERTY(bool running READ running NOTIFY changed)
     Q_PROPERTY(QString diskName READ diskName NOTIFY changed)
+    Q_PROPERTY(bool encrypted READ encrypted NOTIFY changed)       // el disco de las copias va cifrado
     Q_PROPERTY(QVariantMap state READ state NOTIFY changed)        // {estado, error, pct, resta, libre, total, n, …}
     Q_PROPERTY(QString summary READ summary NOTIFY changed)        // una línea para la barra y Ajustes
     Q_PROPERTY(QString lastText READ lastText NOTIFY changed)
@@ -36,6 +37,7 @@ class Backup : public QObject {
 public:
     explicit Backup(Volumes *volumes = nullptr, QObject *parent = nullptr);
     bool configured() const { return !m_uuid.isEmpty(); }
+    bool encrypted() const { return !m_crypt.isEmpty(); }
     bool present() const { return !m_mount.isEmpty(); }
     bool running() const;
     QString diskName() const { return m_name; }
@@ -63,7 +65,7 @@ public:
     Q_INVOKABLE void start();
     Q_INVOKABLE void stop();
     Q_INVOKABLE void use(const QString &id);                       // guardar las copias en este disco tal como está
-    Q_INVOKABLE void erase(const QString &id);                     // borrarlo entero, prepararlo y usarlo
+    Q_INVOKABLE void erase(const QString &id, const QString &pass = {});   // borrarlo entero, prepararlo (cifrado, si hay contraseña) y usarlo
     Q_INVOKABLE void forget();                                     // dejar de usarlo; las copias se quedan en el disco
     Q_INVOKABLE void exclude(const QString &path, bool on);
     Q_INVOKABLE void chooseExcluded(const QString &title);
@@ -99,13 +101,13 @@ private:
     void readState();
     void locate();
     void scanDisks();
-    void setFs(const QString &uuid, const QString &name);
+    void setFs(const QString &uuid, const QString &name, const QString &crypt = {});
     ObjectMirror *mirror();
     Volumes *m_volumes;
     ObjectMirror *m_mirror = nullptr;
     QFileSystemWatcher m_watch;
     QTimer m_settle, m_overdue;
-    QString m_uuid, m_name, m_machine, m_every = QStringLiteral("hora"), m_mount, m_preparing, m_error, m_toldError;
+    QString m_uuid, m_name, m_crypt, m_machine, m_every = QStringLiteral("hora"), m_mount, m_preparing, m_error, m_toldError;
     QStringList m_excluded;
     QVariantMap m_state;
     QVariantList m_disks, m_copies, m_sources;

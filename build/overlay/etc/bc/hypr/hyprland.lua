@@ -209,6 +209,8 @@ b(mod .. " + W", hl.dsp.window.close())   -- mismos atajos en todos los entornos
 b("CTRL + Q", hl.dsp.window.close())
 b("CTRL + " .. mod .. " + F", hl.dsp.window.fullscreen({ action = "toggle" }))   -- ⌃⌘F, como macOS
 b(mod .. " + M", sh("bc-ctl minimize"))
+b(mod .. " + H", sh("bc-ctl hide"))
+b(mod .. " + ALT + H", sh("bc-ctl hide-others"))
 b("CTRL + ALT + Escape", sh("bc-ctl forcequit"))
 b("CTRL + " .. mod .. " + space", sh("bc-ctl emoji"))
 -- Dictado: Control dos veces seguidas (como macOS; el panel oye este aviso) o Súper+F5
@@ -306,7 +308,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
     hl.exec_cmd("bc-idle")   -- inactividad: apagar pantalla, bloquear y reposo (Ajustes ▸ Batería y energía)
     -- Panel de BC Shell: se relanza si termina; si cae con la pantalla bloqueada, swaylock la protege
-    hl.exec_cmd("sh -c 'while [ -n \"$HYPRLAND_INSTANCE_SIGNATURE\" ]; do bc-shell --panel; [ -f \"$XDG_RUNTIME_DIR/bc-bloqueado\" ] && swaylock -f -c 0B1020 -e -F; sleep 1; done'")
+    hl.exec_cmd("bc-session --panel")
 end)
 
 -- Personalización del usuario

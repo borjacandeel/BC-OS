@@ -34,6 +34,7 @@ AppWindow {
     // Acciones de los menús globales (Archivo ▸ Buscar, Visualización ▸ …, Tienda ▸ Actualizar)
     Connections {
         target: AppActions
+        function onOpenAsked(o) { if (o === "updates") win.go("updates") }
         function onActionInvoked(a) {
             if (a === "search") field.forceActiveFocus()
             else if (a === "modeSearch") win.go("discover")

@@ -1,4 +1,5 @@
 #include "appindex.h"
+#include "applink.h"
 #include "espera.h"
 #include <QMutex>
 #include <QMutexLocker>
@@ -27,16 +28,42 @@ AppIndex::AppIndex(const QStringList &dirs, const QString &lang, QObject *parent
                << data + "/flatpak/exports/share/applications" << data + "/applications";
     }
     if (m_lang.isEmpty()) m_lang = qEnvironmentVariable("LANG", "es_ES").section('.', 0, 0);
+    m_soon.setSingleShot(true); m_soon.setInterval(700);      // pacman escribe muchos archivos seguidos: una sola lectura al acabar
+    connect(&m_soon, &QTimer::timeout, this, &AppIndex::reload);
+    connect(&m_watch, &QFileSystemWatcher::directoryChanged, this, [this] { m_soon.start(); });
     reload();
+}
+// (los iconos llegan antes o después que el .desktop según el paquete: se vigila también el índice de iconos)
+void AppIndex::watch() {
+    QStringList l = m_dirs; l << "/usr/share/icons/hicolor";
+    const QStringList now = m_watch.directories();
+    for (const QString &d : std::as_const(l)) if (!now.contains(d) && QFileInfo(d).isDir()) m_watch.addPath(d);
 }
 
 bool AppIndex::parseDesktop(const QString &text, const QString &lang, Entry &out) {
     bool inEntry = false, noDisplay = false, hidden = false, isApp = false;
     QString name, localized, exec, icon, comment, commentL;
     const QString l2 = lang.section('_', 0, 0);
+    QString action;
+    QHash<QString, QStringList> acts;       // acción → nombre, nombre en este idioma, orden
+    QStringList order;
     for (const QString &raw : text.split('\n')) {
         const QString line = raw.trimmed();
-        if (line.startsWith('[')) { inEntry = line == "[Desktop Entry]"; continue; }
+        if (line.startsWith('[')) {
+            inEntry = line == "[Desktop Entry]";
+            action = line.startsWith("[Desktop Action ") && line.endsWith(']') ? line.mid(16).chopped(1) : QString();
+            continue;
+        }
+        if (!action.isEmpty()) {        // «Nueva ventana privada»…: salen en el menú Archivo de la app
+            const int eq = line.indexOf('=');
+            const QString k = line.left(eq).trimmed(), v = line.mid(eq + 1).trimmed();
+            QStringList &a = acts[action];
+            if (a.isEmpty()) a = QStringList{QString(), QString(), QString()};
+            if (eq > 0 && k == "Name") a[0] = v;
+            else if (eq > 0 && (k == "Name[" + lang + "]" || (a[1].isEmpty() && k == "Name[" + l2 + "]"))) a[1] = v;
+            else if (eq > 0 && k == "Exec") a[2] = v;
+            continue;
+        }
         if (!inEntry || line.isEmpty() || line.startsWith('#')) continue;
         const int eq = line.indexOf('=');
         if (eq < 0) continue;
@@ -51,13 +78,16 @@ bool AppIndex::parseDesktop(const QString &text, const QString &lang, Entry &out
         else if (k == "NoDisplay") noDisplay = v == "true";
         else if (k == "Hidden") hidden = v == "true";
         else if (k == "Terminal") out.terminal = v == "true";
-        else if (k == "Categories") out.category = categoryFor(v);
+        else if (k == "Categories") { out.category = categoryFor(v); out.kind = kindFor(v); }
+        else if (k == "Actions") order = v.split(';', Qt::SkipEmptyParts);
         else if (k == "StartupWMClass") out.wmClass = v;
     }
     if (!isApp || noDisplay || hidden || exec.isEmpty()) return false;
     out.name = localized.isEmpty() ? name : localized;
     if (out.name.isEmpty()) return false;
     out.exec = exec; out.icon = icon; out.comment = commentL.isEmpty() ? comment : commentL;
+    for (const QString &a : std::as_const(order))
+        if (const QStringList l = acts.value(a); l.size() == 3 && !l[2].isEmpty() && !(l[0] + l[1]).isEmpty()) out.actions << a << (l[1].isEmpty() ? l[0] : l[1]) << l[2];
     return true;
 }
 
@@ -73,6 +103,7 @@ QStringList AppIndex::commandFor(const QString &exec, bool terminal) {
 }
 
 void AppIndex::reload() {
+    watch();
     clearIconCache();   // apps nuevas o desinstaladas: sus iconos pueden haber cambiado
     m_entries.clear();
     QHash<QString, Entry> byId;
@@ -216,6 +247,7 @@ bool AppIndex::launch(const QString &id) {
         if (a.isEmpty()) return false;
         // Las apps de BC las abre el proceso que ya estaba preparado, si lo hay
         const QStringList bc = AppPool::parse(a);
+        if (!bc.isEmpty() && AppLink::reuse(bc[0], bc[1]) > 0) { noteUse(id); return true; }
         if (!bc.isEmpty() && AppPool::instance()->open(bc[0], bc[1]) > 0) { noteUse(id); return true; }
         const QString exe = QStandardPaths::findExecutable(a.first());
         const bool ok = QProcess::startDetached(exe.isEmpty() ? a.first() : exe, a.mid(1));
@@ -231,7 +263,7 @@ QVariantMap AppIndex::infoFor(const QString &appId) const {
     if (a.endsWith(QLatin1String(".desktop"))) a.chop(8);   // «app:bc-restore.desktop» del Dock salía con el icono genérico
     // Las terminales reales (ocultas en el lanzador) se presentan como «Terminal» de BC
     if (a == "com.mitchellh.ghostty" || a == "alacritty" || a == "foot") a = "bc-terminal";
-    auto info = [](const Entry &e) { return QVariantMap{{"id", e.id}, {"name", e.name}, {"icon", e.icon}, {"iconPath", resolveIcon(e.icon)}, {"category", e.category}}; };
+    auto info = [](const Entry &e) { return QVariantMap{{"id", e.id}, {"name", e.name}, {"icon", e.icon}, {"iconPath", resolveIcon(e.icon)}, {"category", e.category}, {"comment", e.comment}, {"kind", e.kind}, {"actions", actionsOf(e)}}; };
     // 1) coincidencias exactas: StartupWMClass (Electron, Chrome…), nombre del .desktop SIN extensión (antes se comparaba
     //    con «.desktop» incluido y apps como Claude o VS Code salían sin icono ni nombre), ID inverso y programa
     for (const Entry &e : m_entries) {
@@ -247,6 +279,62 @@ QVariantMap AppIndex::infoFor(const QString &appId) const {
             return info(e);
     }
     return {};
+}
+
+QVariantList AppIndex::actionsOf(const Entry &e) {
+    QVariantList out;
+    for (int i = 0; i + 2 < e.actions.size(); i += 3) out.append(QVariantMap{{"id", e.actions[i]}, {"name", e.actions[i + 1]}});
+    return out;
+}
+
+bool AppIndex::launchAction(const QString &id, const QString &action) {
+    for (const Entry &e : m_entries) {
+        if (e.id != id) continue;
+        for (int i = 0; i + 2 < e.actions.size(); i += 3) {
+            if (e.actions[i] != action) continue;
+            const QStringList a = commandFor(e.actions[i + 2], e.terminal);
+            return !a.isEmpty() && QProcess::startDetached(a.first(), a.mid(1));
+        }
+    }
+    return false;
+}
+
+QVariantMap AppIndex::parseAbout(const QString &out) {
+    QVariantMap m;
+    static const QHash<QString, QString> keys{{"Version", "version"}, {"Description", "comment"}, {"URL", "url"}, {"Licenses", "license"}, {"License", "license"}};
+    for (const QString &l : out.split('\n')) {
+        const int c = l.indexOf(':');
+        const QString k = keys.value(l.left(c).trimmed()), v = l.mid(c + 1).trimmed();
+        if (c < 0 || k.isEmpty() || v.isEmpty() || m.contains(k)) continue;
+        m[k] = k == "version" ? v.section(':', -1).section('-', 0, -2).isEmpty() ? v : v.section(':', -1).section('-', 0, -2) : v;    // sin la época ni el número de paquete
+    }
+    return m;
+}
+
+void AppIndex::askAbout(const QString &appId) {
+    const QString id = infoFor(appId).value("id").toString();
+    QString file;
+    bool flat = false;
+    for (const QString &d : std::as_const(m_dirs)) if (!id.isEmpty() && QFileInfo(d + '/' + id).isFile()) { file = d + '/' + id; flat = d.contains(QLatin1String("/flatpak/")); }
+    if (file.isEmpty()) { emit aboutReady(appId, {}); return; }
+    auto *p = new QProcess(this);
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    env.insert("LC_ALL", "C.UTF-8");
+    p->setProcessEnvironment(env);
+    connect(p, &QProcess::finished, this, [this, p, appId] { emit aboutReady(appId, parseAbout(QString::fromUtf8(p->readAllStandardOutput()))); p->deleteLater(); });
+    connect(p, &QProcess::errorOccurred, this, [this, p, appId](QProcess::ProcessError e) { if (e == QProcess::FailedToStart) { emit aboutReady(appId, {}); p->deleteLater(); } });
+    if (flat) p->start("flatpak", {"info", id.chopped(8)});
+    else p->start("sh", {"-c", "exec pacman -Qi \"$(pacman -Qoq -- \"$1\")\"", "sh", file});
+}
+
+// Para los menús de la barra: qué órdenes entiende la app aunque no publique las suyas
+QString AppIndex::kindFor(const QString &cats) {
+    const QStringList c = cats.split(';', Qt::SkipEmptyParts);
+    if (c.contains("TerminalEmulator")) return "terminal";
+    if (c.contains("WebBrowser")) return "web";
+    if (c.contains("Game")) return "juego";
+    if (c.contains("Player") || (c.contains("AudioVideo") && c.contains("Video") && !c.contains("AudioVideoEditing"))) return "reproductor";
+    return "";
 }
 
 QString AppIndex::categoryFor(const QString &cats) {

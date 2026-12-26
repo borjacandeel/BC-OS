@@ -10,7 +10,7 @@ class Launcher : public QObject {
     Q_PROPERTY(QStringList running READ running NOTIFY runningChanged)
 public:
     explicit Launcher(QObject *parent = nullptr);
-    QStringList running() const { return m_pids.keys(); }
+    QStringList running() const { return m_pids.uniqueKeys(); }
     // Devuelve: "started" o "unavailable"/"failed". Las apps de BC se lanzan como procesos propios (`bc-shell --app`).
     Q_INVOKABLE QString launch(const QString &kind, const QString &open = QString());
     // Ejecuta un programa suelto sin vigilarlo (p. ej. bc-ctl)
@@ -26,6 +26,6 @@ signals:
     void runningChanged();
 
 private:
-    QHash<QString, qint64> m_pids;
+    QMultiHash<QString, qint64> m_pids;
     QTimer m_timer;
 };

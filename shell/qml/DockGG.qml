@@ -82,28 +82,33 @@ Item {
         for (let i = 0; i < h.length; ++i) if (h[i].app === name) n++
         return n
     }
-    function isRunning(kind) {
-        const ids = Sway.appIds
-        if (kind === "terminal") return ids.indexOf("com.mitchellh.ghostty") >= 0 || ids.indexOf("Alacritty") >= 0 || ids.indexOf("foot") >= 0
+    function isRunning(kind, open) {
+        const ids = open || Sway.appIds
+        if (kind === "terminal") return AppMenus.terminals.some(t => ids.indexOf(t) >= 0)
         const id = appIdOf(kind)
         return id !== "" && ids.indexOf(id) >= 0
     }
     readonly property var items: {
+        Apps.count                     // app recién instalada: su icono y su nombre, sin volver a entrar
+        return entries(Sway.windows).concat(recents)
+    }
+    function entries(windows) {
         const out = [], seen = {}
         for (const k of pinnedKinds) {
             if (k.indexOf("app:") === 0) { const info = Apps.infoFor(k.substring(4)); out.push({ key: k, kind: "", appId: k.substring(4), icon: info.iconPath || "", name: info.name || k.substring(4), pinned: true }) }
             else out.push({ key: k, kind: k, appId: appIdOf(k), icon: "", name: kindNames[k] || k, pinned: true })
             seen[appIdOf(k)] = true
         }
-        if (seen["com.mitchellh.ghostty"]) { seen["Alacritty"] = true; seen["foot"] = true }
+        const once = id => { if (AppMenus.terminals.indexOf(id) >= 0) for (const t of AppMenus.terminals) seen[t] = true; else seen[id] = true }
+        if (seen["bc-terminal"]) once("bc-terminal")
         // Apps abiertas que no están en el Dock (como en macOS: a la derecha de las fijadas)
-        for (const w of Sway.windows) {
+        for (const w of windows) {
             if (seen[w.appId] || w.appId === "") continue
-            seen[w.appId] = true
+            once(w.appId)
             const info = Apps.infoFor(w.appId)
             out.push({ key: "app:" + w.appId, kind: "", appId: w.appId, icon: info.iconPath || "", name: info.name || AppMenus.nameFor(w.appId), pinned: false })
         }
-        return out.concat(recents)
+        return out
     }
     readonly property int recentStart: items.length - recents.length
     // Apps recientes (como «Mostrar apps sugeridas y recientes en el Dock» de macOS): las 3 últimas no fijadas
@@ -116,7 +121,7 @@ Item {
             for (const a of now) if (dock._seenIds.indexOf(a) < 0) { const i = Apps.infoFor(a); if (i.id) Apps.noteUse(i.id) }
             dock._seenIds = now
             if (!Settings.dockShowRecent) return
-            const pinnedIds = dock.pinnedKinds.map(k => dock.appIdOf(k))
+            const pinnedIds = dock.pinnedKinds.map(k => dock.appIdOf(k)).concat(AppMenus.terminals)
             let rec = Settings.dockRecent.slice(), changed = false
             for (const w of Sway.windows) {
                 if (!w.appId || pinnedIds.indexOf(w.appId) >= 0 || w.appId.indexOf("bc-") === 0) continue
@@ -126,10 +131,10 @@ Item {
         }
     }
     readonly property var recents: !Settings.dockShowRecent ? [] : Settings.dockRecent.filter(id => Sway.appIds.indexOf(id) < 0).map(id => {
-        const info = Apps.infoFor(id)
+        Apps.count; const info = Apps.infoFor(id)
         return { key: "app:" + id, kind: "", appId: id, icon: info.iconPath || "", name: info.name || AppMenus.nameFor(id), pinned: false, recent: true }
     }).filter(r => r.icon !== "")
-    property var minimized: Sway.windows.filter(w => w.minimized)
+    property var minimized: Sway.windows.filter(w => w.minimized && !w.hidden)     // las ocultas con ⌘H no dejan miniatura
     readonly property int nRight: minimized.length + 2            // minimizadas + Descargas + Papelera
     readonly property real sep2: recents.length > 0 ? sepW : 0      // separador de la sección de recientes
     readonly property int nMin: minimized.length
@@ -313,7 +318,7 @@ Item {
                 Component.onCompleted: slot = Math.max(0, pos)
                 cellIndex: dock.items.length + slot
                 gone: out
-                readonly property var info: Apps.infoFor(modelData.appId)
+                readonly property var info: { Apps.count; return Apps.infoFor(modelData.appId) }
                 kind: modelData.appId.indexOf("bc-") === 0 ? ({ "bc-files": "archivos", "bc-settings": "ajustes", "bc-monitor": "monitor", "bc-store": "tienda", "bc-notes": "notas", "bc-calculator": "calculadora", "bc-preview": "vista", "bc-music": "musica", "bc-photos": "fotos", "bc-backup": "copias", "bc-passwords": "contrasenas", "bc-camera": "camara", "bc-mail": "correo", "bc-contacts": "contactos" })[modelData.appId] || "" : ""
                 icon: info.iconPath || ""; name: modelData.title; minimizedWindow: true
                 thumb: UiState.minShots[modelData.id] || ""
@@ -525,6 +530,7 @@ Item {
         MouseArea {
             id: ma
             anchors.fill: parent; anchors.topMargin: -(dock.maxIcon - dock.bs)
+            anchors.leftMargin: -dock.gap / 2; anchors.rightMargin: -dock.gap / 2       // sin huecos muertos entre un icono y el siguiente
             hoverEnabled: true; cursorShape: Qt.PointingHandCursor
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             property real startX: 0
@@ -534,12 +540,12 @@ Item {
             onPressed: (m) => { startX = m.x; startY = m.y; dragging = false }
             onPositionChanged: (m) => {
                 // La ampliación sigue al puntero también encima de los iconos (antes solo en el fondo del Dock)
-                if (!pressed) { hoverOff.stop(); dock.hoverX = cell.mapToItem(plateArea, m.x, 0).x + plateArea.x - dock.baseLeft; dock.mag = 1 }
+                if (!pressed) { hoverOff.stop(); dock.hoverX = ma.mapToItem(plateArea, m.x, 0).x + plateArea.x - dock.baseLeft; dock.mag = 1 }
                 if (pressed && cell.dragEnabled && (dragging || Math.abs(m.x - startX) > px(8) || Math.abs(m.y - startY) > px(8))) {
                     dragging = true; cell.dragDx = m.x - startX; cell.dragDy = Math.min(0, m.y - startY)
                     dock.dragFrom = cell.cellIndex
                     dock.dragOut = m.y - startY < -dock.bs * 1.4
-                    dock.poofAt = cell.mapToItem(dock, m.x, m.y)
+                    dock.poofAt = ma.mapToItem(dock, m.x, m.y)
                     dock.dragTo = Math.max(0, Math.min(dock.pinnedKinds.length - 1, cell.cellIndex + Math.round(cell.dragDx / (dock.bs + dock.gap))))
                 } }
             onContainsMouseChanged: if (!containsMouse) hoverOff.restart()

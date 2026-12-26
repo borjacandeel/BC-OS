@@ -1,0 +1,10 @@
+[Unit]
+Description=BC OS — instalar las apps de serie en cuanto haya internet
+ConditionPathExists=!/var/lib/bc/apps-serie.listas
+
+[Timer]
+OnBootSec=90s
+OnUnitInactiveSec=15min
+
+[Install]
+WantedBy=timers.target

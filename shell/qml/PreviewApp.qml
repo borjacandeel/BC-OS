@@ -43,6 +43,7 @@ AppWindow {
             for (let i = 0; i < count; ++i) if (infoAt(i).kind === "imagen") { win.index = i; return }
         }
     }
+    Binding { target: AppActions; property: "showing"; value: win.info ? win.info.path : "" }
     function step(d) {
         for (let i = index + d; i >= 0 && i < folder.count; i += d) {
             const k = folder.infoAt(i).kind

@@ -26,7 +26,9 @@ void walk(const QJsonObject &n, bool inScratch, QVariantList &out, const QString
         if (app.isEmpty()) app = n.value("window_properties").toObject().value("class").toString();
         // deco_rect es relativo al contenedor padre; rect es absoluto pero (como en i3) empieza DEBAJO de la barra de título
         const QJsonObject deco = n.value("deco_rect").toObject(), rect = n.value("rect").toObject();
+        const QJsonArray menu = n.value("bc_menu").toArray();       // dónde publica sus menús (sway de BC); y su número de ventana X11
         out.append(QVariantMap{{"id", n.value("id").toInt()}, {"appId", app}, {"title", n.value("name").toString()},
+                               {"menuAt", menu.size() == 2 ? menu[0].toString() + ' ' + menu[1].toString() : QString()}, {"xid", n.value("window").toVariant().toUInt()},
                                {"focused", n.value("focused").toBool()}, {"floating", type == "floating_con"},
                                {"minimized", inScratch}, {"pid", n.value("pid").toInt()},
                                {"fullscreen", n.value("fullscreen_mode").toInt() > 0},
@@ -53,6 +55,7 @@ QString SwayControl::modeFilePath() {
 SwayControl::SwayControl(QObject *parent) : QObject(parent) {
     // Hyprland (animaciones fluidas con GPU) o sway (por software): misma interfaz para el QML
     m_hypr = !qEnvironmentVariable("HYPRLAND_INSTANCE_SIGNATURE").isEmpty();
+    m_frames = !m_hypr && qEnvironmentVariable("BC_SWAY") == QLatin1String("1");
     m_exe = QStandardPaths::findExecutable(m_hypr ? "hyprctl" : "swaymsg");
     m_available = !m_exe.isEmpty() && (m_hypr || !qEnvironmentVariable("SWAYSOCK").isEmpty());
     readMode();
@@ -80,9 +83,15 @@ SwayControl::SwayControl(QObject *parent) : QObject(parent) {
         for (const QByteArray &line : d.split('\n')) {
             // Atajos: solo interesa Control pulsado solo (dictado); no cambian ninguna ventana, así que no hay que releerlas
             if (line.contains("\"binding\"")) { if (line.contains("nop bc-control")) emit controlTapped(); continue; }
+            if (int id = 0; m_frames && line.contains("\"bc-")) if (const QString b = frameButton(line, &id); !b.isEmpty()) { emit framePressed(id, b); continue; }
             news = news || !line.trimmed().isEmpty();
-            if (!line.contains("\"change\"") || !line.contains("urgent")) continue;
+            const bool born = line.contains("\"new\"");
+            if (!line.contains("\"change\"") || (!born && !line.contains("urgent"))) continue;
             const QJsonObject ev = QJsonDocument::fromJson(line).object();
+            if (born && ev.value("change").toString() == "new") {
+                const QJsonObject c = ev.value("container").toObject(); const QString id = c.value("app_id").toString();
+                emit opening(c.value("id").toInt(), id.isEmpty() ? c.value("window_properties").toObject().value("class").toString() : id);
+            }
             if (ev.value("change").toString() != "urgent") continue;
             const QJsonObject c = ev.value("container").toObject();
             if (c.value("urgent").toBool() && !c.value("focused").toBool()) {
@@ -158,6 +167,14 @@ void SwayControl::refresh() {
     });
 }
 
+QString SwayControl::frameButton(const QByteArray &event, int *id) {
+    const QJsonObject ev = QJsonDocument::fromJson(event).object();
+    const QString c = ev.value("change").toString();
+    if (c != QLatin1String("bc-minimize") && c != QLatin1String("bc-zoom") && c != QLatin1String("bc-tile")) return {};
+    *id = ev.value("container").toObject().value("id").toInt();
+    return c.mid(3);
+}
+
 void SwayControl::followChrome() {
     if (m_busy) return;
     m_busy = true;
@@ -165,7 +182,7 @@ void SwayControl::followChrome() {
 }
 void SwayControl::applyTree(const QByteArray &tree) {
     if (tree.isEmpty()) return;
-    const QVariantList w = parseTree(tree);
+    const QVariantList w = markHidden(parseTree(tree), m_hidden);
     QStringList ids;
     int fid = -1;
     QString fapp, ftitle;
@@ -179,7 +196,7 @@ void SwayControl::applyTree(const QByteArray &tree) {
     for (const QVariant &v : w) {
         const QVariantMap m = v.toMap();
         if (m.value("minimized").toBool() || m.value("fullscreen").toBool() || m.value("decoH").toInt() <= 0) continue;
-        if (m.value("appId").toString().startsWith("bc-")) continue;   // las apps de BC llevan su propio semáforo
+        if (m_frames || m.value("appId").toString().startsWith("bc-")) continue;   // las apps de BC llevan su propio semáforo; las demás, el del sway de BC
         chrome.append(QVariantMap{{"id", m.value("id")}, {"x", m.value("decoX")}, {"y", m.value("decoY")}, {"w", m.value("decoW")}, {"h", m.value("decoH")},
                                   {"rw", m.value("rectW")}, {"rh", m.value("rectH")}, {"focused", m.value("focused")}});
     }
@@ -313,22 +330,43 @@ QRectF SwayControl::frameOf(const QVariantMap &w, qreal screenWidth) const {
 QString SwayControl::geom(const QRectF &r) {
     return QStringLiteral("%1,%2 %3x%4").arg(qRound(r.x())).arg(qRound(r.y())).arg(qRound(r.width())).arg(qRound(r.height()));
 }
+// Ocultar y mostrar: el sway de BC lo hace con un fundido; Hyprland ya anima el cambio
+QVariantList SwayControl::markHidden(const QVariantList &windows, QHash<int, bool> &hidden) {
+    QVariantList out;
+    QHash<int, bool> now;
+    for (const QVariant &v : windows) {
+        QVariantMap m = v.toMap();
+        const int id = m.value("id").toInt();
+        const bool away = m.value("minimized").toBool(), asked = hidden.contains(id);
+        if (asked && (away || !hidden.value(id))) now.insert(id, away);     // guardada, o pedida y aún a la vista
+        m["hidden"] = asked && away;
+        out.append(m);
+    }
+    hidden = now;
+    return out;
+}
+
+void SwayControl::hideWindow(int id) { m_hidden.insert(id, false); command(QString("[con_id=%1] %2move scratchpad").arg(id).arg(m_frames ? "bc_fade out, " : "")); }
+void SwayControl::showWindow(int id) { command(QString("[con_id=%1] scratchpad show%2").arg(id).arg(m_frames ? ", bc_fade in" : "")); }
 void SwayControl::minimizeWindow(int id) { command(QString("[con_id=%1] move scratchpad").arg(id)); }
 void SwayControl::toggleFullscreen(int id) { command(QString("[con_id=%1] fullscreen toggle").arg(id)); }
 
-// Pulsar el icono de una app: primero sus ventanas a la vista; si solo quedan minimizadas, se restaura la última con el
-// genio (lo hace el panel, que escucha restoreAsked)
-bool SwayControl::focusApp(const QString &appId) {
-    int hidden = -1;
+// Pulsar el icono de una app: primero sus ventanas a la vista; si se ocultó con ⌘H, vuelven todas las que se ocultaron; si
+// solo quedan minimizadas, se restaura la última con el genio (lo hace el panel, que escucha restoreAsked)
+bool SwayControl::focusApp(const QString &appId, int pid) {
+    int away = -1;
+    QList<int> hidden;
     for (const QVariant &v : m_windows) {
         const QVariantMap m = v.toMap();
-        if (m.value("appId").toString() != appId) continue;
-        if (!m.value("minimized").toBool()) { focusWindow(m.value("id").toInt()); return true; }
-        hidden = m.value("id").toInt();
+        if (m.value("appId").toString() != appId || (pid > 0 && m.value("pid").toInt() != pid)) continue;
+        const int id = m.value("id").toInt();
+        if (!m.value("minimized").toBool()) { focusWindow(id); return true; }
+        if (m.value("hidden").toBool()) hidden << id; else away = id;
     }
-    if (hidden < 0) return false;
-    if (isSignalConnected(QMetaMethod::fromSignal(&SwayControl::restoreAsked))) emit restoreAsked(hidden);
-    else command(QString("[con_id=%1] scratchpad show").arg(hidden));
+    if (!hidden.isEmpty()) { for (const int id : std::as_const(hidden)) showWindow(id); return true; }
+    if (away < 0) return false;
+    if (isSignalConnected(QMetaMethod::fromSignal(&SwayControl::restoreAsked))) emit restoreAsked(away);
+    else command(QString("[con_id=%1] scratchpad show").arg(away));
     return true;
 }
 
@@ -458,6 +496,14 @@ void SwayControl::shakeCursor() {
 }
 
 // ---- Mosaico al arrastrar ----------------------------------------------------------------------
+QRect SwayControl::fitRect(const QRectF &win, const QRectF &a, int gap) {
+    if (win.isEmpty() || a.isEmpty() || (win.width() <= a.width() && win.height() <= a.height() && a.contains(win))) return {};
+    const double w = qMin(win.width(), a.width() - 2 * gap), h = qMin(win.height(), a.height() - 2 * gap);
+    // Si cabe y solo asoma por un lado, se mueve lo justo; si no cabía, al centro
+    const bool cabe = w == win.width() && h == win.height();
+    const double x = cabe ? qBound(a.left(), win.x(), a.right() - w) : a.x() + (a.width() - w) / 2, y = cabe ? qBound(a.top(), win.y(), a.bottom() - h) : a.y() + (a.height() - h) / 2;
+    return QRect(qRound(x), qRound(y), qRound(w), qRound(h));
+}
 QRect SwayControl::snapZone(const QPoint &c, const QRect &mon, const QRect &a, int g) {
     const int edge = 2;
     const bool left = c.x() <= mon.left() + edge, right = c.x() >= mon.right() - edge, top = c.y() <= mon.top() + edge;
@@ -580,7 +626,7 @@ void SwayControl::refreshHypr() {
         doneRefresh();
         if (ok) {
             QHash<int, QString> addr;
-            const QVariantList w = parseHyprClients(out, &addr);
+            const QVariantList w = markHidden(parseHyprClients(out, &addr), m_hidden);
             m_addr = addr;
             QStringList ids; int fid = -1; QString fapp, ftitle;
             for (const QVariant &v : w) {

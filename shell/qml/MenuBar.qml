@@ -7,12 +7,17 @@ Item {
     id: bar
     // La app que se ve en la barra: al cambiar de ventana, el nombre y los menús de antes se apagan y entran los nuevos
     property string app
-    Component.onCompleted: app = nowApp
-    property string nowApp: Sway.focusedAppId
-    onNowAppChanged: if (app !== nowApp) appSw.run(0); else appSw.end()
-    Swap { id: appSw; target: appRow; onSwap: bar.app = bar.nowApp }
-    // Solo los títulos, y solo si cambian (antes se volvían a crear todos al marcar una opción de cualquier menú)
-    readonly property string titles: AppMenus.menusFor(bar.app).map(m => m.title).join("\n")
+    property string titles
+    property real slid: 0
+    Component.onCompleted: { app = nowApp; titles = nowTitles }
+    property string nowApp: UiState.frontApp
+    onNowAppChanged: if (app !== nowApp) { appSw.run(0); menuSw.run(0) } else appSw.end()
+    Swap { id: appSw; target: nameBox; onSwap: bar.app = bar.nowApp }
+    // Solo los títulos, y solo si cambian (antes se volvían a crear todos al marcar una opción de cualquier menú). Los de una
+    // app que se abre por primera vez esperan a que ella diga cuáles son (si no, salían unos y al momento otros)
+    readonly property string nowTitles: GlobalMenu.looking && !AppMenus.books[nowApp] ? "" : AppMenus.menusFor(nowApp).map(m => m.title).join("\n")
+    onNowTitlesChanged: if (titles !== nowTitles) menuSw.run(0); else if (app === nowApp) menuSw.end()
+    Swap { id: menuSw; target: menuRow; onSwap: bar.titles = bar.nowTitles }
     readonly property real s: Theme.s
     property date now: new Date()
     readonly property var loc: Qt.locale(AppConfig.language)
@@ -69,6 +74,21 @@ Item {
     property bool expanded: false
     onOverflowChanged: if (!overflow) expanded = false
 
+    // Con un menú abierto se pasa a otro con solo llevar el puntero encima o con ← →, como en macOS
+    function slide(name) {
+        if (UiState.menu === "" || UiState.menu === name) return
+        const it = name === "system" ? logoItem : name === "app" ? appItem : menuRep.itemAt(parseInt(name.substring(1)))
+        if (it) { slid = Date.now(); UiState.openMenu(name, it.mapToItem(bar, 0, 0).x) }
+    }
+    function side(d) {
+        const names = ["system", "app"]
+        for (let i = 0; i < menuRep.count; ++i) names.push("m" + i)
+        const at = names.indexOf(UiState.menu)
+        if (at >= 0) slide(names[(at + d + names.length) % names.length])
+    }
+    // Un clic nada más pasar a un menú no es para cerrarlo: ya lo ha abierto el puntero al llegar
+    function press(name, x) { if (UiState.menu !== name || Date.now() - slid > 350) UiState.openMenu(name, x) }
+
     // ---- Izquierda: logo, app activa, menús --------------------------------------------------
     Row {
         id: leftRow
@@ -81,24 +101,32 @@ Item {
             id: logoItem
             w: Math.round((Theme.barLogoH * 2103 / 856) * bar.s) + Math.round(18 * bar.s)
             open: UiState.menu === "system"
-            onClicked: (x) => UiState.openMenu("system", x)
+            onHoveredChanged: if (hovered) bar.slide("system")
+            onClicked: (x) => bar.press("system", x)
             Brand { anchors.centerIn: parent; logoHeight: Math.round(Theme.barLogoH * bar.s); color: bar.ink }
         }
         Row {
             id: appRow
             height: bar.height
             BarItem {
+                id: appItem
                 w: appName.implicitWidth + Math.round(Theme.barItemGap * bar.s)
                 open: UiState.menu === "app"
-                onClicked: (x) => UiState.openMenu("app", x)
+                onHoveredChanged: if (hovered) bar.slide("app")
+                onClicked: (x) => bar.press("app", x)
+                Item { id: nameBox; anchors.fill: parent
                 Text {
                     id: appName; anchors.centerIn: parent
-                    text: AppMenus.nameFor(bar.app)
+                    text: { Apps.count; return AppMenus.nameFor(bar.app) }
                     color: bar.ink; font.family: Theme.font; font.pixelSize: Math.round(Theme.barTextPx * bar.s)
                     font.weight: Font.Bold; font.letterSpacing: 0     // captura: «Ajustes del Sistema» = 127 px
-                }
+                } }
             }
+            Row {
+            id: menuRow
+            height: bar.height
             Repeater {
+                id: menuRep
                 model: bar.titles === "" ? [] : bar.titles.split("\n")
                 delegate: BarItem {
                     id: mi
@@ -106,14 +134,14 @@ Item {
                     required property int index
                     w: label.implicitWidth + Math.round(Theme.barItemGap * bar.s)
                     open: UiState.menu === "m" + mi.index
-                    // Al pasar con un menú abierto se cambia de menú, como en macOS
-                    onHoveredChanged: if (hovered && UiState.menu !== "" && UiState.menu !== "m" + mi.index) UiState.openMenu("m" + mi.index, mi.mapToItem(bar, 0, 0).x)
-                    onClicked: (x) => UiState.openMenu("m" + mi.index, x)
+                    onHoveredChanged: if (hovered) bar.slide("m" + mi.index)
+                    onClicked: (x) => bar.press("m" + mi.index, x)
                     Text {
                         id: label; anchors.centerIn: parent; text: mi.modelData; color: bar.ink
                         font.family: Theme.font; font.pixelSize: Math.round(Theme.barTextPx * bar.s); font.letterSpacing: Theme.letterSpacing
                     }
                 }
+            }
             }
         }
     }

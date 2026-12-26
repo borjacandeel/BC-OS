@@ -18,7 +18,8 @@ Item {
     readonly property bool ok: st === "bien"
     readonly property bool wait: st === "comprobando"
     anchors.fill: parent
-    readonly property var names: ({ "bc-shell": "BC OS", "bc-store": qsTr("Tienda"), "pkexec": "BC OS", "sh": "BC OS" })
+    readonly property var names: ({ "bc-shell": "BC OS", "bc-store": qsTr("Tienda"), "bc-files": qsTr("Archivos"), "bc-settings": qsTr("Ajustes del Sistema"), "bc-photos": qsTr("Fotos"), "bc-backup": qsTr("Copias de seguridad"),
+                                 "bc-monitor": qsTr("Monitor de Actividad"), "bc-terminal": qsTr("Terminal"), "bc-terminal-app": qsTr("Terminal"), "pkexec": "BC OS", "sh": "BC OS", "udisksd": "BC OS", "NetworkManager": "BC OS", "systemctl": "BC OS" })
     readonly property string who: names[app] || app || "BC OS"
     function submit() { if (pw.text === "" || wait || ok || !open) return; PolkitAgent.answer(pw.text); pw.text = "" }
     onStChanged: if (st === "clave") Qt.callLater(pw.forceActiveFocus)

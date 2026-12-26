@@ -3,15 +3,41 @@
 #  · Con aceleración 3D (GPU real, VirtualBox x86 con «Aceleración 3D», QEMU con virgl): Hyprland, con animaciones
 #    fluidas tipo macOS, desenfoque real y sombras. Si Hyprland falla al arrancar, sway por software.
 #  · Sin aceleración, o en máquina virtual (VirtualBox, VMware…): sway con pixman, lo más ligero y fluido.
-#    Opcional (Ajustes ▸ General, «si» en ~/.config/bc/esquinas): swayfx por software con esquinas en todas las ventanas.
+#    Es el sway de BC (/opt/bc-sway, build/bc-sway): dibuja en CUALQUIER ventana el semáforo, las cuatro esquinas redondas y la
+#    sombra, y anima lo que les pasa. Sin él (o si no arranca), el sway de Arch de siempre.
 #  bc.gpu=0 en el kernel (o «sway» en ~/.config/bc/compositor) fuerza sway; bc.gpu=1 o «hyprland», Hyprland.
+# Dentro de la sesión (lo llama la configuración de sway nada más arrancar): ¿se ha encendido alguna pantalla? Si hay un
+# monitor conectado y ninguna, el escritorio no se vería y sway se caería al abrir la primera ventana, de vuelta al
+# login una y otra vez: se cierra ya, y quien lo ha arrancado prueba de otra forma.
+if [ "$1" = "--pantalla" ]; then
+  D="${XDG_RUNTIME_DIR:-/tmp}"
+  for _ in 1 2 3 4 5 6; do
+    swaymsg -t get_outputs -r 2>/dev/null | grep -q '"active": *true' && { : > "$D/bc-escritorio-listo"; exit 0; }
+    sleep 0.5
+  done
+  cat "${BC_SYS:-/sys}"/class/drm/card*-*/status 2>/dev/null | grep -qx connected || exit 0
+  [ "$BC_ULTIMO_INTENTO" = 1 ] || { : > "$D/bc-sin-pantalla"; swaymsg exit >/dev/null 2>&1; }
+  exit 0
+fi
+# El panel (barra, Dock, fondo y avisos), relanzado si se cae mientras viva el compositor. Se le pregunta a él: mirar su
+# variable o el archivo de su conector lo relanzaba sin fin después de cerrar la sesión. Si el panel se cae con la
+# pantalla bloqueada, swaylock la protege al instante (bloqueo seguro ext-session-lock).
+if [ "$1" = "--panel" ]; then
+  vivo() { if [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]; then hyprctl version; else swaymsg -t get_version; fi >/dev/null 2>&1; }
+  while :; do
+    bc-shell --panel
+    vivo || { sleep 2; vivo || exit 0; }
+    [ -f "$XDG_RUNTIME_DIR/bc-bloqueado" ] && swaylock -f -c 0B1020 -e -F
+    sleep 1
+  done
+fi
 # «BC clásico»: el escritorio anterior a Golden Gate, elegible en el login.
 if [ "$1" = "--classic" ]; then export BC_CLASSIC=1; shift; fi
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}/bc"
 LOG="$HOME/bc-session.log"
 # Puntero: el de BC OS o el elegido en Ajustes ▸ Accesibilidad ▸ Puntero (~/.config/bc/puntero: «tema tamaño»)
 export XCURSOR_THEME=BC-cursors XCURSOR_SIZE=24
-if read -r pt ps _ < "$CFG/puntero" 2>/dev/null; then
+if [ -r "$CFG/puntero" ] && read -r pt ps _ < "$CFG/puntero"; then
   case "$pt$ps" in *[!A-Za-z0-9-]*|'') ;; *) case "$ps" in ''|*[!0-9]*) ;; *) XCURSOR_THEME=$pt XCURSOR_SIZE=$ps ;; esac ;; esac
 fi
 # Firefox con sus propias decoraciones (pestañas en la barra, esquinas redondeadas y semáforo), como Safari
@@ -33,6 +59,10 @@ for f in electron-flags.conf chromium-flags.conf chrome-flags.conf; do
   c="${XDG_CONFIG_HOME:-$HOME/.config}/$f"
   [ -e "$c" ] || printf '%s\n' '--ozone-platform-hint=auto' '--enable-features=WaylandWindowDecorations' > "$c" 2>/dev/null
 done
+# WordCraft, GridCraft, PdfCraft y LightCraft, nativas en Wayland (si no, van por XWayland y salen borrosas con escala)
+export WORDCRAFT_WAYLAND=1 GRIDCRAFT_WAYLAND=1 PDFCRAFT_WAYLAND=1 LIGHTCRAFT_WAYLAND=1
+# GridCraft pinta sus propios botones de ventana: con esto deja solo el semáforo de BC
+export GRIDCRAFT_SYSTEM_TITLEBAR=1
 # Apps Qt de terceros: paleta, letra y controles de BC con qt6ct (lo escribe bc-appearance); si no está, lo de GTK.
 # BC Shell no usa ninguno de los dos
 if [ -f /usr/lib/qt6/plugins/platformthemes/libqt6ct.so ]; then export QT_QPA_PLATFORMTHEME=qt6ct
@@ -130,7 +160,24 @@ avisar() {
 # Aspecto claro/oscuro recordado (GTK)
 [ -x /usr/bin/bc-appearance ] && bc-appearance "$(cat "$CFG/appearance" 2>/dev/null || echo dark)" >> "$LOG" 2>&1
 
+# La gráfica que lleva la pantalla usa este controlador (que el módulo esté cargado no dice nada: vmwgfx va siempre en el
+# arranque, también en un PC)
+gpu_es() {
+  for d in "${BC_SYS:-/sys}"/class/drm/card*/device/driver; do [ "$(basename "$(readlink -f "$d" 2>/dev/null)")" = "$1" ] && return 0; done
+  return 1
+}
+# El sway de BC, si está y arranca en este sistema (tras actualizar, a una librería le puede faltar un día para llegar a [bc])
+BCS="${BC_SWAY_BIN:-/opt/bc-sway/bin/sway}"
+bc_sway() { ! grep -qw "bc.marco=0" /proc/cmdline && [ -x "$BCS" ] && timeout 5 "$BCS" --version >/dev/null 2>&1; }
+arrancar_sway() { # arrancar_sway <ejecutable> <configuración>
+  rm -f "$MARCA" "$OSCURO"; t2=$(date +%s)
+  "$1" -c "$2" >> "$LOG" 2>&1; r=$?
+}
+# Sin pantalla, o caído antes de enseñar el escritorio (o recién enseñado): hay que probar de otra forma
+sway_mal() { [ -e "$OSCURO" ] || { [ $r -ne 0 ] && { [ ! -e "$MARCA" ] || [ $(( $(date +%s) - t2 )) -lt "${1:-10}" ]; }; }; }
+
 sway_software() {
+  D="${XDG_RUNTIME_DIR:-/tmp}"; MARCA="$D/bc-escritorio-listo"; OSCURO="$D/bc-sin-pantalla"
   # Cursor por hardware (plano de cursor): fluido y con el puntero de BC OS también en VirtualBox. Si en algún equipo
   # no se ve el puntero, «software» en ~/.config/bc/cursor lo vuelve a dibujar por software.
   [ "$(cat "$CFG/cursor" 2>/dev/null)" = software ] && export WLR_NO_HARDWARE_CURSORS=1
@@ -142,10 +189,21 @@ sway_software() {
   # software, solo esquinas). Se quitan con «no» en ~/.config/bc/esquinas (Ajustes ▸ General) si un equipo va lento.
   ESQ="$(cat "$CFG/esquinas" 2>/dev/null)"
   GPU=0; gpu_real && GPU=1
+  MARCO=0; bc_sway && MARCO=1
+  [ "$ESQ" = no ] && export BC_RADIO=0
+  if [ $MARCO = 1 ] && [ $GPU = 1 ] && ! grep -qw "bc.fx=0" /proc/cmdline; then
+    # Con gráfica: el sway de BC con OpenGL, y BC Shell y las apps Qt también (la CPU queda libre)
+    export BC_SWAY=1; unset BC_FX WLR_RENDERER WLR_RENDERER_ALLOW_SOFTWARE QT_QUICK_BACKEND
+    bc-wm-mode init >> "$LOG" 2>&1
+    arrancar_sway "$BCS" "$D/bc-sway.conf"
+    sway_mal 15 || return $r
+    echo "el sway de BC con OpenGL falló al arrancar ($r)" >> "$LOG"
+    unset BC_SWAY; export QT_QUICK_BACKEND=software
+  fi
   # Sin GPU (máquinas virtuales) swayfx por software (llvmpipe) hacía que todo fuera a golpes (0.9.17): ahí sway con
   # pixman, lo más fluido; las apps de BC, Firefox y GTK ya dibujan sus propias esquinas. «si» en ~/.config/bc/esquinas
   # fuerza swayfx también sin GPU.
-  if [ -x /opt/swayfx/bin/sway ] && ! grep -qw "bc.fx=0" /proc/cmdline && [ "$ESQ" != no ] && { [ $GPU = 1 ] || [ "$ESQ" = si ]; }; then
+  if [ -x /opt/swayfx/bin/sway ] && ! grep -qw "bc.fx=0" /proc/cmdline && [ "$ESQ" != no ] && { [ $GPU = 1 ] || { [ "$ESQ" = si ] && [ $MARCO = 0 ]; }; }; then
     export BC_FX=ligero
     # Con GPU, BC Shell y las apps Qt también dibujan con OpenGL (la CPU queda libre: sin «your system is too slow»)
     if [ $GPU = 1 ]; then unset WLR_RENDERER WLR_RENDERER_ALLOW_SOFTWARE QT_QUICK_BACKEND; else
@@ -154,10 +212,8 @@ sway_software() {
       export WLR_RENDERER=gles2 WLR_RENDERER_ALLOW_SOFTWARE=1 LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe
     fi
     bc-wm-mode init >> "$LOG" 2>&1
-    t1=$(date +%s)
-    /opt/swayfx/bin/sway -c "${XDG_RUNTIME_DIR:-/tmp}/bc-sway.conf" >> "$LOG" 2>&1
-    r=$?
-    [ $r -eq 0 ] || [ $(( $(date +%s) - t1 )) -ge 15 ] && return $r
+    arrancar_sway /opt/swayfx/bin/sway "$D/bc-sway.conf"
+    sway_mal 15 || return $r
     echo "swayfx falló al arrancar ($r): sway con pixman" >> "$LOG"
   fi
   export QT_QUICK_BACKEND=software
@@ -165,16 +221,28 @@ sway_software() {
   # VirtualBox/VMware (vmwgfx): con KMS atómico la pantalla virtual a veces enseña el fotograma a medio componer
   # (solo fondo y widgets, sin ventanas, barra ni Dock: «microcortes»). Con la API clásica no pasa.
   # Depende de la gráfica, no de lo que se haya elegido en «Tipo de equipo»
-  lsmod 2>/dev/null | grep -q '^vmwgfx' && export WLR_DRM_NO_ATOMIC=1
+  gpu_es vmwgfx && export WLR_DRM_NO_ATOMIC=1
   unset BC_FX WLR_RENDERER_ALLOW_SOFTWARE LIBGL_ALWAYS_SOFTWARE GALLIUM_DRIVER
+  if [ $MARCO = 1 ]; then
+    export BC_SWAY=1; bc-wm-mode init >> "$LOG" 2>&1
+    arrancar_sway "$BCS" "$D/bc-sway.conf"
+    sway_mal || return $r
+    echo "el sway de BC no ha enseñado el escritorio ($r): el de Arch" >> "$LOG"
+    unset BC_SWAY
+  fi
   bc-wm-mode init >> "$LOG" 2>&1
-  t2=$(date +%s)
-  sway -c "${XDG_RUNTIME_DIR:-/tmp}/bc-sway.conf" >> "$LOG" 2>&1
-  r=$?
-  # Último recurso: configuración de fábrica, sin lo que haya cambiado la persona. Nunca de vuelta al login sin intentarlo
-  if [ $r -ne 0 ] && [ $(( $(date +%s) - t2 )) -lt 10 ]; then
-    echo "sway falló al arrancar ($r): configuración de fábrica" >> "$LOG"
-    WLR_DRM_NO_ATOMIC=1 WLR_NO_HARDWARE_CURSORS=1 sway -c /etc/bc/sway/config >> "$LOG" 2>&1; r=$?
+  arrancar_sway sway "$D/bc-sway.conf"
+  # Nunca de vuelta al login sin intentarlo: primero, hablando con la gráfica de la otra manera (hay controladores que
+  # solo entienden una: sin plano de cursor, la clásica falla siempre) y con el puntero por software…
+  if sway_mal; then
+    echo "sway no ha enseñado el escritorio ($r): de la otra forma" >> "$LOG"
+    if [ -n "$WLR_DRM_NO_ATOMIC" ]; then unset WLR_DRM_NO_ATOMIC; else export WLR_DRM_NO_ATOMIC=1; fi
+    export WLR_NO_HARDWARE_CURSORS=1; arrancar_sway sway "$D/bc-sway.conf"
+  fi
+  # … y después, con la configuración de fábrica, sin lo que haya cambiado la persona
+  if sway_mal; then
+    echo "sway no ha enseñado el escritorio ($r): configuración de fábrica" >> "$LOG"
+    unset WLR_DRM_NO_ATOMIC; export BC_ULTIMO_INTENTO=1; arrancar_sway sway /etc/bc/sway/config
   fi
   return $r
 }

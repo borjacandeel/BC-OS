@@ -11,11 +11,12 @@ Item {
     property bool sub: false
     property bool solid: false          // dentro de la ventana de una app: fondo casi opaco (el cristal enseñaría el escritorio)
     signal activated(string cmd)
+    signal subShown(int top)            // se abre un submenú que rellena la app
     // Dentro de una app va al tamaño de la app, no al de la barra (en pantallas pequeñas salía con la letra a 9 px junto a textos
     // de 13), y solo se encoge si no cabe en la ventana
     readonly property real s: !solid ? Theme.s : Math.max(0.7, Math.min(1, room / natural))
-    readonly property real room: Window.window ? Window.window.height - 2 * (Window.window.sh || 0) - 12 : 800
-    readonly property real natural: { let h = 2 * Theme.menuPad; for (const m of shown) h += m.sep ? 11 : m.search ? 34 : Theme.menuItemH; return h }
+    readonly property real room: Window.window ? Window.window.height - 2 * (Window.window.sh || 0) - (solid ? 12 : Math.round(20 * Theme.s)) : 800
+    readonly property real natural: { let h = 2 * Theme.menuPad; for (const m of all) h += m.sep ? 11 : m.search ? 34 : Theme.menuItemH; return h }
     readonly property int itemH: Math.round(Theme.menuItemH * s)
     readonly property int pad: Math.round(Theme.menuPad * s)
     property int openSub: -1
@@ -23,7 +24,7 @@ Item {
     // salen las órdenes que coinciden con su ruta («Archivo ▸ Nueva carpeta»), como en macOS.
     property var searchMenus: []
     property string query: ""
-    onItemsChanged: { query = ""; current = -1; quiet = true; glass.hurry(); if (glide && visible && opacity > 0.3) swapIn.restart() }
+    onItemsChanged: { query = ""; current = -1; first = 0; roll.d = 0; quiet = true; glass.hurry(); if (glide && visible && opacity > 0.3) swapIn.restart() }
     // Barra de menús: al pasar al de al lado, el cuadro se desliza y cambia de tamaño y las órdenes nuevas aparecen encima
     property bool glide: false
     readonly property bool morph: glide && visible && opacity > 0.3
@@ -36,7 +37,7 @@ Item {
     property int current: -1
     property Item subItem: null         // submenú abierto
     signal side(int d)                  // ← → sin submenú: la barra pasa al menú de al lado
-    function usable(i) { const m = shown[i]; return !!m && !m.sep && !m.search && !m.disabled }
+    function usable(i) { const m = shown[i]; return !!m && !m.sep && !m.search && !m.arrow && !m.disabled }
     function pick(i) {
         aim.stop()
         if (!usable(i)) { current = -1; return }
@@ -110,7 +111,16 @@ Item {
         return out
     }
     readonly property int hotIndex: query.trim() !== "" && hits.length ? 2 : -1     // Intro abre el primer resultado: se resalta
-    readonly property var shown: query.trim() === "" ? items
+    // Si no caben todas (menús largos de una app), flechas arriba y abajo que lo desplazan al ponerse encima, como en macOS
+    property int first: 0
+    readonly property int fit: { if (solid) return all.length; let h = 2 * pad, n = 0; for (const m of all) { h += m.sep ? Math.round(11 * s) : itemH; if (h > room) break; ++n } return n >= all.length ? n : Math.max(3, n - 2) }
+    readonly property bool tall: fit < all.length
+    onTallChanged: if (!tall) first = 0
+    function scroll(d) { const f = Math.max(0, Math.min(all.length - fit, first + d)); if (f === first) { roll.d = 0; return } first = f; current = -1; openSub = -1 }
+    readonly property var shown: !tall ? all : [{ arrow: -1, disabled: first === 0 }].concat(all.slice(first, first + fit), [{ arrow: 1, disabled: first + fit >= all.length }])
+    Timer { id: roll; property int d: 0; interval: 55; repeat: true; running: d !== 0; onTriggered: card.scroll(d) }
+    WheelHandler { enabled: card.tall; onWheel: (e) => card.scroll(e.angleDelta.y > 0 ? -2 : 2) }
+    readonly property var all: query.trim() === "" ? items
         : items.slice(0, 1).concat(hits.length ? [{ sep: true }].concat(hits) : [{ label: qsTr("Sin resultados"), disabled: true }])
     width: Math.max(Math.round(230 * s), measure.width)
     height: col.height + pad * 2
@@ -180,7 +190,9 @@ Item {
                         onTextEdited: card.query = text
                         Component.onCompleted: if (row.modelData.search) forceActiveFocus()
                         Keys.onEscapePressed: UiState.closePopups()
-                        Keys.onReturnPressed: if (card.hits.length) card.activated(card.hits[0].cmd)
+                        Keys.onReturnPressed: if (card.current >= 0) card.trigger(card.current); else if (card.hits.length) card.activated(card.hits[0].cmd)
+                        Keys.onLeftPressed: (e) => { if (text === "") card.side(-1); else e.accepted = false }
+                        Keys.onRightPressed: (e) => { if (text === "") card.side(1); else e.accepted = false }
                         FieldHint { x: 2; text: qsTr("Buscar"); color: Theme.hint; font: parent.font }
                     }
                 }
@@ -189,8 +201,17 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     x: Math.round(12 * card.s); width: parent.width - Math.round(24 * card.s); color: Theme.separator
                 }
+                Item {
+                    visible: row.modelData.arrow !== undefined
+                    anchors.fill: parent
+                    opacity: row.modelData.disabled ? 0.25 : 0.8
+                    Icon { anchors.centerIn: parent; name: row.modelData.arrow < 0 ? "pan-up-symbolic" : "pan-down-symbolic"; size: Math.round(14 * card.s); color: Theme.label }
+                    MouseArea { anchors.fill: parent; enabled: parent.visible; hoverEnabled: true
+                                onContainsMouseChanged: roll.d = containsMouse && !row.modelData.disabled ? row.modelData.arrow : 0
+                                onClicked: card.scroll(row.modelData.arrow * card.fit) }
+                }
                 Rectangle {
-                    visible: !row.modelData.sep && !row.modelData.search
+                    visible: !row.modelData.sep && !row.modelData.search && row.modelData.arrow === undefined
                     anchors.fill: parent
                     radius: Math.round(8 * card.s)
                     readonly property bool hot: (card.current === row.index || card.openSub === row.index || card.hotIndex === row.index || blinkA.running) && !(blinkA.running && blinkA.off) && !row.modelData.disabled
@@ -256,7 +277,8 @@ Item {
                     }
                     z: 10
                     source: "MenuPopup.qml"     // submenú (Loader por URL: un componente no puede instanciarse a sí mismo)
-                    onLoaded: { if (on) card.subItem = item; item.sub = true; item.solid = card.solid; item.items = row.modelData.items; item.activated.connect((c) => card.activated(c)) }
+                    onLoaded: { if (on) card.subItem = item; item.sub = true; item.solid = card.solid; item.items = row.modelData.items; item.activated.connect((c) => card.activated(c)); item.subShown.connect((t) => card.subShown(t))
+                                 if (on && row.modelData.top !== undefined) card.subShown(row.modelData.top) }
                 }
             }
         }

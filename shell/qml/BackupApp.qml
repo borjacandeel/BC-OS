@@ -52,13 +52,17 @@ AppWindow {
             win.lists = {}; win.at = 0; win.look()                        // se vuelve al presente, con lo recuperado elegido
         }
     }
-    Connections { target: AppActions; function onActionInvoked(a) {
+    Connections { target: AppActions; function onOpenAsked(o) { win.openThis(o) } function onActionInvoked(a) {
         if (a === "older") win.goTo(win.at + 1); else if (a === "newer") win.goTo(win.at - 1); else if (a === "now") win.goTo(0)
         else if (a === "restore") win.restore(); else if (a === "all") all.open = win.id !== ""; else if (a === "backup") Backup.start(); else if (a === "hidden") win.hidden = !win.hidden
         else if (a === "enter" && win.sel.length === 1) keys.act() } }
+    // Un archivo o una carpeta de Inicio: a su sitio en las copias
+    function openThis(p) {
+        const home = Files.placePath("home"); if (p.indexOf(home + "/") !== 0) return
+        p = p.substring(home.length + 1); if (Files.infoForPath(home + "/" + p).kind === "carpeta") enter(p); else { enter(p.split("/").slice(0, -1).join("/")); sel = [p.split("/").pop()] }
+    }
     Component.onCompleted: {
-        const home = Files.placePath("home"); let p = AppConfig.openArg
-        if (p.indexOf(home + "/") === 0) { p = p.substring(home.length + 1); if (Files.infoForPath(home + "/" + p).kind === "carpeta") rel = p; else { rel = p.split("/").slice(0, -1).join("/"); sel = [p.split("/").pop()] } }
+        openThis(AppConfig.openArg)
         Backup.loadCopies(); look()
         if (AppConfig.demo.indexOf("copias") === 0) demoT.start()
     }

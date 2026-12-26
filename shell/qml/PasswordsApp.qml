@@ -90,9 +90,16 @@ AppWindow {
         function onExported(ok) { hud.say(ok ? qsTr("Contraseñas exportadas") : qsTr("No se ha podido exportar")) }
     }
     property bool asked: false                 // lo que se pidió al abrir, solo la primera vez
+    property string later: ""                  // lo que se pide con la app cerrada con llave: al abrirla
+    function openThis(o) {
+        if (!free) { later = o; return }
+        if (o.indexOf("otpauth:") === 0) { coder.attach(o); return }
+        if (smart.some(s => s.k === o)) { go(o); return }
+        const r = Passwords.items.find(x => x.id === o || x.title === o); if (r) { if (!rows.some(x => x.id === r.id)) go("todas"); choose(r.id) }
+    }
     function arrive() {
         Passwords.loadWifi(); if (ui.leaks) Passwords.checkLeaks()
-        const o = asked ? "" : AppConfig.openArg; asked = true
+        const o = asked ? later : AppConfig.openArg; asked = true; later = ""
         if (o.indexOf("otpauth:") === 0) { coder.attach(o); return }
         if (smart.some(s => s.k === o)) { view = drawn = o } else if (o !== "") { const r = Passwords.items.find(x => x.id === o || x.title === o); if (r) { sel = shown = r.id } }
         demo.start()
@@ -509,5 +516,5 @@ AppWindow {
     Shortcut { sequence: "Ctrl+Shift+C"; onActivated: win.act("copyPass") }
     Shortcut { sequence: "Ctrl+Alt+C"; onActivated: win.act("copyCode") }
     Repeater { model: 5; Item { required property int index; Shortcut { sequence: "Ctrl+" + (index + 1); enabled: win.free; onActivated: win.go(win.smart[index].k) } } }
-    Connections { target: AppActions; function onActionInvoked(a) { win.act(a) } }
+    Connections { target: AppActions; function onOpenAsked(o) { win.openThis(o) } function onActionInvoked(a) { win.act(a) } }
 }

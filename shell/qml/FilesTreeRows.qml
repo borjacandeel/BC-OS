@@ -37,7 +37,7 @@ Column {
                 onToggle: tree.host.toggleExpand(tr.filePath)
                 MouseArea { anchors.fill: parent; z: -1; acceptedButtons: Qt.LeftButton | Qt.RightButton
                             onClicked: (m) => { tree.host.selectSub(tr.filePath); if (m.button === Qt.RightButton) tree.host.subMenu(this, m.x, m.y) }
-                            onDoubleClicked: tr.kind === "carpeta" ? Files.open(tr.filePath) : Quick.open(tr.filePath) }
+                            onDoubleClicked: tree.host.openPath(tr.filePath) }
             }
             // Recursivo por archivo (un tipo QML no puede contenerse a sí mismo directamente)
             Item {

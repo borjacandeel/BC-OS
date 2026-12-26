@@ -95,7 +95,7 @@ Item {
                     Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
                 }
                 Image {
-                    readonly property var info: Apps.infoFor(card.modelData)
+                    readonly property var info: { Apps.count; return Apps.infoFor(card.modelData) }
                     x: -px(6); y: parent.height - px(22); width: px(30); height: width; smooth: true; mipmap: true
                     sourceSize: Qt.size(64, 64); source: Theme.app(info.iconPath || ":/BCShell/apps/application-default.svg")
                     LiveIcon { anchors.fill: parent; appId: card.modelData }

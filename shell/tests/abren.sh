@@ -13,6 +13,8 @@ mkdir -p "$HOME/Documentos" "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"; ec
   echo "vista-imagen||--app preview --open $HOME/Foto.jpg"; echo "vista-texto||--app preview --open $HOME/Documentos/Nota.txt"
   echo 'elegir||--app chooser --open {"mode":"open","folder":"'"$HOME"'"}'; echo 'guardar||--app chooser --open {"mode":"save","name":"Carta.txt","folder":"'"$HOME"'"}'
   for v in list columns gallery; do echo "archivos-$v||--app files --open $v:$HOME/Documentos"; done; echo "archivos-recientes||--app files --open recientes"
+  # Buscar en todo Inicio algo que no hay (tiene que decirlo), y que abrir una carpeta deje de buscar
+  echo "archivos-buscar||--app files --open recientes|win.sift('zzzz');Qt.createQmlObject('import QtQuick;import BCShell;Timer{interval:350;running:true;onTriggered:{if(!win.searchAll)console.log(\"BAILA en Recientes no se busca en todo Inicio\");win.searchAll=false;Files.reload();if(!win.recents)console.log(\"BAILA un cambio en la carpeta saca de Recientes\");win.go(function(){Files.open(\"/usr\")})}}',win);Qt.createQmlObject('import QtQuick;import BCShell;Timer{interval:520;running:true;onTriggered:if(win.searchAll||Files.filter!=\"\"||win.recents)console.log(\"BAILA abrir una carpeta no deja de buscar\")}',win)"
   for d in evento-nuevo calendario-editar; do echo "$d|$d|--app calendar"; done
   for d in recordatorio-nuevo lista-nueva; do echo "$d|$d|--app reminders"; done
   for d in reloj-cronometro reloj-temporizador; do echo "$d|$d|--app clock"; done
@@ -48,9 +50,15 @@ bloqueo|UiState.locked=true
 bienvenida|UiState.welcomeOpen=true
 calidad|Render.setQuality("alto");Qt.createQmlObject('import QtQuick;import BCShell;Item{id:r;width:220;height:160;function im(){for(let n=0;n<g.children.length;++n){const c=g.children[n];if(String(c.source).startsWith("image://glass")&&c.visible)return c.width} return 0} Glass{id:g;anchors.fill:parent} Timer{interval:350;running:true;onTriggered:{const w=r.im();Render.setQuality("minimo");if(w<=220)console.log("ENCOGE: sin sombra que medir",w);else if(r.im()!==w)console.log("ENCOGE",w,r.im())}}}',contentItem)
 altura|Qt.createQmlObject('import QtQuick;import BCShell;Item{id:r;width:200;height:90;function py(f){return Math.round(f.now.mapToItem(r,0,0).y+f.now.baselineOffset)} function px(f){return Math.round(f.now.mapToItem(r,0,0).x)} TextFade{id:a;width:200;height:40;text:"uno";align:Text.AlignLeft;font.pixelSize:12} TextFade{id:b;width:200;height:40;text:"dos";font.pixelSize:12} property int ya;property int yb;property int xb;Timer{interval:60;running:true;onTriggered:{r.ya=r.py(a);r.yb=r.py(b);r.xb=r.px(b);a.text="dos";b.text="sod"}} Timer{interval:450;running:true;onTriggered:if(Math.abs(a.baselineOffset-r.py(a))>1||r.py(a)!==r.ya||r.py(b)!==r.yb||Math.abs(r.px(b)-r.xb)>2||r.px(a)!==0)console.log("BAILA",r.ya,r.py(a),r.yb,r.py(b),r.xb,r.px(b),r.px(a))}}', root)
+barra-app|UiState.frontApp="org.xfce.mousepad";UiState.spotlightOpen=true;root.settleFront();if(UiState.frontApp!=="org.xfce.mousepad")console.log("BAILA la barra cambia de app al abrir Spotlight");UiState.spotlightOpen=false;root.settleFront();if(UiState.frontApp!=="org.xfce.mousepad")console.log("BAILA la barra parpadea al cerrar Spotlight")
+dock-terminal|const e=dockGG.entries([{appId:"bc-terminal"},{appId:"foot"},{appId:"mousepad"}]).map(x=>x.key);if(e.indexOf("app:mousepad")<0||e.some(k=>/foot|bc-terminal/.test(k))||!dockGG.isRunning("terminal",["bc-terminal"])||!dockGG.isRunning("terminal",["foot"]))console.log("BAILA el Dock y la Terminal:",e)
+barra-teclas|const pop=popLoader.item,menu=Array.from(pop.children).find(c=>c.glide===true),b=(q,...x)=>console.log("BAILA el teclado en la barra:",q,...x);UiState.frontApp="org.xfce.mousepad";UiState.openMenu("system",0);if(!root.menuKeys)b("un menú abierto no pide el teclado");bar.item.side(1);if(UiState.menu!=="app")b("→",UiState.menu);bar.item.side(-1);bar.item.side(-1);if(UiState.menu.indexOf("m")!==0)b("←",UiState.menu);bar.item.side(1);if(UiState.menu!=="system")b("→ al final",UiState.menu);menu.press({key:Qt.Key_Down,text:"",modifiers:0});if(menu.current<0)b("↓");const o=[];UiState.panelKeys=true;UiState.whenBack(()=>o.push(1));if(o.length)b("teclas antes de devolver el foco");UiState.panelKeys=false;if(o.length!==1)b("teclas perdidas");Qt.createQmlObject('import QtQuick;import BCShell;Item{id:r;signal ver();Timer{interval:200;running:true;onTriggered:r.ver()}}',root).ver.connect(()=>{if(!pop.focus)b("el foco no llega al menú")})
 iconos|Qt.createQmlObject('import QtQuick;import BCShell;Item{width:60;height:30;Icon{id:a;size:20;name:"list-add-symbolic"} Icon{id:b;x:30;size:20;name:"accessories-notes"} Timer{interval:250;running:true;onTriggered:{a.name="";b.name=""}} Timer{interval:400;running:true;onTriggered:{a.name="edit-find-symbolic";b.name="application-pdf"}}}', root)
 J
 # «mission-fondo»: el gesto no empieza hasta tener las miniaturas y el fondo desenfocado
+# «barra-app»: con el teclado en el panel (Spotlight…), la barra sigue con la app de delante
+# «barra-teclas»: un menú de la barra se queda con el teclado, ← → pasan a los de al lado, y lo que pulse en la app espera a que lo recupere
+# «dock-terminal»: la de BC o una de respaldo, es la misma app: un icono y su punto
 # «iconos»: uno que se queda sin nombre no pide un dibujo que no existe
 # «altura»: un texto que cambia dentro de una caja más alta que él se queda a su altura
 # «calidad»: al bajar la calidad sola, el vidrio que se ve no encoge antes de tener su imagen nueva
@@ -63,9 +71,9 @@ G="$(dirname "$1")/bc-greeter"; if [ -x "$G" ]; then
   timeout 40 "$G" --check --size 1280x800 --lang es_ES --screenshot "$T/login.png" >"$T/login.log" 2>&1; r=$?
   if [ $r != 0 ] || [ ! -s "$T/login.png" ] || grep -E "$MAL" "$T/login.log"; then echo "FALLA inicio de sesión ($r)"; head -8 "$T/login.log"; FALLO=1; fi
 fi
-{ while IFS='|' read -r n d o; do printf '%s\0%s\0\0%s\0' "$n" "$d" "$o"; done <"$T/apps"; while IFS='|' read -r n j; do printf 'panel-%s\0\0%s\0--panel\0' "$n" "$j"; done <"$T/panel"; } |
+{ while IFS='|' read -r n d o x; do printf '%s\0%s\0%s\0%s\0' "$n" "$d" "$x" "$o"; done <"$T/apps"; while IFS='|' read -r n j; do printf 'panel-%s\0\0%s\0--panel\0' "$n" "$j"; done <"$T/panel"; } |
 xargs -0 -P4 -n4 sh -c 'n=$0; d=$1; j=$2; mkdir -p "$T/r-$n"; chmod 700 "$T/r-$n"; export XDG_RUNTIME_DIR="$T/r-$n"
-  [ -n "$d" ] && export BC_DEMO="$d"; case "$3" in --app*) j=$BLANCO; export BC_SHOT_DELAY=1200;; esac; [ -n "$j" ] && export BC_BURST=x:4 BC_BURST_MS=150 BC_BURST_JS="$j"
+  [ -n "$d" ] && export BC_DEMO="$d"; case "$3" in --app*) j="$BLANCO;$j"; export BC_SHOT_DELAY=1200;; esac; [ -n "$j" ] && export BC_BURST=x:4 BC_BURST_MS=150 BC_BURST_JS="$j"
   timeout 40 "$T/bc-shell" $3 --lang es_ES --screenshot "$T/$n.png" >"$T/$n.log" 2>&1
   r=0; { [ -s "$T/$n.png" ] || [ -n "$(ls "$T/$n"* | grep -v log)" ]; } || r=1; grep -E "$MAL" "$T/$n.log" >"$T/$n.mal" && r=1
   [ $r = 0 ] && exit 0; echo "FALLA $n"; sort "$T/$n.mal" | uniq -c | head -8; exit 1'

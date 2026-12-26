@@ -16,7 +16,7 @@ disponible en el login como **«BC clásico»**.
 - **Marco de las apps Qt (`shell/esquinas/bc-decoracion.cpp`):** complemento de decoración de Qt Wayland. El contenido es un rectángulo de la app, así que la curva de abajo cabe en una franja de 11 px del color de la ventana. API privada: `bc-session` lo activa solo con la misma versión menor de Qt (`/usr/lib/bc/qt-decoracion`). sway no atiende `set_minimized`/`set_maximized`: el semáforo de las apps Qt y GTK 3 llama a `bc-ctl minimize|zoom`. `Sway.fresh(cb)` pide la posición real de las ventanas antes de usarla (sway no avisa al arrastrarlas).
 - **`build/vbox-parche.sh`:** adapta `vboxsf` de Oracle al kernel 7.4 (`mnt_idmap` «const», sin `PageWriteback`). Comprobado compilando en cruzado contra `linux-aarch64-headers` 7.4-3.
 - **Fluidez por software (V6):** `ScreenClock` (`renderengine.cpp`) es el reloj de animaciones de Qt cuando dibuja la CPU: sigue los Hz del monitor y baja a la mitad (nunca de 60) si el equipo no llega. El fondo de Mission Control es una imagen sin transparencia y su fundido acaba a la mitad del gesto. Los `MouseArea` de una tarjeta con `DragHandler` van los primeros, nunca con `z: -1`: el gesto se queda el clic.
-- **Compositor**: sway (sin cambios). swayfx opcional con GPU (`bc.gpu=1`): radio 20, desenfoque real de capas.
+- **Compositor** (al principio; ahora, ver «Ventanas y menús de cualquier programa»): sway. swayfx opcional con GPU (`bc.gpu=1`): radio 20, desenfoque real de capas.
 - **BC Shell** (`shell/`): un proceso «panel» con superficies wlr-layer-shell y apps BC (`bc-shell --app …`).
   - Fondo (capa background): `Wallpaper` (solo pruebas), `DesktopIcons`, `DesktopWidgets`.
   - Barra de menús (`MenuBar.qml`), Dock (`DockGG.qml`), semáforos de ventanas externas (`WindowChrome.qml`).
@@ -410,6 +410,23 @@ el modo de una salida virtual).
 - **Medida (2026-12-25, 50 guiones):** de 214 golpes a 19, y un 99 % menos de fuerza; los que quedan son datos en vivo, el cursor, tonos del vidrio o cambios de menos de 10 niveles sobre 255 (comprobado con los fotogramas exactos en la barra lateral de Archivos). Tabla en el README.
 - **Pruebas:** `qml_qt_nuevo` caza esas trampas en el código; `apps_abren` abre 120 pantallas (apps, páginas de Ajustes, paneles y estados) y falla con cualquier error de QML o si una queda en blanco; `build-repo.sh` la repite con el Qt de Arch antes de publicar.
 
+## Ventanas y menús de cualquier programa (2026-12-26)
+
+- **Compositor propio** (`build/bc-sway`, se instala en `/opt/bc-sway`): sway 1.12 con su wlroots 0.20 dentro y dos parches (`sway.patch`, `wlroots.patch`; `exporta.sh` los rehace). Pone a toda ventana que no traiga barra una de 33 px con semáforo, y a todas las cuatro esquinas redondas y la sombra; anima abrir, cerrar, ampliar, encajar, ocultar y cambiar de escritorio. Sin gráfica usa pixman; con ella, OpenGL ES.
+- **Orden de `bc-session`** en el modo sway: BC sway con OpenGL (si hay gráfica de verdad), swayfx, BC sway por software y, al final, el sway de Arch. En Hyprland no hay barra propia todavía: solo esquinas y sombra.
+- **Menús** (`src/globalmenu`): GTK 3 los manda con `appmenu-gtk-module` y los atajos con `bc-esquinas`; Qt, por `com.canonical.AppMenu.Registrar`; GTK 4, por `org.gtk.Actions`; Firefox, por sí solo. Chromium, Electron y las apps de ArtCraft no los publican en Wayland: salen los nuestros, que mandan órdenes de ventana y teclas de verdad.
+- **Teclado en los menús:** con un menú abierto la capa pide el teclado en exclusiva; el compositor no apaga entretanto la ventana de delante (capa `bc-popups`). Lo que un menú manda a la app espera a que la app recupere el teclado (`UiState.whenBack`); si no, las teclas acababan en el panel.
+- **GTK 3** (`shell/esquinas/bc-esquinas.c`): las ventanas con barra propia (Mousepad) llevan la misma que pone el compositor: 33 px, círculos de 14 px cada 23 y los mismos colores. Sigue el cambio entre claro y oscuro en caliente. La prueba `barra_gtk` la mide.
+- **Pruebas:** `build/bc-sway/prueba.py` abre una ventana de verdad y mira los píxeles (barra, semáforo, esquinas, hueco al redimensionar, foco con un menú abierto) y le da órdenes al azar; si falla, el paquete no se publica. En el panel, `barra-teclas` de `abren.sh`; en la sesión, `sesion.sh`.
+- **Comprobado** sin aceleración (QEMU o el compositor sin pantalla): foot, Mousepad, Firefox, Chromium, Electron, Calculadora de GNOME y las cuatro de ArtCraft. **Sin comprobar:** gráfica real y ARM64.
+
+## Apps de ArtCraft (2026-12-26)
+
+- WordCraft, GridCraft, PdfCraft y LightCraft (MIT o Apache-2.0) son los paquetes de su autor sin tocar un byte: su licencia de marca lo pide. Versión y suma, en `build/repo/externos.txt`; para subir de versión, `externos.sh --nueva`.
+- No caben en la ISO de x86_64 (GitHub limita cada archivo a 2 GiB): `bc-apps-serie` las instala desde [bc] con el primer internet, y también `bc-actualizar`. Quien quite una no la vuelve a recibir.
+- `GRIDCRAFT_SYSTEM_TITLEBAR=1` evita que GridCraft dibuje unos botones propios además de los nuestros.
+- Comprobado en QEMU: abrir `.docx`, `.xlsx`, `.csv` y `.pdf` desde el escritorio. Limitación suya: en Wayland no aceptan archivos arrastrados a la ventana.
+
 ## Qt nuevo de Arch (2026-12-24)
 
 Aquí y en la CI se compila con Qt 6.4–6.8; los paquetes, con el de Arch (6.11 o 6.12), que es más estricto. Dos fallos de ese tipo dejaron sin publicar [bc] desde c3d6097: un `id: gc` (tapa un global de JavaScript) y un `append({…})` ambiguo. La prueba `qml_qt_nuevo` caza los primeros; antes de subir algo grande, compilar también con Qt 6.12. En la carpeta de compilación de 6.12 el panel no carga (el `qt.conf` que escribe CMake pone dos veces el módulo): hay que probar lo instalado.
@@ -423,7 +440,8 @@ Aquí y en la CI se compila con Qt 6.4–6.8; los paquetes, con el de Arch (6.11
 - **Disco:** ext4, btrfs, xfs o f2fs tal como estén; los demás hay que borrarlos (udisks, con aviso en rojo, nombre y tamaño). Solo se ofrecen discos externos.
 - **Recuperar** (`src/backup`): primero se copia entero al lado y después se cambia; lo de ahora va a la papelera, o se conservan los dos.
 - **App:** nueve tarjetas que se reciclan (cada una se queda con su copia mientras se ve), con las vecinas ya leídas; por eso no hay saltos al avanzar.
-- Comprobado: ext4 real de 60 MB (lleno, sin sitio, limpieza por antigüedad) y de 1,5 GB (progreso, parar, seguir y batería), 8 pruebas en `tst_copias` y borrado de disco contra un udisks simulado. Sin comprobar: un disco USB físico. Pendiente: cifrar el disco de copias.
+- Comprobado: ext4 real de 60 MB (lleno, sin sitio, limpieza por antigüedad) y de 1,5 GB (progreso, parar, seguir y batería), 8 pruebas en `tst_copias` y borrado de disco contra un udisks simulado. Sin comprobar: un disco USB físico.
+- **Cifrado (2026-12-26):** opcional al preparar el disco: LUKS2 hecho por udisks. `copias.conf` guarda el UUID del volumen (`DISCO`) y el del cifrado (`CIFRADO`). La contraseña va al llavero, y con ella se abre solo al conectarlo; sin ella, sale en Archivos con un candado. Comprobado en QEMU con un USB emulado: preparar y copiar. Falta volver a conectarlo sin que pida la contraseña de administrador.
 
 ## Fotos (2026-12-24)
 

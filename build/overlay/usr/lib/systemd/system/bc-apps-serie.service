@@ -1,0 +1,12 @@
+[Unit]
+Description=BC OS — apps de serie (WordCraft, GridCraft, PdfCraft y LightCraft)
+# Solo hasta que estén puestas, y nunca en la ISO live
+ConditionPathExists=!/var/lib/bc/apps-serie.listas
+ConditionKernelCommandLine=!archisobasedir
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/bc/bc-apps-serie --avisar
+Nice=10
+IOSchedulingClass=idle
+TimeoutStopSec=5min

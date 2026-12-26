@@ -48,7 +48,7 @@ Window {
     // veía a tirones y más lento.
     readonly property bool compositorAnimates: typeof Quick !== "undefined" && Quick.realBlur
     onClosing: (c) => { c.accepted = false; win.closeRequested() }
-    onCloseRequested: { if (!canClose) { Sounds.play("error"); return } if (beforeClose && !beforeClose()) return; if (Theme.reducedMotion || win.compositorAnimates) bye(); else closeAnim.start() }
+    onCloseRequested: { if (!canClose) { Sounds.play("error"); return } if (beforeClose && !beforeClose()) return; if (quits) AppActions.leave(); if (Theme.reducedMotion || win.compositorAnimates) bye(); else closeAnim.start() }
     ParallelAnimation {
         id: closeAnim
         NumberAnimation { target: frame; property: "scale"; to: !Render.scaleAnimations ? 1 : (Theme.gg ? 0.92 : 0.94); duration: Theme.gg ? Theme.durWindowClose : 140; easing: Theme.springSmooth }
@@ -60,7 +60,7 @@ Window {
     property int _lastVis: Window.Windowed
     onVisibilityChanged: (v) => {
         const big = v === Window.FullScreen || v === Window.Maximized, wasBig = _lastVis === Window.FullScreen || _lastVis === Window.Maximized
-        if (big !== wasBig && !Theme.reducedMotion && !win.compositorAnimates && frame.opacity > 0.5 && !closeAnim.running) expandAnim.restart()
+        if (big !== wasBig && !Theme.reducedMotion && !win.compositorAnimates && !WindowControl.smooth && frame.opacity > 0.5 && !closeAnim.running) expandAnim.restart()
         _lastVis = v
     }
     ParallelAnimation {
@@ -91,7 +91,7 @@ Window {
         if (!ok) minAnim.restart()
     }
     onActiveChanged: if (active) Quick.refreshWindowPos()
-    onWidthChanged: { if (sized.ready) { resizing = true; sized.restart() } Quick.refreshWindowPos() }
+    onWidthChanged: { zoomArrived(); if (sized.ready) { resizing = true; sized.restart() } Quick.refreshWindowPos() }
     onHeightChanged: { if (sized.ready) { resizing = true; sized.restart() } Quick.refreshWindowPos() }
     // Mientras se arrastra un borde, las imágenes hechas a medida (portadas, degradados, banderolas) se estiran y solo se
     // vuelven a generar al parar: rehacerlas en cada paso era lo que hacía ir a tirones en Música, la Tienda y Ajustes
@@ -124,17 +124,23 @@ Window {
         const s = win.screen, bar = Math.round(30 * Math.max(0.7, Math.min(2.0, (s ? s.height : 1080) / 1080)))
         if (zoomBack) {
             const b = zoomBack; zoomBack = null
-            zoomed = false
+            setZoomed(false)
             WindowControl.setGeometry(b.x, b.y, b.w, b.h)
-            if (!Theme.reducedMotion) expandAnim.restart()
+            if (!Theme.reducedMotion && !WindowControl.smooth) expandAnim.restart()
         } else {
             zoomBack = { x: Quick.windowPos.x, y: Quick.windowPos.y, w: win.width, h: win.height }
             // Sin sombra mientras está ampliada: el marco ocupa justo la pantalla bajo la barra de menús
-            zoomed = true
+            setZoomed(true)
             WindowControl.setGeometry(0, bar, s ? s.width : 1280, (s ? s.height : 800) - bar)
-            if (!Theme.reducedMotion) expandAnim.restart()
+            if (!Theme.reducedMotion && !WindowControl.smooth) expandAnim.restart()
         }
     }
+    // Con el sway de BC el margen de la sombra se quita o se pone al llegar el tamaño nuevo: si no, la ventana daba un
+    // respingo de 32 px dentro de su tamaño de antes
+    property var zoomNext: null
+    function setZoomed(on) { if (WindowControl.smooth) { zoomNext = on; zoomLate.restart() } else zoomed = on }
+    function zoomArrived() { if (zoomNext !== null) { zoomed = zoomNext; zoomNext = null; zoomLate.stop() } }
+    Timer { id: zoomLate; interval: 700; onTriggered: win.zoomArrived() }
     // Lo opaco de la ventana (sin sombra ni esquinas): el compositor se ahorra mezclarla y dibujar lo que tapa, en cada fotograma
     readonly property rect solid: frame.opacity === 1 && frame.scale === 1 && frame.color.a === 1 && win.visible && !win.compositorAnimates && frame.width > 200
                                   ? Qt.rect(win.sh + 1, win.sh + 1, frame.width - 2, frame.height - 2) : Qt.rect(0, 0, 0, 0)

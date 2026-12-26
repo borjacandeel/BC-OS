@@ -39,6 +39,8 @@ public:
     Q_INVOKABLE void demo(const QString &state);                   // capturas
 
     static bool isFingerPrompt(const QString &text);               // texto de pam_fprintd (en inglés o español)
+    static QString wording(const QString &action, const QString &message, const QMap<QString, QString> &details);
+    static QString asker(const QByteArray &comm, const QByteArray &cmdline);     // qué programa lo pide
     static QString unescape(const QByteArray &line);               // deshace g_strescape
 public slots:
     void BeginAuthentication(const QString &action, const QString &message, const QString &icon, const QMap<QString, QString> &details,

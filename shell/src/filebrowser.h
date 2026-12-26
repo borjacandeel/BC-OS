@@ -101,6 +101,7 @@ public:
     Q_INVOKABLE void reload() { load(m_path); }
     // Golden Gate (Archivos como Finder): etiquetas de color (atributo extendido user.xdg.tags, estándar de freedesktop),
     // filtro por etiqueta y vista rápida de texto.
+    Q_INVOKABLE bool tagFile(const QString &path, const QString &color);
     Q_INVOKABLE bool setTag(int row, const QString &color);      // color vacío = quitar etiquetas
     Q_INVOKABLE void setTagFilter(const QString &color);
     Q_INVOKABLE QString textPreview(const QString &path, int maxBytes = 20000) const;

@@ -2,6 +2,25 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="es_ES" sourcelanguage="es_ES">
 <context>
+    <name>AboutApp</name>
+    <message>
+        <source>BC OS %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Versión %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Licencia: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Más información…</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>AccountSheet</name>
     <message>
         <source>Añadir una cuenta</source>
@@ -1503,6 +1522,58 @@
         <source>Empezar a dictar</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Limpiar la pantalla</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Abrir…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reproducción</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reproducir o pausar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Avanzar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Retroceder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Guardar página…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cerrar pestaña</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recargar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Historial</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Marcadores</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir a marcadores</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Guardar como…</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AskSheet</name>
@@ -2051,6 +2122,30 @@
         <source>Permitir</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Archivos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ajustes del Sistema</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fotos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copias de seguridad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Monitor de Actividad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Backup</name>
@@ -2216,6 +2311,14 @@
     </message>
     <message>
         <source>No se ha podido recuperar todo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · cifrado: ábrelo para usarlo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disco cifrado «%1»</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4513,6 +4616,37 @@
     </message>
 </context>
 <context>
+    <name>DiskSheet</name>
+    <message>
+        <source>«%1» está cifrado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Abrir</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Escribe la contraseña del disco para ver lo que lleva dentro.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contraseña</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No es esa. Prueba otra vez.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Abriendo…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recordar en el llavero</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>Dock</name>
     <message>
         <source>Lanzador</source>
@@ -5518,6 +5652,18 @@
     </message>
     <message>
         <source>Versiones anteriores…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buscando en Inicio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Escribe dos letras o más</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Se busca en los nombres de todo lo que hay en Inicio.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -7693,6 +7839,10 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <source>Reproducir</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Sin resultados</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>NameSheet</name>
@@ -9455,6 +9605,22 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Se necesita autorización para instalar programas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hace falta tu permiso para hacer este cambio.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hace falta tu permiso para abrir el disco «%1».</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hace falta tu permiso para expulsar el disco «%1».</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hace falta tu permiso para hacer cambios en el disco «%1».</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -12579,6 +12745,38 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <source>%1 · %2 hilos</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>«%1» está cifrado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No es esa. Prueba otra vez.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Abrir</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cifrar las copias</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ocho letras o más</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Repítela</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Las dos contraseñas no son iguales.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sin ella nadie podrá abrir las copias, tampoco tú: guárdala bien. En este equipo se queda en el llavero y no hay que volver a escribirla.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Spotlight</name>
@@ -13166,6 +13364,22 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Algún programa la está usando. Cierra sus archivos y vuelve a intentarlo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>«%1» está cifrado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ábrelo en Archivos para escribir su contraseña.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disco cifrado «%1»</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disco de %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

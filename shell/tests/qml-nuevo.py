@@ -61,6 +61,11 @@ for f in sorted((S / 'qml').glob('*.qml')):
     # A escala 0, el dibujo por software deja una mota de 1 px: hay que esconderlo («visible: scale > 0») o fundirlo
     for m in re.finditer(r'\bscale: [^;\n{}]*\? *(?:0|[^:;\n{}]+: *0)(?![.\d])', s):
         if not re.search(r'visible:[^;\n]*(?:scale|opacity)|\bopacity:', bloque(s, m.start())): mal.append(f'{f.name}:{linea(m.start())}: llega a escala 0 sin esconderse: añadir «visible: scale > 0»')
+    # Keyed con «linger»: la fila que se va espera a plegarse; si el delegado no recibe «out», desaparece de golpe
+    for m in re.finditer(r'\bKeyed\s*\{([^{}]*\blinger:[^{}]*)\}', s):
+        o = re.search(r'\bid:\s*(\w+)', m[1])
+        for u in re.finditer(r'\bmodel:[^\n;]*\b' + o[1] + r'\.model\b', s) if o else ():
+            if not re.search(r'required (?:property bool )?out\b', s[u.end():u.end() + 1500]): mal.append(f'{f.name}:{linea(u.start())}: {o[1]} espera a que la fila se pliegue y la fila no recibe «out»')
     # Lo que un Swap cambia a su tiempo no puede estar atado a lo nuevo: cambiaría de golpe, antes de apagarse
     for m in re.finditer(r'\bSwap \{', s):
         d, i = 1, m.end()

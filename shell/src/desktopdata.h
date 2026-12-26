@@ -64,6 +64,7 @@ class QuickTools : public QObject {
     Q_PROPERTY(QVariantMap media READ media NOTIFY mediaChanged)               // {title, artist, playing, available}
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
     Q_PROPERTY(QVariantList fileResults READ fileResults NOTIFY filesChanged)
+    Q_PROPERTY(QString fileQuery READ fileQuery NOTIFY filesChanged)      // lo último que se ha terminado de buscar
     Q_PROPERTY(QStringList displayModes READ displayModes NOTIFY displayModesChanged)
     Q_PROPERTY(QStringList refreshRates READ refreshRates NOTIFY displayModesChanged)
     // Posición de la ventana de esta app en la pantalla (para el cristal de las barras laterales); se sigue con sway
@@ -88,6 +89,7 @@ public:
     QVariantList btDevices() const { return m_bt; }
     QVariantMap media() const { return m_media; }
     QVariantList fileResults() const { return m_files; }
+    QString fileQuery() const { return m_fileQuery; }
     QStringList displayModes() const { return m_modes; }
     QStringList refreshRates() const { return m_rates; }
     QPoint windowPos() const { return m_winPos; }
@@ -108,7 +110,7 @@ public:
     Q_INVOKABLE void refreshMedia();
     Q_INVOKABLE void mediaCommand(const QString &cmd);     // play-pause, next, previous
     // Spotlight: archivos de la carpeta personal cuyo nombre contiene el texto (asíncrono → fileResults)
-    Q_INVOKABLE void searchFiles(const QString &text);
+    Q_INVOKABLE void searchFiles(const QString &text, bool fresh = false);     // fresh: ha cambiado algo, se mira el disco antes de contestar
     Q_INVOKABLE void warmFiles();                              // pone el índice al día (al abrir Spotlight)
     ~QuickTools() override;
     Q_INVOKABLE static QString calculate(const QString &expr);   // «2+2*3» → «8»; vacío si no es una operación
@@ -246,7 +248,7 @@ private:
     bool m_ipcBusy = false;
     void handleTree(const QByteArray &json);
     void pollWindow();
-    int m_searchSeq = 0;
+    int m_searchSeq = 0; QString m_fileQuery;
     bool m_remote = false;
     struct FileSearch; std::unique_ptr<FileSearch> m_search;
     QVariantMap m_media;

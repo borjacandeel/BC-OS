@@ -164,7 +164,7 @@ Item {
                             width: Math.max(px(6), modelData.rectW * u); height: Math.max(px(4), modelData.rectH * u)
                             radius: px(3); color: Theme.windowBg; border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.18)
                             FadeImage {
-                                readonly property var info: Apps.infoFor(parent.modelData.appId)
+                                readonly property var info: { Apps.count; return Apps.infoFor(parent.modelData.appId) }
                                 anchors.centerIn: parent; width: Math.min(px(18), parent.height * 0.7); height: width
                                 smooth: true; mipmap: true; sourceSize: Qt.size(64, 64)
                                 source: Theme.app(info.iconPath || ":/BCShell/apps/application-default.svg")
@@ -303,7 +303,7 @@ Item {
             }
             // Icono de la app bajo cada ventana, como Mission Control de macOS
             Image {
-                readonly property var info: Apps.infoFor(modelData.appId)
+                readonly property var info: { Apps.count; return Apps.infoFor(modelData.appId) }
                 readonly property string fallback: ":/BCShell/apps/application-default.svg"
                 anchors.horizontalCenter: parent.horizontalCenter; anchors.verticalCenter: parent.bottom
                 width: px(44); height: width; opacity: mc.t; visible: wd.front && mc.t > 0.05 && status === Image.Ready

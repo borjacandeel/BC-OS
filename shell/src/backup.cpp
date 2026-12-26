@@ -1,6 +1,7 @@
 #include "backup.h"
 #include "filebrowser.h"
 #include "bclocale.h"
+#include "keychain.h"
 #include "proc.h"
 #include "volumes.h"
 #include <QDir>
@@ -18,7 +19,7 @@
 #include <signal.h>
 
 static const QString kRoot = QStringLiteral("Copias de BC OS"), kInside = QStringLiteral("Carpeta personal");
-static const QString kBlock = QStringLiteral("org.freedesktop.UDisks2.Block"), kFs = QStringLiteral("org.freedesktop.UDisks2.Filesystem"),
+static const QString kBlock = QStringLiteral("org.freedesktop.UDisks2.Block"), kFs = QStringLiteral("org.freedesktop.UDisks2.Filesystem"), kCrypt = QStringLiteral("org.freedesktop.UDisks2.Encrypted"),
                      kDrive = QStringLiteral("org.freedesktop.UDisks2.Drive"), kPart = QStringLiteral("org.freedesktop.UDisks2.Partition"),
                      kTable = QStringLiteral("org.freedesktop.UDisks2.PartitionTable");
 static const QRegularExpression &idRe() { static const QRegularExpression re("^\\d{4}-\\d\\d-\\d\\d \\d\\d\\.\\d\\d\\.\\d\\d$"); return re; }
@@ -39,17 +40,17 @@ QString Backup::statePath() const { return stateDir() + "/copias.json"; }
 
 // ---- Ajustes y estado ------------------------------------------------------------------------------------------
 void Backup::readConf() {
-    QString uuid, name, machine, every = "hora"; bool bat = false; QStringList ex;
+    QString uuid, name, crypt, machine, every = "hora"; bool bat = false; QStringList ex;
     QFile f(confPath());
     if (f.open(QIODevice::ReadOnly))
         for (const QByteArray &raw : f.readAll().split('\n')) {
             const QString l = QString::fromUtf8(raw); const int i = l.indexOf('='); if (i < 0) continue;
             const QString k = l.left(i), v = l.mid(i + 1);
-            if (k == "DISCO") uuid = v; else if (k == "NOMBRE") name = v; else if (k == "EQUIPO") machine = v; else if (k == "CADA") every = v;
+            if (k == "DISCO") uuid = v; else if (k == "NOMBRE") name = v; else if (k == "CIFRADO") crypt = v; else if (k == "EQUIPO") machine = v; else if (k == "CADA") every = v;
             else if (k == "BATERIA") bat = v == "si"; else if (k == "EXCLUIR" && !v.isEmpty()) ex << v;
         }
-    if (uuid == m_uuid && name == m_name && machine == m_machine && every == m_every && bat == m_battery && ex == m_excluded) return;
-    m_uuid = uuid; m_name = name; m_machine = machine; m_every = every; m_battery = bat; m_excluded = ex;
+    if (uuid == m_uuid && name == m_name && crypt == m_crypt && machine == m_machine && every == m_every && bat == m_battery && ex == m_excluded) return;
+    m_uuid = uuid; m_name = name; m_crypt = crypt; m_machine = machine; m_every = every; m_battery = bat; m_excluded = ex;
     emit changed();
 }
 void Backup::writeConf() {
@@ -60,7 +61,7 @@ void Backup::writeConf() {
         if (f.open(QIODevice::WriteOnly)) {
             // Un salto de línea en un nombre no puede colar otra opción
             const auto line = [&](const char *k, QString v) { f.write(k); f.write("="); f.write(v.remove('\n').remove('\r').toUtf8()); f.write("\n"); };
-            line("DISCO", m_uuid); line("NOMBRE", m_name); line("EQUIPO", m_machine); line("CADA", m_every); line("BATERIA", m_battery ? "si" : "no");
+            line("DISCO", m_uuid); line("NOMBRE", m_name); if (!m_crypt.isEmpty()) line("CIFRADO", m_crypt); line("EQUIPO", m_machine); line("CADA", m_every); line("BATERIA", m_battery ? "si" : "no");
             for (const QString &e : m_excluded) line("EXCLUIR", e);
             f.commit();
         }
@@ -179,6 +180,10 @@ void Backup::setWatching(bool on) {
     // En la vuelta siguiente: quien lo pone (un Binding de Ajustes) depende también de lo que esto cambia
     QMetaObject::invokeMethod(this, [this] { emit changed(); if (m_watchDisks) { mirror(); scanDisks(); } }, Qt::QueuedConnection);
 }
+static QString driveName(const QVariantMap &d) {      // muchos discos repiten la marca en el modelo («Samsung» «Samsung T7»)
+    const QString brand = d.value("Vendor").toString().trimmed(), model = d.value("Model").toString().trimmed();
+    return model.startsWith(brand, Qt::CaseInsensitive) ? model : (brand + ' ' + model).trimmed();
+}
 QVariantList Backup::candidates(const DbusObjects &o) {
     QVariantList out;
     const QVariantList seen = Volumes::read(o, {});                       // las unidades externas con formato, con su nombre
@@ -197,7 +202,7 @@ QVariantList Backup::candidates(const DbusObjects &o) {
         const QVariantMap d = o.value(QDBusObjectPath(drive)).value(kDrive);
         if (d.isEmpty() || d.value("Optical").toBool() || b.value("Size").toULongLong() < 1000000000ULL) continue;
         if (!d.value("Removable").toBool() && d.value("ConnectionBus").toString() != "usb" && d.value("ConnectionBus").toString() != "ieee1394") continue;
-        out << QVariantMap{{"id", it.key().path()}, {"name", (d.value("Vendor").toString() + " " + d.value("Model").toString()).trimmed()}, {"size", double(b.value("Size").toULongLong())}, {"mounted", false}, {"ready", false}, {"type", ""}, {"uuid", ""}, {"drive", drive}, {"kind", "usb"}};
+        out << QVariantMap{{"id", it.key().path()}, {"name", driveName(d)}, {"size", double(b.value("Size").toULongLong())}, {"mounted", false}, {"ready", false}, {"type", ""}, {"uuid", ""}, {"drive", drive}, {"kind", "usb"}};
     }
     return out;
 }
@@ -209,13 +214,21 @@ void Backup::scanDisks() {
         m["sizeText"] = size; const QString p = m.value("path").toString();
         if (m.value("ready").toBool() && !p.isEmpty() && !QFileInfo(p).isWritable() && !QFileInfo::exists(p + '/' + kRoot)) m["ready"] = false;
         const bool old = !p.isEmpty() && QFileInfo::exists(p + '/' + kRoot);
-        m["note"] = old ? tr("%1 · ya tiene copias de BC OS").arg(size) : m.value("ready").toBool() ? size : tr("%1 · hay que borrarlo para usarlo").arg(size);
+        if (m.value("locked").toBool()) m["note"] = tr("%1 · cifrado: ábrelo para usarlo").arg(size);
+        else m["note"] = old ? tr("%1 · ya tiene copias de BC OS").arg(size) : m.value("ready").toBool() ? size : tr("%1 · hay que borrarlo para usarlo").arg(size);
         v = m;
+    }
+    // El que se está preparando se queda como estaba: por dentro pasa por vacío, cerrado y abierto, y su fila iba y venía
+    if (!m_preparing.isEmpty()) for (int at = 0; at < m_disks.size(); ++at) {
+        const QVariantMap keep = m_disks[at].toMap(); if (keep.value("id") != m_preparing) continue;
+        const QString disk = keep.value("crypt").toString().isEmpty() ? m_preparing : keep.value("crypt").toString();
+        l.removeIf([&](const QVariant &v) { const QVariantMap m = v.toMap(); return m.value("id") == m_preparing || m.value("id") == disk || m.value("crypt") == disk; });
+        l.insert(qMin(at, int(l.size())), keep); break;
     }
     if (l != m_disks) { m_disks = l; emit disksChanged(); }
 }
-void Backup::setFs(const QString &uuid, const QString &name) {
-    m_uuid = uuid; m_name = name;
+void Backup::setFs(const QString &uuid, const QString &name, const QString &crypt) {
+    m_uuid = uuid; m_name = name; m_crypt = crypt;
     if (m_machine.isEmpty()) m_machine = QSysInfo::machineHostName().section('.', 0, 0);
     if (m_machine.isEmpty()) m_machine = "BC OS";
     m_machine.replace('/', '-');
@@ -228,42 +241,57 @@ void Backup::use(const QString &id) {
     for (const QVariant &v : std::as_const(m_disks)) {
         const QVariantMap m = v.toMap(); if (m.value("id") != id || !m.value("ready").toBool()) continue;
         m_error.clear(); emit disksChanged();
-        const QString uuid = m.value("uuid").toString(), name = m.value("name").toString();
-        const auto go = [this, uuid, name] { setFs(uuid, name); QTimer::singleShot(600, this, [this] { locate(); start(); }); };
+        const QString uuid = m.value("uuid").toString(), name = m.value("name").toString(), crypt = m.value("cryptUuid").toString();
+        const auto go = [this, uuid, name, crypt] { setFs(uuid, name, crypt); QTimer::singleShot(600, this, [this] { locate(); start(); }); };
         if (m.value("mounted").toBool()) go();
         else mirror()->call(id, kFs, "Mount", {QVariantMap()}, [this, go](bool ok) { if (ok) go(); else { m_error = tr("No se ha podido abrir el disco."); emit disksChanged(); } }, 60000);
         return;
     }
 }
-void Backup::erase(const QString &id) {
+void Backup::erase(const QString &id, const QString &pass) {
     QVariantMap m;
     for (const QVariant &v : std::as_const(m_disks)) if (v.toMap().value("id") == id) m = v.toMap();     // solo uno de los externos que se han enseñado
     if (m.isEmpty() || !m_preparing.isEmpty()) return;
     m_preparing = id; m_error.clear(); emit disksChanged();
-    const auto fail = [this](const QString &e) { m_preparing.clear(); m_error = e; emit disksChanged(); };
-    const auto format = [this, id, fail] {
+    const QString crypt = m.value("crypt").toString(), disk = crypt.isEmpty() ? id : crypt;                  // abierto y cifrado: se borra el disco, no lo de dentro
+    const auto fail = [this](const QString &e) { m_preparing.clear(); m_error = e; scanDisks(); emit disksChanged(); };
+    const auto busy = [fail] { fail(tr("Algún programa está usando el disco. Cierra sus archivos y vuelve a intentarlo.")); };
+    const auto format = [this, disk, pass, fail] {
         const QString label = QStringLiteral("Copias BC OS");       // ext4 admite 16 bytes
         QVariantMap opt{{"label", label}, {"take-ownership", true}, {"update-partition-type", true}};
-        mirror()->call(id, kBlock, "Format", {QStringLiteral("ext4"), opt}, [this, id, label, fail](bool ok) {
+        if (!pass.isEmpty()) { opt["encrypt.passphrase"] = pass; opt["encrypt.type"] = QStringLiteral("luks2"); }
+        mirror()->call(disk, kBlock, "Format", {QStringLiteral("ext4"), opt}, [this, disk, pass, label, fail](bool ok) {
             if (!ok) { fail(tr("No se ha podido borrar el disco. Puede que otro programa lo esté usando.")); return; }
-            mirror()->call(id, kFs, "Mount", {QVariantMap()}, [this, id, label, fail](bool) {       // si ya lo ha montado el panel, da igual
-                m_mirror->fetch();
-                auto *t = new QTimer(this); t->setInterval(400);
-                connect(t, &QTimer::timeout, this, [this, id, label, fail, t, n = 0]() mutable {
-                    const DbusIfaces i = m_mirror->objects().value(QDBusObjectPath(id));
-                    const QString uuid = i.value(kBlock).value("IdUUID").toString();
-                    if (i.value(kBlock).value("IdType").toString() == "ext4" && !uuid.isEmpty()) { t->deleteLater(); m_preparing.clear(); emit disksChanged(); setFs(uuid, label); QTimer::singleShot(600, this, [this] { locate(); start(); }); }
-                    else if (++n > 25) { t->deleteLater(); fail(tr("El disco se ha borrado, pero no se reconoce. Desconéctalo y vuelve a conectarlo.")); }
-                    else m_mirror->fetch();
-                });
-                t->start();
-            }, 60000);
+            m_mirror->fetch();
+            auto *t = new QTimer(this); t->setInterval(400);
+            // El volumen nuevo (el de dentro, si va cifrado) llega con el aviso de cambio; si ya lo ha montado el panel, da igual
+            connect(t, &QTimer::timeout, this, [this, disk, pass, label, fail, t, n = 0, k = 0]() mutable {
+                const DbusObjects &o = m_mirror->objects(); const DbusIfaces outer = o.value(QDBusObjectPath(disk));
+                const QString in = pass.isEmpty() ? disk : outer.value(kCrypt).value("CleartextDevice").value<QDBusObjectPath>().path();
+                const DbusIfaces i = o.value(QDBusObjectPath(in)); const QString uuid = i.value(kBlock).value("IdUUID").toString();
+                if (i.value(kBlock).value("IdType").toString() == "ext4" && !uuid.isEmpty() && (pass.isEmpty() || in != disk)) {
+                    // Montado antes de seguir; si udisks aún no sabe de quién es (recién abierto), se le vuelve a pedir, sin preguntar a nadie
+                    const bool up = !Volumes::mountPoints(i.value(kFs).value("MountPoints")).isEmpty();
+                    if (!up && k < 40) { if (k % 5 == 0) m_mirror->call(in, kFs, "Mount", {QVariantMap{{"auth.no_user_interaction", true}}}, {}, 60000); ++k; m_mirror->fetch(); return; }
+                    t->deleteLater(); m_preparing.clear(); emit disksChanged();
+                    const QString luks = pass.isEmpty() ? QString() : outer.value(kBlock).value("IdUUID").toString();
+                    if (!luks.isEmpty()) Keychain::keep(tr("Disco cifrado «%1»").arg(label), Keychain::account(luks, "disco"), pass);
+                    setFs(uuid, label, luks); QTimer::singleShot(600, this, [this] { scanDisks(); locate(); start(); });
+                } else if (++n > 40) { t->deleteLater(); fail(tr("El disco se ha borrado, pero no se reconoce. Desconéctalo y vuelve a conectarlo.")); }
+                else m_mirror->fetch();
+            });
+            t->start();
         }, 20 * 60000);
     };
-    if (m.value("mounted").toBool()) mirror()->call(id, kFs, "Unmount", {QVariantMap()}, [format, fail](bool ok) { if (ok) format(); else fail(tr("Algún programa está usando el disco. Cierra sus archivos y vuelve a intentarlo.")); }, 120000);
-    else format();
+    // Lo que esté abierto se cierra antes: se desmonta y, si iba cifrado, se le echa la llave
+    const auto lock = [this, crypt, format, busy, open = !m.value("locked").toBool()] {
+        if (crypt.isEmpty() || !open) format();
+        else mirror()->call(crypt, kCrypt, "Lock", {QVariantMap()}, [format, busy](bool ok) { if (ok) format(); else busy(); }, 60000);
+    };
+    if (m.value("mounted").toBool()) mirror()->call(id, kFs, "Unmount", {QVariantMap()}, [lock, busy](bool ok) { if (ok) lock(); else busy(); }, 120000);
+    else lock();
 }
-void Backup::forget() { stop(); m_uuid.clear(); m_name.clear(); m_mount.clear(); m_copies.clear(); m_state.clear(); QFile::remove(statePath()); writeConf(); emit copiesChanged(); }
+void Backup::forget() { stop(); m_uuid.clear(); m_name.clear(); m_crypt.clear(); m_mount.clear(); m_copies.clear(); m_state.clear(); QFile::remove(statePath()); writeConf(); emit copiesChanged(); }
 
 // ---- Mirar las copias ------------------------------------------------------------------------------------------
 void Backup::setSource(int i) { if (i != m_source && i >= 0 && i < m_sources.size()) { m_source = i; loadCopies(); } }

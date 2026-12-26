@@ -83,6 +83,7 @@ QtObject {
     property real menuX: 12
     property bool locked: false
     property string powerAction: ""
+    property string aboutApp: ""         // «Acerca de…» de una app (su app_id)
     property bool forceQuitOpen: false   // «Forzar salida de las aplicaciones»
     property bool emojiOpen: false       // «Emoji y símbolos»
     property bool screenshotOpen: false  // panel de capturas (⌘⇧5)
@@ -94,11 +95,21 @@ QtObject {
     onLockedChanged: if (locked) screensaver = false
     property bool recording: false       // grabación de pantalla en curso (botón ⏹ en la barra)
     readonly property bool popupOpen: !locked && (centerOpen || launcherOpen || startOpen || clipboardOpen || menu !== "" || powerAction !== ""
-                                                  || notifCenterOpen || spotlightOpen || assistantOpen || stackOpen || widgetGalleryOpen || contextItems.length > 0 || tilePop !== null || forceQuitOpen || emojiOpen || screenshotOpen)
+                                                  || notifCenterOpen || spotlightOpen || assistantOpen || stackOpen || widgetGalleryOpen || contextItems.length > 0 || tilePop !== null || forceQuitOpen || aboutApp !== "" || emojiOpen || screenshotOpen)
+    // Lo que necesita el teclado para él solo
+    readonly property bool typing: (centerOpen && centerPanel === "wifi") || (notifCenterOpen && cityEdit) || launcherOpen || clipboardOpen || startOpen || spotlightOpen || assistantOpen || emojiOpen || screenshotOpen || forceQuitOpen || aboutApp !== "" || powerAction !== "" || menuSearch
+    property string frontApp: ""         // la app de la barra de menús (la pone el panel)
+    // Con un menú abierto el teclado lo tiene el panel (lo dice él): lo que haya que pulsar en la app espera a que lo recupere
+    property bool panelKeys: false
+    property var later: []
+    onPanelKeysChanged: if (!panelKeys) flush()
+    readonly property Timer _late: Timer { interval: 800; onTriggered: ui.flush() }      // y si no lo suelta, se hace igual
+    function whenBack(f) { if (!panelKeys) { f(); return } later = later.concat([f]); _late.restart() }
+    function flush() { _late.stop(); const l = later; later = []; for (const f of l) f() }
     readonly property bool dim: launcherOpen || powerAction !== ""
 
     function closePopups() { centerOpen = false; centerPanel = ""; launcherOpen = false; startOpen = false; clipboardOpen = false; menu = ""; powerAction = ""
-                             notifCenterOpen = false; spotlightOpen = false; assistantOpen = false; stackOpen = false; widgetGalleryOpen = false; contextItems = []; tilePop = null; forceQuitOpen = false; emojiOpen = false; screenshotOpen = false }
+                             notifCenterOpen = false; spotlightOpen = false; assistantOpen = false; stackOpen = false; widgetGalleryOpen = false; contextItems = []; tilePop = null; forceQuitOpen = false; aboutApp = ""; emojiOpen = false; screenshotOpen = false }
     function toggleNotifCenter() { if (locked) return; const o = notifCenterOpen; closePopups(); notifCenterOpen = !o }
     function openCenterPanel(name) { if (locked) return; closePopups(); centerOpen = true; centerPanel = name }
     function toggleSpotlight() { if (locked) return; const o = spotlightOpen; closePopups(); spotlightOpen = !o }
@@ -134,6 +145,7 @@ QtObject {
             else if (arg === "assistant") toggleAssistant()
             else if (arg === "clipboard") toggleClipboard()
             else if (arg === "widgetGallery") { closePopups(); widgetGalleryOpen = true }
+            else if (arg.indexOf("aboutApp:") === 0) { closePopups(); aboutApp = arg.substring(9) }
             else if (arg === "forcequit") { closePopups(); forceQuitOpen = true }
             else if (arg === "dictation") { closePopups(); dictationAsked() }
             else if (arg === "emoji") { const o = emojiOpen; closePopups(); emojiOpen = !o }

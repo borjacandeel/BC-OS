@@ -6,7 +6,7 @@ name: Repositorio [bc]
 on:
   push:
     branches: [main]
-    paths: ['shell/**', 'core/**', 'build/overlay/**', 'build/overlay-dotfiles/**', 'build/plymouth/**', 'build/repo/**', 'assets/**', 'build/packages/**', 'build/build-vbox-guest.sh', 'build/vbox-parche.sh']
+    paths: ['shell/**', 'core/**', 'build/overlay/**', 'build/overlay-dotfiles/**', 'build/plymouth/**', 'build/repo/**', 'assets/**', 'build/packages/**', 'build/bc-sway/**', 'build/build-bc-sway.sh', 'build/build-vbox-guest.sh', 'build/vbox-parche.sh']
   workflow_dispatch:
   schedule:
     - cron: '23 */6 * * *'   # solo construye si Arch Linux ARM ha sacado un kernel para el que aún no hay módulos
@@ -76,9 +76,9 @@ jobs:
           gpg --batch --quiet --import "$GITHUB_WORKSPACE/build/repo/bcos-repo.asc"
           for f in *.pkg.tar.zst; do
             [ -f "$f" ] || continue
-            gpg --batch --quiet --verify "$f.sig" "$f" 2>/dev/null || { echo "sin firma válida: $f"; rm -f "$f"; }
+            gpg --batch --quiet --verify "$f.sig" "$f" 2>/dev/null || { echo "sin firma válida: $f"; rm -f "$f" "$f.sig"; }
           done
-          rm -rf "$GNUPGHOME" ./*.sig; ls -la
+          rm -rf "$GNUPGHOME"; ls -la
       - name: Construir paquetes
         run: |
           VER="$(date -u +%Y%m%d.%H%M)"
@@ -100,6 +100,18 @@ jobs:
             gpg --batch --yes --pinentry-mode loopback --passphrase '' --detach-sign --no-armor -u "$KEY" "$f"
           done
           rm -rf "$GNUPGHOME"; ls *.sig
+      - name: Lo que no ha cambiado no se vuelve a subir
+        # Mismo archivo y ya firmado en la release (fondos, WordCraft, GridCraft…): se queda el que hay, sin rato en que falte
+        run: |
+          mkdir -p "$RUNNER_TEMP/subir"; cd "$RUNNER_TEMP/repo"; P="$RUNNER_TEMP/publicado"
+          for f in *; do
+            case "$f" in
+              *.pkg.tar.zst.sig) p="${f%.sig}"; [ -f "$P/$f" ] && cmp -s "$p" "$P/$p" && continue ;;
+              *.pkg.tar.zst) [ -f "$P/$f.sig" ] && cmp -s "$f" "$P/$f" && { echo "= $f"; continue; } ;;
+            esac
+            ln "$f" "$RUNNER_TEMP/subir/$f"
+          done
+          ls -la "$RUNNER_TEMP/subir"
       - name: Quitar paquetes viejos de la release (límite de 1000 archivos)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -120,7 +132,7 @@ jobs:
             ```
             Actualizar: `sudo bc-actualizar` (o Tienda ▸ Actualizaciones). Última construcción: ${{ env.VER }}
           files: |
-            ${{ runner.temp }}/repo/*
+            ${{ runner.temp }}/subir/*
       - name: Quitar los paquetes que ya no usa la base de datos nueva
         env:
           GH_TOKEN: ${{ github.token }}

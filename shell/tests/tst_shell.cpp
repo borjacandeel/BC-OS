@@ -27,6 +27,35 @@
 #include "../src/desktopdata.h"
 #include "../src/fileindex.h"
 
+#include "../src/globalmenu.h"
+#include <QDBusConnectionInterface>
+
+// Una app cualquiera que publica sus menús (com.canonical.dbusmenu)
+struct NodoMenu { int id = 0; QVariantMap p; QList<NodoMenu> hijos; };
+Q_DECLARE_METATYPE(NodoMenu)
+inline QDBusArgument &operator<<(QDBusArgument &a, const NodoMenu &n) {
+    a.beginStructure(); a << n.id << n.p; a.beginArray(QMetaType::fromType<QDBusVariant>());
+    for (const NodoMenu &h : n.hijos) a << QDBusVariant(QVariant::fromValue(h));
+    a.endArray(); a.endStructure(); return a;
+}
+inline const QDBusArgument &operator>>(const QDBusArgument &a, NodoMenu &) { return a; }
+class MenuDePrueba : public QObject {
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "com.canonical.dbusmenu")
+public:
+    int pulsada = 0, abierto = 0, sorda = 0;
+    bool vacio = false;       // los menús llegan vacíos hasta que se abren (Firefox)
+public slots:
+    uint GetLayout(int, int, const QStringList &, NodoMenu &todo) {
+        NodoMenu nuevo; nuevo.id = 2; nuevo.p = {{"label", "_Nuevo"}, {"shortcut", QVariant::fromValue(QList<QStringList>{{"Control", "n"}})}};
+        NodoMenu otro; otro.id = 3; otro.p = {{"label", "Reciente"}};
+        NodoMenu archivo; archivo.id = 1; archivo.p = {{"label", "_Archivo"}, {"children-display", "submenu"}}; if (!vacio || abierto) archivo.hijos = {nuevo}; if (abierto) archivo.hijos << otro;
+        todo.hijos = {archivo}; return 1;
+    }
+    bool AboutToShow(int id) { if (sorda-- > 0) return false; abierto = id; return true; }
+    void Event(int id, const QString &que, const QDBusVariant &, uint) { if (que == "clicked") pulsada = id; }
+};
+
 class TstShell : public QObject {
     Q_OBJECT
 private slots:
@@ -149,6 +178,17 @@ private slots:
         QVERIFY(sp.wait(20000));
         for (const QVariant &v : sp[0][0].toMap()) QVERIFY(v.toLongLong() >= 0);
     }
+    // Buscar en todo Inicio: lo que no existe también termina (para poder decir «Sin resultados»)
+    void buscarEnInicio() {
+        QTemporaryDir t; const QByteArray old = qgetenv("HOME"); qputenv("HOME", t.path().toUtf8());
+        QVERIFY(QDir(t.path()).mkpath("Viajes/Lago")); QFile f(t.filePath("Viajes/Lago azul.txt")); QVERIFY(f.open(QIODevice::WriteOnly)); f.close();
+        {
+            QuickTools q; q.searchFiles("zzzz");
+            QTRY_COMPARE(q.fileQuery(), QString("zzzz")); QVERIFY(q.fileResults().isEmpty());
+            q.searchFiles("lago"); QTRY_COMPARE(q.fileQuery(), QString("lago")); QCOMPARE(q.fileResults().size(), 2);
+        }
+        qputenv("HOME", old);
+    }
     // Finder: deshacer, ocultos, «Ir a la carpeta» y renombrar varios
     void archivosDeshacer() {
         QTemporaryDir t; QDir d(t.path());
@@ -237,6 +277,11 @@ private slots:
         QVERIFY(PolkitAgent::isFingerPrompt("Place your finger on the fingerprint reader")); QVERIFY(PolkitAgent::isFingerPrompt("Pase el dedo por el lector"));
         QVERIFY(!PolkitAgent::isFingerPrompt("Password: "));
         QCOMPARE(PolkitAgent::unescape("Contrase\\303\\261a:\\n"), QString::fromUtf8("Contraseña:")); QCOMPARE(PolkitAgent::unescape("a\\\\b\\\"c"), QString("a\\b\"c"));
+        // Quien lo pide es la app, y lo que el sistema trae en inglés se dice en castellano, sin rutas
+        QCOMPARE(PolkitAgent::asker("bc-shell\n", QByteArray("/usr/bin/bc-shell\0--app\0files\0", 32)), QString("bc-files")); QCOMPARE(PolkitAgent::asker("bc-shell\n", QByteArray("bc-shell\0--panel\0", 17)), QString("bc-shell")); QCOMPARE(PolkitAgent::asker("firefox\n", {}), QString("firefox"));
+        const QMap<QString, QString> disco{{"device.name", "Copias BC OS (/dev/mapper/luks-96d3)"}};
+        QCOMPARE(PolkitAgent::wording("org.freedesktop.udisks2.filesystem-mount-system", "Authentication is required to mount Copias BC OS (/dev/mapper/luks-96d3)", disco), QString("Hace falta tu permiso para abrir el disco «Copias BC OS»."));
+        QCOMPARE(PolkitAgent::wording("org.bcos.instalar", "Se necesita autorización para instalar programas", {}), QString("Se necesita autorización para instalar programas"));
         // El panel entiende la petición tal como la manda polkit: a(sa{sv})
         PolkitAgent a; QCOMPARE(QString(QDBusMetaType::typeToSignature(QMetaType::fromType<QList<PolkitSubject>>())), QString("a(sa{sv})"));
         QVERIFY(!a.active());
@@ -380,6 +425,12 @@ private slots:
         QCOMPARE(l.launch("tienda"), QString("started"));
         QCOMPARE(l.launch("musica"), QString("started"));          // Música ya es una app de BC
         QCOMPARE(l.launch("no-existe"), QString("unavailable"));
+        // Pedir otra carpeta con Archivos ya abierto se perdía: el segundo disco del escritorio no se abría
+        { QTemporaryDir d; const QString log = d.filePath("pedidas"), sh = d.filePath("app"); QFile f(sh); QVERIFY(f.open(QIODevice::WriteOnly));
+          f.write(("#!/bin/sh\necho \"$@\" >> '" + log + "'\nsleep 5\n").toUtf8()); f.close(); f.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner); qputenv("BC_SHELL_BIN", sh.toUtf8());
+          const auto asked = [&] { QFile l(log); return l.open(QIODevice::ReadOnly) ? QString::fromUtf8(l.readAll()).split('\n', Qt::SkipEmptyParts) : QStringList(); };
+          Launcher k; k.launch("archivos", "/uno"); QTRY_COMPARE(asked().size(), 1); k.launch("archivos", "/dos"); QTRY_COMPARE(asked().size(), 2); QVERIFY(asked()[1].endsWith("--open /dos"));
+          k.launch("archivos"); QTest::qWait(300); QCOMPARE(asked().size(), 2); }                          // sin pedir nada, aún está saliendo: una sola
         qputenv("BC_TERMINAL", "bc-no-existe-xyz");
         QCOMPARE(l.launch("terminal"), QString("failed"));
         qputenv("BC_TERMINAL", "sleep");  // sin argumentos termina con error; basta para ver el ciclo de vida
@@ -450,7 +501,19 @@ private slots:
         f.write("[Desktop Entry]\nType=Application\nName=Navegador web\nExec=true\nComment=Internet\n");
         f.close();
         AppIndex idx({t.filePath("apps")}, "es_ES");
+        // Una app instalada con la sesión abierta sale sola, con su nombre y su icono (el Dock enseñaba el icono genérico)
+        QSignalSpy cambio(&idx, &AppIndex::changed); QVERIFY(idx.infoFor("ai.storyteller.wordcraft").isEmpty());
+        { QFile f(t.filePath("apps/ai.storyteller.wordcraft.desktop")); QVERIFY(f.open(QIODevice::WriteOnly));
+          f.write("[Desktop Entry]\nType=Application\nName=WordCraft\nExec=wordcraft %F\nIcon=ai.storyteller.wordcraft\nStartupWMClass=ai.storyteller.wordcraft\n"); }
+        QTRY_COMPARE_WITH_TIMEOUT(cambio.count(), 1, 3000); QCOMPARE(idx.infoFor("ai.storyteller.wordcraft").value("name").toString(), QString("WordCraft"));
+        QFile::remove(t.filePath("apps/ai.storyteller.wordcraft.desktop")); QTRY_COMPARE_WITH_TIMEOUT(cambio.count(), 2, 3000); QVERIFY(idx.infoFor("ai.storyteller.wordcraft").isEmpty());
         QCOMPARE(idx.count(), 1);
+        // Lo que ofrece su .desktop sale en el menú Archivo, y la clase decide los demás menús
+        { AppIndex::Entry e; QVERIFY(AppIndex::parseDesktop("[Desktop Entry]\nType=Application\nName=Web\nExec=web %u\nCategories=Network;WebBrowser;\nActions=privada;rota;\n"
+                                                             "[Desktop Action privada]\nName=New Private Window\nName[es]=Ventana privada nueva\nExec=web --private %u\n[Desktop Action rota]\nName=Rota\n", "es_ES", e));
+          QCOMPARE(e.actions, (QStringList{"privada", "Ventana privada nueva", "web --private %u"})); QCOMPARE(e.kind, QString("web")); QCOMPARE(e.name, QString("Web")); QCOMPARE(e.exec, QString("web %u")); }
+        { const QVariantMap m = AppIndex::parseAbout("Name            : firefox\nVersion         : 1:146.0.1-2\nDescription     : Fast browser\nLicenses        : MPL-2.0\n"); QCOMPARE(m.value("version").toString(), QString("146.0.1"));
+          QCOMPARE(m.value("license").toString(), QString("MPL-2.0")); QCOMPARE(AppIndex::parseAbout("Version: 3.4\n").value("version").toString(), QString("3.4")); }
         QCOMPARE(idx.search("nave").size(), 1);
         QCOMPARE(idx.search("inter").size(), 1);   // por comentario
         QCOMPARE(idx.search("zzz").size(), 0);
@@ -621,12 +684,68 @@ private slots:
     }
     void mosaicoAlArrastrar() {
         const QRect mon(0, 0, 1440, 900), area(0, 28, 1440, 782);
+        // Ventana ajena que no cabe (1440 × 920 en una pantalla de 1280 × 800): entre la barra y el Dock, centrada
+        const QRect util(0, 30, 1280, 690);
+        QCOMPARE(SwayControl::fitRect({-80, -60, 1440, 920}, util, 12), QRect(12, 42, 1256, 666));
+        QCOMPARE(SwayControl::fitRect({0, 0, 1280, 800}, util, 12), QRect(12, 42, 1256, 666));
+        QCOMPARE(SwayControl::fitRect({300, 10, 600, 400}, util, 12), QRect(300, 30, 600, 400));       // cabe: solo baja de la barra
+        QVERIFY(SwayControl::fitRect({150, 89, 980, 560}, util, 12).isEmpty());                       // ya está bien
         QVERIFY(SwayControl::snapZone({700, 400}, mon, area).isEmpty());                              // lejos de los bordes
         QCOMPARE(SwayControl::snapZone({0, 400}, mon, area), QRect(8, 36, 708, 766));                  // mitad izquierda
         QCOMPARE(SwayControl::snapZone({1439, 400}, mon, area), QRect(724, 36, 708, 766));             // mitad derecha
         QCOMPARE(SwayControl::snapZone({0, 60}, mon, area), QRect(8, 36, 708, 379));                   // cuarto de arriba
         QCOMPARE(SwayControl::snapZone({1439, 880}, mon, area), QRect(724, 423, 708, 379));            // cuarto de abajo
         QCOMPARE(SwayControl::snapZone({700, 0}, mon, area), QRect(8, 36, 1424, 766));                 // arriba: llenar
+    }
+    // Menús de las apps que no son de BC en la barra de arriba
+    void menusDeApps() {
+        QCOMPARE(GlobalMenu::label("_Abrir..."), QString::fromUtf8("Abrir…")); QCOMPARE(GlobalMenu::label("G__TK _x"), QString("G_TK x"));
+        QCOMPARE(GlobalMenu::shortcut(QVariantList{QVariant(QStringList{"Control", "Shift", "s"})}), QString::fromUtf8("Ctrl+Mayús+S"));
+        QCOMPARE(GlobalMenu::shortcut(QVariantList{QVariant(QStringList{"Control", "plus"})}), QString("Ctrl++")); QVERIFY(GlobalMenu::shortcut({}).isEmpty());
+        QCOMPARE(GlobalMenu::gtkShortcut("<Primary><Shift>s"), QString::fromUtf8("Ctrl+Mayús+S")); QCOMPARE(GlobalMenu::gtkShortcut("<Shift><Control>Delete"), QString::fromUtf8("Ctrl+Mayús+Supr")); QCOMPARE(GlobalMenu::gtkShortcut("F11"), QString("F11"));
+        { const QVariantList m = GlobalMenu::withKeys({QVariantMap{{"title", "Archivo"}, {"items", QVariantList{QVariantMap{{"label", "Nuevo"}}, QVariantMap{{"label", "Abrir"}, {"key", "F3"}}}}}}, {{"Archivo\tNuevo", "Ctrl+N"}, {"Archivo\tAbrir", "Ctrl+O"}});
+          const QVariantList i = m[0].toMap().value("items").toList(); QCOMPARE(i[0].toMap().value("key").toString(), QString("Ctrl+N")); QCOMPARE(i[1].toMap().value("key").toString(), QString("F3")); }
+        const auto n = [](int id, QVariantMap p, QList<DBusMenuNode> k = {}) { DBusMenuNode x; x.id = id; x.props = p; x.kids = k; return x; };
+        const DBusMenuNode raiz = n(0, {}, {
+            n(1, {{"label", "_Archivo"}, {"children-display", "submenu"}}, {
+                n(2, {{"type", "separator"}}), n(3, {{"label", "_Nuevo"}}), n(4, {{"type", "separator"}}), n(5, {{"label", "Oculta"}, {"visible", false}}), n(6, {{"type", "separator"}}),
+                n(7, {{"label", "_Guardar"}, {"enabled", false}}), n(8, {{"label", "Recientes"}, {"children-display", "submenu"}}, {n(9, {{"label", "uno.txt"}})}), n(10, {{"type", "separator"}}) }),
+            n(20, {{"label", "_Ver"}, {"children-display", "submenu"}}, {n(21, {{"label", "Barra"}, {"toggle-type", "checkmark"}, {"toggle-state", 1}})}), n(30, {{"label", "Nada"}, {"visible", false}}), n(40, {{"label", "_Archivo"}, {"children-display", "submenu"}}, {n(41, {{"label", "_Nuevo"}})}) });
+        const QVariantList m = GlobalMenu::toMenus(raiz);
+        QCOMPARE(m.size(), 2);     // la barra repetida de Mousepad sale una vez
+        QCOMPARE(m[0].toMap().value("title").toString(), QString("Archivo")); QCOMPARE(m[0].toMap().value("top").toInt(), 1);
+        const QVariantList a = m[0].toMap().value("items").toList();
+        QCOMPARE(a.size(), 4);                                           // ni rayas dobles ni al principio o al final, ni órdenes ocultas
+        QCOMPARE(a[0].toMap().value("cmd").toString(), QString("gm:3")); QVERIFY(a[1].toMap().value("sep").toBool()); QVERIFY(a[2].toMap().value("disabled").toBool());
+        QCOMPARE(a[3].toMap().value("items").toList().size(), 1); QVERIFY(!a[3].toMap().contains("cmd"));
+        QVERIFY(m[1].toMap().value("items").toList()[0].toMap().value("checked").toBool());
+
+        // De verdad, por D-Bus: una app Qt que se apunta en el registrador y otra a la que el compositor le sabe la dirección
+        QDBusConnection app = QDBusConnection::connectToBus(QDBusConnection::SessionBus, "app-de-prueba");
+        if (!app.isConnected()) QSKIP("sin bus de sesión");
+        qDBusRegisterMetaType<NodoMenu>(); qDBusRegisterMetaType<QList<QStringList>>();
+        MenuDePrueba menu; QVERIFY(app.registerObject("/MenuBar/1", &menu, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals));
+        GlobalMenu g; g.setWanted(true);
+        QSignalSpy llegan(&g, &GlobalMenu::found);
+        const int pid = int(QCoreApplication::applicationPid());
+        g.follow({{"id", 1}, {"appId", "kate"}, {"pid", pid}, {"menuAt", ""}});
+        QVERIFY(g.looking()); QVERIFY(g.menus().isEmpty());
+        QDBusMessage r = QDBusMessage::createMethodCall("com.canonical.AppMenu.Registrar", "/com/canonical/AppMenu/Registrar", "com.canonical.AppMenu.Registrar", "RegisterWindow");
+        r.setArguments({uint(77), QVariant::fromValue(QDBusObjectPath("/MenuBar/1"))}); app.asyncCall(r);
+        QTRY_COMPARE(g.menus().size(), 1); QVERIFY(!g.looking()); QCOMPARE(llegan.last()[0].toString(), QString("kate"));
+        const QVariantMap orden = g.menus()[0].toMap().value("items").toList()[0].toMap();
+        QCOMPARE(orden.value("label").toString(), QString("Nuevo")); QCOMPARE(orden.value("key").toString(), QString("Ctrl+N"));
+        g.activate(2); QTRY_COMPARE(menu.pulsada, 2);
+        g.aboutToShow(1); QTRY_COMPARE(menu.abierto, 1); QTRY_COMPARE(g.menus()[0].toMap().value("items").toList().size(), 2);     // lo rellena al abrirse
+        g.follow({{"id", 2}, {"appId", "bc-notes"}, {"pid", 1}}); QVERIFY(g.menus().isEmpty()); QVERIFY(!g.looking());              // una de BC: los suyos
+        g.follow({{"id", 3}, {"appId", "otra"}, {"pid", 2}, {"menuAt", app.baseService() + " /MenuBar/1"}}); QTRY_COMPARE(g.menus().size(), 1); QCOMPARE(g.app(), QString("otra"));
+        g.follow({{"id", 4}, {"appId", "muda"}, {"pid", 3}}); QVERIFY(g.looking()); QTRY_VERIFY(!g.looking()); QVERIFY(g.menus().isEmpty());
+        // Una que aún se está abriendo: no hace caso a la primera, y el menú tiene que acabar saliendo
+        menu.abierto = 0; menu.sorda = 2; menu.vacio = true;
+        g.follow({{"id", 5}, {"appId", "firefox"}, {"pid", 4}, {"menuAt", app.baseService() + "  /MenuBar/1"}}); QTRY_VERIFY(!g.menus().isEmpty());
+        QTRY_VERIFY(g.menus()[0].toMap().value("items").toList().isEmpty()); g.aboutToShow(1); QTRY_VERIFY(!g.menus()[0].toMap().value("items").toList().isEmpty()); g.closed();
+        g.setWanted(false); QVERIFY(!QDBusConnection::sessionBus().interface()->isServiceRegistered("com.canonical.AppMenu.Registrar"));
+        QDBusConnection::disconnectFromBus("app-de-prueba");
     }
     void arbolDeSway() {
         const QByteArray j = R"({"type":"root","nodes":[{"type":"output","nodes":[
@@ -636,6 +755,14 @@ private slots:
            "floating_nodes":[{"type":"floating_con","id":12,"pid":102,"app_id":"bc-files","name":"Archivos","nodes":[],"floating_nodes":[]}]},
           {"type":"workspace","name":"__i3_scratch","nodes":[],"floating_nodes":[
             {"type":"floating_con","id":13,"pid":103,"app_id":"bc-store","name":"Tienda","nodes":[],"floating_nodes":[]}]}]}]})";
+        // Semáforo dibujado por el sway de BC: llega como un cambio de ventana con nombre propio
+        int fid = 0;
+        const QByteArray zoom = R"({"change":"bc-zoom","container":{"id":42,"app_id":"foot"}})", titulo = R"({"change":"title","container":{"id":7,"name":"\"bc-zoom\""}})";
+        QCOMPARE(SwayControl::frameButton(zoom, &fid), QString("zoom")); QCOMPARE(fid, 42);
+        QCOMPARE(SwayControl::frameButton(titulo, &fid), QString()); QCOMPARE(fid, 42);
+        // Dónde publica sus menús una ventana ajena
+        const QByteArray con = R"({"type":"root","nodes":[{"type":"con","id":5,"pid":9,"app_id":"org.xfce.mousepad","bc_menu":[":1.7","/org/appmenu/gtk/window/0"],"nodes":[],"floating_nodes":[]}]})";
+        QCOMPARE(SwayControl::parseTree(con).value(0).toMap().value("menuAt").toString(), QString(":1.7 /org/appmenu/gtk/window/0"));
         const QVariantList w = SwayControl::parseTree(j);
         QCOMPARE(w.size(), 4);
         QCOMPARE(w[0].toMap().value("appId").toString(), QString("foot"));
@@ -647,6 +774,14 @@ private slots:
         QCOMPARE(w[1].toMap().value("appId").toString(), QString("Firefox"));
         QVERIFY(w[2].toMap().value("floating").toBool());
         QVERIFY(w[3].toMap().value("minimized").toBool());
+        // Oculta con ⌘H (sin miniatura en el Dock) no es lo mismo que minimizada
+        const auto v = [](bool away) { return QVariantList{QVariantMap{{"id", 1}, {"minimized", away}}, QVariantMap{{"id", 2}, {"minimized", true}}}; };
+        const auto oculta = [](const QVariantList &l, int i) { return l[i].toMap().value("hidden").toBool(); };
+        QHash<int, bool> h{{1, false}};
+        QVERIFY(!oculta(SwayControl::markHidden(v(false), h), 0)); QVERIFY(h.contains(1));      // pedida: aún se ve
+        QVERIFY(oculta(SwayControl::markHidden(v(true), h), 0)); QVERIFY(!oculta(SwayControl::markHidden(v(true), h), 1));
+        QVERIFY(!oculta(SwayControl::markHidden(v(false), h), 0)); QVERIFY(h.isEmpty());         // ha vuelto
+        QVERIFY(!oculta(SwayControl::markHidden(v(true), h), 0));                                // y si ahora se minimiza, es otra cosa
     }
     void flatpakAnalizador() {
         const auto l = PackageStore::parseFlatpak("org.mozilla.firefox\tFirefox\t128.0\tWeb browser\nSin coincidencias\norg.gimp.GIMP\tGIMP\t3.0\tImage editor\n", false);

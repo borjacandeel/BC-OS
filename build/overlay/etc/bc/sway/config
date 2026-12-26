@@ -96,6 +96,8 @@ bindsym $mod+w exec bc-ctl close
 bindsym Ctrl+q exec bc-ctl close
 bindsym Ctrl+$mod+f fullscreen toggle
 bindsym $mod+m exec bc-ctl minimize
+bindsym $mod+h exec bc-ctl hide
+bindsym $mod+Mod1+h exec bc-ctl hide-others
 # Forzar salida de las aplicaciones (⌥⌘⎋ en macOS)
 bindsym Ctrl+Alt+Escape exec bc-ctl forcequit
 # Emoji y símbolos (⌃⌘Espacio en macOS)
@@ -139,7 +141,7 @@ bindgesture swipe:4:up exec bc-ctl launchpad
 bindgesture pinch:4:inward exec bc-ctl launchpad
 
 # Mosaico (como bspwm): dividir y cambiar disposición
-bindsym $mod+h splith
+bindsym Ctrl+$mod+h splith
 bindsym $mod+Mod1+v splitv
 bindsym $mod+Mod1+t layout toggle split
 bindsym $mod+Mod1+r mode "redimensionar"
@@ -219,6 +221,8 @@ bindsym Alt+Print exec bc-screenshot ventana
 # Las X11 (XWayland) mantienen el marco de sway.
 for_window [shell="xdg_shell" app_id="^(?!bc-)"] border csd
 for_window [app_id="bc-.*"] border none
+# WordCraft no trae semáforo propio: barra de título de sway, con los botones de BC OS encima
+for_window [app_id="^ai\.storyteller\.wordcraft$"] border normal
 # Firefox dibuja su barra (pestañas, semáforo y esquinas redondeadas): sin marco de sway
 for_window [window_role="pop-up"] floating enable
 for_window [window_type="dialog"] floating enable
@@ -229,6 +233,7 @@ for_window [app_id="bc-chooser"] floating enable
 exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XCURSOR_THEME XCURSOR_SIZE QT_QPA_PLATFORM
 
 # Pantalla: se adapta sola al tamaño de la ventana de la máquina virtual o al monitor
+exec bc-session --pantalla
 exec bc-display watch
 exec bc-tecla-comando
 exec sh -c 'sleep 2; bc-render-apply'
@@ -242,5 +247,4 @@ exec wl-paste --type image --watch cliphist store
 exec bc-idle
 
 # Panel de BC Shell (barra, Dock, fondo, notificaciones); se relanza si termina
-# Si el panel se cae con la pantalla bloqueada, swaylock la protege al instante (bloqueo seguro ext-session-lock)
-exec sh -c 'while [ -S "$SWAYSOCK" ]; do bc-shell --panel; [ -f "$XDG_RUNTIME_DIR/bc-bloqueado" ] && swaylock -f -c 0B1020 -e -F; sleep 1; done'
+exec bc-session --panel

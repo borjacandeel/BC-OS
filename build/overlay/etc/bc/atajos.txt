@@ -41,7 +41,7 @@ Mosaico (como bspwm) y flotante (como macOS)
   Súper+Mayús+Espacio   Alternar todo el escritorio entre mosaico y flotante
                         (también el botón de la barra superior)
   Súper+Mayús+F         Alternar solo esta ventana
-  Súper+H / Súper+Alt+V Dividir en horizontal / vertical (sway)
+  Ctrl+Súper+H / Súper+Alt+V  Dividir en horizontal / vertical (sway)
   Súper+Alt+T           Cambiar la disposición de la división (sway)
   Súper+Alt+R           Redimensionar con flechas (sway) (Intro/Esc para salir)
   Súper+Mayús+R         Recargar la configuración

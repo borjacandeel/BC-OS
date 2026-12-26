@@ -360,5 +360,5 @@ AppWindow {
             else if (AppConfig.demo === "reloj-temporizador") { win.tab = "temporizador"; win.tTotal = 300000; win.tLeftPaused = 187000 }
         }
     }
-    Connections { target: AppActions; function onActionInvoked(a) { if (a === "close") win.closeRequested() } }
+    Connections { target: AppActions; function onOpenAsked(o) { if (["mundial", "cronometro", "temporizador"].indexOf(o) >= 0) win.tab = o } function onActionInvoked(a) { if (a === "close") win.closeRequested() } }
 }

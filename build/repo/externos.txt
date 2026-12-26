@@ -1,0 +1,10 @@
+# Paquetes de otros autores que se publican en [bc] tal cual los hace su autor (sin tocar nada: su licencia de marca lo pide).
+# nombre versión arquitectura sha256 dirección. Cambiar de versión: build/repo/externos.sh --nueva <nombre> <versión>
+wordcraft 0.22.0 x86_64 2c7434ec6899ba0e0606add1ffa529bbdf0338a23e1ee6efb15add414762c78f https://github.com/storytold/wordcraft/releases/download/v0.22.0/wordcraft-0.22.0-linux-x86_64.pkg.tar.zst
+wordcraft 0.22.0 aarch64 8384a4f833eac153c469ee86920778ad05efc148f0830f44129760e78350a0f8 https://github.com/storytold/wordcraft/releases/download/v0.22.0/wordcraft-0.22.0-linux-aarch64.pkg.tar.zst
+gridcraft 0.20.0 x86_64 08622ad815deaa6559b8d0db7b8dc5d014544daf944fb1a9d03af79aa73d597d https://github.com/storytold/gridcraft/releases/download/v0.20.0/gridcraft-0.20.0-linux-x86_64.pkg.tar.zst
+gridcraft 0.20.0 aarch64 7f1878423f2b246f3de04a24b329b3643b800eca3b88499a27873c4f5286495b https://github.com/storytold/gridcraft/releases/download/v0.20.0/gridcraft-0.20.0-linux-aarch64.pkg.tar.zst
+pdfcraft 0.23.2 x86_64 35c6894c9231c74b60a124ef5e88faff36b89b2a1355cb62bbeff8104f881706 https://github.com/storytold/pdfcraft/releases/download/v0.23.2/pdfcraft-0.23.2-linux-x86_64.pkg.tar.zst
+pdfcraft 0.23.2 aarch64 5675658c34607ffe2638478a6457bb85692b2fc7bf815a02f96e2dc2afb94bcf https://github.com/storytold/pdfcraft/releases/download/v0.23.2/pdfcraft-0.23.2-linux-aarch64.pkg.tar.zst
+lightcraft 0.24.0 x86_64 272e0b0b4840be56ceaec196612d03376c0c9e205aa6e519380c0e4df72338b8 https://github.com/storytold/lightcraft/releases/download/v0.24.0/lightcraft-0.24.0-linux-x86_64.pkg.tar.zst
+lightcraft 0.24.0 aarch64 ad6bb32668cba5071763651cb2b3594a698030c27487ccf38598e2b88bd0dff8 https://github.com/storytold/lightcraft/releases/download/v0.24.0/lightcraft-0.24.0-linux-aarch64.pkg.tar.zst

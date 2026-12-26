@@ -209,9 +209,13 @@ AppWindow {
         onOpenChanged: if (!open) Qt.callLater(() => { ghost.on = false })
     }
     Component.onCompleted: {
-        const a = AppConfig.openArg, m = a.match(/^(dia|semana|mes|ano)$/), dd = a.match(/^(\d{4}-\d\d-\d\d)$/)
-        if (m) view = m[1]; else if (dd) shown = parse(dd[1]); else if (/\.ics$/i.test(a)) importer.start()
+        if (/\.ics$/i.test(AppConfig.openArg)) importer.start(); else openThis(AppConfig.openArg)
         draw(); syncT.start()
+    }
+    // Una vista, un día o un archivo .ics; también con la app ya abierta
+    function openThis(a) {
+        const m = a.match(/^(dia|semana|mes|ano)$/), dd = a.match(/^(\d{4}-\d\d-\d\d)$/)
+        if (m) view = m[1]; else if (dd) go(parse(dd[1])); else if (/\.ics$/i.test(a)) importIcs(a)
     }
     Timer { id: syncT; interval: 900; onTriggered: Accounts.refresh() }
     // Archivos .ics: a qué calendario van
@@ -374,7 +378,7 @@ AppWindow {
             }
         }
     }
-    function accounts() { Launcher.run("bc-shell --app settings --open cuentas", false, false) }
+    function accounts() { Launcher.launch("ajustes", "cuentas") }
     component Check: Rectangle {
         id: ck
         property color tint
@@ -960,5 +964,5 @@ AppWindow {
     Shortcut { sequence: "Ctrl+2"; onActivated: win.act("view-semana") }
     Shortcut { sequence: "Ctrl+3"; onActivated: win.act("view-mes") }
     Shortcut { sequence: "Ctrl+4"; onActivated: win.act("view-ano") }
-    Connections { target: AppActions; function onActionInvoked(a) { win.act(a) } }
+    Connections { target: AppActions; function onOpenAsked(o) { win.openThis(o) } function onActionInvoked(a) { win.act(a) } }
 }

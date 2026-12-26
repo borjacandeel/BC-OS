@@ -225,9 +225,11 @@ void FileBrowser::load(const QString &path) {
     const QString clean = QDir::cleanPath(path);
     QDir d(clean);
     const bool available = d.exists() && d.isReadable();
-    const QFileInfoList fresh = available ? d.entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot | (m_hidden ? QDir::Hidden : QDir::Filter(0)),
+    QFileInfoList fresh = available ? d.entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot | (m_hidden ? QDir::Hidden : QDir::Filter(0)),
                                                             QDir::DirsFirst | QDir::IgnoreCase | QDir::Name)
                                           : QFileInfoList();
+    // La carpeta técnica de los discos de Linux no pinta nada a la vista (con «Mostrar ocultos», sí)
+    if (!m_hidden) fresh.removeIf([](const QFileInfo &f) { return f.fileName() == "lost+found"; });
     // Recarga periódica (escritorio cada 4 s, papelera del Dock cada 5 s): si nada ha cambiado, no se toca el modelo.
     // Antes se rehacía siempre: se recreaban todos los iconos y se redibujaba la capa entera (tirones a mitad de una
     // animación).
@@ -697,14 +699,18 @@ QStringList FileBrowser::tagsOf(const QString &path) {
     return QString::fromUtf8(buf, int(n)).split(',', Qt::SkipEmptyParts);
 }
 bool FileBrowser::setTag(int row, const QString &color) {
+    if (row < 0 || row >= m_items.size() || !tagFile(m_items.at(row).absoluteFilePath(), color)) return false;
+    emit dataChanged(index(row), index(row), {TagsRole});
+    return true;
+}
+bool FileBrowser::tagFile(const QString &path, const QString &color) {
     static const QStringList ok{"rojo", "naranja", "amarillo", "verde", "azul", "morado", "gris"};
-    if (row < 0 || row >= m_items.size() || (!color.isEmpty() && !ok.contains(color))) return false;
-    const QByteArray p = QFile::encodeName(m_items.at(row).absoluteFilePath());
-    QStringList t = tagsOf(m_items.at(row).absoluteFilePath());
+    if (!QFileInfo::exists(path) || (!color.isEmpty() && !ok.contains(color))) return false;
+    const QByteArray p = QFile::encodeName(path);
+    QStringList t = tagsOf(path);
     if (color.isEmpty()) t.clear(); else if (t.contains(color)) t.removeAll(color); else t << color;
     int r = t.isEmpty() ? removexattr(p.constData(), "user.xdg.tags") : setxattr(p.constData(), "user.xdg.tags", t.join(',').toUtf8().constData(), t.join(',').toUtf8().size(), 0);
     if (r != 0 && !(t.isEmpty() && errno == ENODATA)) { emit operationFailed(tr("Este sistema de archivos no admite etiquetas")); return false; }
-    emit dataChanged(index(row), index(row), {TagsRole});
     return true;
 }
 void FileBrowser::setTagFilter(const QString &color) { m_tagFilter = color; load(m_path); }
