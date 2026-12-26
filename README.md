@@ -267,6 +267,10 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
     <td width="50%"><img src="docs/escritorio/capturas/84-menus-de-cualquier-app.jpg" alt="Mousepad con sus propios menús en la barra de arriba"><br><sub><b>Cualquier programa</b>: sus menús en la barra, y su ventana con semáforo y esquinas de BC.</sub></td>
     <td width="50%"><img src="docs/escritorio/capturas/85-apps-de-oficina.jpg" alt="LightCraft, GridCraft, PdfCraft y WordCraft abiertas a la vez"><br><sub><b>De serie</b>: LightCraft, GridCraft, PdfCraft y WordCraft. Captura de la máquina virtual.</sub></td>
   </tr>
+  <tr>
+    <td width="50%"><img src="docs/escritorio/capturas/86-copias-cifradas.jpg" alt="Preparar un disco de copias con contraseña y abrir uno cifrado"><br><sub><b>Copias cifradas</b>: con contraseña, para que nadie más pueda leer el disco.</sub></td>
+    <td width="50%"></td>
+  </tr>
 </table>
 
 <sub>Capturas del shell real dibujado en el anfitrión de desarrollo, con usuario, archivos y eventos inventados. Las de varias ventanas se componen pegando cada ventana sobre el escritorio. Las fotos de ejemplo son de dominio público (<a href="https://scikit-image.org/docs/stable/api/skimage.data.html">scikit-image</a>); las de Cámara, de <a href="https://unsplash.com/photos/U5rMrSI7Pn4">Matthew Wiebe</a> y <a href="https://unsplash.com/photos/sseiVD2XsOk">Samuel Scrimshaw</a> (Unsplash).</sub>
