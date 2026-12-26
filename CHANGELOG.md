@@ -4,6 +4,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Sin publicar]
 
+## [1.0.0]
+Primera versión estable. Ver build/RELEASE-NOTES.md: nada de golpe, ventanas y menús de cualquier app, apps nuevas, copias con progreso, actualización corregida en ARM64.
+
 ## [0.9.33-beta]
 Ver build/RELEASE-NOTES.md: Liquid Glass legible y fondo «Abismo», apps 2–6 veces más rápidas al abrir, USB, Vista rápida, VirtualBox (llega con bc-actualizar).
 

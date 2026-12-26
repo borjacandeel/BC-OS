@@ -11,7 +11,7 @@ Los números de versión son hitos de planificación, no promesas. Estado real e
 | 0.5.0 | Paridad de funciones (inspiración Quantum Linux) | antivirus (ClamAV) y Centro BC, copias antes de actualizar, idiomas es/en/pt-BR | planificado |
 | 0.8.0 | Beta | ISO con instalador (GRUB/arranque seguro), optimización, beta pública | planificado |
 | 0.x experimental | Compatibilidad | Android con Waydroid, juegos x86 con FEX/box64 (sin Steam/Proton nativos: no hay ARM64) | por hacer, experimental |
-| 1.0.0 | Primera estable | criterios de calidad y rendimiento cumplidos y medidos | planificado |
+| 1.0.0 | Primera estable | ISO con instalador para ARM64 y x86_64, apps propias, animaciones completas, actualizaciones firmadas; criterios de calidad y rendimiento medidos | hecho |
 
 Los hitos 0.4+ son planificación, no promesas. Referencia de funciones: Quantum Linux (solo ideas; ver ADR 0005).
 

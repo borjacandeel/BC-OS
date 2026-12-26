@@ -22,7 +22,7 @@ for d in ('.config/BC-OS','.config/bc','.cache/bc','.local/share/bc','Documentos
 for i in range(400): open(f'{H}/Documentos/Informe {i:03d}.txt','w').write('x\n'*(i+1))
 for i in range(60): shutil.copy(REPO+'/docs/escritorio/capturas/52-novedades.jpg',f'{H}/Imágenes/Foto {i:02d}.jpg')
 open(H+'/Documentos/largo.txt','w').write('\n'.join(f'Línea {i} de un texto largo para desplazar.' for i in range(3000)))
-open(H+'/.config/BC-OS/bc-shell.conf','w').write('[General]\naspecto=dark\nbienvenida=true\nnovedadesVistas=0.9.33-beta\nfondo=/usr/share/bc/wallpapers/liquid-abismo.jpg\n')
+open(H+'/.config/BC-OS/bc-shell.conf','w').write('[General]\naspecto=dark\nbienvenida=true\nnovedadesVistas=1.0.0\nfondo=/usr/share/bc/wallpapers/liquid-abismo.jpg\n')
 D=H+'/.local/share/bc/'; os.makedirs(D+'notas')
 for i in range(120): open(f'{D}notas/n{i:03d}.txt','w').write(f'Nota {i}\n'+'Texto de la nota, con varias líneas para desplazar.\n'*80)
 json.dump([dict(id=f'r{i}',text=f'Recordatorio número {i}',title=f'Recordatorio número {i}',done=False) for i in range(90)],open(D+'recordatorios.json','w'))

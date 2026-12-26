@@ -8,11 +8,11 @@
 Sistema operativo Linux (ARM64 y x86_64) creado por <b>Borja Candel</b>, en español por defecto.</p>
 
 <p align="center">
-  <img alt="Versión" src="https://img.shields.io/badge/versi%C3%B3n-0.9.33--beta%20(prerelease)-2F7BFF">
+  <img alt="Versión" src="https://img.shields.io/badge/versi%C3%B3n-1.0.0%20(estable)-2F7BFF">
   <img alt="Arquitectura" src="https://img.shields.io/badge/arquitectura-ARM64%20%7C%20x86__64-04111F">
   <img alt="Base" src="https://img.shields.io/badge/base-Arch%20Linux%20%2F%20ARM-1793D1">
   <img alt="Idioma" src="https://img.shields.io/badge/idioma-espa%C3%B1ol%20(es__ES)-C60B1E">
-  <img alt="Estado" src="https://img.shields.io/badge/estado-beta%20experimental-FFB340">
+  <img alt="Estado" src="https://img.shields.io/badge/estado-estable-34C759">
 </p>
 
 BC OS es un Linux ligero y en español para **ARM64** (sobre **Arch Linux ARM**) y **x86_64** (sobre **Arch Linux**), con compositor **Hyprland** (con aceleración 3D) o **sway** (sin ella) y un escritorio propio, **BC Shell** (Qt 6 / QML). Desde la serie 0.6 su escritorio por defecto es **«Golden Gate»**: una réplica del aspecto y del comportamiento de macOS 27 Golden Gate, hecha con código y recursos propios o libres (no usa recursos de Apple). Se prueba en máquinas virtuales (VirtualBox en Mac Apple Silicon o PC, QEMU) y se adapta a equipos físicos con GPU.
@@ -24,7 +24,7 @@ BC OS es un Linux ligero y en español para **ARM64** (sobre **Arch Linux ARM**)
 
 <p align="center"><a href="https://borjacandel.es/bcos/#video"><b>▶ Ver la presentación (80 s)</b></a></p>
 
-> **Estado honesto:** beta experimental. La **0.9.33-beta** sale para ARM64 y x86_64 (ISO live UEFI y BIOS) con **Hyprland** si hay cualquier GPU real y sway si no; ya está instalado y en uso en un PC real (UEFI, NVIDIA GT 710, con Windows 10 en otro disco). Muchas piezas están compiladas y vistas en capturas, pero **pendientes de prueba real**. Ver [estado y pendientes](#estado-honesto-de-golden-gate).
+> **Estado:** la **1.0.0** es la primera versión estable, para ARM64 y x86_64 (ISO live UEFI y BIOS), con **Hyprland** si hay una gráfica de verdad y el compositor propio de BC OS si no. Está en uso en un PC real (UEFI, NVIDIA GT 710, con Windows 10 en otro disco) y en VirtualBox sobre un Mac. Lo que aún no se ha podido probar en equipos reales está en sus [limitaciones conocidas](build/RELEASE-NOTES.md#limitaciones-conocidas). Ver también [estado y pendientes](#estado-honesto-de-golden-gate).
 
 ---
 
@@ -518,11 +518,10 @@ En el login solo aparecen **BC OS** y **Dotfiles**. La sesión por defecto tambi
 
 ## Descargar y probar
 
-Imágenes publicadas: [**Releases**](https://github.com/borjacandeel/BC-OS/releases) (prerelease). Desde 0.9.17 cada release incluye solo las **ISO live** (`BC-OS-<versión>-x86_64.iso` y `-ARM64.iso`, para grabar en USB o usar en una máquina virtual) y `SHA256SUMS`; hasta 0.9.16 también había discos `.vdi.zip`. Última: **0.9.33-beta** (solo ISO: 1,93 GB x86_64 y 1,38 GB ARM64). Sus sumas SHA-256:
+Imágenes publicadas: [**Releases**](https://github.com/borjacandeel/BC-OS/releases/latest). Cada versión trae las **ISO live** (`BC-OS-<versión>-x86_64.iso` y `-ARM64.iso`, para grabar en USB o usar en una máquina virtual) y `SHA256SUMS`. Última: **1.0.0**. Sus sumas SHA-256:
 
 ```text
-2861dbb8663f94a8eae6c6bfaa9f192fbd9bbe3a0f8f2c0c1dcbfed7d789a13a  BC-OS-0.9.33-beta-ARM64.iso
-979c85857641cc9488f8208e39474e274ed975a5596d3c6944b18e78eea9ec26  BC-OS-0.9.33-beta-x86_64.iso
+@SUMAS@
 ```
 
 **Instalar en un disco (como macOS):** arranca la **ISO live** → se abre **Instalar BC OS** → elige el disco, tu cuenta y la
@@ -565,7 +564,8 @@ También se prueba sin VirtualBox con QEMU (`qemu-system-aarch64 -M virt` + UEFI
 | `0.4.0-beta` / `0.4.1-beta` | publicadas (prerrelease) | Asistente de bienvenida, estilos, widgets, Modos, Flathub, fish, servicio de antivirus; resolución adaptable (`bc-display`), iconos Qogir, portapapeles (Súper+V). |
 | `0.5.0-beta` | prerrelease, en pruebas | Entorno **Dotfiles (bspwm)** elegible en el login. Verificado en QEMU; sin probar en VirtualBox. |
 | Actualización (`bc-actualizar`) | sin ISO nueva | Dock a la izquierda, abajo o a la derecha; Organizador visual (Stage Manager); Archivos en columnas como el Finder. Corregida la causa principal de los tirones (el escritorio se redibujaba entero en reposo); sin tirones en gráficas Intel (frecuencia mínima de la GPU, sombras ligeras, panel sin procesos en el hilo de dibujo), rebote del Dock al pedir atención, cursor de texto con parpadeo suave, transición en Ajustes, GRUB de BC OS al actualizar, `bc-diagnostico-fps`. |
-| `0.9.33-beta` | prerelease (ISO) y `sudo bc-actualizar` · **última imagen** | **Liquid Glass** más fiel y legible y diez fondos de cristal («Abismo», de serie); apps que abren entre 2 y 6 veces antes; animaciones a los Hz del monitor; discos USB en el escritorio; Vista rápida; esquinas y botones de ventana en Mousepad y apps Qt; menú de arranque nuevo; VirtualBox con portapapeles y carpetas compartidas. Con lo visto en el primer PC real: inicio de sesión en la pantalla principal si hay varias, efecto genio y miniaturas limpias en gráficas lentas, y Windows abierto por el firmware si GRUB no ve su disco (esto último, probado solo en QEMU) |
+| `1.0.0` | **estable** (ISO) y `sudo bc-actualizar` · **última imagen** | Todo entra y sale con su animación, sin pantallas en negro; semáforo, esquinas y menús en cualquier app; Correo, Contactos, Calendario, Recordatorios, Fotos, Cámara, Contraseñas y Copias de seguridad; copiar y mover con progreso; dictado sin internet, tiempo de uso, impresoras, VPN y cuentas de internet; WordCraft, GridCraft, PdfCraft, LightCraft y opencode de serie. Notas completas: [`build/RELEASE-NOTES.md`](build/RELEASE-NOTES.md) |
+| `0.9.33-beta` | prerelease (ISO) y `sudo bc-actualizar` | **Liquid Glass** más fiel y legible y diez fondos de cristal («Abismo», de serie); apps que abren entre 2 y 6 veces antes; animaciones a los Hz del monitor; discos USB en el escritorio; Vista rápida; esquinas y botones de ventana en Mousepad y apps Qt; menú de arranque nuevo; VirtualBox con portapapeles y carpetas compartidas. Con lo visto en el primer PC real: inicio de sesión en la pantalla principal si hay varias, efecto genio y miniaturas limpias en gráficas lentas, y Windows abierto por el firmware si GRUB no ve su disco (esto último, probado solo en QEMU) |
 | `0.9.32-beta` | prerelease (ISO y VDI) | **Instalar junto a Windows**: los demás discos quedan bloqueados en solo lectura, el instalador avisa de cuál tiene Windows y GRUB arranca Windows 10 y 11 (BIOS y UEFI). En PCs antiguos con BIOS, tabla MBR con partición activa. TRIM semanal en SSD y reloj compatible con Windows. |
 | `0.9.31-beta` | prerelease (ISO y VDI) | Ajustes del sistema al estilo CachyOS en ARM64 y x86_64: sonido en tiempo real, país del Wi-Fi, más memoria comprimida, copias y USB sin esperas, apagado más rápido; llegan también a equipos ya instalados. Instalador: arranque igual que la imagen en VirtualBox. |
 | `0.9.30-beta` | prerelease (ISO y VDI) | **Asistente**, **Envío cercano** (LocalSend), Vista previa con Texto en vivo, copiar al sujeto, borrador y Recuerdos, huella y autorización propias, **inglés completo**, ventana «Novedades»; Archivos, Calendario, Ajustes, Aplicaciones, Centros de control y de notificaciones, Dock y Terminal rehechos como macOS 27; dibujo 2,6 veces más barato por fotograma; el tema de GRUB ya se ve; música con etiquetas y muchos arreglos. |

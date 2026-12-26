@@ -1,62 +1,209 @@
-## Novedades de BC OS @VERSION@
+## BC OS @VERSION@ · Primera versión estable
 
-Llegan también a los equipos instalados con `sudo bc-actualizar` (después, reinicia).
+BC OS es un sistema de escritorio completo sobre Arch Linux, en castellano, para PC (x86_64) y para ARM64 (también en máquinas virtuales de un Mac con Apple Silicon). Con la @VERSION@ deja de ser una beta.
 
-Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en máquinas virtuales.
+**Lo más destacado**
+- **Nada de golpe**: menús, paneles, ventanas y cambios de tema entran y salen con su animación, y no hay pantallas en negro entre el inicio de sesión y el escritorio.
+- **Ventanas de cualquier app** con semáforo, esquinas redondas y sombra, y una barra de menús que enseña los de la app que tienes delante.
+- **Ocho apps propias nuevas o rehechas**: Correo, Contactos, Calendario, Recordatorios, Fotos, Cámara, Contraseñas y Copias de seguridad. Y de serie, WordCraft, GridCraft, PdfCraft, LightCraft y opencode.
+- **Copiar sin esperar**: progreso, tiempo restante y cancelar, sin medios archivos.
+- **Dictado, Tiempo de uso, impresoras, VPN y cuentas de internet**, en Ajustes.
 
-**Más rápido**
-- **Las apps se abren un 21 % antes de media** que en la 0.9.33 (Calculadora −33 %, Vista previa −30 %, Ajustes −26 %) y el escritorio entra un 23 % antes. Cada una carga solo lo que enseña y el resto llega al usarlo.
-- Ninguna app vuelve a leer el fondo de pantalla entero para saber su color: se guarda una miniatura.
+## Actualizar desde una versión anterior
 
-**Nuevo**
+1. Abre la Terminal y ejecuta `sudo bc-actualizar` (o Tienda ▸ Actualizaciones). Baja solo lo que cambia.
+2. Reinicia cuando lo pida.
+
+- Tus archivos, cuentas y ajustes no se tocan. Antes de cambiar nada se guarda una instantánea de los paquetes (Ajustes ▸ General ▸ Instantáneas).
+- **Si vienes de la 0.9.33 o anterior en ARM64** y se paraba con «ghostty: … existe en el sistema de archivos», repite la orden: ya está corregido, no hay que borrar nada.
+- La primera vez con internet se instalan WordCraft, GridCraft, PdfCraft, LightCraft y opencode. Se pueden quitar en Aplicaciones o en la Tienda.
+- No hace falta descargar la ISO para actualizar.
+
+## Instalar desde cero
+
+1. **Descarga la ISO de tu equipo**: `BC-OS-@VERSION@-x86_64.iso` (PC con Intel o AMD) o `BC-OS-@VERSION@-ARM64.iso` (máquina virtual en un Mac con Apple Silicon y equipos ARM64 con UEFI).
+2. **Compruébala**: `sha256sum -c SHA256SUMS --ignore-missing`, en la carpeta de la descarga.
+3. **Grábala en un USB** de 4 GB o más (balenaEtcher, Rufus en modo «DD» o `dd`), o elígela como CD en VirtualBox, UTM o QEMU.
+4. **Arranca desde ella** (UEFI con Secure Boot apagado; en x86_64, también BIOS). Puedes probar BC OS sin instalar nada.
+5. **Abre «Instalar BC OS»**, elige el disco y sigue los pasos: idioma, tu usuario y, si quieres, cifrado. El instalador enseña qué va a borrar antes de hacerlo y no toca los demás discos.
+6. Reinicia, quita el USB y entra con tu usuario.
+
+- **Hace falta**: procesador de 64 bits, 4 GB de memoria (mejor 8) y 20 GB libres de disco (mejor 40 o más).
+- **Junto a Windows**: mejor en otro disco. Windows sale en el menú de arranque.
+- **VirtualBox en un Mac**: máquina ARM 64 (Arch Linux), UEFI, 4 GB o más y 64 GB de disco.
+
+## Novedades
+
+### Apps nuevas
+- **Correo**: un cliente como el Mail de macOS. Añade iCloud, Gmail, Yahoo, el trabajo o tu propio dominio con tu dirección y tu contraseña (los servidores los busca BC OS; muchos proveedores piden una «contraseña de aplicación»). Tres columnas, conversaciones, buzones de cada cuenta y juntos, VIP, banderas de colores, no leídos, deslizar con dos dedos, arrastrar a un buzón, búsqueda (también en el servidor), firma, texto con formato, adjuntos con Vista rápida, deshacer el envío durante diez segundos, enviar más tarde y darse de baja de boletines. Los mensajes con formato se ven como los mandaron, sin ejecutar nada, y las imágenes de internet no se cargan hasta que lo digas. El Dock enseña cuántos hay sin leer y avisa de los nuevos: al momento con la app abierta y cada quince minutos con ella cerrada. Outlook y Hotmail aún no: ya no dejan entrar con contraseña.
+- **Contactos**: la gente de tu iPhone, de Google o de Nextcloud, sincronizada en los dos sentidos. Fichas con foto, teléfonos, correos, direcciones y fechas; listas a las que se arrastra a la gente, cumpleaños (salen también en Calendario), repetidos que se juntan en uno, importar y exportar `.vcf` y un código QR para pasar una ficha al móvil o llamar. En Correo salen sus fotos y se escriben sus direcciones solas.
+- **Calendario nuevo**: eventos que se repiten (cambia uno, los siguientes o todos), avisos, lugar, invitados, notas y dirección web; se mueven y se alargan arrastrando, se dibujan en la semana, se copian los archivos `.ics` y ⌘Z deshace.
+- **Recordatorios nueva**: Hoy, Programados, Todos, Con indicador y Completados; listas con color y símbolo, subtareas, notas, prioridad, repetición y aviso previo. Escribe «mañana a las 18:30» y te ofrece la fecha. Se ordenan y se cambian de lista arrastrando.
+- **Fotos**, app nueva: tu biblioteca por años, meses y días, con favoritas, álbumes, vídeos, capturas y Recuerdos. Importa de la cámara, el móvil o una tarjeta sin repetir lo que ya tienes, y edita: luz, color, 9 filtros, recortar, enderezar y «Mejorar» de un clic. El original siempre se puede recuperar. Lee también las fotos HEIC del iPhone.
+- **Cámara**: haz fotos, tiras de cuatro y vídeos con sonido, con 16 efectos que se ven en directo, temporizador, ampliación, espejo y cuadrícula. También lee códigos QR: se conecta a la Wi-Fi, abre la web o guarda el código de verificación en Contraseñas. Las fotos van a Imágenes ▸ Cámara y los vídeos a Vídeos ▸ Cámara. La cámara se apaga al minimizar la ventana o bloquear la pantalla. No admite aún las cámaras de cinta (MIPI) de algunas placas ARM.
+- **Contraseñas**: guarda claves y códigos de verificación (los de seis cifras que cambian cada 30 segundos), cifrados en el llavero. Se abre con la huella o con tu contraseña y se cierra sola al dejarla quieta o al bloquear la pantalla. Crea contraseñas seguras, avisa de las fáciles de adivinar, repetidas o filtradas, enseña las de tus redes Wi-Fi con su código QR, trae las de Firefox y archivos CSV, y lee los códigos QR de la pantalla. Lo eliminado se conserva 30 días. No rellena aún los formularios de las webs.
+- **Copias de seguridad** en un disco externo (Ajustes ▸ General): se hacen solas cada hora y solo guardan lo que cambia. En la app nueva vuelves atrás en el tiempo, carpeta a carpeta, y recuperas archivos borrados o versiones antiguas; lo que se sustituye va a la papelera. También en Archivos, con el botón derecho ▸ «Versiones anteriores…», y en la barra de menús.
+- **Copias de seguridad cifradas**: al preparar el disco se puede proteger con contraseña (LUKS). Al conectarlo la pide una vez y, si quieres, la recuerda en el llavero.
+- **WordCraft, GridCraft, PdfCraft y LightCraft de serie**: documentos, hojas de cálculo, PDF y fotos RAW, en castellano y abriendo sus archivos con doble clic. Se instalan solas con el primer internet (418 MB; 1,25 GB en disco). Son de otros autores y están en versión preliminar: guarda copia de lo importante.
+- **opencode de serie**: un ayudante de programación con inteligencia artificial que trabaja en la Terminal. Está en Aplicaciones, o escribe `opencode` dentro de la carpeta de tu proyecto. Sin cuenta usa un modelo gratuito de sus autores, en internet: lo que le enseñes sale del equipo. Con `/connect` se elige otro. Se puede quitar.
+
+### Escritorio y ventanas
 - **La barra de menús se adapta a cualquier app**: Firefox y los programas GTK y Qt enseñan arriba sus propios menús, con sus atajos. Los que no los publican (Chromium, Electron) tienen unos que funcionan. Se manejan con flechas, letras, Intro y Esc.
 - **Semáforo, esquinas redondas y sombra en las ventanas de cualquier programa**, instales el que instales, con las mismas animaciones que las de BC. Es el modo sin Hyprland (máquinas virtuales y gráficas antiguas); en Hyprland, por ahora, solo las esquinas y la sombra.
 - **Botón verde como en macOS**: deja el puntero encima y sale el menú para colocar la ventana, en cualquier app; se va solo al apartarlo. Un clic amplía la ventana hasta el Dock (antes pasaba por debajo y tapaba la barra de estado), también en una segunda pantalla.
 - **⌘ funciona en todas las apps**: ⌘C, ⌘V, ⌘A, ⌘S… llegan a la app al pulsarlos y se repiten si los mantienes. En los programas GTK (Mousepad y otros) escribían la letra. Es el modo sin Hyprland; en Hyprland ya era así.
-- **Nada de negro entre pantallas**: tu fondo se queda puesto al entrar, al cerrar sesión, al reiniciar y al apagar, y lo demás aparece y se va encima. Antes la pantalla se quedaba en negro unos segundos. (Con Hyprland, al entrar, puede verse un instante en negro.)
-- **El login sale antes al arrancar**: la animación de arranque se caía al despedirse y su volcado lo retrasaba.
+- **Nada de negro entre pantallas**: tu fondo se queda puesto al entrar, al cerrar sesión, al reiniciar y al apagar, y lo demás aparece y se va encima. Antes la pantalla se quedaba en negro unos segundos. (Con Hyprland, al entrar, puede verse un instante un fondo azul oscuro.)
+- **Entrada al escritorio**: tu fondo desde el primer instante, sin la pantalla oscura con el logo; la barra baja y el Dock sube.
 - **Cerrar sesión, reiniciar y apagar, como en macOS**: primero se cierran las apps y, si una tiene algo sin guardar, pregunta y se espera a tu respuesta. El botón de encendido del equipo saca el mismo diálogo.
+- **Todo entra y sale con su transición**: textos que cambian, fotos, listas, botones, buscadores, paneles, menús, fichas y el paso de claro a oscuro. Cada app, cada página de Ajustes y cada panel se ha recorrido fotograma a fotograma, con ratón y teclado, buscando lo que cambiaba en un solo fotograma.
+- **Efecto genio rehecho**: la ventana se curva, se estira hasta el Dock y acaba siendo su miniatura, con bordes suaves. Va en todos los equipos, también en máquinas virtuales sin 3D; ya no se corta en gráficas lentas (GT 710 y similares), sale en el monitor de la ventana y funciona con el Dock a un lado. Al pulsar el icono de una app minimizada, vuelve con el mismo efecto.
 - **Menú del Dock como el de macOS**: las ventanas de la app, «Ventana nueva», «Opciones» (mantener en el Dock, mostrar en Archivos), «Mostrar todas las ventanas», «Ocultar» y «Salir».
+- **Menús como los de macOS**: se manejan con flechas, letras, Intro y Esc; en Ajustes se puede pulsar, arrastrar hasta la opción y soltar; y al ir en diagonal hacia un submenú ya no se cierra.
+- **Los avisos llevan a su app**: al pulsarlo se abre (o se trae) quien lo mandó y el globo rojo del Dock baja. Salen los botones que pone cada app («Responder», «Posponer»…), una descarga actualiza su aviso en vez de repetirlo, la app puede retirarlo, y con el puntero encima no se va.
+- **Los avisos se quitan deslizándolos** a la derecha, con el ratón o con dos dedos, y los demás suben a ocupar su sitio.
+- **Punteros nuevos**, dibujados desde cero: flecha de puntas redondeadas, guante blanco, flechas de cambiar tamaño, «puf» al soltar un icono fuera del Dock… Tamaño y colores en Ajustes ▸ Accesibilidad ▸ Puntero.
+- **Las ventanas nacen a la medida de tu pantalla**: ninguna sale más alta que el sitio entre la barra de menús y el Dock (en un portátil, Correo y Fotos quedaban por debajo).
+- **La ventana de delante sigue en color con un menú o Spotlight abiertos**, también en las apps de BC y en la Terminal. Y una ventana nueva sale en cascada, no justo encima de la anterior.
+- **«Abrir» y «Guardar como» son de su app**: la barra de menús sigue con ella y el Dock no enseña un icono de más. Solo se pueden cerrar, como en macOS.
+- **Mission Control enseña cada ventana de verdad**: en un equipo lento, una miniatura podía salir con el propio Mission Control dentro. Y arriba, la miniatura de cada escritorio enseña sus ventanas, no un icono.
+- **Mission Control más limpio** en equipos sin aceleración y máquinas virtuales: cada miniatura es solo la ventana, con sus esquinas redondas, y ya no salen tarjetas negras al abrirlo. Las que están tapadas por otras o se salen de la pantalla se ven enteras.
+- **Cambiar de fondo**: el nuevo entra con un fundido (con aceleración gráfica).
+- **Buscar es fluido**: en Spotlight, Correo, Calendario, Monitor de Actividad, Archivos y Emoji, lo que no coincide se apaga y lo demás se desliza a su sitio, en vez de rehacerse la lista con cada letra.
+- **Globos** (calendario nuevo, información…): van pegados a lo que señalan aunque se esté moviendo.
+- **Iconos y miniaturas** que tardan un instante en cargar aparecen con un fundido.
+- **Los textos grises de los campos** («Buscar», «Contraseña»…) se apagan al escribir y vuelven fundidos; al vaciar un campo con Esc, lo escrito también se apaga.
 - **Preguntas de los programas GTK** («¿Guardar los cambios?») con el aspecto de los avisos de macOS.
+- Las apps sin icono propio salen con una baldosa del mismo estilo que las demás.
+
+### Archivos
+- **Copiar y mover, en segundo plano**: llevar algo grande a un USB o a otro disco ya no deja parada la ventana (ni el escritorio). Se ve cuánto va, cuánto queda y se puede cancelar, y nunca deja medio archivo. Si no cabe, o si el disco no admite archivos tan grandes, lo dice antes de empezar. Igual al comprimir, descomprimir, eliminar y vaciar la Papelera; y si cierras Archivos, la copia acaba y avisa.
+- **Archivos, más Finder**: Intro cambia el nombre en su sitio (⌘O o ⌘↓ abren), varios archivos se renombran a la vez con un ejemplo a la vista, ⌘Z deshace (mover, copiar, renombrar, papelera), ⇧⌘G «Ir a la carpeta», ⇧⌘. enseña los ocultos, y al mantener un archivo sobre una carpeta esta se abre para soltarlo dentro.
+- **Archivos**: ⌘Z deshace también lo pegado; al llevar algo junto al borde de una carpeta, esta avanza sola; arrastrar deprisa un archivo ya no mueve la carpeta; y dentro de un USB la ruta empieza en la unidad.
+- **Archivos**: el nombre se edita en una caja que crece con lo que escribes, y lo que sueltas en una carpeta se desvanece en ella.
+- **Obtener información** de una carpeta sale al momento y cuenta todo lo que hay dentro (antes se paraba en 20.000 archivos).
+- **Mover un archivo a otro disco** conserva su fecha y sus etiquetas.
+- **Textos largos en Vista rápida**: se abren al instante.
+- **Textos largos en Vista previa**: se abren al instante, y ya se puede seleccionar (arrastrar, doble y triple clic, ⌘A) y copiar.
+- **Vista previa**: pellizca para ampliar justo donde están los dedos (o Ctrl y la rueda).
+- **Vista previa**: la barra lateral baja sola hasta la foto que abres (en carpetas grandes se quedaba en la primera).
+
+### Sistema y Ajustes
+- **Dictado sin internet**: escribe con la voz en cualquier app. Se activa en Ajustes ▸ Teclado ▸ Dictado (descarga el idioma una vez, unos 40 MB) y se empieza pulsando **Control dos veces**, con Súper+F5, en Edición ▸ Empezar a dictar o con el micrófono del Asistente. La voz se reconoce en tu equipo: no se envía ni se guarda. Puntuación automática, cifras, horas, teléfonos y fechas bien escritos, signos hablados y siete idiomas: español, catalán, inglés, francés, italiano, portugués y alemán. Se para solo si dejas de hablar.
+- **Tiempo de uso**: Ajustes ▸ Tiempo de uso enseña cuánto usas cada app, por semanas y por horas, los avisos que recibes y las veces que vuelves al equipo. Pon límites diarios a una app o a una categoría entera (distintos cada día, si quieres), un tiempo de inactividad por la noche y las apps que funcionan siempre. Cinco minutos antes llega un aviso; al acabarse el tiempo, la ventana se tapa y puedes pedir un minuto, quince o el resto del día. Con un código de cuatro cifras, solo quien lo sepa puede saltárselo. Los lunes, un resumen de la semana. Viene apagado y nada sale del equipo.
+- **Cuentas de internet** (Ajustes): añade iCloud, Google, Nextcloud o cualquier servidor CalDAV y su correo, sus contactos y sus calendarios salen en sus apps, en los widgets y en los avisos, sincronizados en los dos sentidos. Sin conexión se trabaja igual y los cambios suben después. La contraseña se guarda cifrada en el llavero, que se abre solo al entrar. Los recordatorios se sincronizan con Nextcloud y CalDAV; Apple y Google no los abren a otros equipos.
+- **Impresoras** (Ajustes ▸ Impresoras): encuentra las de tu red y las USB, y se añaden con un clic, sin controladores en casi todas. **Ctrl+P** en Archivos, Vista previa y Notas abre la hoja de imprimir: vista previa, copias, páginas, blanco y negro, doble cara, papel y «Guardar como PDF».
+- **VPN** (Ajustes ▸ VPN): se añade con el archivo del trabajo o del proveedor, de WireGuard (`.conf`) u OpenVPN (`.ovpn`), y se conecta también desde la barra de menús.
+- **Cortafuegos** (Ajustes ▸ Red ▸ Cortafuegos): ya venía activo; ahora se ve y se elige qué puede entrar: envío cercano, acceso remoto, puertos, bloquear todo o modo oculto. Si escribiste tus propias reglas, no se tocan.
+- **Turno de noche**: la pantalla pasa a tonos cálidos del atardecer al amanecer o a las horas que elijas, con la temperatura a tu gusto (Ajustes ▸ Pantallas). Los negros siguen siendo negros y no gasta gráfica. En máquinas virtuales, donde no se puede cambiar el color de la pantalla, sigue siendo un velo ámbar.
+- **Volumen de cada app** en el Centro de control ▸ Sonido y en Ajustes ▸ Sonido; un clic en su icono la silencia.
+- **Spotlight** no se para al escribir y pone primero lo que se llama como lo que buscas («aj» → Ajustes del Sistema).
+- **Spotlight** ofrece siempre «Buscar en internet» con lo que has escrito; sin resultados se quedaba mudo. Ya no enseña utilidades técnicas («lstopo»).
+- **Actualizar con el disco casi lleno**: `bc-actualizar` libera sitio antes de empezar y, si no llega, lo dice claro en vez de fallar a medias («Failure writing output to destination»).
+- **Máquinas virtuales**: al ampliar el disco en VirtualBox, BC OS usa solo el espacio nuevo al arrancar. En equipos reales no se toca ninguna partición.
+- **Bloq Mayús** se avisa en los campos de contraseña, y lo que eliges en un menú parpadea antes de cerrarse.
+
+### Más rápido y más nítido
+- **Las apps se abren un 21 % antes de media** que en la 0.9.33 (Calculadora −33 %, Vista previa −30 %, Ajustes −26 %) y el escritorio entra un 23 % antes. Cada una carga solo lo que enseña y el resto llega al usarlo.
+- **Ventanas más fluidas al cambiar de tamaño**, y Calendario, Aplicaciones y Mission Control sin tirones: con un cuarto de un núcleo, la vista de año pasa de 125 a 18 ms y abrir Aplicaciones de 118 a 16 ms.
+- **Cambiar el tamaño de las ventanas** es más fluido en todas las apps y ya no da tirones en Tienda ni en Ajustes.
+- Ninguna app vuelve a leer el fondo de pantalla entero para saber su color: se guarda una miniatura.
+- **El login sale antes al arrancar**: la animación de arranque se caía al despedirse y su volcado lo retrasaba.
+- **Todo con los píxeles exactos de la pantalla** (125 %, 150 % y Retina): cristal, iconos, miniaturas, carátulas y fondos. Los iconos de terceros ya no salen con dientes de sierra.
+- **Líneas y bordes nítidos en todas las pantallas**: ninguno cae ya a medio píxel.
+
+## Correcciones
+- **Actualizar en ARM64** (Mac con VirtualBox): la actualización se paraba con «ghostty: … existe en el sistema de archivos» y acababa diciendo «BC OS ya estaba al día». Ahora pasa, también desde versiones anteriores, y si algún día no se puede actualizar lo dice claro.
+- **Más firme**: un probador automático ha usado cada app miles de veces. Correo ya no se cierra al escribir a quién va un mensaje, ni Fotos al recortar o cambiar de sección; un segundo Intro en una hoja que se cierra ya no repite la acción (borrar, instalar, restaurar), y ninguna app se queda viva sin ventana al cerrarla.
 - **Al cerrar un menú o un panel ya no hay un parpadeo**, y Esc e Intro responden siempre en el diálogo de apagar.
 - **Copias de seguridad**: la vista rápida (barra espaciadora) enseña el archivo guardado; salía vacía.
 - **Buscar en Ayuda**: el menú crece con lo que encuentra; un resultado largo se salía por el lado.
-- **Más firme**: un probador automático ha usado cada app miles de veces. Correo ya no se cierra al escribir a quién va un mensaje, ni Fotos al recortar o cambiar de sección; un segundo Intro en una hoja que se cierra ya no repite la acción (borrar, instalar, restaurar), y ninguna app se queda viva sin ventana al cerrarla.
 - **Fotos**: lo que borras desaparece al momento.
-- **Actualizar en ARM64** (Mac con VirtualBox): la actualización se paraba con «ghostty: … existe en el sistema de archivos» y acababa diciendo «BC OS ya estaba al día». Ahora pasa, también desde versiones anteriores, y si algún día no se puede actualizar lo dice claro.
 - **VirtualBox en Mac (ARM64)**: BC OS lo reconoce como máquina virtual en todas partes. Ya no baja controladores de un equipo real en cada actualización, y al ampliar el disco usa el espacio nuevo.
-- **Copiar y mover, en segundo plano**: llevar algo grande a un USB o a otro disco ya no deja parada la ventana (ni el escritorio). Se ve cuánto va, cuánto queda y se puede cancelar, y nunca deja medio archivo. Si no cabe, o si el disco no admite archivos tan grandes, lo dice antes de empezar. Igual al comprimir, descomprimir, eliminar y vaciar la Papelera; y si cierras Archivos, la copia acaba y avisa.
-- **Obtener información** de una carpeta sale al momento y cuenta todo lo que hay dentro (antes se paraba en 20.000 archivos).
-- **Mover un archivo a otro disco** conserva su fecha y sus etiquetas.
-- **Líneas y bordes nítidos en todas las pantallas**: ninguno cae ya a medio píxel.
-- **Vista previa**: la barra lateral baja sola hasta la foto que abres (en carpetas grandes se quedaba en la primera).
 - **Detalles**: los iconos de documento se distinguen sobre las filas del tema claro; «Editar widgets» ya no cae encima del Dock; la muestra de color del puntero y las marcas de selección de Ajustes se ven bien; en un sobremesa, la página de «Batería» se llama «Energía»; al buscar en Archivos, «Todo Inicio» o la carpeta en la que estás.
-- **Mission Control enseña cada ventana de verdad**: en un equipo lento, una miniatura podía salir con el propio Mission Control dentro. Y arriba, la miniatura de cada escritorio enseña sus ventanas, no un icono.
 - **Centro de notificaciones**: el título se lee también con una ventana debajo.
 - **Monitor de Actividad**: cada columna ordena por lo suyo («Tiempo de CPU» y «Usuario» ordenaban por CPU), otro clic le da la vuelta y los decimales llevan coma.
 - **Centro de control**: sin Wi-Fi o Bluetooth en el equipo pone «No disponible», no «Activado».
 - **Archivos**: duplicar algo con «%» en el nombre ya no cambia el nombre.
-- **Las ventanas nacen a la medida de tu pantalla**: ninguna sale más alta que el sitio entre la barra de menús y el Dock (en un portátil, Correo y Fotos quedaban por debajo).
 - **Monitor de Actividad** llama a cada app de BC por su nombre; antes salían todas como «bc-shell».
 - **La sombra de una ventana deja pasar los clics**: la de detrás se puede pulsar aunque asome solo unos píxeles (antes, a menos de 32 px, el clic se perdía).
 - **Ventanas ajenas**: se agarran también por dentro del borde para cambiarlas de tamaño, y al arrastrarlas hacia arriba no se meten bajo la barra de menús. Los menús con varios niveles ya no se quedan sin responder.
-- **Los avisos llevan a su app**: al pulsarlo se abre (o se trae) quien lo mandó y el globo rojo del Dock baja. Salen los botones que pone cada app («Responder», «Posponer»…), una descarga actualiza su aviso en vez de repetirlo, la app puede retirarlo, y con el puntero encima no se va.
-- **La ventana de delante sigue en color con un menú o Spotlight abiertos**, también en las apps de BC y en la Terminal. Y una ventana nueva sale en cascada, no justo encima de la anterior.
-- **«Abrir» y «Guardar como» son de su app**: la barra de menús sigue con ella y el Dock no enseña un icono de más. Solo se pueden cerrar, como en macOS.
 - **El puntero** cambia de forma en cuanto se cierra la ventana que tenía debajo; antes había que moverlo. En Vista previa, la miniatura elegida ya no empieza como un punto azul.
-- **WordCraft, GridCraft, PdfCraft y LightCraft de serie**: documentos, hojas de cálculo, PDF y fotos RAW, en castellano y abriendo sus archivos con doble clic. Se instalan solas con el primer internet (418 MB; 1,25 GB en disco). Son de otros autores y están en versión preliminar: guarda copia de lo importante.
-- **opencode de serie**: un ayudante de programación con inteligencia artificial que trabaja en la Terminal. Está en Aplicaciones, o escribe `opencode` dentro de la carpeta de tu proyecto. Sin cuenta usa un modelo gratuito de sus autores, en internet: lo que le enseñes sale del equipo. Con `/connect` se elige otro. Se puede quitar.
-- **Copias de seguridad cifradas**: al preparar el disco se puede proteger con contraseña (LUKS). Al conectarlo la pide una vez y, si quieres, la recuerda en el llavero.
-- **Correo**: un cliente como el Mail de macOS. Añade iCloud, Gmail, Yahoo, el trabajo o tu propio dominio con tu dirección y tu contraseña (los servidores los busca BC OS; muchos proveedores piden una «contraseña de aplicación»). Tres columnas, conversaciones, buzones de cada cuenta y juntos, VIP, banderas de colores, no leídos, deslizar con dos dedos, arrastrar a un buzón, búsqueda (también en el servidor), firma, texto con formato, adjuntos con Vista rápida, deshacer el envío durante diez segundos, enviar más tarde y darse de baja de boletines. Los mensajes con formato se ven como los mandaron, sin ejecutar nada, y las imágenes de internet no se cargan hasta que lo digas. El Dock enseña cuántos hay sin leer y avisa de los nuevos: al momento con la app abierta y cada quince minutos con ella cerrada. Outlook y Hotmail aún no: ya no dejan entrar con contraseña.
-- **Contactos**: la gente de tu iPhone, de Google o de Nextcloud, sincronizada en los dos sentidos. Fichas con foto, teléfonos, correos, direcciones y fechas; listas a las que se arrastra a la gente, cumpleaños (salen también en Calendario), repetidos que se juntan en uno, importar y exportar `.vcf` y un código QR para pasar una ficha al móvil o llamar. En Correo salen sus fotos y se escriben sus direcciones solas.
-- **Dictado sin internet**: escribe con la voz en cualquier app. Se activa en Ajustes ▸ Teclado ▸ Dictado (descarga el idioma una vez, unos 40 MB) y se empieza pulsando **Control dos veces**, con Súper+F5, en Edición ▸ Empezar a dictar o con el micrófono del Asistente. La voz se reconoce en tu equipo: no se envía ni se guarda. Puntuación automática, cifras, horas, teléfonos y fechas bien escritos, signos hablados y siete idiomas: español, catalán, inglés, francés, italiano, portugués y alemán. Se para solo si dejas de hablar.
-- **Tiempo de uso**: Ajustes ▸ Tiempo de uso enseña cuánto usas cada app, por semanas y por horas, los avisos que recibes y las veces que vuelves al equipo. Pon límites diarios a una app o a una categoría entera (distintos cada día, si quieres), un tiempo de inactividad por la noche y las apps que funcionan siempre. Cinco minutos antes llega un aviso; al acabarse el tiempo, la ventana se tapa y puedes pedir un minuto, quince o el resto del día. Con un código de cuatro cifras, solo quien lo sepa puede saltárselo. Los lunes, un resumen de la semana. Viene apagado y nada sale del equipo.
-- **Cámara**: haz fotos, tiras de cuatro y vídeos con sonido, con 16 efectos que se ven en directo, temporizador, ampliación, espejo y cuadrícula. También lee códigos QR: se conecta a la Wi-Fi, abre la web o guarda el código de verificación en Contraseñas. Las fotos van a Imágenes ▸ Cámara y los vídeos a Vídeos ▸ Cámara. La cámara se apaga al minimizar la ventana o bloquear la pantalla. No admite aún las cámaras de cinta (MIPI) de algunas placas ARM.
-- **Contraseñas**: guarda claves y códigos de verificación (los de seis cifras que cambian cada 30 segundos), cifrados en el llavero. Se abre con la huella o con tu contraseña y se cierra sola al dejarla quieta o al bloquear la pantalla. Crea contraseñas seguras, avisa de las fáciles de adivinar, repetidas o filtradas, enseña las de tus redes Wi-Fi con su código QR, trae las de Firefox y archivos CSV, y lee los códigos QR de la pantalla. Lo eliminado se conserva 30 días. No rellena aún los formularios de las webs.
-- **Cuentas de internet** (Ajustes): añade iCloud, Google, Nextcloud o cualquier servidor CalDAV y su correo, sus contactos y sus calendarios salen en sus apps, en los widgets y en los avisos, sincronizados en los dos sentidos. Sin conexión se trabaja igual y los cambios suben después. La contraseña se guarda cifrada en el llavero, que se abre solo al entrar. Los recordatorios se sincronizan con Nextcloud y CalDAV; Apple y Google no los abren a otros equipos.
-- **Calendario nuevo**: eventos que se repiten (cambia uno, los siguientes o todos), avisos, lugar, invitados, notas y dirección web; se mueven y se alargan arrastrando, se dibujan en la semana, se copian los archivos `.ics` y ⌘Z deshace.
-- **Recordatorios nueva**: Hoy, Programados, Todos, Con indicador y Completados; listas con color y símbolo, subtareas, notas, prioridad, repetición y aviso previo. Escribe «mañana a las 18:30» y te ofrece la fecha. Se ordenan y se cambian de lista arrastrando.
-- **Copias de seguridad** en un disco externo (Ajustes ▸ General): se hacen solas cada hora y solo guardan lo que cambia. En la app nueva vuelves atrás en el tiempo, carpeta a carpeta, y recuperas archivos borrados o versiones antiguas; lo que se sustituye va a la papelera. También en Archivos, con el botón derecho ▸ «Versiones anteriores…», y en la barra de menús.
+- **Los programas de terminal** (htop, opencode) y «Ayuda ▸ Atajos de teclado» se abren de verdad: salía una Terminal vacía.
+- **Los widgets se quedan siempre igual de nítidos**, también con una ventana activa: ya no se apagan al pulsar en otra app.
+- **Esquina de las fotos a escala 200 %** sin aceleración gráfica: ya no pierden una franja al repintarse la ventana (Vista previa y Fotos).
+- Bordes limpios: las fotos ampliadas respetan la esquina redonda de la ventana, y se ha ido la raya de un píxel sin sombra a la derecha y debajo de todas las ventanas.
+- Esc cierra el Centro de control y el de notificaciones, que no hacían caso.
+- Si una carpeta cambia mientras la miras, se quedan lo elegido y las carpetas desplegadas.
+- **Ajustes**: los menús desplegables se cierran al cambiar de página o de tamaño (se quedaban flotando) y la barra lateral ya no deja un hueco donde va tu cuenta.
+- **Barra de título de Mousepad**: era una tira de 17 píxeles con los botones pegados al borde. Ahora mide y se ve como las demás, y el texto deja su margen.
+- Los programas GTK abiertos cambian a claro u oscuro al momento, sin cerrarlos.
+- «Copiar» en el menú de una terminal ya no corta el programa en marcha, «Zoom» ya no pone pantalla completa y «Ocultar» (⌘H) trae después todas las ventanas de la app.
+- Mientras un menú de la barra está abierto, la ventana de delante sigue viéndose activa.
+- **«Mostrar en la carpeta»** desde Firefox y otros programas abre esa carpeta con el archivo elegido (abría Inicio). También desde Fotos y el escritorio.
+- **Vista previa, Calendario, Contactos, Correo y Contraseñas** se abren siempre desde Aplicaciones; sin el proceso preparado (equipos con poca memoria) no hacían nada.
+- **Una gráfica virtual que no fuera la de VirtualBox devolvía una y otra vez al inicio de sesión.** Ahora BC OS prueba otras formas de encender la pantalla.
+- **Notas**: la primera línea ya se ve como título desde la primera letra, y al pulsar Intro sigue con letra normal.
+- **Fotos**: al pasar de una a otra, borrar o girar, se funden. **Vista previa**: girar una foto ya no da un salto al empezar.
+- **La hora mundial del Reloj salía en blanco** con la última actualización, y Música podía hacerlo: ya se ven siempre.
+- **Ajustes ▸ Accesibilidad**: con el puntero grande, las muestras ya no se salen de su tarjeta. **Vista previa**: el aviso de abajo se ensancha en vez de cambiar de tamaño de golpe.
+- **La hora es la misma en todas partes**: Notas, Fotos, Archivos, Vista rápida, Copias de seguridad, Correo, el Reloj, el turno de noche y los avisos del Calendario siguen tu formato de 12 o 24 horas.
+- **Mission Control** espera a tener el fondo desenfocado: en un equipo cargado abría con un color liso y el fondo salía de golpe.
+- **Sin aceleración gráfica** (VirtualBox), los paneles de vidrio ya no encogen unos píxeles cuando el sistema baja la calidad para ir más fluido.
+- Buscar en Ajustes nada más abrirlo, o abrir Música directamente en Canciones, podía dejar la ventana vacía.
+- Vista previa, Correo, Fotos y Copias de seguridad ya no dejan errores en el registro.
+- **La hora del bloqueo y del inicio de sesión** sigue tu formato de 12 o 24 horas (salía siempre en 24), y al cambiar de minuto se funde.
+
+## Qué se ha verificado y cómo
+**En cada cambio, solo y sin nadie delante**
+- 47 grupos de pruebas, con la versión de Qt más antigua que admite BC OS (6.4) y con la que lleva (6.12). Abren todas las apps y paneles y fallan con cualquier aviso.
+- El código del escritorio y de BC Core se compila además en un equipo ARM64 real (GitHub).
+- Todos los textos están en castellano y en inglés: si falta uno, la prueba falla.
+
+**Buscando fallos a propósito**
+- Miles de clics, teclas y arrastres al azar en quince apps y el panel, con un vigilante de memoria: los fallos encontrados están corregidos y los mismos recorridos ya salen limpios.
+- Un detector de «golpes» graba cada animación fotograma a fotograma y avisa de los saltos.
+- Capturas de las apps, los paneles y las páginas de Ajustes, en claro y en oscuro.
+
+**Actualizar**
+- Una 0.9.32 ARM64 real (la imagen publicada, con su actualizador) actualizada contra los paquetes publicados: termina en «BC OS actualizado», sin archivos perdidos y con la base de datos limpia.
+
+**Las dos ISO**
+- Se están comprobando: arranque, instalación desde cero y primer inicio.
+
+**En equipos reales**
+- La 0.9.33 está en uso en un PC (Intel, NVIDIA GT 710, Windows 10 en otro disco) y BC OS en VirtualBox sobre un Mac con Apple Silicon.
+
+## Limitaciones conocidas
+**Sin probar en equipos reales** (sí en máquina virtual o con pruebas automáticas):
+- El relevo sin negro entre el inicio de sesión y el escritorio con varios monitores, y con Hyprland: ahí puede verse un instante un fondo azul oscuro.
+- Cuentas reales de iCloud, Google, Yahoo y Nextcloud: Correo, Calendario y Contactos se han probado con servidores propios. Correo aún no admite Outlook ni Hotmail, que no dejan entrar con contraseña.
+- Impresoras, VPN, cámara, huella y micrófono con aparatos de verdad.
+- Copiar a memorias USB lentas y copias de seguridad en un disco USB físico: se han probado con discos USB virtuales.
+- WordCraft, GridCraft, PdfCraft, LightCraft y opencode en un equipo ARM64 real (solo emulado).
+
+**Con Hyprland** (el modo por defecto con gráfica de verdad):
+- Las ventanas de otros programas llevan esquinas y sombra, pero no el semáforo ni sus menús en la barra. En el modo sin Hyprland, sí.
+
+**De otros programas**
+- Chromium, Electron y las apps Craft no publican sus menús: la barra enseña unos generales que funcionan.
+- WordCraft, GridCraft, PdfCraft y LightCraft están en versión preliminar de sus autores y no admiten arrastrar archivos a su ventana. Ocupan 1,25 GB y por tamaño no van en la ISO: se instalan solas con internet.
+- opencode está en inglés. Sin cuenta usa un modelo gratuito en internet: lo que le enseñes sale de tu equipo (`/connect` lo cambia).
+
+**Por ahora no hay**
+- Secure Boot: la ISO no va firmada y hay que apagarlo para arrancarla.
+- Relleno automático de contraseñas en las webs.
+- Papelera propia en cada USB: lo que tiras desde uno pasa a la papelera de tu equipo.
+- Turno de noche por color real en máquinas virtuales: es un velo ámbar.
+- Cámaras de cinta (MIPI) de algunas placas ARM.
+
+## Versiones anteriores
+
+<details>
+<summary>Cambios de la 0.9.33</summary>
+
+Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en máquinas virtuales.
+
+**Nuevo**
 - **Fondo de serie nuevo: «Abismo»**, con el logo BC tallado en cristal, y otros nueve de la colección «Liquid Glass» (cinco oscuros y cinco claros, 4K). Quien no eligió fondo lo recibe al actualizar; quien eligió uno lo conserva.
 - **Discos USB, tarjetas y CD**: se montan solos y salen en el escritorio y en Archivos ▸ Ubicaciones, con botón de expulsar. También las carpetas compartidas de la máquina virtual. Con la pantalla bloqueada no se monta nada, y los discos internos (el de Windows, por ejemplo) no se tocan.
 - **Vista rápida como la de macOS**: un clic elige el archivo y Espacio lo enseña por encima de todas las ventanas, creciendo desde su icono. Flechas para pasar de uno a otro, ⌥Espacio a pantalla completa, y varios a la vez con su índice. Enseña imágenes, PDF, vídeo, audio, texto, código y carpetas, también en el escritorio.
@@ -75,42 +222,7 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 - **Carpetas y listas vacías** con su dibujo y qué hacer, en vez de una línea de texto.
 - **`bc-diagnostico`**: un informe de arranque, apagado, gráfica, pantallas, vídeo y memoria, sin datos personales, para ver qué frena a un equipo.
 
-- **Archivos, más Finder**: Intro cambia el nombre en su sitio (⌘O o ⌘↓ abren), varios archivos se renombran a la vez con un ejemplo a la vista, ⌘Z deshace (mover, copiar, renombrar, papelera), ⇧⌘G «Ir a la carpeta», ⇧⌘. enseña los ocultos, y al mantener un archivo sobre una carpeta esta se abre para soltarlo dentro.
-- **Turno de noche**: la pantalla pasa a tonos cálidos del atardecer al amanecer o a las horas que elijas, con la temperatura a tu gusto (Ajustes ▸ Pantallas). Los negros siguen siendo negros y no gasta gráfica. En máquinas virtuales, donde no se puede cambiar el color de la pantalla, sigue siendo un velo ámbar.
-- **Volumen de cada app** en el Centro de control ▸ Sonido y en Ajustes ▸ Sonido; un clic en su icono la silencia.
-- **Los avisos se quitan deslizándolos** a la derecha, con el ratón o con dos dedos, y los demás suben a ocupar su sitio.
-- **Menús como los de macOS**: se manejan con flechas, letras, Intro y Esc; en Ajustes se puede pulsar, arrastrar hasta la opción y soltar; y al ir en diagonal hacia un submenú ya no se cierra.
-- **Spotlight** no se para al escribir y pone primero lo que se llama como lo que buscas («aj» → Ajustes del Sistema).
-- **Spotlight** ofrece siempre «Buscar en internet» con lo que has escrito; sin resultados se quedaba mudo. Ya no enseña utilidades técnicas («lstopo»).
-- **Los programas de terminal** (htop, opencode) y «Ayuda ▸ Atajos de teclado» se abren de verdad: salía una Terminal vacía.
-- **Entrada al escritorio**: tu fondo desde el primer instante, sin la pantalla oscura con el logo; la barra baja y el Dock sube.
-- **Los widgets se quedan siempre igual de nítidos**, también con una ventana activa: ya no se apagan al pulsar en otra app.
-- **Actualizar con el disco casi lleno**: `bc-actualizar` libera sitio antes de empezar y, si no llega, lo dice claro en vez de fallar a medias («Failure writing output to destination»).
-- **Máquinas virtuales**: al ampliar el disco en VirtualBox, BC OS usa solo el espacio nuevo al arrancar. En equipos reales no se toca ninguna partición.
-- **Mission Control más limpio** en equipos sin aceleración y máquinas virtuales: cada miniatura es solo la ventana, con sus esquinas redondas, y ya no salen tarjetas negras al abrirlo. Las que están tapadas por otras o se salen de la pantalla se ven enteras.
-- **Archivos**: ⌘Z deshace también lo pegado; al llevar algo junto al borde de una carpeta, esta avanza sola; arrastrar deprisa un archivo ya no mueve la carpeta; y dentro de un USB la ruta empieza en la unidad.
-- **Textos largos en Vista rápida**: se abren al instante.
-- **Cambiar de fondo**: el nuevo entra con un fundido (con aceleración gráfica).
-- **Punteros nuevos**, dibujados desde cero: flecha de puntas redondeadas, guante blanco, flechas de cambiar tamaño, «puf» al soltar un icono fuera del Dock… Tamaño y colores en Ajustes ▸ Accesibilidad ▸ Puntero.
-- **Fotos**, app nueva: tu biblioteca por años, meses y días, con favoritas, álbumes, vídeos, capturas y Recuerdos. Importa de la cámara, el móvil o una tarjeta sin repetir lo que ya tienes, y edita: luz, color, 9 filtros, recortar, enderezar y «Mejorar» de un clic. El original siempre se puede recuperar. Lee también las fotos HEIC del iPhone.
-- **Esquina de las fotos a escala 200 %** sin aceleración gráfica: ya no pierden una franja al repintarse la ventana (Vista previa y Fotos).
-- **Impresoras** (Ajustes ▸ Impresoras): encuentra las de tu red y las USB, y se añaden con un clic, sin controladores en casi todas. **Ctrl+P** en Archivos, Vista previa y Notas abre la hoja de imprimir: vista previa, copias, páginas, blanco y negro, doble cara, papel y «Guardar como PDF».
-- **VPN** (Ajustes ▸ VPN): se añade con el archivo del trabajo o del proveedor, de WireGuard (`.conf`) u OpenVPN (`.ovpn`), y se conecta también desde la barra de menús.
-- **Cortafuegos** (Ajustes ▸ Red ▸ Cortafuegos): ya venía activo; ahora se ve y se elige qué puede entrar: envío cercano, acceso remoto, puertos, bloquear todo o modo oculto. Si escribiste tus propias reglas, no se tocan.
-- **Textos largos en Vista previa**: se abren al instante, y ya se puede seleccionar (arrastrar, doble y triple clic, ⌘A) y copiar.
-- **Cambiar el tamaño de las ventanas** es más fluido en todas las apps y ya no da tirones en Tienda ni en Ajustes.
-- **Vista previa**: pellizca para ampliar justo donde están los dedos (o Ctrl y la rueda).
-- **Bloq Mayús** se avisa en los campos de contraseña, y lo que eliges en un menú parpadea antes de cerrarse.
-- Las apps sin icono propio salen con una baldosa del mismo estilo que las demás.
-- Bordes limpios: las fotos ampliadas respetan la esquina redonda de la ventana, y se ha ido la raya de un píxel sin sombra a la derecha y debajo de todas las ventanas.
-- Esc cierra el Centro de control y el de notificaciones, que no hacían caso.
-- Si una carpeta cambia mientras la miras, se quedan lo elegido y las carpetas desplegadas.
-
-**Más nítido**
-- **Todo con los píxeles exactos de la pantalla** (125 %, 150 % y Retina): cristal, iconos, miniaturas, carátulas y fondos. Los iconos de terceros ya no salen con dientes de sierra.
-
 **Más rápido**
-- **Ventanas más fluidas al cambiar de tamaño**, y Calendario, Aplicaciones y Mission Control sin tirones: con un cuarto de un núcleo, la vista de año pasa de 125 a 18 ms y abrir Aplicaciones de 118 a 16 ms.
 - **Las actualizaciones bajan solo lo que cambia**: los fondos (48 MB) van en su propio paquete y lo que no cambia no se vuelve a descargar.
 - **Archivos abre las carpetas grandes un 30 % antes** (1 560 elementos: de 39 a 27 ms el primer fotograma) y todas las listas largas reutilizan sus filas.
 - **El escritorio ocupa menos** (de 24,6 a 20,3 MB) y se va leyendo del disco mientras escribes la contraseña.
@@ -133,8 +245,7 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 
 **Arreglos**
 - **Windows en otro disco**: si la placa no activa ese disco al arrancar (arranque rápido) y GRUB no lo ve, la entrada «Windows» ya no da error: BC OS le pide al firmware que lo abra y reinicia. También a mano: `sudo bc-ir-a-windows --reiniciar`.
-- **Efecto genio rehecho**: la ventana se curva, se estira hasta el Dock y acaba siendo su miniatura, con bordes suaves. Va en todos los equipos, también en máquinas virtuales sin 3D; ya no se corta en gráficas lentas (GT 710 y similares), sale en el monitor de la ventana y funciona con el Dock a un lado. Al pulsar el icono de una app minimizada, vuelve con el mismo efecto.
-- **Ajustes**: los menús desplegables se cierran al cambiar de página o de tamaño (se quedaban flotando) y la barra lateral ya no deja un hueco donde va tu cuenta.
+- **Minimizar**: efecto genio también en gráficas lentas (GT 710 y similares) y miniaturas del Dock sin borde del fondo, con las esquinas redondas.
 - **Vista rápida**: esquinas redondas limpias y un solo fondo para la barra y el contenido.
 - **Inicio de sesión con varias pantallas**: la hora y la contraseña salían en el centro del conjunto, a un lado de la principal. Ahora van en la principal, y un clic en otra las lleva a ella.
 - **Seguridad**: en las imágenes anteriores, parte de `/etc` y `/usr` no era de root, y una segunda cuenta del equipo habría podido cambiar el sistema. Corregido en la imagen; `sudo bc-actualizar` lo corrige en los equipos ya instalados.
@@ -164,17 +275,12 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 - **bspwm**: iconos del escritorio más grandes, menús con la letra del sistema y, en pantallas con escala, las apps GTK y Firefox ya no salen con la letra diminuta.
 - **bspwm**: los atajos vuelven solos si su programa se cierra. En VirtualBox para Mac, un aviso explica que el ⌘ izquierdo se lo queda VirtualBox.
 - Mousepad ya no se queja de bibliotecas que faltan.
-- **Barra de título de Mousepad**: era una tira de 17 píxeles con los botones pegados al borde. Ahora mide y se ve como las demás, y el texto deja su margen.
-- Los programas GTK abiertos cambian a claro u oscuro al momento, sin cerrarlos.
-- «Copiar» en el menú de una terminal ya no corta el programa en marcha, «Zoom» ya no pone pantalla completa y «Ocultar» (⌘H) trae después todas las ventanas de la app.
-- Mientras un menú de la barra está abierto, la ventana de delante sigue viéndose activa.
-- **«Mostrar en la carpeta»** desde Firefox y otros programas abre esa carpeta con el archivo elegido (abría Inicio). También desde Fotos y el escritorio.
-- **Vista previa, Calendario, Contactos, Correo y Contraseñas** se abren siempre desde Aplicaciones; sin el proceso preparado (equipos con poca memoria) no hacían nada.
-- **Una gráfica virtual que no fuera la de VirtualBox devolvía una y otra vez al inicio de sesión.** Ahora BC OS prueba otras formas de encender la pantalla.
 
 **Sin probar todavía en equipos reales**
 - La elección de compositor por medida, el arranque solo con los controladores del equipo, la copia con todos los núcleos y la frecuencia variable.
 - Los USB se han probado con un servicio de discos simulado; Hyprland, con fallos simulados; el portapapeles y las carpetas de VirtualBox, sin una máquina de VirtualBox.
+
+</details>
 
 <details>
 <summary>Cambios de la 0.9.32</summary>
@@ -328,16 +434,6 @@ El mayor cambio hasta ahora: casi todo el escritorio se ha rehecho con las medid
 - Es la Terminal por defecto en equipos con gráfica de verdad (Hyprland), porque dibuja por GPU. Sin GPU sigue la Terminal de BC, más ligera.
 - Ajustes ▸ General ▸ Terminal: Automática, Ghostty o Terminal de BC.
 
-**Nada de golpe**
-- **Todo entra y sale con su transición**: textos que cambian, fotos, listas, botones, buscadores, paneles, menús, fichas y el paso de claro a oscuro. Cada app, cada página de Ajustes y cada panel se ha recorrido fotograma a fotograma, con ratón y teclado, buscando lo que cambiaba en un solo fotograma.
-- **Buscar es fluido**: en Spotlight, Correo, Calendario, Monitor de Actividad, Archivos y Emoji, lo que no coincide se apaga y lo demás se desliza a su sitio, en vez de rehacerse la lista con cada letra.
-- **Los textos grises de los campos** («Buscar», «Contraseña»…) se apagan al escribir y vuelven fundidos; al vaciar un campo con Esc, lo escrito también se apaga.
-- **Notas**: la primera línea ya se ve como título desde la primera letra, y al pulsar Intro sigue con letra normal.
-- **Fotos**: al pasar de una a otra, borrar o girar, se funden. **Vista previa**: girar una foto ya no da un salto al empezar.
-- **Archivos**: el nombre se edita en una caja que crece con lo que escribes, y lo que sueltas en una carpeta se desvanece en ella.
-- **Globos** (calendario nuevo, información…): van pegados a lo que señalan aunque se esté moviendo.
-- **Iconos y miniaturas** que tardan un instante en cargar aparecen con un fundido.
-
 **Detalles de macOS**
 - **Pila de Descargas en abanico**: con pocos archivos y el Dock abajo, la pila se abre en abanico curvado sobre su icono (como «Automático» en macOS); con muchos, en cuadrícula, ahora centrada sobre el icono.
 - **Pilas en el escritorio**: menú del escritorio ▸ «Usar pilas» agrupa los archivos por tipo (Imágenes, PDF, Documentos, Otros). Un clic abre la pila en su sitio y los demás iconos se apartan.
@@ -419,14 +515,6 @@ El mayor cambio hasta ahora: casi todo el escritorio se ha rehecho con las medid
 - Mission Control: los escritorios de arriba muestran sus ventanas en miniatura, cada ventana lleva el icono de su app debajo y los widgets e iconos del escritorio se funden al entrar.
 
 **Arreglos**
-- **La hora mundial del Reloj salía en blanco** con la última actualización, y Música podía hacerlo: ya se ven siempre.
-- **Ajustes ▸ Accesibilidad**: con el puntero grande, las muestras ya no se salen de su tarjeta. **Vista previa**: el aviso de abajo se ensancha en vez de cambiar de tamaño de golpe.
-- **La hora es la misma en todas partes**: Notas, Fotos, Archivos, Vista rápida, Copias de seguridad, Correo, el Reloj, el turno de noche y los avisos del Calendario siguen tu formato de 12 o 24 horas.
-- **Mission Control** espera a tener el fondo desenfocado: en un equipo cargado abría con un color liso y el fondo salía de golpe.
-- **Sin aceleración gráfica** (VirtualBox), los paneles de vidrio ya no encogen unos píxeles cuando el sistema baja la calidad para ir más fluido.
-- Buscar en Ajustes nada más abrirlo, o abrir Música directamente en Canciones, podía dejar la ventana vacía.
-- Vista previa, Correo, Fotos y Copias de seguridad ya no dejan errores en el registro.
-- **La hora del bloqueo y del inicio de sesión** sigue tu formato de 12 o 24 horas (salía siempre en 24), y al cambiar de minuto se funde.
 - **VirtualBox en Mac (ARM64)**: si la gráfica virtual no carga, BC OS usa una pantalla de respaldo sobre el framebuffer de la UEFI (bc-efidrm) y el login y el escritorio arrancan igual. La gráfica de VirtualBox se carga antes y el login la espera hasta 20 s. Los mensajes de arranque salen en la pantalla.
   - Probado en QEMU ARM64 sin gráfica virtio (solo el framebuffer de la UEFI): el login aparece.
 - Centro de control y Centro de notificaciones: los iconos del escritorio se funden debajo (sin desenfoque real asomaban entre los módulos).
