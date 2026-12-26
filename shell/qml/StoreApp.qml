@@ -104,7 +104,7 @@ AppWindow {
         id: side
         y: -win.titlebarHeight; width: 220; height: parent.height + win.titlebarHeight
         color: Theme.gg ? "transparent" : Theme.sidebarFill
-        SidebarGlass { anchors.fill: parent; active: win.active; z: -1 }
+        SidebarGlass { anchors.fill: parent; active: win.awake; z: -1 }
         Rectangle { visible: !Theme.gg; anchors.right: parent.right; width: 1; height: parent.height; color: Theme.hairline }
         // En una ventana baja las secciones se desplazan (antes quedaban fuera, sin forma de llegar a ellas)
         Flickable {
@@ -139,7 +139,7 @@ AppWindow {
                 readonly property bool on: win.section === sec
                 color: on ? Theme.tone(Qt.rgba(1, 1, 1, 0.13), Qt.rgba(0, 0, 0, 0.08)) : sm.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.14) : Theme.clear
                 Behavior on color { ColorAnimation { duration: Theme.cFast } }
-                Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: si.icon; size: 18; color: win.active ? Theme.accentText : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
+                Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: si.icon; size: 18; color: win.awake ? Theme.accentText : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
                 Text { x: 36; width: parent.width - 44; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: si.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
                 MouseArea { id: sm; anchors.fill: parent; onClicked: win.go(si.sec) }
                 KeyFocus { name: si.label; onPress: win.go(si.sec) }

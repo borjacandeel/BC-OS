@@ -127,7 +127,7 @@ AppWindow {
         y: -win.titlebarHeight; width: 180; height: parent.height + win.titlebarHeight
         color: Theme.gg ? "transparent" : Theme.sidebarFill
         // El vidrio no se desliza con las miniaturas: se ensancha desde el borde, así la esquina de la ventana sigue redonda
-        SidebarGlass { x: 180 - win.sidebarWidth; width: win.sidebarWidth; height: parent.height; active: win.active; z: -1 }
+        SidebarGlass { x: 180 - win.sidebarWidth; width: win.sidebarWidth; height: parent.height; active: win.awake; z: -1 }
         Rectangle { visible: !Theme.gg; anchors.right: parent.right; width: 1; height: parent.height; color: Theme.hairline }
         ListView {
             id: thumbs

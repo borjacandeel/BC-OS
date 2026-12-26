@@ -3,6 +3,7 @@
 // «usuario@equipo:carpeta» a la izquierda (medido en macOS 27: docs/escritorio/REFERENCIA-MACOS27.md), paleta clara u oscura según el aspecto del sistema,
 // redimensionable desde los bordes y con atajos de macOS (⌃⇧C/V, ⌃N, ⌃W, ⌃+/⌃−).
 // El texto lo dibuja QTermWidget con la CPU (QPainter): rápido aunque no haya aceleración 3D.
+#include "../src/frontheld.h"
 #include <qtermwidget.h>
 
 #include "../src/usablearea.h"
@@ -167,7 +168,7 @@ protected:
         // Sombra suave en capas (sin desenfoque: barata por software)
         if (!isMaximized() && !isFullScreen()) {
             for (int i = kShadow; i > 0; i -= 2) {
-                const qreal a = (isActiveWindow() ? 0.10 : 0.06) * (1.0 - qreal(i) / kShadow);
+                const qreal a = (awake ? 0.10 : 0.06) * (1.0 - qreal(i) / kShadow);
                 p.setPen(Qt::NoPen); p.setBrush(QColor(0, 0, 0, int(255 * a * 0.6)));
                 p.drawRoundedRect(r.adjusted(-i, -i + 4, i, i + 4), kRadius + i, kRadius + i);
             }
@@ -187,7 +188,7 @@ protected:
         p.drawRoundedRect(r.adjusted(0.5, 0.5, -0.5, -0.5), kRadius, kRadius);
         // Semáforo (14 cada 23, como las demás ventanas) con los símbolos al pasar el puntero
         const QColor cols[3] = {QColor("#FF5F57"), QColor("#FEBC2E"), QColor("#28C840")};
-        const bool on = isActiveWindow() || hoverLights;
+        const bool on = awake || hoverLights;
         for (int i = 0; i < 3; ++i) {
             const QRectF c = light(i);
             p.setPen(QPen(on ? cols[i].darker(115) : (dark ? QColor(80, 80, 82) : QColor(200, 200, 200)), 0.5));
@@ -211,7 +212,7 @@ protected:
         const QString dims = term ? QStringLiteral("%1×%2").arg(term->screenColumnsCount()).arg(term->screenLinesCount()) : QString();
         const int dimsW = QFontMetrics(sf).horizontalAdvance(dims);
         const qreal tx = light(2).right() + 16;
-        const QColor ink = isActiveWindow() ? (dark ? QColor(150, 151, 154) : QColor(96, 96, 100)) : (dark ? QColor(98, 99, 102) : QColor(168, 168, 172));
+        const QColor ink = awake ? (dark ? QColor(150, 151, 154) : QColor(96, 96, 100)) : (dark ? QColor(98, 99, 102) : QColor(168, 168, 172));
         p.setFont(tf); p.setPen(ink);
         p.drawText(QRectF(tx, r.y(), qMax(0.0, r.right() - tx - dimsW - 32), kTitleH), Qt::AlignVCenter | Qt::AlignLeft,
                    QFontMetrics(tf).elidedText(t, Qt::ElideMiddle, qMax(0, int(r.right() - tx - dimsW - 32))));
@@ -248,7 +249,10 @@ protected:
     void mouseMoveEvent(QMouseEvent *e) override { pointerAt(e->position()); }
     void enterEvent(QEnterEvent *e) override { pointerAt(e->position()); }      // puede llegar de golpe hasta el semáforo, sin ningún movimiento dentro
     void leaveEvent(QEvent *) override { overGreen(false); if (hoverLights) { hoverLights = false; update(); } }
-    void changeEvent(QEvent *e) override { if (e->type() == QEvent::ActivationChange || e->type() == QEvent::WindowStateChange) update(); QWidget::changeEvent(e); }
+    void changeEvent(QEvent *e) override { if (e->type() == QEvent::ActivationChange || e->type() == QEvent::WindowStateChange) wake(); QWidget::changeEvent(e); }
+    // Con un menú de la barra abierto el teclado lo tiene el panel, pero la ventana sigue delante y no se pone en gris
+    void wake() { awake = isActiveWindow() || FrontHeld::mine(); if (awake && !isActiveWindow()) QTimer::singleShot(120, this, [this] { wake(); }); update(); }
+    bool awake = true;
     void contextMenuEvent(QContextMenuEvent *e) override {
         if (titleRect().contains(e->pos())) return;
         QMenu m(this);

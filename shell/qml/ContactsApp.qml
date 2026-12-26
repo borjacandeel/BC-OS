@@ -150,7 +150,7 @@ AppWindow {
     Item {
         id: side
         y: -win.titlebarHeight; width: win.sidebarWidth; height: parent.height + win.titlebarHeight
-        SidebarGlass { anchors.fill: parent; active: win.active }
+        SidebarGlass { anchors.fill: parent; active: win.awake }
         Rectangle {
             x: 10; y: win.titlebarHeight + 4; width: parent.width - 20; height: 30; radius: 15; color: Theme.toolFill
             FieldInset { radius: parent.radius; focused: find.activeFocus }
@@ -254,7 +254,7 @@ AppWindow {
                     required property string k
                     readonly property var r: ListView.view.map[k] || ({})
                     readonly property bool on: win.many.length > 1 ? !!win.picked[k] : win.sel === k
-                    readonly property bool lit: on && win.active
+                    readonly property bool lit: on && win.awake
                     readonly property color ink: lit ? "white" : Theme.textPrimary
                     readonly property real gap: r.head ? 26 : 0
                     width: ListView.view.width; height: 44 + gap

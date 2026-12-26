@@ -7,7 +7,7 @@ import BCShell
 Item {
     id: e
     property Flickable flick
-    property color color: Window.active ? Theme.windowBg : Theme.windowBgInactive
+    property color color: (Window.window && Window.window.awake !== undefined ? Window.window.awake : Window.active) ? Theme.windowBg : Theme.windowBgInactive
     property real size: 26
     property bool upper: true
     x: flick ? flick.x : 0; y: flick ? flick.y : 0; width: flick ? flick.width : 0; height: flick ? flick.height : 0; z: 40

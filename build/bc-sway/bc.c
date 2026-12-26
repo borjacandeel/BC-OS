@@ -1440,6 +1440,28 @@ bool bc_rim(struct sway_node *node, struct wlr_surface *surface, double lx, doub
 		&& bc_find_edge(con, NULL, lx, ly, &edge) && edge;
 }
 
+// Una ventana nueva no sale justo encima de otra: un poco más abajo y a la derecha, en cascada, mientras quepa
+void bc_cascade(struct sway_container *con) {
+	struct sway_workspace *ws = con->pending.workspace;
+	if (!ws || !con->view) {
+		return;
+	}
+	const int step = 24, air = con->bc.own ? 32 : 0;      // las de BC llevan alrededor el aire de su sombra
+	for (int i = 0; i < ws->floating->length; ++i) {
+		struct sway_container *other = ws->floating->items[i];
+		if (other == con || !other->view || other->pending.fullscreen_mode
+				|| fabs(other->pending.x - con->pending.x) >= step / 2 || fabs(other->pending.y - con->pending.y) >= step / 2) {
+			continue;
+		}
+		if (con->pending.x + con->pending.width - air + step > ws->x + ws->width
+				|| con->pending.y + con->pending.height - air + step > ws->y + ws->height) {
+			return;
+		}
+		container_floating_translate(con, step, step);
+		i = -1;      // en el sitio nuevo puede haber otra
+	}
+}
+
 // ---- Sitio útil ---------------------------------------------------------------------------------------------------
 
 bool bc_usable_area(struct sway_container *con, struct wlr_box *box) {

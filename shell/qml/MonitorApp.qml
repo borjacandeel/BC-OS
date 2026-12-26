@@ -137,7 +137,7 @@ AppWindow {
                           TextFade {
                             readonly property var modelData: parent.modelData
                             readonly property bool word: modelData.k === "name" || modelData.k === "user"
-                            x: 8; width: parent.width - 20; height: 22; elide: Text.ElideRight; quiet: !win.active || list.moving
+                            x: 8; width: parent.width - 20; height: 22; elide: Text.ElideRight; quiet: !win.awake || list.moving
                             text: row.modelData ? win.cell(row.modelData, modelData.k) : ""
                             align: word ? Text.AlignLeft : Text.AlignRight; tabular: !word
                             color: row.modelData && row.modelData.pid === win.selPid ? "white" : (modelData.k === "name" ? Theme.textPrimary : Theme.textSecondary); Behavior on color { ColorAnimation { duration: Theme.cPress } }

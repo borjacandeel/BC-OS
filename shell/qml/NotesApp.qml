@@ -90,7 +90,7 @@ AppWindow {
         id: side
         y: -win.titlebarHeight; width: win.sidebarWidth; height: parent.height + win.titlebarHeight
         color: Theme.gg ? "transparent" : Theme.sidebarFill
-        SidebarGlass { anchors.fill: parent; active: win.active; z: -1 }
+        SidebarGlass { anchors.fill: parent; active: win.awake; z: -1 }
         Rectangle { visible: !Theme.gg; anchors.right: parent.right; width: 1; height: parent.height; color: Theme.hairline }
         Column {
             y: win.titlebarHeight + 8; x: 10; width: parent.width - 20; spacing: 2
@@ -103,7 +103,7 @@ AppWindow {
                     width: parent.width; height: 32; radius: 8
                     color: win.folder === modelData.k ? Theme.tileFill : fm.containsMouse ? Qt.rgba(0.5, 0.5, 0.5, 0.08) : Theme.clear
                     Behavior on color { ColorAnimation { duration: Theme.cFast } }
-                    Icon { x: 9; anchors.verticalCenter: parent.verticalCenter; name: modelData.i; size: 16; color: win.active ? win.amber : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
+                    Icon { x: 9; anchors.verticalCenter: parent.verticalCenter; name: modelData.i; size: 16; color: win.awake ? win.amber : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
                     Text { x: 34; anchors.verticalCenter: parent.verticalCenter; text: modelData.t; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; width: parent.width - 34 - fc.implicitWidth - 16; elide: Text.ElideRight }
                     Text { id: fc; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData.n; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                     MouseArea { id: fm; anchors.fill: parent; hoverEnabled: true; onClicked: win.pick(modelData.k) }
@@ -134,9 +134,9 @@ AppWindow {
                 required property string k
                 readonly property var modelData: noteList.map[k]
                 width: ListView.view.width; height: 62; radius: 8
-                color: modelData.id === win.current ? (win.active ? win.picked : Theme.tileFill) : Theme.off(win.picked)
+                color: modelData.id === win.current ? (win.awake ? win.picked : Theme.tileFill) : Theme.off(win.picked)
                 Behavior on color { ColorAnimation { duration: Theme.cFast } }
-                readonly property color ink: modelData.id === win.current && win.active ? Theme.tone("white", Theme.ink) : Theme.textPrimary
+                readonly property color ink: modelData.id === win.current && win.awake ? Theme.tone("white", Theme.ink) : Theme.textPrimary
                 Column {
                     x: 12; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 24; spacing: 2
                     TextFade { text: modelData.title; color: parent.parent.ink; font: Qt.font({ family: Theme.fontFamily, pixelSize: 13, weight: Font.Bold }); align: Text.AlignLeft; width: parent.width; elide: Text.ElideRight }

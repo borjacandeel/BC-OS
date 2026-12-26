@@ -107,7 +107,7 @@ AppWindow {
     Rectangle {
         id: side
         y: -win.titlebarHeight; width: 210; height: parent.height + win.titlebarHeight; color: "transparent"
-        SidebarGlass { anchors.fill: parent; active: win.active; z: -1 }
+        SidebarGlass { anchors.fill: parent; active: win.awake; z: -1 }
         Column {
             y: win.titlebarHeight + 8; x: 10; width: parent.width - 20; spacing: 2
             Text { leftPadding: 8; bottomPadding: 4; text: qsTr("Biblioteca"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.Bold }
@@ -117,7 +117,7 @@ AppWindow {
                     required property var modelData
                     width: parent.width; height: 32; radius: 8; color: win.section === modelData.k ? Theme.tileFill : Theme.off(Theme.tileFill)
                     Behavior on color { ColorAnimation { duration: Theme.cFast } }
-                    Icon { x: 9; anchors.verticalCenter: parent.verticalCenter; name: modelData.i; size: 16; color: win.active ? win.red : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
+                    Icon { x: 9; anchors.verticalCenter: parent.verticalCenter; name: modelData.i; size: 16; color: win.awake ? win.red : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
                     Text { x: 34; anchors.verticalCenter: parent.verticalCenter; text: modelData.t; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
                     MouseArea { anchors.fill: parent; onClicked: { win.section = modelData.k; win.album = null } }
                 }

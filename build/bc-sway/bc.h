@@ -98,6 +98,7 @@ bool bc_command_key(struct sway_keyboard *keyboard, struct sway_binding *binding
 void bc_command_end(struct sway_keyboard *keyboard, uint32_t time_msec);
 // Sitio útil (sin barra de menús ni Dock): lo dice el panel con «bc_area x y ancho alto»
 bool bc_usable_area(struct sway_container *con, struct wlr_box *box);
+void bc_cascade(struct sway_container *con);
 // Al arrastrar una ventana, su barra de título no se mete bajo la de menús, como en macOS
 double bc_below_bar(struct sway_container *con, double lx, double ly, double y);
 

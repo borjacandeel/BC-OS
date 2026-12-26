@@ -7,6 +7,7 @@
 #include <QFile>
 #include <QSignalSpy>
 #include <QTemporaryDir>
+#include "../src/frontheld.h"
 #include <QtTest>
 #include "../src/filebrowser.h"
 #include "../src/appindex.h"
@@ -827,6 +828,16 @@ private slots:
         QVERIFY(!SwayControl::adoptDialogs(d, de, 1)[0].toMap().contains("dialog"));
         QVERIFY(SwayControl::adoptDialogs(d.mid(0, 2), de, 1).size() == 2 && de.isEmpty());      // cerrado, se olvida
         QCOMPARE(due(-1).value("owner").toString(), QString());              // no se sabe de quién es: sin nombre inventado
+    }
+    // Con un menú abierto la ventana de delante no se pone en gris; las demás, y en cuanto se cierra, sí
+    void delanteConElMenuAbierto() {
+        QTemporaryDir d; const QByteArray antes = qgetenv("XDG_RUNTIME_DIR"); qputenv("XDG_RUNTIME_DIR", d.path().toUtf8());
+        QFile::setPermissions(d.path(), QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+        QVERIFY(!FrontHeld::mine());
+        FrontHeld::set(QCoreApplication::applicationPid()); QVERIFY(FrontHeld::mine());
+        FrontHeld::set(1); QVERIFY(!FrontHeld::mine());
+        FrontHeld::set(0); QVERIFY(!QFile::exists(FrontHeld::path()));
+        qputenv("XDG_RUNTIME_DIR", antes);
     }
     void flatpakAnalizador() {
         const auto l = PackageStore::parseFlatpak("org.mozilla.firefox\tFirefox\t128.0\tWeb browser\nSin coincidencias\norg.gimp.GIMP\tGIMP\t3.0\tImage editor\n", false);

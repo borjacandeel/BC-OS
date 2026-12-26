@@ -213,7 +213,7 @@ AppWindow {
     Item {
         id: side
         y: -win.titlebarHeight; width: win.sidebarWidth; height: parent.height + win.titlebarHeight
-        SidebarGlass { anchors.fill: parent; active: win.active }
+        SidebarGlass { anchors.fill: parent; active: win.awake }
         Flickable {
             id: sfk
             y: win.titlebarHeight; width: parent.width; height: parent.height - y - foot.height; contentHeight: tree.height + 12; clip: true; boundsBehavior: Flickable.StopAtBounds
@@ -364,7 +364,7 @@ AppWindow {
                     id: row
                     required property double key
                     required property int index
-                    on: win.sel[key] === true; lit: on && win.active && !win.modal; faces: win.faces; can: !win.local; showBox: Mail.query !== "" && win.everywhere || ["vip", "marcados", "hoy", "sinleer"].indexOf(Mail.box) >= 0 && Mail.accounts.length > 1
+                    on: win.sel[key] === true; lit: on && win.awake && !win.modal; faces: win.faces; can: !win.local; showBox: Mail.query !== "" && win.everywhere || ["vip", "marcados", "hoy", "sinleer"].indexOf(Mail.box) >= 0 && Mail.accounts.length > 1
                     onClicked: (m) => { if (m.button === Qt.RightButton) { if (!on) win.pick(key, 0); menu.at(row, m.x, m.y, win.rowItems(r), (c) => win.act(c)) } else win.pick(key, m.modifiers) }
                     onDoubled: win.openRow(key)
                     onRead: Mail.setSeen(Mail.members([key]), !!r.unread); onTrashed: win.toTrash([key]); onArchived: win.away(x => Mail.archive(x), [key])

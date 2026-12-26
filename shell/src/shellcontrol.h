@@ -1,4 +1,5 @@
 #pragma once
+#include "frontheld.h"
 #include <QDir>
 #include <QObject>
 #include <QRegularExpression>
@@ -14,6 +15,7 @@ public:
     bool start();
     // Envía una acción a una app de BC (org.bcos.App.<nombre>.Invoke).
     // Con el proceso, a ESA ventana: con dos de Archivos abiertas, la orden iba siempre a la primera.
+    Q_INVOKABLE static void holdFront(int pid) { FrontHeld::set(pid); }      // 0: ya no
     Q_INVOKABLE void invokeApp(const QString &app, const QString &action, int pid = 0);
 public slots:
     void ToggleLauncher() { emit launcherToggled(); }
@@ -76,6 +78,7 @@ public:
     ~AppActions() override { leave(); }
     void setName(const QString &n) { m_name = n; }
     bool start();
+    Q_INVOKABLE static bool held() { return FrontHeld::mine(); }  // el panel tiene el teclado, pero esta sigue delante
     Q_INVOKABLE void leave();                                  // se está cerrando: pedirla otra vez abre una nueva
     QString showing() const { return m_showing; }
     void setShowing(const QString &s);

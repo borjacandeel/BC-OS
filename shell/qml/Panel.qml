@@ -827,10 +827,15 @@ LayerWindow {
     readonly property bool menuKeys: UiState.typing || (UiState.popupOpen && UiState.tilePop === null && !Sway.hyprland)
     readonly property bool grabbing: menuKeys || UiState.missionOpen || UiState.switcherOpen || UiState.quickOpen || UiState.locked || UiState.welcomeOpen
                                      || UiState.screensaver || newsWin.shown || nearWin.shown || authWin.shown
-    onGrabbingChanged: if (!grabbing) frontBack.restart()
+    onGrabbingChanged: {
+        if (!grabbing) { frontBack.restart(); return }
+        const w = Sway.focusedWindow()
+        if (w.pid > 0) Shell.holdFront(w.pid)       // las apps de BC y la Terminal, para no ponerse en gris mientras tanto
+    }
     Timer { id: frontBack; interval: 400; onTriggered: root.settleFront() }
     function settleFront() {
         if (Sway.focusedAppId === "" && (grabbing || frontBack.running)) return
+        if (!grabbing) Shell.holdFront(0)
         UiState.frontApp = Sway.focusedAppId
         const w = Sway.focusedWindow()
         if (UiState.menu === "" && !w.dialog) GlobalMenu.follow(w)      // con «Guardar como» delante siguen los menús de su app
@@ -1619,6 +1624,7 @@ LayerWindow {
 
     Timer { id: liveInstall; interval: 2500; onTriggered: Launcher.run("bc-shell", ["--app", "installer"]) }
     Component.onCompleted: {
+        Shell.holdFront(0)
         if (AppConfig.splash) UiState.splashing = true; else UiState.arrive = 1
         if (AppConfig.demo === "") nearbyApply()
         UiState.classic = AppConfig.classic

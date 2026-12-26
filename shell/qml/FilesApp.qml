@@ -369,7 +369,7 @@ AppWindow {
                 color: win.dropItem === pl && !win.blink ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.28)
                      : on ? Theme.tone(Qt.rgba(1, 1, 1, 0.13), Qt.rgba(0, 0, 0, 0.08)) : phov.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.14) : Theme.clear
                 border.width: win.dropItem === pl ? 1.5 : 0; border.color: Theme.accent
-                Icon { visible: pl.dot === ""; x: 10; anchors.verticalCenter: parent.verticalCenter; name: pl.icon; size: 18; color: win.active ? pl.tint : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
+                Icon { visible: pl.dot === ""; x: 10; anchors.verticalCenter: parent.verticalCenter; name: pl.icon; size: 18; color: win.awake ? pl.tint : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
                 Rectangle { visible: pl.dot !== ""; x: 13; anchors.verticalCenter: parent.verticalCenter; width: 12; height: 12; radius: 6; color: pl.dot || "transparent" }
                 Text { x: 36; width: parent.width - 42 - (pl.ejectable ? 26 : 0); elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: pl.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Medium }
                 MouseArea { id: phov; anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton
@@ -563,7 +563,7 @@ AppWindow {
                 }
             }
             color: Theme.gg ? "transparent" : Theme.sidebarFill
-            SidebarGlass { anchors.fill: parent; active: win.active; z: -1 }
+            SidebarGlass { anchors.fill: parent; active: win.awake; z: -1 }
             Rectangle { visible: !Theme.gg; anchors.right: parent.right; width: 1; height: parent.height; color: Theme.hairline }   // Golden Gate: barra flotante, sin línea
             // Desplazable y recortada por encima de la esquina inferior: nada asoma por la esquina redondeada
             Flickable {
@@ -1195,7 +1195,7 @@ AppWindow {
                     }
                     // Lo que no cabe se funde con el fondo por la izquierda, en vez de quedar una palabra partida
                     Rectangle { z: 1; y: 1; width: 34; height: parent.height - 1; opacity: Math.max(0, Math.min(1, -crumbRow.x / 12)); visible: opacity > 0
-                                readonly property color c: win.active ? Theme.windowBg : Theme.windowBgInactive
+                                readonly property color c: win.awake ? Theme.windowBg : Theme.windowBgInactive
                                 gradient: Gradient { orientation: Gradient.Horizontal; GradientStop { position: 0; color: Qt.rgba(pathFade.c.r, pathFade.c.g, pathFade.c.b, 1) } GradientStop { position: 0.3; color: Qt.rgba(pathFade.c.r, pathFade.c.g, pathFade.c.b, 0.85) } GradientStop { position: 1; color: Qt.rgba(pathFade.c.r, pathFade.c.g, pathFade.c.b, 0) } }
                                 id: pathFade }
                     Row {

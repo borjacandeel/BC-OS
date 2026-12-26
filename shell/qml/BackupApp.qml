@@ -85,7 +85,7 @@ AppWindow {
     }
 
     titlebarContent: [
-        Text { anchors.centerIn: parent; text: win.title; color: "white"; opacity: win.active ? 0.95 : 0.6; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold },
+        Text { anchors.centerIn: parent; text: win.title; color: "white"; opacity: win.awake ? 0.95 : 0.6; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.Bold },
         Round { id: more; visible: Backup.present; anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; width: 34; height: 34; icon: "view-more-symbolic"; tip: qsTr("Más opciones")
                 onClicked: { const l = Backup.sources.length > 1 ? Backup.sources.map((s, i) => ({ label: s.name, checked: i === Backup.source, cmd: "src" + i })).concat([{ sep: true }]) : []
                              menu.drop(more, l.concat([{ label: Backup.running ? qsTr("Parar la copia") : qsTr("Hacer copia ahora"), cmd: "go" }, { label: qsTr("Mostrar archivos ocultos"), checked: win.hidden, cmd: "hid" }, { sep: true },

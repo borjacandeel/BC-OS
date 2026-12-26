@@ -36,6 +36,10 @@ Window {
     // Apps con varias ventanas (Correo): cerrar esta no cierra la app, y las órdenes de la barra de menús van a la última activa
     property bool quits: true
     property bool front: true
+    // Activa a la vista: también con un menú de la barra o Spotlight abiertos, aunque el teclado lo tenga entonces el panel
+    property bool awake: active
+    function wake() { awake = active || (front && AppActions.held()); if (awake && !active) heldT.restart() }
+    Timer { id: heldT; interval: 120; onTriggered: win.wake() }
     signal gone()
     function bye() { if (quits) { Qt.quit(); return } win.visible = false; frame.opacity = 1; frame.scale = 1; gone() }
     visible: true
@@ -98,7 +102,7 @@ Window {
                                                  Qt.size(Math.round(frame.width * k), Math.round(frame.height * k)))
         if (!ok) minAnim.restart()
     }
-    onActiveChanged: if (active) Quick.refreshWindowPos()
+    onActiveChanged: { wake(); if (active) Quick.refreshWindowPos() }
     onWidthChanged: { zoomArrived(); if (zoomBack) zoomSettled.restart(); if (sized.ready) { resizing = true; sized.restart() } Quick.refreshWindowPos() }
     onHeightChanged: { if (zoomBack) zoomSettled.restart(); if (sized.ready) { resizing = true; sized.restart() } Quick.refreshWindowPos() }
     // Mientras se arrastra un borde, las imágenes hechas a medida (portadas, degradados, banderolas) se estiran y solo se
@@ -177,7 +181,7 @@ Window {
     ShadowFrame {
         visible: win.sh > 0
         anchors.fill: parent
-        opacity: win.lifting ? 1 : (win.active ? 0.85 : 0.5)
+        opacity: win.lifting ? 1 : (win.awake ? 0.85 : 0.5)
         Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durHover) } }
     }
     readonly property color rim: frame.border.color      // el filo de la ventana, para quien pinte encima de él
@@ -186,7 +190,7 @@ Window {
         anchors.fill: parent
         anchors.margins: win.sh
         radius: Theme.radiusWindow
-        color: Theme.gg && !win.active ? Theme.windowBgInactive : Theme.windowFill
+        color: Theme.gg && !win.awake ? Theme.windowBgInactive : Theme.windowFill
         border.width: 1
         // Mezclado con el fondo: en Qt 6.12 el relleno no llega bajo el borde y uno translúcido dejaba ver el escritorio
         border.color: Qt.tint(color, Theme.blend(Theme.gg ? Theme.tone(Qt.rgba(1, 1, 1, 0.14), Qt.rgba(0, 0, 0, 0.16)) : Theme.hairline, Theme.tone(Qt.rgba(1, 1, 1, 0.6), Qt.rgba(0, 0, 0, 0.55)), Theme.firm))
@@ -239,7 +243,7 @@ Window {
                         readonly property bool off: win.dialog && modelData.a > 0
                         width: d; height: d; radius: d / 2
                         // Como macOS: al pulsar se oscurece; los símbolos aparecen con un fundido al acercar el puntero
-                        color: off ? Theme.trafficInactive : tlMa.pressed ? Qt.darker(modelData.c, 1.28) : (!Theme.gg || win.active || tlHover.containsMouse ? modelData.c : Theme.trafficInactive)
+                        color: off ? Theme.trafficInactive : tlMa.pressed ? Qt.darker(modelData.c, 1.28) : (!Theme.gg || win.awake || tlHover.containsMouse ? modelData.c : Theme.trafficInactive)
                         Behavior on color { ColorAnimation { duration: Theme.cPress } }
                         Text { anchors.centerIn: parent; opacity: Theme.gg && !parent.off && tlHover.containsMouse ? 1 : 0; visible: opacity > 0; text: modelData.g; color: Qt.rgba(0, 0, 0, tlMa.pressed ? 0.75 : 0.55)
                                Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
@@ -263,7 +267,7 @@ Window {
                 visible: tbSlot.children.length === 0
                 anchors.centerIn: parent; anchors.horizontalCenterOffset: win.titleShift
                 text: win.title
-                color: Theme.gg && !win.active ? Theme.labelSecondary : Theme.textPrimary
+                color: Theme.gg && !win.awake ? Theme.labelSecondary : Theme.textPrimary
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.gg ? 13 : 15
                 font.weight: Theme.gg ? Font.Bold : Font.DemiBold
@@ -300,12 +304,12 @@ Window {
         Rectangle {
             visible: Theme.gg && Theme.night > 0 && !frame.fs && win.visibility !== Window.Maximized; z: 10
             anchors.fill: parent; anchors.margins: 1; radius: Math.max(0, frame.radius - 1); color: "transparent"
-            border.width: 1; border.color: Qt.rgba(1, 1, 1, lit * Theme.night); property real lit: win.active ? 0.05 : 0.03; Behavior on lit { NumberAnimation { duration: Theme.tFast } }
+            border.width: 1; border.color: Qt.rgba(1, 1, 1, lit * Theme.night); property real lit: win.awake ? 0.05 : 0.03; Behavior on lit { NumberAnimation { duration: Theme.tFast } }
         }
         Line {
             visible: Theme.gg && !frame.fs; z: 10
             x: frame.radius; width: parent.width - 2 * frame.radius; y: Math.round(k) / k      // en el primer punto entero bajo el filo
-            opacity: win.active ? 0.9985 : 0.45
+            opacity: win.awake ? 0.9985 : 0.45
             Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durHover) } }
             gradient: Gradient {
                 orientation: Gradient.Horizontal

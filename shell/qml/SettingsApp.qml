@@ -482,7 +482,7 @@ AppWindow {
         id: side
         width: win.sidebarWidth; height: parent.height
         Rectangle { visible: !Theme.gg; anchors.fill: parent; color: Qt.rgba(0.03, 0.06, 0.16, 0.45) }
-        SidebarGlass { anchors.fill: parent; anchors.topMargin: -win.titlebarHeight; active: win.active; z: -1 }
+        SidebarGlass { anchors.fill: parent; anchors.topMargin: -win.titlebarHeight; active: win.awake; z: -1 }
         // Búsqueda
         Rectangle {
             x: 9; y: 9; width: parent.width - 20; height: 28; radius: 14; color: Theme.tone(Qt.rgba(1, 1, 1, 0.10), Qt.rgba(1, 1, 1, 0.45))
@@ -550,12 +550,12 @@ AppWindow {
                         Rectangle {
                             visible: !modelData.sep
                             anchors.fill: parent; radius: 8
-                            color: parent.sel ? (win.active ? Theme.accent : Theme.tileFill) : modelData.hit && ma.containsMouse ? Theme.tileFill : win.active ? Theme.off(Theme.accent) : Theme.clear
+                            color: parent.sel ? (win.awake ? Theme.accent : Theme.tileFill) : modelData.hit && ma.containsMouse ? Theme.tileFill : win.awake ? Theme.off(Theme.accent) : Theme.clear
                             Behavior on color { ColorAnimation { duration: Theme.cFast } }
                             SymTile { visible: !modelData.hit; x: 9; anchors.verticalCenter: parent.verticalCenter; m: modelData }
                             TextFade { x: 36; width: parent.width - 42; align: Text.AlignLeft; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: modelData.name || ""; font.family: Theme.fontFamily
                                     font.pixelSize: modelData.hit ? 12 : 13; font.weight: parent.parent.sel ? Font.DemiBold : modelData.hit ? Font.Normal : Font.Medium
-                                    color: parent.parent.sel && win.active ? "white" : modelData.hit ? Theme.textSecondary : Theme.textPrimary
+                                    color: parent.parent.sel && win.awake ? "white" : modelData.hit ? Theme.textSecondary : Theme.textPrimary
                                     Behavior on color { ColorAnimation { duration: Theme.cFast } } }
                             MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; onPressed: win.page = modelData.idx }
                         }
@@ -999,7 +999,7 @@ AppWindow {
                                         sourceSize: Qt.size(px, Math.ceil(px * 10 / 16)); fillMode: Image.PreserveAspectCrop; asynchronous: true }
                                 // Esquinas redondeadas sin máscara: un marco del color de la ventana tapa las esquinas de la foto
                                 Rectangle { anchors.fill: wimg; anchors.margins: -10; radius: 10 + 9 - 3 * parent.pick; color: "transparent"; border.width: 10
-                                            border.color: Theme.gg && !win.active ? Theme.windowBgInactive : Theme.windowFill }
+                                            border.color: Theme.gg && !win.awake ? Theme.windowBgInactive : Theme.windowFill }
                                 // Elegido: anillo del color de acento separado de la foto, como macOS
                                 Rectangle { anchors.fill: parent; radius: 12; color: "transparent"; border.width: 3; border.color: Theme.accent; visible: opacity > 0; opacity: parent.pick }
                                 MouseArea { anchors.fill: parent; onClicked: Settings.wallpaper = (modelData === "liquid-abismo.jpg" ? "" : parent.path) }

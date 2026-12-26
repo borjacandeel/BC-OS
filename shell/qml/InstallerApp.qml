@@ -96,7 +96,7 @@ AppWindow {
     Item {
         id: side
         y: -win.titlebarHeight; width: win.sidebarWidth; height: parent.height + win.titlebarHeight
-        SidebarGlass { anchors.fill: parent; active: win.active; z: -1 }
+        SidebarGlass { anchors.fill: parent; active: win.awake; z: -1 }
         Image { x: 24; y: win.titlebarHeight + 18; width: 64; height: 64; sourceSize: Qt.size(128, 128); smooth: true
                 source: "qrc:/BCShell/apps/bc-installer.svg" }
         Column {

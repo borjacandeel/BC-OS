@@ -398,7 +398,7 @@ index 8fe79c0..0fd8276 100644
  		server->renderer);
  	if (!server->compositor) {
 diff --git a/sway/tree/container.c b/sway/tree/container.c
-index 6880841..378ab59 100644
+index 6880841..25865cc 100644
 --- a/sway/tree/container.c
 +++ b/sway/tree/container.c
 @@ -113,6 +113,7 @@ struct sway_container *container_create(struct sway_view *view) {
@@ -461,7 +461,15 @@ index 6880841..378ab59 100644
  	if (!con->view) {
  		if (con->pending.width > ws->width || con->pending.height > ws->height) {
  			con->pending.x = ob.x + (ob.width - con->pending.width) / 2;
-@@ -1300,6 +1317,7 @@ void container_set_fullscreen(struct sway_container *con,
+@@ -966,6 +983,7 @@ void container_set_floating(struct sway_container *container, bool enable) {
+ 		}
+ 		container_floating_set_default_size(container);
+ 		container_floating_resize_and_center(container);
++		bc_cascade(container);
+ 		if (old_parent) {
+ 			if (set_focus) {
+ 				seat_set_raw_focus(seat, &old_parent->node);
+@@ -1300,6 +1318,7 @@ void container_set_fullscreen(struct sway_container *con,
  	if (con->pending.fullscreen_mode == mode) {
  		return;
  	}

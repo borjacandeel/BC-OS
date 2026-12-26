@@ -239,7 +239,7 @@ AppWindow {
         color: over ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.28) : on ? Theme.tone(Qt.rgba(1, 1, 1, 0.13), Qt.rgba(0, 0, 0, 0.08)) : srM.pressed ? Qt.rgba(0.5, 0.5, 0.5, 0.14) : Theme.clear
         Behavior on color { ColorAnimation { duration: Theme.cFast } }
         border.width: over ? 1.5 : 0; border.color: Theme.accent
-        Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: sr.icon; size: 18; color: win.active ? Theme.accentText : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
+        Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; name: sr.icon; size: 18; color: win.awake ? Theme.accentText : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
         Text { opacity: sr.editing ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } x: 36; width: parent.width - 44; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: sr.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
         MouseArea { id: srM; anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: (m) => { if (m.button === Qt.RightButton) sr.context(srM); else sr.hit() } onDoubleClicked: if (sr.drop !== "" && sr.drop !== "fav") win.renaming = sr.drop }
         KeyFocus { name: sr.label; onPress: sr.hit() }
@@ -258,7 +258,7 @@ AppWindow {
     Item {
         id: side
         y: -win.titlebarHeight; width: win.sidebarWidth; height: parent.height + win.titlebarHeight
-        SidebarGlass { anchors.fill: parent; active: win.active }
+        SidebarGlass { anchors.fill: parent; active: win.awake }
         Flickable {
             id: sideFlick
             y: win.titlebarHeight; width: parent.width; height: parent.height - y - Theme.radiusWindow * 0.6; clip: true; contentHeight: sideCol.height + 8; boundsBehavior: Flickable.StopAtBounds
@@ -421,7 +421,7 @@ AppWindow {
                         IconFade { now: true; anchors.centerIn: parent; name: c.fav ? "heart-fill-symbolic" : "heart-symbolic"; size: 16; color: "white" }
                     }
                     Rectangle { visible: opacity > 0; opacity: c.on ? 1 : 0; Behavior on opacity { enabled: !grid.moving; NumberAnimation { duration: Theme.tPress } }
-                                anchors.fill: parent; color: "transparent"; border.width: 3; border.color: win.active ? Theme.accent : Theme.textSecondary; Behavior on border.color { ColorAnimation { duration: Theme.cFast } }
+                                anchors.fill: parent; color: "transparent"; border.width: 3; border.color: win.awake ? Theme.accent : Theme.textSecondary; Behavior on border.color { ColorAnimation { duration: Theme.cFast } }
                                 Rectangle { anchors.fill: parent; anchors.margins: 3; color: "transparent"; border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.75) } }
                     MouseArea {
                         id: ma
@@ -473,7 +473,7 @@ AppWindow {
                         Text { x: 16; y: 12; width: parent.width - 32; elide: Text.ElideRight; text: card.modelData.title; color: "white"; font.family: Theme.fontFamily; font.pixelSize: win.drawn === "anios" ? 28 : 21; font.weight: Font.Bold }
                         Text { x: 16; y: win.drawn === "anios" ? 46 : 38; text: win.drawn === "anios" ? card.modelData.sub : card.modelData.sub + " · " + card.modelData.count; color: Qt.rgba(1, 1, 1, 0.85); font.family: Theme.fontFamily; font.pixelSize: 12; font.weight: Font.Medium }
                         // Esquinas redondeadas sin máscara: marco del color del fondo
-                        Rectangle { anchors.fill: parent; anchors.margins: -10; radius: 26; color: "transparent"; border.width: 10; border.color: win.active ? Theme.windowBg : Theme.windowBgInactive }
+                        Rectangle { anchors.fill: parent; anchors.margins: -10; radius: 26; color: "transparent"; border.width: 10; border.color: win.awake ? Theme.windowBg : Theme.windowBgInactive }
                     }
                     MouseArea { id: gm; anchors.fill: cf; hoverEnabled: true; onClicked: win.enter(card.modelData) }
                     KeyFocus { name: card.modelData.title; radius: 16; onPress: win.enter(card.modelData) }

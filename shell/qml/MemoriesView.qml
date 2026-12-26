@@ -10,7 +10,7 @@ Item {
     property var now: null               // recuerdo que se está viendo
     property int at: 0
     property bool playing: true
-    readonly property color bg: flush && now === null ? (Window.active ? Theme.windowBg : Theme.windowBgInactive) : "#101014"
+    readonly property color bg: flush && now === null ? ((Window.window && Window.window.awake !== undefined ? Window.window.awake : Window.active) ? Theme.windowBg : Theme.windowBgInactive) : "#101014"
     property bool flush: false           // pegada a una barra lateral: solo se redondea la esquina derecha
     function url(p) { return "file://" + p.split("/").map(encodeURIComponent).join("/") }
     visible: opacity > 0.01

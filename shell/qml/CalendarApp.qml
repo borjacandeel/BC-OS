@@ -308,7 +308,7 @@ AppWindow {
     Item {
         id: side
         y: -win.titlebarHeight; width: win.sidebarWidth; height: parent.height + win.titlebarHeight
-        SidebarGlass { anchors.fill: parent; active: win.active }
+        SidebarGlass { anchors.fill: parent; active: win.awake }
         Flickable {
             id: calFlick
             y: 56; width: parent.width; height: mini.y - y - 12; contentHeight: calCol.height + 8; clip: true; boundsBehavior: Flickable.StopAtBounds

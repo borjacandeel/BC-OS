@@ -245,6 +245,9 @@ w = Gtk.Window(title=sys.argv[1]); w.set_default_size(int(sys.argv[2]), 300); w.
         n = entra(); manda(f"[con_id={w}] kill"); espera(lambda: len(ventanas()) < 2, 5); time.sleep(0.4)
         comprueba(entra() == n + 1, f"al cerrarse una con el puntero {que}, la de debajo lo recibe")
         manda('[app_id=".*"] kill'); espera(lambda: not ventanas(), 6)
+# Dos ventanas iguales no salen una justo encima de la otra
+abre(); espera(lambda: len(ventanas()) == 1); abre(); espera(lambda: len(ventanas()) == 2); time.sleep(0.8); a, b = (w["rect"] for w in ventanas()[:2]) if len(ventanas()) == 2 else ({"x": 0, "y": 0},) * 2
+comprueba((abs(b["x"] - a["x"]), abs(b["y"] - a["y"])) == (24, 24), f"la segunda ventana sale en cascada ({b['x'] - a['x']}, {b['y'] - a['y']})")
 # Un rato de ventanas que se abren, cambian, se esconden y se cierran a la vez
 random.seed(int(os.environ.get("SEMILLA", "7")))
 bien = True
