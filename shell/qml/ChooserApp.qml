@@ -183,13 +183,15 @@ AppWindow {
                 border.width: 1; border.color: Theme.toolRim
                 Line { vertical: true; x: 36; y: 9; height: 18 }
                 Repeater {
-                    model: [ { name: Icons.chevronLeft, on: Files.canBack, act: 0 }, { name: Icons.chevronRight, on: Files.canForward, act: 1 } ]
+                    model: 2
                     Item {
+                        id: nvB
+                        required property int index
+                        readonly property bool on: index ? Files.canForward : Files.canBack
                         x: index * 36; width: 37; height: 36
-                        required property var modelData; required property int index
-                        Rectangle { anchors.fill: parent; anchors.margins: 3; radius: 15; color: nm2.pressed ? Theme.fillPressed : nm2.containsMouse && modelData.on ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.cFast } } }
-                        Icon { anchors.centerIn: parent; name: modelData.name; size: 16; color: Theme.textPrimary; opacity: modelData.on ? 1 : 0.38; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
-                        MouseArea { id: nm2; anchors.fill: parent; enabled: modelData.on; hoverEnabled: true; onClicked: { const a = modelData.act; win.go(() => a === 0 ? Files.back() : Files.forward(), a === 0 ? -1 : 1) } }
+                        Rectangle { anchors.fill: parent; anchors.margins: 3; radius: 15; color: nm2.pressed ? Theme.fillPressed : nm2.containsMouse && nvB.on ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.cFast } } }
+                        Icon { anchors.centerIn: parent; name: nvB.index ? Icons.chevronRight : Icons.chevronLeft; size: 16; color: Theme.textPrimary; opacity: nvB.on ? 1 : 0.38; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
+                        MouseArea { id: nm2; anchors.fill: parent; enabled: nvB.on; hoverEnabled: true; onClicked: { const a = nvB.index; win.go(() => a === 0 ? Files.back() : Files.forward(), a === 0 ? -1 : 1) } }
                     }
                 }
             }

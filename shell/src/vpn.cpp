@@ -1,4 +1,5 @@
 #include "vpn.h"
+#include "pick.h"
 #include "proc.h"
 #include "sysbus.h"
 #include <QFile>
@@ -67,12 +68,7 @@ void Vpn::setBusy(const QString &uuid, bool on) {
 void Vpn::chooseFile(const QString &title) {
     const QJsonObject req{{"mode", "open"}, {"title", title}, {"folder", QStandardPaths::writableLocation(QStandardPaths::DownloadLocation)},
                           {"filters", QJsonArray{QJsonObject{{"name", "WireGuard, OpenVPN"}, {"globs", QJsonArray{"*.conf", "*.ovpn"}}}}}};
-    auto *p = new QProcess(this);
-    connect(p, &QProcess::finished, this, [this, p](int code, QProcess::ExitStatus) {
-        const QString l = QString::fromUtf8(p->readAllStandardOutput()).section('\n', 0, 0).trimmed(); p->deleteLater();
-        if (code == 0 && l.startsWith("file://")) importFile(QUrl(l).toLocalFile());
-    });
-    p->start(QCoreApplication::applicationFilePath(), {"--app", "chooser", "--open", QString::fromUtf8(QJsonDocument(req).toJson(QJsonDocument::Compact))});
+    Pick::open(this, req, [this](const QStringList &l) { importFile(l[0]); });
 }
 // WireGuard toma el nombre de la interfaz del nombre del archivo: 15 letras como mucho y sin espacios
 QString Vpn::interfaceName(const QString &file) {

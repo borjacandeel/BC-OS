@@ -1,4 +1,5 @@
 #include "passwords.h"
+#include "pick.h"
 #include "firefoxdata.h"
 #include "keychain.h"
 #include "otp.h"
@@ -214,17 +215,12 @@ void Passwords::shoot(bool hidden) {
     connect(p, &QProcess::finished, this, [end](int code, QProcess::ExitStatus) { end(code == 0); }); connect(p, &QProcess::errorOccurred, this, [end] { end(false); });
     QTimer::singleShot(hidden ? 450 : 0, p, [p, f] { p->start(QStandardPaths::findExecutable("grim"), {"-l", "1", f}); });
 }
-static void choose(QObject *ctx, const QJsonObject &req, std::function<void(const QString &)> then) {
-    auto *p = new QProcess(ctx);
-    QObject::connect(p, &QProcess::finished, ctx, [p, then](int code, QProcess::ExitStatus) {
-        const QString l = QString::fromUtf8(p->readAllStandardOutput()).section('\n', 0, 0).trimmed(); p->deleteLater(); if (code == 0 && l.startsWith("file://")) then(QUrl(l).toLocalFile()); });
-    p->start(QCoreApplication::applicationFilePath(), {"--app", "chooser", "--open", QString::fromUtf8(QJsonDocument(req).toJson(QJsonDocument::Compact))});
-}
 static QJsonObject request(const char *mode, const QString &title, QStandardPaths::StandardLocation where, const QString &name, const QStringList &globs) {
     return {{"mode", QString::fromLatin1(mode)}, {"title", title}, {"folder", QStandardPaths::writableLocation(where)}, {"name", name},
             {"filters", QJsonArray{QJsonObject{{"name", globs.join(", ")}, {"globs", QJsonArray::fromStringList(globs)}}}}};
 }
-void Passwords::chooseImage(const QString &title) { choose(this, request("open", title, QStandardPaths::PicturesLocation, {}, {"*.png", "*.jpg", "*.jpeg", "*.webp"}), [this](const QString &f) { scanImage(f); }); }
+static void pickOne(QObject *who, const QJsonObject &req, std::function<void(const QString &)> then) { Pick::open(who, req, [then](const QStringList &l) { then(l[0]); }); }
+void Passwords::chooseImage(const QString &title) { pickOne(this, request("open", title, QStandardPaths::PicturesLocation, {}, {"*.png", "*.jpg", "*.jpeg", "*.webp"}), [this](const QString &f) { scanImage(f); }); }
 
 // ---- Crear y valorar ---------------------------------------------------------------------------
 static int pick(int n) { return int(QRandomGenerator::system()->bounded(n)); }
@@ -407,7 +403,7 @@ QString Passwords::writeCsv(const QList<QVariantMap> &items) {
     }
     return out;
 }
-void Passwords::chooseImport(const QString &title) { choose(this, request("open", title, QStandardPaths::DownloadLocation, {}, {"*.csv"}), [this](const QString &f) { importFrom(f); }); }
+void Passwords::chooseImport(const QString &title) { pickOne(this, request("open", title, QStandardPaths::DownloadLocation, {}, {"*.csv"}), [this](const QString &f) { importFrom(f); }); }
 void Passwords::importFrom(const QString &path) {
     if (m_state != "abierta") return;
     QFile f(path); if (!f.open(QIODevice::ReadOnly) || f.size() > 32 * 1024 * 1024) { emit imported(0, 0, "ilegible"); return; }
@@ -425,7 +421,7 @@ void Passwords::importFirefox(const QString &master) {
     });
 }
 void Passwords::chooseExport(const QString &title, const QString &name) {
-    choose(this, request("save", title, QStandardPaths::DocumentsLocation, name, {"*.csv"}), [this](const QString &path) {
+    pickOne(this, request("save", title, QStandardPaths::DocumentsLocation, name, {"*.csv"}), [this](const QString &path) {
         if (m_state != "abierta") { emit exported(false); return; }
         QList<QVariantMap> l; for (const QVariantMap &m : std::as_const(m_all)) if (!m.value("deleted").toLongLong()) l << m;
         QSaveFile f(path); bool ok = f.open(QIODevice::WriteOnly); if (ok) { f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner); f.write(writeCsv(l).toUtf8()); ok = f.commit(); }

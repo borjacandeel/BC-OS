@@ -1,3 +1,5 @@
+#include "plain.h"
+#include "pick.h"
 #include "mail.h"
 #include "bclocale.h"
 #include "agenda.h"
@@ -254,8 +256,7 @@ QString Mail::rich(QQuickTextDocument *qd) const {
 }
 void Mail::choose(const QString &token, bool images) {
     QJsonObject r{{"mode", "open"}, {"title", images ? tr("Elige una imagen") : tr("Elige los archivos")}, {"multiple", true}, {"folder", QStandardPaths::writableLocation(images ? QStandardPaths::PicturesLocation : QStandardPaths::DocumentsLocation)}}; if (images) r["filters"] = QJsonArray{QJsonObject{{"name", tr("Imágenes")}, {"globs", QJsonArray{"*.png", "*.jpg", "*.jpeg", "*.webp", "*.gif", "*.svg"}}}};
-    auto *p = new QProcess(this); connect(p, &QProcess::finished, this, [this, p, token](int code, QProcess::ExitStatus) { QStringList l; for (const QString &x : QString::fromUtf8(p->readAllStandardOutput()).split('\n')) if (x.startsWith("file://")) l << QUrl(x.trimmed()).toLocalFile(); p->deleteLater(); if (code == 0 && !l.isEmpty()) emit chosen(token, l); });
-    p->start(QCoreApplication::applicationFilePath(), {"--app", "chooser", "--open", QString::fromUtf8(QJsonDocument(r).toJson(QJsonDocument::Compact))});
+    Pick::open(this, r, [this, token](const QStringList &l) { emit chosen(token, l); });
 }
 QStringList Mail::clipboardFiles() { QStringList o; const QMimeData *m = QGuiApplication::clipboard()->mimeData(); if (m) for (const QUrl &u : m->urls()) if (u.isLocalFile()) o << u.toLocalFile(); return o; }
 QString Mail::clipboardText() { return QGuiApplication::clipboard()->text(); }
@@ -272,16 +273,16 @@ QByteArray Mail::build(const QVariantMap &m, MailOut *out, bool draft) {
     if (out) { out->account = a.value("id").toString(); out->sender = d.from.mail; for (const MailAddress &x : d.to + d.cc + d.bcc) if (!out->to.contains(x.mail)) out->to << x.mail; out->answers = qint64(m.value("answers").toDouble()); out->forwards = qint64(m.value("forwards").toDouble()); out->draft = qint64(m.value("draft").toDouble()); }
     return Mime::build(d, draft);
 }
-void Mail::send(const QVariantMap &m) {
-    const QPointer<Mail> me(this); QThreadPool::globalInstance()->start([this, me, m] {            // con adjuntos grandes tarda: fuera del hilo de la ventana
+void Mail::send(const QVariantMap &from) {
+    const QVariantMap m = plain(from).toMap(); const QPointer<Mail> me(this); QThreadPool::globalInstance()->start([this, me, m] {            // con adjuntos grandes tarda: fuera del hilo de la ventana
         MailOut o; const QByteArray raw = build(m, &o, false); if (!me) return; QMetaObject::invokeMethod(this, [this, raw, o, m]() mutable {
             o.at = m.contains("at") ? qint64(m.value("at").toDouble()) : QDateTime::currentMSecsSinceEpoch() + m.value("delay", 10000).toInt(); o.msg = m_s->putLocal(o.account, "outbox", raw, MailStore::Seen); if (!o.msg) { emit sent(false, "disco", {}); return; } if (o.draft) dropDraft(double(o.draft)); m_s->queue(o); QVariantMap back = m; m_outgoing = {{"id", double(o.msg)}, {"subject", m.value("subject")}, {"state", "espera"}, {"until", double(o.at)}, {"later", m.contains("at")}, {"data", back}}; emit outgoingChanged(); m_tick.start(); start(); tell({{"c", "send"}}); boxes(); if (m_box == "salida") rows(false); }, Qt::QueuedConnection); });
 }
 void Mail::outbox() { if (!m_s) return; if (m_outgoing.value("state") == "espera" && !m_outgoing.value("later").toBool()) { if (QDateTime::currentMSecsSinceEpoch() > m_outgoing.value("until").toDouble() - 300) { m_outgoing["state"] = "saliendo"; m_tick.stop(); emit outgoingChanged(); } } else m_tick.stop(); }
 QVariantMap Mail::undoSend() { if (m_outgoing.value("state") != "espera") return {}; const qint64 id = qint64(m_outgoing.value("id").toDouble()); m_s->unqueue(id); m_s->drop({id}); QVariantMap d = m_outgoing.value("data").toMap(); d.remove("draft"); m_outgoing.clear(); m_tick.stop(); emit outgoingChanged(); boxes(); rows(false); return d; }
 void Mail::retry(double id) { m_s->db.run("UPDATE out SET at=0, tries=0, error='' WHERE msg=?", {qint64(id)}); tell({{"c", "send"}}); emit conversationChanged(); }
-void Mail::saveDraft(const QVariantMap &m) {
-    const QPointer<Mail> me(this); QThreadPool::globalInstance()->start([this, me, m] { MailOut o; const QByteArray raw = build(m, &o, true); if (!me) return; QMetaObject::invokeMethod(this, [this, raw, o, m] { const qint64 id = m_s->putLocal(o.account, "drafts", raw, MailStore::Seen | MailStore::Draft); if (!id) { emit draftSaved(0, m.value("token").toString()); return; } if (o.draft) dropDraft(double(o.draft)); m_s->op(o.account, "append", {{"ids", QVariantList{double(id)}}}); tell({{"c", "ops"}, {"a", o.account}}); emit draftSaved(double(id), m.value("token").toString()); boxes(); if (m_box == "borradores" || m_box.startsWith("b:")) rows(false); }, Qt::QueuedConnection); });
+void Mail::saveDraft(const QVariantMap &from) {
+    const QVariantMap m = plain(from).toMap(); const QPointer<Mail> me(this); QThreadPool::globalInstance()->start([this, me, m] { MailOut o; const QByteArray raw = build(m, &o, true); if (!me) return; QMetaObject::invokeMethod(this, [this, raw, o, m] { const qint64 id = m_s->putLocal(o.account, "drafts", raw, MailStore::Seen | MailStore::Draft); if (!id) { emit draftSaved(0, m.value("token").toString()); return; } if (o.draft) dropDraft(double(o.draft)); m_s->op(o.account, "append", {{"ids", QVariantList{double(id)}}}); tell({{"c", "ops"}, {"a", o.account}}); emit draftSaved(double(id), m.value("token").toString()); boxes(); if (m_box == "borradores" || m_box.startsWith("b:")) rows(false); }, Qt::QueuedConnection); });
 }
 void Mail::dropDraft(double id) { const MailItem m = m_s->item(qint64(id)); if (m.id && m_s->box(m.box).use == "drafts") erase({id}); }
 void Mail::saveAccount(const QString &id, const QVariantMap &c) { m_acc->edit([&](QVariantList &l) { for (QVariant &v : l) { QVariantMap m = v.toMap(); if (m.value("id") != id) continue; for (auto i = c.constBegin(); i != c.constEnd(); ++i) m[i.key()] = i.value(); v = m; return true; } return false; }); boxes(); }

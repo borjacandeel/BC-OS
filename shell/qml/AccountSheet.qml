@@ -203,4 +203,5 @@ Item {
             }
         }
     }
+    SheetGuard { sheet: s }
 }

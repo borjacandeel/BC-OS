@@ -4,6 +4,7 @@
 // Enseña una imagen ya cargada (`image`, un Image de QML) recortada a este rectángulo con las esquinas de abajo
 // redondeadas y suavizadas. El «clip» de Qt es rectangular: una foto ampliada tapaba las esquinas de la ventana.
 // Con nodos corrientes del grafo de escena: sirve igual con gráfica y por software, sin copiar la imagen ni sombreadores.
+class QSGNode;
 class RoundView : public QQuickItem {
     Q_OBJECT
     Q_PROPERTY(QQuickItem *image READ image WRITE setImage NOTIFY changed)
@@ -32,6 +33,7 @@ signals:
 protected:
     QSGNode *updatePaintNode(QSGNode *old, UpdatePaintNodeData *) override;
 private:
+    void fill(QSGNode *root);
     void poke() { update(); emit changed(); }
     QPointer<QQuickItem> m_image;
     qreal m_radius = 0, m_turn = 0;

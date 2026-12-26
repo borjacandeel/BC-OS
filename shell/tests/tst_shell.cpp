@@ -1,5 +1,7 @@
 #include "../src/imagelab.h"
 #include "../src/polkitagent.h"
+#include "../src/pick.h"
+#include "../src/proc.h"
 #include <QImage>
 #include <QPainter>
 #include <QDBusMetaType>
@@ -61,6 +63,20 @@ public slots:
 class TstShell : public QObject {
     Q_OBJECT
 private slots:
+    // Al cerrar una app, no se queda viva y sin ventana esperando a un programa (leer texto de una foto: hasta un minuto)
+    void alCerrarNoEspera() {
+        QElapsedTimer t; t.start(); QProcess a; a.start("sleep", {"30"}); QVERIFY(a.waitForStarted()); QVERIFY(!Proc::wait(a, 300)); QCOMPARE(a.state(), QProcess::NotRunning); QVERIFY(t.elapsed() < 2500);
+        QProcess ok; ok.start("sh", {"-c", "sleep .3; exit 3"}); QVERIFY(Proc::wait(ok, 5000)); QCOMPARE(ok.exitCode(), 3); QVERIFY(Proc::wait(ok, 5000));
+        QTimer::singleShot(300, qApp, [] { Proc::leaving() = true; }); int code = 9; QObject o; t.restart();
+        Proc::run(&o, "sleep", {"30"}, [&](int c, const QString &, const QString &) { code = c; }, 60000); QTRY_COMPARE_WITH_TIMEOUT(code, -1, 8000); QVERIFY(t.elapsed() < 6000);
+        QProcess b; b.start("sleep", {"30"}); QVERIFY(b.waitForStarted()); t.restart(); QVERIFY(!Proc::wait(b, 60000)); QVERIFY(t.elapsed() < 1500); Proc::leaving() = false;
+    }
+    // Pulsar dos veces «Guardar…» no abre dos paneles; cerrado el primero, se puede abrir otro
+    void unSoloPanelDeArchivos() {
+        QObject o; const auto up = [&] { return o.findChildren<QProcess *>().size(); }; bool got = false;
+        Pick::open(&o, {}, [&](const QStringList &) { got = true; }); QCOMPARE(up(), 1); Pick::open(&o, {}, [](const QStringList &) {}); QCOMPARE(up(), 1);
+        QTRY_COMPARE_WITH_TIMEOUT(up(), 0, 10000); QVERIFY(!got); Pick::open(&o, {}, [](const QStringList &) {}); QCOMPARE(up(), 1); QTRY_COMPARE_WITH_TIMEOUT(up(), 0, 10000);
+    }
     // Foto de usuario: recortada en círculo, sustituye a la anterior y se puede quitar; no confunde usuarios parecidos
     void fotoDeUsuario() {
         QTemporaryDir d;

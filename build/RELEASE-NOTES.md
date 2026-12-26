@@ -21,6 +21,8 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 - **Al cerrar un menú o un panel ya no hay un parpadeo**, y Esc e Intro responden siempre en el diálogo de apagar.
 - **Copias de seguridad**: la vista rápida (barra espaciadora) enseña el archivo guardado; salía vacía.
 - **Buscar en Ayuda**: el menú crece con lo que encuentra; un resultado largo se salía por el lado.
+- **Más firme**: un probador automático ha usado cada app miles de veces. Correo ya no se cierra al escribir a quién va un mensaje, ni Fotos al recortar o cambiar de sección; un segundo Intro en una hoja que se cierra ya no repite la acción (borrar, instalar, restaurar), y ninguna app se queda viva sin ventana al cerrarla.
+- **Fotos**: lo que borras desaparece al momento.
 - **Líneas y bordes nítidos en todas las pantallas**: ninguno cae ya a medio píxel.
 - **Vista previa**: la barra lateral baja sola hasta la foto que abres (en carpetas grandes se quedaba en la primera).
 - **Detalles**: los iconos de documento se distinguen sobre las filas del tema claro; «Editar widgets» ya no cae encima del Dock; la muestra de color del puntero y las marcas de selección de Ajustes se ven bien; en un sobremesa, la página de «Batería» se llama «Energía»; al buscar en Archivos, «Todo Inicio» o la carpeta en la que estás.

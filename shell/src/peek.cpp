@@ -1,4 +1,5 @@
 #include "peek.h"
+#include "proc.h"
 #include "bclocale.h"
 #include "filebrowser.h"
 #include <QDir>
@@ -20,7 +21,7 @@ static QByteArray run(const QString &exe, const QStringList &args, int ms = 8000
     QProcess pr;
     pr.setStandardErrorFile(QProcess::nullDevice());
     pr.start(p, args, QIODevice::ReadOnly);
-    if (!pr.waitForFinished(ms)) { pr.kill(); pr.waitForFinished(500); return {}; }
+    if (!Proc::wait(pr, ms)) return {};
     return pr.exitCode() == 0 ? pr.readAllStandardOutput() : QByteArray();
 }
 

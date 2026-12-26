@@ -1,4 +1,5 @@
 #include "contacts.h"
+#include "pick.h"
 #include "agenda.h"
 #include "contactsync.h"
 #include "ical.h"
@@ -136,7 +137,6 @@ QVariantList Contacts::birthdays(const QString &from, int days) const {
 }
 void Contacts::choose(const QString &token) {
     const bool card = token == "tarjetas", save = token.startsWith("guardar:"); QJsonObject r{{"mode", save ? "save" : "open"}, {"title", save ? tr("Exportar contactos") : card ? tr("Elige un archivo de contactos") : tr("Elige una foto")}, {"folder", QStandardPaths::writableLocation(card || save ? QStandardPaths::DocumentsLocation : QStandardPaths::PicturesLocation)}}; if (save) r["name"] = token.mid(8) + ".vcf"; else r["filters"] = QJsonArray{QJsonObject{{"name", card ? tr("Tarjetas de contacto") : tr("Imágenes")}, {"globs", card ? QJsonArray{"*.vcf", "*.vcard"} : QJsonArray{"*.png", "*.jpg", "*.jpeg", "*.webp"}}}};
-    auto *p = new QProcess(this); connect(p, &QProcess::finished, this, [this, p, token](int code, QProcess::ExitStatus) { QString f; for (const QString &x : QString::fromUtf8(p->readAllStandardOutput()).split('\n')) if (x.startsWith("file://") && f.isEmpty()) f = QUrl(x.trimmed()).toLocalFile(); p->deleteLater(); if (code == 0 && !f.isEmpty()) emit chosen(token, f); });
-    p->start(QCoreApplication::applicationFilePath(), {"--app", "chooser", "--open", QString::fromUtf8(QJsonDocument(r).toJson(QJsonDocument::Compact))});
+    Pick::open(this, r, [this, token](const QStringList &l) { emit chosen(token, l[0]); });
 }
 void Contacts::copy(const QString &t) { QGuiApplication::clipboard()->setText(t); }

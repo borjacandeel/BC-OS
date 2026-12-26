@@ -6,6 +6,7 @@ T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; ln "$1" "$T/bc-shell" 2>/dev/null || cp
 export HOME="$T/h" XDG_RUNTIME_DIR="$T/r" QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software BC_INSTALL_TEST=1 BC_POWER_DRYRUN=1 BC_SHOT_DELAY=400 T
 mkdir -p "$HOME/Documentos" "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"; echo Hola >"$HOME/Documentos/Nota.txt"; cp "$(dirname "$0")/../../assets/wallpapers/liquid-abismo.jpg" "$HOME/Foto.jpg" 2>/dev/null
 mkdir "$HOME/Fotos"; for i in 01 02 03 04 05 06 07 08 09 10 11 12; do ln "$HOME/Foto.jpg" "$HOME/Fotos/f$i.jpg"; done
+mkdir -p "$T/h-c/.local/share/bc"; { printf '['; for i in $(seq 40); do printf '{"id":"p%s","name":"Persona %s","emails":[{"k":"","v":"p%s@ejemplo.es"}]},' $i $i $i; done; echo '{}]'; } >"$T/h-c/.local/share/bc/contactos.json"
 # nombre|estado de muestra|JavaScript|opciones
 { for a in files notes calendar reminders music clock store monitor calculator preview installer photos backup passwords camera mail contacts; do echo "$a||--app $a"; done
   for p in general sonido red energia usuarios about aspecto dock fondo notificaciones wifi bluetooth pantallas teclado fecha accesibilidad barra \
@@ -31,6 +32,10 @@ mkdir "$HOME/Fotos"; for i in 01 02 03 04 05 06 07 08 09 10 11 12; do ln "$HOME/
   echo "ajustes-titulo||--app settings --open sonido|if(win.title!==win.pageName||win.title==='')console.log('BAILA la ventana de Ajustes no se llama como su página:',win.title)"
   echo "archivos-menu||--app files --open $HOME/Documentos|fx.showMenu(80,80,false);if(!menu.up)console.log('BAILA el menú de Archivos no se abre')"
   echo "correo-escribir||--app mail|write({to:[{n:'Ana',m:'ana@ejemplo.es'}],subject:'Hola'});if(composers.length!==1)console.log('BAILA no se puede escribir un correo')"
+  echo "correo-sugerencias||--app mail|let bad='';for(let k=0;k<40;++k){const r=Mail.suggest('pers',[]);if(!r.length||!r.every(x=>x.m.endsWith('@ejemplo.es')))bad=JSON.stringify(r).slice(0,90)||'nada'}if(bad)console.log('BAILA los contactos no salen al escribir a quién va el correo: '+bad)"
+  # Una hoja que se cierra ya no oye el teclado: con un segundo Intro se repetía lo que acababa de hacer
+  echo "hoja-dos-intros||--app store|pwDialog.open=true;pw.text='a';pw.input.forceActiveFocus();const had=pw.input.activeFocus;pwDialog.open=false;if(!had||pw.input.activeFocus)console.log('BAILA la hoja cerrada sigue con el teclado',had)"
+  echo "aviso-dos-intros||--app calendar|let n=0;ask.ask('¿?','',[{k:'a',t:'Sí'}],()=>{++n});ask.pick('a');ask.pick('a');if(n!==1||ask.activeFocus)console.log('BAILA el aviso contesta',n,'veces')"
   echo "correo-cuenta||--app mail|accs.create();if(!accs.open)console.log('BAILA no se puede añadir una cuenta')"; echo "contactos-cuenta||--app contacts|adder.create();if(!adder.open)console.log('BAILA no se puede añadir una cuenta')"
   echo "calendario-suscribir||--app calendar|subL.start();if(!subL.open)console.log('BAILA no se puede suscribir')"
   echo "recordatorio-ficha||--app reminders|const r=win.rows.find(x=>x.id);info.edit(win.contentItem,r?r.id:'');if(!info.open)console.log('BAILA la ficha no se abre');Qt.createQmlObject('import BCShell;ColorWell{}',win.contentItem).openPicker()"
@@ -111,7 +116,7 @@ G="$(dirname "$1")/bc-greeter"; if [ -x "$G" ]; then
 fi
 { while IFS='|' read -r n d o x; do printf '%s\0%s\0%s\0%s\0' "$n" "$d" "$x" "$o"; done <"$T/apps"; while IFS='|' read -r n j; do printf 'panel-%s\0\0%s\0--panel\0' "$n" "$j"; done <"$T/panel"; } |
 xargs -0 -P4 -n4 sh -c 'n=$0; d=$1; j=$2; mkdir -p "$T/r-$n"; chmod 700 "$T/r-$n"; export XDG_RUNTIME_DIR="$T/r-$n"
-  case "$n" in clasico-*) export BC_CLASSIC=1;; esac; [ -n "$d" ] && export BC_DEMO="$d"; case "$3" in --app*) j="$BLANCO;$MEDIO;$j"; export BC_SHOT_DELAY=1200;; *) j="$MEDIO;$j"; export BC_BURST_MS=230;; esac; [ -n "$j" ] && export BC_BURST=x:4 BC_BURST_MS=${BC_BURST_MS:-150} BC_BURST_JS="$j"
+  case "$n" in clasico-*) export BC_CLASSIC=1;; correo-sugerencias) export HOME="$T/h-c";; esac; [ -n "$d" ] && export BC_DEMO="$d"; case "$3" in --app*) j="$BLANCO;$MEDIO;$j"; export BC_SHOT_DELAY=1200;; *) j="$MEDIO;$j"; export BC_BURST_MS=230;; esac; [ -n "$j" ] && export BC_BURST=x:4 BC_BURST_MS=${BC_BURST_MS:-150} BC_BURST_JS="$j"
   timeout 40 "$T/bc-shell" $3 --lang es_ES --screenshot "$T/$n.png" >"$T/$n.log" 2>&1
   r=0; { [ -s "$T/$n.png" ] || [ -n "$(ls "$T/$n"* | grep -v log)" ]; } || r=1; grep -E "$MAL" "$T/$n.log" >"$T/$n.mal" && r=1
   [ $r = 0 ] && exit 0; echo "FALLA $n"; sort "$T/$n.mal" | uniq -c | head -8; exit 1'

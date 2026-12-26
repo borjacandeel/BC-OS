@@ -96,8 +96,8 @@ AppWindow {
             y: win.titlebarHeight + 8; x: 10; width: parent.width - 20; spacing: 2
             Text { leftPadding: 8; bottomPadding: 4; text: qsTr("En este equipo"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 11; font.weight: Font.Bold }
             Repeater {
-                model: [ { k: "notas", t: qsTr("Notas"), i: "folder-symbolic", n: Notes.notes.length },
-                         { k: "eliminadas", t: qsTr("Eliminadas recientemente"), i: "user-trash-symbolic", n: Notes.deleted.length } ]
+                model: [ { k: "notas", t: qsTr("Notas"), i: "folder-symbolic" },
+                         { k: "eliminadas", t: qsTr("Eliminadas recientemente"), i: "user-trash-symbolic" } ]
                 Rectangle {
                     required property var modelData
                     width: parent.width; height: 32; radius: 8
@@ -105,7 +105,7 @@ AppWindow {
                     Behavior on color { ColorAnimation { duration: Theme.cFast } }
                     Icon { x: 9; anchors.verticalCenter: parent.verticalCenter; name: modelData.i; size: 16; color: win.awake ? win.amber : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
                     Text { x: 34; anchors.verticalCenter: parent.verticalCenter; text: modelData.t; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; width: parent.width - 34 - fc.implicitWidth - 16; elide: Text.ElideRight }
-                    Text { id: fc; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData.n; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                    Text { id: fc; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData.k === "notas" ? Notes.notes.length : Notes.deleted.length; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                     MouseArea { id: fm; anchors.fill: parent; hoverEnabled: true; onClicked: win.pick(modelData.k) }
                 }
             }

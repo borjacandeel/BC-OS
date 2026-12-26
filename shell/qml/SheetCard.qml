@@ -12,7 +12,7 @@ Item {
     readonly property real inner: sheetWidth - 2 * pad
     default property alias content: box.data
     signal escaped()
-    z: 950; visible: opacity > 0; opacity: open ? 1 : 0; enabled: open
+    z: 950; visible: opacity > 0; opacity: open ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durSheet * 0.6) } }
     Keys.onPressed: (e) => { if (e.key === Qt.Key_Escape) s.escaped(); e.accepted = true }
     onEscaped: open = false
@@ -25,4 +25,5 @@ Item {
         scale: s.open ? 1 : 0.95; Behavior on scale { id: bh1; NumberAnimation { duration: Theme.d(bh1.targetValue === 1 ? 280 : 150); easing: bh1.targetValue === 1 ? Theme.springSnappy : Theme.springSmooth } }
         Item { id: box; x: s.pad; y: s.pad; width: s.inner; height: childrenRect.height }
     }
+    SheetGuard { sheet: s }
 }

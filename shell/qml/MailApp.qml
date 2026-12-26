@@ -140,17 +140,18 @@ AppWindow {
             id: gr
             x: 3; height: parent.height
             Repeater {
-                model: g.model
+                model: g.model.length      // por número: al cambiar uno (la bandera, «deseado») se funde su icono, no se rehacen todos
                 Item {
                     id: gi
-                    required property var modelData
-                    readonly property bool ok: g.live && !modelData.off
-                    width: modelData.w || 38; height: parent.height; opacity: ok ? 1 : 0.35; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                    required property int index
+                    readonly property var modelData: g.model[index] || ({})
+                    readonly property bool ok: g.live && !gi.modelData.off
+                    width: gi.modelData.w || 38; height: parent.height; opacity: ok ? 1 : 0.35; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                     Rectangle { anchors.fill: parent; anchors.topMargin: 3; anchors.bottomMargin: 3; radius: height / 2; color: gm.pressed ? Theme.fillPressed : gm.containsMouse && gi.ok ? Theme.fillHover : Theme.off(Theme.fillHover); Behavior on color { ColorAnimation { duration: Theme.cPress } } }
-                    IconFade { anchors.centerIn: parent; name: gi.modelData.i; size: 16; color: gi.modelData.c || Theme.textPrimary }
+                    IconFade { anchors.centerIn: parent; name: gi.modelData.i || ""; size: 16; color: gi.modelData.c || Theme.textPrimary }
                     MouseArea { id: gm; anchors.fill: parent; hoverEnabled: true; enabled: gi.ok; onClicked: g.act(gi.modelData.k, gi) }
-                    KeyFocus { name: gi.modelData.t; onPress: if (gi.ok) g.act(gi.modelData.k, gi) }
-                    Tip { text: gi.modelData.t }
+                    KeyFocus { name: gi.modelData.t || ""; onPress: if (gi.ok) g.act(gi.modelData.k, gi) }
+                    Tip { text: gi.modelData.t || "" }
                 }
             }
         }

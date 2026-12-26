@@ -60,8 +60,8 @@ Item {
         scale: Render.scaleAnimations ? 0.94 + 0.06 * t : 1
         anchors.verticalCenterOffset: Render.scaleAnimations ? 0 : Math.round((1 - t) * 10)
         focus: true
-        Keys.onEscapePressed: { root.close(); root.cancelled() }
-        Keys.onReturnPressed: { root.close(); root.confirmed(root.action) }
+        Keys.onEscapePressed: if (root.shown) { root.close(); root.cancelled() }
+        Keys.onReturnPressed: if (root.shown) { root.close(); root.confirmed(root.action) }
         MouseArea { anchors.fill: parent }
 
         Rectangle {

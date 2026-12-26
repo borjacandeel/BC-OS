@@ -63,9 +63,9 @@ AppWindow {
     function say(t, undo) { toast = t; toastUndo = !!undo; toastT.restart() }
     function trash(l) {
         if (!l.length) return
-        let n = 0; Files.group(true); for (const p of l) if (Files.trashFile(p)) ++n; Files.group(false)
+        Files.group(true); const gone = l.filter(p => Files.trashFile(p)), n = gone.length; Files.group(false)
         if (!n) return
-        Sounds.play("trash"); clear(); Photos.scan()
+        Sounds.play("trash"); clear(); Photos.forget(gone)
         say(n === 1 ? qsTr("Movida a la papelera") : qsTr("%1 elementos movidos a la papelera").arg(n), true)
     }
     function undo() { if (Files.undo()) { toast = ""; Photos.scan() } }

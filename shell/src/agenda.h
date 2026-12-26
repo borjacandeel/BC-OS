@@ -15,7 +15,8 @@ class JsonStore : public QObject {
     Q_OBJECT
 public:
     explicit JsonStore(const QString &file, QObject *parent = nullptr);
-    const QVariantList &list() const { return m_list; }
+    const QVariantList &list() const & { return m_list; }
+    QVariantList list() && { return m_list; }      // de uno temporal, una copia: se recorría una lista ya borrada
     bool edit(const std::function<bool(QVariantList &)> &change);   // false: no se ha escrito nada
     bool reload();                                                  // true si ha cambiado
     void watch();

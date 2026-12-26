@@ -1,3 +1,4 @@
+#include "plain.h"
 #include "photoedit.h"
 #include <QBuffer>
 #include <QCoreApplication>
@@ -252,7 +253,7 @@ void PhotoEdit::open(const QString &path) {
         const QString id = linkOf(path); QString src = path; QVariantMap p;
         if (!id.isEmpty()) { QFile f(store() + '/' + id + ".json"); if (f.open(QIODevice::ReadOnly)) { const QJsonObject o = QJsonDocument::fromJson(f.readAll()).object(); const QString a = store() + '/' + QFileInfo(o["archivo"].toString()).fileName(); if (QFileInfo(a).isFile()) { src = a; p = o["ajustes"].toObject().toVariantMap(); } } }
         QImageReader r(src); const QSize s = r.size(); const QImage im = readFull(src, kPreview); const bool edited = src != path;
-        const QImage th = im.scaled(168, 168, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation).copy(0, 0, 168, 168);
+        const QImage th = im.isNull() ? im : im.scaled(168, 168, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation).copy(0, 0, 168, 168);
         const qreal k = s.isValid() && !im.isNull() ? std::max(im.width(), im.height()) / double(std::max(s.width(), s.height())) : 1;
         QMetaObject::invokeMethod(qApp, [=] {
             if (!self || self->m_serial != serial) return;
@@ -282,7 +283,7 @@ void PhotoEdit::render() {
         QMetaObject::invokeMethod(qApp, [=] { if (!self) return; self->m_busy = false; if (self->m_serial == serial) self->show(im); if (self->m_again) self->render(); });
     });
 }
-void PhotoEdit::set(const QString &k, const QVariant &v) { if (m_params.value(k) == v) return; m_params[k] = v; m_params = clean(m_params); emit paramsChanged(); if (k != "recorte" || !m_cropping) render(); }
+void PhotoEdit::set(const QString &k, const QVariant &from) { const QVariant v = plain(from); if (m_params.value(k) == v) return; m_params[k] = v; m_params = clean(m_params); emit paramsChanged(); if (k != "recorte" || !m_cropping) render(); }
 void PhotoEdit::commit() { if (m_params == m_last) return; m_undo << m_last; if (m_undo.size() > 60) m_undo.removeFirst(); m_redo.clear(); m_last = m_params; emit paramsChanged(); }
 void PhotoEdit::undo() { if (m_undo.isEmpty()) return; m_redo << m_params; m_params = m_last = m_undo.takeLast(); emit paramsChanged(); render(); }
 void PhotoEdit::redo() { if (m_redo.isEmpty()) return; m_undo << m_params; m_params = m_last = m_redo.takeLast(); emit paramsChanged(); render(); }

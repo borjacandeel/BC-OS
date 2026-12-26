@@ -43,7 +43,7 @@ Item {
                 width: Math.min(flow.width, ct.implicitWidth + 20); height: 24; radius: 12
                 color: on ? (ok ? Theme.accent : Theme.red) : ok ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, cm.containsMouse ? 0.28 : Theme.mix(0.24, 0.15)) : Qt.rgba(1, 0.23, 0.19, 0.18); Behavior on color { ColorAnimation { duration: Theme.cFast } }
                 Text { id: ct; anchors.centerIn: parent; width: Math.min(implicitWidth, chip.width - 18); elide: Text.ElideRight; text: chip.modelData.n || chip.modelData.m; color: chip.on ? "white" : chip.ok ? Theme.tone(Qt.lighter(Theme.accent, 1.35), Qt.darker(Theme.accent, 1.3)) : Theme.red; Behavior on color { ColorAnimation { duration: Theme.cPress } } font.family: Theme.fontFamily; font.pixelSize: 13 }
-                MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; onClicked: { a.chosen = chip.index; a.forceActiveFocus() } onDoubleClicked: { const t = chip.modelData.m; a.drop(chip.index); tx.text = t; tx.forceActiveFocus(); tx.selectAll() } }
+                MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; onClicked: { a.chosen = chip.index; a.forceActiveFocus() } onDoubleClicked: { tx.text = chip.modelData.m; tx.forceActiveFocus(); tx.selectAll(); a.drop(chip.index) } }
                 Tip { text: chip.modelData.n ? chip.modelData.m : "" }
                 NumberAnimation on scale { from: 0.85; to: 1; duration: Theme.tBase; easing: Theme.springSnappy; running: !Theme.reduced && a.visible }
                 Component.onCompleted: opacity = 1

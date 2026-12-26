@@ -366,6 +366,7 @@ AppWindow {
                 PushBtn { text: qsTr("Acepto"); primary: true; height: 30; onClicked: { win.accepted = true; licenseSheet.open = false; win.page = 2 } }
             }
         }
+        SheetGuard { sheet: licenseSheet }
     }
 
     // ---- Hoja «¿Borrar Windows?»: solo si el disco elegido contiene Windows ----
@@ -389,5 +390,6 @@ AppWindow {
                 PushBtn { text: qsTr("Elegir otro disco"); primary: true; height: 30; onClicked: { windowsSheet.open = false; win.page = 2 } }
             }
         }
+        SheetGuard { sheet: windowsSheet }
     }
 }

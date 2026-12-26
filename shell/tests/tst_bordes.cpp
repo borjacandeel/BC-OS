@@ -51,6 +51,25 @@ private slots:
         const int before = green(w.grabWindow()); QVERIFY2(before > 290, qPrintable(QString::number(before)));
         w.setColor(Qt::white); QCOMPARE(green(w.grabWindow()), before);
     }
+    // La imagen cambia, se cierra y vuelve con el recorte puesto: siempre la textura de ahora (con la ya borrada, Fotos se cerraba)
+    void cambiaDeImagen() {
+        QTemporaryDir t; const QList<QColor> col{QColor(20, 200, 40), QColor(200, 30, 30), QColor(30, 60, 220)};
+        for (int i = 0; i < 3; ++i) { QImage m(300, 300, QImage::Format_RGB32); m.fill(col[i]); QVERIFY(m.save(t.filePath(QString("%1.png").arg(i)))); }
+        const auto url = [&](int i) { return QUrl::fromLocalFile(t.filePath(QString("%1.png").arg(i))); };
+        QQmlEngine e; QQmlComponent c(&e);
+        c.setData("import QtQuick\nimport T\nRectangle { width: 200; height: 200; color: 'gray'; property alias pic: l.item; property bool on: true; property url f\n"
+                  "Loader { id: l; active: parent.on; sourceComponent: Image { cache: false; visible: false; width: 150; height: 150; source: f } }\n"
+                  "RoundView { x: 20; y: 20; width: 150; height: 150; radius: 14; image: l.item; place: Qt.rect(0, 0, 150, 150) } }", QUrl());
+        QScopedPointer<QQuickItem> r(qobject_cast<QQuickItem *>(c.createWithInitialProperties({{"f", url(0)}}))); QVERIFY2(r, qPrintable(c.errorString()));
+        QQuickWindow w; w.resize(200, 200); r->setParentItem(w.contentItem()); w.show(); QVERIFY(QTest::qWaitForWindowExposed(&w));
+        const auto now = [&] { const QImage i = w.grabWindow(); return i.pixelColor(i.width() / 2, i.height() / 2); };
+        const auto like = [](const QColor &a, const QColor &b) { return qAbs(a.red() - b.red()) + qAbs(a.green() - b.green()) + qAbs(a.blue() - b.blue()) < 12; };
+        for (int k = 0; k < 12; ++k) {
+            r->setProperty("f", url(k % 3)); QTRY_VERIFY2(like(now(), col[k % 3]), qPrintable(QString("%1: %2").arg(k).arg(now().name())));
+            if (k % 4 == 3) { r->setProperty("on", false); QTRY_VERIFY(like(now(), QColor("gray"))); r->setProperty("on", true); QTRY_VERIFY(like(now(), col[k % 3])); }
+            if (k % 4 == 1) { r->setProperty("f", QUrl()); QTRY_VERIFY(like(now(), QColor("gray"))); }
+        }
+    }
     // La sombra llega por debajo del marco (32 px hacia dentro) en los cuatro lados: había 1 px sin sombra a la derecha y abajo
     void sombra() {
         const QImage i(QStringLiteral(BC_SRC "/assets/window-shadow.png")); QVERIFY(!i.isNull());

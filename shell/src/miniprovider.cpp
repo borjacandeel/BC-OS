@@ -1,4 +1,5 @@
 #include "miniprovider.h"
+#include "proc.h"
 #include "iconshape.h"
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -33,7 +34,7 @@ static QImage videoFrame(const QString &path, int side) {
         QProcess q; q.start("ffmpeg", {"-v", "error", "-protocol_whitelist", "file,pipe", "-ss", at, "-i", "file:" + path, "-frames:v", "1", "-vf",
                                        QStringLiteral("scale='if(gt(iw,ih),-2,min(%1,iw))':'if(gt(iw,ih),min(%1,ih),-2)'").arg(side), "-f", "image2pipe", "-c:v", "bmp", "-"});
         if (!q.waitForStarted(2000)) return {};
-        if (!q.waitForFinished(12000)) { q.kill(); q.waitForFinished(500); return {}; }
+        if (!Proc::wait(q, 12000)) return {};
         if (QImage im; im.loadFromData(q.readAllStandardOutput())) return im;
     }
     return {};

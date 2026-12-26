@@ -346,7 +346,7 @@ AppWindow {
                     required property var modelData
                     width: cityList.width; height: 26; radius: 6; color: chm.containsMouse ? Theme.accent : Theme.off(Theme.accent); Behavior on color { ColorAnimation { duration: Theme.cPress } }
                     Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: modelData.n; color: chm.containsMouse ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.cPress } } font.family: Theme.fontFamily; font.pixelSize: 13 }
-                    MouseArea { id: chm; anchors.fill: parent; hoverEnabled: true; onClicked: { win.addCity(modelData); cityPop.hide() } }
+                    MouseArea { id: chm; anchors.fill: parent; hoverEnabled: true; onClicked: { cityPop.hide(); win.addCity(modelData) } }      // en este orden: al añadirla se rehace la lista y esta fila deja de existir
                 }
             }
             }

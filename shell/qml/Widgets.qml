@@ -57,16 +57,17 @@ Column {
         height: 120
         Text { x: 16; y: 10; text: qsTr("Uso del equipo"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 14; font.weight: Font.DemiBold }
         Repeater {
-            model: [{ n: qsTr("CPU"), f: Monitor.cpu / 100, c: Theme.accent },
-                    { n: qsTr("Memoria"), f: Monitor.memTotal > 0 ? Monitor.memUsed / Monitor.memTotal : 0, c: "#34C759" },
-                    { n: qsTr("Disco"), f: Monitor.diskTotal > 0 ? Monitor.diskUsed / Monitor.diskTotal : 0, c: Theme.orange }]
+            model: [{ n: qsTr("CPU"), c: Theme.accent },
+                    { n: qsTr("Memoria"), c: "#34C759" },
+                    { n: qsTr("Disco"), c: Theme.orange }]
             delegate: Item {
                 required property var modelData
                 required property int index
-                x: 16; y: 36 + index * 26; width: parent.width - 32; height: 22
+                readonly property real f: index === 0 ? Monitor.cpu / 100 : index === 1 ? (Monitor.memTotal > 0 ? Monitor.memUsed / Monitor.memTotal : 0) : Monitor.diskTotal > 0 ? Monitor.diskUsed / Monitor.diskTotal : 0
+                id: use; x: 16; y: 36 + index * 26; width: parent.width - 32; height: 22
                 Text { text: modelData.n; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
                 Rectangle { x: 70; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 70; height: 8; radius: 4; color: Qt.rgba(1, 1, 1, 0.12)
-                            Rectangle { width: parent.width * Math.max(0, Math.min(1, modelData.f)); height: parent.height; radius: 4; color: modelData.c
+                            Rectangle { width: parent.width * Math.max(0, Math.min(1, use.f)); height: parent.height; radius: 4; color: modelData.c
                                         Behavior on width { NumberAnimation { duration: Theme.tSlow; easing.type: Easing.OutCubic } } } }
             }
         }

@@ -22,6 +22,16 @@ for f in sorted((S / 'qml').glob('*.qml')):
         while d: d += {'{': 1, '}': -1}.get(s[i], 0); i += 1
         for c in re.findall(r'(?:duration|easing(?:\.type)?):\s*(?:Theme\.\w+\()?([^?;{}]+?)\s*\?', s[m.start():i]):
             if not any(v in c for v in VALE): mal.append(f"{f.name}:{s[:m.start()].count(chr(10)) + 1}: la animación de «{m[1]}» elige con «{c}», que aún no ha cambiado: usar targetValue")
+# Una lista escrita en «model:» con estado dentro se rehace entera cada vez que ese estado cambia: sus botones y barras nacen de
+# nuevo (de golpe, sin animar y con el puntero perdido). El estado, en el delegado; la lista, fija (o por número: «model: l.length»)
+for f in sorted((S / 'qml').glob('*.qml')):
+    s = f.read_text()
+    if f.name == 'InstallerApp.qml': continue                    # el resumen final, que ya no cambia
+    for m in re.finditer(r'\bRepeater \{[^{}]*?\bmodel: *\[', s):
+        i, d = m.end(), 1
+        while d: d += {'[': 1, ']': -1}.get(s[i], 0); i += 1
+        t = re.sub(r'"(?:[^"\\]|\\.)*"|\b(?:Theme|Icons|Qt)\.\w+|//.*', '', s[m.end():i - 1])
+        if '{' in t and (v := re.search(r'\b(?:[A-Z]\w*|win)\.[\w.]+', t)): mal.append(f"{f.name}:{s[:m.start()].count(chr(10)) + 1}: la lista de «model:» lleva dentro «{v[0]}»: se rehace entera cada vez que cambia")
 # El inicio de sesión lleva sus propias piezas: si una usa otra que no está en BC_GREETER_QML, no arranca y nadie puede entrar
 Q = {f.stem for f in (S / 'qml').glob('*.qml')}
 tiene = set(re.findall(r'qml/(\w+)\.qml', re.search(r'set\(BC_GREETER_QML ([^)]*)\)', (S / 'CMakeLists.txt').read_text())[1]))

@@ -1,4 +1,5 @@
 #include "systemstatus.h"
+#include "proc.h"
 #include "pulse.h"
 #include "sysbus.h"
 #include <QCoreApplication>
@@ -151,8 +152,7 @@ void SystemStatus::run(const QString &program, const QStringList &args, std::fun
         int code = -1;
         QString out;
         if (p.waitForStarted(3000)) {
-            if (p.waitForFinished(10000)) { code = p.exitStatus() == QProcess::NormalExit ? p.exitCode() : -1; out = QString::fromUtf8(p.readAllStandardOutput()); }
-            else { p.kill(); p.waitForFinished(1000); }
+            if (Proc::wait(p, 10000, 3000)) { code = p.exitCode(); out = QString::fromUtf8(p.readAllStandardOutput()); }
         }
         QMetaObject::invokeMethod(QCoreApplication::instance(), [self, done, key, code, out] {
             if (!self) return;

@@ -59,4 +59,5 @@ Item {
             Btn { text: s.okText; primary: true; enabled: s.okEnabled; onClicked: s.accepted() }
         }
     }
+    SheetGuard { sheet: s }
 }

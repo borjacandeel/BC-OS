@@ -440,15 +440,17 @@ AppWindow {
                 border.width: 1; border.color: Theme.toolRim
                 Line { vertical: true; x: 36; y: 9; height: 18 }
                 Repeater {
-                    model: [ { name: Icons.chevronLeft, on: Files.canBack, act: 0 }, { name: Icons.chevronRight, on: Files.canForward, act: 1 } ]
+                    model: 2                 // fijo: con el estado dentro de la lista, los botones se rehacían en cada carpeta
                     Item {
+                        id: nvB
+                        required property int index
+                        readonly property bool on: index ? Files.canForward : Files.canBack
                         x: index * 36; width: 36; height: 34
-                        required property var modelData; required property int index
-                        Icon { anchors.centerIn: parent; name: modelData.name; size: 16; color: Theme.textPrimary; opacity: modelData.on ? 1 : 0.38; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
-                        Rectangle { z: -1; anchors.fill: parent; anchors.margins: 3; radius: height / 2; color: nvM.pressed ? Theme.fillPressed : Theme.fillHover; Behavior on color { ColorAnimation { duration: Theme.cPress } } opacity: nvM.containsMouse && parent.modelData.on ? 1 : 0
+                        Icon { anchors.centerIn: parent; name: nvB.index ? Icons.chevronRight : Icons.chevronLeft; size: 16; color: Theme.textPrimary; opacity: nvB.on ? 1 : 0.38; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
+                        Rectangle { z: -1; anchors.fill: parent; anchors.margins: 3; radius: height / 2; color: nvM.pressed ? Theme.fillPressed : Theme.fillHover; Behavior on color { ColorAnimation { duration: Theme.cPress } } opacity: nvM.containsMouse && nvB.on ? 1 : 0
                                     Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
-                        MouseArea { id: nvM; anchors.fill: parent; hoverEnabled: true; enabled: modelData.on; onClicked: win.go(() => parent.modelData.act === 0 ? Files.back() : Files.forward()) }
-                        Tip { text: modelData.act === 0 ? qsTr("Atrás") : qsTr("Adelante") }
+                        MouseArea { id: nvM; anchors.fill: parent; hoverEnabled: true; enabled: nvB.on; onClicked: { const fwd = nvB.index === 1; win.go(() => fwd ? Files.forward() : Files.back()) } }
+                        Tip { text: nvB.index ? qsTr("Adelante") : qsTr("Atrás") }
                     }
                 }
             }
@@ -678,12 +680,12 @@ AppWindow {
                 y: tabBar.height; x: 12; height: Math.round(32 * t); spacing: 8
                 Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Buscar en:"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                 Repeater {
-                    model: [ { all: true, t: qsTr("Todo Inicio") }, { all: false, t: qsTr("«%1»").arg(Files.path === Files.placePath("home") ? qsTr("Inicio") : Files.path.split("/").pop() || "/") } ]
+                    model: [ { all: true }, { all: false } ]
                     Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         width: Math.ceil(st.implicitWidth) + 16; height: 22; radius: 11; color: win.searchAll === modelData.all ? Theme.accent : Theme.tileFill
                         Behavior on color { ColorAnimation { duration: Theme.cFast } }
-                        Text { id: st; anchors.centerIn: parent; text: modelData.t; color: win.searchAll === modelData.all ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.cPress } } font.family: Theme.fontFamily; font.pixelSize: 12 }
+                        Text { id: st; anchors.centerIn: parent; text: modelData.all ? qsTr("Todo Inicio") : qsTr("«%1»").arg(Files.path === Files.placePath("home") ? qsTr("Inicio") : Files.path.split("/").pop() || "/"); color: win.searchAll === modelData.all ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.cPress } } font.family: Theme.fontFamily; font.pixelSize: 12 }
                         MouseArea { anchors.fill: parent; onClicked: { if (modelData.all) Quick.searchFiles(Files.filter); else win.recents = false; win.searchAll = modelData.all } }
                     }
                 }

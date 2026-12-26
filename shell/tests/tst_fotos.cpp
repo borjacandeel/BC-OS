@@ -3,9 +3,11 @@
 #include "../src/miniprovider.h"
 #include "../src/photoedit.h"
 #include "../src/photos.h"
+#include "../src/plain.h"
 #include <QBuffer>
 #include <QElapsedTimer>
 #include <QImageReader>
+#include <QJSEngine>
 #include <QPainter>
 #include <QProcess>
 #include <QSignalSpy>
@@ -61,10 +63,22 @@ private slots:
         QCOMPARE(ImageLab::takenAt(p), QDateTime(QDate(2025, 7, 14), QTime(21, 3, 55)));
         QFile::remove(p);
     }
+    void borrarEsAlMomento() {      // aunque se estén leyendo las carpetas: la foto borrada seguía en la cuadrícula hasta la siguiente lectura
+        const QString x = P + "/fuera.jpg"; QFile::copy(P + "/a.jpg", x); Photos f; f.scan(); QTRY_VERIFY(!f.loading()); QTRY_VERIFY(f.rowOf(x) >= 0); const int n = f.total();
+        QSignalSpy in(&f, &QAbstractItemModel::rowsInserted); f.scan(); QVERIFY(f.loading()); QFile::remove(x); f.forget({x}); QCOMPARE(f.total(), n - 1); QCOMPARE(f.rowOf(x), -1);
+        QTRY_VERIFY_WITH_TIMEOUT(!f.loading(), 4000); QTest::qWait(1200); QTRY_VERIFY(!f.loading()); QCOMPARE(f.rowOf(x), -1); QCOMPARE(in.count(), 0);
+        Photos g; QCOMPARE(g.rowOf(x), -1);      // tampoco en la lista guardada
+    }
     void importar() {
         const QString dcim = T.path() + "/tarjeta/DCIM/100"; put(dcim + "/IMG_1.jpg", jpegWith(scene(), "2025:07:01 12:00:00", 1)); QFile::copy(P + "/a.jpg", dcim + "/a.jpg");
         Photos f; f.scan(); QTRY_VERIFY(!f.loading()); QSignalSpy s(&f, &Photos::imported); f.importFiles({T.path() + "/tarjeta/DCIM"}); QTRY_COMPARE(s.count(), 1);
         QCOMPARE(s[0][0].toInt(), 1); QCOMPARE(s[0][1].toInt(), 1); QVERIFY(QFileInfo::exists(P + "/2025-07/IMG_1.jpg")); QTRY_COMPARE(f.total(), 4); QDir(P + "/2025-07").removeRecursively();
+    }
+    void recorteDeQml() {      // lo que manda la pantalla lleva objetos de JavaScript: en otro hilo, leerlos cerraba Fotos
+        QJSEngine js; PhotoEdit e; const QVariant c = QVariant::fromValue(js.evaluate("({x:.1,y:.2,w:.5,h:.6})"));
+        QVERIFY(c.metaType() == QMetaType::fromType<QJSValue>()); e.set("recorte", c); const QVariant r = e.params().value("recorte");
+        QVERIFY(r.metaType() == QMetaType::fromType<QVariantMap>()); QCOMPARE(r.toMap().value("w").toDouble(), .5);
+        const QVariantMap m = plain(QVariantMap{{"l", QVariantList{c, 3}}}).toMap(); QVERIFY(m["l"].toList()[0].metaType() == QMetaType::fromType<QVariantMap>());
     }
     void revelado() {
         const QImage a = scene(); QCOMPARE(PhotoEdit::develop(a, {}).convertToFormat(QImage::Format_RGB32), a);

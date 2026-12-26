@@ -1,4 +1,5 @@
 #include "appsettings.h"
+#include "pick.h"
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QImage>
@@ -299,15 +300,9 @@ bool AppSettings::setUserPhoto(const QString &path) {
     return true;
 }
 void AppSettings::chooseUserPhoto(const QString &title) {
-    auto *p = new QProcess(this);
-    connect(p, &QProcess::finished, this, [this, p](int code, QProcess::ExitStatus) {
-        const QString l = QString::fromUtf8(p->readAllStandardOutput()).section('\n', 0, 0).trimmed();
-        if (code == 0 && l.startsWith("file://")) setUserPhoto(QUrl(l).toLocalFile());
-        p->deleteLater();
-    });
     const QJsonObject req{{"mode", "open"}, {"title", title}, {"folder", QStandardPaths::writableLocation(QStandardPaths::PicturesLocation)},
                           {"filters", QJsonArray{QJsonObject{{"name", "JPG, PNG, WebP"}, {"globs", QJsonArray{"*.jpg", "*.jpeg", "*.png", "*.webp"}}}}}};
-    p->start(QCoreApplication::applicationFilePath(), {"--app", "chooser", "--open", QString::fromUtf8(QJsonDocument(req).toJson(QJsonDocument::Compact))});
+    Pick::open(this, req, [this](const QStringList &l) { setUserPhoto(l[0]); });
 }
 
 void AppSettings::setHighlight(const QString &c) {

@@ -13,12 +13,12 @@ Item {
     property var cb: null
     property var no: null
     function ask(t, x, o, f, cancelled) { title = t; text = x; options = o; cb = f; no = cancelled || null; open = true; forceActiveFocus() }
-    function pick(k) { const f = k === "" ? no : cb; open = false; if (f) f(k) }
+    function pick(k) { if (!open) return; const f = k === "" ? no : cb; open = false; if (f) f(k) }
     anchors.fill: parent; z: 950
     visible: opacity > 0
     opacity: open ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
-    Keys.onPressed: (e) => { if (e.key === Qt.Key_Escape) pick(""); else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) pick(options[0].k); e.accepted = true }
+    Keys.onPressed: (e) => { if (e.isAutoRepeat) {} else if (e.key === Qt.Key_Escape) pick(""); else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) pick(options[0].k); e.accepted = true }
     SheetScrim { anchors.fill: parent; anchors.topMargin: -s.topInset; level: 0.35 }
     MouseArea { anchors.fill: parent; hoverEnabled: true; enabled: s.open; onWheel: (w) => w.accepted = true }
     Rectangle {
@@ -48,4 +48,5 @@ Item {
             }
         }
     }
+    SheetGuard { sheet: s }
 }

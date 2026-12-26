@@ -8,6 +8,7 @@
 #include <QUrl>
 #include <QtMath>
 #include <cmath>
+#include <memory>
 
 static inline qreal clamp01(qreal x) { return x < 0 ? 0 : (x > 1 ? 1 : x); }
 static constexpr int kRows = 144;  // tiras: curva suave sin escalones, coste despreciable en la GPU
@@ -82,14 +83,17 @@ QVector<float> GenieMesh::strip(const QRectF &from, const QPointF &target, qreal
     return out;
 }
 
+// La imagen de la ventana se va con el nodo: el material de Qt no la suelta y cada ventana minimizada dejaba la suya en la gráfica
+namespace { struct MeshNode : QSGGeometryNode { std::unique_ptr<QSGTexture> tex; }; }
+
 QSGNode *GenieMesh::updatePaintNode(QSGNode *old, UpdatePaintNodeData *) {
-    auto *node = static_cast<QSGGeometryNode *>(old);
+    auto *node = static_cast<MeshNode *>(old);
     if (m_img.isNull() || m_from.width() < 2 || m_from.height() < 2 || !window()) {
         delete node;
         return nullptr;
     }
     if (!node) {
-        node = new QSGGeometryNode;
+        node = new MeshNode;
         auto *g = new QSGGeometry(QSGGeometry::defaultAttributes_TexturedPoint2D(), kCols * (kRows + 1), 6 * (kCols - 1) * kRows);
         g->setDrawingMode(QSGGeometry::DrawTriangles);
         quint16 *ix = g->indexDataAsUShort();
@@ -111,8 +115,8 @@ QSGNode *GenieMesh::updatePaintNode(QSGNode *old, UpdatePaintNodeData *) {
     }
     auto *mat = static_cast<QSGTextureMaterial *>(node->material());
     if (m_newImage) {
-        delete mat->texture();
-        mat->setTexture(window()->createTextureFromImage(m_img, QQuickWindow::CreateTextureOptions(QQuickWindow::TextureHasAlphaChannel) | QQuickWindow::TextureHasMipmaps));
+        std::unique_ptr<QSGTexture> t(window()->createTextureFromImage(m_img, QQuickWindow::CreateTextureOptions(QQuickWindow::TextureHasAlphaChannel) | QQuickWindow::TextureHasMipmaps));
+        mat->setTexture(t.get()); node->tex = std::move(t);
         m_newImage = false;
         node->markDirty(QSGNode::DirtyMaterial);
     }

@@ -1,4 +1,5 @@
 #include "printers.h"
+#include "pick.h"
 #include "ipp.h"
 #include "proc.h"
 #include <QDir>
@@ -293,7 +294,7 @@ void Printers::openFiles(const QStringList &paths, const QString &paper) {
         }
         if (parts.size() < 2) return parts.value(0);
         QProcess u; u.start("pdfunite", parts + QStringList{out});
-        return u.waitForFinished(60000) && u.exitCode() == 0 ? out : QString();
+        return Proc::wait(u, 60000) && u.exitCode() == 0 ? out : QString();
     }, title);
 }
 void Printers::openText(const QString &title, const QString &text, const QString &paper) {
@@ -334,15 +335,11 @@ void Printers::savePdf(const QString &title) {
     if (m_pdf.isEmpty()) return;
     const QString name = QFileInfo(m_doc.value("title").toString()).completeBaseName(), pdf = m_pdf;
     const QJsonObject req{{"mode", "save"}, {"title", title}, {"name", (name.isEmpty() ? tr("Documento") : name) + ".pdf"}, {"folder", QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)}};
-    auto *p = new QProcess(this);
-    connect(p, &QProcess::finished, this, [this, p, pdf](int code, QProcess::ExitStatus) {
-        const QString l = QString::fromUtf8(p->readAllStandardOutput()).section('\n', 0, 0).trimmed(); p->deleteLater();
-        if (code != 0 || !l.startsWith("file://")) return;
-        const QString to = QUrl(l).toLocalFile();
+    Pick::open(this, req, [this, pdf](const QStringList &l) {
+        const QString to = l[0];
         QFile::remove(to);
         if (QFile::copy(pdf, to)) emit saved(to); else emit printed(false, tr("No se pudo guardar el PDF"));
     });
-    p->start(QCoreApplication::applicationFilePath(), {"--app", "chooser", "--open", QString::fromUtf8(QJsonDocument(req).toJson(QJsonDocument::Compact))});
 }
 void Printers::closeDoc() { ++m_turn; m_pdf.clear(); m_dir.reset(); if (!m_doc.isEmpty()) { m_doc.clear(); emit docChanged(); } }
 void Printers::testPage(const QString &name) {

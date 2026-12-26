@@ -45,6 +45,7 @@ public:
     int importing() const { return m_importing; }
 
     Q_INVOKABLE void scan();
+    Q_INVOKABLE void forget(const QStringList &paths);   // ya no están (a la papelera): fuera al momento, sin esperar a volver a leer las carpetas
     Q_INVOKABLE void findDevices();
     Q_INVOKABLE QVariantMap at(int row) const;                 // {path, name, video, fav, when, dimensions, …}
     Q_INVOKABLE int rowOf(const QString &path) const;
@@ -86,7 +87,7 @@ private:
     QString m_section = QStringLiteral("todas"), m_query, m_shown;
     QFileSystemWatcher m_watch;
     QTimer m_again;
-    bool m_loading = false, m_rescan = false;
+    bool m_loading = false, m_rescan = false, m_stale = false, m_unsaved = false;
     int m_importing = 0;
     const QList<Photo> &source() const { return m_section.startsWith("disp:") ? m_device : m_all; }
 };

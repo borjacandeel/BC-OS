@@ -1,4 +1,5 @@
 #include "backup.h"
+#include "pick.h"
 #include "filebrowser.h"
 #include "bclocale.h"
 #include "keychain.h"
@@ -80,8 +81,7 @@ void Backup::exclude(const QString &path, bool on) {
     m_excluded.sort(); writeConf();
 }
 void Backup::chooseExcluded(const QString &title) {
-    Proc::run(this, QCoreApplication::applicationFilePath(), {"--app", "chooser", "--open", QString::fromUtf8(QJsonDocument(QJsonObject{{"mode", "open"}, {"title", title}, {"directory", true}, {"multiple", true}, {"folder", QDir::homePath()}}).toJson(QJsonDocument::Compact))},
-              [this](int code, const QString &out, const QString &) { if (code == 0) for (const QString &l : out.split('\n', Qt::SkipEmptyParts)) if (l.startsWith("file://")) exclude(QUrl(l.trimmed()).toLocalFile(), true); }, 3600000, {}, false);
+    Pick::open(this, {{"mode", "open"}, {"title", title}, {"directory", true}, {"multiple", true}, {"folder", QDir::homePath()}}, [this](const QStringList &l) { for (const QString &d : l) exclude(d, true); });
 }
 bool Backup::running() const {
     const QString e = m_state.value("estado").toString();

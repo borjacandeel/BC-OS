@@ -1,3 +1,5 @@
+#include "plain.h"
+#include "proc.h"
 #include "imagelab.h"
 #include "tinynet.h"
 #include <QCoreApplication>
@@ -301,6 +303,7 @@ void ImageLab::readText(const QString &path) {
     begin();
     QPointer<ImageLab> self(this);
     QThreadPool::globalInstance()->start([self, path, exe] {
+        if (Proc::leaving()) return;
         // Texto pequeño: se amplía hasta 2000 px de lado para que lo lea mejor; las cajas vuelven a píxeles de la imagen
         QImage i = load(path); QVariantList words; QString err;
         if (i.isNull()) err = tr("No se puede abrir la imagen");
@@ -310,8 +313,8 @@ void ImageLab::readText(const QString &path) {
             const QSize full = i.size();
             i.convertToFormat(QImage::Format_Grayscale8).scaled(QSize(qRound(full.width() * k), qRound(full.height() * k)), Qt::IgnoreAspectRatio, Qt::SmoothTransformation).save(tmp);
             QProcess p; p.start(exe, {tmp, "-", "-l", "spa+eng", "--psm", "11", "tsv"});
-            bool ok = p.waitForFinished(60000) && p.exitCode() == 0;
-            if (!ok) { p.start(exe, {tmp, "-", "--psm", "11", "tsv"}); ok = p.waitForFinished(60000) && p.exitCode() == 0; }   // sin los idiomas: el que haya
+            bool ok = Proc::wait(p, 60000) && p.exitCode() == 0;
+            if (!ok && !Proc::leaving()) { p.start(exe, {tmp, "-", "--psm", "11", "tsv"}); ok = Proc::wait(p, 60000) && p.exitCode() == 0; }   // sin los idiomas: el que haya
             if (ok) for (const QVariant &v : parseTsv(QString::fromUtf8(p.readAllStandardOutput()))) {
                 QVariantMap m = v.toMap(); for (const char *c : {"x", "w"}) m[c] = m[c].toDouble() / (full.width() * k); for (const char *c : {"y", "h"}) m[c] = m[c].toDouble() / (full.height() * k); words << m; }
             else err = tr("No se pudo leer el texto");
@@ -346,8 +349,8 @@ void ImageLab::liftSubject(const QString &path) {
     });
 }
 
-void ImageLab::erase(const QString &path, const QVariantList &strokes) {
-    begin();
+void ImageLab::erase(const QString &path, const QVariantList &from) {
+    const QVariantList strokes = plain(from).toList(); begin();
     QPointer<ImageLab> self(this);
     QThreadPool::globalInstance()->start([self, path, strokes] {
         const QImage i = load(path); QString out;

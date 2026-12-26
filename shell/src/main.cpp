@@ -15,6 +15,7 @@
 #include <QStorageInfo>
 #include <QMutex>
 #include "textgamma.h"
+#include "proc.h"
 #include "revision.h"
 #include "peek.h"
 #include "camera.h"
@@ -119,6 +120,7 @@ int main(int argc, char *argv[]) {
     // BC Adaptive Renderer: backend de Qt Quick (vulkan → opengl → software) antes de crear ventanas
     RenderEngine::configureBackend();
     QGuiApplication app(argc, argv);
+    QObject::connect(&app, &QCoreApplication::aboutToQuit, &app, [] { Proc::leaving() = true; });
     plainText();
     if (!platformTheme.isEmpty()) qputenv("QT_QPA_PLATFORMTHEME", platformTheme);
     fase("qt");

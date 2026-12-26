@@ -10,6 +10,7 @@
 //   js CÓDIGO        evaluar JavaScript en el contexto del panel
 //   shot ARCHIVO     captura de la ventana en ese momento
 //   explora X0 Y0 X1 Y1 [no|esc]   recorrer solo todo lo que se puede pulsar en esa zona: pasar por encima, pulsar y Esc
+//   mono SEMILLA     sin parar y sin volver atrás: clics, clic derecho, doble clic, arrastres, rueda y teclas al azar (repetible)
 //   win ultima|principal|scope:<nombre>   a qué ventana de la app van las órdenes (la última abierta, por ejemplo la de redactar)
 // Coordenadas lógicas de la pantalla (o de la ventana en modo app). Los eventos se entregan a la superficie que hay
 // debajo, en orden de capa, como lo haría el compositor.
@@ -19,6 +20,7 @@
 #include <QKeyEvent>
 #include <QMouseEvent>
 #include <QPointer>
+#include <QRandomGenerator>
 #include <QQmlEngine>
 #include <QQmlExpression>
 #include <QQuickItem>
@@ -95,6 +97,8 @@ public:
             } else if (c.op == "explora" && c.a.size() >= 4) {
                 m_zone = QRectF(QPointF(c.a[0].toDouble(), c.a[1].toDouble()), QPointF(c.a[2].toDouble(), c.a[3].toDouble()));
                 m_seen.clear(); m_kinds.clear(); m_tour = c.t; m_phase = 0; m_onlyHover = c.a.value(4) == "no";
+            } else if (c.op == "mono" && !c.a.isEmpty()) {
+                m_rnd.seed(c.a[0].toUInt()); m_mono = c.t; m_zone = QRectF(0, 0, 1e5, 1e5);
             } else if (c.op == "win" && !c.a.isEmpty()) {
                 if (!m_first) m_first = m_main; m_over = nullptr;
                 m_scope = c.a[0].startsWith("scope:") ? c.a[0].mid(6) : QString();
@@ -106,6 +110,7 @@ public:
             }
         }
         if (m_tour > 0 && ms >= m_tour) tour(ms);
+        if (m_mono > 0 && ms >= m_mono) mono(ms);
         if (m_moving) {
             const qreal u = m_dur <= 0 ? 1.0 : qBound(0.0, (ms - m_t0) / m_dur, 1.0);
             const qreal e = u < 0.5 ? 4 * u * u * u : 1 - qPow(-2 * u + 2, 3) / 2;   // ease-in-out cúbica
@@ -158,6 +163,38 @@ private:
         std::stable_sort(r.begin(), r.end(), [](const Spot &a, const Spot &b) { return qRound(a.at.y() / 8) != qRound(b.at.y() / 8) ? a.at.y() < b.at.y() : a.at.x() < b.at.x(); });
         return r;
     }
+    void mono(qint64 ms) {
+        const auto say = [ms](const QString &t) { fprintf(stderr, "# %lld %s\n", (long long)ms, qPrintable(t)); };
+        const auto any = [this](int n) { return int(m_rnd.bounded(n)); };
+        const auto down = [this](Qt::MouseButton b) { button(QEvent::MouseButtonPress, b, b); };
+        const auto up = [this](Qt::MouseButton b) { button(QEvent::MouseButtonRelease, b, Qt::NoButton); };
+        static const QStringList skip = qEnvironmentVariable("BC_BURST_SIN").split('|', Qt::SkipEmptyParts);
+        m_mono = ms + 40 + any(any(4) ? 160 : 700);      // casi siempre deprisa, a media animación; a veces, deja que acabe
+        if (!m_first) m_first = m_main;
+        if (m_app) m_main = last(m_first);
+        else if (!m_drag) {      // el panel: cada vez una superficie, casi siempre lo que esté abierto encima; y de vez en cuando se abre algo (BC_BURST_ABRE, una orden por línea)
+            static const QStringList opens = qEnvironmentVariable("BC_BURST_ABRE").split('\n', Qt::SkipEmptyParts);
+            if (!opens.isEmpty() && !any(12)) { const QString js = opens[any(opens.size())]; say("abre " + js.left(90)); m_cmds.append({ms, "js", {js}}); m_mono = ms + 100 + any(700); return; }
+            QList<QQuickWindow *> l; for (QWindow *w : QGuiApplication::topLevelWindows()) if (auto *q = qobject_cast<QQuickWindow *>(w); q && q->isVisible() && q->width() > 2) { const QString n = q->property("scope").toString(); for (int k = n == "bc-popups" || n == "bc-full" ? 8 : 1; k--;) l << q; }
+            if (!l.isEmpty()) m_main = l[any(l.size())];
+        }
+        if (!m_to.isNull() && m_drag) { m_pos = m_drag == 1 ? m_to : (m_pos + m_to) / 2; moveTo(); if (!--m_drag) up(Qt::LeftButton); return; }
+        QList<Spot> all = spots(); const int w = any(100);
+        all.removeIf([](const Spot &s) { for (const QString &k : skip) if (s.name.startsWith(k)) return true; return false; });
+        if (w >= 90 || all.isEmpty()) {
+            static const QStringList keys{"Return", "Escape", "Escape", "Tab", "Up", "Down", "Left", "Right", "Delete", "Backspace", "Space", "Ctrl+Z", "Ctrl+A", "Ctrl+C", "Ctrl+V", "Ctrl+X", "Ctrl+N", "Ctrl+F", "Home", "End"},
+                texts{"a", "hola", "ñ", "12", "%1", "<b>x", "/", "ana@ejemplo.es", "31/12/2026", "'\"\\\\"};
+            if (any(3)) { const QString k = keys[any(keys.size())]; say("tecla " + k); m_cmds.append({ms, "key", {k}}); }
+            else { const QString t = texts[any(texts.size())]; say("escribe " + t); for (const QChar c : t) key(0, QString(c)); }
+            return;
+        }
+        const Spot s = all[any(all.size())]; m_pos = s.at; m_moving = false; moveTo();
+        if (w < 62) { say("clic " + s.name); down(Qt::LeftButton); up(Qt::LeftButton); }
+        else if (w < 72) { say("clic derecho " + s.name); down(Qt::RightButton); up(Qt::RightButton); }
+        else if (w < 78) { say("doble " + s.name); down(Qt::LeftButton); up(Qt::LeftButton); down(Qt::LeftButton); button(QEvent::MouseButtonDblClick, Qt::LeftButton, Qt::LeftButton); up(Qt::LeftButton); }
+        else if (w < 85) { m_to = all[any(all.size())].at; m_drag = 4; say("arrastra " + s.name); down(Qt::LeftButton); m_mono = ms + 40; }
+        else { say("rueda " + s.name); m_cmds.append({ms, "wheel", {QString::number((any(2) ? 1 : -1) * (60 + any(400)))}}); }
+    }
     void tour(qint64 ms) {
         const auto say = [ms](const QString &t) { fprintf(stderr, "# %lld %s\n", (long long)ms, qPrintable(t)); };
         if (m_phase == 0) {
@@ -179,6 +216,7 @@ private:
         }
         say("Esc tras: " + m_name); key(Qt::Key_Escape, {}); m_tour = ms + 550; m_phase = open.isEmpty() ? 0 : 4;
     }
+    QRandomGenerator m_rnd; qint64 m_mono = 0; int m_drag = 0;
     QRectF m_zone; QSet<QString> m_seen; QHash<QString, int> m_kinds; QString m_name, m_scope; qint64 m_tour = 0; int m_phase = 0; bool m_toured = false, m_onlyHover = false;
 
     QQuickWindow *hit(QPointF g, QPointF &local) const {

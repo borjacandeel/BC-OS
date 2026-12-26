@@ -12,6 +12,7 @@
 #include <QImageReader>
 #include <QHash>
 #include "desktopdata.h"
+#include "proc.h"
 #include "usablearea.h"
 #include "filebrowser.h"
 #include "fileindex.h"
@@ -198,8 +199,7 @@ void QuickTools::run(const QString &prog, const QStringList &args, std::function
         int code = -1;
         QString out;
         if (p.waitForStarted(3000)) {
-            if (p.waitForFinished(timeoutMs)) { code = p.exitStatus() == QProcess::NormalExit ? p.exitCode() : -1; out = QString::fromUtf8(p.readAllStandardOutput()); }
-            else { p.kill(); p.waitForFinished(1000); }
+            if (Proc::wait(p, timeoutMs, 3000)) { code = p.exitCode(); out = QString::fromUtf8(p.readAllStandardOutput()); }
         }
         QMetaObject::invokeMethod(QCoreApplication::instance(), [self, done, code, out] {
             if (!self) return;

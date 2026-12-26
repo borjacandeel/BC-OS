@@ -1,4 +1,6 @@
 #include "photos.h"
+#include "proc.h"
+#include "pick.h"
 #include "bclocale.h"
 #include "imagelab.h"
 #include <QUrl>
@@ -53,7 +55,7 @@ Photo Photos::read(const QString &path) {
     if (p.video) {
         // Duración, tamaño y fecha de grabación
         QProcess q; q.start("ffprobe", {"-v", "error", "-protocol_whitelist", "file,pipe", "-select_streams", "v:0", "-show_entries", "stream=width,height:format=duration:format_tags=creation_time", "-of", "json", "file:" + path});
-        if (q.waitForStarted(2000) && q.waitForFinished(6000)) {
+        if (q.waitForStarted(2000) && Proc::wait(q, 6000)) {
             const QJsonObject o = QJsonDocument::fromJson(q.readAllStandardOutput()).object(), f = o["format"].toObject(), s = o["streams"].toArray().at(0).toObject();
             p.secs = qRound(f["duration"].toString().toDouble()); p.w = s["width"].toInt(); p.h = s["height"].toInt();
             const QDateTime t = QDateTime::fromString(f["tags"].toObject()["creation_time"].toString(), Qt::ISODateWithMs);
@@ -95,13 +97,18 @@ Photos::Photos(QObject *parent) : QAbstractListModel(parent) {
     loadLibrary();
     setAll(readCache());
 }
+void Photos::forget(const QStringList &paths) {
+    const QSet<QString> gone(paths.begin(), paths.end()); QList<Photo> l; for (const Photo &p : std::as_const(m_all)) if (!gone.contains(p.path)) l << p;
+    if (l.size() != m_all.size()) { m_stale = m_loading; m_unsaved = true; setAll(l); }      // lo que esté leyéndose ahora aún las tiene
+    scan();
+}
 void Photos::scan() {
     if (m_loading) { m_rescan = true; return; }
     m_loading = true; emit loadingChanged();
     QPointer<Photos> self(this);
     const QStringList roots{root("p"), root("v")};
-    const QList<Photo> old = m_all;
-    QThreadPool::globalInstance()->start([self, roots, old] {
+    const QList<Photo> old = m_all; const bool save = m_unsaved; m_unsaved = false;
+    QThreadPool::globalInstance()->start([self, roots, old, save] {
         QHash<QString, Photo> known; for (const Photo &p : old) known.insert(p.path, p);
         QList<Photo> l; QSet<QString> dirs(roots.begin(), roots.end()); bool changed = false; int fresh = 0;
         for (const QString &f : walk(roots)) {
@@ -110,17 +117,19 @@ void Photos::scan() {
             if (k != known.constEnd() && k->mtime == fi.lastModified().toSecsSinceEpoch() && k->size == fi.size()) { l << *k; continue; }
             l << read(f); changed = true;
             // La primera vez hay mucho que leer: las fotos van saliendo por tandas
-            if (++fresh % 400 == 0) { QList<Photo> part = l; sortByDate(part); QMetaObject::invokeMethod(qApp, [self, part] { if (self) self->setAll(part); }); }
+            if (++fresh % 400 == 0) { QList<Photo> part = l; sortByDate(part); QMetaObject::invokeMethod(qApp, [self, part] { if (self && !self->m_stale) self->setAll(part); }); }
         }
         changed |= l.size() != old.size();
-        if (changed) { sortByDate(l); writeCache(l); }
+        if (changed) sortByDate(l);
+        if (changed || save) writeCache(l);
         QStringList d(dirs.begin(), dirs.end()); d = d.mid(0, 400);
         QMetaObject::invokeMethod(qApp, [self, l, d, changed] {
             if (!self) return;
             const QStringList w = self->m_watch.directories(); QStringList add; for (const QString &x : d) if (!w.contains(x) && QFileInfo::exists(x)) add << x;
             if (!add.isEmpty()) self->m_watch.addPaths(add);
             self->m_loading = false;
-            if (changed) self->setAll(l);
+            if (changed && !self->m_stale) self->setAll(l);
+            self->m_stale = false;
             emit self->loadingChanged();
             if (self->m_rescan) { self->m_rescan = false; self->m_again.start(); }
         });
@@ -327,13 +336,7 @@ void Photos::choose(const QString &title) {
     QJsonArray globs; for (const char *e : {"jpg", "jpeg", "png", "heic", "heif", "avif", "webp", "tif", "tiff", "gif", "mp4", "mov", "m4v", "mkv", "webm", "avi"}) globs << QStringLiteral("*.") + e << QStringLiteral("*.") + QString(e).toUpper();
     const QJsonObject req{{"mode", "open"}, {"title", title}, {"accept", tr("Importar")}, {"multiple", true}, {"folder", QStandardPaths::writableLocation(QStandardPaths::DownloadLocation)},
                           {"filters", QJsonArray{QJsonObject{{"name", tr("Fotos y vídeos")}, {"globs", globs}}}}};
-    auto *p = new QProcess(this);
-    connect(p, &QProcess::finished, this, [this, p](int code, QProcess::ExitStatus) {
-        QStringList l; for (const QByteArray &b : p->readAllStandardOutput().split('\n')) if (b.startsWith("file://")) l << QUrl(QString::fromUtf8(b).trimmed()).toLocalFile();
-        p->deleteLater();
-        if (code == 0 && !l.isEmpty()) importFiles(l);
-    });
-    p->start(QCoreApplication::applicationFilePath(), {"--app", "chooser", "--open", QString::fromUtf8(QJsonDocument(req).toJson(QJsonDocument::Compact))});
+    Pick::open(this, req, [this](const QStringList &l) { importFiles(l); });
 }
 void Photos::importFiles(const QStringList &paths) {
     if (m_importing || paths.isEmpty()) return;
