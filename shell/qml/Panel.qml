@@ -84,8 +84,8 @@ LayerWindow {
                      // Siempre igual de nítidos, con el escritorio o con una ventana activa (creador, 2026-12-24: que no se apaguen)
                      opacity: UiState.arrive === 0 || (UiState.missionOpen && Quick.realBlur) ? 0 : 1
                      Behavior on opacity { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } } }
-    Widgets {
-        visible: UiState.classic && UiState.widgets && !UiState.minimal
+    Loader {
+        active: UiState.classic; source: "Widgets.qml"; visible: UiState.widgets && !UiState.minimal
         scale: root.u
         transformOrigin: Item.TopRight
         x: root.width - Math.round(24 * root.u) - width
@@ -638,6 +638,10 @@ LayerWindow {
     }
     // Novedades: una vez, tras actualizar a una versión nueva
     property bool newsOpen: false
+    // Lo que se abre de vez en cuando no retrasa la entrada al escritorio: se prepara después, en segundo plano, y así se abre igual de rápido
+    readonly property var later: ["QuickLookCard", "AssistantPanel", "ForceQuit", "AboutApp", "ScreenshotPanel", "EmojiPicker", "PowerDialog", "ClipboardPopup", "NearbyPanel", "DictationPill"]
+    property var warm: []
+    Timer { interval: 4000; running: UiState.arrive === 1 && root.warm.length === 0; onTriggered: root.warm = root.later.map(n => Qt.createComponent(n + ".qml", Component.Asynchronous)) }
     // Bloqueado y ya tapado: la barra y el Dock no se quitan hasta entonces (antes desaparecían de golpe al empezar el fundido)
     readonly property bool covered: UiState.locked && lockView.opacity >= 1
     LayerWindow {
@@ -645,7 +649,8 @@ LayerWindow {
         layer: "overlay"; edges: ["top", "bottom", "left", "right"]; scope: "bc-novedades"; keyboard: "exclusive"
         width: UiState.sw; height: UiState.sh
         shown: (root.newsOpen || newsOut.running) && !UiState.locked && !UiState.splashing && UiState.arrive === 1 && !UiState.welcomeOpen
-        Loader { anchors.fill: parent; active: newsWin.shown; focus: true; sourceComponent: WhatsNew { focus: true; open: root.newsOpen; onCloseRequested: { Settings.seenVersion = Quick.systemVersion(); newsOut.restart(); root.newsOpen = false } } }
+        Loader { anchors.fill: parent; active: newsWin.shown; focus: true; source: "WhatsNew.qml"
+                 onLoaded: { item.focus = true; item.open = Qt.binding(() => root.newsOpen); item.closeRequested.connect(() => { Settings.seenVersion = Quick.systemVersion(); newsOut.restart(); root.newsOpen = false }) } }
         Timer { id: newsOut; interval: Math.max(1, Theme.tBase) }
     }
     // Asistente: conversación y avisos (viven con el panel) y resplandor alrededor de la pantalla mientras está abierto
@@ -713,6 +718,7 @@ LayerWindow {
     property int quickPid: 0
     function quickLook(app, paths, index, rect, full) {
         if (!paths.length) { quick.open = false; return }
+        quickL.active = true
         const w = app === "" ? null : Sway.windows.find(v => v.focused), sc = quickLookWin.screen
         const ox = (w ? w.decoX : 0) - (w && sc ? sc.virtualX : 0), oy = (w ? w.decoY : 0) - (w && sc ? sc.virtualY : 0)
         quick.from = rect.width > 0 ? Qt.rect(rect.x + ox, rect.y + oy, rect.width, rect.height) : Qt.rect(quickLookWin.width / 2 - 24, quickLookWin.height / 2 - 24, 48, 48)
@@ -735,18 +741,20 @@ LayerWindow {
         function onWindowsChanged() { if (quick.open && Sway.available && !Sway.windows.some(v => v.focused && v.id === root.quickWin) && (root.quickWin !== 0 || Sway.windows.some(v => v.focused))) quick.open = false }
     }
     Connections { target: UiState; function onLockedChanged() { if (UiState.locked) quick.open = false } function onQuickLook(p, i, r, f) { root.quickLook("", p, i, r, f) } function onQuickKey(k) { root.quickKey(k) } }
+    // La tarjeta se carga al abrir la primera vista rápida; hasta entonces, sus valores en reposo
+    QtObject { id: quickNone; property bool open: false; property bool full: false; readonly property bool busy: false; readonly property rect cardRect: Qt.rect(0, 0, 0, 0); function step(n) { } }
+    readonly property var quick: quickL.item || quickNone
     LayerWindow {
         id: quickLookWin
         layer: "overlay"; edges: ["top", "bottom", "left", "right"]; scope: "bc-vista-rapida"
         width: UiState.sw; height: UiState.sh
         shown: quick.busy && !UiState.locked
         inputRect: quick.full ? Qt.rect(0, 0, 0, 0) : quick.cardRect
-        QuickLookCard {
-            id: quick
-            anchors.fill: parent; topInset: UiState.barH
-            onCloseRequested: open = false
-            onOpened: (p) => { open = false; Quick.open(p) }
-            onOpenChanged: { UiState.quickOpen = open; if (!open && root.quickApp !== "") Shell.invokeApp(root.quickApp.replace(/^bc-/, ""), "quickLookClosed", root.quickPid) }
+        Loader {
+            id: quickL
+            anchors.fill: parent; active: false; source: "QuickLookCard.qml"
+            onLoaded: { item.topInset = Qt.binding(() => UiState.barH); const q = item; q.closeRequested.connect(() => q.open = false); q.opened.connect((p) => { q.open = false; Quick.open(p) }) }
+            Connections { target: quickL.item; function onOpenChanged() { UiState.quickOpen = quick.open; if (!quick.open && root.quickApp !== "") Shell.invokeApp(root.quickApp.replace(/^bc-/, ""), "quickLookClosed", root.quickPid) } }
         }
     }
     LayerWindow {
@@ -754,9 +762,9 @@ LayerWindow {
         layer: "overlay"; edges: ["top", "bottom", "left", "right"]; scope: "bc-envio"; keyboard: "exclusive"
         width: UiState.sw; height: UiState.sh
         shown: (root.nearbyOpen || nearLoad.leaving) && !UiState.locked
-        Loader { id: nearLoad; property bool leaving: false; anchors.fill: parent; active: nearWin.shown; focus: true; sourceComponent: NearbyPanel {
-            focus: true; files: root.nearbyFiles; open: root.nearbyOpen
-            onCloseRequested: { nearLoad.leaving = true; root.nearbyOpen = false; Nearby.stopSearch(); nearOut.restart() } } }
+        Loader { id: nearLoad; property bool leaving: false; anchors.fill: parent; active: nearWin.shown; focus: true; source: "NearbyPanel.qml"
+                 onLoaded: { item.focus = true; item.files = Qt.binding(() => root.nearbyFiles); item.open = Qt.binding(() => root.nearbyOpen)
+                             item.closeRequested.connect(() => { nearLoad.leaving = true; root.nearbyOpen = false; Nearby.stopSearch(); nearOut.restart() }) } }
         Timer { id: nearOut; interval: Theme.tBase + 20; onTriggered: { nearLoad.leaving = false; Nearby.clearSend() } }
     }
     LayerWindow {
@@ -926,10 +934,9 @@ LayerWindow {
         layer: "top"; edges: ["bottom", "left", "right"]; exclusive: UiState.taskH; scope: "bc-taskbar"
         width: UiState.sw; height: UiState.taskH
         shown: UiState.win && !UiState.splashing && !root.covered
-        Taskbar {
-            anchors.fill: parent
-            running: root.runningKinds()
-            onLaunched: (k, n) => { if (k !== "lanzador") UiState.closePopups(); root.launch(k, n) }
+        Loader {
+            anchors.fill: parent; active: UiState.win; source: "Taskbar.qml"
+            onLoaded: { item.running = Qt.binding(() => root.runningKinds()); item.launched.connect((k, n) => { if (k !== "lanzador") UiState.closePopups(); root.launch(k, n) }) }
         }
     }
 
@@ -940,7 +947,7 @@ LayerWindow {
         shown: UiState.classic && !UiState.splashing && !root.covered && !UiState.win && !UiState.minimal
         Loader {
             id: dockLoader
-            source: "Dock.qml"
+            source: "Dock.qml"; active: UiState.classic
             scale: root.u
             transformOrigin: Item.TopLeft
             onLoaded: {
@@ -1009,7 +1016,7 @@ LayerWindow {
         readonly property real pw: dictL.item ? dictL.item.pillW : 0
         inputRect: Qt.rect(Math.round((width - pw) / 2), 14, pw, 56)
         shown: dictL.item !== null && !dictL.item.gone && !UiState.locked
-        Loader { id: dictL; active: false; anchors.fill: parent; sourceComponent: DictationPill { onSettings: Launcher.launch("ajustes", "dictado") } }
+        Loader { id: dictL; active: false; anchors.fill: parent; source: "DictationPill.qml"; onLoaded: item.settings.connect(() => Launcher.launch("ajustes", "dictado")) }
         Component.onCompleted: { Dictation.watch(); if (AppConfig.demo.indexOf("dictado") === 0) { dictL.active = true; Dictation.demo(AppConfig.demo.split("-")[1] || "") } }
     }
     Connections { target: UiState; function onDictationAsked() { dictL.active = true; Dictation.toggle() } function onLockedChanged() { if (UiState.locked && dictL.active) Dictation.cancel() } }
@@ -1128,13 +1135,15 @@ LayerWindow {
         shown: UiState.welcomeOpen || UiState.locked || UiState.screensaver || saver.visible || lockView.visible || welcomeView.visible   // y lo que dura su salida
         Item {
             anchors.fill: parent
-            Welcome {
+            // Solo se ve una vez en la vida del equipo: se carga entonces y se va al acabar
+            Loader {
                 id: welcomeView
-                anchors.fill: parent
+                anchors.fill: parent; source: "Welcome.qml"; active: UiState.welcomeOpen || opacity > 0; focus: active
                 opacity: UiState.welcomeOpen ? 1 : 0; visible: opacity > 0
                 Behavior on opacity { NumberAnimation { duration: Theme.tSlower; easing.type: Easing.InOutQuad } }
-                onVisibleChanged: if (visible) { step = AppConfig.demo === "bienvenida-fondo" ? 2 : 0; forceActiveFocus() }
-                onFinished: UiState.welcomeOpen = false
+                onVisibleChanged: if (visible && item) begin()
+                onLoaded: { item.finished.connect(() => UiState.welcomeOpen = false); begin() }
+                function begin() { item.step = AppConfig.demo === "bienvenida-fondo" ? 2 : 0; item.forceActiveFocus() }
             }
             LockScreen { id: lockView; active: UiState.locked; onUnlocked: UiState.locked = false }
             Screensaver { id: saver; active: UiState.screensaver && !UiState.locked; onDismissed: UiState.screensaver = false }
@@ -1231,14 +1240,13 @@ LayerWindow {
                     id: lzAs; open: UiState.assistantOpen
                     sourceComponent: Item {
                         width: pop.width; height: pop.height
-                        AssistantPanel {
-                            id: asPanel
-                            core: assistant; on: lzAs.on
+                        Loader {
+                            focus: true; Component.onCompleted: setSource("AssistantPanel.qml", { core: assistant, on: false })
+                            onLoaded: { item.on = Qt.binding(() => lzAs.on); item.done.connect(UiState.closePopups) }
                             x: pop.width - Theme.px(14) - width; y: Theme.px(10); visible: opacity > 0
                             opacity: lzAs.on ? 1 : 0; scale: lzAs.on || !Render.scaleAnimations ? 1 : 0.95; transformOrigin: Item.TopRight
                             Behavior on opacity { id: bh3; NumberAnimation { duration: Theme.d(bh3.targetValue === 1 ? 260 : 160); easing: Theme.springSmooth } }
                             Behavior on scale { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSnappy } }
-                            onDone: UiState.closePopups()
                         }
                     }
                 }
@@ -1477,8 +1485,8 @@ LayerWindow {
                     id: lzCCc; open: UiState.centerOpen && UiState.classic
                     sourceComponent: Item {
                         width: pop.width; height: pop.height
-                        ControlCenter {
-                            id: center
+                        Loader {
+                            id: center; source: "ControlCenter.qml"
                             scale: root.u
                             transformOrigin: Item.TopRight
                             x: pop.width - pop.m - width
@@ -1544,18 +1552,19 @@ LayerWindow {
                             opacity: lzLW.on ? 1 : 0; visible: opacity > 0
                             Behavior on opacity { id: bh11; NumberAnimation { duration: bh11.targetValue === 1 ? Theme.tBase : Theme.d(Theme.durMenuClose) } }
                             anchors.fill: parent
-                            LauncherPanel {
-                                id: launcher
+                            Loader {
+                                id: launcher; source: "LauncherPanel.qml"; focus: true
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 y: Math.round(pop.height * 0.16)
-                                onLaunchRequested: (id, name) => {
-                                    UiState.closePopups()
-                                    if (!Apps.launch(id)) Notifications.push("BC OS", name, qsTr("No se pudo abrir la aplicación"), "", 4000)
+                                onLoaded: {
+                                    item.launchRequested.connect((id, name) => {
+                                        UiState.closePopups()
+                                        if (!Apps.launch(id)) Notifications.push("BC OS", name, qsTr("No se pudo abrir la aplicación"), "", 4000)
+                                    })
+                                    item.closeRequested.connect(UiState.closePopups); item.reset()
                                 }
-                                onCloseRequested: UiState.closePopups()
-                                Component.onCompleted: launcher.reset()
                             }
-                            Connections { target: UiState; function onLauncherOpenChanged() { if (UiState.launcherOpen) launcher.reset() } }
+                            Connections { target: UiState; function onLauncherOpenChanged() { if (UiState.launcherOpen) launcher.item.reset() } }
                         }
         SlideIn { target: launcherWrap; dy: -14; duration: Theme.tBase; fade: false }
                     }
@@ -1569,14 +1578,13 @@ LayerWindow {
                             opacity: lzClip.on ? 1 : 0; visible: opacity > 0
                             Behavior on opacity { id: bh12; NumberAnimation { duration: bh12.targetValue === 1 ? Theme.tBase : Theme.d(Theme.durMenuClose) } }
                             anchors.fill: parent
-                            ClipboardPopup {
-                                id: clipboardPopup
+                            Loader {
+                                id: clipL; source: "ClipboardPopup.qml"; focus: true
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 y: Math.round(pop.height * 0.14)
-                                onCloseRequested: UiState.closePopups()
-                                Component.onCompleted: clipboardPopup.reset()
+                                onLoaded: { item.closeRequested.connect(UiState.closePopups); item.reset() }
                             }
-                            Connections { target: UiState; function onClipboardOpenChanged() { if (UiState.clipboardOpen) clipboardPopup.reset() } }
+                            Connections { target: UiState; function onClipboardOpenChanged() { if (UiState.clipboardOpen) clipL.item.reset() } }
                         }
                         SlideIn { target: clipWrap; dy: -14; duration: Theme.tBase; fade: false }
                     }
@@ -1585,48 +1593,41 @@ LayerWindow {
                     id: lzStart; open: UiState.startOpen
                     sourceComponent: Item {
                         width: pop.width; height: pop.height
-                        StartMenu {
-                            id: startMenu
+                        Loader {
+                            id: startMenu; source: "StartMenu.qml"; focus: true
                             opacity: lzStart.on ? 1 : 0; visible: opacity > 0
                             Behavior on opacity { id: bh13; NumberAnimation { duration: bh13.targetValue === 1 ? Theme.tBase : Theme.d(Theme.durMenuClose) } }
                             anchors.horizontalCenter: parent.horizontalCenter
                             y: pop.height - height - 12
-                            onLaunchPinned: (k, n) => { UiState.closePopups(); root.launch(k, n) }
-                            onLaunchApp: (id, n) => { UiState.closePopups(); if (!Apps.launch(id)) Notifications.push("BC OS", n, qsTr("No se pudo abrir la aplicación"), "", 4000) }
-                            onCloseRequested: UiState.closePopups()
-                            Connections { target: UiState; function onStartOpenChanged() { if (UiState.startOpen) startMenu.reset() } }
-                            Component.onCompleted: startMenu.reset()
+                            onLoaded: {
+                                item.launchPinned.connect((k, n) => { UiState.closePopups(); root.launch(k, n) })
+                                item.launchApp.connect((id, n) => { UiState.closePopups(); if (!Apps.launch(id)) Notifications.push("BC OS", n, qsTr("No se pudo abrir la aplicación"), "", 4000) })
+                                item.closeRequested.connect(UiState.closePopups); item.reset()
+                            }
+                            Connections { target: UiState; function onStartOpenChanged() { if (UiState.startOpen) startMenu.item.reset() } }
                         }
         SlideIn { target: startMenu; dy: 28; duration: Theme.tBase; fade: false }
                     }
                 }
-                Lazy { id: lzFQ; open: UiState.forceQuitOpen
-                       sourceComponent: Item { width: pop.width; height: pop.height; ForceQuit { opacity: lzFQ.on ? 1 : 0 } } }
-                Lazy { id: lzAbout; open: UiState.aboutApp !== ""
-                       sourceComponent: Item { width: pop.width; height: pop.height; AboutApp { opacity: lzAbout.on ? 1 : 0 } } }
-                Lazy { id: lzShot; open: UiState.screenshotOpen
-                       sourceComponent: Item { width: pop.width; height: pop.height; ScreenshotPanel { on: lzShot.on } } }
-                Lazy { id: lzEmoji; open: UiState.emojiOpen
-                       sourceComponent: Item { width: pop.width; height: pop.height; EmojiPicker { opacity: lzEmoji.on ? 1 : 0 } } }
+                Lazy { id: lzFQ; open: UiState.forceQuitOpen; anchors.fill: parent; source: "ForceQuit.qml"; onLoaded: item.on = Qt.binding(() => lzFQ.on) }
+                Lazy { id: lzAbout; open: UiState.aboutApp !== ""; anchors.fill: parent; source: "AboutApp.qml"; onLoaded: item.on = Qt.binding(() => lzAbout.on) }
+                Lazy { id: lzShot; open: UiState.screenshotOpen; anchors.fill: parent; source: "ScreenshotPanel.qml"; onLoaded: item.on = Qt.binding(() => lzShot.on) }
+                Lazy { id: lzEmoji; open: UiState.emojiOpen; anchors.fill: parent; source: "EmojiPicker.qml"; onLoaded: item.on = Qt.binding(() => lzEmoji.on) }
                 Lazy {
-                    id: lzPower; open: UiState.powerAction !== ""
-                    sourceComponent: Item {
-                        width: pop.width; height: pop.height
-                        PowerDialog {
-                            id: powerDialog
-                            Component.onCompleted: Qt.callLater(() => { if (UiState.powerAction !== "") powerDialog.open(UiState.powerAction) })
-                            // Si se cierra desde fuera también se funde (y si se vuelve a pedir mientras se va, vuelve)
-                            Connections { target: UiState; function onPowerActionChanged() { if (UiState.powerAction === "") powerDialog.close(); else powerDialog.open(UiState.powerAction) } }
-                            onCancelled: UiState.powerAction = ""
-                            onConfirmed: (a) => {
-                                UiState.powerAction = ""
-                                if (a === "poweroff") Power.poweroff()
-                                else if (a === "reboot") Power.reboot()
-                                else if (a === "suspend") Power.suspend()
-                                else if (a === "logout") Power.logout()
-                            }
-                        }
+                    id: lzPower; open: UiState.powerAction !== ""; anchors.fill: parent; source: "PowerDialog.qml"
+                    onLoaded: {
+                        item.cancelled.connect(() => UiState.powerAction = "")
+                        item.confirmed.connect((a) => {
+                            UiState.powerAction = ""
+                            if (a === "poweroff") Power.poweroff()
+                            else if (a === "reboot") Power.reboot()
+                            else if (a === "suspend") Power.suspend()
+                            else if (a === "logout") Power.logout()
+                        })
+                        const d = item; Qt.callLater(() => { if (UiState.powerAction !== "") d.open(UiState.powerAction) })
                     }
+                    // Si se cierra desde fuera también se funde (y si se vuelve a pedir mientras se va, vuelve)
+                    Connections { target: UiState; enabled: lzPower.status === Loader.Ready; function onPowerActionChanged() { if (UiState.powerAction === "") lzPower.item.close(); else lzPower.item.open(UiState.powerAction) } }
                 }
             }
         }

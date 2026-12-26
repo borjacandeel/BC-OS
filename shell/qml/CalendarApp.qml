@@ -194,19 +194,25 @@ AppWindow {
         const t = time === undefined ? "" : time
         ghost.date = k; ghost.time = t; ghost.dur = dur || 60; ghost.on = true; sel = ""
         const it = body.item && body.item.ghostItem && body.item.ghostItem.visible ? body.item.ghostItem : addBtn
-        ed.create(it, { date: k, time: t, dur: dur || 60, days: 1, cal: curCal, title: "" })
+        sheet().create(it, { date: k, time: t, dur: dur || 60, days: 1, cal: curCal, title: "" })
     }
     readonly property string openId: ed.open && !ed.fresh ? ed.ev.k || "" : sel
-    function showEvent(item, ev) { if (ev.cal === "festivos") return; sel = ev.k; if (ev.cal === "cumples") { Launcher.launch("contactos", ev.who); return } ed.edit(item, ev) }
+    function showEvent(item, ev) { if (ev.cal === "festivos") return; sel = ev.k; if (ev.cal === "cumples") { Launcher.launch("contactos", ev.who); return } sheet().edit(item, ev) }
     function find(k) { for (const c of model.cells) { for (const e of c.l) if (e.k === k) return e; for (const x of c.t) if (x.ev && x.ev.k === k) return x.ev } return null }
     function open1() { const e = find(sel); if (!e) return; const it = body.item && body.item.itemFor ? body.item.itemFor(e) : null; showEvent(it || addBtn, e) }
-    EventEditor {
-        id: ed
-        onSave: (e, c) => { if (fresh) { win.quietly(() => { ghost.on = false; Agenda.add(c) }); if (c.cal) win.curCal = c.cal; if (c.date) win.go(win.parse(c.date)) }
+    // La ficha se carga la primera vez que se abre; hasta entonces, sus valores en vacío
+    QtObject { id: edNone; readonly property bool open: false; readonly property bool fresh: false; readonly property bool allDay: false; readonly property int minutes: 0
+               readonly property string d1: ""; readonly property string t1: ""; property string titleText: ""; readonly property var ev: ({}); readonly property color tint: Theme.blue }
+    readonly property var ed: edL.item || edNone
+    function sheet() { edL.active = true; return edL.item }
+    Loader { id: edL; active: false; source: "EventEditor.qml" }
+    Connections {
+        target: edL.item
+        function onSave(e, c) { if (ed.fresh) { win.quietly(() => { ghost.on = false; Agenda.add(c) }); if (c.cal) win.curCal = c.cal; if (c.date) win.go(win.parse(c.date)) }
                             else if (Object.keys(c).length === 1 && c.cal !== undefined) Agenda.change(e.id, e.occ, c, "todos")
                             else win.change(e, c, false) }
-        onErase: (e) => win.remove(e)
-        onOpenChanged: if (!open) Qt.callLater(() => { ghost.on = false })
+        function onErase(e) { win.remove(e) }
+        function onOpenChanged() { if (!ed.open) Qt.callLater(() => { ghost.on = false }) }
     }
     Component.onCompleted: {
         if (/\.ics$/i.test(AppConfig.openArg)) importer.start(); else openThis(AppConfig.openArg)
@@ -953,8 +959,7 @@ AppWindow {
         else if (a === "subscribe") subL.start()
     }
     // Suscribirse sin salir de la app
-    Loader { id: subL; anchors.fill: parent; z: 945; active: false; sourceComponent: AccountSheet { topInset: win.titlebarHeight }
-             function start() { active = true; item.create(); item.choose("ics") } }
+    AccountLater { id: subL; anchors.fill: parent; z: 945; topInset: win.titlebarHeight; function start() { choose("ics") } }
     Shortcut { sequence: "Ctrl+N"; onActivated: win.act("newEvent") }
     Shortcut { sequence: "Ctrl+Z"; onActivated: win.act("undo") }
     Shortcut { sequence: "Ctrl+T"; onActivated: win.act("today") }

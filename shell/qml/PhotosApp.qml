@@ -106,7 +106,7 @@ AppWindow {
         else if (c === "import") { Photos.importFiles(l) }
     }
     PopMenu { id: menu; edge: win.sh }
-    PrintSheet { id: printSheet; topInset: win.titlebarHeight; onClosed: fx.forceActiveFocus() }
+    PrintLater { id: printSheet; topInset: win.titlebarHeight; onClosed: fx.forceActiveFocus() }
 
     Component.onCompleted: {
         try { const o = JSON.parse(Quick.readData("fotos-vista") || "{}"); if (o.target) target = Math.max(80, Math.min(360, o.target)); if (o.fit) fit = true } catch (e) {}

@@ -102,8 +102,8 @@ AppWindow {
 
     // ---- Escribir -------------------------------------------------------------------------------------------
     property var composers: []
-    function write(m) { const w = composer.createObject(null, {}); if (!w) return; writers++; composers = composers.concat([w]); w.set(m || {}); w.gone.connect(() => { writers--; composers = composers.filter(x => x !== w); if (lastFront === w) lastFront = null; w.destroy(400); if (writers === 0 && !win.visible) Qt.quit() }) }
-    Component { id: composer; MailCompose { id: cw; front: win.lastFront === cw; onActiveChanged: if (active) win.lastFront = cw } }
+    function write(m) { if (!composer) composer = Qt.createComponent("MailCompose.qml"); const w = composer.createObject(null, {}); if (!w) return; w.front = Qt.binding(() => win.lastFront === w); w.activeChanged.connect(() => { if (w.active) win.lastFront = w }); writers++; composers = composers.concat([w]); w.set(m || {}); w.gone.connect(() => { writers--; composers = composers.filter(x => x !== w); if (lastFront === w) lastFront = null; w.destroy(400); if (writers === 0 && !win.visible) Qt.quit() }) }
+    property var composer: null          // se carga con el primer mensaje que se escribe
     function answer(how, id) { const i = id || lead(); if (!i) return; const m = Mail.message(i); if (!m.ready) { hud.say(qsTr("Aún se está descargando el mensaje")); Mail.want(i); return } write(Mail.reply(i, how)) }
     function openRow(k) { const r = Mail.list.at(Mail.list.indexOf(k)); if (r.id === undefined) return; if (local && box !== "salida") answer("editar", r.id) }
 
@@ -507,7 +507,7 @@ AppWindow {
                 T { id: hudT; anchors.centerIn: parent; color: "white"; font.weight: Font.Medium } }
     PopMenu { id: menu; edge: win.sh }
     AskSheet { id: ask; anchors.fill: parent; topInset: win.titlebarHeight }
-    AccountSheet { id: accs; anchors.fill: parent; topInset: win.titlebarHeight; mail: true }
+    AccountLater { id: accs; anchors.fill: parent; topInset: win.titlebarHeight; mail: true }
     NameSheet { id: nameBox; anchors.fill: parent; topInset: win.titlebarHeight }
     SheetCard {
         id: signs

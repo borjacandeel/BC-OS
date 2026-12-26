@@ -24,8 +24,8 @@ void Espera::warm() {
     m_parts << c;
     if (QObject *o = c->create()) delete o;
     else qWarning() << "[espera]" << c->errorString();
-    for (const char *n : {"Files", "Settings", "Preview", "Notes"})
-        m_parts << new QQmlComponent(m_engine, QUrl(QStringLiteral("qrc:/BCShell/%1App.qml").arg(n)), m_engine);
+    for (const char *n : {"FilesApp", "SettingsApp", "SettingsGeneral", "PreviewApp", "NotesApp"})
+        m_parts << new QQmlComponent(m_engine, QUrl(QStringLiteral("qrc:/BCShell/%1.qml").arg(n)), m_engine);
 }
 
 bool Espera::wait(const QString &path, const QString &lang, bool reduced) {

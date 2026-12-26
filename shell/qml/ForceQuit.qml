@@ -7,7 +7,8 @@ Item {
     id: fq
     anchors.fill: parent
     visible: opacity > 0
-    opacity: UiState.forceQuitOpen ? 1 : 0
+    property bool on: false             // se enciende un instante después de crearse, para que la entrada se vea (Lazy)
+    opacity: on ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
     readonly property real s: Theme.s
     function px(v) { return Math.round(v * s) }

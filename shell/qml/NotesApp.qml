@@ -255,7 +255,7 @@ AppWindow {
 
     Shortcut { sequence: "Ctrl+N"; onActivated: win.newNote() }
     Shortcut { sequence: "Ctrl+P"; onActivated: win.printNote() }
-    PrintSheet { id: printSheet; topInset: win.titlebarHeight; onClosed: editor.forceActiveFocus() }
+    PrintLater { id: printSheet; topInset: win.titlebarHeight; onClosed: editor.forceActiveFocus() }
     // Consultar (Ctrl+Súper+D o Edición ▸ Consultar): definición flotante de la palabra, como el diccionario de macOS.
     // Palabra seleccionada o la que está bajo el cursor; definición del Wikcionario en español
     Shortcut { sequence: "Ctrl+Meta+D"; onActivated: win.lookUp() }

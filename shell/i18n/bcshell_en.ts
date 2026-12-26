@@ -8095,61 +8095,6 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     </message>
 </context>
 <context>
-    <name>NotifIcon</name>
-    <message>
-        <source>Archivos</source>
-        <translation>Files</translation>
-    </message>
-    <message>
-        <source>Tienda</source>
-        <translation>Store</translation>
-    </message>
-    <message>
-        <source>Reloj</source>
-        <translation>Clock</translation>
-    </message>
-    <message>
-        <source>Calendario</source>
-        <translation>Calendar</translation>
-    </message>
-    <message>
-        <source>Recordatorios</source>
-        <translation>Reminders</translation>
-    </message>
-    <message>
-        <source>Notas</source>
-        <translation>Notes</translation>
-    </message>
-    <message>
-        <source>Música</source>
-        <translation>Music</translation>
-    </message>
-    <message>
-        <source>Fotos</source>
-        <translation>Photos</translation>
-    </message>
-    <message>
-        <source>Copias de seguridad</source>
-        <translation>Backups</translation>
-    </message>
-    <message>
-        <source>Contraseñas</source>
-        <translation>Passwords</translation>
-    </message>
-    <message>
-        <source>Cámara</source>
-        <translation>Camera</translation>
-    </message>
-    <message>
-        <source>Correo</source>
-        <translation>Email</translation>
-    </message>
-    <message>
-        <source>Contactos</source>
-        <translation>Contacts</translation>
-    </message>
-</context>
-<context>
     <name>NotificationCard</name>
     <message>
         <source>Actualizaciones</source>
@@ -10664,6 +10609,305 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     </message>
 </context>
 <context>
+    <name>SettingsAbout</name>
+    <message>
+        <source>Nombre</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <source>Procesador</source>
+        <translation>Processor</translation>
+    </message>
+    <message>
+        <source>%1 · %2 hilos</source>
+        <translation>%1 · %2 threads</translation>
+    </message>
+    <message>
+        <source>Memoria</source>
+        <translation>Memory</translation>
+    </message>
+    <message>
+        <source>Gráficos</source>
+        <translation>Graphics</translation>
+    </message>
+    <message>
+        <source>BC OS</source>
+        <translation>BC OS</translation>
+    </message>
+    <message>
+        <source>Versión</source>
+        <translation>Version</translation>
+    </message>
+    <message>
+        <source>Kernel</source>
+        <translation>Kernel</translation>
+    </message>
+    <message>
+        <source>Almacenamiento</source>
+        <translation>Storage</translation>
+    </message>
+    <message>
+        <source>Disco de arranque</source>
+        <translation>Startup Disk</translation>
+    </message>
+    <message>
+        <source>%1 disponibles de %2</source>
+        <translation>%1 of %2 available</translation>
+    </message>
+    <message>
+        <source>Creado por Borja Candel. LIGERO. POTENTE. FLUIDO.</source>
+        <translation>Created by Borja Candel. LIGHTWEIGHT. POWERFUL. FLUID.</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsAccessibility</name>
+    <message>
+        <source>Ajusta lo que se ve y cómo se mueve para que BC OS te resulte más cómodo.</source>
+        <translation>Adjust what you see and how it moves to make BC OS more comfortable for you.</translation>
+    </message>
+    <message>
+        <source>Visión</source>
+        <translation>Vision</translation>
+    </message>
+    <message>
+        <source>Reducir transparencia</source>
+        <translation>Reduce Transparency</translation>
+    </message>
+    <message>
+        <source>Aumentar contraste</source>
+        <translation>Increase Contrast</translation>
+    </message>
+    <message>
+        <source>Reducir movimiento</source>
+        <translation>Reduce motion</translation>
+    </message>
+    <message>
+        <source>Puntero</source>
+        <translation>Pointer</translation>
+    </message>
+    <message>
+        <source>Negro</source>
+        <translation>Black</translation>
+    </message>
+    <message>
+        <source>Blanco</source>
+        <translation>White</translation>
+    </message>
+    <message>
+        <source>Rojo</source>
+        <translation>Red</translation>
+    </message>
+    <message>
+        <source>Naranja</source>
+        <translation>Orange</translation>
+    </message>
+    <message>
+        <source>Amarillo</source>
+        <translation>Yellow</translation>
+    </message>
+    <message>
+        <source>Verde</source>
+        <translation>Green</translation>
+    </message>
+    <message>
+        <source>Azul</source>
+        <translation>Blue</translation>
+    </message>
+    <message>
+        <source>Morado</source>
+        <translation>Purple</translation>
+    </message>
+    <message>
+        <source>Rosa</source>
+        <translation>Pink</translation>
+    </message>
+    <message>
+        <source>Gris</source>
+        <translation>Gray</translation>
+    </message>
+    <message>
+        <source>Tamaño del puntero</source>
+        <translation>Pointer size</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>Normal</translation>
+    </message>
+    <message>
+        <source>Grande</source>
+        <translation>Large</translation>
+    </message>
+    <message>
+        <source>Color del contorno</source>
+        <translation>Outline colour</translation>
+    </message>
+    <message>
+        <source>Color del relleno</source>
+        <translation>Fill colour</translation>
+    </message>
+    <message>
+        <source>Volver al puntero normal</source>
+        <translation>Reset pointer</translation>
+    </message>
+    <message>
+        <source>Restaurar</source>
+        <translation>Restore</translation>
+    </message>
+    <message>
+        <source>Agitar el puntero del ratón para localizarlo</source>
+        <translation>Shake mouse pointer to locate</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsAccounts</name>
+    <message>
+        <source>Calendarios</source>
+        <translation>Calendars</translation>
+    </message>
+    <message>
+        <source>Recordatorios</source>
+        <translation>Reminders</translation>
+    </message>
+    <message>
+        <source>Contactos</source>
+        <translation>Contacts</translation>
+    </message>
+    <message>
+        <source>Correo</source>
+        <translation>Email</translation>
+    </message>
+    <message>
+        <source>Inactiva</source>
+        <translation>Inactive</translation>
+    </message>
+    <message>
+        <source>ahora mismo</source>
+        <translation>just now</translation>
+    </message>
+    <message>
+        <source>hace %1 min</source>
+        <translation>%1 min ago</translation>
+    </message>
+    <message>
+        <source>hace %1 h</source>
+        <translation>%1 h ago</translation>
+    </message>
+    <message>
+        <source>Tus calendarios, recordatorios, contactos y correo de iCloud, Google, Nextcloud y otros servicios, siempre al día en sus apps. Las contraseñas se guardan cifradas en el llavero.</source>
+        <translation>Your calendars, reminders, contacts and mail from iCloud, Google, Nextcloud and other services, always up to date in their apps. Passwords are stored encrypted in the keychain.</translation>
+    </message>
+    <message>
+        <source>Sincronizar ahora</source>
+        <translation>Sync Now</translation>
+    </message>
+    <message>
+        <source>Añadir cuenta…</source>
+        <translation>Add Account…</translation>
+    </message>
+    <message>
+        <source>Se sincroniza al cambiar algo, al abrir las apps y cada quince minutos. Sin internet se sigue trabajando igual: los cambios suben cuando vuelve la conexión.</source>
+        <translation>It syncs when something changes, when you open the apps and every fifteen minutes. Without internet you can keep working: changes are uploaded when the connection returns.</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsActivity</name>
+    <message>
+        <source>Hoy</source>
+        <translation>Today</translation>
+    </message>
+    <message>
+        <source>Ayer</source>
+        <translation>Yesterday</translation>
+    </message>
+    <message>
+        <source>Esta semana</source>
+        <translation>This Week</translation>
+    </message>
+    <message>
+        <source>Uso</source>
+        <translation>Usage</translation>
+    </message>
+    <message>
+        <source>Notificaciones</source>
+        <translation>Notifications</translation>
+    </message>
+    <message>
+        <source>Consultas</source>
+        <translation>Pickups</translation>
+    </message>
+    <message>
+        <source>Semana</source>
+        <translation>Week</translation>
+    </message>
+    <message>
+        <source>Día</source>
+        <translation>Day</translation>
+    </message>
+    <message>
+        <source>al día</source>
+        <translation>a day</translation>
+    </message>
+    <message>
+        <source>Otras</source>
+        <translation>Other</translation>
+    </message>
+    <message>
+        <source>Apps más usadas</source>
+        <translation>Most Used Apps</translation>
+    </message>
+    <message>
+        <source>Apps que más avisan</source>
+        <translation>Apps That Notify Most</translation>
+    </message>
+    <message>
+        <source>Lo primero que abres al volver al equipo</source>
+        <translation>First App Used After Pickup</translation>
+    </message>
+    <message>
+        <source>Cambiar su límite</source>
+        <translation>Change its limit</translation>
+    </message>
+    <message>
+        <source>Ponerle un límite</source>
+        <translation>Set a limit</translation>
+    </message>
+    <message>
+        <source>Ver menos</source>
+        <translation>Show Less</translation>
+    </message>
+    <message>
+        <source>Ver todas</source>
+        <translation>Show All</translation>
+    </message>
+    <message>
+        <source>Todavía no hay nada</source>
+        <translation>Nothing Yet</translation>
+    </message>
+    <message>
+        <source>Tiempo de uso está desactivado</source>
+        <translation>Screen Time Is Off</translation>
+    </message>
+    <message>
+        <source>Aquí aparecerá lo que uses en este equipo.</source>
+        <translation>What you use on this computer will appear here.</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsAllowed</name>
+    <message>
+        <source>Estas apps funcionan siempre: ni el tiempo de inactividad ni los límites las paran. Ajustes también se puede abrir siempre.</source>
+        <translation>These apps always work: neither downtime nor limits stop them. Settings can always be opened too.</translation>
+    </message>
+    <message>
+        <source>Quitar</source>
+        <translation>Remove</translation>
+    </message>
+    <message>
+        <source>Elegir apps…</source>
+        <translation>Choose Apps…</translation>
+    </message>
+</context>
+<context>
     <name>SettingsApp</name>
     <message>
         <source>Sonido</source>
@@ -10678,80 +10922,16 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <translation>Users</translation>
     </message>
     <message>
-        <source>Se usará «%1» la próxima vez que inicies sesión.</source>
-        <translation>“%1” will be used the next time you log in.</translation>
-    </message>
-    <message>
         <source>Reducir movimiento</source>
         <translation>Reduce motion</translation>
-    </message>
-    <message>
-        <source>Idioma</source>
-        <translation>Language</translation>
-    </message>
-    <message>
-        <source>Tema</source>
-        <translation>Theme</translation>
-    </message>
-    <message>
-        <source>Oscuro</source>
-        <translation>Dark</translation>
-    </message>
-    <message>
-        <source>Claro</source>
-        <translation>Light</translation>
     </message>
     <message>
         <source>Fondo de pantalla</source>
         <translation>Wallpaper</translation>
     </message>
     <message>
-        <source>No se detecta ningún dispositivo de audio (PipeWire).</source>
-        <translation>No audio device detected (PipeWire).</translation>
-    </message>
-    <message>
-        <source>Volumen de salida</source>
-        <translation>Output volume</translation>
-    </message>
-    <message>
-        <source>Silenciar</source>
-        <translation>Mute</translation>
-    </message>
-    <message>
-        <source>Estado</source>
-        <translation>Status</translation>
-    </message>
-    <message>
-        <source>Conectado</source>
-        <translation>Connected</translation>
-    </message>
-    <message>
-        <source>Sin conexión</source>
-        <translation>Not connected</translation>
-    </message>
-    <message>
-        <source>Conexión</source>
-        <translation>Connection</translation>
-    </message>
-    <message>
-        <source>Tipo</source>
-        <translation>Type</translation>
-    </message>
-    <message>
-        <source>Ethernet</source>
-        <translation>Ethernet</translation>
-    </message>
-    <message>
         <source>Wi-Fi</source>
         <translation>Wi-Fi</translation>
-    </message>
-    <message>
-        <source>Intensidad de señal</source>
-        <translation>Signal strength</translation>
-    </message>
-    <message>
-        <source>Fuente de alimentación</source>
-        <translation>Power source</translation>
     </message>
     <message>
         <source>Batería</source>
@@ -11030,928 +11210,8 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <translation>No results</translation>
     </message>
     <message>
-        <source>Gestiona la configuración y las preferencias generales de BC OS, como las actualizaciones de software, el idioma, la fecha y hora, etc.</source>
-        <translation>Manage your overall setup and preferences for BC OS, such as software updates, language, date and time, and more.</translation>
-    </message>
-    <message>
-        <source>Reinicio pendiente</source>
-        <translation>Restart Pending</translation>
-    </message>
-    <message>
-        <source>Automático</source>
-        <translation>Automatic</translation>
-    </message>
-    <message>
-        <source>Bienvenido a BC OS</source>
-        <translation>Welcome to BC OS</translation>
-    </message>
-    <message>
-        <source>Azul</source>
-        <translation>Blue</translation>
-    </message>
-    <message>
-        <source>Morado</source>
-        <translation>Purple</translation>
-    </message>
-    <message>
-        <source>Rosa</source>
-        <translation>Pink</translation>
-    </message>
-    <message>
-        <source>Rojo</source>
-        <translation>Red</translation>
-    </message>
-    <message>
-        <source>Naranja</source>
-        <translation>Orange</translation>
-    </message>
-    <message>
-        <source>Amarillo</source>
-        <translation>Yellow</translation>
-    </message>
-    <message>
-        <source>Verde</source>
-        <translation>Green</translation>
-    </message>
-    <message>
-        <source>Grafito</source>
-        <translation>Graphite</translation>
-    </message>
-    <message>
-        <source>Color</source>
-        <translation>Color</translation>
-    </message>
-    <message>
-        <source>Multicolor</source>
-        <translation>Multicolor</translation>
-    </message>
-    <message>
-        <source>Personalizado</source>
-        <translation>Custom</translation>
-    </message>
-    <message>
-        <source>Por omisión</source>
-        <translation>Default</translation>
-    </message>
-    <message>
-        <source>Traslúcido</source>
-        <translation>Clear</translation>
-    </message>
-    <message>
-        <source>Tintado</source>
-        <translation>Tinted</translation>
-    </message>
-    <message>
-        <source>Mostrar barras de desplazamiento</source>
-        <translation>Show Scroll Bars</translation>
-    </message>
-    <message>
-        <source>Al desplazarse</source>
-        <translation>When scrolling</translation>
-    </message>
-    <message>
-        <source>Siempre</source>
-        <translation>Always</translation>
-    </message>
-    <message>
-        <source>Ajusta lo que se ve y cómo se mueve para que BC OS te resulte más cómodo.</source>
-        <translation>Adjust what you see and how it moves to make BC OS more comfortable for you.</translation>
-    </message>
-    <message>
-        <source>Visión</source>
-        <translation>Vision</translation>
-    </message>
-    <message>
-        <source>Puntero</source>
-        <translation>Pointer</translation>
-    </message>
-    <message>
-        <source>Agitar el puntero del ratón para localizarlo</source>
-        <translation>Shake mouse pointer to locate</translation>
-    </message>
-    <message>
-        <source>Mostrar Spotlight</source>
-        <translation>Show Spotlight</translation>
-    </message>
-    <message>
-        <source>Mostrar la fuente de entrada</source>
-        <translation>Show Input Source</translation>
-    </message>
-    <message>
-        <source>Mostrar el porcentaje de la batería</source>
-        <translation>Show Battery Percentage</translation>
-    </message>
-    <message>
-        <source>Reloj</source>
-        <translation>Clock</translation>
-    </message>
-    <message>
-        <source>Los módulos del Centro de control se eligen dentro de él, con «Editar controles».</source>
-        <translation>Control Center modules are chosen inside it, with “Edit Controls”.</translation>
-    </message>
-    <message>
-        <source>Dock</source>
-        <translation>Dock</translation>
-    </message>
-    <message>
-        <source>Tamaño</source>
-        <translation>Size</translation>
-    </message>
-    <message>
-        <source>Pequeño</source>
-        <translation>Small</translation>
-    </message>
-    <message>
-        <source>Grande</source>
-        <translation>Large</translation>
-    </message>
-    <message>
-        <source>Posición en la pantalla</source>
-        <translation>Position on Screen</translation>
-    </message>
-    <message>
-        <source>Izquierda</source>
-        <translation>Left</translation>
-    </message>
-    <message>
-        <source>Abajo</source>
-        <translation>Bottom</translation>
-    </message>
-    <message>
-        <source>Derecha</source>
-        <translation>Right</translation>
-    </message>
-    <message>
-        <source>Al minimizar, usar</source>
-        <translation>Minimize Windows Using</translation>
-    </message>
-    <message>
-        <source>Efecto escala</source>
-        <translation>Scale Effect</translation>
-    </message>
-    <message>
-        <source>Arrastrar ventanas a los bordes de la pantalla para organizarlas en mosaico</source>
-        <translation>Drag windows to screen edges to tile</translation>
-    </message>
-    <message>
-        <source>Ampliación</source>
-        <translation>Magnification</translation>
-    </message>
-    <message>
-        <source>Ocultar y mostrar el Dock automáticamente</source>
-        <translation>Automatically Hide and Show the Dock</translation>
-    </message>
-    <message>
-        <source>Mostrar apps recientes en el Dock</source>
-        <translation>Show Recent Apps in Dock</translation>
-    </message>
-    <message>
-        <source>Restablecer las apps del Dock</source>
-        <translation>Reset the Dock Apps</translation>
-    </message>
-    <message>
-        <source>Restablecer</source>
-        <translation>Reset</translation>
-    </message>
-    <message>
-        <source>Mostrar widgets en el escritorio</source>
-        <translation>Show Widgets on Desktop</translation>
-    </message>
-    <message>
-        <source>Volver a colocar los widgets en su columna</source>
-        <translation>Put the widgets back in their column</translation>
-    </message>
-    <message>
-        <source>Colocar</source>
-        <translation>Arrange</translation>
-    </message>
-    <message>
-        <source>Otras apps pueden añadir su widget dejando un archivo JSON en ~/.local/share/bc/widgets/.</source>
-        <translation>Other apps can add their own widget by placing a JSON file in ~/.local/share/bc/widgets/.</translation>
-    </message>
-    <message>
-        <source>Arriba a la izquierda</source>
-        <translation>Top Left</translation>
-    </message>
-    <message>
-        <source>Arriba a la derecha</source>
-        <translation>Top Right</translation>
-    </message>
-    <message>
-        <source>Abajo a la izquierda</source>
-        <translation>Bottom Left</translation>
-    </message>
-    <message>
-        <source>Abajo a la derecha</source>
-        <translation>Bottom Right</translation>
-    </message>
-    <message>
-        <source>Escritorio</source>
-        <translation>Desktop</translation>
-    </message>
-    <message>
-        <source>Aplicaciones</source>
-        <translation>Apps</translation>
-    </message>
-    <message>
-        <source>Nota rápida</source>
-        <translation>Quick Note</translation>
-    </message>
-    <message>
-        <source>Bloquear pantalla</source>
-        <translation>Lock Screen</translation>
-    </message>
-    <message>
-        <source>Agrupar ventanas por aplicación</source>
-        <translation>Group Windows by Application</translation>
-    </message>
-    <message>
-        <source>Ctrl+↑ o F3, o desliza tres dedos hacia arriba. Ctrl+←/→ cambia de escritorio.</source>
-        <translation>Ctrl+↑ or F3, or swipe up with three fingers. Ctrl+←/→ switches desktops.</translation>
-    </message>
-    <message>
-        <source>Iniciar el salvapantallas tras</source>
-        <translation>Start Screen Saver After</translation>
-    </message>
-    <message>
-        <source>Fondo en movimiento en el salvapantallas y la pantalla de bloqueo</source>
-        <translation>Moving wallpaper in the screen saver and lock screen</translation>
-    </message>
-    <message>
-        <source>El salvapantallas muestra tu fondo de pantalla acercándose despacio, con la hora. Se quita al mover el ratón o pulsar una tecla. El movimiento necesita aceleración gráfica.</source>
-        <translation>The screen saver slowly zooms into your wallpaper, with the time. Move the mouse or press a key to dismiss it. The motion needs graphics acceleration.</translation>
-    </message>
-    <message>
-        <source>Este equipo no tiene adaptador Wi-Fi.</source>
-        <translation>This computer has no Wi-Fi adapter.</translation>
-    </message>
-    <message>
-        <source>Redes conocidas y cercanas</source>
-        <translation>Known and Nearby Networks</translation>
-    </message>
-    <message>
-        <source>Buscando redes…</source>
-        <translation>Looking for networks…</translation>
-    </message>
-    <message>
-        <source>No se encontraron redes</source>
-        <translation>No networks found</translation>
-    </message>
-    <message>
-        <source>Contraseña de «%1»</source>
-        <translation>Password for “%1”</translation>
-    </message>
-    <message>
-        <source>Este equipo no tiene adaptador Bluetooth.</source>
-        <translation>This computer has no Bluetooth adapter.</translation>
-    </message>
-    <message>
-        <source>Dispositivos</source>
-        <translation>Devices</translation>
-    </message>
-    <message>
-        <source>Desconectar</source>
-        <translation>Disconnect</translation>
-    </message>
-    <message>
-        <source>Conectar</source>
-        <translation>Connect</translation>
-    </message>
-    <message>
-        <source>Buscando dispositivos…</source>
-        <translation>Looking for devices…</translation>
-    </message>
-    <message>
-        <source>No hay dispositivos</source>
-        <translation>No Devices</translation>
-    </message>
-    <message>
-        <source>Pantalla integrada · resolución automática</source>
-        <translation>Built-in Display · automatic resolution</translation>
-    </message>
-    <message>
-        <source>Pantalla integrada · %1</source>
-        <translation>Built-in Display · %1</translation>
-    </message>
-    <message>
-        <source>Esta pantalla usa el framebuffer de la UEFI y su resolución la fija la máquina virtual. En VirtualBox, con la máquina apagada: VBoxManage setextradata "BC OS" VBoxInternal2/EfiGraphicsResolution 1920x1080</source>
-        <translation>This display uses the UEFI framebuffer and its resolution is set by the virtual machine. In VirtualBox, with the machine turned off: VBoxManage setextradata "BC OS" VBoxInternal2/EfiGraphicsResolution 1920x1080</translation>
-    </message>
-    <message>
-        <source>Automática (recomendada)</source>
-        <translation>Automatic (recommended)</translation>
-    </message>
-    <message>
-        <source>Como en un MacBook</source>
-        <translation>Like on a MacBook</translation>
-    </message>
-    <message>
-        <source>MacBook Air 13″</source>
-        <translation>MacBook Air 13″</translation>
-    </message>
-    <message>
-        <source>MacBook Pro 14″</source>
-        <translation>MacBook Pro 14″</translation>
-    </message>
-    <message>
-        <source>MacBook Air 15″</source>
-        <translation>MacBook Air 15″</translation>
-    </message>
-    <message>
-        <source>MacBook Pro 16″</source>
-        <translation>MacBook Pro 16″</translation>
-    </message>
-    <message>
-        <source>parece %1 · %2</source>
-        <translation>looks like %1 · %2</translation>
-    </message>
-    <message>
-        <source>Resolución Retina real con la escala de macOS: textos e iconos del mismo tamaño que en el MacBook y nítidos. Sin aceleración 3D pinta muchos más píxeles; si va lento, elige una resolución de la lista de arriba.</source>
-        <translation>True Retina resolution with macOS scaling: text and icons the same size as on the MacBook, and sharp. Without 3D acceleration it draws many more pixels; if it’s slow, choose a resolution from the list above.</translation>
-    </message>
-    <message>
-        <source>Texto e iconos</source>
-        <translation>Text and Icons</translation>
-    </message>
-    <message>
-        <source>Auto</source>
-        <translation>Auto</translation>
-    </message>
-    <message>
-        <source>«Auto» elige el tamaño según la densidad real de la pantalla (como macOS en una Retina); más grande, más legible; más pequeño, más espacio.</source>
-        <translation>“Auto” picks the size from the display’s real density (like macOS on a Retina display); larger is easier to read; smaller gives more space.</translation>
-    </message>
-    <message>
-        <source>Frecuencia</source>
-        <translation>Refresh Rate</translation>
-    </message>
-    <message>
-        <source>Máxima</source>
-        <translation>Maximum</translation>
-    </message>
-    <message>
-        <source>La resolución y la frecuencia elegidas se recuerdan y se aplican en cada inicio. «Automática» usa la nativa del monitor (o el tamaño de la ventana de la máquina virtual); «Máxima», la frecuencia más alta que admita.</source>
-        <translation>The chosen resolution and refresh rate are remembered and applied at every startup. “Automatic” uses the monitor’s native resolution (or the size of the virtual machine’s window); “Maximum”, the highest refresh rate it supports.</translation>
-    </message>
-    <message>
-        <source>Calidad</source>
-        <translation>Quality</translation>
-    </message>
-    <message>
-        <source>Automática</source>
-        <translation>Automatic</translation>
-    </message>
-    <message>
-        <source>Ultra</source>
-        <translation>Ultra</translation>
-    </message>
-    <message>
-        <source>Alta</source>
-        <translation>High</translation>
-    </message>
-    <message>
-        <source>Equilibrada</source>
-        <translation>Balanced</translation>
-    </message>
-    <message>
-        <source>Eficiente</source>
-        <translation>Efficient</translation>
-    </message>
-    <message>
-        <source>Mínima</source>
-        <translation>Minimum</translation>
-    </message>
-    <message>
-        <source>Nivel en uso</source>
-        <translation>Level in Use</translation>
-    </message>
-    <message>
-        <source>Gráficos</source>
-        <translation>Graphics</translation>
-    </message>
-    <message>
-        <source>«Automática» ajusta los efectos (cristal, desenfoque, sombras, animaciones) al equipo, a la batería y a la temperatura, y baja un nivel si se pierden fotogramas. Sin aceleración 3D no se puede subir por encima de «Eficiente».</source>
-        <translation>“Automatic” adapts the effects (glass, blur, shadows, animations) to the computer, the battery and the temperature, and drops one level if frames are lost. Without 3D acceleration it can’t go above “Efficient”.</translation>
-    </message>
-    <message>
-        <source>Fuentes de entrada</source>
-        <translation>Input Sources</translation>
-    </message>
-    <message>
-        <source>Español</source>
-        <translation>Spanish</translation>
-    </message>
-    <message>
-        <source>Español (Latinoamérica)</source>
-        <translation>Spanish (Latin America)</translation>
-    </message>
-    <message>
-        <source>Inglés (EE. UU.)</source>
-        <translation>English (US)</translation>
-    </message>
-    <message>
-        <source>Inglés (Reino Unido)</source>
-        <translation>English (UK)</translation>
-    </message>
-    <message>
-        <source>Francés</source>
-        <translation>French</translation>
-    </message>
-    <message>
-        <source>Alemán</source>
-        <translation>German</translation>
-    </message>
-    <message>
-        <source>Italiano</source>
-        <translation>Italian</translation>
-    </message>
-    <message>
-        <source>Portugués</source>
-        <translation>Portuguese</translation>
-    </message>
-    <message>
-        <source>La distribución se aplica al momento y se recuerda al iniciar sesión. Atajos: Súper+F1.</source>
-        <translation>The layout is applied right away and remembered at login. Shortcuts: Super+F1.</translation>
-    </message>
-    <message>
-        <source>Hora y fecha automáticas</source>
-        <translation>Set time and date automatically</translation>
-    </message>
-    <message>
-        <source>Activado (systemd-timesyncd)</source>
-        <translation>On (systemd-timesyncd)</translation>
-    </message>
-    <message>
-        <source>La barra de menús muestra la fecha y la hora como en macOS («Dom 15 nov 12:19 a.m.»); con 24 horas, «Dom 15 nov 0:19».</source>
-        <translation>The menu bar shows the date and time as in macOS (“Sun Nov 15 12:19 a.m.”); with 24-hour time, “Sun Nov 15 0:19”.</translation>
-    </message>
-    <message>
-        <source>Con «No molestar» las notificaciones se guardan en el Centro de notificaciones sin mostrarse. Ábrelo pulsando la fecha y la hora.</source>
-        <translation>With “Do Not Disturb”, notifications are kept in Notification Center without being shown. Open it by clicking the date and time.</translation>
-    </message>
-    <message>
-        <source>Reproducir efectos de sonido de la interfaz</source>
-        <translation>Play user interface sound effects</translation>
-    </message>
-    <message>
-        <source>Salida</source>
-        <translation>Output</translation>
-    </message>
-    <message>
-        <source>No hay salidas de audio</source>
-        <translation>No audio outputs</translation>
-    </message>
-    <message>
-        <source>Corriente eléctrica</source>
-        <translation>Mains power</translation>
-    </message>
-    <message>
-        <source>Carga</source>
-        <translation>Charge</translation>
-    </message>
-    <message>
-        <source>Cargando</source>
-        <translation>Charging</translation>
-    </message>
-    <message>
-        <source>Descargando</source>
-        <translation>Discharging</translation>
-    </message>
-    <message>
-        <source>Brillo de pantalla</source>
-        <translation>Screen brightness</translation>
-    </message>
-    <message>
-        <source>Documentos</source>
-        <translation>Documents</translation>
-    </message>
-    <message>
-        <source>Descargas</source>
-        <translation>Downloads</translation>
-    </message>
-    <message>
-        <source>Imágenes</source>
-        <translation>Pictures</translation>
-    </message>
-    <message>
-        <source>Música</source>
-        <translation>Music</translation>
-    </message>
-    <message>
-        <source>Vídeos</source>
-        <translation>Videos</translation>
-    </message>
-    <message>
-        <source>Papelera</source>
-        <translation>Trash</translation>
-    </message>
-    <message>
-        <source>Paquetes descargados</source>
-        <translation>Downloaded Packages</translation>
-    </message>
-    <message>
-        <source>BC OS, apps y otros datos</source>
-        <translation>BC OS, Apps and Other Data</translation>
-    </message>
-    <message>
-        <source>%1 usados de %2</source>
-        <translation>%1 of %2 used</translation>
-    </message>
-    <message>
-        <source>Calculando…</source>
-        <translation>Calculating…</translation>
-    </message>
-    <message>
-        <source>%1 disponibles</source>
-        <translation>%1 available</translation>
-    </message>
-    <message>
-        <source>Primer día de la semana</source>
-        <translation>First Day of Week</translation>
-    </message>
-    <message>
-        <source>Formato de fecha</source>
-        <translation>Date Format</translation>
-    </message>
-    <message>
-        <source>Formato de número</source>
-        <translation>Number Format</translation>
-    </message>
-    <message>
-        <source>El idioma se aplica al volver a iniciar sesión.</source>
-        <translation>The language is applied the next time you log in.</translation>
-    </message>
-    <message>
-        <source>Kernel</source>
-        <translation>Kernel</translation>
-    </message>
-    <message>
-        <source>Procesador</source>
-        <translation>Processor</translation>
-    </message>
-    <message>
-        <source>Nunca</source>
-        <translation>Never</translation>
-    </message>
-    <message>
-        <source>Con batería</source>
-        <translation>On Battery</translation>
-    </message>
-    <message>
-        <source>Con el cargador conectado</source>
-        <translation>On Power Adapter</translation>
-    </message>
-    <message>
-        <source>Inactividad</source>
-        <translation>Inactivity</translation>
-    </message>
-    <message>
-        <source>Al apagarse la pantalla, el equipo se bloquea. Los vídeos a pantalla completa y las llamadas evitan que se apague. Al cerrar la tapa del portátil entra en reposo.</source>
-        <translation>When the display turns off, the computer locks. Full-screen videos and calls keep it on. Closing the laptop’s lid puts it to sleep.</translation>
-    </message>
-    <message>
-        <source>Sin pista</source>
-        <translation>No hint</translation>
-    </message>
-    <message>
-        <source>BC OS</source>
-        <translation>BC OS</translation>
-    </message>
-    <message>
-        <source>Versión %1</source>
-        <translation>Version %1</translation>
-    </message>
-    <message>
-        <source>Reinicia para terminar de aplicar la actualización</source>
-        <translation>Restart to finish applying the update</translation>
-    </message>
-    <message>
-        <source>Reiniciar</source>
-        <translation>Restart</translation>
-    </message>
-    <message>
-        <source>Buscando actualizaciones…</source>
-        <translation>Checking for updates…</translation>
-    </message>
-    <message>
-        <source>BC OS está al día</source>
-        <translation>BC OS is up to date</translation>
-    </message>
-    <message>
-        <source>%1 actualizaciones disponibles</source>
-        <translation>%1 updates available</translation>
-    </message>
-    <message>
-        <source>No se pudo comprobar (¿sin conexión?)</source>
-        <translation>Couldn’t check (no connection?)</translation>
-    </message>
-    <message>
-        <source>Actualizaciones de software</source>
-        <translation>Software Updates</translation>
-    </message>
-    <message>
-        <source>Actualizar ahora</source>
-        <translation>Update Now</translation>
-    </message>
-    <message>
-        <source>Buscar actualizaciones</source>
-        <translation>Check for Updates</translation>
-    </message>
-    <message>
-        <source>y %1 más</source>
-        <translation>and %1 more</translation>
-    </message>
-    <message>
-        <source>Novedades de esta versión</source>
-        <translation>What’s new in this version</translation>
-    </message>
-    <message>
-        <source>Ver…</source>
-        <translation>View…</translation>
-    </message>
-    <message>
-        <source>Las actualizaciones llegan firmadas desde el repositorio de BC OS: escritorio, apps, ajustes y sistema. Al terminar, reinicia el ordenador para que se aplique todo.</source>
-        <translation>Updates come signed from the BC OS repository: desktop, apps, settings and system. When they finish, restart the computer so that everything is applied.</translation>
-    </message>
-    <message>
-        <source>BC OS o tus Dotfiles (bspwm). También se elige en la pantalla de inicio de sesión.</source>
-        <translation>BC OS or your Dotfiles (bspwm). You can also choose it on the login screen.</translation>
-    </message>
-    <message>
-        <source>Abrir…</source>
-        <translation>Open…</translation>
-    </message>
-    <message>
-        <source>Todavía no hay instantáneas</source>
-        <translation>There are no snapshots yet</translation>
-    </message>
-    <message>
-        <source>%1 paquetes</source>
-        <translation>%1 packages</translation>
-    </message>
-    <message>
-        <source>Restaurar</source>
-        <translation>Restore</translation>
-    </message>
-    <message>
-        <source>Se guarda una antes de cada actualización o instalación. Restaurar vuelve a las versiones de entonces.</source>
-        <translation>One is saved before every update or installation. Restoring goes back to the versions from that moment.</translation>
-    </message>
-    <message>
-        <source>Este equipo es</source>
-        <translation>This computer is</translation>
-    </message>
-    <message>
-        <source>Máquina virtual</source>
-        <translation>Virtual Machine</translation>
-    </message>
-    <message>
-        <source>Equipo físico</source>
-        <translation>Physical Computer</translation>
-    </message>
-    <message>
-        <source>Hyprland</source>
-        <translation>Hyprland</translation>
-    </message>
-    <message>
-        <source>sway</source>
-        <translation>sway</translation>
-    </message>
-    <message>
-        <source>Terminal de BC</source>
-        <translation>BC Terminal</translation>
-    </message>
-    <message>
-        <source>Esquinas redondeadas en todas las ventanas</source>
-        <translation>Rounded corners on all windows</translation>
-    </message>
-    <message>
-        <source>Detectado: máquina virtual (dibujo por software, ligero). </source>
-        <translation>Detected: virtual machine (light software rendering). </translation>
-    </message>
-    <message>
-        <source>Detectado: equipo físico con GPU (desenfoque, sombras y esquinas por GPU). </source>
-        <translation>Detected: physical computer with GPU (blur, shadows and corners on the GPU). </translation>
-    </message>
-    <message>
-        <source>Detectado: equipo físico sin GPU utilizable. </source>
-        <translation>Detected: physical computer without a usable GPU. </translation>
-    </message>
-    <message>
-        <source>Los cambios se aplican al volver a iniciar sesión.</source>
-        <translation>Changes are applied the next time you log in.</translation>
-    </message>
-    <message>
-        <source>Manda archivos a equipos de tu misma red, cifrados y sin pasar por internet.</source>
-        <translation>Send files to computers on your own network, encrypted and without going through the internet.</translation>
-    </message>
-    <message>
-        <source>Recibir de equipos de la red local</source>
-        <translation>Receive from computers on the local network</translation>
-    </message>
-    <message>
-        <source>El del sistema</source>
-        <translation>The system’s name</translation>
-    </message>
-    <message>
-        <source>Siempre se pregunta antes de recibir y los archivos van a Descargas. Para enviar: en Archivos, Compartir ▸ Enviar a un equipo cercano. Con iPhone, Android, Windows y macOS funciona mediante la app gratuita LocalSend, abierta en los dos lados.</source>
-        <translation>You’re always asked before receiving, and files go to Downloads. To send: in Files, Share ▸ Send to a Nearby Device. It works with iPhone, Android, Windows and macOS through the free LocalSend app, open on both sides.</translation>
-    </message>
-    <message>
-        <source>Autoriza instalaciones y cambios del sistema con el dedo o con tu contraseña.</source>
-        <translation>Authorize installations and system changes with your finger or your password.</translation>
-    </message>
-    <message>
-        <source>Huellas</source>
-        <translation>Fingerprints</translation>
-    </message>
-    <message>
-        <source>Eliminar</source>
-        <translation>Delete</translation>
-    </message>
-    <message>
-        <source>Añadir huella</source>
-        <translation>Add Fingerprint</translation>
-    </message>
-    <message>
-        <source>Este equipo no tiene lector de huellas compatible</source>
-        <translation>This computer has no compatible fingerprint reader</translation>
-    </message>
-    <message>
-        <source>Añadir…</source>
-        <translation>Add…</translation>
-    </message>
-    <message>
-        <source>Apoya el dedo en el lector</source>
-        <translation>Place your finger on the reader</translation>
-    </message>
-    <message>
-        <source>Cancelar</source>
-        <translation>Cancel</translation>
-    </message>
-    <message>
-        <source>Contraseña</source>
-        <translation>Password</translation>
-    </message>
-    <message>
-        <source>Contraseña de inicio de sesión</source>
-        <translation>Login Password</translation>
-    </message>
-    <message>
-        <source>Cambiar…</source>
-        <translation>Change…</translation>
-    </message>
-    <message>
-        <source>Pulsa Intro para cerrar.</source>
-        <translation>Press Enter to close.</translation>
-    </message>
-    <message>
-        <source>La pantalla de bloqueo y el inicio de sesión siguen pidiendo la contraseña.</source>
-        <translation>The lock screen and login still ask for the password.</translation>
-    </message>
-    <message>
-        <source>Nombre</source>
-        <translation>Name</translation>
-    </message>
-    <message>
-        <source>Memoria</source>
-        <translation>Memory</translation>
-    </message>
-    <message>
-        <source>Disco de arranque</source>
-        <translation>Startup Disk</translation>
-    </message>
-    <message>
-        <source>%1 disponibles de %2</source>
-        <translation>%1 of %2 available</translation>
-    </message>
-    <message>
-        <source>Creado por Borja Candel. LIGERO. POTENTE. FLUIDO.</source>
-        <translation>Created by Borja Candel. LIGHTWEIGHT. POWERFUL. FLUID.</translation>
-    </message>
-    <message>
-        <source>Invierno 2026</source>
-        <translation>Winter 2026</translation>
-    </message>
-    <message>
-        <source>Más fondos</source>
-        <translation>More Wallpapers</translation>
-    </message>
-    <message>
-        <source>Hyprland necesita aceleración 3D: si no está activa, se entrará con sway. </source>
-        <translation>Hyprland needs 3D acceleration: if it is off, sway will be used instead. </translation>
-    </message>
-    <message>
-        <source>¿Seguro?</source>
-        <translation>Are you sure?</translation>
-    </message>
-    <message>
-        <source>Vaciar</source>
-        <translation>Empty</translation>
-    </message>
-    <message>
-        <source>Limpiar</source>
-        <translation>Clean Up</translation>
-    </message>
-    <message>
-        <source>Copiado</source>
-        <translation>Copied</translation>
-    </message>
-    <message>
-        <source>Acceso remoto</source>
-        <translation>Remote Access</translation>
-    </message>
-    <message>
-        <source>Inicio de sesión remoto (SSH)</source>
-        <translation>Remote Login (SSH)</translation>
-    </message>
-    <message>
-        <source>Para entrar desde otro equipo</source>
-        <translation>To log in from another computer</translation>
-    </message>
-    <message>
-        <source>Permite entrar en este equipo con un terminal desde otro. Usa una contraseña segura antes de activarlo.</source>
-        <translation>Lets you access this computer with a terminal from another one. Use a strong password before turning it on.</translation>
-    </message>
-    <message>
-        <source>Quitar foto</source>
-        <translation>Remove photo</translation>
-    </message>
-    <message>
-        <source>Cambiar foto…</source>
-        <translation>Change photo…</translation>
-    </message>
-    <message>
-        <source>Elige tu foto</source>
-        <translation>Choose your photo</translation>
-    </message>
-    <message>
-        <source>Estilo de los iconos</source>
-        <translation>Icon style</translation>
-    </message>
-    <message>
-        <source>Los iconos toman el color de énfasis.</source>
-        <translation>Icons take on the accent color.</translation>
-    </message>
-    <message>
         <source>Turno de noche</source>
         <translation>Night Shift</translation>
-    </message>
-    <message>
-        <source>Programar</source>
-        <translation>Schedule</translation>
-    </message>
-    <message>
-        <source>Desactivado</source>
-        <translation>Off</translation>
-    </message>
-    <message>
-        <source>Del atardecer al amanecer</source>
-        <translation>Sunset to Sunrise</translation>
-    </message>
-    <message>
-        <source>Horario</source>
-        <translation>Schedule</translation>
-    </message>
-    <message>
-        <source>Desde</source>
-        <translation>From</translation>
-    </message>
-    <message>
-        <source>Hasta</source>
-        <translation>To</translation>
-    </message>
-    <message>
-        <source>Activar ahora</source>
-        <translation>Turn On Now</translation>
-    </message>
-    <message>
-        <source>Temperatura de color</source>
-        <translation>Color temperature</translation>
-    </message>
-    <message>
-        <source>Menos cálida</source>
-        <translation>Less Warm</translation>
-    </message>
-    <message>
-        <source>Más cálida</source>
-        <translation>More Warm</translation>
-    </message>
-    <message>
-        <source>El turno de noche pasa los colores de la pantalla a tonos más cálidos cuando oscurece. El atardecer y el amanecer se calculan con la ciudad del widget del Tiempo.</source>
-        <translation>Night Shift shifts the colors of your display to warmer tones after dark. Sunset and sunrise are worked out from the city in the Weather widget.</translation>
-    </message>
-    <message>
-        <source>Volumen de las apps</source>
-        <translation>App volume</translation>
-    </message>
-    <message>
-        <source>Activar el sonido de %1</source>
-        <translation>Unmute %1</translation>
-    </message>
-    <message>
-        <source>Silenciar %1</source>
-        <translation>Mute %1</translation>
     </message>
     <message>
         <source>VPN</source>
@@ -12010,209 +11270,6 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <translation>Print queue</translation>
     </message>
     <message>
-        <source>Negro</source>
-        <translation>Black</translation>
-    </message>
-    <message>
-        <source>Blanco</source>
-        <translation>White</translation>
-    </message>
-    <message>
-        <source>Gris</source>
-        <translation>Gray</translation>
-    </message>
-    <message>
-        <source>Normal</source>
-        <translation>Normal</translation>
-    </message>
-    <message>
-        <source>Color del contorno</source>
-        <translation>Outline colour</translation>
-    </message>
-    <message>
-        <source>Color del relleno</source>
-        <translation>Fill colour</translation>
-    </message>
-    <message>
-        <source>Volver al puntero normal</source>
-        <translation>Reset pointer</translation>
-    </message>
-    <message>
-        <source>Activado</source>
-        <translation>On</translation>
-    </message>
-    <message>
-        <source>Conéctate a la red del trabajo o navega con un proveedor de VPN. Solo hace falta el archivo que te den: .conf (WireGuard) u .ovpn (OpenVPN).</source>
-        <translation>Connect to your work network or browse with a VPN provider. All you need is the file they give you: .conf (WireGuard) or .ovpn (OpenVPN).</translation>
-    </message>
-    <message>
-        <source>Conectando…</source>
-        <translation>Connecting…</translation>
-    </message>
-    <message>
-        <source>No conectar al iniciar sesión</source>
-        <translation>Don't connect at login</translation>
-    </message>
-    <message>
-        <source>Conectar al iniciar sesión</source>
-        <translation>Connect at login</translation>
-    </message>
-    <message>
-        <source>Usuario y contraseña…</source>
-        <translation>User name and password…</translation>
-    </message>
-    <message>
-        <source>Eliminar…</source>
-        <translation>Remove…</translation>
-    </message>
-    <message>
-        <source>¿Eliminar «%1»?</source>
-        <translation>Delete “%1”?</translation>
-    </message>
-    <message>
-        <source>Entrar en «%1»</source>
-        <translation>Sign in to “%1”</translation>
-    </message>
-    <message>
-        <source>Usuario</source>
-        <translation>User</translation>
-    </message>
-    <message>
-        <source>Añadir con un archivo…</source>
-        <translation>Add from file…</translation>
-    </message>
-    <message>
-        <source>Archivo de la VPN</source>
-        <translation>VPN file</translation>
-    </message>
-    <message>
-        <source>Mientras está conectada, aparece un símbolo en la barra de menús. Las contraseñas se guardan en el equipo y solo las lee el sistema.</source>
-        <translation>While connected, a symbol appears in the menu bar. Passwords are stored on this computer and only the system can read them.</translation>
-    </message>
-    <message>
-        <source>Decide qué puede entrar en este equipo desde la red. Lo que tú abres (webs, descargas, juegos) funciona siempre.</source>
-        <translation>Decide what can reach this computer from the network. What you open (websites, downloads, games) always works.</translation>
-    </message>
-    <message>
-        <source>Este equipo tiene reglas propias en /etc/nftables.conf: BC OS no las cambia.</source>
-        <translation>This computer has its own rules in /etc/nftables.conf: BC OS leaves them alone.</translation>
-    </message>
-    <message>
-        <source>Modo oculto (no responde a quien busque equipos en la red)</source>
-        <translation>Stealth mode (doesn't answer anyone looking for devices on the network)</translation>
-    </message>
-    <message>
-        <source>Permitir conexiones a</source>
-        <translation>Allow connections to</translation>
-    </message>
-    <message>
-        <source>solo desde tu red</source>
-        <translation>only from your network</translation>
-    </message>
-    <message>
-        <source>Impresoras y equipos de la red local</source>
-        <translation>Printers and devices on the local network</translation>
-    </message>
-    <message>
-        <source>Quitar</source>
-        <translation>Remove</translation>
-    </message>
-    <message>
-        <source>Añadir puerto</source>
-        <translation>Add port</translation>
-    </message>
-    <message>
-        <source>Añadir</source>
-        <translation>Add</translation>
-    </message>
-    <message>
-        <source>Los cambios piden la contraseña de administrador. Un rango se escribe con guion: 5000-5010.</source>
-        <translation>Changes ask for the administrator password. Write a range with a hyphen: 5000-5010.</translation>
-    </message>
-    <message>
-        <source>El servicio de impresión no está en marcha. Actualiza el sistema con «sudo bc-actualizar» y reinicia.</source>
-        <translation>The printing service is not running. Update the system with “sudo bc-actualizar” and restart.</translation>
-    </message>
-    <message>
-        <source>No hay impresoras</source>
-        <translation>No Printers</translation>
-    </message>
-    <message>
-        <source>Las de tu red y las USB se añaden con un clic.</source>
-        <translation>Network and USB printers are added with one click.</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n documento(s) en cola</source>
-        <translation>
-            <numerusform>%n document in queue</numerusform>
-            <numerusform>%n documents in queue</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Predeterminada</source>
-        <translation>Default</translation>
-    </message>
-    <message>
-        <source>Modelo</source>
-        <translation>Model</translation>
-    </message>
-    <message>
-        <source>Documento</source>
-        <translation>Document</translation>
-    </message>
-    <message>
-        <source>¿Eliminar esta impresora?</source>
-        <translation>Remove this printer?</translation>
-    </message>
-    <message>
-        <source>Usar como predeterminada</source>
-        <translation>Use as Default</translation>
-    </message>
-    <message>
-        <source>Página de prueba</source>
-        <translation>Test Page</translation>
-    </message>
-    <message>
-        <source>Reanudar</source>
-        <translation>Resume</translation>
-    </message>
-    <message>
-        <source>Pausar</source>
-        <translation>Pause</translation>
-    </message>
-    <message>
-        <source>Añadir impresora…</source>
-        <translation>Add Printer…</translation>
-    </message>
-    <message>
-        <source>Impresoras cercanas</source>
-        <translation>Nearby printers</translation>
-    </message>
-    <message>
-        <source>USB</source>
-        <translation>USB</translation>
-    </message>
-    <message>
-        <source>Buscando impresoras…</source>
-        <translation>Looking for printers…</translation>
-    </message>
-    <message>
-        <source>No se ha encontrado ninguna</source>
-        <translation>None found</translation>
-    </message>
-    <message>
-        <source>Buscar otra vez</source>
-        <translation>Search Again</translation>
-    </message>
-    <message>
-        <source>Dirección IP o nombre</source>
-        <translation>IP address or name</translation>
-    </message>
-    <message>
-        <source>Con Ctrl+P se imprime desde Archivos, Vista previa y Notas. Casi todas las impresoras de los últimos diez años funcionan sin instalar nada.</source>
-        <translation>Press Ctrl+P to print from Files, Preview and Notes. Almost every printer from the last ten years works without installing anything.</translation>
-    </message>
-    <message>
         <source>Copias de seguridad</source>
         <translation>Backups</translation>
     </message>
@@ -12233,12 +11290,238 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <translation>Folders not backed up</translation>
     </message>
     <message>
-        <source>Sin configurar</source>
-        <translation>Not set up</translation>
+        <source>Cuentas de internet</source>
+        <translation>Internet Accounts</translation>
     </message>
+    <message>
+        <source>iCloud</source>
+        <translation>iCloud</translation>
+    </message>
+    <message>
+        <source>Google</source>
+        <translation>Google</translation>
+    </message>
+    <message>
+        <source>Nextcloud</source>
+        <translation>Nextcloud</translation>
+    </message>
+    <message>
+        <source>Suscribirse a un calendario</source>
+        <translation>Subscribe to a Calendar</translation>
+    </message>
+    <message>
+        <source>Añadir una cuenta</source>
+        <translation>Add an Account</translation>
+    </message>
+    <message>
+        <source>Dictado</source>
+        <translation>Dictation</translation>
+    </message>
+    <message>
+        <source>Escribir con la voz</source>
+        <translation>Type with your voice</translation>
+    </message>
+    <message>
+        <source>Puntuación automática</source>
+        <translation>Auto-punctuation</translation>
+    </message>
+    <message>
+        <source>Tiempo de uso</source>
+        <translation>Screen Time</translation>
+    </message>
+    <message>
+        <source>Actividad</source>
+        <translation>Activity</translation>
+    </message>
+    <message>
+        <source>Tiempo de inactividad</source>
+        <translation>Downtime</translation>
+    </message>
+    <message>
+        <source>Límites de uso</source>
+        <translation>App Limits</translation>
+    </message>
+    <message>
+        <source>Siempre permitidas</source>
+        <translation>Always Allowed</translation>
+    </message>
+    <message>
+        <source>Informe semanal</source>
+        <translation>Weekly report</translation>
+    </message>
+    <message>
+        <source>Código de Tiempo de uso</source>
+        <translation>Screen Time code</translation>
+    </message>
+    <message>
+        <source>Uso de las apps</source>
+        <translation>App usage</translation>
+    </message>
+    <message>
+        <source>Avisos recibidos</source>
+        <translation>Notifications received</translation>
+    </message>
+    <message>
+        <source>Limitar una app</source>
+        <translation>Limit an app</translation>
+    </message>
+    <message>
+        <source>Hora de descansar</source>
+        <translation>Time to rest</translation>
+    </message>
+    <message>
+        <source>Apps siempre permitidas</source>
+        <translation>Always Allowed Apps</translation>
+    </message>
+    <message>
+        <source>%1 % respecto a la semana anterior</source>
+        <translation>%1% from last week</translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation>%1 %</translation>
+    </message>
+    <message>
+        <source>Nunca</source>
+        <translation>Never</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsAppearance</name>
+    <message>
+        <source>Aspecto</source>
+        <translation>Appearance</translation>
+    </message>
+    <message>
+        <source>Claro</source>
+        <translation>Light</translation>
+    </message>
+    <message>
+        <source>Oscuro</source>
+        <translation>Dark</translation>
+    </message>
+    <message>
+        <source>Automático</source>
+        <translation>Automatic</translation>
+    </message>
+    <message>
+        <source>Liquid Glass</source>
+        <translation>Liquid Glass</translation>
+    </message>
+    <message>
+        <source>Buscar</source>
+        <translation>Search</translation>
+    </message>
+    <message>
+        <source>Bienvenido a BC OS</source>
+        <translation>Welcome to BC OS</translation>
+    </message>
+    <message>
+        <source>Tema</source>
+        <translation>Theme</translation>
+    </message>
+    <message>
+        <source>Azul</source>
+        <translation>Blue</translation>
+    </message>
+    <message>
+        <source>Morado</source>
+        <translation>Purple</translation>
+    </message>
+    <message>
+        <source>Rosa</source>
+        <translation>Pink</translation>
+    </message>
+    <message>
+        <source>Rojo</source>
+        <translation>Red</translation>
+    </message>
+    <message>
+        <source>Naranja</source>
+        <translation>Orange</translation>
+    </message>
+    <message>
+        <source>Amarillo</source>
+        <translation>Yellow</translation>
+    </message>
+    <message>
+        <source>Verde</source>
+        <translation>Green</translation>
+    </message>
+    <message>
+        <source>Grafito</source>
+        <translation>Graphite</translation>
+    </message>
+    <message>
+        <source>Color</source>
+        <translation>Color</translation>
+    </message>
+    <message>
+        <source>Multicolor</source>
+        <translation>Multicolor</translation>
+    </message>
+    <message>
+        <source>Personalizado</source>
+        <translation>Custom</translation>
+    </message>
+    <message>
+        <source>Color de resaltado del texto</source>
+        <translation>Text Highlight Color</translation>
+    </message>
+    <message>
+        <source>Color de énfasis</source>
+        <translation>Accent Color</translation>
+    </message>
+    <message>
+        <source>Estilo de los iconos</source>
+        <translation>Icon style</translation>
+    </message>
+    <message>
+        <source>Por omisión</source>
+        <translation>Default</translation>
+    </message>
+    <message>
+        <source>Tintado</source>
+        <translation>Tinted</translation>
+    </message>
+    <message>
+        <source>Los iconos toman el color de énfasis.</source>
+        <translation>Icons take on the accent color.</translation>
+    </message>
+    <message>
+        <source>Estilo de los widgets</source>
+        <translation>Widget Style</translation>
+    </message>
+    <message>
+        <source>Traslúcido</source>
+        <translation>Clear</translation>
+    </message>
+    <message>
+        <source>Mostrar barras de desplazamiento</source>
+        <translation>Show Scroll Bars</translation>
+    </message>
+    <message>
+        <source>Según el ratón o el trackpad</source>
+        <translation>Based on mouse or trackpad</translation>
+    </message>
+    <message>
+        <source>Al desplazarse</source>
+        <translation>When scrolling</translation>
+    </message>
+    <message>
+        <source>Siempre</source>
+        <translation>Always</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsBackup</name>
     <message>
         <source>Guarda una copia automática de tus archivos y ajustes en un disco externo. Si borras o cambias algo sin querer, podrás volver a como estaba.</source>
         <translation>Automatically back up your files and settings to an external disk. If you delete or change something by mistake, you can go back to how it was.</translation>
+    </message>
+    <message>
+        <source>%1 disponibles de %2</source>
+        <translation>%1 of %2 available</translation>
     </message>
     <message>
         <source>El disco no está conectado.</source>
@@ -12300,6 +11583,10 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <translation>Do not back up</translation>
     </message>
     <message>
+        <source>Quitar</source>
+        <translation>Remove</translation>
+    </message>
+    <message>
         <source>Se copia toda la carpeta personal</source>
         <translation>The whole home folder is backed up</translation>
     </message>
@@ -12308,12 +11595,20 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <translation>Add folder…</translation>
     </message>
     <message>
+        <source>Carpetas que no se copian</source>
+        <translation>Folders not backed up</translation>
+    </message>
+    <message>
         <source>La papelera y los archivos temporales de las apps nunca se copian. Se guardan todas las copias del último día, una al día del último mes y una por semana de lo anterior, hasta que se llene el disco.</source>
         <translation>The Trash and temporary app files are never backed up. All backups from the last day are kept, one a day for the last month and one a week before that, until the disk is full.</translation>
     </message>
     <message>
         <source>Elige un disco</source>
         <translation>Choose a disk</translation>
+    </message>
+    <message>
+        <source>Abrir…</source>
+        <translation>Open…</translation>
     </message>
     <message>
         <source>Usar</source>
@@ -12328,12 +11623,52 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <translation>Connect an external disk or USB drive</translation>
     </message>
     <message>
+        <source>«%1» está cifrado</source>
+        <translation>“%1” is encrypted</translation>
+    </message>
+    <message>
+        <source>Contraseña</source>
+        <translation>Password</translation>
+    </message>
+    <message>
+        <source>No es esa. Prueba otra vez.</source>
+        <translation>That’s not it. Try again.</translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Abrir</source>
+        <translation>Open</translation>
+    </message>
+    <message>
         <source>¿Borrar todo lo que hay en «%1»?</source>
         <translation>Erase everything on “%1”?</translation>
     </message>
     <message>
         <source>Se perderán los archivos de este disco (%1) y no se podrán recuperar. Quedará preparado solo para las copias.</source>
         <translation>All files on this disk (%1) will be lost and can’t be recovered. It will be set up for backups only.</translation>
+    </message>
+    <message>
+        <source>Cifrar las copias</source>
+        <translation>Encrypt backups</translation>
+    </message>
+    <message>
+        <source>Ocho letras o más</source>
+        <translation>Eight characters or more</translation>
+    </message>
+    <message>
+        <source>Repítela</source>
+        <translation>Repeat it</translation>
+    </message>
+    <message>
+        <source>Las dos contraseñas no son iguales.</source>
+        <translation>The two passwords don’t match.</translation>
+    </message>
+    <message>
+        <source>Sin ella nadie podrá abrir las copias, tampoco tú: guárdala bien. En este equipo se queda en el llavero y no hay que volver a escribirla.</source>
+        <translation>Without it nobody can open the backups, not even you: keep it safe. On this computer it stays in the keychain, so you won’t need to type it again.</translation>
     </message>
     <message>
         <source>Borrar el disco</source>
@@ -12363,77 +11698,647 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <source>Dejar de usar este disco…</source>
         <translation>Stop using this disk…</translation>
     </message>
+</context>
+<context>
+    <name>SettingsBluetooth</name>
     <message>
-        <source>Cuentas de internet</source>
-        <translation>Internet Accounts</translation>
+        <source>Bluetooth</source>
+        <translation>Bluetooth</translation>
     </message>
     <message>
-        <source>iCloud</source>
-        <translation>iCloud</translation>
+        <source>Este equipo no tiene adaptador Bluetooth.</source>
+        <translation>This computer has no Bluetooth adapter.</translation>
     </message>
     <message>
-        <source>Google</source>
-        <translation>Google</translation>
+        <source>Dispositivos</source>
+        <translation>Devices</translation>
     </message>
     <message>
-        <source>Nextcloud</source>
-        <translation>Nextcloud</translation>
+        <source>Desconectar</source>
+        <translation>Disconnect</translation>
     </message>
     <message>
-        <source>Suscribirse a un calendario</source>
-        <translation>Subscribe to a Calendar</translation>
+        <source>Conectar</source>
+        <translation>Connect</translation>
     </message>
     <message>
-        <source>Añadir una cuenta</source>
-        <translation>Add an Account</translation>
+        <source>Buscando dispositivos…</source>
+        <translation>Looking for devices…</translation>
     </message>
     <message>
-        <source>Calendarios</source>
-        <translation>Calendars</translation>
+        <source>No hay dispositivos</source>
+        <translation>No Devices</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsDateTime</name>
+    <message>
+        <source>Formato de 24 horas</source>
+        <translation>24-hour Time</translation>
     </message>
     <message>
-        <source>Recordatorios</source>
-        <translation>Reminders</translation>
+        <source>Hora y fecha automáticas</source>
+        <translation>Set time and date automatically</translation>
     </message>
     <message>
-        <source>Inactiva</source>
-        <translation>Inactive</translation>
+        <source>Activado (systemd-timesyncd)</source>
+        <translation>On (systemd-timesyncd)</translation>
     </message>
     <message>
-        <source>ahora mismo</source>
-        <translation>just now</translation>
+        <source>La barra de menús muestra la fecha y la hora como en macOS («Dom 15 nov 12:19 a.m.»); con 24 horas, «Dom 15 nov 0:19».</source>
+        <translation>The menu bar shows the date and time as in macOS (“Sun Nov 15 12:19 a.m.”); with 24-hour time, “Sun Nov 15 0:19”.</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsDisplays</name>
+    <message>
+        <source>Pantalla integrada · resolución automática</source>
+        <translation>Built-in Display · automatic resolution</translation>
     </message>
     <message>
-        <source>hace %1 min</source>
-        <translation>%1 min ago</translation>
+        <source>Pantalla integrada · %1</source>
+        <translation>Built-in Display · %1</translation>
     </message>
     <message>
-        <source>hace %1 h</source>
-        <translation>%1 h ago</translation>
+        <source>Esta pantalla usa el framebuffer de la UEFI y su resolución la fija la máquina virtual. En VirtualBox, con la máquina apagada: VBoxManage setextradata "BC OS" VBoxInternal2/EfiGraphicsResolution 1920x1080</source>
+        <translation>This display uses the UEFI framebuffer and its resolution is set by the virtual machine. In VirtualBox, with the machine turned off: VBoxManage setextradata "BC OS" VBoxInternal2/EfiGraphicsResolution 1920x1080</translation>
     </message>
     <message>
-        <source>Sincronizar ahora</source>
-        <translation>Sync Now</translation>
+        <source>Resolución</source>
+        <translation>Resolution</translation>
     </message>
     <message>
-        <source>Añadir cuenta…</source>
-        <translation>Add Account…</translation>
+        <source>Automática (recomendada)</source>
+        <translation>Automatic (recommended)</translation>
     </message>
     <message>
-        <source>Se sincroniza al cambiar algo, al abrir las apps y cada quince minutos. Sin internet se sigue trabajando igual: los cambios suben cuando vuelve la conexión.</source>
-        <translation>It syncs when something changes, when you open the apps and every fifteen minutes. Without internet you can keep working: changes are uploaded when the connection returns.</translation>
+        <source>Como en un MacBook</source>
+        <translation>Like on a MacBook</translation>
     </message>
     <message>
-        <source>Contactos</source>
-        <translation>Contacts</translation>
+        <source>MacBook Air 13″</source>
+        <translation>MacBook Air 13″</translation>
     </message>
     <message>
-        <source>Correo</source>
-        <translation>Email</translation>
+        <source>MacBook Pro 14″</source>
+        <translation>MacBook Pro 14″</translation>
     </message>
     <message>
-        <source>Tus calendarios, recordatorios, contactos y correo de iCloud, Google, Nextcloud y otros servicios, siempre al día en sus apps. Las contraseñas se guardan cifradas en el llavero.</source>
-        <translation>Your calendars, reminders, contacts and mail from iCloud, Google, Nextcloud and other services, always up to date in their apps. Passwords are stored encrypted in the keychain.</translation>
+        <source>MacBook Air 15″</source>
+        <translation>MacBook Air 15″</translation>
+    </message>
+    <message>
+        <source>MacBook Pro 16″</source>
+        <translation>MacBook Pro 16″</translation>
+    </message>
+    <message>
+        <source>parece %1 · %2</source>
+        <translation>looks like %1 · %2</translation>
+    </message>
+    <message>
+        <source>Resolución Retina real con la escala de macOS: textos e iconos del mismo tamaño que en el MacBook y nítidos. Sin aceleración 3D pinta muchos más píxeles; si va lento, elige una resolución de la lista de arriba.</source>
+        <translation>True Retina resolution with macOS scaling: text and icons the same size as on the MacBook, and sharp. Without 3D acceleration it draws many more pixels; if it’s slow, choose a resolution from the list above.</translation>
+    </message>
+    <message>
+        <source>Tamaño de la interfaz</source>
+        <translation>Interface Size</translation>
+    </message>
+    <message>
+        <source>Texto e iconos</source>
+        <translation>Text and Icons</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>Auto</translation>
+    </message>
+    <message>
+        <source>«Auto» elige el tamaño según la densidad real de la pantalla (como macOS en una Retina); más grande, más legible; más pequeño, más espacio.</source>
+        <translation>“Auto” picks the size from the display’s real density (like macOS on a Retina display); larger is easier to read; smaller gives more space.</translation>
+    </message>
+    <message>
+        <source>Frecuencia de actualización</source>
+        <translation>Refresh Rate</translation>
+    </message>
+    <message>
+        <source>Frecuencia</source>
+        <translation>Refresh Rate</translation>
+    </message>
+    <message>
+        <source>Máxima</source>
+        <translation>Maximum</translation>
+    </message>
+    <message>
+        <source>La resolución y la frecuencia elegidas se recuerdan y se aplican en cada inicio. «Automática» usa la nativa del monitor (o el tamaño de la ventana de la máquina virtual); «Máxima», la frecuencia más alta que admita.</source>
+        <translation>The chosen resolution and refresh rate are remembered and applied at every startup. “Automatic” uses the monitor’s native resolution (or the size of the virtual machine’s window); “Maximum”, the highest refresh rate it supports.</translation>
+    </message>
+    <message>
+        <source>Turno de noche</source>
+        <translation>Night Shift</translation>
+    </message>
+    <message>
+        <source>Programar</source>
+        <translation>Schedule</translation>
+    </message>
+    <message>
+        <source>Desactivado</source>
+        <translation>Off</translation>
+    </message>
+    <message>
+        <source>Del atardecer al amanecer</source>
+        <translation>Sunset to Sunrise</translation>
+    </message>
+    <message>
+        <source>Personalizado</source>
+        <translation>Custom</translation>
+    </message>
+    <message>
+        <source>Horario</source>
+        <translation>Schedule</translation>
+    </message>
+    <message>
+        <source>Desde</source>
+        <translation>From</translation>
+    </message>
+    <message>
+        <source>Hasta</source>
+        <translation>To</translation>
+    </message>
+    <message>
+        <source>Activar ahora</source>
+        <translation>Turn On Now</translation>
+    </message>
+    <message>
+        <source>Temperatura de color</source>
+        <translation>Color temperature</translation>
+    </message>
+    <message>
+        <source>Menos cálida</source>
+        <translation>Less Warm</translation>
+    </message>
+    <message>
+        <source>Más cálida</source>
+        <translation>More Warm</translation>
+    </message>
+    <message>
+        <source>El turno de noche pasa los colores de la pantalla a tonos más cálidos cuando oscurece. El atardecer y el amanecer se calculan con la ciudad del widget del Tiempo.</source>
+        <translation>Night Shift shifts the colors of your display to warmer tones after dark. Sunset and sunrise are worked out from the city in the Weather widget.</translation>
+    </message>
+    <message>
+        <source>Calidad gráfica</source>
+        <translation>Graphics Quality</translation>
+    </message>
+    <message>
+        <source>Calidad</source>
+        <translation>Quality</translation>
+    </message>
+    <message>
+        <source>Automática</source>
+        <translation>Automatic</translation>
+    </message>
+    <message>
+        <source>Ultra</source>
+        <translation>Ultra</translation>
+    </message>
+    <message>
+        <source>Alta</source>
+        <translation>High</translation>
+    </message>
+    <message>
+        <source>Equilibrada</source>
+        <translation>Balanced</translation>
+    </message>
+    <message>
+        <source>Eficiente</source>
+        <translation>Efficient</translation>
+    </message>
+    <message>
+        <source>Mínima</source>
+        <translation>Minimum</translation>
+    </message>
+    <message>
+        <source>Nivel en uso</source>
+        <translation>Level in Use</translation>
+    </message>
+    <message>
+        <source>Gráficos</source>
+        <translation>Graphics</translation>
+    </message>
+    <message>
+        <source>«Automática» ajusta los efectos (cristal, desenfoque, sombras, animaciones) al equipo, a la batería y a la temperatura, y baja un nivel si se pierden fotogramas. Sin aceleración 3D no se puede subir por encima de «Eficiente».</source>
+        <translation>“Automatic” adapts the effects (glass, blur, shadows, animations) to the computer, the battery and the temperature, and drops one level if frames are lost. Without 3D acceleration it can’t go above “Efficient”.</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsDock</name>
+    <message>
+        <source>Dock</source>
+        <translation>Dock</translation>
+    </message>
+    <message>
+        <source>Tamaño</source>
+        <translation>Size</translation>
+    </message>
+    <message>
+        <source>Pequeño</source>
+        <translation>Small</translation>
+    </message>
+    <message>
+        <source>Grande</source>
+        <translation>Large</translation>
+    </message>
+    <message>
+        <source>Posición en la pantalla</source>
+        <translation>Position on Screen</translation>
+    </message>
+    <message>
+        <source>Izquierda</source>
+        <translation>Left</translation>
+    </message>
+    <message>
+        <source>Abajo</source>
+        <translation>Bottom</translation>
+    </message>
+    <message>
+        <source>Derecha</source>
+        <translation>Right</translation>
+    </message>
+    <message>
+        <source>Al minimizar, usar</source>
+        <translation>Minimize Windows Using</translation>
+    </message>
+    <message>
+        <source>Efecto genio</source>
+        <translation>Genie Effect</translation>
+    </message>
+    <message>
+        <source>Efecto escala</source>
+        <translation>Scale Effect</translation>
+    </message>
+    <message>
+        <source>Arrastrar ventanas a los bordes de la pantalla para organizarlas en mosaico</source>
+        <translation>Drag windows to screen edges to tile</translation>
+    </message>
+    <message>
+        <source>Ampliación</source>
+        <translation>Magnification</translation>
+    </message>
+    <message>
+        <source>Ocultar y mostrar el Dock automáticamente</source>
+        <translation>Automatically Hide and Show the Dock</translation>
+    </message>
+    <message>
+        <source>Mostrar apps recientes en el Dock</source>
+        <translation>Show Recent Apps in Dock</translation>
+    </message>
+    <message>
+        <source>Restablecer las apps del Dock</source>
+        <translation>Reset the Dock Apps</translation>
+    </message>
+    <message>
+        <source>Restablecer</source>
+        <translation>Reset</translation>
+    </message>
+    <message>
+        <source>Widgets</source>
+        <translation>Widgets</translation>
+    </message>
+    <message>
+        <source>Mostrar widgets en el escritorio</source>
+        <translation>Show Widgets on Desktop</translation>
+    </message>
+    <message>
+        <source>Volver a colocar los widgets en su columna</source>
+        <translation>Put the widgets back in their column</translation>
+    </message>
+    <message>
+        <source>Colocar</source>
+        <translation>Arrange</translation>
+    </message>
+    <message>
+        <source>Otras apps pueden añadir su widget dejando un archivo JSON en ~/.local/share/bc/widgets/.</source>
+        <translation>Other apps can add their own widget by placing a JSON file in ~/.local/share/bc/widgets/.</translation>
+    </message>
+    <message>
+        <source>Esquinas activas</source>
+        <translation>Hot Corners</translation>
+    </message>
+    <message>
+        <source>Arriba a la izquierda</source>
+        <translation>Top Left</translation>
+    </message>
+    <message>
+        <source>Arriba a la derecha</source>
+        <translation>Top Right</translation>
+    </message>
+    <message>
+        <source>Abajo a la izquierda</source>
+        <translation>Bottom Left</translation>
+    </message>
+    <message>
+        <source>Abajo a la derecha</source>
+        <translation>Bottom Right</translation>
+    </message>
+    <message>
+        <source>Mission Control</source>
+        <translation>Mission Control</translation>
+    </message>
+    <message>
+        <source>Escritorio</source>
+        <translation>Desktop</translation>
+    </message>
+    <message>
+        <source>Aplicaciones</source>
+        <translation>Apps</translation>
+    </message>
+    <message>
+        <source>Notificaciones</source>
+        <translation>Notifications</translation>
+    </message>
+    <message>
+        <source>Nota rápida</source>
+        <translation>Quick Note</translation>
+    </message>
+    <message>
+        <source>Bloquear pantalla</source>
+        <translation>Lock Screen</translation>
+    </message>
+    <message>
+        <source>Agrupar ventanas por aplicación</source>
+        <translation>Group Windows by Application</translation>
+    </message>
+    <message>
+        <source>Ctrl+↑ o F3, o desliza tres dedos hacia arriba. Ctrl+←/→ cambia de escritorio.</source>
+        <translation>Ctrl+↑ or F3, or swipe up with three fingers. Ctrl+←/→ switches desktops.</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsDowntime</name>
+    <message>
+        <source>Un rato para dejar el equipo. Solo funcionan las apps que hayas permitido; cinco minutos antes llega un aviso.</source>
+        <translation>Time away from the computer. Only the apps you allow will work; you get a notification five minutes before.</translation>
+    </message>
+    <message>
+        <source>Tiempo de inactividad</source>
+        <translation>Downtime</translation>
+    </message>
+    <message>
+        <source>Desde</source>
+        <translation>From</translation>
+    </message>
+    <message>
+        <source>Hasta</source>
+        <translation>To</translation>
+    </message>
+    <message>
+        <source>Días</source>
+        <translation>Days</translation>
+    </message>
+    <message>
+        <source>Los límites funcionan con Tiempo de uso activado.</source>
+        <translation>Limits work when Screen Time is turned on.</translation>
+    </message>
+    <message>
+        <source>Termina a la mañana siguiente. El día elegido es el que empieza.</source>
+        <translation>Ends the next morning. The chosen day is the one it starts on.</translation>
+    </message>
+    <message>
+        <source>Empieza y termina el mismo día.</source>
+        <translation>Starts and ends on the same day.</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsEnergy</name>
+    <message>
+        <source>Fuente de alimentación</source>
+        <translation>Power source</translation>
+    </message>
+    <message>
+        <source>Batería</source>
+        <translation>Battery</translation>
+    </message>
+    <message>
+        <source>Corriente eléctrica</source>
+        <translation>Mains power</translation>
+    </message>
+    <message>
+        <source>Carga</source>
+        <translation>Charge</translation>
+    </message>
+    <message>
+        <source>Estado</source>
+        <translation>Status</translation>
+    </message>
+    <message>
+        <source>Cargando</source>
+        <translation>Charging</translation>
+    </message>
+    <message>
+        <source>Descargando</source>
+        <translation>Discharging</translation>
+    </message>
+    <message>
+        <source>Brillo de pantalla</source>
+        <translation>Screen brightness</translation>
+    </message>
+    <message>
+        <source>Con batería</source>
+        <translation>On Battery</translation>
+    </message>
+    <message>
+        <source>Apagar la pantalla</source>
+        <translation>Turn Display Off</translation>
+    </message>
+    <message>
+        <source>Reposo</source>
+        <translation>Sleep</translation>
+    </message>
+    <message>
+        <source>Con el cargador conectado</source>
+        <translation>On Power Adapter</translation>
+    </message>
+    <message>
+        <source>Inactividad</source>
+        <translation>Inactivity</translation>
+    </message>
+    <message>
+        <source>Al apagarse la pantalla, el equipo se bloquea. Los vídeos a pantalla completa y las llamadas evitan que se apague. Al cerrar la tapa del portátil entra en reposo.</source>
+        <translation>When the display turns off, the computer locks. Full-screen videos and calls keep it on. Closing the laptop’s lid puts it to sleep.</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsFingerprint</name>
+    <message>
+        <source>Autoriza instalaciones y cambios del sistema con el dedo o con tu contraseña.</source>
+        <translation>Authorize installations and system changes with your finger or your password.</translation>
+    </message>
+    <message>
+        <source>Huellas</source>
+        <translation>Fingerprints</translation>
+    </message>
+    <message>
+        <source>Eliminar</source>
+        <translation>Delete</translation>
+    </message>
+    <message>
+        <source>Añadir huella</source>
+        <translation>Add Fingerprint</translation>
+    </message>
+    <message>
+        <source>Este equipo no tiene lector de huellas compatible</source>
+        <translation>This computer has no compatible fingerprint reader</translation>
+    </message>
+    <message>
+        <source>Añadir…</source>
+        <translation>Add…</translation>
+    </message>
+    <message>
+        <source>Apoya el dedo en el lector</source>
+        <translation>Place your finger on the reader</translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Contraseña</source>
+        <translation>Password</translation>
+    </message>
+    <message>
+        <source>Contraseña de inicio de sesión</source>
+        <translation>Login Password</translation>
+    </message>
+    <message>
+        <source>Cambiar…</source>
+        <translation>Change…</translation>
+    </message>
+    <message>
+        <source>Pulsa Intro para cerrar.</source>
+        <translation>Press Enter to close.</translation>
+    </message>
+    <message>
+        <source>La pantalla de bloqueo y el inicio de sesión siguen pidiendo la contraseña.</source>
+        <translation>The lock screen and login still ask for the password.</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsFirewall</name>
+    <message>
+        <source>Decide qué puede entrar en este equipo desde la red. Lo que tú abres (webs, descargas, juegos) funciona siempre.</source>
+        <translation>Decide what can reach this computer from the network. What you open (websites, downloads, games) always works.</translation>
+    </message>
+    <message>
+        <source>Cortafuegos</source>
+        <translation>Firewall</translation>
+    </message>
+    <message>
+        <source>Este equipo tiene reglas propias en /etc/nftables.conf: BC OS no las cambia.</source>
+        <translation>This computer has its own rules in /etc/nftables.conf: BC OS leaves them alone.</translation>
+    </message>
+    <message>
+        <source>Bloquear todas las conexiones entrantes</source>
+        <translation>Block all incoming connections</translation>
+    </message>
+    <message>
+        <source>Modo oculto (no responde a quien busque equipos en la red)</source>
+        <translation>Stealth mode (doesn't answer anyone looking for devices on the network)</translation>
+    </message>
+    <message>
+        <source>Permitir conexiones a</source>
+        <translation>Allow connections to</translation>
+    </message>
+    <message>
+        <source>Envío cercano</source>
+        <translation>Nearby Sharing</translation>
+    </message>
+    <message>
+        <source>solo desde tu red</source>
+        <translation>only from your network</translation>
+    </message>
+    <message>
+        <source>Inicio de sesión remoto (SSH)</source>
+        <translation>Remote Login (SSH)</translation>
+    </message>
+    <message>
+        <source>Impresoras y equipos de la red local</source>
+        <translation>Printers and devices on the local network</translation>
+    </message>
+    <message>
+        <source>Puertos permitidos</source>
+        <translation>Allowed ports</translation>
+    </message>
+    <message>
+        <source>Quitar</source>
+        <translation>Remove</translation>
+    </message>
+    <message>
+        <source>Añadir puerto</source>
+        <translation>Add port</translation>
+    </message>
+    <message>
+        <source>Añadir</source>
+        <translation>Add</translation>
+    </message>
+    <message>
+        <source>Los cambios piden la contraseña de administrador. Un rango se escribe con guion: 5000-5010.</source>
+        <translation>Changes ask for the administrator password. Write a range with a hyphen: 5000-5010.</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsGeneral</name>
+    <message>
+        <source>Gestiona la configuración y las preferencias generales de BC OS, como las actualizaciones de software, el idioma, la fecha y hora, etc.</source>
+        <translation>Manage your overall setup and preferences for BC OS, such as software updates, language, date and time, and more.</translation>
+    </message>
+    <message>
+        <source>Reinicio pendiente</source>
+        <translation>Restart Pending</translation>
+    </message>
+    <message>
+        <source>Sin configurar</source>
+        <translation>Not set up</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsKeyboard</name>
+    <message>
+        <source>Fuentes de entrada</source>
+        <translation>Input Sources</translation>
+    </message>
+    <message>
+        <source>Español</source>
+        <translation>Spanish</translation>
+    </message>
+    <message>
+        <source>Español (Latinoamérica)</source>
+        <translation>Spanish (Latin America)</translation>
+    </message>
+    <message>
+        <source>Inglés (EE. UU.)</source>
+        <translation>English (US)</translation>
+    </message>
+    <message>
+        <source>Inglés (Reino Unido)</source>
+        <translation>English (UK)</translation>
+    </message>
+    <message>
+        <source>Francés</source>
+        <translation>French</translation>
+    </message>
+    <message>
+        <source>Alemán</source>
+        <translation>German</translation>
+    </message>
+    <message>
+        <source>Italiano</source>
+        <translation>Italian</translation>
+    </message>
+    <message>
+        <source>Portugués</source>
+        <translation>Portuguese</translation>
+    </message>
+    <message>
+        <source>La distribución se aplica al momento y se recuerda al iniciar sesión. Atajos: Súper+F1.</source>
+        <translation>The layout is applied right away and remembered at login. Shortcuts: Super+F1.</translation>
     </message>
     <message>
         <source>Dictado</source>
@@ -12444,12 +12349,12 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <translation>Type with your voice</translation>
     </message>
     <message>
-        <source>Puntuación automática</source>
-        <translation>Auto-punctuation</translation>
-    </message>
-    <message>
         <source>Dictado no está instalado en este equipo</source>
         <translation>Dictation isn’t installed on this computer</translation>
+    </message>
+    <message>
+        <source>Idioma</source>
+        <translation>Language</translation>
     </message>
     <message>
         <source>Preparando el idioma…</source>
@@ -12460,6 +12365,10 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <translation>Downloading language…</translation>
     </message>
     <message>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
         <source>Micrófono</source>
         <translation>Microphone</translation>
     </message>
@@ -12468,8 +12377,16 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <translation>Start by pressing Control twice</translation>
     </message>
     <message>
+        <source>Puntuación automática</source>
+        <translation>Auto-punctuation</translation>
+    </message>
+    <message>
         <source>Descargado</source>
         <translation>Downloaded</translation>
+    </message>
+    <message>
+        <source>Eliminar</source>
+        <translation>Delete</translation>
     </message>
     <message>
         <source>No se ha podido descargar. Comprueba la conexión.</source>
@@ -12491,192 +12408,32 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <source>Signos que puedes decir</source>
         <translation>Marks you can say</translation>
     </message>
+</context>
+<context>
+    <name>SettingsLanguage</name>
     <message>
-        <source>Tiempo de uso</source>
-        <translation>Screen Time</translation>
-    </message>
-    <message>
-        <source>Actividad</source>
-        <translation>Activity</translation>
-    </message>
-    <message>
-        <source>Tiempo de inactividad</source>
-        <translation>Downtime</translation>
+        <source>Idioma</source>
+        <translation>Language</translation>
     </message>
     <message>
-        <source>Límites de uso</source>
-        <translation>App Limits</translation>
+        <source>Primer día de la semana</source>
+        <translation>First Day of Week</translation>
     </message>
     <message>
-        <source>Siempre permitidas</source>
-        <translation>Always Allowed</translation>
+        <source>Formato de fecha</source>
+        <translation>Date Format</translation>
     </message>
     <message>
-        <source>Informe semanal</source>
-        <translation>Weekly report</translation>
+        <source>Formato de número</source>
+        <translation>Number Format</translation>
     </message>
     <message>
-        <source>Código de Tiempo de uso</source>
-        <translation>Screen Time code</translation>
+        <source>El idioma se aplica al volver a iniciar sesión.</source>
+        <translation>The language is applied the next time you log in.</translation>
     </message>
-    <message>
-        <source>Uso de las apps</source>
-        <translation>App usage</translation>
-    </message>
-    <message>
-        <source>Avisos recibidos</source>
-        <translation>Notifications received</translation>
-    </message>
-    <message>
-        <source>Limitar una app</source>
-        <translation>Limit an app</translation>
-    </message>
-    <message>
-        <source>Hora de descansar</source>
-        <translation>Time to rest</translation>
-    </message>
-    <message>
-        <source>Apps siempre permitidas</source>
-        <translation>Always Allowed Apps</translation>
-    </message>
-    <message>
-        <source>%1 % respecto a la semana anterior</source>
-        <translation>%1% from last week</translation>
-    </message>
-    <message>
-        <source>Mira cuánto usas cada app y ponte límites. Todo se queda en este equipo: nada sale a internet.</source>
-        <translation>See how much you use each app and set limits. Everything stays on this computer: nothing goes to the internet.</translation>
-    </message>
-    <message>
-        <source>Activar Tiempo de uso</source>
-        <translation>Turn On Screen Time</translation>
-    </message>
-    <message>
-        <source>Media diaria</source>
-        <translation>Daily Average</translation>
-    </message>
-    <message>
-        <source>Hoy: %1</source>
-        <translation>Today: %1</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n límite(s)</source>
-        <translation>
-            <numerusform>%n limit</numerusform>
-            <numerusform>%n limits</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Ninguno</source>
-        <translation>None</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n app(s)</source>
-        <translation>
-            <numerusform>%n app</numerusform>
-            <numerusform>%n apps</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Poner un código…</source>
-        <translation>Set a Code…</translation>
-    </message>
-    <message>
-        <source>Los lunes llega un aviso con la media de la semana anterior. El código evita saltarse los límites o cambiarlos sin querer.</source>
-        <translation>Every Monday you get a notification with last week's average. The code prevents skipping or changing limits by accident.</translation>
-    </message>
-    <message>
-        <source>¿Borrar todo lo apuntado?</source>
-        <translation>Delete everything recorded?</translation>
-    </message>
-    <message>
-        <source>Borrar</source>
-        <translation>Clear</translation>
-    </message>
-    <message>
-        <source>Borrar el historial…</source>
-        <translation>Clear History…</translation>
-    </message>
-    <message>
-        <source>Desactivar Tiempo de uso</source>
-        <translation>Turn Off Screen Time</translation>
-    </message>
-    <message>
-        <source>Hoy</source>
-        <translation>Today</translation>
-    </message>
-    <message>
-        <source>Ayer</source>
-        <translation>Yesterday</translation>
-    </message>
-    <message>
-        <source>Esta semana</source>
-        <translation>This Week</translation>
-    </message>
-    <message>
-        <source>Uso</source>
-        <translation>Usage</translation>
-    </message>
-    <message>
-        <source>Consultas</source>
-        <translation>Pickups</translation>
-    </message>
-    <message>
-        <source>Semana</source>
-        <translation>Week</translation>
-    </message>
-    <message>
-        <source>Día</source>
-        <translation>Day</translation>
-    </message>
-    <message>
-        <source>al día</source>
-        <translation>a day</translation>
-    </message>
-    <message>
-        <source>Otras</source>
-        <translation>Other</translation>
-    </message>
-    <message>
-        <source>Apps más usadas</source>
-        <translation>Most Used Apps</translation>
-    </message>
-    <message>
-        <source>Apps que más avisan</source>
-        <translation>Apps That Notify Most</translation>
-    </message>
-    <message>
-        <source>Lo primero que abres al volver al equipo</source>
-        <translation>First App Used After Pickup</translation>
-    </message>
-    <message>
-        <source>Cambiar su límite</source>
-        <translation>Change its limit</translation>
-    </message>
-    <message>
-        <source>Ponerle un límite</source>
-        <translation>Set a limit</translation>
-    </message>
-    <message>
-        <source>Ver menos</source>
-        <translation>Show Less</translation>
-    </message>
-    <message>
-        <source>Ver todas</source>
-        <translation>Show All</translation>
-    </message>
-    <message>
-        <source>Todavía no hay nada</source>
-        <translation>Nothing Yet</translation>
-    </message>
-    <message>
-        <source>Tiempo de uso está desactivado</source>
-        <translation>Screen Time Is Off</translation>
-    </message>
-    <message>
-        <source>Aquí aparecerá lo que uses en este equipo.</source>
-        <translation>What you use on this computer will appear here.</translation>
-    </message>
+</context>
+<context>
+    <name>SettingsLimits</name>
     <message>
         <source> y </source>
         <translation> and </translation>
@@ -12713,37 +12470,617 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <source>Los límites funcionan con Tiempo de uso activado.</source>
         <translation>Limits work when Screen Time is turned on.</translation>
     </message>
+</context>
+<context>
+    <name>SettingsLogin</name>
     <message>
-        <source>Un rato para dejar el equipo. Solo funcionan las apps que hayas permitido; cinco minutos antes llega un aviso.</source>
-        <translation>Time away from the computer. Only the apps you allow will work; you get a notification five minutes before.</translation>
+        <source>Se usará «%1» la próxima vez que inicies sesión.</source>
+        <translation>“%1” will be used the next time you log in.</translation>
     </message>
     <message>
-        <source>Días</source>
-        <translation>Days</translation>
+        <source>BC OS o tus Dotfiles (bspwm). También se elige en la pantalla de inicio de sesión.</source>
+        <translation>BC OS or your Dotfiles (bspwm). You can also choose it on the login screen.</translation>
     </message>
     <message>
-        <source>Termina a la mañana siguiente. El día elegido es el que empieza.</source>
-        <translation>Ends the next morning. The chosen day is the one it starts on.</translation>
+        <source>Asistente de bienvenida</source>
+        <translation>Welcome Assistant</translation>
     </message>
     <message>
-        <source>Empieza y termina el mismo día.</source>
-        <translation>Starts and ends on the same day.</translation>
+        <source>Abrir…</source>
+        <translation>Open…</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsMenuBar</name>
+    <message>
+        <source>Mostrar Spotlight</source>
+        <translation>Show Spotlight</translation>
     </message>
     <message>
-        <source>Estas apps funcionan siempre: ni el tiempo de inactividad ni los límites las paran. Ajustes también se puede abrir siempre.</source>
-        <translation>These apps always work: neither downtime nor limits stop them. Settings can always be opened too.</translation>
+        <source>Mostrar la fuente de entrada</source>
+        <translation>Show Input Source</translation>
     </message>
     <message>
-        <source>Elegir apps…</source>
-        <translation>Choose Apps…</translation>
+        <source>Mostrar el porcentaje de la batería</source>
+        <translation>Show Battery Percentage</translation>
     </message>
     <message>
-        <source>%1 %</source>
-        <translation>%1 %</translation>
+        <source>Reloj</source>
+        <translation>Clock</translation>
     </message>
     <message>
-        <source>Según el ratón o el trackpad</source>
-        <translation>Based on mouse or trackpad</translation>
+        <source>Formato de 24 horas</source>
+        <translation>24-hour Time</translation>
+    </message>
+    <message>
+        <source>Los módulos del Centro de control se eligen dentro de él, con «Editar controles».</source>
+        <translation>Control Center modules are chosen inside it, with “Edit Controls”.</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsNearby</name>
+    <message>
+        <source>Manda archivos a equipos de tu misma red, cifrados y sin pasar por internet.</source>
+        <translation>Send files to computers on your own network, encrypted and without going through the internet.</translation>
+    </message>
+    <message>
+        <source>Recibir de equipos de la red local</source>
+        <translation>Receive from computers on the local network</translation>
+    </message>
+    <message>
+        <source>Nombre de este equipo</source>
+        <translation>Name of This Computer</translation>
+    </message>
+    <message>
+        <source>El del sistema</source>
+        <translation>The system’s name</translation>
+    </message>
+    <message>
+        <source>Siempre se pregunta antes de recibir y los archivos van a Descargas. Para enviar: en Archivos, Compartir ▸ Enviar a un equipo cercano. Con iPhone, Android, Windows y macOS funciona mediante la app gratuita LocalSend, abierta en los dos lados.</source>
+        <translation>You’re always asked before receiving, and files go to Downloads. To send: in Files, Share ▸ Send to a Nearby Device. It works with iPhone, Android, Windows and macOS through the free LocalSend app, open on both sides.</translation>
+    </message>
+    <message>
+        <source>Acceso remoto</source>
+        <translation>Remote Access</translation>
+    </message>
+    <message>
+        <source>Inicio de sesión remoto (SSH)</source>
+        <translation>Remote Login (SSH)</translation>
+    </message>
+    <message>
+        <source>Para entrar desde otro equipo</source>
+        <translation>To log in from another computer</translation>
+    </message>
+    <message>
+        <source>Permite entrar en este equipo con un terminal desde otro. Usa una contraseña segura antes de activarlo.</source>
+        <translation>Lets you access this computer with a terminal from another one. Use a strong password before turning it on.</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsNetwork</name>
+    <message>
+        <source>Estado</source>
+        <translation>Status</translation>
+    </message>
+    <message>
+        <source>Conectado</source>
+        <translation>Connected</translation>
+    </message>
+    <message>
+        <source>Sin conexión</source>
+        <translation>Not connected</translation>
+    </message>
+    <message>
+        <source>Conexión</source>
+        <translation>Connection</translation>
+    </message>
+    <message>
+        <source>Tipo</source>
+        <translation>Type</translation>
+    </message>
+    <message>
+        <source>Ethernet</source>
+        <translation>Ethernet</translation>
+    </message>
+    <message>
+        <source>Wi-Fi</source>
+        <translation>Wi-Fi</translation>
+    </message>
+    <message>
+        <source>Intensidad de señal</source>
+        <translation>Signal strength</translation>
+    </message>
+    <message>
+        <source>Copiado</source>
+        <translation>Copied</translation>
+    </message>
+    <message>
+        <source>Activado</source>
+        <translation>On</translation>
+    </message>
+    <message>
+        <source>Desactivado</source>
+        <translation>Off</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsNotifications</name>
+    <message>
+        <source>No molestar</source>
+        <translation>Do Not Disturb</translation>
+    </message>
+    <message>
+        <source>Con «No molestar» las notificaciones se guardan en el Centro de notificaciones sin mostrarse. Ábrelo pulsando la fecha y la hora.</source>
+        <translation>With “Do Not Disturb”, notifications are kept in Notification Center without being shown. Open it by clicking the date and time.</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsPerformance</name>
+    <message>
+        <source>Este equipo es</source>
+        <translation>This computer is</translation>
+    </message>
+    <message>
+        <source>Máquina virtual</source>
+        <translation>Virtual Machine</translation>
+    </message>
+    <message>
+        <source>Equipo físico</source>
+        <translation>Physical Computer</translation>
+    </message>
+    <message>
+        <source>Motor gráfico</source>
+        <translation>Graphics Engine</translation>
+    </message>
+    <message>
+        <source>Automático</source>
+        <translation>Automatic</translation>
+    </message>
+    <message>
+        <source>Hyprland</source>
+        <translation>Hyprland</translation>
+    </message>
+    <message>
+        <source>sway</source>
+        <translation>sway</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation>Terminal</translation>
+    </message>
+    <message>
+        <source>Automática</source>
+        <translation>Automatic</translation>
+    </message>
+    <message>
+        <source>Terminal de BC</source>
+        <translation>BC Terminal</translation>
+    </message>
+    <message>
+        <source>Esquinas redondeadas en todas las ventanas</source>
+        <translation>Rounded corners on all windows</translation>
+    </message>
+    <message>
+        <source>Detectado: máquina virtual (dibujo por software, ligero). </source>
+        <translation>Detected: virtual machine (light software rendering). </translation>
+    </message>
+    <message>
+        <source>Detectado: equipo físico con GPU (desenfoque, sombras y esquinas por GPU). </source>
+        <translation>Detected: physical computer with GPU (blur, shadows and corners on the GPU). </translation>
+    </message>
+    <message>
+        <source>Detectado: equipo físico sin GPU utilizable. </source>
+        <translation>Detected: physical computer without a usable GPU. </translation>
+    </message>
+    <message>
+        <source>Hyprland necesita aceleración 3D: si no está activa, se entrará con sway. </source>
+        <translation>Hyprland needs 3D acceleration: if it is off, sway will be used instead. </translation>
+    </message>
+    <message>
+        <source>Los cambios se aplican al volver a iniciar sesión.</source>
+        <translation>Changes are applied the next time you log in.</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsPrinters</name>
+    <message>
+        <source>El servicio de impresión no está en marcha. Actualiza el sistema con «sudo bc-actualizar» y reinicia.</source>
+        <translation>The printing service is not running. Update the system with “sudo bc-actualizar” and restart.</translation>
+    </message>
+    <message>
+        <source>Impresoras</source>
+        <translation>Printers</translation>
+    </message>
+    <message>
+        <source>No hay impresoras</source>
+        <translation>No Printers</translation>
+    </message>
+    <message>
+        <source>Las de tu red y las USB se añaden con un clic.</source>
+        <translation>Network and USB printers are added with one click.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n documento(s) en cola</source>
+        <translation>
+            <numerusform>%n document in queue</numerusform>
+            <numerusform>%n documents in queue</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Predeterminada</source>
+        <translation>Default</translation>
+    </message>
+    <message>
+        <source>Modelo</source>
+        <translation>Model</translation>
+    </message>
+    <message>
+        <source>Nivel de tinta</source>
+        <translation>Ink level</translation>
+    </message>
+    <message>
+        <source>Documento</source>
+        <translation>Document</translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>¿Eliminar esta impresora?</source>
+        <translation>Remove this printer?</translation>
+    </message>
+    <message>
+        <source>Usar como predeterminada</source>
+        <translation>Use as Default</translation>
+    </message>
+    <message>
+        <source>Página de prueba</source>
+        <translation>Test Page</translation>
+    </message>
+    <message>
+        <source>Reanudar</source>
+        <translation>Resume</translation>
+    </message>
+    <message>
+        <source>Pausar</source>
+        <translation>Pause</translation>
+    </message>
+    <message>
+        <source>Eliminar…</source>
+        <translation>Remove…</translation>
+    </message>
+    <message>
+        <source>Eliminar</source>
+        <translation>Delete</translation>
+    </message>
+    <message>
+        <source>Añadir impresora…</source>
+        <translation>Add Printer…</translation>
+    </message>
+    <message>
+        <source>Impresoras cercanas</source>
+        <translation>Nearby printers</translation>
+    </message>
+    <message>
+        <source>USB</source>
+        <translation>USB</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>Network</translation>
+    </message>
+    <message>
+        <source>Añadir</source>
+        <translation>Add</translation>
+    </message>
+    <message>
+        <source>Buscando impresoras…</source>
+        <translation>Looking for printers…</translation>
+    </message>
+    <message>
+        <source>No se ha encontrado ninguna</source>
+        <translation>None found</translation>
+    </message>
+    <message>
+        <source>Buscar otra vez</source>
+        <translation>Search Again</translation>
+    </message>
+    <message>
+        <source>Dirección IP o nombre</source>
+        <translation>IP address or name</translation>
+    </message>
+    <message>
+        <source>Con Ctrl+P se imprime desde Archivos, Vista previa y Notas. Casi todas las impresoras de los últimos diez años funcionan sin instalar nada.</source>
+        <translation>Press Ctrl+P to print from Files, Preview and Notes. Almost every printer from the last ten years works without installing anything.</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsSnapshots</name>
+    <message>
+        <source>Todavía no hay instantáneas</source>
+        <translation>There are no snapshots yet</translation>
+    </message>
+    <message>
+        <source>%1 paquetes</source>
+        <translation>%1 packages</translation>
+    </message>
+    <message>
+        <source>Restaurar</source>
+        <translation>Restore</translation>
+    </message>
+    <message>
+        <source>Se guarda una antes de cada actualización o instalación. Restaurar vuelve a las versiones de entonces.</source>
+        <translation>One is saved before every update or installation. Restoring goes back to the versions from that moment.</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsSound</name>
+    <message>
+        <source>Efectos de sonido</source>
+        <translation>Sound Effects</translation>
+    </message>
+    <message>
+        <source>Reproducir efectos de sonido de la interfaz</source>
+        <translation>Play user interface sound effects</translation>
+    </message>
+    <message>
+        <source>Salida</source>
+        <translation>Output</translation>
+    </message>
+    <message>
+        <source>No se detecta ningún dispositivo de audio (PipeWire).</source>
+        <translation>No audio device detected (PipeWire).</translation>
+    </message>
+    <message>
+        <source>No hay salidas de audio</source>
+        <translation>No audio outputs</translation>
+    </message>
+    <message>
+        <source>Volumen de salida</source>
+        <translation>Output volume</translation>
+    </message>
+    <message>
+        <source>Silenciar</source>
+        <translation>Mute</translation>
+    </message>
+    <message>
+        <source>Volumen de las apps</source>
+        <translation>App volume</translation>
+    </message>
+    <message>
+        <source>Activar el sonido de %1</source>
+        <translation>Unmute %1</translation>
+    </message>
+    <message>
+        <source>Silenciar %1</source>
+        <translation>Mute %1</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsStorage</name>
+    <message>
+        <source>Documentos</source>
+        <translation>Documents</translation>
+    </message>
+    <message>
+        <source>Descargas</source>
+        <translation>Downloads</translation>
+    </message>
+    <message>
+        <source>Imágenes</source>
+        <translation>Pictures</translation>
+    </message>
+    <message>
+        <source>Música</source>
+        <translation>Music</translation>
+    </message>
+    <message>
+        <source>Vídeos</source>
+        <translation>Videos</translation>
+    </message>
+    <message>
+        <source>Papelera</source>
+        <translation>Trash</translation>
+    </message>
+    <message>
+        <source>Paquetes descargados</source>
+        <translation>Downloaded Packages</translation>
+    </message>
+    <message>
+        <source>BC OS, apps y otros datos</source>
+        <translation>BC OS, Apps and Other Data</translation>
+    </message>
+    <message>
+        <source>Disco de arranque</source>
+        <translation>Startup Disk</translation>
+    </message>
+    <message>
+        <source>%1 usados de %2</source>
+        <translation>%1 of %2 used</translation>
+    </message>
+    <message>
+        <source>Calculando…</source>
+        <translation>Calculating…</translation>
+    </message>
+    <message>
+        <source>%1 disponibles</source>
+        <translation>%1 available</translation>
+    </message>
+    <message>
+        <source>¿Seguro?</source>
+        <translation>Are you sure?</translation>
+    </message>
+    <message>
+        <source>Vaciar</source>
+        <translation>Empty</translation>
+    </message>
+    <message>
+        <source>Limpiar</source>
+        <translation>Clean Up</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsUpdate</name>
+    <message>
+        <source>BC OS</source>
+        <translation>BC OS</translation>
+    </message>
+    <message>
+        <source>Versión %1</source>
+        <translation>Version %1</translation>
+    </message>
+    <message>
+        <source>Reinicia para terminar de aplicar la actualización</source>
+        <translation>Restart to finish applying the update</translation>
+    </message>
+    <message>
+        <source>Reiniciar</source>
+        <translation>Restart</translation>
+    </message>
+    <message>
+        <source>Buscando actualizaciones…</source>
+        <translation>Checking for updates…</translation>
+    </message>
+    <message>
+        <source>BC OS está al día</source>
+        <translation>BC OS is up to date</translation>
+    </message>
+    <message>
+        <source>%1 actualizaciones disponibles</source>
+        <translation>%1 updates available</translation>
+    </message>
+    <message>
+        <source>No se pudo comprobar (¿sin conexión?)</source>
+        <translation>Couldn’t check (no connection?)</translation>
+    </message>
+    <message>
+        <source>Actualizaciones de software</source>
+        <translation>Software Updates</translation>
+    </message>
+    <message>
+        <source>Actualizar ahora</source>
+        <translation>Update Now</translation>
+    </message>
+    <message>
+        <source>Buscar actualizaciones</source>
+        <translation>Check for Updates</translation>
+    </message>
+    <message>
+        <source>y %1 más</source>
+        <translation>and %1 more</translation>
+    </message>
+    <message>
+        <source>Novedades de esta versión</source>
+        <translation>What’s new in this version</translation>
+    </message>
+    <message>
+        <source>Ver…</source>
+        <translation>View…</translation>
+    </message>
+    <message>
+        <source>Las actualizaciones llegan firmadas desde el repositorio de BC OS: escritorio, apps, ajustes y sistema. Al terminar, reinicia el ordenador para que se aplique todo.</source>
+        <translation>Updates come signed from the BC OS repository: desktop, apps, settings and system. When they finish, restart the computer so that everything is applied.</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsUsage</name>
+    <message>
+        <source>Mira cuánto usas cada app y ponte límites. Todo se queda en este equipo: nada sale a internet.</source>
+        <translation>See how much you use each app and set limits. Everything stays on this computer: nothing goes to the internet.</translation>
+    </message>
+    <message>
+        <source>Activar Tiempo de uso</source>
+        <translation>Turn On Screen Time</translation>
+    </message>
+    <message>
+        <source>Media diaria</source>
+        <translation>Daily Average</translation>
+    </message>
+    <message>
+        <source>Hoy: %1</source>
+        <translation>Today: %1</translation>
+    </message>
+    <message>
+        <source>Desactivado</source>
+        <translation>Off</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n límite(s)</source>
+        <translation>
+            <numerusform>%n limit</numerusform>
+            <numerusform>%n limits</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Ninguno</source>
+        <translation>None</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n app(s)</source>
+        <translation>
+            <numerusform>%n app</numerusform>
+            <numerusform>%n apps</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Informe semanal</source>
+        <translation>Weekly report</translation>
+    </message>
+    <message>
+        <source>Código de Tiempo de uso</source>
+        <translation>Screen Time code</translation>
+    </message>
+    <message>
+        <source>Quitar</source>
+        <translation>Remove</translation>
+    </message>
+    <message>
+        <source>Cambiar…</source>
+        <translation>Change…</translation>
+    </message>
+    <message>
+        <source>Poner un código…</source>
+        <translation>Set a Code…</translation>
+    </message>
+    <message>
+        <source>Los lunes llega un aviso con la media de la semana anterior. El código evita saltarse los límites o cambiarlos sin querer.</source>
+        <translation>Every Monday you get a notification with last week's average. The code prevents skipping or changing limits by accident.</translation>
+    </message>
+    <message>
+        <source>¿Borrar todo lo apuntado?</source>
+        <translation>Delete everything recorded?</translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Borrar</source>
+        <translation>Clear</translation>
+    </message>
+    <message>
+        <source>Borrar el historial…</source>
+        <translation>Clear History…</translation>
+    </message>
+    <message>
+        <source>Desactivar Tiempo de uso</source>
+        <translation>Turn Off Screen Time</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsUsers</name>
+    <message>
+        <source>Quitar foto</source>
+        <translation>Remove photo</translation>
+    </message>
+    <message>
+        <source>Cambiar foto…</source>
+        <translation>Change photo…</translation>
+    </message>
+    <message>
+        <source>Elige tu foto</source>
+        <translation>Choose your photo</translation>
     </message>
     <message>
         <source>Administrador</source>
@@ -12754,40 +13091,149 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <translation>Standard</translation>
     </message>
     <message>
-        <source>%1 · %2 hilos</source>
-        <translation>%1 · %2 threads</translation>
+        <source>Pista de la contraseña</source>
+        <translation>Password Hint</translation>
     </message>
     <message>
-        <source>«%1» está cifrado</source>
-        <translation>“%1” is encrypted</translation>
+        <source>Sin pista</source>
+        <translation>No hint</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsVpn</name>
+    <message>
+        <source>Conéctate a la red del trabajo o navega con un proveedor de VPN. Solo hace falta el archivo que te den: .conf (WireGuard) u .ovpn (OpenVPN).</source>
+        <translation>Connect to your work network or browse with a VPN provider. All you need is the file they give you: .conf (WireGuard) or .ovpn (OpenVPN).</translation>
     </message>
     <message>
-        <source>No es esa. Prueba otra vez.</source>
-        <translation>That’s not it. Try again.</translation>
+        <source>Conectando…</source>
+        <translation>Connecting…</translation>
     </message>
     <message>
-        <source>Abrir</source>
-        <translation>Open</translation>
+        <source>Conectado</source>
+        <translation>Connected</translation>
     </message>
     <message>
-        <source>Cifrar las copias</source>
-        <translation>Encrypt backups</translation>
+        <source>Sin conexión</source>
+        <translation>Not connected</translation>
     </message>
     <message>
-        <source>Ocho letras o más</source>
-        <translation>Eight characters or more</translation>
+        <source>No conectar al iniciar sesión</source>
+        <translation>Don't connect at login</translation>
     </message>
     <message>
-        <source>Repítela</source>
-        <translation>Repeat it</translation>
+        <source>Conectar al iniciar sesión</source>
+        <translation>Connect at login</translation>
     </message>
     <message>
-        <source>Las dos contraseñas no son iguales.</source>
-        <translation>The two passwords don’t match.</translation>
+        <source>Usuario y contraseña…</source>
+        <translation>User name and password…</translation>
     </message>
     <message>
-        <source>Sin ella nadie podrá abrir las copias, tampoco tú: guárdala bien. En este equipo se queda en el llavero y no hay que volver a escribirla.</source>
-        <translation>Without it nobody can open the backups, not even you: keep it safe. On this computer it stays in the keychain, so you won’t need to type it again.</translation>
+        <source>Eliminar…</source>
+        <translation>Remove…</translation>
+    </message>
+    <message>
+        <source>¿Eliminar «%1»?</source>
+        <translation>Delete “%1”?</translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Eliminar</source>
+        <translation>Delete</translation>
+    </message>
+    <message>
+        <source>Entrar en «%1»</source>
+        <translation>Sign in to “%1”</translation>
+    </message>
+    <message>
+        <source>Usuario</source>
+        <translation>User</translation>
+    </message>
+    <message>
+        <source>Contraseña</source>
+        <translation>Password</translation>
+    </message>
+    <message>
+        <source>Conectar</source>
+        <translation>Connect</translation>
+    </message>
+    <message>
+        <source>Añadir con un archivo…</source>
+        <translation>Add from file…</translation>
+    </message>
+    <message>
+        <source>Archivo de la VPN</source>
+        <translation>VPN file</translation>
+    </message>
+    <message>
+        <source>Mientras está conectada, aparece un símbolo en la barra de menús. Las contraseñas se guardan en el equipo y solo las lee el sistema.</source>
+        <translation>While connected, a symbol appears in the menu bar. Passwords are stored on this computer and only the system can read them.</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsWallpaper</name>
+    <message>
+        <source>Liquid Glass</source>
+        <translation>Liquid Glass</translation>
+    </message>
+    <message>
+        <source>Invierno 2026</source>
+        <translation>Winter 2026</translation>
+    </message>
+    <message>
+        <source>Más fondos</source>
+        <translation>More Wallpapers</translation>
+    </message>
+    <message>
+        <source>Salvapantallas</source>
+        <translation>Screen Saver</translation>
+    </message>
+    <message>
+        <source>Iniciar el salvapantallas tras</source>
+        <translation>Start Screen Saver After</translation>
+    </message>
+    <message>
+        <source>Fondo en movimiento en el salvapantallas y la pantalla de bloqueo</source>
+        <translation>Moving wallpaper in the screen saver and lock screen</translation>
+    </message>
+    <message>
+        <source>El salvapantallas muestra tu fondo de pantalla acercándose despacio, con la hora. Se quita al mover el ratón o pulsar una tecla. El movimiento necesita aceleración gráfica.</source>
+        <translation>The screen saver slowly zooms into your wallpaper, with the time. Move the mouse or press a key to dismiss it. The motion needs graphics acceleration.</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsWifi</name>
+    <message>
+        <source>Wi-Fi</source>
+        <translation>Wi-Fi</translation>
+    </message>
+    <message>
+        <source>Este equipo no tiene adaptador Wi-Fi.</source>
+        <translation>This computer has no Wi-Fi adapter.</translation>
+    </message>
+    <message>
+        <source>Redes conocidas y cercanas</source>
+        <translation>Known and Nearby Networks</translation>
+    </message>
+    <message>
+        <source>Conectado</source>
+        <translation>Connected</translation>
+    </message>
+    <message>
+        <source>Buscando redes…</source>
+        <translation>Looking for networks…</translation>
+    </message>
+    <message>
+        <source>No se encontraron redes</source>
+        <translation>No networks found</translation>
+    </message>
+    <message>
+        <source>Contraseña de «%1»</source>
+        <translation>Password for “%1”</translation>
     </message>
 </context>
 <context>

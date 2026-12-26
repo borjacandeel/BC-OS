@@ -593,7 +593,7 @@ AppWindow {
         Row { id: hudR; anchors.centerIn: parent; spacing: 8; Icon { anchors.verticalCenter: parent.verticalCenter; name: "object-select-symbolic"; size: 14; color: "white" } T { anchors.verticalCenter: parent.verticalCenter; text: hud.text; color: "white"; font.weight: Font.Medium } }
     }
     QrSheet { id: qrBox; anchors.fill: parent; topInset: win.titlebarHeight }
-    AccountSheet { id: adder; anchors.fill: parent; topInset: win.titlebarHeight; people: true }
+    AccountLater { id: adder; anchors.fill: parent; topInset: win.titlebarHeight; people: true }
     NameSheet { id: namer; anchors.fill: parent; topInset: win.titlebarHeight }
 
     Item {

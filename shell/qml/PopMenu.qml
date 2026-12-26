@@ -15,18 +15,19 @@ Item {
     parent: Window.window ? Window.window.contentItem : null
     anchors.fill: parent; z: 900
     visible: menu.opacity > 0.01
-    function open(p, items, f, right) { cb = f; menu.items = items; alignRight = right === true; anchor = p; up = true; menu.forceActiveFocus() }
+    function open(p, items, f, right) { cb = f; menu.active = true; menu.item.items = items; alignRight = right === true; anchor = p; up = true; menu.item.forceActiveFocus() }
     function drop(src, items, f, right) { open(src.mapToItem(pm, right ? src.width : 0, src.height + 5), items, f, right) }
     function at(src, x, y, items, f) { open(src.mapToItem(pm, x, y), items, f, false) }
-    function close() { up = false; menu.openSub = -1 }
+    function close() { up = false; if (menu.item) menu.item.openSub = -1 }
     MouseArea { anchors.fill: parent; enabled: pm.up; acceptedButtons: Qt.AllButtons; onPressed: pm.close(); onWheel: (w) => w.accepted = true }
-    MenuPopup {
-        id: menu; solid: true
+    // El menú se carga la primera vez que se abre: abrir la app no paga por él
+    Loader {
+        id: menu; active: false; source: "MenuPopup.qml"
         opacity: pm.up ? 1 : 0
         Behavior on opacity { id: bh1; NumberAnimation { duration: Theme.d(bh1.targetValue === 1 ? Theme.durMenuOpen : Theme.durMenuClose) } }
         x: Math.max(pm.edge + 6, Math.min(pm.width - pm.edge - 6 - width, pm.anchor.x - (pm.alignRight ? width : 0)))
         y: Math.max(pm.edge + 6, Math.min(pm.height - pm.edge - 6 - height, pm.anchor.y))
-        onActivated: (c) => { const f = pm.cb; pm.close(); if (f) f(c) }
+        onLoaded: { item.solid = true; item.activated.connect(c => { const f = pm.cb; pm.close(); if (f) f(c) }) }
         Keys.onEscapePressed: pm.close()
     }
 }

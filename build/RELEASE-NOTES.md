@@ -4,6 +4,10 @@ Llegan también a los equipos instalados con `sudo bc-actualizar` (después, rei
 
 Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en máquinas virtuales.
 
+**Más rápido**
+- **Las apps se abren un 21 % antes de media** que en la 0.9.33 (Calculadora −33 %, Vista previa −30 %, Ajustes −26 %) y el escritorio entra un 23 % antes. Cada una carga solo lo que enseña y el resto llega al usarlo.
+- Ninguna app vuelve a leer el fondo de pantalla entero para saber su color: se guarda una miniatura.
+
 **Nuevo**
 - **La barra de menús se adapta a cualquier app**: Firefox y los programas GTK y Qt enseñan arriba sus propios menús, con sus atajos. Los que no los publican (Chromium, Electron) tienen unos que funcionan. Se manejan con flechas, letras, Intro y Esc.
 - **Semáforo, esquinas redondas y sombra en las ventanas de cualquier programa**, instales el que instales, con las mismas animaciones que las de BC. Es el modo sin Hyprland (máquinas virtuales y gráficas antiguas); en Hyprland, por ahora, solo las esquinas y la sombra.

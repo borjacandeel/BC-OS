@@ -388,7 +388,7 @@ AppWindow {
     PopMenu { id: ctx }
     Shortcut { sequence: "Ctrl+I"; onActivated: win.act("info") }
     Shortcut { sequence: "Ctrl+P"; onActivated: win.act("print") }
-    PrintSheet { id: printSheet; topInset: win.titlebarHeight }
+    PrintLater { id: printSheet; topInset: win.titlebarHeight }
     Timer { running: AppConfig.demo === "imprimir"; interval: 600; onTriggered: win.act("print") }     // capturas
     Connections { target: AppActions; function onActionInvoked(a) { if (a === "close") win.closeRequested(); else if (a === "print") win.act("print") } }
 }

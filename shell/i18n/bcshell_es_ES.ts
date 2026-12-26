@@ -8087,61 +8087,6 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
 </context>
 <context>
-    <name>NotifIcon</name>
-    <message>
-        <source>Archivos</source>
-        <translation type="unfinished">Archivos</translation>
-    </message>
-    <message>
-        <source>Tienda</source>
-        <translation type="unfinished">Tienda</translation>
-    </message>
-    <message>
-        <source>Reloj</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Calendario</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Recordatorios</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Notas</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Música</source>
-        <translation type="unfinished">Música</translation>
-    </message>
-    <message>
-        <source>Fotos</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Copias de seguridad</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Contraseñas</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Cámara</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Correo</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Contactos</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
     <name>NotificationCard</name>
     <message>
         <source>Actualizaciones</source>
@@ -10656,6 +10601,305 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
 </context>
 <context>
+    <name>SettingsAbout</name>
+    <message>
+        <source>Nombre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Procesador</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · %2 hilos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Memoria</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gráficos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>BC OS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Versión</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Kernel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Almacenamiento</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disco de arranque</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 disponibles de %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Creado por Borja Candel. LIGERO. POTENTE. FLUIDO.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsAccessibility</name>
+    <message>
+        <source>Ajusta lo que se ve y cómo se mueve para que BC OS te resulte más cómodo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Visión</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reducir transparencia</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aumentar contraste</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reducir movimiento</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Puntero</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Negro</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blanco</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rojo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Naranja</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Amarillo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Verde</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Azul</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Morado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rosa</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gris</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tamaño del puntero</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grande</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Color del contorno</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Color del relleno</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Volver al puntero normal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restaurar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Agitar el puntero del ratón para localizarlo</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsAccounts</name>
+    <message>
+        <source>Calendarios</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recordatorios</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contactos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Correo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inactiva</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ahora mismo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>hace %1 min</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>hace %1 h</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tus calendarios, recordatorios, contactos y correo de iCloud, Google, Nextcloud y otros servicios, siempre al día en sus apps. Las contraseñas se guardan cifradas en el llavero.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sincronizar ahora</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir cuenta…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Se sincroniza al cambiar algo, al abrir las apps y cada quince minutos. Sin internet se sigue trabajando igual: los cambios suben cuando vuelve la conexión.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsActivity</name>
+    <message>
+        <source>Hoy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ayer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Esta semana</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Uso</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notificaciones</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Consultas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Semana</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Día</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>al día</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Otras</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apps más usadas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apps que más avisan</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lo primero que abres al volver al equipo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cambiar su límite</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ponerle un límite</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ver menos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ver todas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Todavía no hay nada</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tiempo de uso está desactivado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aquí aparecerá lo que uses en este equipo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsAllowed</name>
+    <message>
+        <source>Estas apps funcionan siempre: ni el tiempo de inactividad ni los límites las paran. Ajustes también se puede abrir siempre.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quitar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Elegir apps…</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>SettingsApp</name>
     <message>
         <source>Sonido</source>
@@ -10670,80 +10914,16 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <translation>Usuarios</translation>
     </message>
     <message>
-        <source>Se usará «%1» la próxima vez que inicies sesión.</source>
-        <translation>Se usará «%1» la próxima vez que inicies sesión.</translation>
-    </message>
-    <message>
         <source>Reducir movimiento</source>
         <translation>Reducir movimiento</translation>
-    </message>
-    <message>
-        <source>Idioma</source>
-        <translation>Idioma</translation>
-    </message>
-    <message>
-        <source>Tema</source>
-        <translation>Tema</translation>
-    </message>
-    <message>
-        <source>Oscuro</source>
-        <translation>Oscuro</translation>
-    </message>
-    <message>
-        <source>Claro</source>
-        <translation>Claro</translation>
     </message>
     <message>
         <source>Fondo de pantalla</source>
         <translation>Fondo de pantalla</translation>
     </message>
     <message>
-        <source>No se detecta ningún dispositivo de audio (PipeWire).</source>
-        <translation>No se detecta ningún dispositivo de audio (PipeWire).</translation>
-    </message>
-    <message>
-        <source>Volumen de salida</source>
-        <translation>Volumen de salida</translation>
-    </message>
-    <message>
-        <source>Silenciar</source>
-        <translation>Silenciar</translation>
-    </message>
-    <message>
-        <source>Estado</source>
-        <translation>Estado</translation>
-    </message>
-    <message>
-        <source>Conectado</source>
-        <translation>Conectado</translation>
-    </message>
-    <message>
-        <source>Sin conexión</source>
-        <translation>Sin conexión</translation>
-    </message>
-    <message>
-        <source>Conexión</source>
-        <translation>Conexión</translation>
-    </message>
-    <message>
-        <source>Tipo</source>
-        <translation>Tipo</translation>
-    </message>
-    <message>
-        <source>Ethernet</source>
-        <translation>Ethernet</translation>
-    </message>
-    <message>
         <source>Wi-Fi</source>
         <translation>Wi-Fi</translation>
-    </message>
-    <message>
-        <source>Intensidad de señal</source>
-        <translation>Intensidad de señal</translation>
-    </message>
-    <message>
-        <source>Fuente de alimentación</source>
-        <translation>Fuente de alimentación</translation>
     </message>
     <message>
         <source>Batería</source>
@@ -11022,927 +11202,7 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <translation type="unfinished">Sin resultados</translation>
     </message>
     <message>
-        <source>Gestiona la configuración y las preferencias generales de BC OS, como las actualizaciones de software, el idioma, la fecha y hora, etc.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Reinicio pendiente</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Automático</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Bienvenido a BC OS</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Azul</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Morado</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Rosa</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Rojo</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Naranja</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Amarillo</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Verde</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Grafito</source>
-        <translation type="unfinished">Grafito</translation>
-    </message>
-    <message>
-        <source>Color</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Multicolor</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Personalizado</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Por omisión</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Traslúcido</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Tintado</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Mostrar barras de desplazamiento</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Al desplazarse</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Siempre</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Ajusta lo que se ve y cómo se mueve para que BC OS te resulte más cómodo.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Visión</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Puntero</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Agitar el puntero del ratón para localizarlo</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Mostrar Spotlight</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Mostrar la fuente de entrada</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Mostrar el porcentaje de la batería</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Reloj</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Los módulos del Centro de control se eligen dentro de él, con «Editar controles».</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Dock</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Tamaño</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Pequeño</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Grande</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Posición en la pantalla</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Izquierda</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Abajo</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Derecha</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Al minimizar, usar</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Efecto escala</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Arrastrar ventanas a los bordes de la pantalla para organizarlas en mosaico</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Ampliación</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Ocultar y mostrar el Dock automáticamente</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Mostrar apps recientes en el Dock</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Restablecer las apps del Dock</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Restablecer</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Mostrar widgets en el escritorio</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Volver a colocar los widgets en su columna</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Colocar</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Otras apps pueden añadir su widget dejando un archivo JSON en ~/.local/share/bc/widgets/.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Arriba a la izquierda</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Arriba a la derecha</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Abajo a la izquierda</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Abajo a la derecha</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Escritorio</source>
-        <translation type="unfinished">Escritorio</translation>
-    </message>
-    <message>
-        <source>Aplicaciones</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Nota rápida</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Bloquear pantalla</source>
-        <translation type="unfinished">Bloquear pantalla</translation>
-    </message>
-    <message>
-        <source>Agrupar ventanas por aplicación</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Ctrl+↑ o F3, o desliza tres dedos hacia arriba. Ctrl+←/→ cambia de escritorio.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Iniciar el salvapantallas tras</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Fondo en movimiento en el salvapantallas y la pantalla de bloqueo</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>El salvapantallas muestra tu fondo de pantalla acercándose despacio, con la hora. Se quita al mover el ratón o pulsar una tecla. El movimiento necesita aceleración gráfica.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Este equipo no tiene adaptador Wi-Fi.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Redes conocidas y cercanas</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Buscando redes…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>No se encontraron redes</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Contraseña de «%1»</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Este equipo no tiene adaptador Bluetooth.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Dispositivos</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Desconectar</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Conectar</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Buscando dispositivos…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>No hay dispositivos</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Pantalla integrada · resolución automática</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Pantalla integrada · %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Esta pantalla usa el framebuffer de la UEFI y su resolución la fija la máquina virtual. En VirtualBox, con la máquina apagada: VBoxManage setextradata &quot;BC OS&quot; VBoxInternal2/EfiGraphicsResolution 1920x1080</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Automática (recomendada)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Como en un MacBook</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>MacBook Air 13″</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>MacBook Pro 14″</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>MacBook Air 15″</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>MacBook Pro 16″</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>parece %1 · %2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Resolución Retina real con la escala de macOS: textos e iconos del mismo tamaño que en el MacBook y nítidos. Sin aceleración 3D pinta muchos más píxeles; si va lento, elige una resolución de la lista de arriba.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Texto e iconos</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Auto</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>«Auto» elige el tamaño según la densidad real de la pantalla (como macOS en una Retina); más grande, más legible; más pequeño, más espacio.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Frecuencia</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Máxima</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>La resolución y la frecuencia elegidas se recuerdan y se aplican en cada inicio. «Automática» usa la nativa del monitor (o el tamaño de la ventana de la máquina virtual); «Máxima», la frecuencia más alta que admita.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Calidad</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Automática</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Ultra</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Alta</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Equilibrada</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Eficiente</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Mínima</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Nivel en uso</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Gráficos</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>«Automática» ajusta los efectos (cristal, desenfoque, sombras, animaciones) al equipo, a la batería y a la temperatura, y baja un nivel si se pierden fotogramas. Sin aceleración 3D no se puede subir por encima de «Eficiente».</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Fuentes de entrada</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Español</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Español (Latinoamérica)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Inglés (EE. UU.)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Inglés (Reino Unido)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Francés</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Alemán</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Italiano</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Portugués</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>La distribución se aplica al momento y se recuerda al iniciar sesión. Atajos: Súper+F1.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Hora y fecha automáticas</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Activado (systemd-timesyncd)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>La barra de menús muestra la fecha y la hora como en macOS («Dom 15 nov 12:19 a.m.»); con 24 horas, «Dom 15 nov 0:19».</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Con «No molestar» las notificaciones se guardan en el Centro de notificaciones sin mostrarse. Ábrelo pulsando la fecha y la hora.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Reproducir efectos de sonido de la interfaz</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Salida</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>No hay salidas de audio</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Corriente eléctrica</source>
-        <translation>Corriente eléctrica</translation>
-    </message>
-    <message>
-        <source>Carga</source>
-        <translation>Carga</translation>
-    </message>
-    <message>
-        <source>Cargando</source>
-        <translation>Cargando</translation>
-    </message>
-    <message>
-        <source>Descargando</source>
-        <translation>Descargando</translation>
-    </message>
-    <message>
-        <source>Brillo de pantalla</source>
-        <translation>Brillo de pantalla</translation>
-    </message>
-    <message>
-        <source>Documentos</source>
-        <translation type="unfinished">Documentos</translation>
-    </message>
-    <message>
-        <source>Descargas</source>
-        <translation type="unfinished">Descargas</translation>
-    </message>
-    <message>
-        <source>Imágenes</source>
-        <translation type="unfinished">Imágenes</translation>
-    </message>
-    <message>
-        <source>Música</source>
-        <translation type="unfinished">Música</translation>
-    </message>
-    <message>
-        <source>Vídeos</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Papelera</source>
-        <translation type="unfinished">Papelera</translation>
-    </message>
-    <message>
-        <source>Paquetes descargados</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>BC OS, apps y otros datos</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>%1 usados de %2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Calculando…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>%1 disponibles</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Primer día de la semana</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Formato de fecha</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Formato de número</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>El idioma se aplica al volver a iniciar sesión.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Kernel</source>
-        <translation>Kernel</translation>
-    </message>
-    <message>
-        <source>Procesador</source>
-        <translation>Procesador</translation>
-    </message>
-    <message>
-        <source>Nunca</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Con batería</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Con el cargador conectado</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Inactividad</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Al apagarse la pantalla, el equipo se bloquea. Los vídeos a pantalla completa y las llamadas evitan que se apague. Al cerrar la tapa del portátil entra en reposo.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Sin pista</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>BC OS</source>
-        <translation type="unfinished">BC OS</translation>
-    </message>
-    <message>
-        <source>Versión %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Reinicia para terminar de aplicar la actualización</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Reiniciar</source>
-        <translation type="unfinished">Reiniciar</translation>
-    </message>
-    <message>
-        <source>Buscando actualizaciones…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>BC OS está al día</source>
-        <translation type="unfinished">BC OS está al día</translation>
-    </message>
-    <message>
-        <source>%1 actualizaciones disponibles</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>No se pudo comprobar (¿sin conexión?)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Actualizaciones de software</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Actualizar ahora</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Buscar actualizaciones</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>y %1 más</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Novedades de esta versión</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Ver…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Las actualizaciones llegan firmadas desde el repositorio de BC OS: escritorio, apps, ajustes y sistema. Al terminar, reinicia el ordenador para que se aplique todo.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>BC OS o tus Dotfiles (bspwm). También se elige en la pantalla de inicio de sesión.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Abrir…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Todavía no hay instantáneas</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>%1 paquetes</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Restaurar</source>
-        <translation type="unfinished">Restaurar</translation>
-    </message>
-    <message>
-        <source>Se guarda una antes de cada actualización o instalación. Restaurar vuelve a las versiones de entonces.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Este equipo es</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Máquina virtual</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Equipo físico</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Hyprland</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>sway</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Terminal de BC</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Esquinas redondeadas en todas las ventanas</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Detectado: máquina virtual (dibujo por software, ligero). </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Detectado: equipo físico con GPU (desenfoque, sombras y esquinas por GPU). </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Detectado: equipo físico sin GPU utilizable. </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Los cambios se aplican al volver a iniciar sesión.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Manda archivos a equipos de tu misma red, cifrados y sin pasar por internet.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Recibir de equipos de la red local</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>El del sistema</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Siempre se pregunta antes de recibir y los archivos van a Descargas. Para enviar: en Archivos, Compartir ▸ Enviar a un equipo cercano. Con iPhone, Android, Windows y macOS funciona mediante la app gratuita LocalSend, abierta en los dos lados.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Autoriza instalaciones y cambios del sistema con el dedo o con tu contraseña.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Huellas</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Eliminar</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Añadir huella</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Este equipo no tiene lector de huellas compatible</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Añadir…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Apoya el dedo en el lector</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Cancelar</source>
-        <translation type="unfinished">Cancelar</translation>
-    </message>
-    <message>
-        <source>Contraseña</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Contraseña de inicio de sesión</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Cambiar…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Pulsa Intro para cerrar.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>La pantalla de bloqueo y el inicio de sesión siguen pidiendo la contraseña.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Nombre</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Memoria</source>
-        <translation>Memoria</translation>
-    </message>
-    <message>
-        <source>Disco de arranque</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>%1 disponibles de %2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Creado por Borja Candel. LIGERO. POTENTE. FLUIDO.</source>
-        <translation>Creado por Borja Candel. LIGERO. POTENTE. FLUIDO.</translation>
-    </message>
-    <message>
-        <source>Invierno 2026</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Más fondos</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Hyprland necesita aceleración 3D: si no está activa, se entrará con sway. </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>¿Seguro?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Vaciar</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Limpiar</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Copiado</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Acceso remoto</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Inicio de sesión remoto (SSH)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Para entrar desde otro equipo</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Permite entrar en este equipo con un terminal desde otro. Usa una contraseña segura antes de activarlo.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Quitar foto</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Cambiar foto…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Elige tu foto</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Estilo de los iconos</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Los iconos toman el color de énfasis.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Turno de noche</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Programar</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Desactivado</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Del atardecer al amanecer</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Horario</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Desde</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Hasta</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Activar ahora</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Temperatura de color</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Menos cálida</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Más cálida</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>El turno de noche pasa los colores de la pantalla a tonos más cálidos cuando oscurece. El atardecer y el amanecer se calculan con la ciudad del widget del Tiempo.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Volumen de las apps</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Activar el sonido de %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Silenciar %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -12002,209 +11262,6 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Negro</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Blanco</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Gris</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Normal</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Color del contorno</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Color del relleno</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Volver al puntero normal</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Activado</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Conéctate a la red del trabajo o navega con un proveedor de VPN. Solo hace falta el archivo que te den: .conf (WireGuard) u .ovpn (OpenVPN).</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Conectando…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>No conectar al iniciar sesión</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Conectar al iniciar sesión</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Usuario y contraseña…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Eliminar…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>¿Eliminar «%1»?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Entrar en «%1»</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Usuario</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Añadir con un archivo…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Archivo de la VPN</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Mientras está conectada, aparece un símbolo en la barra de menús. Las contraseñas se guardan en el equipo y solo las lee el sistema.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Decide qué puede entrar en este equipo desde la red. Lo que tú abres (webs, descargas, juegos) funciona siempre.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Este equipo tiene reglas propias en /etc/nftables.conf: BC OS no las cambia.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Modo oculto (no responde a quien busque equipos en la red)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Permitir conexiones a</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>solo desde tu red</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Impresoras y equipos de la red local</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Quitar</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Añadir puerto</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Añadir</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Los cambios piden la contraseña de administrador. Un rango se escribe con guion: 5000-5010.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>El servicio de impresión no está en marcha. Actualiza el sistema con «sudo bc-actualizar» y reinicia.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>No hay impresoras</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Las de tu red y las USB se añaden con un clic.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n documento(s) en cola</source>
-        <translation>
-            <numerusform>%n documento en cola</numerusform>
-            <numerusform>%n documentos en cola</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Predeterminada</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Modelo</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Documento</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>¿Eliminar esta impresora?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Usar como predeterminada</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Página de prueba</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Reanudar</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Pausar</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Añadir impresora…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Impresoras cercanas</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>USB</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Buscando impresoras…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>No se ha encontrado ninguna</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Buscar otra vez</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Dirección IP o nombre</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Con Ctrl+P se imprime desde Archivos, Vista previa y Notas. Casi todas las impresoras de los últimos diez años funcionan sin instalar nada.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Copias de seguridad</source>
         <translation type="unfinished"></translation>
     </message>
@@ -12225,11 +11282,237 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Sin configurar</source>
+        <source>Cuentas de internet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>iCloud</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Google</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nextcloud</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Suscribirse a un calendario</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir una cuenta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dictado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Escribir con la voz</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Puntuación automática</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tiempo de uso</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Actividad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tiempo de inactividad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Límites de uso</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Siempre permitidas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Informe semanal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Código de Tiempo de uso</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Uso de las apps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Avisos recibidos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Limitar una app</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hora de descansar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apps siempre permitidas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 % respecto a la semana anterior</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nunca</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsAppearance</name>
+    <message>
+        <source>Aspecto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Claro</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Oscuro</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Automático</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Liquid Glass</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buscar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bienvenido a BC OS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tema</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Azul</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Morado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rosa</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rojo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Naranja</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Amarillo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Verde</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grafito</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Multicolor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Personalizado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Color de resaltado del texto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Color de énfasis</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Estilo de los iconos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Por omisión</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tintado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Los iconos toman el color de énfasis.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Estilo de los widgets</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Traslúcido</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mostrar barras de desplazamiento</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Según el ratón o el trackpad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Al desplazarse</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Siempre</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsBackup</name>
+    <message>
         <source>Guarda una copia automática de tus archivos y ajustes en un disco externo. Si borras o cambias algo sin querer, podrás volver a como estaba.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 disponibles de %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -12292,6 +11575,10 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Quitar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Se copia toda la carpeta personal</source>
         <translation type="unfinished"></translation>
     </message>
@@ -12300,11 +11587,19 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Carpetas que no se copian</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>La papelera y los archivos temporales de las apps nunca se copian. Se guardan todas las copias del último día, una al día del último mes y una por semana de lo anterior, hasta que se llene el disco.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Elige un disco</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Abrir…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -12320,11 +11615,51 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>«%1» está cifrado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contraseña</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No es esa. Prueba otra vez.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Abrir</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>¿Borrar todo lo que hay en «%1»?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Se perderán los archivos de este disco (%1) y no se podrán recuperar. Quedará preparado solo para las copias.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cifrar las copias</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ocho letras o más</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Repítela</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Las dos contraseñas no son iguales.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sin ella nadie podrá abrir las copias, tampoco tú: guárdala bien. En este equipo se queda en el llavero y no hay que volver a escribirla.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -12355,76 +11690,646 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <source>Dejar de usar este disco…</source>
         <translation type="unfinished"></translation>
     </message>
+</context>
+<context>
+    <name>SettingsBluetooth</name>
     <message>
-        <source>Cuentas de internet</source>
+        <source>Bluetooth</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>iCloud</source>
+        <source>Este equipo no tiene adaptador Bluetooth.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Google</source>
+        <source>Dispositivos</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Nextcloud</source>
+        <source>Desconectar</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Suscribirse a un calendario</source>
+        <source>Conectar</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Añadir una cuenta</source>
+        <source>Buscando dispositivos…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Calendarios</source>
+        <source>No hay dispositivos</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsDateTime</name>
+    <message>
+        <source>Formato de 24 horas</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Recordatorios</source>
+        <source>Hora y fecha automáticas</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Inactiva</source>
+        <source>Activado (systemd-timesyncd)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>ahora mismo</source>
+        <source>La barra de menús muestra la fecha y la hora como en macOS («Dom 15 nov 12:19 a.m.»); con 24 horas, «Dom 15 nov 0:19».</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsDisplays</name>
+    <message>
+        <source>Pantalla integrada · resolución automática</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>hace %1 min</source>
+        <source>Pantalla integrada · %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>hace %1 h</source>
+        <source>Esta pantalla usa el framebuffer de la UEFI y su resolución la fija la máquina virtual. En VirtualBox, con la máquina apagada: VBoxManage setextradata &quot;BC OS&quot; VBoxInternal2/EfiGraphicsResolution 1920x1080</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Sincronizar ahora</source>
+        <source>Resolución</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Añadir cuenta…</source>
+        <source>Automática (recomendada)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Se sincroniza al cambiar algo, al abrir las apps y cada quince minutos. Sin internet se sigue trabajando igual: los cambios suben cuando vuelve la conexión.</source>
+        <source>Como en un MacBook</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Contactos</source>
+        <source>MacBook Air 13″</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Correo</source>
+        <source>MacBook Pro 14″</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Tus calendarios, recordatorios, contactos y correo de iCloud, Google, Nextcloud y otros servicios, siempre al día en sus apps. Las contraseñas se guardan cifradas en el llavero.</source>
+        <source>MacBook Air 15″</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>MacBook Pro 16″</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>parece %1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Resolución Retina real con la escala de macOS: textos e iconos del mismo tamaño que en el MacBook y nítidos. Sin aceleración 3D pinta muchos más píxeles; si va lento, elige una resolución de la lista de arriba.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tamaño de la interfaz</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Texto e iconos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>«Auto» elige el tamaño según la densidad real de la pantalla (como macOS en una Retina); más grande, más legible; más pequeño, más espacio.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frecuencia de actualización</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frecuencia</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Máxima</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>La resolución y la frecuencia elegidas se recuerdan y se aplican en cada inicio. «Automática» usa la nativa del monitor (o el tamaño de la ventana de la máquina virtual); «Máxima», la frecuencia más alta que admita.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turno de noche</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Programar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Desactivado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Del atardecer al amanecer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Personalizado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Horario</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Desde</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hasta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Activar ahora</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Temperatura de color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Menos cálida</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Más cálida</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>El turno de noche pasa los colores de la pantalla a tonos más cálidos cuando oscurece. El atardecer y el amanecer se calculan con la ciudad del widget del Tiempo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Calidad gráfica</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Calidad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Automática</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ultra</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Alta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Equilibrada</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eficiente</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mínima</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nivel en uso</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gráficos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>«Automática» ajusta los efectos (cristal, desenfoque, sombras, animaciones) al equipo, a la batería y a la temperatura, y baja un nivel si se pierden fotogramas. Sin aceleración 3D no se puede subir por encima de «Eficiente».</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsDock</name>
+    <message>
+        <source>Dock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tamaño</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pequeño</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grande</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Posición en la pantalla</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Izquierda</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Abajo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Derecha</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Al minimizar, usar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Efecto genio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Efecto escala</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Arrastrar ventanas a los bordes de la pantalla para organizarlas en mosaico</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ampliación</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ocultar y mostrar el Dock automáticamente</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mostrar apps recientes en el Dock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restablecer las apps del Dock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restablecer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Widgets</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mostrar widgets en el escritorio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Volver a colocar los widgets en su columna</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Colocar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Otras apps pueden añadir su widget dejando un archivo JSON en ~/.local/share/bc/widgets/.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Esquinas activas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Arriba a la izquierda</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Arriba a la derecha</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Abajo a la izquierda</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Abajo a la derecha</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mission Control</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Escritorio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aplicaciones</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notificaciones</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nota rápida</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bloquear pantalla</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Agrupar ventanas por aplicación</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ctrl+↑ o F3, o desliza tres dedos hacia arriba. Ctrl+←/→ cambia de escritorio.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsDowntime</name>
+    <message>
+        <source>Un rato para dejar el equipo. Solo funcionan las apps que hayas permitido; cinco minutos antes llega un aviso.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tiempo de inactividad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Desde</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hasta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Días</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Los límites funcionan con Tiempo de uso activado.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Termina a la mañana siguiente. El día elegido es el que empieza.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Empieza y termina el mismo día.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsEnergy</name>
+    <message>
+        <source>Fuente de alimentación</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Batería</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Corriente eléctrica</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Carga</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Estado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cargando</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Descargando</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Brillo de pantalla</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Con batería</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apagar la pantalla</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reposo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Con el cargador conectado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inactividad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Al apagarse la pantalla, el equipo se bloquea. Los vídeos a pantalla completa y las llamadas evitan que se apague. Al cerrar la tapa del portátil entra en reposo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsFingerprint</name>
+    <message>
+        <source>Autoriza instalaciones y cambios del sistema con el dedo o con tu contraseña.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Huellas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eliminar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir huella</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Este equipo no tiene lector de huellas compatible</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apoya el dedo en el lector</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contraseña</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contraseña de inicio de sesión</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cambiar…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pulsa Intro para cerrar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>La pantalla de bloqueo y el inicio de sesión siguen pidiendo la contraseña.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsFirewall</name>
+    <message>
+        <source>Decide qué puede entrar en este equipo desde la red. Lo que tú abres (webs, descargas, juegos) funciona siempre.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cortafuegos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Este equipo tiene reglas propias en /etc/nftables.conf: BC OS no las cambia.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bloquear todas las conexiones entrantes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Modo oculto (no responde a quien busque equipos en la red)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Permitir conexiones a</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Envío cercano</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>solo desde tu red</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inicio de sesión remoto (SSH)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Impresoras y equipos de la red local</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Puertos permitidos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quitar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir puerto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Los cambios piden la contraseña de administrador. Un rango se escribe con guion: 5000-5010.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsGeneral</name>
+    <message>
+        <source>Gestiona la configuración y las preferencias generales de BC OS, como las actualizaciones de software, el idioma, la fecha y hora, etc.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reinicio pendiente</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sin configurar</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsKeyboard</name>
+    <message>
+        <source>Fuentes de entrada</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Español</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Español (Latinoamérica)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inglés (EE. UU.)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inglés (Reino Unido)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Francés</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Alemán</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Italiano</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Portugués</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>La distribución se aplica al momento y se recuerda al iniciar sesión. Atajos: Súper+F1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -12436,11 +12341,11 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Puntuación automática</source>
+        <source>Dictado no está instalado en este equipo</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Dictado no está instalado en este equipo</source>
+        <source>Idioma</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -12452,6 +12357,10 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Cancelar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Micrófono</source>
         <translation type="unfinished"></translation>
     </message>
@@ -12460,7 +12369,15 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Puntuación automática</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Descargado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eliminar</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -12483,192 +12400,32 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <source>Signos que puedes decir</source>
         <translation type="unfinished"></translation>
     </message>
+</context>
+<context>
+    <name>SettingsLanguage</name>
     <message>
-        <source>Tiempo de uso</source>
+        <source>Idioma</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Actividad</source>
+        <source>Primer día de la semana</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Tiempo de inactividad</source>
+        <source>Formato de fecha</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Límites de uso</source>
+        <source>Formato de número</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Siempre permitidas</source>
+        <source>El idioma se aplica al volver a iniciar sesión.</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <source>Informe semanal</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Código de Tiempo de uso</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Uso de las apps</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Avisos recibidos</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Limitar una app</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Hora de descansar</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Apps siempre permitidas</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>%1 % respecto a la semana anterior</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Mira cuánto usas cada app y ponte límites. Todo se queda en este equipo: nada sale a internet.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Activar Tiempo de uso</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Media diaria</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Hoy: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n límite(s)</source>
-        <translation>
-            <numerusform>%n límite</numerusform>
-            <numerusform>%n límites</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Ninguno</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n app(s)</source>
-        <translation>
-            <numerusform>%n app</numerusform>
-            <numerusform>%n apps</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Poner un código…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Los lunes llega un aviso con la media de la semana anterior. El código evita saltarse los límites o cambiarlos sin querer.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>¿Borrar todo lo apuntado?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Borrar</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Borrar el historial…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Desactivar Tiempo de uso</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Hoy</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Ayer</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Esta semana</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Uso</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Consultas</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Semana</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Día</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>al día</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Otras</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Apps más usadas</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Apps que más avisan</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Lo primero que abres al volver al equipo</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Cambiar su límite</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Ponerle un límite</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Ver menos</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Ver todas</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Todavía no hay nada</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Tiempo de uso está desactivado</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Aquí aparecerá lo que uses en este equipo.</source>
-        <translation type="unfinished"></translation>
-    </message>
+</context>
+<context>
+    <name>SettingsLimits</name>
     <message>
         <source> y </source>
         <translation type="unfinished"></translation>
@@ -12705,36 +12462,616 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <source>Los límites funcionan con Tiempo de uso activado.</source>
         <translation type="unfinished"></translation>
     </message>
+</context>
+<context>
+    <name>SettingsLogin</name>
     <message>
-        <source>Un rato para dejar el equipo. Solo funcionan las apps que hayas permitido; cinco minutos antes llega un aviso.</source>
+        <source>Se usará «%1» la próxima vez que inicies sesión.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Días</source>
+        <source>BC OS o tus Dotfiles (bspwm). También se elige en la pantalla de inicio de sesión.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Termina a la mañana siguiente. El día elegido es el que empieza.</source>
+        <source>Asistente de bienvenida</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Empieza y termina el mismo día.</source>
+        <source>Abrir…</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsMenuBar</name>
+    <message>
+        <source>Mostrar Spotlight</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Estas apps funcionan siempre: ni el tiempo de inactividad ni los límites las paran. Ajustes también se puede abrir siempre.</source>
+        <source>Mostrar la fuente de entrada</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Elegir apps…</source>
+        <source>Mostrar el porcentaje de la batería</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>%1 %</source>
+        <source>Reloj</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Según el ratón o el trackpad</source>
+        <source>Formato de 24 horas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Los módulos del Centro de control se eligen dentro de él, con «Editar controles».</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsNearby</name>
+    <message>
+        <source>Manda archivos a equipos de tu misma red, cifrados y sin pasar por internet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recibir de equipos de la red local</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nombre de este equipo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>El del sistema</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Siempre se pregunta antes de recibir y los archivos van a Descargas. Para enviar: en Archivos, Compartir ▸ Enviar a un equipo cercano. Con iPhone, Android, Windows y macOS funciona mediante la app gratuita LocalSend, abierta en los dos lados.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Acceso remoto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inicio de sesión remoto (SSH)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Para entrar desde otro equipo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Permite entrar en este equipo con un terminal desde otro. Usa una contraseña segura antes de activarlo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsNetwork</name>
+    <message>
+        <source>Estado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Conectado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sin conexión</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Conexión</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tipo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ethernet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wi-Fi</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Intensidad de señal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copiado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Activado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Desactivado</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsNotifications</name>
+    <message>
+        <source>No molestar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Con «No molestar» las notificaciones se guardan en el Centro de notificaciones sin mostrarse. Ábrelo pulsando la fecha y la hora.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsPerformance</name>
+    <message>
+        <source>Este equipo es</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Máquina virtual</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Equipo físico</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Motor gráfico</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Automático</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hyprland</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>sway</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Automática</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Terminal de BC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Esquinas redondeadas en todas las ventanas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Detectado: máquina virtual (dibujo por software, ligero). </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Detectado: equipo físico con GPU (desenfoque, sombras y esquinas por GPU). </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Detectado: equipo físico sin GPU utilizable. </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hyprland necesita aceleración 3D: si no está activa, se entrará con sway. </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Los cambios se aplican al volver a iniciar sesión.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsPrinters</name>
+    <message>
+        <source>El servicio de impresión no está en marcha. Actualiza el sistema con «sudo bc-actualizar» y reinicia.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Impresoras</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No hay impresoras</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Las de tu red y las USB se añaden con un clic.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n documento(s) en cola</source>
+        <translation>
+            <numerusform>%n documento en cola</numerusform>
+            <numerusform>%n documentos en cola</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Predeterminada</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Modelo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nivel de tinta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Documento</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>¿Eliminar esta impresora?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Usar como predeterminada</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Página de prueba</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reanudar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pausar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eliminar…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eliminar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir impresora…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Impresoras cercanas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>USB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buscando impresoras…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se ha encontrado ninguna</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buscar otra vez</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dirección IP o nombre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Con Ctrl+P se imprime desde Archivos, Vista previa y Notas. Casi todas las impresoras de los últimos diez años funcionan sin instalar nada.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsSnapshots</name>
+    <message>
+        <source>Todavía no hay instantáneas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 paquetes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restaurar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Se guarda una antes de cada actualización o instalación. Restaurar vuelve a las versiones de entonces.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsSound</name>
+    <message>
+        <source>Efectos de sonido</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reproducir efectos de sonido de la interfaz</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Salida</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se detecta ningún dispositivo de audio (PipeWire).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No hay salidas de audio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Volumen de salida</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Silenciar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Volumen de las apps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Activar el sonido de %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Silenciar %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsStorage</name>
+    <message>
+        <source>Documentos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Descargas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Imágenes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Música</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vídeos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Papelera</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Paquetes descargados</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>BC OS, apps y otros datos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disco de arranque</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 usados de %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Calculando…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 disponibles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>¿Seguro?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vaciar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Limpiar</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsUpdate</name>
+    <message>
+        <source>BC OS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Versión %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reinicia para terminar de aplicar la actualización</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reiniciar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buscando actualizaciones…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>BC OS está al día</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 actualizaciones disponibles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se pudo comprobar (¿sin conexión?)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Actualizaciones de software</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Actualizar ahora</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buscar actualizaciones</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>y %1 más</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Novedades de esta versión</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ver…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Las actualizaciones llegan firmadas desde el repositorio de BC OS: escritorio, apps, ajustes y sistema. Al terminar, reinicia el ordenador para que se aplique todo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsUsage</name>
+    <message>
+        <source>Mira cuánto usas cada app y ponte límites. Todo se queda en este equipo: nada sale a internet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Activar Tiempo de uso</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Media diaria</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hoy: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Desactivado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n límite(s)</source>
+        <translation>
+            <numerusform>%n límite</numerusform>
+            <numerusform>%n límites</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Ninguno</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n app(s)</source>
+        <translation>
+            <numerusform>%n app</numerusform>
+            <numerusform>%n apps</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Informe semanal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Código de Tiempo de uso</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quitar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cambiar…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Poner un código…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Los lunes llega un aviso con la media de la semana anterior. El código evita saltarse los límites o cambiarlos sin querer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>¿Borrar todo lo apuntado?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Borrar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Borrar el historial…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Desactivar Tiempo de uso</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsUsers</name>
+    <message>
+        <source>Quitar foto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cambiar foto…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Elige tu foto</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -12746,39 +13083,148 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>%1 · %2 hilos</source>
+        <source>Pista de la contraseña</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>«%1» está cifrado</source>
+        <source>Sin pista</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsVpn</name>
+    <message>
+        <source>Conéctate a la red del trabajo o navega con un proveedor de VPN. Solo hace falta el archivo que te den: .conf (WireGuard) u .ovpn (OpenVPN).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>No es esa. Prueba otra vez.</source>
+        <source>Conectando…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Abrir</source>
+        <source>Conectado</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Cifrar las copias</source>
+        <source>Sin conexión</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Ocho letras o más</source>
+        <source>No conectar al iniciar sesión</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Repítela</source>
+        <source>Conectar al iniciar sesión</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Las dos contraseñas no son iguales.</source>
+        <source>Usuario y contraseña…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Sin ella nadie podrá abrir las copias, tampoco tú: guárdala bien. En este equipo se queda en el llavero y no hay que volver a escribirla.</source>
+        <source>Eliminar…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>¿Eliminar «%1»?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eliminar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Entrar en «%1»</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Usuario</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contraseña</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Conectar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Añadir con un archivo…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Archivo de la VPN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mientras está conectada, aparece un símbolo en la barra de menús. Las contraseñas se guardan en el equipo y solo las lee el sistema.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsWallpaper</name>
+    <message>
+        <source>Liquid Glass</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Invierno 2026</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Más fondos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Salvapantallas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Iniciar el salvapantallas tras</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fondo en movimiento en el salvapantallas y la pantalla de bloqueo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>El salvapantallas muestra tu fondo de pantalla acercándose despacio, con la hora. Se quita al mover el ratón o pulsar una tecla. El movimiento necesita aceleración gráfica.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsWifi</name>
+    <message>
+        <source>Wi-Fi</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Este equipo no tiene adaptador Wi-Fi.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Redes conocidas y cercanas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Conectado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buscando redes…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se encontraron redes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contraseña de «%1»</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

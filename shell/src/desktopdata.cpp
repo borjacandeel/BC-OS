@@ -33,6 +33,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSaveFile>
+#include <QCryptographicHash>
 #include <QFileSystemWatcher>
 #include <QStandardPaths>
 #include <QRegularExpression>
@@ -1200,13 +1201,37 @@ bool QuickTools::setRoundedCorners(bool on) {
     f.write(on ? "si\n" : "no\n");
     return f.commit();
 }
+// Miniatura del fondo (256 px de ancho), lo que hace falta para saber su color y su brillo. Se hace una vez y se guarda en
+// disco: antes cada app leía el fondo entero hasta cuatro veces al abrirse (el 20 % de su arranque)
+static QImage wallThumb(const QString &path) {
+    static QHash<QString, QImage> cache;
+    const QString file = path.isEmpty() ? QStringLiteral(":/BCShell/assets/wallpaper-default.png") : path;
+    const auto hit = cache.constFind(file);
+    if (hit != cache.constEnd()) return *hit;
+    const QFileInfo fi(file);
+    const QByteArray key = (file + QLatin1Char('|') + QString::number(fi.lastModified().toMSecsSinceEpoch()) + QLatin1Char('|') + QString::number(fi.size())).toUtf8();
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/bc/glass");
+    const QString disk = dir + QStringLiteral("/fondo-") + QString::fromLatin1(QCryptographicHash::hash(key, QCryptographicHash::Sha1).toHex()) + QStringLiteral(".png");
+    QImage im;
+    if (QFile::exists(disk)) im = QImage(disk).convertToFormat(QImage::Format_RGB32);
+    if (im.isNull()) {
+        QImageReader r(file);
+        r.setAutoTransform(true);            // una foto de móvil girada se mira como se ve
+        const QSize sz = r.size();
+        if (sz.isValid()) r.setScaledSize(QSize(256, qMax(1, 256 * sz.height() / qMax(1, sz.width()))));   // lectura reducida: rápido (y aún se ven las rayas finas)
+        im = r.read().convertToFormat(QImage::Format_RGB32);
+        if (!im.isNull() && QDir().mkpath(dir)) { QSaveFile f(disk); if (f.open(QIODevice::WriteOnly) && im.save(&f, "PNG")) f.commit(); }
+    }
+    if (cache.size() > 6) cache.clear();
+    cache.insert(file, im);
+    return im;
+}
+
 QColor QuickTools::wallpaperAverage(const QString &path) {
     static QHash<QString, QColor> cache;
     const QString file = path.isEmpty() ? QStringLiteral(":/BCShell/assets/wallpaper-default.png") : path;
     if (cache.contains(file)) return cache.value(file);
-    QImageReader r(file);
-    r.setScaledSize(QSize(32, 20));
-    const QImage img = r.read();
+    const QImage img = wallThumb(file).scaled(32, 20, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
     QColor out(128, 128, 128);
     if (!img.isNull()) {
         double R = 0, G = 0, B = 0; int n = 0;
@@ -1231,14 +1256,13 @@ qreal QuickTools::glassFloor(const QString &path, qreal x, qreal y, qreal w, qre
     const QString key = file + QStringLiteral("@%1").arg(qRound(100 * sw / sh));
     if (!cache.contains(key)) {
         if (cache.size() > 6) cache.clear();
-        QImageReader r(file);
-        const QSizeF o = r.size();
+        const QImage th = wallThumb(file);
+        const QSizeF o = th.size();
         QImage im;
         if (!o.isEmpty()) {      // recortado como se ve en pantalla (cubrir)
             const qreal k = qMax(sw / o.width(), sh / o.height());
             const QSize full(qMax(W, qRound(o.width() * k * W / sw)), qMax(H, qRound(o.height() * k * H / sh)));
-            r.setScaledSize(full);
-            im = r.read().copy((full.width() - W) / 2, (full.height() - H) / 2, W, H).convertToFormat(QImage::Format_RGB32);
+            im = th.scaled(full, Qt::IgnoreAspectRatio, Qt::SmoothTransformation).copy((full.width() - W) / 2, (full.height() - H) / 2, W, H).convertToFormat(QImage::Format_RGB32);
         }
         cache.insert(key, im);
     }
@@ -1261,9 +1285,7 @@ qreal QuickTools::wallpaperLuma(const QString &path) {
     static QHash<QString, qreal> cache;
     const QString file = path.isEmpty() ? QStringLiteral(":/BCShell/assets/wallpaper-default.png") : path;
     if (cache.contains(file)) return cache.value(file);
-    QImageReader r(file);
-    r.setScaledSize(QSize(32, 20));
-    const QImage img = r.read();
+    const QImage img = wallThumb(file).scaled(32, 20, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
     qreal sum = 0; int n = 0;
     for (int y = 0; y < img.height(); ++y)
         for (int x = 0; x < img.width(); ++x) { const QColor c = img.pixelColor(x, y); sum += 0.2126 * c.redF() + 0.7152 * c.greenF() + 0.0722 * c.blueF(); ++n; }
@@ -1279,10 +1301,7 @@ static WallTop wallpaperTop(const QString &path) {
     const QString file = path.isEmpty() ? QStringLiteral(":/BCShell/assets/wallpaper-default.png") : path;
     const auto hit = cache.constFind(file);
     if (hit != cache.constEnd()) return *hit;
-    QImageReader r(file);
-    const QSize sz = r.size();
-    if (sz.isValid()) r.setScaledSize(QSize(256, qMax(1, 256 * sz.height() / qMax(1, sz.width()))));   // lectura reducida: rápido (y aún se ven las rayas finas)
-    const QImage img = r.read();
+    const QImage img = wallThumb(file);
     int kind = 0; double veil = 0;
     if (!img.isNull()) {
         const int rows = qMax(1, img.height() / 20);   // ~5 % superior (bajo la barra)

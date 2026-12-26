@@ -432,6 +432,16 @@ el modo de una salida virtual).
 - **Pruebas:** `build/bc-sway/prueba.py` abre una ventana de verdad y mira los píxeles (barra, semáforo, esquinas, hueco al redimensionar, foco con un menú abierto) y le da órdenes al azar; si falla, el paquete no se publica. En el panel, `barra-teclas` de `abren.sh`; en la sesión, `sesion.sh`.
 - **Comprobado** sin aceleración (QEMU o el compositor sin pantalla): foot, Mousepad, Firefox, Chromium, Electron, Calculadora de GNOME y las cuatro de ArtCraft. **Sin comprobar:** gráfica real y ARM64.
 
+## Lo que se carga al abrir una app (2026-12-26)
+
+- **Medido** con `callgrind` y con el primer fotograma (dos núcleos, por software): casi la mitad del arranque era Qt preparando componentes que esa ventana no iba a enseñar. Ajustes traía sus 35 páginas; Archivos, la hoja de imprimir y la vista rápida; el panel, la bienvenida y el escritorio clásico.
+- **Regla:** lo que no sale en la primera pantalla va en un `Loader` con `source: "X.qml"`. Con `sourceComponent: X {}` Qt carga el tipo igualmente, aunque no lo cree. Piezas hechas para eso: `PrintLater`, `AccountLater` y `PopMenu`, que conservan los nombres de la pieza de verdad (`files()`, `create()`, `drop()`).
+- **Ajustes:** una página, un archivo (`SettingsWifi.qml`, `SettingsSound.qml`…). Los controles comunes siguen en `SettingsApp.qml` y se usan como `SettingsApp.Row2`. Las páginas ven `win`, la ventana, porque el `Loader` les da su contexto.
+- **Panel:** `root.later` es la lista de lo que se prepara en segundo plano cuatro segundos después de entrar, así que abrirlo la primera vez no espera.
+- **Color y brillo del fondo:** salen de una miniatura de 256 px guardada en `~/.cache/bc/glass` (`wallThumb`). Antes cada app leía el fondo entero hasta cuatro veces.
+- `QQmlFileSelector` se quita al arrancar: buscaba variantes por idioma de cada archivo y no hay ninguna.
+- `abren.sh` abre cada una de esas piezas y falla si alguna no carga (`archivos-hojas`, `correo-cuenta`, `precarga`…).
+
 ## Apps de serie de otros autores (2026-12-26)
 
 - WordCraft, GridCraft, PdfCraft y LightCraft (MIT o Apache-2.0) son los paquetes de su autor sin tocar un byte: su licencia de marca lo pide. Versión y suma, en `build/repo/externos.txt`; para subir de versión, `externos.sh --nueva`.

@@ -691,6 +691,28 @@ Comparación con los tiempos de macOS (fuentes públicas):
 60 Hz; se reproduce con `python3 tools/bench/curvas.py`. Banco de fotogramas reales del shell:
 `BC_PERF=tools/bench/fluidez.guion bc-shell` + `tools/bench/fluidez.py` (latencia, huecos y coste por fotograma).
 
+### Abrir cada app
+
+Cada app carga solo lo que enseña; lo demás (hojas, fichas, editores, páginas de Ajustes) llega al usarlo. Hasta el primer fotograma, con dos
+núcleos, sin gráfica 3D y sin la precarga del panel (mediana de cinco aperturas):
+
+| App | 0.9.33-beta | Ahora | Cambio | Memoria propia |
+|---|---|---|---|---|
+| Archivos | 127 ms | 101 ms | **−21 %** | 27 → 28 MB |
+| Ajustes | 120 ms | 89 ms | **−26 %** | 27 → 27 MB |
+| Tienda | 103 ms | 83 ms | **−20 %** | 25 → 25 MB |
+| Notas | 107 ms | 85 ms | **−21 %** | 25 → 27 MB |
+| Música | 96 ms | 74 ms | **−23 %** | 26 → 26 MB |
+| Calculadora | 81 ms | 54 ms | **−33 %** | 12 → 14 MB |
+| Reloj | 104 ms | 84 ms | **−19 %** | 18 → 21 MB |
+| Calendario | 131 ms | 110 ms | **−16 %** | 29 → 28 MB |
+| Recordatorios | 89 ms | 85 ms | **−5 %** | 18 → 25 MB |
+| Monitor de Actividad | 102 ms | 90 ms | **−12 %** | 16 → 22 MB |
+| Vista previa | 99 ms | 70 ms | **−30 %** | 22 → 22 MB |
+| Escritorio completo | 359 ms | 276 ms | **−23 %** | 93 → 94 MB |
+
+La memoria sube un 6 % en conjunto: es lo que ocupan las funciones nuevas. Los desplazamientos, los cambios de vista y el cambio de tamaño siguen a 60 fps.
+
 ### Nada de golpe
 
 Un mismo recorrido por todo el sistema (50 guiones: ratón, teclado y menús en cada app y en el panel) dibujado a paso fijo, fotograma a

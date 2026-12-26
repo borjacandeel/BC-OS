@@ -3,6 +3,7 @@
 #include <QDebug>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
+#include <QQmlFileSelector>
 #include <QQuickWindow>
 #include <QPainter>
 #include <QSettings>
@@ -338,6 +339,8 @@ int main(int argc, char *argv[]) {
     fase("objetos");
     QQuickWindow::setDefaultAlphaBuffer(true);   // superficies del panel transparentes (y capturas compuestas con alfa)
     QQmlApplicationEngine engine;
+    // Buscaba variantes por idioma y sistema («+es_ES/…») de cada archivo de la interfaz; no hay ninguna y era el 5 % del arranque
+    delete engine.findChild<QQmlFileSelector *>();
     engine.addImageProvider("icono", new IconProvider);
     engine.addImageProvider("glass", new GlassProvider);
     engine.addImageProvider("redonda", new RoundProvider);

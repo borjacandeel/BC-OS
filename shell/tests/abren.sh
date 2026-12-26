@@ -22,6 +22,17 @@ mkdir -p "$HOME/Documentos" "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"; ec
   for d in ajustes-buscar ajustes-menu; do echo "$d|$d|--app settings"; done; echo "impresora-nueva|impresora-nueva|--app settings --open impresoras"
   for d in uso-codigo uso-limite; do echo "$d|$d|--app settings --open uso"; done; for d in cuenta-datos cuenta-uso; do echo "$d|$d|--app settings --open cuentas"; done
   for d in vista-rapida seleccion; do echo "$d|$d|--app files --open $HOME"; done
+  # Lo que cada app carga solo al usarlo (hojas, fichas, editores, menús): se carga y se enseña
+  L='for(const l of X){if(!l.item)console.log("BAILA no se carga",l.source)}'; l() { echo "$L" | sed "s/X/[$1]/"; }
+  echo "archivos-hojas||--app files --open $HOME/Documentos|diskLoader.active=manyLoader.active=innerL.active=true;fx.goToFolder();printSheet.files(['$HOME/Documentos/Nota.txt']);$(l diskLoader,manyLoader,innerL,gotoLoader,printSheet)"
+  echo "archivos-menu||--app files --open $HOME/Documentos|fx.showMenu(80,80,false);if(!menu.up)console.log('BAILA el menú de Archivos no se abre')"
+  echo "correo-escribir||--app mail|write({to:[{n:'Ana',m:'ana@ejemplo.es'}],subject:'Hola'});if(composers.length!==1)console.log('BAILA no se puede escribir un correo')"
+  echo "correo-cuenta||--app mail|accs.create();if(!accs.open)console.log('BAILA no se puede añadir una cuenta')"; echo "contactos-cuenta||--app contacts|adder.create();if(!adder.open)console.log('BAILA no se puede añadir una cuenta')"
+  echo "calendario-suscribir||--app calendar|subL.start();if(!subL.open)console.log('BAILA no se puede suscribir')"
+  echo "recordatorio-ficha||--app reminders|const r=win.rows.find(x=>x.id);info.edit(win.contentItem,r?r.id:'');if(!info.open)console.log('BAILA la ficha no se abre');Qt.createQmlObject('import BCShell;ColorWell{}',win.contentItem).openPicker()"
+  echo "notas-imprimir||--app notes|printSheet.text('Nota','Hola');$(l printSheet)"
+  echo "panel-vista-rapida||--panel|root.quickLook('',['$HOME/Foto.jpg'],0,Qt.rect(0,0,0,0),false);if(!quick.open||!UiState.quickOpen)console.log('BAILA la vista rápida no se abre')"
+  for d in launcherOpen centerOpen; do echo "clasico-$d||--panel|UiState.$d=true"; done; echo "panel-win-inicio|win|--panel|UiState.startOpen=true"
   echo "panel||--panel"; for d in autorizar-huella autorizar-clave launchpad-editar launchpad-menu launchpad-carpeta launchpad-buscar center-edit inicio spotlight-q ayuda win uso-tapa uso-avisos; do echo "panel-$d|$d|--panel"; done; } >"$T/apps"
 cat >"$T/panel" <<'J'
 centro|UiState.centerOpen=true
@@ -49,6 +60,9 @@ contextual|UiState.openContextMenu([{label:"Abrir",cmd:""},{label:"Más",sub:[{l
 captura|UiState.screenshotOpen=true
 selector|UiState.switcherOpen=true
 bloqueo|UiState.locked=true
+precarga|for(const n of root.later.concat(["Welcome","WhatsNew","Widgets","Taskbar","Dock","ControlCenter","LauncherPanel","StartMenu"])){const c=Qt.createComponent(n+".qml");if(c.status!==Component.Ready)console.log("BAILA no se carga",n,c.errorString())}
+novedades|root.newsOpen=true
+acerca|UiState.aboutApp="bc-files"
 bienvenida|UiState.welcomeOpen=true
 calidad|Render.setQuality("alto");Qt.createQmlObject('import QtQuick;import BCShell;Item{id:r;width:220;height:160;function im(){for(let n=0;n<g.children.length;++n){const c=g.children[n];if(String(c.source).startsWith("image://glass")&&c.visible)return c.width} return 0} Glass{id:g;anchors.fill:parent} Timer{interval:350;running:true;onTriggered:{const w=r.im();Render.setQuality("minimo");if(w<=220)console.log("ENCOGE: sin sombra que medir",w);else if(r.im()!==w)console.log("ENCOGE",w,r.im())}}}',contentItem)
 altura|Qt.createQmlObject('import QtQuick;import BCShell;Item{id:r;width:200;height:90;function py(f){return Math.round(f.now.mapToItem(r,0,0).y+f.now.baselineOffset)} function px(f){return Math.round(f.now.mapToItem(r,0,0).x)} TextFade{id:a;width:200;height:40;text:"uno";align:Text.AlignLeft;font.pixelSize:12} TextFade{id:b;width:200;height:40;text:"dos";font.pixelSize:12} property int ya;property int yb;property int xb;Timer{interval:60;running:true;onTriggered:{r.ya=r.py(a);r.yb=r.py(b);r.xb=r.px(b);a.text="dos";b.text="sod"}} Timer{interval:450;running:true;onTriggered:if(Math.abs(a.baselineOffset-r.py(a))>1||r.py(a)!==r.ya||r.py(b)!==r.yb||Math.abs(r.px(b)-r.xb)>2||r.px(a)!==0)console.log("BAILA",r.ya,r.py(a),r.yb,r.py(b),r.xb,r.px(b),r.px(a))}}', root)
@@ -64,6 +78,7 @@ J
 # «barra-app»: con el teclado en el panel (Spotlight…), la barra sigue con la app de delante
 # «barra-teclas»: un menú de la barra se queda con el teclado, ← → pasan a los de al lado, y lo que pulse en la app espera a que lo recupere
 # «dock-terminal»: la de BC o una de respaldo, es la misma app: un icono y su punto
+# «precarga»: lo que el panel deja para después se puede cargar
 # «iconos»: uno que se queda sin nombre no pide un dibujo que no existe
 # «altura»: un texto que cambia dentro de una caja más alta que él se queda a su altura
 # «calidad»: al bajar la calidad sola, el vidrio que se ve no encoge antes de tener su imagen nueva
@@ -78,7 +93,7 @@ G="$(dirname "$1")/bc-greeter"; if [ -x "$G" ]; then
 fi
 { while IFS='|' read -r n d o x; do printf '%s\0%s\0%s\0%s\0' "$n" "$d" "$x" "$o"; done <"$T/apps"; while IFS='|' read -r n j; do printf 'panel-%s\0\0%s\0--panel\0' "$n" "$j"; done <"$T/panel"; } |
 xargs -0 -P4 -n4 sh -c 'n=$0; d=$1; j=$2; mkdir -p "$T/r-$n"; chmod 700 "$T/r-$n"; export XDG_RUNTIME_DIR="$T/r-$n"
-  [ -n "$d" ] && export BC_DEMO="$d"; case "$3" in --app*) j="$BLANCO;$j"; export BC_SHOT_DELAY=1200;; esac; [ -n "$j" ] && export BC_BURST=x:4 BC_BURST_MS=150 BC_BURST_JS="$j"
+  case "$n" in clasico-*) export BC_CLASSIC=1;; esac; [ -n "$d" ] && export BC_DEMO="$d"; case "$3" in --app*) j="$BLANCO;$j"; export BC_SHOT_DELAY=1200;; esac; [ -n "$j" ] && export BC_BURST=x:4 BC_BURST_MS=150 BC_BURST_JS="$j"
   timeout 40 "$T/bc-shell" $3 --lang es_ES --screenshot "$T/$n.png" >"$T/$n.log" 2>&1
   r=0; { [ -s "$T/$n.png" ] || [ -n "$(ls "$T/$n"* | grep -v log)" ]; } || r=1; grep -E "$MAL" "$T/$n.log" >"$T/$n.mal" && r=1
   [ $r = 0 ] && exit 0; echo "FALLA $n"; sort "$T/$n.mal" | uniq -c | head -8; exit 1'

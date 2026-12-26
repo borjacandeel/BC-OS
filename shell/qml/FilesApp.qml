@@ -1387,18 +1387,21 @@ AppWindow {
                 if (!chosen.length) return
                 const i = Math.max(0, win.sel ? chosen.indexOf(win.sel.path) : 0)
                 here = !Notifications.quickLook(chosen, i, origin(), full === true)
-                if (here) { const o = origin(), p = fx.mapToItem(null, 0, 0); inner.from = o.width > 0 ? Qt.rect(o.x - p.x, o.y - p.y, o.width, o.height) : Qt.rect(fx.width / 2 - 24, fx.height / 2 - 24, 48, 48)
+                if (here) { innerL.active = true; const o = origin(), p = fx.mapToItem(null, 0, 0); inner.from = o.width > 0 ? Qt.rect(o.x - p.x, o.y - p.y, o.width, o.height) : Qt.rect(fx.width / 2 - 24, fx.height / 2 - 24, 48, 48)
                             inner.paths = chosen; inner.index = i }
                 open = true
                 if (here && full) inner.full = true
             }
+            readonly property Item inner: innerL.item
             function hide() { if (open && !here) Notifications.quickLookKey("cerrar"); else open = false }
             function toggle() { if (open) hide(); else show(false) }
             function key(k) { if (here) { if (k === "siguiente") inner.step(1); else inner.step(-1) } else Notifications.quickLookKey(k) }
             onChosenChanged: if (open && chosen.length === 1) show(false); else if (open && !chosen.length) hide()
         }
-        QuickLookCard { id: inner; anchors.fill: parent; z: 70; visible: busy; topInset: win.titlebarHeight; open: ql.open && ql.here
-                        onCloseRequested: ql.open = false; onOpened: (p) => { ql.open = false; Quick.open(p) } }
+        // La enseña el panel; esta es para cuando no lo hay, y no se carga hasta entonces
+        Loader { id: innerL; anchors.fill: parent; z: 70; active: false; source: "QuickLookCard.qml"
+                 onLoaded: { item.topInset = Qt.binding(() => win.titlebarHeight); item.visible = Qt.binding(() => item.busy); item.open = Qt.binding(() => ql.open && ql.here)
+                             item.closeRequested.connect(() => ql.open = false); item.opened.connect(p => { ql.open = false; Quick.open(p) }) } }
 
         // ---- Etiquetas: popover con flecha hacia el botón de la barra (como el del Finder) ------------
         Popover {
@@ -1660,16 +1663,17 @@ AppWindow {
             onAccepted: { const p = path, n = nameInput.text.trim(); close(); if (!Files.renamePath(p, n)) return; const to = p.substring(0, p.lastIndexOf("/") + 1) + n; if (win.flat) { win.setFlat([to]); relook.restart() } else win.current = Files.rowOf(to) }
             SheetField { id: nameInput; onAccepted: nameDialog.accepted(); onRejected: nameDialog.rejected() }
         }
-        PrintSheet { id: printSheet; topInset: win.titlebarHeight; onClosed: fx.forceActiveFocus() }
+        PrintLater { id: printSheet; topInset: win.titlebarHeight; onClosed: fx.forceActiveFocus() }
         Loader {
             id: manyLoader; anchors.fill: parent; z: 60; active: false
-            sourceComponent: RenameSheet {
-                topInset: win.titlebarHeight
-                onRejected: { open = false; fx.forceActiveFocus() }
-                onDone: (names) => {
-                    const old = paths
+            source: "RenameSheet.qml"; onLoaded: item.topInset = Qt.binding(() => win.titlebarHeight)
+            Connections {
+                target: manyLoader.item
+                function onRejected() { target.open = false; fx.forceActiveFocus() }
+                function onDone(names) {
+                    const old = target.paths
                     if (!Files.renameMany(old, names)) return
-                    open = false; fx.forceActiveFocus()
+                    target.open = false; fx.forceActiveFocus()
                     if (win.flat) { win.setFlat(names.map((x, i) => old[i].substring(0, old[i].lastIndexOf("/") + 1) + x)); relook.restart(); return }
                     const n = {}; names.forEach((x, i) => n[old[i].substring(0, old[i].lastIndexOf("/") + 1) + x] = true)
                     win.multi = true; win.picks = n; win.current = Files.rowOf(Object.keys(n)[0]); win.multi = false
@@ -1677,9 +1681,9 @@ AppWindow {
             }
         }
         Loader { id: gotoLoader; anchors.fill: parent; z: 60; active: false
-                 sourceComponent: GoToSheet { topInset: win.titlebarHeight; onRejected: { open = false; fx.forceActiveFocus() } } }
+                 source: "GoToSheet.qml"; onLoaded: { item.topInset = Qt.binding(() => win.titlebarHeight); item.rejected.connect(() => { item.open = false; fx.forceActiveFocus() }) } }
         Loader { id: diskLoader; anchors.fill: parent; z: 60; active: false
-                 sourceComponent: DiskSheet { topInset: win.titlebarHeight; onRejected: { open = false; fx.forceActiveFocus() } } }
+                 source: "DiskSheet.qml"; onLoaded: { item.topInset = Qt.binding(() => win.titlebarHeight); item.rejected.connect(() => { item.open = false; fx.forceActiveFocus() }) } }
         function goToFolder() { gotoLoader.active = true; gotoLoader.item.begin() }
     }
 }

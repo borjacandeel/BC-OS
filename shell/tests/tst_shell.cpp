@@ -945,6 +945,20 @@ private slots:
         for (; it.hasNext(); ++n) { const QString a = it.next().captured(1); QVERIFY2(h.mid(h.indexOf("void Action(")).section("public:", 0, 0).contains(a), qPrintable(a)); QVERIFY2(panel.contains('"' + a) || panel.contains("on" + a.left(1).toUpper() + a.mid(1).chopped(1) + "Requested"), qPrintable(a)); }
         QVERIFY(n >= 3);
     }
+    // El color y el brillo del fondo salen de una miniatura que se hace una vez: abrir otra app ya no vuelve a leer el fondo
+    void miniaturaDelFondo() {
+        QTemporaryDir d; qputenv("XDG_CACHE_HOME", d.filePath("c").toUtf8());
+        QImage im(1600, 900, QImage::Format_RGB32); im.fill(Qt::black);
+        for (int y = 0; y < 450; ++y) for (int x = 0; x < 1600; ++x) im.setPixel(x, y, qRgb(255, 255, 255));
+        const QString a = d.filePath("fondo.png"); QVERIFY(im.save(a));
+        QuickTools q;
+        QVERIFY(QuickTools::wallpaperTopLight(a)); QVERIFY(!QuickTools::wallpaperTopMixed(a));
+        QVERIFY2(qAbs(q.wallpaperLuma(a) - 0.5) < 0.03, qPrintable(QString::number(q.wallpaperLuma(a))));
+        QCOMPARE(q.glassFloor(a, 0, 1000, 1920, 60, 1920, 1080, true), 0.0);          // abajo es negro: el texto blanco se lee solo
+        QVERIFY(q.glassFloor(a, 0, 0, 1920, 60, 1920, 1080, true) > 0.5);              // arriba es blanco: hace falta tinte
+        const QStringList l = QDir(d.filePath("c/bc/glass")).entryList({"fondo-*.png"}); QCOMPARE(l.size(), 1);
+        QCOMPARE(QImage(d.filePath("c/bc/glass/" + l[0])).size(), QSize(256, 144));
+    }
 };
 
 QTEST_GUILESS_MAIN(TstShell)

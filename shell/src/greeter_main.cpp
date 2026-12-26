@@ -7,6 +7,7 @@
 #include <QGuiApplication>
 #include <QImage>
 #include <QQmlApplicationEngine>
+#include <QQmlFileSelector>
 #include <QQuickWindow>
 #include <QTimer>
 #include <QTranslator>
@@ -90,6 +91,8 @@ int main(int argc, char *argv[]) {
 
     g_prev = qInstallMessageHandler(countingHandler);
     QQmlApplicationEngine engine;
+    // Buscaba variantes por idioma y sistema («+es_ES/…») de cada archivo de la interfaz; no hay ninguna y era el 5 % del arranque
+    delete engine.findChild<QQmlFileSelector *>();
     // «image://fondo/<ruta>»: el fondo de escritorio del usuario, nítido como en la pantalla de bloqueo. Se lee ya a la
     // medida de la pantalla y recortado: una foto enorme no gasta memoria ni se reescala en cada fotograma
     class UserWallpaper : public QQuickImageProvider {

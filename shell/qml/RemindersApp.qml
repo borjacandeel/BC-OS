@@ -165,7 +165,9 @@ AppWindow {
     readonly property var sepr: ({ sep: true })
     PopMenu { id: ctx; edge: win.sh }
     AskSheet { id: ask; topInset: win.titlebarHeight }
-    ReminderInfo { id: info; todayKey: win.today }
+    // La ficha de detalles se carga la primera vez que se abre
+    Loader { id: info; active: false; source: "ReminderInfo.qml"; readonly property bool open: !!item && item.open; readonly property string rid: item ? item.rid : ""
+             onLoaded: item.todayKey = Qt.binding(() => win.today); function edit(it, id) { active = true; item.edit(it, id) } }
 
     Component.onCompleted: {
         try { ui = JSON.parse(Quick.readData("recordatorios-vista") || "{}") || {} } catch (e) { ui = {} }
