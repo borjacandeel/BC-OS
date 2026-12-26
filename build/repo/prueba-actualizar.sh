@@ -1,0 +1,67 @@
+#!/bin/sh
+# Prueba de bc-actualizar con un pacman de mentira: sin red, sin root y sin tocar el equipo.
+#   1. Un archivo que puso la imagen sin paquete y ahora llega en uno (Ghostty en ARM64) se adopta y la actualización sigue.
+#   2. Un archivo que es de otro paquete no se pisa nunca.
+#   3. Si no se puede actualizar, se dice y acaba con error (nunca «BC OS ya estaba al día»).
+# Uso: sh build/repo/prueba-actualizar.sh
+set -eu
+AQUI="$(cd "$(dirname "$0")" && pwd)"; T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT; mkdir "$T/bin"
+fallo() { echo "FALLA: $1"; sed 's/^/    /' "$T/sale.txt" 2>/dev/null; exit 1; }
+# Solo la parte que instala; lo de después toca el equipo de verdad (servicios, GRUB…). Rutas del sistema, a la carpeta de prueba
+sed -n '1,/^systemd-tmpfiles --create/p' "$AQUI/bc-actualizar" | sed '$d' \
+  | sed -e '/^\[ "\$(id -u)" = 0 \]/d' -e "s#/etc/pacman.conf#$T/pacman.conf#g; s#/var/cache/pacman#$T/cache#g; s#/usr/bin/ghostty#$T/ghostty#g" > "$T/act"
+grep -q '^instalar()' "$T/act" || fallo "no se encuentra la parte que instala"
+echo 'echo "BC OS ya estaba al día"' >> "$T/act"; echo '[bc]' > "$T/pacman.conf"; mkdir -p "$T/cache/pkg"
+cat > "$T/bin/pacman" <<'P'
+#!/bin/sh
+# HAY=archivos que ya existen (uno por línea, «ruta» o «ruta|dueño»); PAQ=lo que se instala
+echo "$*" >> "$T/orden.txt"
+case "$1" in
+  -Q|-Syy|-Fy|-Si) exit 0 ;;
+  -Qq) [ -n "${TIENE_BCOS:-}" ] ;  exit ;;
+  -Qqo) exit 1 ;;
+  -Flq) echo usr/bin/bc-shell; exit 0 ;;
+  -S|-Su) ;;
+  *) exit 0 ;;
+esac
+[ -z "${ROTO:-}" ] || { echo "error: no se pudo realizar la operación (conexión)" >&2; exit 1; }
+n=0; r=0; set -f
+IFS='
+'
+for h in ${HAY:-}; do
+  ruta="${h%%|*}"; de="${h#"$ruta"}"; de="${de#|}"; ok=0; q=0
+  for a in "$@"; do
+    if [ "$q" = 1 ]; then case "$ruta" in $a) ok=1 ;; esac; q=0; elif [ "$a" = --overwrite ]; then q=1; fi
+  done
+  [ "$ok" = 1 ] && continue; r=1
+  if [ "${LC_ALL:-}" = C ]; then echo "ghostty: $ruta exists in filesystem${de:+ (owned by $de)}"
+  else echo "ghostty: $ruta existe en el sistema de archivos${de:+ (es parte de $de)}"; fi
+done
+[ $r = 0 ] && echo "instalado: $*" | cut -c1-60; exit $r
+P
+for c in systemd-inhibit systemctl journalctl paccache bc-modulos; do printf '#!/bin/sh\nexit 1\n' > "$T/bin/$c"; done
+printf '#!/bin/sh\nprintf "x x x x\\nx x x 9000000\\n"\n' > "$T/bin/df"; chmod +x "$T/bin"/*
+corre() { : > "$T/orden.txt"; env T="$T" PATH="$T/bin:$PATH" "$@" sh "$T/act" > "$T/sale.txt" 2>&1; }
+
+SUELTOS='/usr/bin/ghostty
+/usr/share/ghostty/themes/3024 Day
+/opt/x/[raro]*.conf'
+corre HAY="$SUELTOS" || fallo "un archivo suelto de la imagen para la actualización"
+grep -q "se adoptan" "$T/sale.txt" || fallo "no dice que los adopta"
+corre TIENE_BCOS=1 HAY="$SUELTOS" || fallo "lo mismo con bc-os ya instalado"
+corre HAY="$SUELTOS
+/usr/share/terminfo/g/ghostty|ncurses" && fallo "pisa un archivo de otro paquete"
+grep -q "No se ha podido actualizar" "$T/sale.txt" || fallo "no avisa de que no ha podido"
+grep -q "al día" "$T/sale.txt" && fallo "dice que está al día sin haber actualizado"
+grep -q -- "--overwrite /usr/share/terminfo/g/ghostty" "$T/orden.txt" && fallo "pide pisar un archivo de ncurses"
+corre HAY="/etc/passwd" && fallo "adopta archivos de /etc"
+corre ROTO=1 && fallo "sin red acaba como si hubiera ido bien"
+grep -q "al día" "$T/sale.txt" && fallo "sin red dice que está al día"
+corre TIENE_BCOS=1 ROTO=1 && fallo "sin red y con bc-os, acaba como si hubiera ido bien"
+corre || fallo "una actualización normal"
+: > "$T/ghostty"; chmod +x "$T/ghostty"
+corre TIENE_BCOS=1 HAY="$SUELTOS" || fallo "adoptar Ghostty"
+grep -q -- "^-S --noconfirm --needed ghostty" "$T/orden.txt" || fallo "Ghostty suelto no pasa a su paquete"
+# En ARM64, bc-os no puede pedir ghostty: los actualizadores ya instalados (0.9.33 y anteriores) no saben adoptarlo
+grep -q "\[ \"\$A\" = aarch64 \] || echo \"'ghostty'\"" "$AQUI/build-repo.sh" || fallo "bc-os vuelve a pedir ghostty en ARM64"
+echo "bc-actualizar: bien"

@@ -49,6 +49,8 @@ jobs:
         run: |
           sudo apt-get install -y -q grub-common mtools dosfstools >/dev/null
           bash build/installer/test/dry-run.sh
+      - name: bc-actualizar (adopta lo que puso la imagen, no pisa lo ajeno y dice si no ha podido)
+        run: sh build/repo/prueba-actualizar.sh
       - name: sh -n (scripts POSIX sh, p. ej. build/overlay/usr/bin/)
         run: |
           fallos=0; n=0

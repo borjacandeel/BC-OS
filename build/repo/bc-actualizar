@@ -23,6 +23,21 @@ proteger() {
     systemd-inhibit --what=shutdown:sleep --who="BC OS" --why="Actualizando el sistema" "$@"
   else "$@"; fi
 }
+# Nombre de archivo → patrón de --overwrite: los espacios y los signos de patrón pasan a «?» («3024 Day», «[x]»)
+patron() { sed 's/[][*!\\ ]/?/g'; }
+# Instala con pacman. Si se para porque ya existe un archivo que no es de ningún paquete (lo puso la imagen a mano y ahora
+# llega en un paquete, como Ghostty en ARM64), se adopta y se repite. Los que sí son de otro paquete no se tocan nunca
+instalar() {
+  trap 'exit 130' INT      # Ctrl+C lo cancela todo, no solo este intento
+  proteger pacman "$@" $OV && return 0
+  echo "Comprobando el motivo…"
+  salida="$(LC_ALL=C proteger pacman "$@" $OV 2>&1)" && return 0      # p. ej. un corte de la red que ya ha pasado
+  sueltos="$(printf '%s\n' "$salida" | sed -n 's/^[^ :]*: \(\/\(usr\|opt\)\/.*\) exists in filesystem$/\1/p' | patron)"
+  [ -n "$sueltos" ] || return 1
+  echo "Había archivos puestos por la imagen que ahora llegan en un paquete: se adoptan y se repite…"
+  for f in $sueltos; do OV="$OV --overwrite $f"; done
+  proteger pacman "$@" $OV
+}
 if [ -z "${BC_ACT_NUEVO:-}" ]; then
 # Con el disco lleno pacman falla a medias («Failure writing output to destination»): antes de nada se mira el sitio, se
 # recupera el que se pueda (paquetes ya descargados, registros e instantáneas viejas) y, si no llega, se dice claro
@@ -50,7 +65,7 @@ pacman -Syy --noconfirm
 # Todos los archivos que traen los paquetes de BC (lista del repositorio [bc]) se pueden sobrescribir: así un archivo
 # que la imagen puso a mano y ahora llega en un paquete nunca bloquea la actualización (solo rutas de BC, nunca otras)
 pacman -Fy >/dev/null 2>&1 || true
-for f in $(pacman -Flq bc-os bc-shell bc-core bc-fondos bc-escritorio yay 2>/dev/null | grep -v '/$'); do OV="$OV --overwrite /$f"; done
+for f in $(pacman -Flq bc-os bc-shell bc-core bc-fondos bc-escritorio bc-sway yay 2>/dev/null | grep -v '/$' | patron); do OV="$OV --overwrite /$f"; done
 # Máquinas virtuales ARM (VirtualBox en Mac): la pantalla la pone un módulo de BC OS hecho para cada kernel. Si el
 # kernel nuevo aún no lo tiene, se deja para la próxima vez; con él, el equipo arrancaría sin escritorio
 if [ "$(uname -m)" = aarch64 ] && command -v bc-modulos >/dev/null 2>&1; then
@@ -60,13 +75,18 @@ if [ "$(uname -m)" = aarch64 ] && command -v bc-modulos >/dev/null 2>&1; then
     OV="$OV --ignore linux-aarch64 --ignore linux-aarch64-headers"
   fi
 fi
-if pacman -Qq bc-os >/dev/null 2>&1; then proteger pacman -Su --noconfirm $OV "$@"
-else proteger pacman -S --noconfirm --needed $OV bc-os "$@" && proteger pacman -Su --noconfirm "$@"; fi
+# Si no se puede instalar se dice y se acaba con error: antes seguía y terminaba con «BC OS ya estaba al día»
+{ pacman -Qq bc-os >/dev/null 2>&1 || instalar -S --noconfirm --needed bc-os "$@"; } && instalar -Su --noconfirm "$@" || {
+  printf '\nNo se ha podido actualizar BC OS: el motivo está justo encima.\n' >&2; exit 1; }
 fi
 # Si esta misma orden se ha actualizado, el resto lo hace la versión nueva (así lo nuevo, como el GRUB de BC OS, se
 # aplica en esta actualización y no en la siguiente)
 if [ -z "${BC_ACT_NUEVO:-}" ] && [ "$(md5sum < "$0")" != "$self0" ]; then
   BC_ACT_NUEVO=1 BC_PK0="$pk0" BC_PLY0="$ply0" exec "$0" "$@"
+fi
+# ARM64: Ghostty venía en la imagen sin paquete y no se actualizaba nunca; pasa al de [bc] (si falla, se queda el que hay)
+if [ -x /usr/bin/ghostty ] && ! pacman -Qqo /usr/bin/ghostty >/dev/null 2>&1 && pacman -Si ghostty >/dev/null 2>&1; then
+  instalar -S --noconfirm --needed ghostty || echo "Aviso: Ghostty se queda como estaba." >&2
 fi
 systemd-tmpfiles --create /usr/lib/tmpfiles.d/bc-greeter.conf 2>/dev/null || true
 if [ "$(cat /usr/share/plymouth/themes/bcos/* 2>/dev/null | md5sum)" != "$ply0" ] && command -v mkinitcpio >/dev/null 2>&1; then

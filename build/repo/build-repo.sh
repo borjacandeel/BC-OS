@@ -5,7 +5,9 @@
 #   bc-escritorio — sesión, scripts bc-*, configuración de sway, .desktop, iconos de apps
 #   bc-fondos     — fondos de pantalla y sonidos (lo que más ocupa y casi nunca cambia)
 #   bc-sway       — el sway de BC: esquinas, sombra, semáforo y animaciones en las ventanas de cualquier app (build/bc-sway)
-#   ghostty       — (solo aarch64) Ghostty compilado: Arch Linux ARM no lo trae; en x86_64 viene de [extra].
+#   ghostty       — (solo aarch64) Ghostty compilado: Arch Linux ARM no lo trae; en x86_64 viene de [extra]. bc-os no lo pide
+#                   en aarch64: las imágenes hasta la 0.9.33 lo llevan suelto, sin paquete, y pacman se paraba al ver sus
+#                   archivos. Lo adopta bc-actualizar, una vez puesto al día.
 #                   Tarda ~10 min, así que se reutiliza el de la release si es de la misma versión (BC_GHOSTTY_CACHE).
 #   bc-os         — metapaquete: depende de los tres y de los paquetes base de la imagen (build/packages/base.txt)
 # Solo se baja lo cambiado: cada paquete lleva la huella de su contenido (contenido.txt, en la release) y, si es la misma
@@ -122,8 +124,11 @@ bc_mount "$R"; trap 'bc_umount "$R"' EXIT
 # --- ghostty (aarch64) ---------------------------------------------------------------------------
 GHOSTTY_TAG="${GHOSTTY_TAG:-v1.4.0}"; GV="${GHOSTTY_TAG#v}"; GPKG=""
 if [ "${BC_ARCH:-aarch64}" = aarch64 ]; then
-  GPKG="$(ls "${BC_GHOSTTY_CACHE:-/nonexistent}"/ghostty-"$GV"-*-aarch64.pkg.tar.zst 2>/dev/null | head -1 || true)"
-  if [ -z "$GPKG" ]; then
+  GREL=2; GPKG="$(ls "${BC_GHOSTTY_CACHE:-/nonexistent}"/ghostty-"$GV-$GREL"-aarch64.pkg.tar.zst 2>/dev/null | head -1 || true)"
+  GOLD="$(ls "${BC_GHOSTTY_CACHE:-/nonexistent}"/ghostty-"$GV"-*-aarch64.pkg.tar.zst 2>/dev/null | head -1 || true)"
+  if [ -z "$GPKG" ] && [ -n "$GOLD" ]; then      # misma versión, otra receta: se aprovecha lo ya compilado (y firmado por BC OS)
+    mkdir -p "$ST/ghostty"; bsdtar -xpf "$GOLD" -C "$ST/ghostty" --exclude '.PKGINFO' --exclude '.MTREE' --exclude '.BUILDINFO'
+  elif [ -z "$GPKG" ]; then
     # Se compila aparte (desmonta el rootfs al terminar) y se vuelve a montar
     bc_umount "$R"; trap - EXIT
     GHOSTTY_TAG="$GHOSTTY_TAG" BC_GHOSTTY_DESTDIR=/tmp/bcrepo/stage/ghostty bash "$HERE/build-ghostty.sh" "$R" || echo "AVISO: Ghostty no compiló; [bc] sigue sin él"
@@ -185,11 +190,12 @@ mk yay "$A" "yay: asistente del AUR (binario oficial de Jguer/yay, GPL-3.0)" "'p
 # Ghostty: la terminal por defecto en equipos con GPU (bc-terminal); en aarch64 desde [bc], en x86_64 desde [extra]
 DOTF="$(bc_packages_dotfiles | tr ' ' '\n' | grep -v '^$' | sed "s/.*/'&'/" | tr '\n' ' ')"
 mk bc-dotfiles any "Entorno Dotfiles de BC OS (bspwm, polybar, picom y rofi). Se puede quitar" "'bc-escritorio' $DOTF"
-mk bc-os any "BC OS: metapaquete del sistema completo" "'bc-shell' 'bc-core' 'bc-escritorio' 'yay' 'ghostty' $BASE"
+mk bc-os any "BC OS: metapaquete del sistema completo" "'bc-shell' 'bc-core' 'bc-escritorio' 'yay' $([ "$A" = aarch64 ] || echo "'ghostty'") $BASE"
 PKGS="bc-shell bc-core bc-fondos bc-sway bc-escritorio yay bc-dotfiles bc-os"
 if [ -d "$ST/ghostty/usr/bin" ]; then
+  rm -f "$ST/ghostty/usr/share/terminfo/g/ghostty"      # es de ncurses
   mk ghostty "$A" "Ghostty: terminal rápida por GPU (compilada para BC OS)" "'gtk4' 'libadwaita' 'gtk4-layer-shell'"
-  sed -i "s/^pkgver=.*/pkgver=$GV/; s/^pkgrel=.*/pkgrel=1/; s/^options=.*/options=(!debug !lto)/" "$W/pkg/ghostty/PKGBUILD"
+  sed -i "s/^pkgver=.*/pkgver=$GV/; s/^pkgrel=.*/pkgrel=$GREL/; s/^options=.*/options=(!debug !lto)/" "$W/pkg/ghostty/PKGBUILD"
   PKGS="$PKGS ghostty"
 fi
 sh "id builder >/dev/null 2>&1 || useradd -m builder; chown -R builder /tmp/bcrepo/pkg"
