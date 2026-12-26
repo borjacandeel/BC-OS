@@ -7,7 +7,7 @@ R="${1:?uso: $0 <rootfs>}"; HERE="$(cd "$(dirname "$0")" && pwd)"; DEST="${BC_SW
 source "$HERE/lib/chroot.sh"
 bc_binfmt; bc_mount "$R"; trap 'bc_umount "$R"' EXIT
 sh() { bc_chroot "$R" bash -c "$*"; }
-BUILD="meson ninja pkgconf gcc wayland-protocols hwdata glslang xorgproto foot grim"
+BUILD="meson ninja pkgconf gcc wayland-protocols hwdata glslang xorgproto foot grim python-gobject gtk3"
 LIBS="sway wlroots0.20 json-c pcre2 cairo pango gdk-pixbuf2 libevdev libinput libxkbcommon xorg-xwayland"
 NEW="$(sh "for p in $BUILD; do pacman -Qq \$p >/dev/null 2>&1 || echo \$p; done" | tr "\n" " ")"
 sh "for i in 1 2 3; do pacman -S --needed --noconfirm --disable-sandbox $BUILD $LIBS && exit 0; echo \"reintento \$i\"; sleep 20; done; exit 1"

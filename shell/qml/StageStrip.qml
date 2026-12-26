@@ -50,7 +50,7 @@ Item {
         if (active) {
             st.current = Sway.focusedAppId
             const apps = []
-            for (const w of Sway.windows) if (!w.minimized && w.workspace !== "__i3_scratch" && w.appId !== st.current && apps.indexOf(w.appId) < 0) apps.push(w.appId)
+            for (const w of Sway.windows) if (!w.minimized && !w.dialog && w.workspace !== "__i3_scratch" && w.appId !== st.current && apps.indexOf(w.appId) < 0) apps.push(w.appId)
             for (const a of apps) stageAway(a)
         } else {
             // Al desactivarlo vuelven todas las ventanas apartadas

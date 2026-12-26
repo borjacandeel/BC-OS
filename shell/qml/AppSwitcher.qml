@@ -20,10 +20,10 @@ Item {
 
     function build() {
         const seen = {}, out = []
-        const f = Sway.windows.find(w => w.focused)
+        const g = Sway.windows.find(w => w.focused), f = g && g.dialog ? Sway.windows.find(w => w.appId === g.owner) : g
         const ordered = f ? [f].concat(Sway.windows.filter(w => w !== f)) : Sway.windows
         for (const w of ordered) {
-            if (!w.appId || seen[w.appId]) continue
+            if (!w.appId || w.dialog || seen[w.appId]) continue
             seen[w.appId] = true
             const info = Apps.infoFor(w.appId)
             out.push({ appId: w.appId, id: w.id, name: info.name || AppMenus.nameFor(w.appId), icon: info.iconPath || "",

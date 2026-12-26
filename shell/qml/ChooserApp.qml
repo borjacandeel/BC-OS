@@ -7,6 +7,7 @@ import BCShell
 // Al aceptar escribe una URI file:// por línea (y «filter:<nombre>») en la salida estándar.
 AppWindow {
     id: win
+    dialog: true
     width: 860
     height: 540
     sidebarWidth: sideW

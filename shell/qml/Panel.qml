@@ -302,7 +302,7 @@ LayerWindow {
     function hideApp(others) {
         const app = Sway.focusedAppId
         if (app === "") return
-        for (const w of Sway.windows) if (!w.minimized && (w.appId === app) !== others) Sway.hideWindow(w.id)
+        for (const w of Sway.windows) if (!w.minimized && ((w.dialog ? w.owner : w.appId) === app) !== others) Sway.hideWindow(w.id)
     }
     function restoreGenie(id) {
         const shot = genieShots[id]
@@ -832,7 +832,8 @@ LayerWindow {
     function settleFront() {
         if (Sway.focusedAppId === "" && (grabbing || frontBack.running)) return
         UiState.frontApp = Sway.focusedAppId
-        if (UiState.menu === "") GlobalMenu.follow(Sway.focusedWindow())
+        const w = Sway.focusedWindow()
+        if (UiState.menu === "" && !w.dialog) GlobalMenu.follow(w)      // con «Guardar como» delante siguen los menús de su app
     }
     Connections {
         target: UiState

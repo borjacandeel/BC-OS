@@ -818,6 +818,15 @@ private slots:
         QVERIFY(oculta(SwayControl::markHidden(v(true), h), 0)); QVERIFY(!oculta(SwayControl::markHidden(v(true), h), 1));
         QVERIFY(!oculta(SwayControl::markHidden(v(false), h), 0)); QVERIFY(h.isEmpty());         // ha vuelto
         QVERIFY(!oculta(SwayControl::markHidden(v(true), h), 0));                                // y si ahora se minimiza, es otra cosa
+        // «Guardar como» es otro proceso, pero cuenta como la app que lo ha pedido: la que estaba delante al salir
+        const QVariantList d{QVariantMap{{"id", 1}, {"appId", "gimp"}, {"pid", 10}}, QVariantMap{{"id", 2}, {"appId", "firefox"}, {"pid", 20}}, QVariantMap{{"id", 3}, {"appId", "bc-chooser"}, {"pid", 30}}};
+        QHash<int, int> de;
+        const auto due = [&](int front) { return SwayControl::adoptDialogs(d, de, front)[2].toMap(); };
+        QCOMPARE(due(2).value("owner").toString(), QString("firefox")); QCOMPARE(due(2).value("ownerPid").toInt(), 20);
+        QCOMPARE(due(1).value("owner").toString(), QString("firefox"));      // aunque luego se active otra ventana
+        QVERIFY(!SwayControl::adoptDialogs(d, de, 1)[0].toMap().contains("dialog"));
+        QVERIFY(SwayControl::adoptDialogs(d.mid(0, 2), de, 1).size() == 2 && de.isEmpty());      // cerrado, se olvida
+        QCOMPARE(due(-1).value("owner").toString(), QString());              // no se sabe de quién es: sin nombre inventado
     }
     void flatpakAnalizador() {
         const auto l = PackageStore::parseFlatpak("org.mozilla.firefox\tFirefox\t128.0\tWeb browser\nSin coincidencias\norg.gimp.GIMP\tGIMP\t3.0\tImage editor\n", false);

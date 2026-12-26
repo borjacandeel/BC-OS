@@ -185,16 +185,7 @@ void SwayControl::followChrome() {
 }
 void SwayControl::applyTree(const QByteArray &tree) {
     if (tree.isEmpty()) return;
-    const QVariantList w = markHidden(parseTree(tree), m_hidden);
-    QStringList ids;
-    int fid = -1;
-    QString fapp, ftitle;
-    for (const QVariant &v : w) {
-        const QVariantMap m = v.toMap();
-        if (!m.value("minimized").toBool()) ids << m.value("appId").toString();
-        else ids << m.value("appId").toString();
-        if (m.value("focused").toBool()) { fid = m.value("id").toInt(); fapp = m.value("appId").toString(); ftitle = m.value("title").toString(); }
-    }
+    const QVariantList w = adoptDialogs(markHidden(parseTree(tree), m_hidden), m_owners, m_lastFront);
     QVariantList chrome;
     for (const QVariant &v : w) {
         const QVariantMap m = v.toMap();
@@ -212,10 +203,43 @@ void SwayControl::applyTree(const QByteArray &tree) {
     for (const QVariant &v : std::as_const(m_chrome)) own = own || v.toMap().value("focused").toBool();
     const int every = !own ? 10000 : m_moved.isValid() && m_moved.elapsed() < 700 ? 24 : 500;
     if (m_poll.interval() != every) m_poll.setInterval(every);
-    if (w != m_windows || fid != m_focusedId) {
-        m_windows = w; m_appIds = ids; m_focusedId = fid; m_focusedApp = fapp; m_focusedTitle = ftitle;
-        emit windowsChanged();
+    setWindows(w);
+}
+// La lista de ventanas ha cambiado (sway o Hyprland): apps abiertas y la de delante. Un diálogo cuenta como su app
+void SwayControl::setWindows(const QVariantList &w) {
+    QStringList ids;
+    int fid = -1;
+    QString fapp, ftitle;
+    for (const QVariant &v : w) {
+        const QVariantMap m = v.toMap();
+        const bool dialog = m.value("dialog").toBool();
+        const QString app = m.value(dialog ? "owner" : "appId").toString();
+        if (!dialog) ids << app;
+        if (!m.value("focused").toBool() || m.value("minimized").toBool()) continue;
+        fid = m.value("id").toInt(); fapp = app; ftitle = m.value("title").toString();
+        if (!dialog) m_lastFront = fid;
     }
+    if (w == m_windows && fid == m_focusedId) return;
+    m_windows = w; m_appIds = ids; m_focusedId = fid; m_focusedApp = fapp; m_focusedTitle = ftitle;
+    emit windowsChanged();
+}
+// El diálogo de Abrir y Guardar es otro proceso (bc-chooser), pero para quien lo usa es de la app que lo ha pedido: la que
+// estaba delante al salir. Lleva «dialog» y el identificador y el proceso de su app; si no se sabe cuál es, vacíos
+QVariantList SwayControl::adoptDialogs(const QVariantList &windows, QHash<int, int> &owners, int front) {
+    QVariantList out;
+    QHash<int, int> now;
+    for (const QVariant &v : windows) {
+        QVariantMap m = v.toMap();
+        if (m.value("appId").toString() == QLatin1String("bc-chooser")) {
+            const int id = m.value("id").toInt(), own = owners.value(id, front);
+            now.insert(id, own);
+            m["dialog"] = true; m["owner"] = QString(); m["ownerPid"] = 0;
+            for (const QVariant &o : windows) if (const QVariantMap a = o.toMap(); a.value("id").toInt() == own) { m["owner"] = a.value("appId"); m["ownerPid"] = a.value("pid"); }
+        }
+        out.append(m);
+    }
+    owners = now;
+    return out;
 }
 
 // Consulta a sway por su socket IPC (sin lanzar swaymsg: cada proceso duplicaba el panel en el hilo de la interfaz y
@@ -636,18 +660,9 @@ void SwayControl::refreshHypr() {
         doneRefresh();
         if (ok) {
             QHash<int, QString> addr;
-            const QVariantList w = markHidden(parseHyprClients(out, &addr), m_hidden);
+            const QVariantList w = adoptDialogs(markHidden(parseHyprClients(out, &addr), m_hidden), m_owners, m_lastFront);
             m_addr = addr;
-            QStringList ids; int fid = -1; QString fapp, ftitle;
-            for (const QVariant &v : w) {
-                const QVariantMap m = v.toMap();
-                ids << m.value("appId").toString();
-                if (m.value("focused").toBool() && !m.value("minimized").toBool()) { fid = m.value("id").toInt(); fapp = m.value("appId").toString(); ftitle = m.value("title").toString(); }
-            }
-            if (w != m_windows || fid != m_focusedId) {
-                m_windows = w; m_appIds = ids; m_focusedId = fid; m_focusedApp = fapp; m_focusedTitle = ftitle;
-                emit windowsChanged();
-            }
+            setWindows(w);
             if (!m_chrome.isEmpty()) { m_chrome.clear(); emit chromeChanged(); }
         }
         runFresh();

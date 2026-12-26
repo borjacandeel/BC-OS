@@ -16,7 +16,7 @@ Item {
     function build() {
         const seen = {}, out = []
         for (const w of Sway.windows) {
-            if (!w.appId || seen[w.appId] || !(w.pid > 0)) continue
+            if (!w.appId || w.dialog || seen[w.appId] || !(w.pid > 0)) continue
             seen[w.appId] = true
             const info = Apps.infoFor(w.appId)
             out.push({ appId: w.appId, pid: w.pid, name: info.name || AppMenus.nameFor(w.appId), icon: info.iconPath || "",

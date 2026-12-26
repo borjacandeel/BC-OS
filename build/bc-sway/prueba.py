@@ -7,6 +7,8 @@ SWAY = sys.argv[1]
 d = tempfile.mkdtemp(prefix="bc-sway-")
 env = dict(os.environ, XDG_RUNTIME_DIR=d, WLR_BACKENDS="headless", WLR_LIBINPUT_NO_DEVICES="1", WLR_RENDERER="pixman", LANG="C.UTF-8")
 for v in ("WAYLAND_DISPLAY", "SWAYSOCK", "DISPLAY"): env.pop(v, None)
+# En el paquete, la sombra está junto al ejecutable y no aún en /opt: sin ella no hay sombra ni filo que agarrar por fuera
+if os.path.exists(f := os.path.dirname(os.path.dirname(SWAY)) + "/share/sombra.png"): env.setdefault("BC_SHADOW", f)
 cfg = d + "/cfg"
 open(cfg, "w").write("xwayland disable\noutput HEADLESS-1 resolution 1280x800\ndefault_border normal\ntitlebar_padding 8 6\nfloating_modifier Mod4\n"
                      'for_window [app_id=".*"] floating enable\n'
@@ -150,6 +152,7 @@ arriba, dentro = p(x0 + 200, y0 + 4), p(x0 + 300, y0 + 250)
 lejos = lambda a, b: max(abs(i - j) for i, j in zip(a, b))
 comprueba(all(lejos(p(x, y), c) > 12 for x, y, c in ((x0 + 1, y0 + 1, arriba), (x1 - 1, y0 + 1, arriba), (x0 + 1, y1 - 1, dentro), (x1 - 1, y1 - 1, dentro))), "las cuatro esquinas, redondas")
 comprueba(lejos(p(x0 + 8, y1 - 8), dentro) < 12, "y sin comerse el contenido")
+comprueba("sin la imagen de la sombra" not in open(d + "/log").read(), "con su sombra")
 # Una terminal crece por letras enteras: si el tamaño pedido no le cuadra, la ventana se ajusta a ella y no deja hueco
 for lado in ("width", "height"): manda(f'[con_id={v["id"]}] resize grow {lado} 5 px')
 time.sleep(1.5)
@@ -228,6 +231,20 @@ if subprocess.run([sys.executable, "-c", GTK.split("\n")[0]], capture_output=Tru
         g = pasan((META, 1, 64), (A, 1), (S, 1), (S, 0), (A, 0), (META, 0, 64), (S, 1), (S, 0)); comprueba([x for x in g if x[0] in (A, S)] == [(A, 4), (S, 4), (S, 0)], f"dos seguidas, y después la letra sola ({g})")
         pasan(); manda("bc_press -M ctrl -M shift -k s"); time.sleep(0.4); g = pasan.lee(); comprueba(g == [(S, 5)], f"los atajos de la barra de menús también ({g})")
         clic(5, 5); manda(f'[con_id={w["id"]}] kill'); espera(lambda: not ventanas(), 6)
+    # Al cerrarse una ventana, la de debajo recibe el puntero (si no, se quedaba con la forma de antes hasta moverlo)
+    def ventana(nombre, ancho, x):
+        apps.append(subprocess.Popen([sys.executable, "-c", """import gi, sys; gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk
+w = Gtk.Window(title=sys.argv[1]); w.set_default_size(int(sys.argv[2]), 300); w.add(Gtk.TextView()); w.show_all(); Gtk.main()""", nombre, str(ancho)],
+            env=dict(env, GDK_BACKEND="wayland", WAYLAND_DEBUG="1"), stdout=open(d + "/" + nombre, "w"), stderr=subprocess.STDOUT))
+        w = espera(lambda: [w for w in ventanas() if w.get("name") == nombre]); time.sleep(1); w = w[0]["id"] if w else 0
+        manda(f"[con_id={w}] move absolute position {x} 150"); time.sleep(0.5); return w
+    for que, x in (("dentro", 60), ("en su filo", 1)):
+        ventana("abajo", 700, 100); w = ventana("arriba", 400, 250); raton.va(250 + x, 250); raton.va(250 + x, 251); time.sleep(0.4)
+        entra = lambda: len([l for l in open(d + "/abajo", errors="replace") if "wl_pointer#" in l and ".enter(" in l])
+        n = entra(); manda(f"[con_id={w}] kill"); espera(lambda: len(ventanas()) < 2, 5); time.sleep(0.4)
+        comprueba(entra() == n + 1, f"al cerrarse una con el puntero {que}, la de debajo lo recibe")
+        manda('[app_id=".*"] kill'); espera(lambda: not ventanas(), 6)
 # Un rato de ventanas que se abren, cambian, se esconden y se cierran a la vez
 random.seed(int(os.environ.get("SEMILLA", "7")))
 bien = True

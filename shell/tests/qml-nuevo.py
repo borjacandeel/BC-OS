@@ -37,6 +37,7 @@ while cola:
 for f in sorted((S / 'qml').glob('*.qml')):
     for n, l in enumerate(f.read_text().split('\n'), 1):
         if f.name != 'Theme.qml' and re.search(r'ColorAnimation \{[^{}]*Theme\.t(?:Press|Fast|Base|Slow)\b', l): mal.append(f'{f.name}:{n}: color con Theme.tX: se queda parado al cambiar de claro a oscuro; usar Theme.cX')
+        if (m := re.search(r'\bRectangle \{[^}]*width: (?!parent\b)(\w+)\.paintedWidth', l)) and not re.search(r'opacity: ' + m[1] + r'\.opacity', l): mal.append(f'{f.name}:{n}: el marco de una imagen que aún no ha llegado queda en un punto: «opacity: {m[1]}.opacity»')
         if re.search(r'Theme\.(?:d|dur)\(Theme\.c[A-Z]', l): mal.append(f'{f.name}:{n}: Theme.cX ya va medida: envuelta en Theme.d() no llega a 0 al cambiar de tema')
         if re.search(r'\bduration: (?:0\b(?!\.)|[^;{}]*[?:] ?0\b(?![.\d]))', l) or re.search(r'property int (?:dur|t)[A-Z]\w*: [^;/]*[?:] ?0\b', l): mal.append(f'{f.name}:{n}: duración 0: usar 1 (o Theme.d)')
 def bloque(s, i):

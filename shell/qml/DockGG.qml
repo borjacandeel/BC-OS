@@ -103,7 +103,7 @@ Item {
         if (seen["bc-terminal"]) once("bc-terminal")
         // Apps abiertas que no están en el Dock (como en macOS: a la derecha de las fijadas)
         for (const w of windows) {
-            if (seen[w.appId] || w.appId === "") continue
+            if (seen[w.appId] || w.appId === "" || w.dialog) continue      // «Guardar como» es de su app
             once(w.appId)
             const info = Apps.infoFor(w.appId)
             out.push({ key: "app:" + w.appId, kind: "", appId: w.appId, icon: info.iconPath || "", name: info.name || AppMenus.nameFor(w.appId), pinned: false })
@@ -433,7 +433,7 @@ Item {
                     smooth: true; mipmap: true; asynchronous: true; cache: false      // la misma ruta se vuelve a escribir al minimizar otra vez
                     readonly property int res: Math.round(dock.maxIcon * 2 * Screen.devicePixelRatio)
                     sourceSize: Qt.size(res, res) }
-            Rectangle { visible: thumbImg.on; anchors.centerIn: parent; width: thumbImg.paintedWidth; height: thumbImg.paintedHeight; radius: Math.max(width, height) * 0.07
+            Rectangle { visible: opacity > 0; opacity: thumbImg.opacity; anchors.centerIn: parent; width: thumbImg.paintedWidth; height: thumbImg.paintedHeight; radius: Math.max(width, height) * 0.07
                         color: "transparent"; border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.18), Qt.rgba(0, 0, 0, 0.18)) }
             // Progreso de descarga sobre el icono (Tienda instalando)
             Rectangle {

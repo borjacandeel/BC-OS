@@ -129,7 +129,7 @@ index 12dc9cc..82f640f 100644
  
  	if (node->type == WLR_SCENE_NODE_BUFFER) {
 diff --git a/sway/desktop/transaction.c b/sway/desktop/transaction.c
-index 082fe20..d6a284c 100644
+index 082fe20..06e7207 100644
 --- a/sway/desktop/transaction.c
 +++ b/sway/desktop/transaction.c
 @@ -214,6 +214,7 @@ static void transaction_add_node(struct sway_transaction *transaction,
@@ -158,6 +158,19 @@ index 082fe20..d6a284c 100644
  }
  
  static void arrange_workspace_floating(struct sway_workspace *ws) {
+@@ -762,9 +767,11 @@ static void transaction_progress(void) {
+ 	}
+ 	transaction_apply(server.queued_transaction);
+ 	arrange_root(root);
+-	cursor_rebase_all();
+ 	transaction_destroy(server.queued_transaction);
+ 	server.queued_transaction = NULL;
++	// BC: después, con la ventana cerrada ya fuera de la escena; si no, la de debajo no
++	// se enteraba de que tenía el puntero encima, que se quedaba con la forma de antes
++	cursor_rebase_all();
+ 
+ 	if (!server.pending_transaction) {
+ 		sway_idle_inhibit_v1_check_active();
 diff --git a/sway/desktop/xdg_shell.c b/sway/desktop/xdg_shell.c
 index 7217e13..04d92b4 100644
 --- a/sway/desktop/xdg_shell.c

@@ -33,7 +33,7 @@ public:
     int focusedId() const { return m_focusedId; }
     QString focusedAppId() const { return m_focusedApp; }
     Q_INVOKABLE QVariantMap focusedWindow() const { for (const QVariant &v : m_windows) if (const QVariantMap m = v.toMap(); m.value("id").toInt() == m_focusedId) return m; return {}; }
-    Q_INVOKABLE int focusedPid() const { for (const QVariant &v : m_windows) if (const QVariantMap m = v.toMap(); m.value("id").toInt() == m_focusedId) return m.value("pid").toInt(); return 0; }
+    Q_INVOKABLE int focusedPid() const { for (const QVariant &v : m_windows) if (const QVariantMap m = v.toMap(); m.value("id").toInt() == m_focusedId) return m.value(m.value("dialog").toBool() ? "ownerPid" : "pid").toInt(); return 0; }
     QString focusedTitle() const { return m_focusedTitle; }
     bool tiling() const { return m_tiling; }
     QVariantList chromeWindows() const { return m_chrome; }
@@ -53,6 +53,7 @@ public:
     // «Ocultar» (⌘H) y minimizar acaban en el mismo sitio del compositor: aquí se distinguen («hidden» en cada ventana).
     // La que ya está a la vista deja de contar como oculta
     static QVariantList markHidden(const QVariantList &windows, QHash<int, bool> &hidden);
+    static QVariantList adoptDialogs(const QVariantList &windows, QHash<int, int> &owners, int front);
     // Marco visible de una ventana: las de BC llevan alrededor un margen transparente para su sombra y, sin quitarlo, las
     // capturas (genio, miniaturas del Dock) salían con un borde del fondo de pantalla
     Q_INVOKABLE QRectF frameOf(const QVariantMap &w, qreal screenWidth) const;
@@ -140,6 +141,9 @@ private:
     QString m_exe;
     bool m_available = false;
     QVariantList m_windows, m_chrome;
+    void setWindows(const QVariantList &w);
+    QHash<int, int> m_owners;       // diálogo → ventana de la app que lo ha pedido
+    int m_lastFront = -1;           // la última ventana activa que no era un diálogo
     QHash<int, bool> m_hidden;      // ocultas con ⌘H (true: ya guardada por el compositor)
     QStringList m_appIds;
     int m_focusedId = -1;

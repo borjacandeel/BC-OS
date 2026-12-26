@@ -12,6 +12,7 @@ Window {
     readonly property alias corner: frame.radius
     property real topLight: darkTop ? 0 : 1; Behavior on topLight { NumberAnimation { duration: Theme.tSlower; easing.type: Easing.InOutQuad } }
     property bool darkTop: Theme.dark           // lo de arriba es oscuro (también en claro: editar una foto, «Reproduciendo»): brillo tenue
+    property bool dialog: false                 // «Abrir», «Guardar»: ni se minimiza ni se amplía (botones en gris, como en macOS)
     property bool covered: false                // con él a la vista, la barra solo deja el semáforo
     property int titlebarHeight: Theme.gg ? 52 : 44
     // Ancho de la barra lateral de borde a borde: el fundido bajo la barra de herramientas empieza a su derecha
@@ -86,6 +87,7 @@ Window {
     Timer { id: greenDwell; interval: 700; onTriggered: win.greenAsk("") }
     // Minimizar: la ventana se encoge hacia el Dock y pasa al scratchpad de sway; al volver, se despliega.
     function minimizeAnimated() {
+        if (dialog) return
         if (Theme.reducedMotion) { WindowControl.minimize(); return }
         // Golden Gate: el panel hace el efecto genio hacia el Dock (captura la ventana y la minimiza)
         // Si no puede (estilo clásico…), la propia ventana se encoge hacia el Dock dentro de su superficie
@@ -129,6 +131,7 @@ Window {
     property rect zoomGoal
     property bool zoomThere: false
     function toggleZoom() {
+        if (dialog) return
         zoomThere = false
         if (zoomBack) {
             const b = zoomBack; zoomBack = null
@@ -233,15 +236,17 @@ Window {
                     model: [{ c: Theme.close, a: 0, g: "×" }, { c: Theme.minimize, a: 1, g: "−" }, { c: Theme.zoom, a: 2, g: "⤢" }]
                     Rectangle {
                         readonly property int d: Theme.gg ? Theme.trafficSize : 14
+                        readonly property bool off: win.dialog && modelData.a > 0
                         width: d; height: d; radius: d / 2
                         // Como macOS: al pulsar se oscurece; los símbolos aparecen con un fundido al acercar el puntero
-                        color: tlMa.pressed ? Qt.darker(modelData.c, 1.28) : (!Theme.gg || win.active || tlHover.containsMouse ? modelData.c : Theme.trafficInactive)
+                        color: off ? Theme.trafficInactive : tlMa.pressed ? Qt.darker(modelData.c, 1.28) : (!Theme.gg || win.active || tlHover.containsMouse ? modelData.c : Theme.trafficInactive)
                         Behavior on color { ColorAnimation { duration: Theme.cPress } }
-                        Text { anchors.centerIn: parent; opacity: Theme.gg && tlHover.containsMouse ? 1 : 0; visible: opacity > 0; text: modelData.g; color: Qt.rgba(0, 0, 0, tlMa.pressed ? 0.75 : 0.55)
+                        Text { anchors.centerIn: parent; opacity: Theme.gg && !parent.off && tlHover.containsMouse ? 1 : 0; visible: opacity > 0; text: modelData.g; color: Qt.rgba(0, 0, 0, tlMa.pressed ? 0.75 : 0.55)
                                Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                                font.pixelSize: parent.d - 2; font.weight: Font.Black }
                         MouseArea {
                             id: tlMa
+                            enabled: !parent.off
                             anchors.fill: parent; anchors.margins: -3
                             readonly property bool green: Theme.gg && modelData.a === 2
                             acceptedButtons: green ? Qt.LeftButton | Qt.RightButton : Qt.LeftButton
