@@ -260,6 +260,9 @@ sh "/usr/lib/bc/bc-impresion" || true
 
 # Bases de datos de todos los repositorios (también [bc]): sin ellas «pacman -S» y la Tienda fallan en el sistema
 sh "pacman -Sy --noconfirm --disable-sandbox" || echo "AVISO: no se pudieron descargar las bases de pacman (¿[bc] publicado?)"
+if [ "${BC_ARCH:-aarch64}" = aarch64 ] && [ "${BC_GHOSTTY:-1}" != 0 ]; then
+  sh "pacman -S --needed --noconfirm --disable-sandbox ghostty" || echo "AVISO: sin Ghostty en la imagen (la Terminal de BC no lo necesita)"
+fi
 sh "pacman -Scc --noconfirm"
 install -D -m644 "$HERE/overlay/etc/mkinitcpio.conf.d/bcos.conf" "$R/etc/mkinitcpio.conf.d/bcos.conf"
 # VirtualBox con Mac (ARM64): sin vmwgfx, que deja la pantalla negra; la pantalla la pone bc-efidrm (bc-pantalla-respaldo)

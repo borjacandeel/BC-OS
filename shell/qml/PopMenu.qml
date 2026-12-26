@@ -15,6 +15,8 @@ Item {
     parent: Window.window ? Window.window.contentItem : null
     anchors.fill: parent; z: 900
     visible: menu.opacity > 0.01
+    // A mano y no con un enlace: al cerrarse uno puede abrirse otro en el mismo instante, y el enlace se quedaría con lo viejo
+    onUpChanged: menu.opacity = up ? 1 : 0
     function open(p, items, f, right) { cb = f; menu.active = true; menu.item.items = items; alignRight = right === true; anchor = p; up = true; menu.item.forceActiveFocus() }
     function drop(src, items, f, right) { open(src.mapToItem(pm, right ? src.width : 0, src.height + 5), items, f, right) }
     function at(src, x, y, items, f) { open(src.mapToItem(pm, x, y), items, f, false) }
@@ -23,7 +25,7 @@ Item {
     // El menú se carga la primera vez que se abre: abrir la app no paga por él
     Loader {
         id: menu; active: false; source: "MenuPopup.qml"
-        opacity: pm.up ? 1 : 0
+        opacity: 0
         Behavior on opacity { id: bh1; NumberAnimation { duration: Theme.d(bh1.targetValue === 1 ? Theme.durMenuOpen : Theme.durMenuClose) } }
         x: Math.max(pm.edge + 6, Math.min(pm.width - pm.edge - 6 - width, pm.anchor.x - (pm.alignRight ? width : 0)))
         y: Math.max(pm.edge + 6, Math.min(pm.height - pm.edge - 6 - height, pm.anchor.y))

@@ -174,7 +174,7 @@ private:
         if (m_app) m_main = last(m_first);
         else if (!m_drag) {      // el panel: cada vez una superficie, casi siempre lo que esté abierto encima; y de vez en cuando se abre algo (BC_BURST_ABRE, una orden por línea)
             static const QStringList opens = qEnvironmentVariable("BC_BURST_ABRE").split('\n', Qt::SkipEmptyParts);
-            if (!opens.isEmpty() && !any(12)) { const QString js = opens[any(opens.size())]; say("abre " + js.left(90)); m_cmds.append({ms, "js", {js}}); m_mono = ms + 100 + any(700); return; }
+            if (!opens.isEmpty() && !any(8)) { const QString js = opens[any(opens.size())]; say("abre " + js.left(90)); m_cmds.append({ms, "js", {js}}); m_mono = ms + 100 + any(700); return; }
             QList<QQuickWindow *> l; for (QWindow *w : QGuiApplication::topLevelWindows()) if (auto *q = qobject_cast<QQuickWindow *>(w); q && q->isVisible() && q->width() > 2) { const QString n = q->property("scope").toString(); for (int k = n == "bc-popups" || n == "bc-full" ? 8 : 1; k--;) l << q; }
             if (!l.isEmpty()) m_main = l[any(l.size())];
         }
@@ -188,7 +188,10 @@ private:
             else { const QString t = texts[any(texts.size())]; say("escribe " + t); for (const QChar c : t) key(0, QString(c)); }
             return;
         }
-        const Spot s = all[any(all.size())]; m_pos = s.at; m_moving = false; moveTo();
+        // de seis al azar, el que menos se ha tocado: así llega a todos los rincones y no se queda en lo que más abunda
+        Spot s = all[any(all.size())]; const auto id = [this](const Spot &x) { return m_main->property("scope").toString() + x.name.section(" @", 0, 0) + x.kind; };
+        for (int k = 0; k < 5; ++k) if (const Spot x = all[any(all.size())]; m_used.value(id(x)) < m_used.value(id(s))) s = x;
+        ++m_used[id(s)]; m_pos = s.at; m_moving = false; moveTo();
         if (w < 62) { say("clic " + s.name); down(Qt::LeftButton); up(Qt::LeftButton); }
         else if (w < 72) { say("clic derecho " + s.name); down(Qt::RightButton); up(Qt::RightButton); }
         else if (w < 78) { say("doble " + s.name); down(Qt::LeftButton); up(Qt::LeftButton); down(Qt::LeftButton); button(QEvent::MouseButtonDblClick, Qt::LeftButton, Qt::LeftButton); up(Qt::LeftButton); }
@@ -216,7 +219,7 @@ private:
         }
         say("Esc tras: " + m_name); key(Qt::Key_Escape, {}); m_tour = ms + 550; m_phase = open.isEmpty() ? 0 : 4;
     }
-    QRandomGenerator m_rnd; qint64 m_mono = 0; int m_drag = 0;
+    QRandomGenerator m_rnd; qint64 m_mono = 0; int m_drag = 0; QHash<QString, int> m_used;
     QRectF m_zone; QSet<QString> m_seen; QHash<QString, int> m_kinds; QString m_name, m_scope; qint64 m_tour = 0; int m_phase = 0; bool m_toured = false, m_onlyHover = false;
 
     QQuickWindow *hit(QPointF g, QPointF &local) const {

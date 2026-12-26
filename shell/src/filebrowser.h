@@ -18,7 +18,6 @@ class FileBrowser : public QAbstractListModel {
     Q_PROPERTY(int count READ rowCount NOTIFY countChanged)
     Q_PROPERTY(QVariantList crumbs READ crumbs NOTIFY pathChanged)
     Q_PROPERTY(bool inTrash READ inTrash NOTIFY pathChanged)
-    // Operación larga en segundo plano (vaciar la papelera): progreso 0–1 para la ventana de progreso
     // Orden y grupos de la vista (como el Finder): nombre | clase | fecha | tamano | etiquetas
     Q_PROPERTY(QString sortKey READ sortKey WRITE setSortKey NOTIFY sortChanged)
     Q_PROPERTY(bool sortDesc READ sortDesc WRITE setSortDesc NOTIFY sortChanged)
@@ -27,9 +26,12 @@ class FileBrowser : public QAbstractListModel {
     Q_PROPERTY(bool showHidden READ showHidden WRITE setShowHidden NOTIFY hiddenChanged)
     // Deshacer (⌘Z): lo último que se movió, copió, renombró, creó o tiró, en cualquier ventana de este programa
     Q_PROPERTY(QString undoLabel READ undoLabel NOTIFY undoChanged)
+    // Operación larga en segundo plano (copiar, mover a otro disco, comprimir, vaciar la papelera…), la misma para todas las vistas
     Q_PROPERTY(bool working READ working NOTIFY workChanged)
     Q_PROPERTY(double workProgress READ workProgress NOTIFY workChanged)
     Q_PROPERTY(QString workLabel READ workLabel NOTIFY workChanged)
+    Q_PROPERTY(QString workDetail READ workDetail NOTIFY workChanged)
+    Q_PROPERTY(bool workStoppable READ workStoppable NOTIFY workChanged)
 public:
     enum Roles { NameRole = Qt::UserRole + 1, PathRole, KindRole, IsDirRole, SizeRole, ModifiedRole, TagsRole, MimeRole, SectionRole };
     explicit FileBrowser(QObject *parent = nullptr);
@@ -38,9 +40,12 @@ public:
     QHash<int, QByteArray> roleNames() const override;
 
     QString path() const { return m_path; }
-    bool working() const { return m_working; }
-    double workProgress() const { return m_workProgress; }
-    QString workLabel() const { return m_workLabel; }
+    bool working() const;
+    double workProgress() const;
+    QString workLabel() const;
+    QString workDetail() const;
+    bool workStoppable() const;
+    Q_INVOKABLE void stopWork();
     QString filter() const { return m_filter; }
     void setFilter(const QString &f);
     QString sortKey() const { return m_sort; }
@@ -55,7 +60,9 @@ public:
     QString undoLabel() const;
     Q_INVOKABLE void group(bool begin);                    // varias operaciones seguidas se deshacen juntas
     Q_INVOKABLE bool undo();
-    Q_INVOKABLE void pasted(const QStringList &made, bool ok);      // lo pegado (lo copia Quick) también se puede deshacer
+    // Llevar varios a una carpeta (mover o copiar). Lo que no es inmediato sigue en segundo plano; al terminar: landed()
+    Q_INVOKABLE bool bring(const QStringList &paths, const QString &dir, bool copy);
+    Q_INVOKABLE int trash(const QStringList &paths);       // a la papelera, y se deshacen juntos: cuántos van
     Q_INVOKABLE QString createFolder(const QString &name);  // ruta de la carpeta creada ("" si no se pudo)
     Q_INVOKABLE bool goTo(const QString &text);            // «Ir a la carpeta»: ruta con ~ o relativa; si es un archivo, abre su carpeta
     Q_INVOKABLE QString expand(const QString &text) const;
@@ -88,7 +95,7 @@ public:
     Q_INVOKABLE bool newFolder(const QString &name);
     Q_INVOKABLE bool renameAt(int row, const QString &newName);
     Q_INVOKABLE bool transfer(const QString &src, const QString &dir, bool copy);   // arrastrar a una carpeta (mover o, con ⌥, copiar)
-    Q_INVOKABLE bool trashFile(const QString &src);
+    Q_INVOKABLE bool trashFile(const QString &src, bool wait = false);     // wait: vuelve cuando ya está hecho, aunque sea de otro disco
     Q_INVOKABLE bool trashAt(int row);                    // mueve a la papelera (especificación FreeDesktop)
     // Utilidad de Compresión (bsdtar): .zip junto a los originales; al descomprimir, un solo elemento queda suelto y varios,
     // en una carpeta con el nombre del archivo
@@ -126,6 +133,7 @@ signals:
     void sortChanged();
     void hiddenChanged();
     void undoChanged();
+    void landed(const QString &dir, const QStringList &made);      // lo que se ha movido o copiado ya está en su sitio
 
 private:
     void load(const QString &path);
@@ -145,7 +153,4 @@ private:
     // Cambios en la carpeta abierta por inotify (antes el escritorio y la papelera del Dock se sondeaban cada 4-5 s)
     QFileSystemWatcher m_watch;
     QTimer m_settle;
-    bool m_working = false;
-    double m_workProgress = 0;
-    QString m_workLabel;
 };

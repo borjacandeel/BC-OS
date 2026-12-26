@@ -25,7 +25,7 @@ target_link_libraries(bccommon PUBLIC Qt6::Core Qt6::Gui)
 add_library(bcrender STATIC src/renderengine.h src/renderengine.cpp)
 target_link_libraries(bcrender PUBLIC Qt6::Core Qt6::Gui Qt6::Quick Qt6::DBus)
 
-qt_add_executable(bc-shell src/main.cpp src/photos.h src/photos.cpp src/photoedit.h src/photoedit.cpp src/burstmouse.h src/pasofijo.h src/dragtrack.h src/nightlight.h src/nightlight.cpp src/roundview.h src/roundview.cpp src/shadowframe.h src/shadowframe.cpp src/capslock.h src/miniprovider.h src/miniprovider.cpp src/iconshape.cpp src/launcher.h src/launcher.cpp src/espera.h src/espera.cpp src/filebrowser.h src/filebrowser.cpp
+qt_add_executable(bc-shell src/main.cpp src/photos.h src/photos.cpp src/photoedit.h src/photoedit.cpp src/burstmouse.h src/pasofijo.h src/dragtrack.h src/nightlight.h src/nightlight.cpp src/roundview.h src/roundview.cpp src/shadowframe.h src/shadowframe.cpp src/capslock.h src/miniprovider.h src/miniprovider.cpp src/iconshape.cpp src/launcher.h src/launcher.cpp src/espera.h src/espera.cpp src/filebrowser.h src/filebrowser.cpp src/filework.h src/filework.cpp
     src/camera.h src/camera.cpp src/camfx.h src/camfx.cpp
     src/html/page.h src/htmlview.h src/htmlview.cpp src/mail.h src/mail.cpp src/mailwatch.h src/contacts.h src/contacts.cpp src/usage.h src/usage.cpp src/dictation.h src/dictation.cpp src/speechtext.h src/speechtext.cpp src/contactsync.h src/contactsync.cpp src/syncutil.h src/vcard.h src/vcard.cpp src/davclient.h src/davclient.cpp src/richedit.h src/richedit.cpp src/mime.h src/mime.cpp src/db.h src/db.cpp src/mailstore.h src/mailstore.cpp
     src/passwords.h src/passwords.cpp src/otp.h src/otp.cpp src/qrcode.h src/qrcode.cpp src/firefoxdata.h src/firefoxdata.cpp src/keychain.h src/keychain.cpp src/pamauth.h src/pamauth.cpp src/systemstatus.h src/systemstatus.cpp src/sysbus.h src/sysbus.cpp src/mpris.h src/mpris.cpp src/volumes.h src/volumes.cpp src/pointer.h src/pointer.cpp src/proc.h src/ipp.h src/ipp.cpp src/printers.h src/printers.cpp src/vpn.h src/vpn.cpp src/backup.h src/backup.cpp src/firewall.h src/firewall.cpp src/peek.h src/peek.cpp src/pulse.h src/pulse.cpp
@@ -224,12 +224,13 @@ add_test(NAME carga_en COMMAND bc-shell --check --lang en --expect-title "Update
 add_test(NAME movimiento_reducido COMMAND bc-shell --check --lang es_ES --reduced-motion
          --expect-title "Actualizaciones")
 # Ningún texto nuevo sin traducir al inglés (shell/i18n/actualizar.py lo pone al día)
+add_test(NAME copia_al_cerrar COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/copia-cerrar.sh $<TARGET_FILE:bc-shell>)
 add_test(NAME apps_abren COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/abren.sh $<TARGET_FILE:bc-shell>)
 add_test(NAME traduccion_completa COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/i18n/actualizar.py --comprobar)
 add_test(NAME qml_qt_nuevo COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/tests/qml-nuevo.py)
 set_tests_properties(carga_es carga_en movimiento_reducido PROPERTIES ENVIRONMENT "${BC_ENV}")
 
-qt_add_executable(tst_shell tests/tst_shell.cpp src/globalmenu.h src/globalmenu.cpp src/applink.h src/applink.cpp src/polkitagent.h src/polkitagent.cpp src/audiotags.h src/audiotags.cpp src/imagelab.h src/imagelab.cpp src/tinynet.h src/tinynet.cpp src/weather.h src/weather.cpp src/installer.h src/installer.cpp src/sessionlist.h src/sessionlist.cpp src/sysmonitor.h src/sysmonitor.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/updatechecker.h src/updatechecker.cpp src/launcher.h src/launcher.cpp src/espera.h src/espera.cpp src/filebrowser.h src/filebrowser.cpp
+qt_add_executable(tst_shell tests/tst_shell.cpp src/globalmenu.h src/globalmenu.cpp src/applink.h src/applink.cpp src/polkitagent.h src/polkitagent.cpp src/audiotags.h src/audiotags.cpp src/imagelab.h src/imagelab.cpp src/tinynet.h src/tinynet.cpp src/weather.h src/weather.cpp src/installer.h src/installer.cpp src/sessionlist.h src/sessionlist.cpp src/sysmonitor.h src/sysmonitor.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/updatechecker.h src/updatechecker.cpp src/launcher.h src/launcher.cpp src/espera.h src/espera.cpp src/filebrowser.h src/filebrowser.cpp src/filework.h src/filework.cpp
     src/systemstatus.h src/systemstatus.cpp src/sysbus.h src/sysbus.cpp src/pulse.h src/pulse.cpp src/appindex.h src/appindex.cpp src/packagestore.h src/packagestore.cpp src/swaycontrol.h src/swaycontrol.cpp src/pointer.h src/pointer.cpp src/proc.h src/userlist.h src/userlist.cpp src/greetd.h src/greetd.cpp src/powercontrol.h src/powercontrol.cpp src/telon.h src/telon.cpp src/appsettings.h src/appsettings.cpp src/fileindex.h src/fileindex.cpp src/desktopdata.h src/desktopdata.cpp)
 target_link_libraries(tst_shell PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Network Qt6::DBus Qt6::Test)
 target_compile_definitions(tst_shell PRIVATE BC_SRC="${CMAKE_CURRENT_SOURCE_DIR}")
@@ -298,7 +299,7 @@ qt_add_executable(tst_fotos tests/tst_fotos.cpp src/photos.h src/photos.cpp src/
 target_link_libraries(tst_fotos PRIVATE Qt6::Core Qt6::Gui Qt6::Quick Qt6::Test)
 target_compile_definitions(tst_fotos PRIVATE BC_SRC="${CMAKE_CURRENT_SOURCE_DIR}")
 add_test(NAME fotos COMMAND tst_fotos)
-qt_add_executable(tst_copias tests/tst_copias.cpp src/backup.h src/backup.cpp src/volumes.h src/volumes.cpp src/sysbus.h src/sysbus.cpp src/proc.h src/filebrowser.h src/filebrowser.cpp src/bclocale.h src/imagelab.h src/imagelab.cpp src/tinynet.h src/tinynet.cpp src/keychain.h src/keychain.cpp)
+qt_add_executable(tst_copias tests/tst_copias.cpp src/backup.h src/backup.cpp src/volumes.h src/volumes.cpp src/sysbus.h src/sysbus.cpp src/proc.h src/filebrowser.h src/filebrowser.cpp src/filework.h src/filework.cpp src/bclocale.h src/imagelab.h src/imagelab.cpp src/tinynet.h src/tinynet.cpp src/keychain.h src/keychain.cpp)
 target_link_libraries(tst_copias PRIVATE Qt6::Core Qt6::Gui Qt6::DBus Qt6::Network Qt6::Test Qt6::Qml)
 target_compile_definitions(tst_copias PRIVATE BC_SRC="${CMAKE_CURRENT_SOURCE_DIR}")
 qt_add_executable(tst_cuentas tests/tst_cuentas.cpp src/calsync.h src/calsync.cpp src/contactsync.h src/contactsync.cpp src/syncutil.h src/vcard.h src/vcard.cpp src/davclient.h src/davclient.cpp src/keychain.h src/keychain.cpp src/agenda.h src/agenda.cpp src/ical.h src/ical.cpp src/icalmap.cpp)
@@ -346,7 +347,7 @@ add_test(NAME correo COMMAND tst_correo)
 qt_add_executable(tst_portal tests/tst_portal.cpp src/portal.h src/portal.cpp)
 target_link_libraries(tst_portal PRIVATE Qt6::Core Qt6::DBus Qt6::Test)
 add_test(NAME portal_archivos COMMAND tst_portal)
-qt_add_executable(tst_mpris tests/tst_mpris.cpp src/mpris.h src/mpris.cpp src/applink.h src/applink.cpp src/polkitagent.h src/polkitagent.cpp src/audiotags.h src/audiotags.cpp src/imagelab.h src/imagelab.cpp src/tinynet.h src/tinynet.cpp src/weather.h src/weather.cpp src/installer.h src/installer.cpp src/sessionlist.h src/sessionlist.cpp src/sysmonitor.h src/sysmonitor.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/updatechecker.h src/updatechecker.cpp src/launcher.h src/launcher.cpp src/espera.h src/espera.cpp src/filebrowser.h src/filebrowser.cpp
+qt_add_executable(tst_mpris tests/tst_mpris.cpp src/mpris.h src/mpris.cpp src/applink.h src/applink.cpp src/polkitagent.h src/polkitagent.cpp src/audiotags.h src/audiotags.cpp src/imagelab.h src/imagelab.cpp src/tinynet.h src/tinynet.cpp src/weather.h src/weather.cpp src/installer.h src/installer.cpp src/sessionlist.h src/sessionlist.cpp src/sysmonitor.h src/sysmonitor.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/updatechecker.h src/updatechecker.cpp src/launcher.h src/launcher.cpp src/espera.h src/espera.cpp src/filebrowser.h src/filebrowser.cpp src/filework.h src/filework.cpp
     src/systemstatus.h src/systemstatus.cpp src/sysbus.h src/sysbus.cpp src/pulse.h src/pulse.cpp src/appindex.h src/appindex.cpp src/packagestore.h src/packagestore.cpp src/swaycontrol.h src/swaycontrol.cpp src/pointer.h src/pointer.cpp src/proc.h src/userlist.h src/userlist.cpp src/greetd.h src/greetd.cpp src/powercontrol.h src/powercontrol.cpp src/telon.h src/telon.cpp src/appsettings.h src/appsettings.cpp src/fileindex.h src/fileindex.cpp src/desktopdata.h src/desktopdata.cpp)
 target_link_libraries(tst_mpris PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Network Qt6::DBus Qt6::Test)
 # Estado por avisos (red, Bluetooth, reproductores) contra servicios simulados en un bus privado

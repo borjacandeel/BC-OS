@@ -6,6 +6,7 @@ T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; ln "$1" "$T/bc-shell" 2>/dev/null || cp
 export HOME="$T/h" XDG_RUNTIME_DIR="$T/r" QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software BC_INSTALL_TEST=1 BC_POWER_DRYRUN=1 BC_SHOT_DELAY=400 T
 mkdir -p "$HOME/Documentos" "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"; echo Hola >"$HOME/Documentos/Nota.txt"; cp "$(dirname "$0")/../../assets/wallpapers/liquid-abismo.jpg" "$HOME/Foto.jpg" 2>/dev/null
 mkdir "$HOME/Fotos"; for i in 01 02 03 04 05 06 07 08 09 10 11 12; do ln "$HOME/Foto.jpg" "$HOME/Fotos/f$i.jpg"; done
+mkdir -p "$T/lento" "$HOME/copiado"; printf '#!/bin/sh\nexec sleep 30\n' >"$T/lento/cp"; chmod +x "$T/lento/cp"
 mkdir -p "$T/h-c/.local/share/bc"; { printf '['; for i in $(seq 40); do printf '{"id":"p%s","name":"Persona %s","emails":[{"k":"","v":"p%s@ejemplo.es"}]},' $i $i $i; done; echo '{}]'; } >"$T/h-c/.local/share/bc/contactos.json"
 # nombre|estado de muestra|JavaScript|opciones
 { for a in files notes calendar reminders music clock store monitor calculator preview installer photos backup passwords camera mail contacts; do echo "$a||--app $a"; done
@@ -33,6 +34,10 @@ mkdir -p "$T/h-c/.local/share/bc"; { printf '['; for i in $(seq 40); do printf '
   echo "archivos-menu||--app files --open $HOME/Documentos|fx.showMenu(80,80,false);if(!menu.up)console.log('BAILA el menú de Archivos no se abre')"
   echo "correo-escribir||--app mail|write({to:[{n:'Ana',m:'ana@ejemplo.es'}],subject:'Hola'});if(composers.length!==1)console.log('BAILA no se puede escribir un correo')"
   echo "correo-sugerencias||--app mail|let bad='';for(let k=0;k<40;++k){const r=Mail.suggest('pers',[]);if(!r.length||!r.every(x=>x.m.endsWith('@ejemplo.es')))bad=JSON.stringify(r).slice(0,90)||'nada'}if(bad)console.log('BAILA los contactos no salen al escribir a quién va el correo: '+bad)"
+  echo "correo-info||--app mail|accs.show('x');if(!accs.open)console.log('BAILA la información de la cuenta no se abre')"
+  # Una copia larga (un cp que no acaba): una sola tarjeta de progreso, que se puede parar y se va
+  echo "archivos-copia||--app files|const see=()=>{let n=0;const f=(i)=>{if(i.plain!==undefined&&i.sub!==undefined&&i.opacity>0.5)++n;for(const c of Array.from(i.children))f(c)};f(win.contentItem);return n};Files.bring(['$HOME/Foto.jpg'],'$HOME/copiado',true);const t=Qt.createQmlObject('import QtQuick;Timer{interval:750}',win.contentItem);t.triggered.connect(()=>{if(see()!==1||!Files.working||!Files.workStoppable)console.log('BAILA el progreso de una copia',see(),Files.working);Files.stopWork()});t.start()"
+  echo "submenu-que-se-cierra||--app reminders|ctx.at(win.contentItem,200,200,[{label:'Más',items:[{label:'Uno',cmd:'u'}]},{label:'Dos',cmd:'d'}],()=>{});let m=null;const f=(i)=>{if(i.openSub!==undefined)m=m||i;for(const c of Array.from(i.children))f(c)};f(ctx);if(!m)console.log('BAILA no hay menú');else{const shut=()=>{if(m.subItem)m.openSub=-1};m.subItemChanged.connect(shut);m.openSub=0;if(m.subItem)console.log('BAILA el submenú se queda abierto')}"
   # Una hoja que se cierra ya no oye el teclado: con un segundo Intro se repetía lo que acababa de hacer
   echo "hoja-dos-intros||--app store|pwDialog.open=true;pw.text='a';pw.input.forceActiveFocus();const had=pw.input.activeFocus;pwDialog.open=false;if(!had||pw.input.activeFocus)console.log('BAILA la hoja cerrada sigue con el teclado',had)"
   echo "aviso-dos-intros||--app calendar|let n=0;ask.ask('¿?','',[{k:'a',t:'Sí'}],()=>{++n});ask.pick('a');ask.pick('a');if(n!==1||ask.activeFocus)console.log('BAILA el aviso contesta',n,'veces')"
@@ -116,7 +121,7 @@ G="$(dirname "$1")/bc-greeter"; if [ -x "$G" ]; then
 fi
 { while IFS='|' read -r n d o x; do printf '%s\0%s\0%s\0%s\0' "$n" "$d" "$x" "$o"; done <"$T/apps"; while IFS='|' read -r n j; do printf 'panel-%s\0\0%s\0--panel\0' "$n" "$j"; done <"$T/panel"; } |
 xargs -0 -P4 -n4 sh -c 'n=$0; d=$1; j=$2; mkdir -p "$T/r-$n"; chmod 700 "$T/r-$n"; export XDG_RUNTIME_DIR="$T/r-$n"
-  case "$n" in clasico-*) export BC_CLASSIC=1;; correo-sugerencias) export HOME="$T/h-c";; esac; [ -n "$d" ] && export BC_DEMO="$d"; case "$3" in --app*) j="$BLANCO;$MEDIO;$j"; export BC_SHOT_DELAY=1200;; *) j="$MEDIO;$j"; export BC_BURST_MS=230;; esac; [ -n "$j" ] && export BC_BURST=x:4 BC_BURST_MS=${BC_BURST_MS:-150} BC_BURST_JS="$j"
+  case "$n" in clasico-*) export BC_CLASSIC=1;; correo-sugerencias) export HOME="$T/h-c";; archivos-copia) export PATH="$T/lento:$PATH";; esac; [ -n "$d" ] && export BC_DEMO="$d"; case "$3" in --app*) j="$BLANCO;$MEDIO;$j"; export BC_SHOT_DELAY=1200;; *) j="$MEDIO;$j"; export BC_BURST_MS=230;; esac; [ -n "$j" ] && export BC_BURST=x:4 BC_BURST_MS=${BC_BURST_MS:-150} BC_BURST_JS="$j"
   timeout 40 "$T/bc-shell" $3 --lang es_ES --screenshot "$T/$n.png" >"$T/$n.log" 2>&1
   r=0; { [ -s "$T/$n.png" ] || [ -n "$(ls "$T/$n"* | grep -v log)" ]; } || r=1; grep -E "$MAL" "$T/$n.log" >"$T/$n.mal" && r=1
   [ $r = 0 ] && exit 0; echo "FALLA $n"; sort "$T/$n.mal" | uniq -c | head -8; exit 1'

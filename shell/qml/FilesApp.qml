@@ -96,7 +96,7 @@ AppWindow {
     Glide { id: glide }
     property bool walking: false
     function reveal() { if (current >= 0 && (view === "list" || view === "icons")) glide.row(view === "list" ? list : grid, current, !walking) }
-    function trashSel() { let ok = false; Files.group(true); for (const p of selPaths()) ok = Files.trashFile(p) || ok; Files.group(false); if (ok) Sounds.play("trash")
+    function trashSel() { const ok = Files.trash(selPaths()) > 0; if (ok) Sounds.play("trash")
                          if (flat && ok) { const g = Object.assign({}, taken); for (const p of selPaths()) g[p] = true; taken = g; unpick() }
                          current = -1; picks = ({}); subSel = "" }
     // Orden: cambiarlo rehace la lista, pero no lo elegido
@@ -132,7 +132,7 @@ AppWindow {
     Swap { id: modeSw; target: views; onSwap: win.drawn = win.mode }
     // Ir a otra carpeta: lo que hay se apaga un instante, se abre y lo nuevo llega con su acercamiento
     function go(to) { const f = () => { to(); if (Files.filter !== "") Files.filter = "" }                   // ir a un sitio deja de buscar
-                      if (Theme.reduced || !visible || live === "columns" || Files.working) { f(); return } if (areaOut.running) areaOut.complete(); areaOut.f = f; areaOut.start() }
+                      if (Theme.reduced || !visible || live === "columns" || Files.inTrash && Files.working) { f(); return } if (areaOut.running) areaOut.complete(); areaOut.f = f; areaOut.start() }
     function activate(i) { if (Files.infoAt(i).isDir) go(() => Files.activate(i)); else Files.activate(i) }
     onLiveChanged: if (live !== "") Qt.callLater(reveal)
     readonly property bool showPane: previewPane && (view === "icons" || view === "list") && !searchAll && !recents
@@ -288,11 +288,15 @@ AppWindow {
         dropItem = null; dropPath = ""
         go(() => { if (!win.drag) return; Files.open(p); Qt.callLater(() => { if (win.drag) win.dragTo(win.dragPos, win.dragCopy ? Qt.AltModifier : 0) }) })
     }
-    // Lo pegado queda elegido, como en el Finder
     Connections {
         target: Quick
-        function onPasted(dir, made, ok) {
-            Files.pasted(made, ok)
+        function onPasteReady(dir, from) { Files.bring(from, dir, true) }
+        function onMeasured(path, text) { if (fx.info && fx.info.file === path) fx.info = Object.assign({}, fx.info, { size: text }) }
+    }
+    // Lo pegado o soltado en esta carpeta queda elegido, como en el Finder
+    Connections {
+        target: Files
+        function onLanded(dir, made) {
             if (dir !== Files.path) return
             const n = {}; let first = -1
             for (let i = 0; i < Files.count; ++i) { const p = Files.infoAt(i).path; if (made.indexOf(p) >= 0) { n[p] = true; if (first < 0) first = i } }
@@ -1289,15 +1293,9 @@ AppWindow {
         function flyBack() { back.start() }
         // Soltado en el fondo de la carpeta: se mueve ya y queda elegido
         function dropInside() {
-            const d = win.drag, dir = win.dropPath, copy = win.dragCopy, had = {}
-            for (let i = 0; i < Files.count; ++i) had[Files.infoAt(i).path] = true
+            const d = win.drag, dir = win.dropPath, copy = win.dragCopy
             win.dropItem = null; win.drag = null; win.dragCopy = false
-            Files.group(true)
-            for (const p of [d.path].concat(d.paths.filter(p => p !== d.path))) Files.transfer(p, dir, copy)
-            Files.group(false)
-            const n = {}; let first = -1
-            for (let i = 0; i < Files.count; ++i) { const p = Files.infoAt(i).path; if (!had[p]) { n[p] = true; if (first < 0) first = i } }
-            win.multi = true; win.picks = n; win.current = first; win.multi = false
+            Files.bring([d.path].concat(d.paths.filter(p => p !== d.path)), dir, copy)
         }
         function finishDrop() {
             const d = win.drag
@@ -1360,18 +1358,14 @@ AppWindow {
             property Item target
             property string src; property string dir; property bool copy; property bool trash; property var others: []
             onFinished: {
-                Files.group(true)
-                for (const p of [bump.src].concat(bump.others)) { if (bump.trash) Files.trashFile(p); else Files.transfer(p, bump.dir, bump.copy) }
-                Files.group(false)
+                const all = [bump.src].concat(bump.others)
+                if (bump.trash) Files.trash(all); else Files.bring(all, bump.dir, bump.copy)
                 win.current = -1; win.picks = ({})
                 win.movedPath = ""
             }
             NumberAnimation { target: bump.target; property: "scale"; to: 1.12; duration: Theme.tFast; easing: Theme.springSmooth }
             NumberAnimation { target: bump.target; property: "scale"; to: 1; duration: Theme.tSlow; easing: Theme.springSnappy }
         }
-
-        // Progreso de vaciar la Papelera
-        WorkProgress { z: 80; width: 300; height: 64; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 40 }
 
         // ---- Vista rápida (Espacio) -----------------------------------------------------------
         // La dibuja el panel, por encima de todas las ventanas; sin panel (bspwm, pruebas), dentro de esta ventana
@@ -1572,12 +1566,12 @@ AppWindow {
             else if (a === "copy") { if (paths.length) Quick.copyFiles(paths) }
             else if (a === "copyPath") Quick.copyText(paths.join("\n"))
             else if (a === "paste") { if (!Files.inTrash) Quick.pasteFilesInto(Files.path) }
-            else if (a === "dup") { Files.group(true); for (const p of paths) Files.transfer(p, p.substring(0, p.lastIndexOf("/")) || "/", true); Files.group(false) }
+            else if (a === "dup") { const by = {}; for (const p of paths) { const d = p.substring(0, p.lastIndexOf("/")) || "/"; (by[d] = by[d] || []).push(p) } for (const d in by) Files.bring(by[d], d, true) }
             else if (a === "undo") fx.undo()
             else if (a === "hidden") Files.showHidden = !Files.showHidden
             else if (a === "zip") Files.compress(paths)
             else if (a === "unzip") Files.extract(paths[0])
-            else if (a === "info") { if (paths.length === 1) { const i = Quick.fileInfo(paths[0]); i.file = paths[0]; info = i } }
+            else if (a === "info") { if (paths.length === 1) { const i = Quick.fileInfo(paths[0]); i.file = paths[0]; info = i; if (i.dir) Quick.measure(paths[0]) } }
             else if (a === "older") Launcher.run("bc-shell", ["--app", "backup", "--open", paths[0]])
             else if (a === "olderDir") Launcher.run("bc-shell", ["--app", "backup", "--open", Files.path])
             else if (a === "nearby") win.sendNearby(paths)
@@ -1593,6 +1587,14 @@ AppWindow {
             if (win.flat && ["dup", "zip", "unzip", "undo"].includes(a)) relook.restart()
         }
         // «Obtener información» (⌘I)
+        // Copiar, mover a otro disco, comprimir…: cuánto va, abajo, sin tapar lo que se hace mientras
+        WorkProgress {
+            id: work
+            readonly property real x0: side.visible ? side.width : 0
+            plain: true; z: 64; width: Math.min(380, fx.width - x0 - 40); x: Math.round(x0 + (fx.width - x0 - width) / 2)
+            y: fx.height - height - (win.pathBar ? 28 : 0) - (win.statusBar ? 28 : 0) - 14
+            transform: Translate { y: (1 - work.opacity) * 14 }
+        }
         Item {
             id: infoBox
             readonly property bool on: fx.info !== null && fx.info.name !== undefined

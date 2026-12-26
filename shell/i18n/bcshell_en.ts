@@ -1584,6 +1584,17 @@
     </message>
 </context>
 <context>
+    <name>AppWindow</name>
+    <message>
+        <source>Archivos</source>
+        <translation>Files</translation>
+    </message>
+    <message>
+        <source>Listo</source>
+        <translation>Done</translation>
+    </message>
+</context>
+<context>
     <name>AskSheet</name>
     <message>
         <source>Cancelar</source>
@@ -5193,10 +5204,6 @@
         <translation>Couldn’t move</translation>
     </message>
     <message>
-        <source>No se pudo usar la papelera</source>
-        <translation>Could not use the Trash</translation>
-    </message>
-    <message>
         <source>No se pudo mover a la papelera</source>
         <translation>Could not move to the Trash</translation>
     </message>
@@ -5260,6 +5267,66 @@
         <source>Mover a la papelera</source>
         <translation>Move to Trash</translation>
     </message>
+    <message>
+        <source> copia %1</source>
+        <translation> copy %1</translation>
+    </message>
+    <message>
+        <source>Deshaciendo «%1»…</source>
+        <translation>Undoing “%1”…</translation>
+    </message>
+    <message>
+        <source>No se puede copiar una carpeta dentro de sí misma</source>
+        <translation>A folder can’t be copied into itself</translation>
+    </message>
+    <message>
+        <source>Copiando «%1»</source>
+        <translation>Copying “%1”</translation>
+    </message>
+    <message numerus="yes">
+        <source>Copiando %n ítems</source>
+        <translation><numerusform>Copying %n item</numerusform><numerusform>Copying %n items</numerusform></translation>
+    </message>
+    <message>
+        <source>Moviendo «%1»</source>
+        <translation>Moving “%1”</translation>
+    </message>
+    <message numerus="yes">
+        <source>Moviendo %n ítems</source>
+        <translation><numerusform>Moving %n item</numerusform><numerusform>Moving %n items</numerusform></translation>
+    </message>
+    <message>
+        <source>%1 a «%2»</source>
+        <translation>%1 to “%2”</translation>
+    </message>
+    <message>
+        <source>%1 a la papelera</source>
+        <translation>%1 to the Trash</translation>
+    </message>
+    <message>
+        <source>Comprimiendo «%1»</source>
+        <translation>Compressing “%1”</translation>
+    </message>
+    <message numerus="yes">
+        <source>Comprimiendo %n ítems</source>
+        <translation><numerusform>Compressing %n item</numerusform><numerusform>Compressing %n items</numerusform></translation>
+    </message>
+    <message>
+        <source>Descomprimiendo «%1»</source>
+        <translation>Expanding “%1”</translation>
+    </message>
+    <message>
+        <source>Devolviendo «%1» a su sitio</source>
+        <translation>Putting “%1” back</translation>
+    </message>
+    <message>
+        <source>Eliminando «%1»</source>
+        <translation>Deleting “%1”</translation>
+    </message>
+    <message>
+        <source>%1 de %2</source>
+        <translation>%1 of %2</translation>
+    </message>
 </context>
 <context>
     <name>FileSheet</name>
@@ -5270,6 +5337,81 @@
     <message>
         <source>Cancelar</source>
         <translation>Cancel</translation>
+    </message>
+</context>
+<context>
+    <name>FileWork</name>
+    <message>
+        <source>%1 de %2</source>
+        <translation>%1 of %2</translation>
+    </message>
+    <message>
+        <source>quedan unos %1 segundos</source>
+        <translation>about %1 seconds left</translation>
+    </message>
+    <message>
+        <source>queda 1 minuto</source>
+        <translation>1 minute left</translation>
+    </message>
+    <message>
+        <source>quedan unos %1 minutos</source>
+        <translation>about %1 minutes left</translation>
+    </message>
+    <message>
+        <source>queda 1 hora</source>
+        <translation>1 hour left</translation>
+    </message>
+    <message>
+        <source>quedan unas %1 horas</source>
+        <translation>about %1 hours left</translation>
+    </message>
+    <message>
+        <source>Inicio</source>
+        <translation>Home</translation>
+    </message>
+    <message>
+        <source>el disco del sistema</source>
+        <translation>the system disk</translation>
+    </message>
+    <message>
+        <source>No hay espacio suficiente en «%1»</source>
+        <translation>There isn’t enough space on “%1”</translation>
+    </message>
+    <message>
+        <source>«%1» es de solo lectura</source>
+        <translation>“%1” is read-only</translation>
+    </message>
+    <message>
+        <source>No tienes permiso para hacerlo con «%1»</source>
+        <translation>You don’t have permission to do this with “%1”</translation>
+    </message>
+    <message>
+        <source>«%1» es demasiado grande para el formato de «%2»</source>
+        <translation>“%1” is too large for the format of “%2”</translation>
+    </message>
+    <message>
+        <source>Calculando el tamaño…</source>
+        <translation>Calculating size…</translation>
+    </message>
+    <message>
+        <source>No cabe en «%1»: hacen falta %2 y quedan %3</source>
+        <translation>It doesn’t fit on “%1”: %2 needed, %3 left</translation>
+    </message>
+    <message>
+        <source>No se pudo copiar «%1»</source>
+        <translation>“%1” couldn’t be copied</translation>
+    </message>
+    <message>
+        <source>No se ha podido copiar todo lo que hay en «%1»</source>
+        <translation>Some items in “%1” couldn’t be copied</translation>
+    </message>
+    <message>
+        <source>«%1» se ha copiado, pero el original no se puede quitar</source>
+        <translation>“%1” was copied, but the original can’t be removed</translation>
+    </message>
+    <message>
+        <source>Terminando de escribir en «%1»…</source>
+        <translation>Finishing writing to “%1”…</translation>
     </message>
 </context>
 <context>
@@ -10133,14 +10275,6 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <translation>Yesterday</translation>
     </message>
     <message>
-        <source> copia</source>
-        <translation> copy</translation>
-    </message>
-    <message>
-        <source> copia %1</source>
-        <translation> copy %1</translation>
-    </message>
-    <message>
         <source>Carpeta</source>
         <translation>Folder</translation>
     </message>
@@ -10155,6 +10289,18 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Copias de seguridad</source>
         <translation>Backups</translation>
+    </message>
+    <message>
+        <source>%1 en %2</source>
+        <translation>%1 in %2</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n ítems</source>
+        <translation><numerusform>%n item</numerusform><numerusform>%n items</numerusform></translation>
+    </message>
+    <message>
+        <source>Calculando el tamaño…</source>
+        <translation>Calculating size…</translation>
     </message>
 </context>
 <context>
@@ -14464,8 +14610,24 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
 <context>
     <name>WorkProgress</name>
     <message>
-        <source>Vaciando la Papelera…</source>
-        <translation>Emptying Trash…</translation>
+        <source>Copiando «%1»</source>
+        <translation>Copying “%1”</translation>
+    </message>
+    <message>
+        <source>a «%1»</source>
+        <translation>to “%1”</translation>
+    </message>
+    <message>
+        <source>%1 de %2</source>
+        <translation>%1 of %2</translation>
+    </message>
+    <message>
+        <source>quedan unos %1 segundos</source>
+        <translation>about %1 seconds left</translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
     </message>
 </context>
 </TS>

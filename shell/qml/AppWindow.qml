@@ -53,7 +53,13 @@ Window {
     function wake() { awake = active || (front && AppActions.held()); if (awake && !active) heldT.restart() }
     Timer { id: heldT; interval: 120; onTriggered: win.wake() }
     signal gone()
-    function bye() { if (quits) { Qt.quit(); return } win.visible = false; frame.opacity = 1; frame.scale = 1; gone() }
+    // Cerrada con una copia a medias: la ventana se va, la copia acaba y avisa (en macOS el Finder tampoco la deja)
+    property bool leaving: false
+    Connections { target: Files; enabled: win.leaving; function onWorkChanged() { if (Files.working) byeL.stop(); else byeL.restart() } }
+    Timer { id: byeL; interval: 300; onTriggered: { Notifications.push(qsTr("Archivos"), qsTr("Listo"), win.lastWork, "", 5000); lastL.start() } }
+    Timer { id: lastL; interval: 400; onTriggered: Qt.quit() }
+    property string lastWork: ""
+    function bye() { if (quits && !Files.working) { Qt.quit(); return } win.visible = false; frame.opacity = 1; frame.scale = 1; if (quits) { lastWork = Files.workLabel; leaving = true } else gone() }
     visible: true
     color: "transparent"
     flags: Qt.FramelessWindowHint

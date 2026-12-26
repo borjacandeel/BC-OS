@@ -1584,6 +1584,17 @@
     </message>
 </context>
 <context>
+    <name>AppWindow</name>
+    <message>
+        <source>Archivos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Listo</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>AskSheet</name>
     <message>
         <source>Cancelar</source>
@@ -2210,11 +2221,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>d &apos;de&apos; MMMM</source>
+        <source>d 'de' MMMM</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>d &apos;de&apos; MMMM &apos;de&apos; yyyy</source>
+        <source>d 'de' MMMM 'de' yyyy</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5193,10 +5204,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>No se pudo usar la papelera</source>
-        <translation>No se pudo usar la papelera</translation>
-    </message>
-    <message>
         <source>No se pudo mover a la papelera</source>
         <translation>No se pudo mover a la papelera</translation>
     </message>
@@ -5260,6 +5267,66 @@
         <source>Mover a la papelera</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source> copia %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Deshaciendo «%1»…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se puede copiar una carpeta dentro de sí misma</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copiando «%1»</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Copiando %n ítems</source>
+        <translation><numerusform>Copiando %n ítem</numerusform><numerusform>Copiando %n ítems</numerusform></translation>
+    </message>
+    <message>
+        <source>Moviendo «%1»</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Moviendo %n ítems</source>
+        <translation><numerusform>Moviendo %n ítem</numerusform><numerusform>Moviendo %n ítems</numerusform></translation>
+    </message>
+    <message>
+        <source>%1 a «%2»</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 a la papelera</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Comprimiendo «%1»</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Comprimiendo %n ítems</source>
+        <translation><numerusform>Comprimiendo %n ítem</numerusform><numerusform>Comprimiendo %n ítems</numerusform></translation>
+    </message>
+    <message>
+        <source>Descomprimiendo «%1»</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Devolviendo «%1» a su sitio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eliminando «%1»</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 de %2</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>FileSheet</name>
@@ -5269,6 +5336,81 @@
     </message>
     <message>
         <source>Cancelar</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FileWork</name>
+    <message>
+        <source>%1 de %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>quedan unos %1 segundos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>queda 1 minuto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>quedan unos %1 minutos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>queda 1 hora</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>quedan unas %1 horas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inicio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>el disco del sistema</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No hay espacio suficiente en «%1»</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>«%1» es de solo lectura</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No tienes permiso para hacerlo con «%1»</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>«%1» es demasiado grande para el formato de «%2»</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Calculando el tamaño…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No cabe en «%1»: hacen falta %2 y quedan %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se pudo copiar «%1»</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se ha podido copiar todo lo que hay en «%1»</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>«%1» se ha copiado, pero el original no se puede quitar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Terminando de escribir en «%1»…</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10125,14 +10267,6 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source> copia</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source> copia %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Carpeta</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10146,6 +10280,18 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Copias de seguridad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 en %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n ítems</source>
+        <translation><numerusform>%n ítem</numerusform><numerusform>%n ítems</numerusform></translation>
+    </message>
+    <message>
+        <source>Calculando el tamaño…</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -11911,7 +12057,7 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Esta pantalla usa el framebuffer de la UEFI y su resolución la fija la máquina virtual. En VirtualBox, con la máquina apagada: VBoxManage setextradata &quot;BC OS&quot; VBoxInternal2/EfiGraphicsResolution 1920x1080</source>
+        <source>Esta pantalla usa el framebuffer de la UEFI y su resolución la fija la máquina virtual. En VirtualBox, con la máquina apagada: VBoxManage setextradata "BC OS" VBoxInternal2/EfiGraphicsResolution 1920x1080</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -14456,7 +14602,23 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
 <context>
     <name>WorkProgress</name>
     <message>
-        <source>Vaciando la Papelera…</source>
+        <source>Copiando «%1»</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>a «%1»</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 de %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>quedan unos %1 segundos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancelar</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

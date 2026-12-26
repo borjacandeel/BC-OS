@@ -1,6 +1,6 @@
 #include "filebrowser.h"
+#include "filework.h"
 #include "imagelab.h"
-#include <QThread>
 #include <QStorageInfo>
 #include <QPointer>
 #include <QCoreApplication>
@@ -29,8 +29,15 @@ FileBrowser::FileBrowser(QObject *parent) : QAbstractListModel(parent) {
     m_settle.setInterval(120);   // agrupa ráfagas (copias, descargas) en una sola recarga
     connect(&m_settle, &QTimer::timeout, this, &FileBrowser::reload);
     connect(&m_watch, &QFileSystemWatcher::directoryChanged, &m_settle, qOverload<>(&QTimer::start));
+    connect(FileWork::self(), &FileWork::changed, this, &FileBrowser::workChanged);
     open(QDir::homePath());
 }
+bool FileBrowser::working() const { return FileWork::self()->busy(); }
+double FileBrowser::workProgress() const { return FileWork::self()->progress(); }
+QString FileBrowser::workLabel() const { return FileWork::self()->label(); }
+QString FileBrowser::workDetail() const { return FileWork::self()->detail(); }
+bool FileBrowser::workStoppable() const { return FileWork::self()->stoppable(); }
+void FileBrowser::stopWork() { FileWork::self()->stop(); }
 
 QHash<int, QByteArray> FileBrowser::roleNames() const {
     return {{NameRole, "name"}, {PathRole, "filePath"}, {KindRole, "kind"}, {IsDirRole, "isDir"},
@@ -230,6 +237,7 @@ void FileBrowser::load(const QString &path) {
                                           : QFileInfoList();
     // La carpeta técnica de los discos de Linux no pinta nada a la vista (con «Mostrar ocultos», sí)
     if (!m_hidden) fresh.removeIf([](const QFileInfo &f) { return f.fileName() == "lost+found"; });
+    fresh.removeIf([](const QFileInfo &f) { return f.fileName().startsWith(".bc-copia-"); });      // copias a medias (FileWork): aún no son de nadie
     // Recarga periódica (escritorio cada 4 s, papelera del Dock cada 5 s): si nada ha cambiado, no se toca el modelo.
     // Antes se rehacía siempre: se recreaban todos los iconos y se redibujaba la capa entera (tirones a mitad de una
     // animación).
@@ -294,20 +302,28 @@ namespace {
 QString dataHome() {
     return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
 }
-QString uniqueName(const QDir &dir, const QString &name) {
-    if (!dir.exists(name)) return name;
+QString uniqueName(const QDir &dir, const QString &name, const QString &info = {}) {      // info: carpeta de fichas de la papelera, que tampoco puede tenerlo
+    const auto taken = [&](const QString &n) { return dir.exists(n) || QFileInfo(dir.filePath(n)).isSymLink() || (!info.isEmpty() && QFileInfo::exists(info + "/" + n + ".trashinfo")); };
+    if (!taken(name)) return name;
     const QFileInfo fi(name);
     const QString base = fi.completeBaseName().isEmpty() ? name : fi.completeBaseName();
     const QString ext = fi.suffix().isEmpty() ? QString() : "." + fi.suffix();
     for (int i = 2; i < 10000; ++i) {
         const QString c = base + " " + QString::number(i) + ext;       // sin .arg: «docs%2Finforme» lleva un %2 en su nombre
-        if (!dir.exists(c)) return c;
+        if (!taken(c)) return c;
     }
     return name + "." + QString::number(QDateTime::currentMSecsSinceEpoch());
 }
-bool moveAny(const QString &from, const QString &to) {
-    if (QDir().rename(from, to)) return true;
-    return QProcess::execute("mv", {"--", from, to}) == 0;  // entre sistemas de archivos distintos
+// «archivo copia», «archivo copia 2»… como en el Finder
+QString copyName(const QDir &dir, const QString &name, bool folder) {
+    if (!dir.exists(name) && !QFileInfo(dir.filePath(name)).isSymLink()) return name;
+    const QFileInfo fi(name);
+    const QString ext = folder || fi.suffix().isEmpty() || fi.completeBaseName().isEmpty() ? QString() : "." + fi.suffix();
+    const QString stem = ext.isEmpty() ? name : fi.completeBaseName();
+    for (int n = 1;; ++n) {
+        const QString c = stem + (n == 1 ? FileBrowser::tr(" copia") : FileBrowser::tr(" copia %1").arg(n)) + ext;
+        if (!dir.exists(c) && !QFileInfo(dir.filePath(c)).isSymLink()) return c;
+    }
 }
 // Cambia varios nombres a la vez pasando por nombres provisionales: así «1, 2, 3» → «2, 3, 4» no choca consigo mismo.
 // O todos o ninguno.
@@ -340,23 +356,16 @@ void note(const QString &label, const Step &st) {
     s_open = s_group > 0;
     if (s_done.size() > 50) s_done.removeFirst();
 }
+void grouped(bool begin) { s_group = begin ? s_group + 1 : qMax(0, s_group - 1); if (begin && s_group == 1) s_open = false; }
 }  // namespace
+static FileWork::Haul toTrash(const QString &path);
 
 QString FileBrowser::undoLabel() const { return s_done.isEmpty() ? QString() : s_done.last().label; }
-void FileBrowser::group(bool begin) { s_group = begin ? s_group + 1 : qMax(0, s_group - 1); if (begin && s_group == 1) s_open = false; }
-void FileBrowser::pasted(const QStringList &made, bool ok) {
-    if (!made.isEmpty()) {
-        group(true);
-        for (const QString &p : made) note(tr("Copiar"), {QString(), p, QString()});
-        group(false);
-        emit undoChanged();
-    }
-    reload();
-    if (!ok) emit operationFailed(tr("No se pudo copiar"));
-}
+void FileBrowser::group(bool begin) { grouped(begin); }
 bool FileBrowser::undo() {
     if (s_done.isEmpty()) return false;
     const Done d = s_done.takeLast();
+    FileWork::Hauls back;
     bool all = true;
     // Varios renombrados a la vez: se deshacen a la vez (pueden haberse intercambiado los nombres)
     if (d.steps.size() > 1 && std::all_of(d.steps.cbegin(), d.steps.cend(), [](const Step &st) {
@@ -368,20 +377,23 @@ bool FileBrowser::undo() {
         const Step &st = d.steps.at(i);
         const QFileInfo now(st.to);
         if (!now.exists() && !now.isSymLink()) { all = false; continue; }
-        if (st.from.isEmpty()) {                            // creado o copiado: a la papelera, nunca se borra
-            const int n = s_done.size();
-            all = trashFile(st.to) && all;
-            while (s_done.size() > n) s_done.removeLast();  // deshacer no se apunta
-            continue;
-        }
+        if (st.from.isEmpty()) { back << toTrash(st.to); continue; }   // creado o copiado: a la papelera, nunca se borra
         QDir().mkpath(QFileInfo(st.from).absolutePath());
-        if (QFileInfo::exists(st.from) || QFileInfo(st.from).isSymLink() || !moveAny(st.to, st.from)) { all = false; continue; }
-        if (!st.extra.isEmpty()) QFile::remove(st.extra);
+        if (QFileInfo::exists(st.from) || QFileInfo(st.from).isSymLink()) { all = false; continue; }
+        back << FileWork::Haul{st.to, QFileInfo(st.from).absolutePath(), false, [f = st.from] { return QFileInfo::exists(f) ? QString() : f; },
+                               [x = st.extra](const QString &, bool ok) { if (ok && !x.isEmpty()) QFile::remove(x); }, {}, false};
     }
-    if (!all) emit operationFailed(tr("No se pudo deshacer del todo: algo ha cambiado desde entonces"));
-    reload();
+    const QPointer<FileBrowser> me(this);
+    auto good = std::make_shared<bool>(all);
+    const auto end = [me, good](const FileWork::Hauls &l, const QString &) {
+        for (const auto &h : l) *good = *good && h.ok;
+        if (!me) return;
+        if (!*good) emit me->operationFailed(tr("No se pudo deshacer del todo: algo ha cambiado desde entonces"));
+        me->reload();
+    };
+    if (back.isEmpty()) end({}, {}); else FileWork::self()->haul(back, tr("Deshaciendo «%1»…").arg(d.label), end);
     emit undoChanged();
-    return all;
+    return *good;
 }
 
 QString FileBrowser::expand(const QString &text) const {
@@ -475,32 +487,40 @@ static QString external(const QString &p) {
     if (!p.startsWith("/run/media/") && !p.startsWith("/media/") && !p.startsWith("/mnt/")) return {};
     return QStorageInfo(p).rootPath();
 }
-bool FileBrowser::transfer(const QString &srcPath, const QString &dir, bool copy) {
-    // Entre unidades distintas arrastrar copia, como en macOS: el original se queda donde estaba
-    if (!copy && external(srcPath) != external(dir)) copy = true;
-    const QFileInfo fi(srcPath);
-    if (!fi.exists() && !fi.isSymLink()) return false;
-    const QDir d(dir);
+bool FileBrowser::transfer(const QString &src, const QString &dir, bool copy) { return bring({src}, dir, copy); }
+static QString one(const QStringList &l, const QString &single, const QString &many) { return l.size() == 1 ? single.arg(QFileInfo(l.first()).fileName()) : many; }
+bool FileBrowser::bring(const QStringList &paths, const QString &into, bool copy) {
+    const QDir d(into);
     if (!d.exists()) return false;
-    // Soltar en su propia carpeta o dentro de sí misma no hace nada (como en el Finder)
-    const QString src = fi.absoluteFilePath(), dst = QFileInfo(dir).absoluteFilePath();
-    if (!copy && QFileInfo(src).absolutePath() == dst) return false;
-    if (fi.isDir() && (dst == src || dst.startsWith(src + "/"))) { emit operationFailed(tr("No se puede mover una carpeta dentro de sí misma")); return false; }
-    QString name = fi.fileName();
-    if (d.exists(name)) {
-        if (copy && QFileInfo(src).absolutePath() == dst) {
-            const QString base = fi.isDir() || fi.completeBaseName().isEmpty() ? name : fi.completeBaseName();
-            const QString ext = fi.isDir() || fi.suffix().isEmpty() ? QString() : "." + fi.suffix();
-            name = uniqueName(d, base + tr(" copia") + ext);
-        } else name = uniqueName(d, name);
+    const QString dst = QFileInfo(into).absoluteFilePath();
+    FileWork::Hauls l; QStringList names; bool copies = copy;
+    for (const QString &p : paths) {
+        const QFileInfo fi(p);
+        if (!fi.exists() && !fi.isSymLink()) continue;
+        // Entre unidades distintas arrastrar copia, como en macOS: el original se queda donde estaba
+        const bool keep = copy || external(p) != external(into);
+        // Soltar en su propia carpeta o dentro de sí misma no hace nada (como en el Finder)
+        const QString src = fi.absoluteFilePath(), name = fi.fileName(); const bool folder = fi.isDir();
+        if (!keep && fi.absolutePath() == dst) continue;
+        if (folder && !fi.isSymLink() && (dst == src || dst.startsWith(src + "/"))) { emit operationFailed(keep ? tr("No se puede copiar una carpeta dentro de sí misma") : tr("No se puede mover una carpeta dentro de sí misma")); continue; }
+        copies = copies || keep; names << src;
+        l << FileWork::Haul{src, dst, keep, [d, name, folder, keep] { return d.filePath(keep ? copyName(d, name, folder) : uniqueName(d, name)); }, {}, {}, false};
     }
-    const QString to = d.filePath(name);
-    bool ok;
-    if (copy) ok = QProcess::execute("cp", {"-a", "--", src, to}) == 0;
-    else ok = moveAny(src, to);
-    if (!ok) { emit operationFailed(copy ? tr("No se pudo copiar") : tr("No se pudo mover")); return false; }
-    note(copy ? tr("Copiar") : tr("Mover"), {copy ? QString() : src, to, QString()}); emit undoChanged();
-    reload();
+    if (l.isEmpty()) return false;
+    const QString where = FileWork::nameOf(dst), what = copies ? one(names, tr("Copiando «%1»"), tr("Copiando %n ítems", nullptr, int(names.size()))) : one(names, tr("Moviendo «%1»"), tr("Moviendo %n ítems", nullptr, int(names.size())));
+    const QPointer<FileBrowser> me(this);
+    FileWork::self()->haul(l, tr("%1 a «%2»").arg(what, where), [me, dst, copies](const FileWork::Hauls &l, const QString &why) {
+        QStringList made; bool all = true;
+        const bool own = s_group == 0; if (own) grouped(true);
+        for (const auto &h : l) { all = all && h.ok; if (h.ok) { made << h.to; note(h.keep ? tr("Copiar") : tr("Mover"), {h.keep ? QString() : h.from, h.to, QString()}); } }
+        if (own) grouped(false);
+        if (!me) return;
+        if (why != "-" && (!all || !why.isEmpty())) emit me->operationFailed(!why.isEmpty() ? why : copies ? tr("No se pudo copiar") : tr("No se pudo mover"));
+        emit me->undoChanged();
+        me->reload();
+        if (!made.isEmpty()) emit me->landed(dst, made);
+    });
+    reload();                                               // lo que voló hacia la carpeta sigue en su sitio hasta que acabe
     return true;
 }
 
@@ -509,27 +529,37 @@ bool FileBrowser::trashAt(int row) {
     return trashFile(m_items.at(row).absoluteFilePath());
 }
 
-bool FileBrowser::trashFile(const QString &src) {
-    const QFileInfo fi(src);
-    if ((!fi.exists() && !fi.isSymLink()) || fi.absoluteFilePath().startsWith(QDir::cleanPath(trashPath()) + "/")) return false;
-    const QDir files(trashPath()), info(dataHome() + "/Trash/info");
-    QDir().mkpath(files.path());
-    QDir().mkpath(info.path());
-    const QString name = uniqueName(files, fi.fileName());
-    QSaveFile f(info.filePath(name + ".trashinfo"));
-    if (!f.open(QIODevice::WriteOnly)) { emit operationFailed(tr("No se pudo usar la papelera")); return false; }
-    f.write("[Trash Info]\nPath=" + QUrl::toPercentEncoding(fi.absoluteFilePath(), "/") + "\nDeletionDate="
-            + QDateTime::currentDateTime().toString("yyyy-MM-ddThh:mm:ss").toUtf8() + "\n");
-    if (!f.commit()) return false;
-    if (!moveAny(fi.absoluteFilePath(), files.filePath(name))) {
-        QFile::remove(info.filePath(name + ".trashinfo"));
-        emit operationFailed(tr("No se pudo mover a la papelera"));
-        return false;
-    }
-    note(tr("Mover a la papelera"), {fi.absoluteFilePath(), files.filePath(name), info.filePath(name + ".trashinfo")}); emit undoChanged();
-    reload();
-    return true;
+// La ficha (.trashinfo) se escribe al elegir el nombre y se quita si al final no llega
+static FileWork::Haul toTrash(const QString &path) {
+    const QString files = dataHome() + "/Trash/files", info = dataHome() + "/Trash/info", src = QFileInfo(path).absoluteFilePath();
+    QDir().mkpath(files); QDir().mkpath(info);
+    return {src, files, false, [src, files, info]() -> QString {
+        const QString name = uniqueName(QDir(files), QFileInfo(src).fileName(), info);
+        QSaveFile f(info + "/" + name + ".trashinfo");
+        if (!f.open(QIODevice::WriteOnly)) return {};
+        f.write("[Trash Info]\nPath=" + QUrl::toPercentEncoding(src, "/") + "\nDeletionDate=" + QDateTime::currentDateTime().toString("yyyy-MM-ddThh:mm:ss").toUtf8() + "\n");
+        return f.commit() ? files + "/" + name : QString();
+    }, [info](const QString &to, bool ok) { if (!ok && !to.isEmpty()) QFile::remove(info + "/" + QFileInfo(to).fileName() + ".trashinfo"); }, {}, false};
 }
+static bool trashable(const QString &p, const QString &trash) { const QFileInfo fi(p); return (fi.exists() || fi.isSymLink()) && !fi.absoluteFilePath().startsWith(QDir::cleanPath(trash) + "/"); }
+int FileBrowser::trash(const QStringList &paths) {
+    FileWork::Hauls l; QStringList names;
+    for (const QString &p : paths) if (trashable(p, trashPath())) { l << toTrash(p); names << p; }
+    if (l.isEmpty()) return 0;
+    const QPointer<FileBrowser> me(this);
+    auto gone = std::make_shared<int>(int(l.size()));
+    FileWork::self()->haul(l, tr("%1 a la papelera").arg(one(names, tr("Moviendo «%1»"), tr("Moviendo %n ítems", nullptr, int(names.size())))), [me, gone](const FileWork::Hauls &l, const QString &why) {
+        const bool own = s_group == 0; if (own) grouped(true);
+        for (const auto &h : l) if (h.ok) note(tr("Mover a la papelera"), {h.from, h.to, dataHome() + "/Trash/info/" + QFileInfo(h.to).fileName() + ".trashinfo"}); else --*gone;
+        if (own) grouped(false);
+        if (!me) return;
+        if (why != "-" && *gone < l.size()) emit me->operationFailed(why.isEmpty() ? tr("No se pudo mover a la papelera") : why);
+        emit me->undoChanged();
+        me->reload();
+    });
+    return *gone;
+}
+bool FileBrowser::trashFile(const QString &src, bool wait) { return !wait ? trash({src}) > 0 : trashable(src, trashPath()) && FileWork::haulNow(toTrash(src)); }
 
 bool FileBrowser::isArchive(const QString &name) {
     static const QRegularExpression re(R"(\.(zip|tar|tgz|tbz2|txz|tar\.(gz|bz2|xz|zst)|7z|rar)$)", QRegularExpression::CaseInsensitiveOption);
@@ -547,9 +577,12 @@ bool FileBrowser::compress(const QStringList &paths) {
         if (fi.absolutePath() != dir.path()) continue;
         a << (fi.fileName().startsWith('@') || fi.fileName().startsWith('-') ? "./" + fi.fileName() : fi.fileName());   // «@x» y «-x» tienen otro sentido para bsdtar
     }
-    auto *p = new QProcess(this);
-    connect(p, &QProcess::finished, this, [this, p, out](int code) { p->deleteLater(); if (code != 0) { QFile::remove(out); emit operationFailed(tr("No se pudo comprimir")); } reload(); });
-    p->start(exe, a);
+    const QPointer<FileBrowser> me(this); auto code = std::make_shared<int>(0);
+    FileWork::self()->add(one(paths, tr("Comprimiendo «%1»"), tr("Comprimiendo %n ítems", nullptr, int(paths.size()))), [exe, a, paths, out, code](FileWork::Run &r) {
+        qint64 all = 0; for (const QString &p : paths) all += FileWork::weigh(p, [&r] { return r.stopped(); });
+        r.of(all); *code = r.stopped() ? -2 : r.exec(exe, a);
+        if (*code != 0) QFile::remove(out);
+    }, [me, code] { if (!me) return; if (*code != 0 && *code != -2) emit me->operationFailed(tr("No se pudo comprimir")); me->reload(); });
     return true;
 }
 bool FileBrowser::extract(const QString &archive) {
@@ -559,19 +592,18 @@ bool FileBrowser::extract(const QString &archive) {
     const QDir dir(fi.absolutePath());
     const QString tmp = dir.filePath(uniqueName(dir, ".descomprimir-" + QString::number(QDateTime::currentMSecsSinceEpoch())));
     if (!QDir().mkpath(tmp)) { emit operationFailed(tr("No se puede escribir en esta carpeta")); return true; }
-    auto *p = new QProcess(this);
-    connect(p, &QProcess::finished, this, [this, p, tmp, fi, dir](int code) {      // sin -P: bsdtar rechaza rutas absolutas y «..»
-        p->deleteLater();
+    const QPointer<FileBrowser> me(this); auto code = std::make_shared<int>(0);
+    FileWork::self()->add(tr("Descomprimiendo «%1»").arg(fi.fileName()), [exe, fi, tmp, dir, code](FileWork::Run &r) {      // sin -P: bsdtar rechaza rutas absolutas y «..»
+        r.of(fi.size()); *code = r.exec(exe, {"-xf", fi.absoluteFilePath(), "-C", tmp});
         const QDir t(tmp);
         const QStringList got = t.entryList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot);
-        if (code != 0 || got.isEmpty()) { QDir(tmp).removeRecursively(); emit operationFailed(tr("No se pudo descomprimir «%1»").arg(fi.fileName())); return; }
+        if (*code == 0 && got.isEmpty()) *code = 1;
+        if (*code != 0) { QDir(tmp).removeRecursively(); return; }
         QString base = fi.fileName();
         base.remove(QRegularExpression(R"((\.tar)?\.[^.]+$)"));
         if (got.size() == 1) { QDir().rename(t.filePath(got.first()), dir.filePath(uniqueName(dir, got.first()))); QDir().rmdir(tmp); }
         else QDir().rename(tmp, dir.filePath(uniqueName(dir, base.isEmpty() ? tr("Carpeta") : base)));
-        reload();
-    });
-    p->start(exe, {"-xf", fi.absoluteFilePath(), "-C", tmp});
+    }, [me, code, fi] { if (!me) return; if (*code != 0 && *code != -2) emit me->operationFailed(tr("No se pudo descomprimir «%1»").arg(fi.fileName())); me->reload(); });
     return true;
 }
 
@@ -588,52 +620,53 @@ bool FileBrowser::restoreAt(int row) {
     if (orig.isEmpty()) orig = QDir::homePath() + "/" + name;
     const QFileInfo target(orig);
     QDir().mkpath(target.absolutePath());
-    const QString dest = target.absolutePath() + "/" + uniqueName(QDir(target.absolutePath()), target.fileName());
-    if (!moveAny(m_items.at(row).absoluteFilePath(), dest)) { emit operationFailed(tr("No se pudo restaurar")); return false; }
-    QFile::remove(infoPath);
-    reload();
-    return true;
+    const QDir home(target.absolutePath()); const QPointer<FileBrowser> me(this); auto good = std::make_shared<bool>(true);
+    FileWork::self()->haul({{m_items.at(row).absoluteFilePath(), home.path(), false, [home, n = target.fileName()] { return home.filePath(uniqueName(home, n)); },
+                             [infoPath](const QString &, bool ok) { if (ok) QFile::remove(infoPath); }, {}, false}}, tr("Devolviendo «%1» a su sitio").arg(target.fileName()),
+                           [me, good](const FileWork::Hauls &l, const QString &why) {
+        *good = l.first().ok; if (!me) return;
+        if (!*good && why != "-") emit me->operationFailed(why.isEmpty() ? tr("No se pudo restaurar") : why);
+        me->reload();
+    });
+    return *good;
 }
 
 bool FileBrowser::deleteAt(int row) {
     if (row < 0 || row >= m_items.size() || !inTrash()) return false;
     const QFileInfo fi = m_items.at(row);
-    const bool ok = fi.isDir() && !fi.isSymLink() ? QDir(fi.absoluteFilePath()).removeRecursively() : QFile::remove(fi.absoluteFilePath());
-    if (!ok) { emit operationFailed(tr("No se pudo eliminar")); return false; }
-    QFile::remove(dataHome() + "/Trash/info/" + fi.fileName() + ".trashinfo");
-    reload();
+    // Una carpeta con miles de archivos tarda: tampoco se hace en el hilo de la ventana
+    const QPointer<FileBrowser> me(this); auto good = std::make_shared<bool>(false);
+    const QString info = dataHome() + "/Trash/info/" + fi.fileName() + ".trashinfo";
+    FileWork::self()->add(tr("Eliminando «%1»").arg(fi.fileName()), [fi, info, good](FileWork::Run &r) {
+        r.steady(); *good = fi.isDir() && !fi.isSymLink() ? QDir(fi.absoluteFilePath()).removeRecursively() : QFile::remove(fi.absoluteFilePath());
+        if (*good) QFile::remove(info);
+    }, [me, good] { if (!me) return; if (!*good) emit me->operationFailed(tr("No se pudo eliminar")); me->reload(); });
     return true;
 }
 
 // Vaciar la papelera en otro hilo (antes bloqueaba la interfaz con papeleras grandes), con progreso por elemento
 bool FileBrowser::emptyTrash() {
-    if (m_working) return false;
+    if (working() && workLabel() == tr("Vaciando la Papelera…")) return false;
     const QDir files(trashPath());
     const QString infoDir = dataHome() + "/Trash/info";
     const QFileInfoList entries = files.entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System);
     const auto clearInfo = [infoDir] { for (const QFileInfo &fi : QDir(infoDir).entryInfoList(QDir::Files)) QFile::remove(fi.absoluteFilePath()); };
     if (entries.isEmpty()) { clearInfo(); if (inTrash()) reload(); return true; }
-    m_working = true; m_workProgress = 0; m_workLabel = tr("Vaciando la Papelera…"); emit workChanged();
-    QPointer<FileBrowser> self(this);
-    QThread *t = QThread::create([self, entries, clearInfo] {
-        bool ok = true;
-        const int n = entries.size();
-        for (int i = 0; i < n; ++i) {
+    const QPointer<FileBrowser> me(this); auto good = std::make_shared<bool>(true);
+    FileWork::self()->add(tr("Vaciando la Papelera…"), [entries, infoDir, clearInfo, good](FileWork::Run &r) {
+        r.of(entries.size());
+        for (int i = 0; i < entries.size() && !r.stopped(); ++i) {
             const QFileInfo &fi = entries.at(i);
-            ok &= fi.isDir() && !fi.isSymLink() ? QDir(fi.absoluteFilePath()).removeRecursively() : QFile::remove(fi.absoluteFilePath());
-            const double p = double(i + 1) / n;
-            QMetaObject::invokeMethod(qApp, [self, p] { if (self) { self->m_workProgress = p; emit self->workChanged(); } }, Qt::QueuedConnection);
+            const bool ok = fi.isDir() && !fi.isSymLink() ? QDir(fi.absoluteFilePath()).removeRecursively() : QFile::remove(fi.absoluteFilePath());
+            if (ok) QFile::remove(infoDir + "/" + fi.fileName() + ".trashinfo");
+            *good = *good && ok; r.at(i + 1, tr("%1 de %2").arg(QLocale().toString(i + 1), QLocale().toString(entries.size())));
         }
-        clearInfo();
-        QMetaObject::invokeMethod(qApp, [self, ok] {
-            if (!self) return;
-            self->m_working = false; self->m_workProgress = 1; emit self->workChanged();
-            if (!ok) emit self->operationFailed(FileBrowser::tr("No se pudo vaciar la papelera"));
-            if (self->inTrash()) self->reload();
-        }, Qt::QueuedConnection);
+        if (*good && !r.stopped()) clearInfo();
+    }, [me, good] {
+        if (!me) return;
+        if (!*good) emit me->operationFailed(tr("No se pudo vaciar la papelera"));
+        if (me->inTrash()) me->reload();
     });
-    connect(t, &QThread::finished, t, &QObject::deleteLater);
-    t->start(QThread::LowPriority);
     return true;
 }
 

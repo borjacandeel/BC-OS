@@ -86,6 +86,8 @@ if [ -z "${BC_ACT_NUEVO:-}" ] && [ "$(md5sum < "$0")" != "$self0" ]; then
 fi
 # ARM64: Ghostty venía en la imagen sin paquete y no se actualizaba nunca; pasa al de [bc] (si falla, se queda el que hay)
 if [ -x /usr/bin/ghostty ] && ! pacman -Qqo /usr/bin/ghostty >/dev/null 2>&1 && pacman -Si ghostty >/dev/null 2>&1; then
+  [ -e /var/lib/pacman/sync/bc.files ] || pacman -Fy >/dev/null 2>&1 || true
+  for f in $(pacman -Flq ghostty 2>/dev/null | grep -v '/$' | patron); do OV="$OV --overwrite /$f"; done
   instalar -S --noconfirm --needed ghostty || echo "Aviso: Ghostty se queda como estaba." >&2
 fi
 systemd-tmpfiles --create /usr/lib/tmpfiles.d/bc-greeter.conf 2>/dev/null || true

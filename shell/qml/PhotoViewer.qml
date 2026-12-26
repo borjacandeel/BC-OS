@@ -85,6 +85,8 @@ Item {
                 sourceSize = Qt.size(last.side, last.side); source = last.src; out.restart()
             }
             fillMode: Image.PreserveAspectFit; smooth: true; visible: opacity > 0; opacity: 0
+            // No se suelta de la memoria al cambiar: si se ha borrado, ya no se podría volver a leer y no habría qué apagar
+            Image { visible: false; sourceSize: was.last ? Qt.size(was.last.side, was.last.side) : Qt.size(1, 1); source: was.last ? was.last.src : ""; asynchronous: true }
             NumberAnimation { id: out; target: was; property: "opacity"; from: 1; to: 0; duration: Theme.tSlow; easing.type: Easing.InOutQuad; onFinished: was.source = "" }
         }
         readonly property string shownKey: pv.has ? pv.it.path + pv.it.stamp : ""

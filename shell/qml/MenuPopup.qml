@@ -264,8 +264,15 @@ Item {
                 Loader {
                     id: subL
                     // Entra y sale con un fundido; mientras se apaga ya no responde
-                    readonly property bool on: row.hasSub && card.openSub === row.index
-                    active: on || opacity > 0
+                    // A mano y no con un enlace: al abrirse puede pedir cerrarse (el puntero ya va por otra fila), y un enlace que se
+                    // cambia mientras se calcula se queda con el valor viejo, con el submenú abierto
+                    property bool on: false
+                    function sync() { on = row.hasSub && card.openSub === row.index; if (on) active = true; else tidy.restart() }
+                    Timer { id: tidy; interval: 0; onTriggered: if (!subL.on && subL.opacity === 0) subL.active = false }
+                    Component.onCompleted: sync()
+                    Connections { target: card; function onOpenSubChanged() { subL.sync() } }
+                    Connections { target: row; function onIndexChanged() { subL.sync() } function onHasSubChanged() { subL.sync() } }
+                    active: false; onOpacityChanged: if (!on && opacity === 0) tidy.restart()
                     enabled: on
                     opacity: on && status === Loader.Ready ? 1 : 0
                     Behavior on opacity { id: bh1; NumberAnimation { duration: Theme.d(bh1.targetValue === 1 ? Theme.durMenuOpen : Theme.durMenuClose); easing.type: Easing.OutQuad } }

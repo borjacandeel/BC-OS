@@ -142,8 +142,8 @@ public:
     Q_INVOKABLE QString systemVersion() const;
     Q_INVOKABLE void checkUpdates();
     Q_INVOKABLE void scanStorage();                            // → storageScanned({documentos, descargas, …}) en bytes
-    void copyInto(const QStringList &from, const QString &dir);
-    Q_INVOKABLE void pasteFilesInto(const QString &dir);          // al terminar: pasted(carpeta, copias hechas, sin fallos)
+    Q_INVOKABLE void pasteFilesInto(const QString &dir);          // lo que hay copiado: pasteReady(), y de ahí a FileBrowser::bring
+    Q_INVOKABLE void measure(const QString &path);                // lo que ocupa una carpeta, sin parar la ventana: measured()
     Q_INVOKABLE QVariantMap fileInfo(const QString &path) const;   // nombre, tipo, tamaño, fechas, ruta              // la recordada por bc-display o «auto»
     Q_INVOKABLE void setRefreshRate(const QString &hz);        // «60», «144»… o «auto» (la más alta)
     Q_INVOKABLE QString savedRefreshRate() const;
@@ -238,7 +238,8 @@ signals:
     void displayModesChanged();
     void updatesChecked(const QStringList &lines, bool ok);
     void windowPosChanged();
-    void pasted(const QString &dir, const QStringList &made, bool ok);
+    void pasteReady(const QString &dir, const QStringList &from);
+    void measured(const QString &path, const QString &text);
     void captured(const QString &tag, const QString &path, bool ok);
 private:
     void run(const QString &prog, const QStringList &args, std::function<void(int, const QString &)> done, int timeoutMs = 20000);

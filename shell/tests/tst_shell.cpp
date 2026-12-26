@@ -12,6 +12,8 @@
 #include "../src/frontheld.h"
 #include <QtTest>
 #include "../src/filebrowser.h"
+#include "../src/filework.h"
+#include <sys/stat.h>
 #include "../src/appindex.h"
 #include "../src/clipboardhistory.h"
 #include "../src/updatechecker.h"
@@ -225,7 +227,7 @@ private slots:
         QVERIFY(b.undo()); QVERIFY(has("1.txt") && !has("uno.txt"));
         QVERIFY(b.transfer(d.filePath("a/1.txt"), d.filePath("a/dentro"), false)); QVERIFY(!has("1.txt"));
         QVERIFY(b.undo()); QVERIFY(has("1.txt") && !has("dentro/1.txt"));
-        QVERIFY(b.transfer(d.filePath("a/1.txt"), d.filePath("a/dentro"), true));
+        QVERIFY(b.transfer(d.filePath("a/1.txt"), d.filePath("a/dentro"), true)); QTRY_VERIFY(has("dentro/1.txt") && !b.working());
         QVERIFY(b.undo()); QVERIFY(has("1.txt") && !has("dentro/1.txt"));
         b.group(true); b.trashFile(d.filePath("a/1.txt")); b.trashFile(d.filePath("a/2.txt")); b.group(false);
         QVERIFY(!has("1.txt") && !has("2.txt"));
@@ -239,12 +241,11 @@ private slots:
         const QString made = b.createFolder("nueva"); QVERIFY(QFileInfo(made).isDir());
         QVERIFY(b.undo()); QVERIFY(!QFileInfo::exists(made));
         // Pegar varios: con nombre libre, avisa al terminar y se deshace de una vez
-        QuickTools quick; QSignalSpy pasted(&quick, &QuickTools::pasted);
-        quick.copyInto({d.filePath("a/1.txt"), d.filePath("a/dentro"), d.filePath("a/no-existe")}, d.filePath("a"));
-        QVERIFY(pasted.wait(5000)); QCOMPARE(pasted.count(), 1);
-        const QStringList copies = pasted[0][1].toStringList();
-        QCOMPARE(copies, (QStringList{d.filePath("a/1 copia.txt"), d.filePath("a/dentro copia")})); QCOMPARE(pasted[0][2].toBool(), false);
-        b.pasted(copies, true); QVERIFY(has("1 copia.txt") && has("dentro copia"));
+        QSignalSpy landed(&b, &FileBrowser::landed);
+        QVERIFY(b.bring({d.filePath("a/1.txt"), d.filePath("a/dentro"), d.filePath("a/no-existe")}, d.filePath("a"), true));
+        QVERIFY(landed.count() || landed.wait(5000)); QCOMPARE(landed.count(), 1);
+        QCOMPARE(landed[0][1].toStringList(), (QStringList{d.filePath("a/1 copia.txt"), d.filePath("a/dentro copia")}));
+        QVERIFY(has("1 copia.txt") && has("dentro copia"));
         QVERIFY(b.undo()); QVERIFY(!has("1 copia.txt") && !has("dentro copia") && has("1.txt") && has("dentro"));
         QCOMPARE(b.complete(d.filePath("a/DEN")), QStringList{d.filePath("a/dentro")});
         QVERIFY(b.goTo("dentro")); QCOMPARE(b.path(), d.filePath("a/dentro"));
@@ -252,6 +253,43 @@ private slots:
         QVERIFY(!b.goTo("no-existe")); QVERIFY(!b.goTo("  "));
         qputenv("XDG_DATA_HOME", old);
         if (old.isEmpty()) qunsetenv("XDG_DATA_HOME");
+    }
+    // Copiar o llevar algo a otro disco no para la ventana, se ve cuánto va, se puede cancelar y nunca deja medio archivo
+    void archivosEnSegundoPlano() {
+        QTemporaryDir t, far("/dev/shm/bc-prueba-XXXXXX");
+        const QByteArray old = qgetenv("XDG_DATA_HOME"), path = qgetenv("PATH"); qputenv("XDG_DATA_HOME", (t.path() + "/datos").toUtf8());
+        QDir d(t.path()); for (const char *n : {"a", "b", "c", "bin"}) QVERIFY(d.mkpath(n));
+        const auto put = [&](const QString &n, const QByteArray &x) { QFile f(d.filePath(n)); QVERIFY(f.open(QIODevice::WriteOnly)); f.write(x); };
+        const auto rest = [](const QString &dir) { return QDir(dir).entryList({".bc-copia-*"}, QDir::AllEntries | QDir::Hidden); };
+        FileBrowser b; b.open(d.filePath("c")); QSignalSpy landed(&b, &FileBrowser::landed), bad(&b, &FileBrowser::operationFailed);
+        // Dos con el mismo nombre en el mismo viaje: ninguno pisa al otro
+        put("a/x.txt", "a"); put("b/x.txt", "b");
+        QVERIFY(b.bring({d.filePath("a/x.txt"), d.filePath("b/x.txt")}, d.filePath("c"), true)); QVERIFY(landed.wait(5000));
+        QCOMPARE(QDir(d.filePath("c")).entryList(QDir::Files), (QStringList{"x copia.txt", "x.txt"})); QVERIFY(b.undo());
+        // Un cp que no acaba nunca: la ventana sigue viva y cancelar no deja rastro
+        put("bin/cp", "#!/bin/sh\nfor f; do :; done\necho a medias > \"$f\"\nexec sleep 60\n"); QFile::setPermissions(d.filePath("bin/cp"), QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+        qputenv("PATH", (d.filePath("bin") + ":").toUtf8() + path); landed.clear();
+        QElapsedTimer took; took.start(); QVERIFY(b.bring({d.filePath("a/x.txt")}, d.filePath("c"), true)); QVERIFY(took.elapsed() < 1000);
+        QVERIFY(b.working() && b.workStoppable()); QCOMPARE(b.workLabel(), QString("Copiando «x.txt» a «c»"));
+        QTRY_COMPARE(rest(d.filePath("c")).size(), 1); b.reload(); QCOMPARE(b.rowCount(), 0);     // lo que está a medias no se enseña
+        b.stopWork(); QTRY_VERIFY(!b.working()); QCOMPARE(rest(d.filePath("c")).size(), 0); QCOMPARE(landed.count(), 0); QCOMPARE(bad.count(), 0);
+        qputenv("PATH", path);
+        // Lo que no cabe se dice antes de empezar
+        { QFile f(d.filePath("a/enorme")); QVERIFY(f.open(QIODevice::WriteOnly)); if (f.resize(qint64(1) << 43)) { f.close(); QVERIFY(b.bring({f.fileName()}, far.isValid() ? far.path() : d.filePath("c"), true)); QVERIFY(bad.wait(5000)); QVERIFY2(bad[0][0].toString().startsWith("No cabe en "), qPrintable(bad[0][0].toString())); bad.clear(); f.remove(); } }
+        struct stat s1, s2; const bool two = far.isValid() && ::stat(qPrintable(t.path()), &s1) == 0 && ::stat(qPrintable(far.path()), &s2) == 0 && s1.st_dev != s2.st_dev;
+        if (two) {
+            put("a/grande.bin", QByteArray(48 << 20, 'x')); { QFile f(d.filePath("a/grande.bin")); QVERIFY(f.open(QIODevice::ReadWrite)); f.setFileTime(QDateTime(QDate(2020, 2, 3), QTime(4, 5)), QFileDevice::FileModificationTime); }
+            b.open(far.path()); landed.clear(); bool half = false; connect(&b, &FileBrowser::workChanged, &b, [&] { half = half || (b.workProgress() > 0 && b.workProgress() < 1); });
+            QVERIFY(b.bring({d.filePath("a/grande.bin")}, far.path(), false)); QVERIFY(b.working()); QVERIFY(landed.wait(20000));
+            const QFileInfo there(far.filePath("grande.bin")); QCOMPARE(there.size(), qint64(48 << 20)); QCOMPARE(there.lastModified().date(), QDate(2020, 2, 3)); QVERIFY(!QFileInfo::exists(d.filePath("a/grande.bin")));
+            QVERIFY(b.undo() && b.working()); QTRY_VERIFY(!b.working()); QVERIFY(QFileInfo::exists(d.filePath("a/grande.bin")) && !QFileInfo::exists(far.filePath("grande.bin")));
+            // De otro disco a la papelera, y de vuelta
+            QVERIFY(QFile::copy(d.filePath("b/x.txt"), far.filePath("x.txt"))); QCOMPARE(b.trash({far.filePath("x.txt")}), 1); QTRY_VERIFY(!b.working() && !QFileInfo::exists(far.filePath("x.txt")));
+            QVERIFY(QFileInfo::exists(t.path() + "/datos/Trash/info/x.txt.trashinfo") || QFileInfo::exists(t.path() + "/datos/Trash/info/x 2.txt.trashinfo"));
+            QVERIFY(b.undo()); QTRY_VERIFY(!b.working() && QFileInfo::exists(far.filePath("x.txt"))); QCOMPARE(bad.count(), 0);
+        }
+        QCOMPARE(FileWork::left(38), QString("quedan unos 40 segundos")); QCOMPARE(FileWork::left(70), QString("queda 1 minuto")); QCOMPARE(FileWork::left(7200), QString("quedan unas 2 horas"));
+        qputenv("XDG_DATA_HOME", old); if (old.isEmpty()) qunsetenv("XDG_DATA_HOME");
     }
     void navegacionYFiltro() {
         QTemporaryDir t;
@@ -409,7 +447,7 @@ private slots:
         QVERIFY(b.trashAt(row));
         b.openTrash();
         QVERIFY(b.deleteAt(0));
-        QCOMPARE(b.rowCount(), 0);
+        QTRY_COMPARE(b.rowCount(), 0);
         QVERIFY(b.emptyTrash());
         QTRY_VERIFY(!b.working());
         // Papelera con contenido: se vacía en segundo plano con progreso

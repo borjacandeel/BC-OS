@@ -200,7 +200,7 @@ Item {
             else if (e.key === Qt.Key_Down) desk.moveSel(0, 1)
             else if (e.key === Qt.Key_Up) desk.moveSel(0, -1)
             else if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_F2) && l.length === 1) { desk.renaming = l[0].index; UiState.desktopKeyboard = true }
-            else if (e.key === Qt.Key_Delete || (e.key === Qt.Key_Backspace && cmd)) { let ok = false; fm.group(true); for (const f of l.map(it => it.filePath)) ok = fm.trashFile(f) || ok; fm.group(false); if (ok) Sounds.play("trash"); fm.reload() }
+            else if (e.key === Qt.Key_Delete || (e.key === Qt.Key_Backspace && cmd)) { if (fm.trash(l.map(it => it.filePath)) > 0) Sounds.play("trash"); fm.reload() }
             else if (e.key === Qt.Key_Z && cmd) { fm.undo(); fm.reload() }
             else e.accepted = false
         }
@@ -227,7 +227,11 @@ Item {
     }
     onRenamingChanged: if (renaming < 0) { UiState.desktopKeyboard = false; keys.forceActiveFocus() }
     property var info: null
-    Connections { target: Quick; function onPasted(dir, made, ok) { if (dir === fm.path) fm.pasted(made, ok) } }
+    Connections {
+        target: Quick
+        function onPasteReady(dir, from) { fm.bring(from, dir, true) }
+        function onMeasured(path, text) { if (desk.info && desk.info.file === path) desk.info = Object.assign({}, desk.info, { size: text }) }
+    }
     // Panel «Obtener información» (como el del Finder): vidrio con nombre, tipo, tamaño, fechas y ubicación
     Item {
         id: infoBox
@@ -510,7 +514,7 @@ Item {
             else if (arg === "desktopPaste") Quick.pasteFilesInto(fm.path)
             else if (arg.indexOf("desktopRename:") === 0) { desk.renaming = parseInt(arg.substring(14)); UiState.desktopKeyboard = true }
             else if (arg.indexOf("desktopShow:") === 0) Launcher.launch("archivos", "mostrar:" + arg.substring(12))
-            else if (arg.indexOf("desktopInfo:") === 0) { desk.info = Quick.fileInfo(arg.substring(12)) }
+            else if (arg.indexOf("desktopInfo:") === 0) { const p = arg.substring(12), i = Quick.fileInfo(p); i.file = p; desk.info = i; if (i.dir) Quick.measure(p) }
             else if (arg === "toggleWidgets") Settings.widgets = !Settings.widgets
         }
     }

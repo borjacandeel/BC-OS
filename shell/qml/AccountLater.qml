@@ -10,5 +10,6 @@ Loader {
     active: false; source: "AccountSheet.qml"
     onLoaded: { item.topInset = Qt.binding(() => al.topInset); item.mail = al.mail; item.people = al.people }
     function create() { active = true; item.create() }
+    function show(id) { active = true; item.show(id) }
     function choose(t) { create(); item.choose(t) }
 }

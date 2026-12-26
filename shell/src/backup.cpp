@@ -397,7 +397,7 @@ void Backup::restore(const QString &id, const QString &rel, const QStringList &n
                 error = QString::fromUtf8(cp.readAllStandardError()).contains("No space left") ? tr("No hay sitio en el equipo.") : tr("No se ha podido recuperar «%1».").arg(n);
                 QProcess::execute("rm", {"-rf", "--", part}); break;
             }
-            if (there && mode == "sustituir") { bool out = false; QMetaObject::invokeMethod(QCoreApplication::instance(), [d, &out] { FileBrowser b; out = b.trashFile(d); }, Qt::BlockingQueuedConnection); if (!out) { error = tr("No se ha podido mover «%1» a la papelera.").arg(n); QProcess::execute("rm", {"-rf", "--", part}); break; } }
+            if (there && mode == "sustituir") { bool out = false; QMetaObject::invokeMethod(QCoreApplication::instance(), [d, &out] { FileBrowser b; out = b.trashFile(d, true); }, Qt::BlockingQueuedConnection); if (!out) { error = tr("No se ha podido mover «%1» a la papelera.").arg(n); QProcess::execute("rm", {"-rf", "--", part}); break; } }
             if (QFile::rename(part, d)) ++ok; else { error = tr("No se ha podido recuperar «%1».").arg(n); break; }
         }
         QMetaObject::invokeMethod(QCoreApplication::instance(), [self, ok, error] { if (!self) return; self->m_restoring = false; emit self->restoringChanged(); emit self->restored(ok, error); });

@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 APPS = "files notes calendar reminders music clock store monitor calculator preview photos backup passwords camera mail contacts settings".split()
 MAL = re.compile(r"AddressSanitizer|heap-use|^ +#\d+ .*(bc-shell|src/)|Error\b|Unable to assign|Binding loop|is not a |Cannot |ASSERT|QObject::|QQuick|qrc:/.*:\d+|unavailable|non-existent|out of range|null", re.I)
-BIEN = re.compile(r"propagateSizeHints|rule for type|swaymsg|xdg-open|QStandardPaths|AccessDenied|masks|locale|UTF-8|dbus-daemon|pipewire|libEGL|MESA|GStreamer|qt\.multimedia|ffmpeg|libpng|QFont|qt\.qpa", re.I)
+BIEN = re.compile(r"propagateSizeHints|rule for type|mailcap|no valid pipe path|swaymsg|xdg-open|QStandardPaths|AccessDenied|masks|locale|UTF-8|dbus-daemon|pipewire|libEGL|MESA|GStreamer|qt\.multimedia|ffmpeg|libpng|QFont|qt\.qpa", re.I)
 a = argparse.ArgumentParser(); a.add_argument("apps", nargs="*"); a.add_argument("-s", type=int, default=40); a.add_argument("-n", type=int, default=2)
 a.add_argument("-p", type=int, default=1); a.add_argument("-j", type=int, default=4); a.add_argument("-v", action="store_true"); a.add_argument("-g", action="store_true", help="con gdb: la pila de la caída"); o = a.parse_args()
 BC = os.path.abspath(os.environ.get("BC", "bc-shell")); casa = os.environ.get("CASA")

@@ -15,6 +15,7 @@
 #include "proc.h"
 #include "usablearea.h"
 #include "filebrowser.h"
+#include "filework.h"
 #include "fileindex.h"
 #include <QElapsedTimer>
 #include <sys/resource.h>
@@ -1463,47 +1464,26 @@ void QuickTools::pasteFilesInto(const QString &dir) {
         QStringList from;
         for (const QString &line : QString::fromUtf8(p->readAllStandardOutput()).split(QRegularExpression("[\r\n]+"), Qt::SkipEmptyParts))
             if (const QUrl u(line.trimmed()); u.isLocalFile() && (QFileInfo::exists(u.toLocalFile()) || QFileInfo(u.toLocalFile()).isSymLink())) from << QFileInfo(u.toLocalFile()).absoluteFilePath();
-        copyInto(from, dir);
+        if (!from.isEmpty()) emit pasteReady(dir, from);
     });
     p->start("wl-paste", {"--no-newline", "--type", "text/uri-list"});
 }
-// Copia uno tras otro en segundo plano (el nombre libre se busca justo antes de cada copia)
-void QuickTools::copyInto(const QStringList &from, const QString &dir) {
-    struct Job { QStringList left, made; bool ok = true; };
-    auto job = std::make_shared<Job>(Job{from, {}, true});
-    auto next = std::make_shared<std::function<void()>>();
-    const std::weak_ptr<std::function<void()>> again = next;      // sin que se retenga a sí misma
+void QuickTools::measure(const QString &path) {
     const QPointer<QuickTools> me(this);
-    *next = [me, job, dir, again] {
-        const auto self = again.lock();
-        if (job->left.isEmpty()) { if (me && !(job->made.isEmpty() && job->ok)) emit me->pasted(dir, job->made, job->ok); return; }
-        const QFileInfo src(job->left.takeFirst());
-        // Nombre libre como el Finder: «archivo copia», «archivo copia 2»…
-        const QString ext = src.suffix().isEmpty() || src.completeBaseName().isEmpty() || src.isDir() ? QString() : "." + src.suffix();
-        const QString stem = ext.isEmpty() ? src.fileName() : src.completeBaseName();
-        QString dst = dir + "/" + src.fileName();
-        for (int n = 1; QFileInfo::exists(dst) || QFileInfo(dst).isSymLink(); ++n) dst = dir + "/" + stem + (n == 1 ? QObject::tr(" copia") : QObject::tr(" copia %1").arg(n)) + ext;
-        // Sin dueño a propósito: si se cierra la ventana, la copia en marcha acaba
-        auto *cp = new QProcess;
-        cp->setProcessChannelMode(QProcess::ForwardedChannels);
-        const auto done = [job, dst, cp, self](bool ok) { cp->deleteLater(); if (ok) job->made << dst; else job->ok = false; (*self)(); };
-        QObject::connect(cp, &QProcess::finished, cp, [done](int code, QProcess::ExitStatus st) { done(code == 0 && st == QProcess::NormalExit); });
-        QObject::connect(cp, &QProcess::errorOccurred, cp, [done](QProcess::ProcessError er) { if (er == QProcess::FailedToStart) done(false); });
-        cp->start("cp", {"-a", "--", src.absoluteFilePath(), dst});
-    };
-    (*next)();
+    QThreadPool::globalInstance()->start([me, path] {
+        int items = 0; const qint64 n = FileWork::weigh(path, [] { return Proc::leaving().load(); }, nullptr, &items);
+        const QString text = QObject::tr("%1 en %2").arg(FileBrowser::sizeText(n, false), QObject::tr("%n ítems", nullptr, items));
+        QMetaObject::invokeMethod(qApp, [me, path, text] { if (me) emit me->measured(path, text); }, Qt::QueuedConnection);
+    });
 }
 QVariantMap QuickTools::fileInfo(const QString &path) const {
     const QFileInfo fi(path);
     if (!fi.exists()) return {};
-    qint64 size = fi.size();
-    if (fi.isDir()) { size = 0; QDirIterator it(path, QDir::Files | QDir::Hidden | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
-                      int n = 0; while (it.hasNext() && n++ < 20000) { it.next(); size += it.fileInfo().size(); } }
     const QLocale l;
     // «viernes, 25 de diciembre de 2026, 12:33»: sin segundos ni zona horaria, que partían la línea por la mitad de la hora
     const auto when = [&](const QDateTime &t) { return QString("%1, %2").arg(l.toString(t.date(), QLocale::LongFormat), bcHour(t.time())); };
     return {{"name", fi.fileName()}, {"dir", fi.isDir()}, {"path", QString(fi.absolutePath()).replace(QDir::homePath(), "~")},
-            {"size", FileBrowser::sizeText(size, false)}, {"modified", when(fi.lastModified())}, {"changed", QString("%1, %2").arg(l.toString(fi.lastModified().date(), "d MMM yyyy"), bcHour(fi.lastModified().time()))},
+            {"size", fi.isDir() ? QObject::tr("Calculando el tamaño…") : FileBrowser::sizeText(fi.size(), false)}, {"modified", when(fi.lastModified())}, {"changed", QString("%1, %2").arg(l.toString(fi.lastModified().date(), "d MMM yyyy"), bcHour(fi.lastModified().time()))},
             {"created", when(fi.birthTime().isValid() ? fi.birthTime() : fi.lastModified())},
             {"kind", fi.isDir() ? QObject::tr("Carpeta") : FileBrowser::classText(fi)}};
 }

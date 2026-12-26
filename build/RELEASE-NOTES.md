@@ -23,6 +23,10 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 - **Buscar en Ayuda**: el menú crece con lo que encuentra; un resultado largo se salía por el lado.
 - **Más firme**: un probador automático ha usado cada app miles de veces. Correo ya no se cierra al escribir a quién va un mensaje, ni Fotos al recortar o cambiar de sección; un segundo Intro en una hoja que se cierra ya no repite la acción (borrar, instalar, restaurar), y ninguna app se queda viva sin ventana al cerrarla.
 - **Fotos**: lo que borras desaparece al momento.
+- **Actualizar en ARM64** (Mac con VirtualBox): la actualización se paraba con «ghostty: … existe en el sistema de archivos» y acababa diciendo «BC OS ya estaba al día». Ahora pasa, también desde versiones anteriores, y si algún día no se puede actualizar lo dice claro.
+- **Copiar y mover, en segundo plano**: llevar algo grande a un USB o a otro disco ya no deja parada la ventana (ni el escritorio). Se ve cuánto va, cuánto queda y se puede cancelar, y nunca deja medio archivo. Si no cabe, o si el disco no admite archivos tan grandes, lo dice antes de empezar. Igual al comprimir, descomprimir, eliminar y vaciar la Papelera; y si cierras Archivos, la copia acaba y avisa.
+- **Obtener información** de una carpeta sale al momento y cuenta todo lo que hay dentro (antes se paraba en 20.000 archivos).
+- **Mover un archivo a otro disco** conserva su fecha y sus etiquetas.
 - **Líneas y bordes nítidos en todas las pantallas**: ninguno cae ya a medio píxel.
 - **Vista previa**: la barra lateral baja sola hasta la foto que abres (en carpetas grandes se quedaba en la primera).
 - **Detalles**: los iconos de documento se distinguen sobre las filas del tema claro; «Editar widgets» ya no cae encima del Dock; la muestra de color del puntero y las marcas de selección de Ajustes se ven bien; en un sobremesa, la página de «Batería» se llama «Energía»; al buscar en Archivos, «Todo Inicio» o la carpeta en la que estás.
