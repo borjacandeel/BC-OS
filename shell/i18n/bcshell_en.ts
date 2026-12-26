@@ -1578,6 +1578,10 @@
         <source>Duplicar</source>
         <translation>Duplicate</translation>
     </message>
+    <message>
+        <source>Energía</source>
+        <translation>Energy</translation>
+    </message>
 </context>
 <context>
     <name>AskSheet</name>
@@ -5685,6 +5689,10 @@
     <message>
         <source>Se busca en los nombres de todo lo que hay en Inicio.</source>
         <translation>Searches the names of everything in your Home folder.</translation>
+    </message>
+    <message>
+        <source>Todo Inicio</source>
+        <translation>All of Home</translation>
     </message>
 </context>
 <context>
@@ -11527,6 +11535,10 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Nunca</source>
         <translation>Never</translation>
+    </message>
+    <message>
+        <source>Energía</source>
+        <translation>Energy</translation>
     </message>
 </context>
 <context>

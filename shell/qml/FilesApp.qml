@@ -678,7 +678,7 @@ AppWindow {
                 y: tabBar.height; x: 12; height: Math.round(32 * t); spacing: 8
                 Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Buscar en:"); color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
                 Repeater {
-                    model: [ { all: true, t: qsTr("Inicio") }, { all: false, t: qsTr("«%1»").arg(Files.path.split("/").pop() || "/") } ]
+                    model: [ { all: true, t: qsTr("Todo Inicio") }, { all: false, t: qsTr("«%1»").arg(Files.path === Files.placePath("home") ? qsTr("Inicio") : Files.path.split("/").pop() || "/") } ]
                     Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         width: st.implicitWidth + 16; height: 22; radius: 11; color: win.searchAll === modelData.all ? Theme.accent : Theme.tileFill

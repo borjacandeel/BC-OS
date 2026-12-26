@@ -58,7 +58,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
     - Mismo recorrido (50 guiones), antes y después: de 214 golpes a 19 (−99 % de fuerza). Tabla en el README y en la web.
     - Encontrado al rehacer las capturas y corregido, con prueba: la hora en 24 h en Notas, Fotos, Archivos, Vista rápida, Copias y Correo aunque el sistema fuera en 12 h; textos que se pegaban arriba al cambiar (Monitor); buscar en una nota al abrirla la desplazaba de más.
     - Al cerrar el bloque, pasar al creador la **lista completa de todo lo corregido** (pedido el 2026-12-25).
-  - [ ] V46.2 Cerrar V44 con lo que dejó el subagente
+  - [~] V46.2 Cerrar V44 con lo que dejó el subagente. Hecho (2026-12-26): 126 escenas y las 34 páginas de Ajustes vistas en claro y oscuro a 100 %, y 9 defectos corregidos. Falta: 150 y 200 %
   - [ ] V46.3 Auditoría de fallos: errores de QML en todas las apps y estados, y una prueba que los impida
   - [~] V46.4 Máquina virtual (QEMU): recorrido completo con el sistema de verdad, y discos externos en Archivos
     - Hallado y arreglado (2026-12-26): la sombra de una ventana de BC (32 px; 18 en la Terminal) se tragaba los clics dirigidos a la de detrás. Con prueba `sombraDejaPulsar`

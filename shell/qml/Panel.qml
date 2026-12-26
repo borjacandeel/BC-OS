@@ -900,6 +900,7 @@ LayerWindow {
     property var ccRef: null
     Timer { id: welcomeTimer; interval: 700; onTriggered: if (!UiState.locked) UiState.welcomeOpen = true }
 
+    Binding { target: AppMenus; property: "battery"; value: SystemStatus.hasBattery }
     Splash { Component.onCompleted: { AppMenus.lookup = (id) => Apps.infoFor(id).name || ""; AppMenus.entry = (id) => Apps.infoFor(id) } }      // entrada al escritorio (y lo que se sabe de cada app, para la barra)
 
     // Menús de las apps que no son de BC, en la barra
@@ -1285,7 +1286,9 @@ LayerWindow {
                             // al cargarse el panel (su ancho), y el panel cruzaba media pantalla desde la izquierda.
                             property real shift: lzNC.on ? 0 : Theme.px(48)
                             x: pop.width - width - Theme.px(16) + shift
-                            y: 0; maxH: pop.height
+                            // Si el Dock llega hasta la columna, acaba encima de él: «Editar widgets» caía sobre la papelera
+                            readonly property bool overDock: dockWin.shown && !dockWin.side && (UiState.sw + dockGG.baseW) / 2 > pop.width - width - Theme.px(16)
+                            y: 0; maxH: pop.height - (overDock ? dockWin.exclusive : 0)
                             opacity: lzNC.on ? 1 : 0
                             visible: opacity > 0
                             // Como macOS: sale rápido y frena al final
@@ -1584,7 +1587,7 @@ LayerWindow {
                     onMenusNowChanged: if (menusNow) searchMenus = menusNow      // al cerrar conserva lo encontrado mientras se apaga
                     readonly property bool helpSearch: opened && keep.length > 0 && keep[0].search === true
                     Binding { target: UiState; property: "menuSearch"; value: menu.helpSearch }
-                    onHelpSearchChanged: if (helpSearch && AppConfig.demo === "ayuda") query = "ventana"   // capturas
+                    onHelpSearchChanged: if (helpSearch && AppConfig.demo === "ayuda") Qt.callLater(() => menu.query = "ventana")   // capturas
                     visible: opacity > 0
                     opacity: opened ? 1 : 0
                     Behavior on opacity { id: bh9; NumberAnimation { duration: Theme.d(bh9.targetValue === 1 ? Theme.durMenuOpen : Theme.durMenuClose) } }

@@ -133,10 +133,13 @@ AppWindow {
             id: thumbs
             // Solo las imágenes: con una fila de alto cero por cada otro archivo se creaban todas de golpe al abrir
             property var rows: []
-            function load() { const r = folder.rowsOf("imagen"); if (r.join() !== rows.join()) rows = r }
+            function load() { const r = folder.rowsOf("imagen"); if (r.join() !== rows.join()) { rows = r; here(); if (currentIndex >= 0) positionViewAtIndex(currentIndex, ListView.Contain) } }
+            // La de la foto abierta. A mano: al cambiar el modelo, la lista vuelve sola a la primera y una ligadura no se entera
+            function here() { currentIndex = rows.indexOf(win.index) }
+            Connections { target: win; function onIndexChanged() { thumbs.here() } }
             Connections { target: folder; function onCountChanged() { Qt.callLater(thumbs.load) } }
             Component.onCompleted: load()
-            currentIndex: rows.indexOf(win.index); highlightMoveDuration: win.shown < 0 ? 0 : Theme.tSlow
+            highlightMoveDuration: win.shown < 0 ? 0 : Theme.tSlow
             y: win.titlebarHeight + 8; x: 0; width: parent.width; height: parent.height - y - 8; clip: true
             model: rows; reuseItems: true
             delegate: Item {
@@ -144,7 +147,7 @@ AppWindow {
                 required property int modelData
                 readonly property var f: folder.infoAt(modelData)
                 width: ListView.view.width; height: 126
-                opacity: Theme.edge(ListView.view, y, height)
+                opacity: Theme.edge(ListView.view, y, height, 1)
                 // Mientras llega la miniatura (o si no se puede leer), su hueco
                 Rectangle { anchors.centerIn: th; width: 118; height: 76; radius: 5; visible: opacity > 0; opacity: 1 - th.opacity
                             color: Theme.tone(Qt.rgba(1, 1, 1, 0.07), Qt.rgba(0, 0, 0, 0.05)) }

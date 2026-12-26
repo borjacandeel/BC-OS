@@ -192,6 +192,24 @@ private slots:
         QVERIFY(b.pixelColor(64, 64).blue() > 200 && b.pixelColor(64, 64).red() < 110);   // …y el dibujo en azul
         QCOMPARE(QDir(t.path() + "/bc/iconos").entryList({"*.png"}).size(), 2);           // uno por estilo
     }
+    // Un documento blanco lleva un filo gris (en el tema claro se perdía sobre la fila); uno de color se queda igual
+    void filoDeLosDocumentos() {
+        QTemporaryDir t;
+        const QString dir = t.path() + "/tema/mimes/scalable";
+        QVERIFY(QDir().mkpath(dir));
+        auto svg = [&](const char *name, const char *color) {
+            QFile f(dir + "/" + name + ".svg"); if (!f.open(QIODevice::WriteOnly)) return QString();
+            f.write(QByteArray("<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><rect x='16' y='8' width='32' height='48' fill='") + color + "'/></svg>");
+            return f.fileName();
+        };
+        const QImage a = MiniProvider::icon(svg("blanco", "#fbfbfb"), QSize(32, 32), t.path());
+        const QImage b = MiniProvider::icon(svg("rojo", "#d02030"), QSize(32, 32), t.path());
+        QCOMPARE(a.size(), QSize(32, 32));
+        QVERIFY(a.pixelColor(8, 16).lightness() < 190 && a.pixelColor(16, 4).lightness() < 190);     // los bordes
+        QVERIFY(a.pixelColor(10, 16).lightness() > 245 && a.pixelColor(16, 16).lightness() > 245);   // y el papel, blanco
+        QCOMPARE(b.pixelColor(8, 16), b.pixelColor(16, 16));
+        QCOMPARE(qAlpha(a.pixel(4, 16)), 0);
+    }
     void procesoPreparado() {
         QCOMPARE(AppPool::parse({"bc-shell", "--app", "files"}), (QStringList{"files", QString()}));
         QCOMPARE(AppPool::parse({"/usr/bin/bc-shell", "--app", "files", "--open", "/tmp/a b"}), (QStringList{"files", "/tmp/a b"}));

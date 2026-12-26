@@ -439,6 +439,16 @@ el modo de una salida virtual).
 - **Pruebas:** `build/bc-sway/prueba.py` abre una ventana de verdad y mira los píxeles (barra, semáforo, esquinas, hueco al redimensionar, foco con un menú abierto) y le da órdenes al azar; si falla, el paquete no se publica. En el panel, `barra-teclas` de `abren.sh`; en la sesión, `sesion.sh`.
 - **Comprobado** sin aceleración (QEMU o el compositor sin pantalla): foot, Mousepad, Firefox, Chromium, Electron, Calculadora de GNOME y las cuatro de ArtCraft. **Sin comprobar:** gráfica real y ARM64.
 
+## Repaso visual de todas las pantallas (2026-12-26)
+
+126 escenas con datos (apps, estados vacíos, panel, instalador, login) y las 34 páginas de Ajustes, en claro y en oscuro. Lo corregido:
+
+- **Iconos de documento** (`IconShape::edge`): los casi blancos llevan un filo gris de un punto, pintado una vez y guardado en la caché; los de color se quedan igual. Prueba `filoDeLosDocumentos`.
+- **Listas con `currentIndex` ligado y un modelo de JavaScript que pasa de vacío a lleno:** Qt vuelve solo a la primera fila y la ligadura no se entera. En Vista previa se pone a mano (`thumbs.here()`). Caso `vista-lateral`.
+- **Centro de notificaciones** (`overDock`): si el Dock llega hasta su columna, acaba encima de él. Caso `notificaciones-dock`.
+- **`Theme.edge(…, k)`**: las filas altas se desvanecen más despacio al salir de la lista; si no, dejan un hueco.
+- **Base de Arch al compilar** (`bc_base`): prueba varios servidores y comprueba la suma en cada uno; un mirror caído dejó una vez sin paquetes ARM. Prueba `base_de_otro_servidor`.
+
 ## Sin negro entre pantallas (2026-12-26)
 
 - **`bc-telon`** (`shell/telon`, C, libdrm; `bc-telon.socket`) sujeta lo que se ve mientras se cambia de compositor (arranque → login → escritorio → login) o se apaga. Al cerrarse un compositor, logind devuelve la consola a texto y el núcleo pone su pantalla negra por la fuerza; por eso se cambia antes a un terminal propio (el 13), como GDM, y desde ahí manda en la gráfica y vuelve a poner la misma memoria. Al llegar el siguiente, deja su terminal en modo gráfico y suelta.

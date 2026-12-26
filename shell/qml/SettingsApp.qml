@@ -94,7 +94,8 @@ AppWindow {
         { idx: 11, name: qsTr("Bluetooth"), icon: "bluetooth-active-symbolic", c: Theme.blue },
         { idx: 2, name: qsTr("Red"), icon: "preferences-locale-symbolic", c: Theme.blue },
         { idx: 25, name: qsTr("VPN"), icon: "network-vpn-symbolic", c: Theme.blue },
-        { idx: 3, name: qsTr("Batería"), icon: "battery-level-100-fill-symbolic", c: Theme.green },
+        // En un sobremesa, como en macOS, «Energía»
+        { idx: 3, name: SystemStatus.hasBattery ? qsTr("Batería") : qsTr("Energía"), icon: SystemStatus.hasBattery ? "battery-level-100-fill-symbolic" : "preferences-system-power-fill-symbolic", c: SystemStatus.hasBattery ? Theme.green : Theme.orange },
         { sep: true },
         { idx: 0, name: qsTr("General"), icon: "emblem-system-symbolic", c: grey },
         { idx: 15, name: qsTr("Accesibilidad"), icon: "preferences-accessibility-symbolic", c: Theme.blue },
@@ -269,7 +270,8 @@ AppWindow {
         Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
         width: pbR.width + 28; height: 26
         Row { id: pbR; anchors.right: pbC.left; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter; spacing: 8
-              Rectangle { visible: pb.dots.length > 0; anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; radius: 8; color: pb.dots[Math.max(0, pb.current)] || "transparent" }
+              Rectangle { visible: pb.dots.length > 0; anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; radius: 8; color: pb.dots[Math.max(0, pb.current)] || "transparent"
+                          border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.24), Qt.rgba(0, 0, 0, 0.16)) }      // sin filo, el blanco (y el negro en oscuro) no se veía
               TextFade { anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, Math.max(80, (pb.parent ? pb.parent.width : 600) * 0.6 - 28)); height: implicitHeight; wrap: Text.Wrap; lines: 2; elide: Text.ElideRight; align: Text.AlignRight
                      text: pb.current >= 0 && pb.current < pb.options.length ? pb.options[pb.current] : pb.placeholder
                      color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 } }
@@ -333,7 +335,7 @@ AppWindow {
         property bool on: false
         opacity: on ? 1 : 0; visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
-        name: "object-select-symbolic"; size: 16; color: Theme.accent
+        name: "object-select-symbolic"; size: 20; color: Theme.accent
     }
     // Aviso de error: se despliega al llegar y se pliega, aún con su texto, al irse
     component Fault: Desplegable {

@@ -1578,6 +1578,10 @@
         <source>Duplicar</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Energía</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AskSheet</name>
@@ -5684,6 +5688,10 @@
     </message>
     <message>
         <source>Se busca en los nombres de todo lo que hay en Inicio.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Todo Inicio</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -11518,6 +11526,10 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Nunca</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Energía</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

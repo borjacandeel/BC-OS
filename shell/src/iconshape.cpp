@@ -157,3 +157,22 @@ QImage IconShape::tint(const QImage &icon, const QColor &color) {
     }
     return im;
 }
+
+QImage IconShape::edge(const QImage &icon) {
+    const QImage im = icon.convertToFormat(QImage::Format_ARGB32);
+    QImage out = im;
+    auto alpha = [&](int x, int y) { return im.valid(x, y) ? qAlpha(im.pixel(x, y)) : 0; };
+    for (int y = 0; y < im.height(); ++y) {
+        QRgb *l = reinterpret_cast<QRgb *>(out.scanLine(y));
+        for (int x = 0; x < im.width(); ++x) {
+            const QRgb c = l[x]; const int a = qAlpha(c);
+            if (a < 90) continue;
+            // Cuánto es borde (algún vecino mucho más transparente) y cuánto se acerca a blanco: los de color se quedan igual
+            const double rim = qBound(0.0, (a - qMin(qMin(alpha(x - 1, y), alpha(x + 1, y)), qMin(alpha(x, y - 1), alpha(x, y + 1)))) / 150.0, 1.0);
+            const double white = qBound(0.0, (qMin(qRed(c), qMin(qGreen(c), qBlue(c))) - 170) / 50.0, 1.0);
+            const double k = 1 - 0.30 * rim * white;
+            l[x] = qRgba(qRound(qRed(c) * k), qRound(qGreen(c) * k), qRound(qBlue(c) * k), a);
+        }
+    }
+    return out;
+}

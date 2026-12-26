@@ -179,7 +179,8 @@ Item {
                    font.family: Theme.font; font.pixelSize: px(12)
                    text: !sp.seen ? "" : sp.seen.kind === "app" ? qsTr("Aplicación") : sp.seen.kind !== "file" ? (sp.seen.sub || "") : sp.seen.dir ? qsTr("Carpeta") + " · " + sp.seen.sub
                          : [sp.info.kind ? sp.info.kind.charAt(0).toUpperCase() + sp.info.kind.slice(1) : "", sp.info.size].filter(x => x).join(" · ") }
-            Line { visible: sp.seen !== null && sp.seen.kind === "file" && !sp.seen.dir; width: parent.width; color: Theme.separator }
+            Item { visible: sp.seen !== null && sp.seen.kind === "file" && !sp.seen.dir; width: parent.width; height: px(15)
+                   Line { width: parent.width; anchors.verticalCenter: parent.verticalCenter; color: Theme.separator } }
             Text { visible: sp.seen !== null && sp.seen.kind === "file" && !sp.seen.dir; width: parent.width; elide: Text.ElideRight; horizontalAlignment: Text.AlignHCenter
                    text: qsTr("Modificado: %1").arg(sp.info.changed || ""); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(11) }
             Text { visible: sp.seen !== null && sp.seen.kind === "file"; width: parent.width; elide: Text.ElideMiddle; horizontalAlignment: Text.AlignHCenter

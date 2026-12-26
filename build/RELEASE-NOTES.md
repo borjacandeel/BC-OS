@@ -18,6 +18,8 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 - **Menú del Dock como el de macOS**: las ventanas de la app, «Ventana nueva», «Opciones» (mantener en el Dock, mostrar en Archivos), «Mostrar todas las ventanas», «Ocultar» y «Salir».
 - **Preguntas de los programas GTK** («¿Guardar los cambios?») con el aspecto de los avisos de macOS.
 - **Al cerrar un menú o un panel ya no hay un parpadeo**, y Esc e Intro responden siempre en el diálogo de apagar.
+- **Vista previa**: la barra lateral baja sola hasta la foto que abres (en carpetas grandes se quedaba en la primera).
+- **Detalles**: los iconos de documento se distinguen sobre las filas del tema claro; «Editar widgets» ya no cae encima del Dock; la muestra de color del puntero y las marcas de selección de Ajustes se ven bien; en un sobremesa, la página de «Batería» se llama «Energía»; al buscar en Archivos, «Todo Inicio» o la carpeta en la que estás.
 - **Mission Control enseña cada ventana de verdad**: en un equipo lento, una miniatura podía salir con el propio Mission Control dentro. Y arriba, la miniatura de cada escritorio enseña sus ventanas, no un icono.
 - **Centro de notificaciones**: el título se lee también con una ventana debajo.
 - **Monitor de Actividad**: cada columna ordena por lo suyo («Tiempo de CPU» y «Usuario» ordenaban por CPU), otro clic le da la vuelta y los decimales llevan coma.

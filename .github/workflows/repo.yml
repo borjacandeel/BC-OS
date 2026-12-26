@@ -63,7 +63,7 @@ jobs:
         run: |
           set -euo pipefail
           R="$RUNNER_TEMP/root"
-          sudo -E bash -c "source build/lib/chroot.sh; source build/lib/rootfs.sh; bc_rootfs $R; bc_mount $R; bc_rootfs_keys $R
+          sudo -E bash -c "source build/lib/chroot.sh; source build/lib/rootfs.sh; bc_rootfs $R || exit 1; bc_mount $R; bc_rootfs_keys $R
             bc_chroot $R pacman -Syu --noconfirm --disable-sandbox; bc_umount $R"
       - name: Paquetes ya publicados (los que no cambien se reutilizan)
         env:

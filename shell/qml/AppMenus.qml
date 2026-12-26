@@ -19,6 +19,7 @@ QtObject {
     })
     property var lookup: null           // nombre de una app instalada (lo pone la barra: este módulo no puede cargar el índice de apps)
     property var entry: null            // lo que se sabe de una app instalada: { id, kind, actions } (AppIndex)
+    property bool battery: true         // en un sobremesa, la página de Ajustes se llama «Energía»
     property var books: ({})            // menús publicados por cada app: app_id → { menus, about, prefs, quit }
     property var skills: ({})           // acciones que atiende por D-Bus (GTK 4): app_id → [nombres]
     function learn(appId, menus) {
@@ -239,7 +240,7 @@ QtObject {
         if (appId === "bc-settings") return [
             editMenu(false),
             viewMenu([ { label: qsTr("Wi-Fi"), cmd: "app:page10" }, { label: qsTr("Bluetooth"), cmd: "app:page11" }, { label: qsTr("Red"), cmd: "app:page2" }, { label: qsTr("VPN"), cmd: "app:page25" },
-                       { label: qsTr("Batería"), cmd: "app:page3" }, sep,
+                       { label: battery ? qsTr("Batería") : qsTr("Energía"), cmd: "app:page3" }, sep,
                        { label: qsTr("General"), cmd: "app:page0" }, { label: qsTr("Accesibilidad"), cmd: "app:page15" }, { label: qsTr("Aspecto"), cmd: "app:page6" },
                        { label: qsTr("Barra de menús"), cmd: "app:page16" }, { label: qsTr("Escritorio y Dock"), cmd: "app:page7" },
                        { label: qsTr("Fondo de pantalla"), cmd: "app:page8" }, { label: qsTr("Pantallas"), cmd: "app:page12" }, sep,

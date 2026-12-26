@@ -71,7 +71,7 @@ Column {
                        Text { x: 31; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Buscar"); color: parent.ink; opacity: 0.6; font.family: Theme.fontFamily; font.pixelSize: 13 } }
                 Rectangle { x: parent.width - 14; y: 54; width: 10; height: 21; radius: 5; color: Qt.rgba(0, 0, 0, 0.55) }
                 Item { anchors.bottom: parent.bottom; width: parent.width; height: 28; clip: true
-                       Rectangle { y: -30; width: parent.width; height: 58; radius: 12; color: Theme.tone("#1E1E21", "#E6DFD8") }
+                       Rectangle { y: -30; width: parent.width; height: 58; radius: 12; color: Theme.tone("#1E1E21", "#F2F3F7") }
                        Text { x: 16; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Bienvenido a BC OS"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.Bold } }
             }
             SettingsApp.GSlider { x: lgPrev.x + 31; y: 201; width: 222; dots: 3

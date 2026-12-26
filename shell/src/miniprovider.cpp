@@ -78,8 +78,9 @@ bool MiniProvider::foreign(const QString &path) {
 QImage MiniProvider::icon(const QString &path, const QSize &want, const QString &root, const QString &look) {
     const QFileInfo fi(path);
     const QSize sz = want.isEmpty() ? QSize(128, 128) : want;
+    const bool sheet = look.isEmpty() && (path.contains("/mimes/") || path.contains("/mimetypes/"));      // tipos de archivo
     const QString file = root + "/bc/iconos/" + QString::fromLatin1(QCryptographicHash::hash(
-        QStringLiteral("%1|%2|%3x%4|2%5").arg(path.startsWith(':') ? path + QCoreApplication::applicationFilePath() : fi.canonicalFilePath()).arg((path.startsWith(':') ? QFileInfo(QCoreApplication::applicationFilePath()) : fi).lastModified().toMSecsSinceEpoch()).arg(sz.width()).arg(sz.height()).arg(look.isEmpty() ? QString() : "|" + look + "|1").toUtf8(), QCryptographicHash::Sha1).toHex()) + ".png";
+        QStringLiteral("%1|%2|%3x%4|2%5").arg(path.startsWith(':') ? path + QCoreApplication::applicationFilePath() : fi.canonicalFilePath()).arg((path.startsWith(':') ? QFileInfo(QCoreApplication::applicationFilePath()) : fi).lastModified().toMSecsSinceEpoch()).arg(sz.width()).arg(sz.height()).arg(sheet ? QStringLiteral("|filo") : look.isEmpty() ? QString() : "|" + look + "|1").toUtf8(), QCryptographicHash::Sha1).toHex()) + ".png";
     QImage im;
     if (im.load(file, "png")) return im;
     QImageReader r(path);
@@ -92,6 +93,7 @@ QImage MiniProvider::icon(const QString &path, const QSize &want, const QString 
         else if (!vector) im = im.scaled(sz, Qt::KeepAspectRatio, Qt::SmoothTransformation);
         if (look != "f") im = IconShape::tint(im, QColor(look));
     }
+    if (!im.isNull() && sheet) im = IconShape::edge(im);
     if (!im.isNull()) savePng(im, file);
     return im;
 }
