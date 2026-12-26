@@ -1,5 +1,5 @@
 #!/bin/sh
-# Instala las apps de otros autores que BC OS trae de serie (/usr/share/bc/apps-serie), desde el repositorio [bc].
+# Instala las apps de otros autores que BC OS trae de serie (/usr/share/bc/apps-serie), desde el repositorio [bc] o el de Arch.
 # No van dentro de la ISO porque con ellas pasaría de 2 GiB: las pone el instalador si hay internet, bc-actualizar o, si
 # no, el primer arranque con conexión (bc-apps-serie.timer). Cada una se instala UNA vez: si la persona la desinstala,
 # no vuelve. Con poco disco se deja para otro día; el sistema se actualiza igual.
@@ -25,6 +25,8 @@ if [ -n "$falta" ]; then
   i=0; while [ -e /var/lib/pacman/db.lck ] && pgrep -x pacman >/dev/null 2>&1 && [ $i -lt 300 ]; do sleep 2; i=$((i + 1)); done
   echo "Apps de serie de BC OS: $nombres"
   for p in $falta; do
+    # Ya se vio que necesita el sistema al día: hasta que lo esté no se vuelve a descargar
+    grep -qxF "$p" "$E.espera" 2>/dev/null && [ -n "$(pacman -Qu 2>/dev/null)" ] && continue
     d="$(pacman -Si "$p" 2>/dev/null)"
     # La lista de paquetes se pide solo si hace falta, y una vez
     if [ -z "$d" ] && [ -z "$aldia" ]; then aldia=1; pacman -Sy --noconfirm >/dev/null 2>&1 || exit 0; d="$(pacman -Si "$p" 2>/dev/null)"; fi
@@ -33,7 +35,13 @@ if [ -n "$falta" ]; then
     if [ "$(libre)" -lt "$hace" ]; then echo "$p: queda poco sitio en el disco ($(libre) MB libres, hacen falta $hace MB). Se instalará cuando lo haya."; continue; fi
     f="$(pacman -Sp --print-format %f "$p" 2>/dev/null | tail -1)"       # el archivo no se llama como el paquete
     if pacman -S --needed --noconfirm "$p"; then
-      hecha "$p"; nuevas=1
+      # Con actualizaciones pendientes puede pedir bibliotecas más nuevas que las del equipo (opencode e ICU en ARM64) y no
+      # abrirse: se quita y llega con la próxima actualización del sistema
+      b="$(command -v "$p" 2>/dev/null)"
+      if [ -n "$b" ] && ldd "$b" 2>/dev/null | grep -q 'not found' && [ -n "$(pacman -Qu 2>/dev/null)" ]; then
+        echo "$p: se instalará al actualizar el sistema."; pacman -R --noconfirm "$p"; printf '%s\n' "$p" >> "$E.espera"; continue
+      fi
+      hecha "$p"; nuevas="$nuevas${nuevas:+, }$(sed -n "s/^$p //p" "$L")"
       case "$f" in */*|'') ;; *.pkg.tar*) rm -f "$C/$f" "$C/$f.sig" ;; esac       # ya instalada: su descarga no se guarda
     fi
   done
@@ -41,11 +49,13 @@ fi
 # Todas puestas (o quitadas a propósito): el temporizador deja de mirar
 todas=1; while read -r p _; do case "$p" in ''|'#'*) continue ;; esac; grep -qxF "$p" "$E" || todas=""; done < "$L"
 if [ -n "$todas" ]; then touch "$E.listas"; else rm -f "$E.listas"; fi
-[ -n "$nuevas" ] && [ "${1:-}" = --avisar ] || exit 0
+[ -n "$nuevas" ] || exit 0
+echo "Ya están en Aplicaciones: $nuevas."
+[ "${1:-}" = --avisar ] || exit 0
 for d in /run/user/*; do
   uid="${d##*/}"; [ "$uid" -ge 1000 ] 2>/dev/null || continue
   u="$(id -nu "$uid" 2>/dev/null)" || continue
   runuser -u "$u" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=$d/bus" notify-send -a "BC OS" -i system-software-install \
-    "Apps nuevas en Aplicaciones" "$nombres: documentos, hojas de cálculo, PDF y fotos." >/dev/null 2>&1 || true
+    "Apps nuevas" "Ya están en Aplicaciones: $nuevas." >/dev/null 2>&1 || true
 done
 exit 0

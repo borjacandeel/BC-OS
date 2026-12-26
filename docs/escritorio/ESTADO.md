@@ -420,12 +420,16 @@ el modo de una salida virtual).
 - **Pruebas:** `build/bc-sway/prueba.py` abre una ventana de verdad y mira los píxeles (barra, semáforo, esquinas, hueco al redimensionar, foco con un menú abierto) y le da órdenes al azar; si falla, el paquete no se publica. En el panel, `barra-teclas` de `abren.sh`; en la sesión, `sesion.sh`.
 - **Comprobado** sin aceleración (QEMU o el compositor sin pantalla): foot, Mousepad, Firefox, Chromium, Electron, Calculadora de GNOME y las cuatro de ArtCraft. **Sin comprobar:** gráfica real y ARM64.
 
-## Apps de ArtCraft (2026-12-26)
+## Apps de serie de otros autores (2026-12-26)
 
 - WordCraft, GridCraft, PdfCraft y LightCraft (MIT o Apache-2.0) son los paquetes de su autor sin tocar un byte: su licencia de marca lo pide. Versión y suma, en `build/repo/externos.txt`; para subir de versión, `externos.sh --nueva`.
 - No caben en la ISO de x86_64 (GitHub limita cada archivo a 2 GiB): `bc-apps-serie` las instala desde [bc] con el primer internet, y también `bc-actualizar`. Quien quite una no la vuelve a recibir.
 - `GRIDCRAFT_SYSTEM_TITLEBAR=1` evita que GridCraft dibuje unos botones propios además de los nuestros.
 - Comprobado en QEMU: abrir `.docx`, `.xlsx`, `.csv` y `.pdf` desde el escritorio. Limitación suya: en Wayland no aceptan archivos arrastrados a la ventana.
+- **opencode** (MIT): el paquete de Arch (`extra`) y el de Arch Linux ARM; BC OS añade el lanzador `bc-opencode.desktop` (con `TryExec`: si se quita opencode, desaparece solo) y el icono. Se abre con `--standalone`: sin eso deja un servicio de 322 MB en marcha al cerrarlo. En ARM64 (2.1.4) necesita ICU; si al equipo le faltan bibliotecas por no estar al día, `bc-apps-serie` lo quita y lo vuelve a poner tras actualizar. Probado en QEMU x86_64; en ARM64, solo que el programa arranca (emulado). Mismo mecanismo: `/usr/share/bc/apps-serie`.
+- **`org.freedesktop.FileManager1`** lo atiende el panel (`FolderService`): «Mostrar en la carpeta» de Firefox, Chromium y los portales. Archivos entiende `--open mostrar:<ruta>` (varias, una por línea) e `info:<ruta>`; si ya hay una ventana con esa carpeta, es ella la que elige el archivo.
+- **`--open` sin valor** no es un error: es lo que queda de `--open %f` cuando no hay archivo.
+- **Montajes al compilar** (`build/lib/chroot.sh`): `--rbind` con `--make-rslave`; sin él, desmontar el sistema que se construye se llevaba `/dev/pts` del equipo que compila. Prueba `montajes_al_compilar`.
 
 ## Qt nuevo de Arch (2026-12-24)
 

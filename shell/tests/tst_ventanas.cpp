@@ -41,6 +41,33 @@ private slots:
         // Al cerrarla deja de contar enseguida, aunque aún se esté yendo
         m_panel.invokeApp("files", "close", int(b->processId())); QTRY_VERIFY_WITH_TIMEOUT(AppLink::showing("files", at("dos")) == 0, 5000); QVERIFY(b->waitForFinished(5000)); QVERIFY(!up("files", b));
     }
+    // «Mostrar en la carpeta» de Firefox y compañía: abría Inicio, porque nadie atendía ese servicio
+    void mostrarEnLaCarpeta() {
+        QDir().mkpath(at("bajadas")); const QString f = at("bajadas/informe de otoño.txt");
+        for (const QString &n : {f, at("bajadas/otro.txt")}) { QFile o(n); QVERIFY(o.open(QIODevice::WriteOnly)); o.write("hola"); }
+        FolderService s; QStringList asked; connect(&s, &FolderService::wanted, this, [&](const QString &w) { asked << w; }); QVERIFY(s.start());
+        // Los métodos y los tipos, como los llaman los demás programas
+        const auto call = [](const char *method, const QStringList &uris) { QDBusMessage m = QDBusMessage::createMethodCall("org.freedesktop.FileManager1", "/org/freedesktop/FileManager1", "org.freedesktop.FileManager1", method); m << uris << QString(); return QDBusConnection::sessionBus().call(m, QDBus::BlockWithGui).type(); };
+        QCOMPARE(call("ShowItems", {QUrl::fromLocalFile(f).toString(QUrl::FullyEncoded), "https://ejemplo.org/x"}), QDBusMessage::ReplyMessage); QCOMPARE(asked, QStringList{"mostrar:" + f}); asked.clear();
+        QCOMPARE(call("ShowFolders", {QUrl::fromLocalFile(at("bajadas")).toString() + '/'}), QDBusMessage::ReplyMessage); QCOMPARE(asked, QStringList{at("bajadas")});
+        // Y Archivos lo elige: duplicar actúa sobre lo elegido
+        const auto n = [this] { return QDir(at("bajadas")).entryList({"informe*"}, QDir::Files).size(); };
+        QProcess *a = run("files", "mostrar:" + f); QTRY_VERIFY_WITH_TIMEOUT(AppLink::showing("files", at("bajadas")) == a->processId(), 30000);
+        QTest::qWait(400); m_panel.invokeApp("files", "duplicate", int(a->processId())); QTRY_COMPARE_WITH_TIMEOUT(n(), 2, 5000);
+        // Otro de la misma carpeta: lo elige la ventana que ya está abierta
+        QProcess *b = run("files", "mostrar:" + at("bajadas/otro.txt")); QVERIFY(b->waitForFinished(20000)); QCOMPARE(b->exitCode(), 0);
+        QTRY_COMPARE(m_focus, QStringList{"bc-files:" + QString::number(a->processId())}); m_focus.clear();
+        QTest::qWait(400); m_panel.invokeApp("files", "duplicate", int(a->processId())); QTRY_COMPARE_WITH_TIMEOUT(QDir(at("bajadas")).entryList({"otro*"}, QDir::Files).size(), 2, 5000); QCOMPARE(n(), 2);
+        m_panel.invokeApp("files", "close", int(a->processId())); QVERIFY(a->waitForFinished(8000));
+    }
+    // Aplicaciones quita «%f» de «--open %f» y deja «--open» suelto: la app acababa con un error y no se abría
+    void sinArchivo() {
+        for (const char *app : {"preview", "calendar", "contacts"}) {
+            auto *p = new QProcess(this); auto e = QProcessEnvironment::systemEnvironment(); e.insert("BC_UNICA", "1"); e.insert("HOME", at("casa")); p->setProcessEnvironment(e);
+            p->start(qEnvironmentVariable("BC_SHELL"), {"--app", app, "--open"}); m_all << p;
+            QTRY_VERIFY2_WITH_TIMEOUT(up(app, p), app, 30000); m_panel.invokeApp(app, "close", int(p->processId())); QVERIFY(p->waitForFinished(8000));
+        }
+    }
     // Ajustes, Calendario, Contactos…: una sola ventana, que atiende lo que se le pide
     void unaSolaVentana() {
         QProcess *a = run("reminders"); QTRY_VERIFY_WITH_TIMEOUT(up("reminders", a), 30000);

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Fotos, Copias de seguridad, Contraseñas, Cámara, Correo, Contactos y Tiempo de uso (SPEC §7.14).
+// Fotos, Copias de seguridad, Contraseñas, Cámara, Correo, Contactos, Tiempo de uso y opencode (SPEC §7.14).
 // Un símbolo grande de vidrio por loseta, trazado a mano y propio de BC. Un solo dibujo para los dos sitios:
 //   · Dock:    shell/assets/apps/<nombre>.svg (loseta de §7.8 con el volumen de §7.10)
 //   · Tema BC: icons/src/app/apps/<nombre>{,@32,@16}.svg (cuerpo de §7.1; @32 y @16 simplificados)
@@ -52,11 +52,11 @@ const sombra = (d, o = '.12', y = 22) => p(drop(d, y + 10, 6), blk('.04') + EO) 
 /** Pieza de vidrio: relleno `fill` y canto blanco de 6. */
 const vidrio = (d, fill, canto = '.85') => p(d, `fill="${fill}"` + EO) + p(d, line(W, 6, canto));
 
-/** Publica el dibujo completo en los dos sitios y las variantes pequeñas en el tema. */
-function publica(nombre, { par: [top, bottom], tono = 'color', light = false, cima = top, defs, glyph, g32, s16 }) {
+/** Publica el dibujo completo en los dos sitios y las variantes pequeñas en el tema (g32 en medidas del Dock; s32 y s16, ya en las del tema). */
+function publica(nombre, { par: [top, bottom], tono = 'color', light = false, cima = top, defs, glyph, g32, s32 = small(g32), s16 }) {
   dock[nombre] = tile({ tone: tono, bg: [st(0, cima), st(1, bottom)], defs, glyph });
   src[nombre] = allow(app({ top, bottom, light, defs: small(defs), glyph: small(glyph) }), 'canto luminoso del vidrio');
-  src[nombre + '@32'] = app({ top, bottom, light, shadows: false, glyph: small(g32) });
+  src[nombre + '@32'] = app({ top, bottom, light, shadows: false, glyph: s32 });
   src[nombre + '@16'] = app({ top, bottom, light, shadows: false, glyph: s16 });
 }
 
@@ -188,6 +188,36 @@ function publica(nombre, { par: [top, bottom], tono = 'color', light = false, ci
   publica('bc-screentime', { par: ['#B49CFF', '#6B4FE0'], defs, glyph,
     g32: p(panza, wht('.45')) + p(arenaA, `fill="${W}"`) + p(arenaB, `fill="${W}"`) + p(tapaA + tapaB, `fill="${W}"`),
     s16: p('M320 192L704 192L704 256L640 256L640 352L544 512L640 672L640 768L704 768L704 832L320 832L320 768L384 768L384 672L480 512L384 352L384 256L320 256z', `fill="${W}"`) });
+}
+
+// ================= opencode: llaves de vidrio y cursor de bloque encendido =================
+{
+  /** Llave de apertura de grosor 2h: asta en `xs`, brazos hasta `xa`, esquinas de radio r; nariz más fina (2n) que nace con curva m; por dentro, vientre q y seno g. */
+  const llave = ({ xs, xa, alto, h, r, n, m, q, g }) => {
+    const y0 = C - alto / 2 + h, y1 = C + alto / 2 - h, xq = xs - q, xn = xs - h - m;
+    const xc = xq + Math.sqrt((q + h + g) ** 2 - q ** 2), k = (q + h) / (q + h + g); // centro del seno y puntos de tangencia
+    const px = xq + (xc - xq) * k, py = q - q * k;
+    return `M${xa} ${y0 - h}L${xs + r} ${y0 - h}A${r + h} ${r + h} 0 0 0 ${xs - h} ${y0 + r}L${xs - h} ${C - n - m}A${m} ${m} 0 0 1 ${xn} ${C - n}` +
+      `A${n} ${n} 0 0 0 ${xn} ${C + n}A${m} ${m} 0 0 1 ${xs - h} ${C + n + m}L${xs - h} ${y1 - r}A${r + h} ${r + h} 0 0 0 ${xs + r} ${y1 + h}L${xa} ${y1 + h}` +
+      `A${h} ${h} 0 0 0 ${xa} ${y1 - h}L${xs + r} ${y1 - h}A${r - h} ${r - h} 0 0 1 ${xs + h} ${y1 - r}L${xs + h} ${C + q}A${q + h} ${q + h} 0 0 0 ${f(px)} ${f(C + py)}` +
+      `A${g} ${g} 0 0 1 ${f(px)} ${f(C - py)}A${q + h} ${q + h} 0 0 0 ${xs + h} ${C - q}L${xs + h} ${y0 + r}A${r - h} ${r - h} 0 0 1 ${xs + r} ${y0 + h}L${xa} ${y0 + h}A${h} ${h} 0 0 0 ${xa} ${y0 - h}z`;
+  };
+  /** La misma pieza reflejada respecto al eje x = 512 (invierte el sentido de los arcos). */
+  const espejo = (d) => d.replace(/([MLA])([^MLAz]*)/g, (_, o, b) => {
+    const v = b.trim().split(/\s+/).map(Number);
+    return o === 'A' ? `A${v[0]} ${v[1]} 0 ${v[3]} ${1 - v[4]} ${f(1024 - v[5])} ${v[6]}` : `${o}${f(1024 - v[0])} ${v[1]}`;
+  });
+  const par = (o) => { const d = llave(o); return d + espejo(d); };
+  const llaves = par({ xs: 326, xa: 408, alto: 560, h: 43, r: 82, n: 32, m: 56, q: 90, g: 44 });
+  const cursor = rr(446, 368, 132, 288, 38);
+  const defs = lg('o1', C, 232, C, 792, st(0, W), st(0.45, W, '.96'), st(1, W, '.74')) + lg('o2', C, 368, C, 656, st(0, '#FFD27D'), st(0.42, '#FFB340'), st(1, '#EB5B1E')) +
+    rg('o3', C, C, 340, st(0, '#F29A1F', '.5'), st(0.3, '#EB5B1E', '.24'), st(0.65, '#EB5B1E', '.07'), st(1, '#EB5B1E', '0')) + rg('o4', C, C, 250, st(0.4, '#FFB340', '.36'), st(1, '#FFB340', '0')) + rg('o5', C, 456, 150, st(0, '#FFF1D6', '.65'), st(1, '#FFF1D6', '0'));
+  const glyph = p(disc(C, C, 340), 'fill="url(#o3)"') + sombra(llaves, '.3') + vidrio(llaves, 'url(#o1)', '.8') + p(llaves, 'fill="url(#o4)"') + sombra(cursor, '.18') + p(cursor, 'fill="url(#o2)"') + p(cursor, 'fill="url(#o5)"') + p(cursor, line('#FFD27D', 6, '.9'));
+  const L32 = 'M384 256L336 256A80 80 0 0 0 256 336L256 448A32 32 0 0 1 224 480A32 32 0 0 0 224 544A32 32 0 0 1 256 576L256 688A80 80 0 0 0 336 768L384 768A32 32 0 0 0 384 704L336 704A16 16 0 0 1 320 688L320 336A16 16 0 0 1 336 320L384 320A32 32 0 0 0 384 256z';
+  const L16 = 'M384 256L320 256L256 320L256 448L192 448L192 576L256 576L256 704L320 768L384 768L384 704L320 704L320 320L384 320z';
+  publica('bc-opencode', { par: ['#2B2D34', '#07080A'], tono: 'dark', defs, glyph,
+    s32: p(L32 + espejo(L32), `fill="${W}"`) + p(rr(448, 384, 128, 256, 28), 'fill="#FFB340"'),
+    s16: p(L16 + espejo(L16), `fill="${W}"`) + p('M448 384L576 384L576 640L448 640z', 'fill="#FFB340"') });
 }
 
 const write = (dir, set) => { for (const [n, s] of Object.entries(set)) { fs.writeFileSync(path.join(dir, n + '.svg'), s); console.log('escrito', n); } };

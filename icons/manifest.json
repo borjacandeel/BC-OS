@@ -72,7 +72,7 @@
       "label": "Apps del sistema",
       "context": "Apps",
       "lote": "B",
-      "count": 31
+      "count": 32
     },
     {
       "id": "places",
@@ -2561,6 +2561,41 @@
         32
       ],
       "file": "dist/svg/bc-mission-control.svg"
+    },
+    {
+      "name": "bc-opencode",
+      "label": "opencode",
+      "category": "apps",
+      "context": "Apps",
+      "kind": "app",
+      "viewBox": "0 0 1024 1024",
+      "variants": {
+        "regular": "bc-opencode"
+      },
+      "tags": [
+        "opencode",
+        "programar",
+        "código",
+        "agente",
+        "inteligencia artificial",
+        "terminal",
+        "code",
+        "agent"
+      ],
+      "sizes": [
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024
+      ],
+      "hints": [
+        16,
+        32
+      ],
+      "file": "dist/svg/bc-opencode.svg"
     },
     {
       "name": "bc-passwords",

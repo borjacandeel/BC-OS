@@ -1574,6 +1574,10 @@
         <source>Guardar como…</source>
         <translation>Save As…</translation>
     </message>
+    <message>
+        <source>Duplicar</source>
+        <translation>Duplicate</translation>
+    </message>
 </context>
 <context>
     <name>AskSheet</name>
@@ -12879,6 +12883,14 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Portapapeles</source>
         <translation>Clipboard</translation>
+    </message>
+    <message>
+        <source>Internet</source>
+        <translation>Internet</translation>
+    </message>
+    <message>
+        <source>Buscar en internet</source>
+        <translation>Search the Web</translation>
     </message>
 </context>
 <context>

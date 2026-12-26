@@ -419,6 +419,7 @@ private slots:
         QCOMPARE(Launcher::appIdFor("archivos"), QString("bc-files"));
         QCOMPARE(Launcher::appIdFor("terminal"), QString("Alacritty"));
         QVERIFY(AppIndex::isHiddenId("cmake-gui.desktop"));
+        QVERIFY(AppIndex::isHiddenId("lstopo.desktop"));     // viene con flatpak: «Hardware Locality lstopo» salía al buscar
         QVERIFY(!AppIndex::isHiddenId("firefox.desktop"));
         QCOMPARE(Launcher::appIdFor("navegador"), QString("firefox"));
         qputenv("BC_SHELL_BIN", "/bin/true");
@@ -494,6 +495,12 @@ private slots:
         QVERIFY(!AppIndex::parseDesktop("[Desktop Entry]\nType=Link\nName=X\nExec=x\n", "es_ES", e));
         QCOMPARE(AppIndex::commandFor("foot --title \"A B\" %U", false), QStringList({"foot", "--title", "A B"}));
         QCOMPARE(AppIndex::commandFor("htop", true), QStringList({"bc-terminal", "-e", "htop"}));
+        // «TryExec»: sin su programa no se ofrece; al instalarlo sale solo y al quitarlo se va (opencode)
+        { QTemporaryDir d; QDir(d.path()).mkpath("a"); QDir(d.path()).mkpath("bin"); const QString exe = d.filePath("bin/prog");
+          QFile k(d.filePath("a/prog.desktop")); QVERIFY(k.open(QIODevice::WriteOnly)); k.write("[Desktop Entry]\nType=Application\nName=Prog\nExec=prog\nTryExec=" + exe.toUtf8() + "\n"); k.close();
+          AppIndex ix({d.filePath("a")}); QCOMPARE(ix.count(), 0);
+          QFile p(exe); QVERIFY(p.open(QIODevice::WriteOnly)); p.write("#!/bin/sh\n"); p.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner); p.close();
+          QTRY_COMPARE_WITH_TIMEOUT(ix.count(), 1, 8000); QVERIFY(QFile::remove(exe)); QTRY_COMPARE_WITH_TIMEOUT(ix.count(), 0, 8000); }
         QTemporaryDir t;
         QDir(t.path()).mkpath("apps");
         QFile f(t.filePath("apps/navegador.desktop"));
@@ -533,6 +540,11 @@ private slots:
         QCOMPARE(idx.infoFor("code").value("name").toString(), QString("Visual Studio Code"));
         QCOMPARE(idx.infoFor("navegador").value("id").toString(), QString("navegador.desktop"));
         QVERIFY(idx.infoFor("no-existe").isEmpty());
+        // La Terminal es la Terminal, aunque haya apps que se abran dentro de ella y vayan antes por orden alfabético
+        { QTemporaryDir d; auto pon = [&](const char *n, const QByteArray &t) { QFile f(d.filePath(n)); QVERIFY(f.open(QIODevice::WriteOnly)); f.write("[Desktop Entry]\nType=Application\n" + t); };
+          pon("bc-opencode.desktop", "Name=opencode\nExec=bc-terminal -e opencode\n"); pon("bc-terminal.desktop", "Name=Terminal\nExec=bc-terminal\n");
+          AppIndex ix({d.path()}); for (const char *id : {"bc-terminal", "foot", "com.mitchellh.ghostty"}) QCOMPARE(ix.infoFor(id).value("name").toString(), QString("Terminal"));
+          QCOMPARE(ix.infoFor("opencode").value("id").toString(), QString("bc-opencode.desktop")); }
         // Categorías de la App Store y sugerencias por uso
         QCOMPARE(AppIndex::categoryFor("Development;IDE;"), QString("desarrollo"));
         QCOMPARE(AppIndex::categoryFor("Network;InstantMessaging;"), QString("social"));

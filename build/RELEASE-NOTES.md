@@ -8,6 +8,7 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 - **La barra de menús se adapta a cualquier app**: Firefox y los programas GTK y Qt enseñan arriba sus propios menús, con sus atajos. Los que no los publican (Chromium, Electron) tienen unos que funcionan. Se manejan con flechas, letras, Intro y Esc.
 - **Semáforo, esquinas redondas y sombra en las ventanas de cualquier programa**, instales el que instales, con las mismas animaciones que las de BC. Es el modo sin Hyprland (máquinas virtuales y gráficas antiguas); en Hyprland, por ahora, solo las esquinas y la sombra.
 - **WordCraft, GridCraft, PdfCraft y LightCraft de serie**: documentos, hojas de cálculo, PDF y fotos RAW, en castellano y abriendo sus archivos con doble clic. Se instalan solas con el primer internet (418 MB; 1,25 GB en disco). Son de otros autores y están en versión preliminar: guarda copia de lo importante.
+- **opencode de serie**: un ayudante de programación con inteligencia artificial que trabaja en la Terminal. Está en Aplicaciones, o escribe `opencode` dentro de la carpeta de tu proyecto. Sin cuenta usa un modelo gratuito de sus autores, en internet: lo que le enseñes sale del equipo. Con `/connect` se elige otro. Se puede quitar.
 - **Copias de seguridad cifradas**: al preparar el disco se puede proteger con contraseña (LUKS). Al conectarlo la pide una vez y, si quieres, la recuerda en el llavero.
 - **Correo**: un cliente como el Mail de macOS. Añade iCloud, Gmail, Yahoo, el trabajo o tu propio dominio con tu dirección y tu contraseña (los servidores los busca BC OS; muchos proveedores piden una «contraseña de aplicación»). Tres columnas, conversaciones, buzones de cada cuenta y juntos, VIP, banderas de colores, no leídos, deslizar con dos dedos, arrastrar a un buzón, búsqueda (también en el servidor), firma, texto con formato, adjuntos con Vista rápida, deshacer el envío durante diez segundos, enviar más tarde y darse de baja de boletines. Los mensajes con formato se ven como los mandaron, sin ejecutar nada, y las imágenes de internet no se cargan hasta que lo digas. El Dock enseña cuántos hay sin leer y avisa de los nuevos: al momento con la app abierta y cada quince minutos con ella cerrada. Outlook y Hotmail aún no: ya no dejan entrar con contraseña.
 - **Contactos**: la gente de tu iPhone, de Google o de Nextcloud, sincronizada en los dos sentidos. Fichas con foto, teléfonos, correos, direcciones y fechas; listas a las que se arrastra a la gente, cumpleaños (salen también en Calendario), repetidos que se juntan en uno, importar y exportar `.vcf` y un código QR para pasar una ficha al móvil o llamar. En Correo salen sus fotos y se escriben sus direcciones solas.
@@ -43,6 +44,8 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 - **Los avisos se quitan deslizándolos** a la derecha, con el ratón o con dos dedos, y los demás suben a ocupar su sitio.
 - **Menús como los de macOS**: se manejan con flechas, letras, Intro y Esc; en Ajustes se puede pulsar, arrastrar hasta la opción y soltar; y al ir en diagonal hacia un submenú ya no se cierra.
 - **Spotlight** no se para al escribir y pone primero lo que se llama como lo que buscas («aj» → Ajustes del Sistema).
+- **Spotlight** ofrece siempre «Buscar en internet» con lo que has escrito; sin resultados se quedaba mudo. Ya no enseña utilidades técnicas («lstopo»).
+- **Los programas de terminal** (htop, opencode) y «Ayuda ▸ Atajos de teclado» se abren de verdad: salía una Terminal vacía.
 - **Entrada al escritorio**: tu fondo desde el primer instante, sin la pantalla oscura con el logo; la barra baja y el Dock sube.
 - **Los widgets se quedan siempre igual de nítidos**, también con una ventana activa: ya no se apagan al pulsar en otra app.
 - **Actualizar con el disco casi lleno**: `bc-actualizar` libera sitio antes de empezar y, si no llega, lo dice claro en vez de fallar a medias («Failure writing output to destination»).
@@ -128,6 +131,8 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 - Los programas GTK abiertos cambian a claro u oscuro al momento, sin cerrarlos.
 - «Copiar» en el menú de una terminal ya no corta el programa en marcha, «Zoom» ya no pone pantalla completa y «Ocultar» (⌘H) trae después todas las ventanas de la app.
 - Mientras un menú de la barra está abierto, la ventana de delante sigue viéndose activa.
+- **«Mostrar en la carpeta»** desde Firefox y otros programas abre esa carpeta con el archivo elegido (abría Inicio). También desde Fotos y el escritorio.
+- **Vista previa, Calendario, Contactos, Correo y Contraseñas** se abren siempre desde Aplicaciones; sin el proceso preparado (equipos con poca memoria) no hacían nada.
 - **Una gráfica virtual que no fuera la de VirtualBox devolvía una y otra vez al inicio de sesión.** Ahora BC OS prueba otras formas de encender la pantalla.
 
 **Sin probar todavía en equipos reales**

@@ -185,9 +185,25 @@ AppWindow {
         let a = AppConfig.openArg
         const m = /^(icons|list|columns|gallery):(.*)$/.exec(a)
         if (m) { view = m[1]; a = m[2] }
-        if (a === "trash") Files.openTrash(); else if (a === "recientes") { recents = true; recentList = Quick.recentFiles() } else if (a.startsWith("disco:")) Volumes.open(a.substring(6)); else if (a !== "") Files.open(a)
+        if (a === "trash") Files.openTrash(); else if (a === "recientes") { recents = true; recentList = Quick.recentFiles() } else if (a.startsWith("disco:")) Volumes.open(a.substring(6)); else if (a !== "") seek(a, false)
         drawn = mode; ready = true
         if (AppConfig.demo === "vista-rapida" || AppConfig.demo === "seleccion") qlDemo.start()
+    }
+    // Ir a una carpeta, o a la de unos archivos con ellos elegidos: «mostrar:<ruta>» (varias, una por línea; Firefox ▸ «Mostrar
+    // en la carpeta», Fotos, el escritorio) e «info:<ruta>». La ruta de un archivo a secas también lo enseña elegido
+    function seek(what, slide) {
+        const m = /^(mostrar|info):([^]*)$/.exec(what), l = (m ? m[2] : what).split("\n")
+        if (!m && (!Files.exists(what) || Files.infoForPath(what).isDir)) { if (slide) go(() => Files.open(what)); else Files.open(what); return }
+        const dir = l[0].substring(0, l[0].lastIndexOf("/")) || "/"
+        const f = () => {
+            if (Files.path !== dir) Files.open(dir)
+            if (l.some(p => p.substring(p.lastIndexOf("/") + 1).startsWith("."))) Files.showHidden = true
+            const n = {}; for (const p of l) if (Files.rowOf(p) >= 0) n[p] = true
+            const k = Object.keys(n); if (!k.length) return
+            multi = true; picks = n; current = Files.rowOf(k[0]); anchorRow = current; multi = false
+            Qt.callLater(reveal); fx.forceActiveFocus(); if (m && m[1] === "info") fx.act("info")
+        }
+        if (slide && (Files.path !== dir || recents || searchAll)) go(() => { recents = false; f() }); else f()
     }
     // Lo que enseña esta ventana: si se pide otra vez (un disco del escritorio, la Papelera…), se trae esta en vez de abrir otra
     Binding { target: AppActions; property: "showing"; value: win.recents ? "recientes" : Files.inTrash ? "trash" : Files.path }
@@ -1426,6 +1442,7 @@ AppWindow {
         function undo() { if (Files.undo()) { win.unpick(); if (win.flat) relook.restart() } }
         Connections {
             target: AppActions
+            function onOpenAsked(what) { win.seek(what, true) }
             function onActionInvoked(a) {
                 if (a === "newFolder") fx.newFolder()
                 else if (a === "open") win.activate(win.current)
@@ -1434,7 +1451,7 @@ AppWindow {
                 else if (a === "goTo") fx.goToFolder()
                 else if (a === "toggleHidden") Files.showHidden = !Files.showHidden
                 else if (a === "trash" && !Files.inTrash) win.trashSel()
-                else if (a === "copy") fx.act("copy")
+                else if (a === "copy" || a === "duplicate" && win.nPicked) fx.act(a === "copy" ? "copy" : "dup")
                 else if (a === "paste") fx.act("paste")
                 else if (a === "selectAll") win.pickAll()
                 else if (a === "toggleStatus") win.statusBar = !win.statusBar

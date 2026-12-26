@@ -49,10 +49,14 @@ qint64 AppLink::reuse(const QString &app, const QString &open) {
         pid = r.value();
         if (!open.isEmpty()) { QDBusMessage m = QDBusMessage::createMethodCall(name, "/org/bcos/App", "org.bcos.App", "Open"); m << open; bus.asyncCall(m); }
     } else {
-        QString what = open; what.remove(QRegularExpression("^(icons|list|columns|gallery):")).remove(QRegularExpression("^file://"));
+        // «mostrar:<archivo>» e «info:<archivo>»: la ventana que ya enseña su carpeta lo elige ella misma
+        static const QRegularExpression ask("^(mostrar|info):");
+        const bool item = app == "files" && open.contains(ask);
+        QString what = item ? QFileInfo(open.section(':', 1).section('\n', 0, 0)).absolutePath() : open; what.remove(QRegularExpression("^(icons|list|columns|gallery):")).remove(QRegularExpression("^file://"));
         if (what.size() > 1 && what.endsWith('/')) what.chop(1);
         pid = showing(app, what);
         if (!pid) return 0;
+        if (item) { QDBusMessage m = QDBusMessage::createMethodCall(QStringLiteral("org.bcos.App.files.p%1").arg(pid), "/org/bcos/App", "org.bcos.App", "Open"); m << open; bus.asyncCall(m); }
     }
     QDBusMessage f = QDBusMessage::createMethodCall("org.bcos.Shell", "/org/bcos/Shell", "org.bcos.Shell", "Action");
     f << QStringLiteral("focus:bc-%1:%2").arg(app).arg(pid);

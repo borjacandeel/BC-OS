@@ -1574,6 +1574,10 @@
         <source>Guardar como…</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Duplicar</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AskSheet</name>
@@ -12871,6 +12875,14 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     <message>
         <source>Portapapeles</source>
         <translation type="unfinished">Portapapeles</translation>
+    </message>
+    <message>
+        <source>Internet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buscar en internet</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

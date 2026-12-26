@@ -195,6 +195,7 @@ private slots:
     void procesoPreparado() {
         QCOMPARE(AppPool::parse({"bc-shell", "--app", "files"}), (QStringList{"files", QString()}));
         QCOMPARE(AppPool::parse({"/usr/bin/bc-shell", "--app", "files", "--open", "/tmp/a b"}), (QStringList{"files", "/tmp/a b"}));
+        QCOMPARE(AppPool::parse({"bc-shell", "--app", "preview", "--open"}), (QStringList{"preview", QString()}));      // «--open %f» sin archivo
         QVERIFY(AppPool::parse({"bc-shell", "--app", "installer"}).isEmpty());   // el instalador, siempre de cero
         QVERIFY(AppPool::parse({"firefox"}).isEmpty());
         QVERIFY(AppPool::enoughMemory("MemTotal:       16282000 kB\nMemFree: 1 kB\n"));

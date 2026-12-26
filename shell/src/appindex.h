@@ -9,7 +9,7 @@ class AppIndex : public QObject {
     Q_OBJECT
     Q_PROPERTY(int count READ count NOTIFY changed)
 public:
-    struct Entry { QString id, name, exec, icon, comment, category, wmClass, kind; QStringList actions; bool terminal = false; bool flatpak = false; };
+    struct Entry { QString id, name, exec, icon, comment, category, wmClass, kind, tryExec; QStringList actions; bool terminal = false; bool flatpak = false; };
     explicit AppIndex(const QStringList &dirs = QStringList(), const QString &lang = QString(), QObject *parent = nullptr);
     int count() const { return m_entries.size(); }
     static bool isHiddenId(const QString &id);
@@ -46,7 +46,7 @@ private:
     static QVariantList actionsOf(const Entry &e);
     static QString usagePath();
     static QString resolveIconUncached(const QString &name, const QStringList &roots);
-    QStringList m_dirs;
+    QStringList m_dirs, m_tried;     // m_tried: programas de los «TryExec» (ruta si está; nombre si falta)
     QString m_lang;
     QList<Entry> m_entries;
     void watch();                 // vigila las carpetas: una app recién instalada o quitada se ve sin volver a entrar

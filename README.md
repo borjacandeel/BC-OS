@@ -74,6 +74,7 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
 - **Sonidos propios** (aviso, papelera, bloqueo, volumen, captura, error).
 - **Semáforo, esquinas redondas y sombra en las ventanas de cualquier programa**, también sin 3D: los pone el compositor de BC (sway con los arreglos de `build/bc-sway`), con sus animaciones. En Hyprland, por ahora, solo las esquinas y la sombra.
 - **Documentos, hojas de cálculo, PDF y fotos RAW de serie**: [WordCraft, GridCraft, PdfCraft y LightCraft](https://getartcraft.com), libres y en castellano. Se instalan solas con el primer internet (418 MB) y abren sus formatos con doble clic.
+- **[opencode](https://opencode.ai) de serie**: programar con ayuda de la inteligencia artificial, en la Terminal de BC (libre, MIT; otros 103 MB, 76 en ARM64).
 - **Iconos tipo macOS en todo el sistema** (tema MacOS-Like): apps, carpetas especiales azules, tipos de archivo, y también en apps Qt y GTK de terceros.
 - **Botón verde** con «Mover y redimensionar / Rellenar y organizar»; emergentes que brotan con un leve muelle (Liquid Glass).
 - **Instalador gráfico «Instalar BC OS»** al estilo de macOS en la ISO live: introducción, licencia, disco (con cifrado opcional y aviso de cuál tiene Windows), cuenta, región, resumen y barra de progreso real.
@@ -269,7 +270,7 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
   </tr>
   <tr>
     <td width="50%"><img src="docs/escritorio/capturas/86-copias-cifradas.jpg" alt="Preparar un disco de copias con contraseña y abrir uno cifrado"><br><sub><b>Copias cifradas</b>: con contraseña, para que nadie más pueda leer el disco.</sub></td>
-    <td width="50%"></td>
+    <td width="50%"><img src="docs/escritorio/capturas/87-opencode.jpg" alt="opencode abierto en la Terminal de BC"><br><sub><b>opencode</b> de serie, en la Terminal de BC. Captura de la máquina virtual.</sub></td>
   </tr>
 </table>
 

@@ -31,6 +31,7 @@ centro-concentracion|UiState.centerOpen=true;UiState.centerPanel="focus"
 notificaciones|UiState.notifCenterOpen=true
 ciudad|UiState.notifCenterOpen=true;UiState.cityEdit=true
 spotlight|UiState.spotlightOpen=true
+spotlight-nada|UiState.spotlightOpen=true;spotlightRef.setText("qwxzqwxz");spotlightRef.refresh();const r=spotlightRef.results;if(!r.length||r[r.length-1].kind!=="web"||r[spotlightRef.selected].kind==="header")console.log("BAILA Spotlight sin resultados se queda mudo")
 launchpad|UiState.launcherOpen=true
 mission|UiState.missionOpen=true
 mission-fondo|const t0=Date.now();UiState.missionOpen=true;mission.tChanged.connect(function(){if(mission.t>0&&!mission.primed&&Date.now()-t0<350)console.log("BAILA","Mission Control abre sin su fondo")})

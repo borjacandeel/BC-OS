@@ -11,6 +11,7 @@
 #include <QDebug>
 #include <QProcess>
 #include <QStandardPaths>
+#include <QUrl>
 
 bool ShellControl::start() {
     QDBusConnection bus = QDBusConnection::sessionBus();
@@ -60,6 +61,24 @@ void AppActions::setShowing(const QString &s) {
     m_showing = s; emit showingChanged();
     if (m_on) AppLink::show(m_name, s);
 }
+
+bool FolderService::start() {
+    QDBusConnection bus = QDBusConnection::sessionBus();
+    return bus.isConnected() && bus.registerObject("/org/freedesktop/FileManager1", this, QDBusConnection::ExportAllSlots) && bus.registerService("org.freedesktop.FileManager1");
+}
+// Solo lo que está en este equipo; como mucho diez, para que nadie llene la pantalla de ventanas
+static QStringList localPaths(const QStringList &uris) {
+    QStringList out;
+    for (const QString &u : uris) if (const QString p = QUrl(u).toLocalFile(); p.startsWith('/') && !out.contains(p) && out.size() < 10) out << QDir::cleanPath(p);
+    return out;
+}
+void FolderService::ShowFolders(const QStringList &uris, const QString &) { for (const QString &p : localPaths(uris)) emit wanted(p); }
+void FolderService::ShowItems(const QStringList &uris, const QString &) {
+    QMap<QString, QStringList> by;          // una ventana por carpeta
+    for (const QString &p : localPaths(uris)) by[QFileInfo(p).absolutePath()] << p;
+    for (const QStringList &l : std::as_const(by)) emit wanted("mostrar:" + l.join('\n'));
+}
+void FolderService::ShowItemProperties(const QStringList &uris, const QString &) { for (const QString &p : localPaths(uris)) emit wanted("info:" + p); }
 
 void NotificationClient::push(const QString &app, const QString &title, const QString &body, const QString &icon, int timeoutMs) {
     QDBusMessage m = QDBusMessage::createMethodCall("org.freedesktop.Notifications", "/org/freedesktop/Notifications",

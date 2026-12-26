@@ -201,6 +201,7 @@ QtObject {
                     { label: qsTr("Amarillo"), cmd: "app:tag:amarillo" }, { label: qsTr("Verde"), cmd: "app:tag:verde" },
                     { label: qsTr("Azul"), cmd: "app:tag:azul" }, { label: qsTr("Morado"), cmd: "app:tag:morado" }, sep,
                     { label: qsTr("Quitar etiquetas"), cmd: "app:tag:" } ] }, sep,
+                { label: qsTr("Duplicar"), key: "Ctrl+D", cmd: "app:duplicate" },
                 { label: qsTr("Mover a la papelera"), key: "Ctrl+⌫", cmd: "app:trash" },
                 { label: qsTr("Cerrar ventana"), key: "Ctrl+W", cmd: "app:close" } ] },
             { title: qsTr("Edición"), items: [

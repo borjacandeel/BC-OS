@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=opencode
+Comment=Programa con ayuda de la inteligencia artificial, en la Terminal
+Comment[en]=Code with the help of AI, in the Terminal
+TryExec=opencode
+Exec=bc-terminal -e opencode --standalone
+Icon=bc-opencode
+Categories=Development;IDE;
+Keywords=ia;ai;agente;código;programar;code;agent;
+StartupNotify=false

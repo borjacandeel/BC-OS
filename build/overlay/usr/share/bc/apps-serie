@@ -1,5 +1,6 @@
-# Apps de otros autores que BC OS trae de serie: paquete de [bc] y nombre (las instala /usr/lib/bc/bc-apps-serie)
+# Apps de otros autores que BC OS trae de serie: paquete (de [bc] o de Arch) y nombre (las instala /usr/lib/bc/bc-apps-serie)
 ai.storyteller.wordcraft WordCraft
 ai.storyteller.gridcraft GridCraft
 ai.storyteller.pdfcraft PdfCraft
 ai.storyteller.lightcraft LightCraft
+opencode opencode

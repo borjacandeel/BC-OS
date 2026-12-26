@@ -47,13 +47,19 @@ bool systemDark() {
     if (a == "auto") { const int h = QTime::currentTime().hour(); return h < 8 || h >= 20; }
     return true;
 }
+
+// Cinco textos: no merece la pena cargar aquí las traducciones de todo el escritorio
+QString txt(const char *es, const char *en) {
+    static const bool ingles = qEnvironmentVariable("BC_LANG", QSettings("BC-OS", "bc-shell").value("idioma", "es_ES").toString()).startsWith("en");
+    return QString::fromUtf8(ingles ? en : es);
+}
 }
 
 class TitleBar;
 
 class TerminalWindow : public QWidget {
 public:
-    explicit TerminalWindow(const QString &workdir, bool actualizar = false) : startDir(workdir) {
+    explicit TerminalWindow(const QString &workdir, QStringList programa = {}) : startDir(workdir) {
         setAttribute(Qt::WA_TranslucentBackground);
         setWindowFlag(Qt::FramelessWindowHint);
         setWindowTitle(QStringLiteral("Terminal"));
@@ -118,11 +124,14 @@ public:
         const QFontMetrics fm(f);
         resize(fm.horizontalAdvance(QLatin1Char('M')) * 80 + 2 * kShadow + 2 + 12 + 14,
                fm.lineSpacing() * 24 + 2 * kShadow + kTitleH + kRadius + 12);
-        if (actualizar) {
-            // Aviso «Actualizaciones disponibles»: la actualización ES el programa de la ventana y al acabar queda la shell
-            // de siempre. (Antes se tecleaba la orden a los 0,4 s: en equipos lentos la shell aún no estaba lista y se perdía)
-            term->setShellProgram(QStringLiteral("/bin/sh"));
-            term->setArgs({QStringLiteral("/usr/lib/bc/bc-actualizar-ventana")});
+        // «-e programa …» (opencode, htop, los atajos de teclado): el programa ES la ventana; al acabar, se cierra. Si no está
+        // instalado se dice y queda la shell (la ventana desaparecía sin más)
+        if (!programa.isEmpty()) {
+            const QString p = QStandardPaths::findExecutable(programa.first());
+            if (p.isEmpty()) programa = {QStringLiteral("/bin/sh"), QStringLiteral("-c"), QStringLiteral("printf '%s\\n' \"$1\"; exec \"${SHELL:-/bin/sh}\""), QStringLiteral("sh"), txt("No se encuentra «%1».", "“%1” can’t be found.").arg(programa.first())};
+            else programa.first() = p;
+            term->setShellProgram(programa.takeFirst());
+            term->setArgs(programa);
         }
         term->startShellProgram();
         // Los bordes de la ventana también por dentro: el contenido llega hasta el marco y tapaba la mitad de la franja
@@ -226,11 +235,11 @@ protected:
     void changeEvent(QEvent *e) override { if (e->type() == QEvent::ActivationChange || e->type() == QEvent::WindowStateChange) update(); QWidget::changeEvent(e); }
     void contextMenuEvent(QContextMenuEvent *e) override {
         QMenu m(this);
-        m.addAction(tr("Copiar"), term, &QTermWidget::copyClipboard);
-        m.addAction(tr("Pegar"), term, &QTermWidget::pasteClipboard);
+        m.addAction(txt("Copiar", "Copy"), term, &QTermWidget::copyClipboard);
+        m.addAction(txt("Pegar", "Paste"), term, &QTermWidget::pasteClipboard);
         m.addSeparator();
-        m.addAction(tr("Limpiar"), term, &QTermWidget::clear);
-        m.addAction(tr("Nueva ventana"), [] { QProcess::startDetached(QCoreApplication::applicationFilePath(), {}); });
+        m.addAction(txt("Limpiar", "Clear"), term, &QTermWidget::clear);
+        m.addAction(txt("Nueva ventana", "New Window"), [] { QProcess::startDetached(QCoreApplication::applicationFilePath(), {}); });
         m.exec(e->globalPos());
     }
 
@@ -320,15 +329,17 @@ int main(int argc, char **argv) {
     app.setApplicationName(QStringLiteral("bc-terminal"));
     app.setDesktopFileName(QStringLiteral("bc-terminal"));   // app_id en sway: «bc-…» = sin marco del compositor
     if (QIcon::themeName().isEmpty()) QIcon::setThemeName(QStringLiteral("MacOS-Like-Dark"));
-    QString dir; bool actualizar = false;
+    QString dir; QStringList programa;
     const QStringList a = app.arguments();
     for (int i = 1; i < a.size(); ++i) {
         if (a[i] == QLatin1String("--working-directory") && i + 1 < a.size()) dir = a[++i];
-        else if (a[i] == QLatin1String("--actualizar")) actualizar = true;
+        // Aviso «Actualizaciones disponibles»: la actualización es el programa de la ventana y al acabar queda la shell de siempre
+        else if (a[i] == QLatin1String("--actualizar")) programa = {QStringLiteral("/bin/sh"), QStringLiteral("/usr/lib/bc/bc-actualizar-ventana")};
+        else if (a[i] == QLatin1String("-e")) { programa = a.mid(i + 1); break; }      // lo que sigue es del programa, tal cual
         else if (QFileInfo(a[i]).isDir()) dir = a[i];
     }
     if (dir.isEmpty()) dir = QDir::homePath();
-    TerminalWindow w(dir, actualizar);
+    TerminalWindow w(dir, programa);
     w.show();
     // Pruebas: BC_TERMINAL_SHOT=<png> guarda una captura a los 2,5 s y sale
     if (const QString shot = qEnvironmentVariable("BC_TERMINAL_SHOT"); !shot.isEmpty())

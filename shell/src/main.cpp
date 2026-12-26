@@ -139,7 +139,11 @@ int main(int argc, char *argv[]) {
     QCommandLineOption oOpen("open", "Argumento de apertura de la app (carpeta o «trash»)", "arg");
     QCommandLineOption oEspera("espera", "Proceso preparado para abrir la siguiente app al momento (lo gestiona el panel)", "socket");
     p.addOptions({oEspera, oPanel, oApp, oOpen, oLang, oShot, oCheck, oTitle, oReduced, oNoSplash, oFixed, oSize});
-    p.process(app);
+    // «Exec=bc-shell --app preview --open %f» sin archivo deja «--open» al final: no es un error, es que no se pide nada.
+    // Vista previa, Calendario, Contactos, Correo y Contraseñas no se abrían desde Aplicaciones ni desde otros lanzadores
+    QStringList args = app.arguments();
+    if (args.last() == "--open") args << QString();
+    p.process(args);
 
     QSettings st;
     QString lang = p.value(oLang);
@@ -243,6 +247,8 @@ int main(int argc, char *argv[]) {
     if (appMode) qmlRegisterSingletonType<AppIndex>("BCShell", 1, 0, "Apps", [lang](QQmlEngine *, QJSEngine *) { return new AppIndex({}, lang); });
     std::unique_ptr<SwayControl> swayPtr;
     ShellControl shell;
+    FolderService folders;
+    QObject::connect(&folders, &FolderService::wanted, &launcher, [&launcher](const QString &what) { launcher.launch("archivos", what); });
     GlobalMenu globalMenu;
     NotificationQueue notifications;
     NotificationServer notifServer(&notifications);
@@ -320,7 +326,7 @@ int main(int argc, char *argv[]) {
         }
         QObject::connect(&backup, &Backup::notice, &notifications, [&notifications](const QString &t, const QString &b) { notifications.push(QObject::tr("Copias de seguridad"), t, b, "bc-backup", 10000); });
         if (!(p.isSet(oShot) || p.isSet(oCheck))) backup.serve();
-        if (!(p.isSet(oShot) || p.isSet(oCheck))) { volumes.setAutomount(true); notifServer.start(); shell.start(); polkit.start(); AppPool::instance()->start(); MediaLive::instance(); }
+        if (!(p.isSet(oShot) || p.isSet(oCheck))) { volumes.setAutomount(true); notifServer.start(); shell.start(); folders.start(); polkit.start(); AppPool::instance()->start(); MediaLive::instance(); }
     } else {
         qmlRegisterSingletonInstance("BCShell", 1, 0, "Notifications", &notifClient);
         QObject::connect(&volumes, &Volumes::notice, &notifClient, [&notifClient](const QString &t, const QString &b) { notifClient.push("BC OS", t, b, "drive-removable-media-usb", 8000); });

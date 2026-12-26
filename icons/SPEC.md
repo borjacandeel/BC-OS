@@ -1,6 +1,6 @@
 # SPEC — Pack de iconos BC OS (macOS minimal)
 
-Fuente de verdad del pack. Versión 0.12.0 (añade §3.14, cuentas y recordatorios; 0.11.0: §7.14, siete apps nuevas, y §3.13; 0.10.0: §3.12, seguridad, fotos, correo y cámara; 0.9.0: §7.13, BC-cursors; 0.8.0: §7.12, Tienda, Instalador y carpeta con contenido; 0.7.0: §3.11, símbolos de imagen, envío y asistente, y §7.11, app Asistente; 0.6.0: §3.10, Ajustes ▸ General; 0.5.0: §3.9, Centro de control y Ajustes; 0.4.0: §3.7, símbolos de barra lateral a 16 px, §3.8, Tiempo y Baterías, y §7.10, volumen común del Dock; 0.3.0: §7.8, iconos propios del Dock MacOS-Like, y §7.9, cursor de espera; 0.2.0: §7.7, capas de vidrio «Golden Gate»). La parte ejecutable vive en `icons/scripts/lib/spec.mjs` (constantes) y `icons/scripts/lint.mjs` (reglas): si algo de aquí cambia, cambia también allí. Todo icono nuevo debe pasar `npm run lint` sin errores ni avisos.
+Fuente de verdad del pack. Versión 0.13.0 (añade `bc-opencode` a §7.14 y el fondo carbón a §7.4; 0.12.0: §3.14, cuentas y recordatorios; 0.11.0: §7.14, siete apps nuevas, y §3.13; 0.10.0: §3.12, seguridad, fotos, correo y cámara; 0.9.0: §7.13, BC-cursors; 0.8.0: §7.12, Tienda, Instalador y carpeta con contenido; 0.7.0: §3.11, símbolos de imagen, envío y asistente, y §7.11, app Asistente; 0.6.0: §3.10, Ajustes ▸ General; 0.5.0: §3.9, Centro de control y Ajustes; 0.4.0: §3.7, símbolos de barra lateral a 16 px, §3.8, Tiempo y Baterías, y §7.10, volumen común del Dock; 0.3.0: §7.8, iconos propios del Dock MacOS-Like, y §7.9, cursor de espera; 0.2.0: §7.7, capas de vidrio «Golden Gate»). La parte ejecutable vive en `icons/scripts/lib/spec.mjs` (constantes) y `icons/scripts/lint.mjs` (reglas): si algo de aquí cambia, cambia también allí. Todo icono nuevo debe pasar `npm run lint` sin errores ni avisos.
 
 Originalidad: se capta la sensación de macOS (proporciones, suavidad, luz) sin copiar glifos de SF Symbols ni iconos de apps de Apple. Cada path es propio. Sin logo ni nombres de Apple.
 
@@ -252,6 +252,7 @@ Familia común de saturación/luminosidad: tono claro arriba (L≈72%), oscuro a
 | niebla | `#E6EBF5` | `#A7B3CC` | Aplicaciones (`view-app-grid`, fondo claro) |
 | turquesa | `#4FD8D8` | `#0B8A94` | Copias de seguridad (`bc-backup`); más azul que "teal" para no confundirse con la Tienda |
 | arena | `#FFF1D6` | `#F2CF96` | Contactos (`bc-contacts`), fondo claro |
+| carbón | `#2B2D34` | `#07080A` | opencode (`bc-opencode`); casi negro y sin brillo metálico, para no confundirse con Terminal |
 
 Regla (lint, `MAX_FAMILIA`): como máximo tres apps por familia de color. Eran dos hasta la 0.11.0; se sube a tres porque quien viene de otro escritorio busca Correo en azul, Cámara en plata y Contraseñas en gris, y es peor cambiarles el color que repetirlo. A cambio, las apps que comparten familia deben distinguirse solo por la silueta del símbolo a 32 px. Un color nuevo se añade aquí y en `PALETTE` (`spec.mjs`).
 
@@ -337,7 +338,7 @@ Tema completo de BC, dibujado desde cero; sustituye a McMojave. Lo escribe `node
 - **Punto caliente:** a menos de .7 de la punta visible, o en el centro de la figura. Se anota en `puntos.json`.
 - El lint comprueba la lista completa, los colores, que nada se corte (con su trazo), las uniones redondas, las cuatro sombras y `puntos.json`.
 
-### 7.14 Siete apps: Fotos, Correo, Cámara, Contactos, Contraseñas, Copias y Tiempo de uso (0.11.0)
+### 7.14 Fotos, Correo, Cámara, Contactos, Contraseñas, Copias, Tiempo de uso (0.11.0) y opencode (0.13.0)
 Las escribe `scripts/authoring/dock-apps.mjs` con las piezas de `scripts/lib/appkit.mjs` (compartidas con §7.12): un dibujo por app para la loseta del Dock (896) y el cuerpo del tema (824), más `@32` y `@16` propios. Medidas en unidades de la loseta del Dock. **Es el modelo para las apps nuevas.**
 
 **Reglas del estilo**
@@ -355,6 +356,7 @@ Las escribe `scripts/authoring/dock-apps.mjs` con las piezas de `scripts/lib/app
 | `bc-passwords` | Una llave | A 45°, cabeza de radio 168, asta de 96 y dos dientes. Una sola: con dos se ensucia a 48 px, y nunca de varios colores | La llave con un diente |
 | `bc-backup` | Reloj con flecha hacia atrás | Aro abierto de radio 256 y grosor 84 con punta de 224; esfera translúcida de 190; agujas de 60 a las cuatro. `bc-restore` conserva sus capas sobre loseta oscura | Aro y agujas en píxel entero |
 | `bc-screentime` | Reloj de arena | El de `hourglass-symbolic`: tapas de 440×84, ampolla translúcida y arena maciza arriba y abajo | Silueta maciza |
+| `bc-opencode` | Llaves con un cursor encendido | Llaves de 634×560 y grosor 86, nariz de 64; sombra .3 por ir sobre carbón. Cursor de 132×288 rx 38, `#FFD27D`→`#FFB340`→`#EB5B1E`, único color: su halo (r 340) tiñe la loseta y el canto interior de las llaves. Nunca un marco rectangular con un bloque dentro ni `>_` (marca ajena y Terminal) | Llaves de 1 px y cursor de 2×4 px, en píxel entero (`@32`: 2 px y 4×8 px) |
 
 ## 8. Proceso de diseño de un icono
 

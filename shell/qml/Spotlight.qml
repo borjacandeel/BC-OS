@@ -66,6 +66,9 @@ Item {
             const g = out.slice(1).filter(r => r.kind === k)
             if (g.length) { grouped.push({ kind: "header", title: names[k] }); for (const r of g) grouped.push(r) }
         }
+        // Al final, siempre, lo escrito en internet (solo sale del equipo si se elige): sin resultados, la barra se quedaba muda
+        while (grouped.length > 12 || (grouped.length && grouped[grouped.length - 1].kind === "header")) grouped.pop()
+        grouped.push({ kind: "header", title: qsTr("Internet") }, { kind: "web", title: q, sub: qsTr("Buscar en internet") })
         // Si no cambia nada (p. ej. la búsqueda de archivos devuelve lo mismo), no se rehace la lista
         if (JSON.stringify(grouped) === JSON.stringify(results)) return
         results = grouped
@@ -89,6 +92,7 @@ Item {
         else if (r.kind === "action") UiState.run(r.cmd)
         else if (r.kind === "file") Quick.open(r.path)
         else if (r.kind === "calc") Launcher.run("wl-copy", [r.title])
+        else if (r.kind === "web") Quick.open("https://duckduckgo.com/?q=" + encodeURIComponent(r.title))
     }
 
     // Resplandor al abrir: halo suave del color de resalte que se enciende y se apaga alrededor de la barra
@@ -163,7 +167,7 @@ Item {
             Icon {
                 visible: !sp.isImage && !sp.isText && sp.seen !== null && sp.seen.kind !== "app"
                 anchors.centerIn: parent; size: px(96); color: sp.seen && sp.seen.dir ? Theme.accent : Theme.labelSecondary
-                name: !sp.seen ? "" : sp.seen.kind === "action" ? "preferences-system-symbolic" : sp.seen.kind === "calc" ? "view-grid-symbolic" : sp.seen.dir ? "folder-symbolic" : "folder-documents-symbolic"
+                name: !sp.seen ? "" : sp.seen.kind === "action" ? "preferences-system-symbolic" : sp.seen.kind === "calc" ? "view-grid-symbolic" : sp.seen.kind === "web" ? Icons.search : sp.seen.dir ? "folder-symbolic" : "folder-documents-symbolic"
             }
         }
         Column {
@@ -246,7 +250,7 @@ Item {
                              : /\.(jpe?g|png|webp|gif|bmp|svg)$/i.test(r.title) ? "folder-pictures-symbolic"
                              : /\.(mp3|flac|ogg|wav|m4a)$/i.test(r.title) ? "folder-music-symbolic"
                              : /\.(mp4|mkv|webm|mov)$/i.test(r.title) ? "folder-videos-symbolic" : "folder-documents-symbolic")
-                           : r.kind === "calc" ? "view-grid-symbolic" : "preferences-system-symbolic" }
+                           : r.kind === "calc" ? "view-grid-symbolic" : r.kind === "web" ? Icons.search : "preferences-system-symbolic" }
             }
         }
         Column {
@@ -289,7 +293,7 @@ Item {
             property var b: null
             property bool second: false
             property bool twice: false
-            function same(x, y) { return !!x && x.kind === y.kind && x.title === y.title && x.sub === y.sub && x.path === y.path && x.id === y.id }
+            function same(x, y) { return !!x && x.kind === y.kind && (x.kind === "web" || x.title === y.title) && x.sub === y.sub && x.path === y.path && x.id === y.id }
             function put() {
                 const d = modelData, now = second ? b : a
                 if (!now || same(now, d) || d === none) { if (d !== none || !now) { if (second) b = d; else a = d } return }
@@ -307,9 +311,12 @@ Item {
             color: index === sp.selected && !header ? Theme.tone(Qt.rgba(1, 1, 1, 0.12), Qt.rgba(0, 0, 0, 0.07)) : Theme.tone(Qt.rgba(1, 1, 1, 0), Qt.rgba(0, 0, 0, 0))
             Behavior on color { ColorAnimation { duration: Theme.cPress } }
             // Al cambiar de resultado, el de antes se apaga mientras entra el nuevo (de golpe, la lista parpadeaba en cada tecla)
-            Hit { anchors.fill: parent; modelData: line.a || line.none; opacity: line.second ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutQuad } } }
-            Loader { anchors.fill: parent; active: line.twice; opacity: line.second ? 1 : 0; Behavior on opacity { NumberAnimation { id: turn; duration: Theme.tFast; easing.type: Easing.OutQuad } }
-                     sourceComponent: Hit { modelData: line.b || line.none } }
+            Item {
+                anchors.fill: parent; opacity: Theme.edge(list, line.y, line.height)       // se funde al salir por el borde, no queda partida
+                Hit { anchors.fill: parent; modelData: line.a || line.none; opacity: line.second ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutQuad } } }
+                Loader { anchors.fill: parent; active: line.twice; opacity: line.second ? 1 : 0; Behavior on opacity { NumberAnimation { id: turn; duration: Theme.tFast; easing.type: Easing.OutQuad } }
+                         sourceComponent: Hit { modelData: line.b || line.none } }
+            }
             MouseArea { anchors.fill: parent; hoverEnabled: true; enabled: !parent.header; onEntered: sp.selected = index; onClicked: sp.run(modelData) }
         }
     }

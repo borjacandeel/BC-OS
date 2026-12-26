@@ -111,7 +111,7 @@ systemctl is-enabled -q greetd 2>/dev/null && [ ! -e /etc/systemd/system/getty@t
 [ -x /usr/lib/bc/bc-cortafuegos ] && { /usr/lib/bc/bc-cortafuegos regenerar >/dev/null 2>&1 || true; }
 # El llavero se abre al entrar con la contraseña (cuentas de internet)
 [ -x /usr/lib/bc/bc-llavero ] && { /usr/lib/bc/bc-llavero || true; }
-# Apps que BC OS trae de serie y aún no se han ofrecido (WordCraft, GridCraft, PdfCraft y LightCraft)
+# Apps que BC OS trae de serie y aún no se han ofrecido (WordCraft, GridCraft, PdfCraft, LightCraft y opencode)
 [ -x /usr/lib/bc/bc-apps-serie ] && { /usr/lib/bc/bc-apps-serie || true; }
 systemctl start bc-apps-serie.timer >/dev/null 2>&1 || true      # si alguna no cabía o falló, se vuelve a intentar
 # Bluetooth y el «dispatcher» de NetworkManager activos (si no, «Activation request for org.bluez failed»)

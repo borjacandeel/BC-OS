@@ -77,7 +77,7 @@ bool AppPool::enoughMemory(const QByteArray &meminfo) {
 
 QStringList AppPool::parse(const QStringList &c) {
     if (c.isEmpty() || c[0].section('/', -1) != "bc-shell" || c.value(1) != "--app" || !kApps.contains(c.value(2))) return {};
-    if (c.size() == 3) return {c[2], QString()};
+    if (c.size() == 3 || (c.size() == 4 && c[3] == "--open")) return {c[2], QString()};
     return c.size() == 5 && c[3] == "--open" ? QStringList{c[2], c[4]} : QStringList();
 }
 

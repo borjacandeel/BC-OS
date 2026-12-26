@@ -14,7 +14,8 @@ bc_binfmt() {
 
 bc_mount() {
   local r="$1"
-  for d in proc sys dev; do mountpoint -q "$r/$d" || mount --rbind "/$d" "$r/$d"; done
+  # rslave: sin él, el «umount -R» de abajo se llevaba también /dev/pts (y /dev/shm, /sys/fs…) del equipo que compila
+  for d in proc sys dev; do mountpoint -q "$r/$d" || { mount --rbind "/$d" "$r/$d"; mount --make-rslave "$r/$d"; }; done
   rm -f "$r/etc/resolv.conf"; cp /etc/resolv.conf "$r/etc/resolv.conf"
 }
 

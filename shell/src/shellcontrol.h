@@ -89,6 +89,21 @@ private:
     bool m_on = false;
 };
 
+// org.freedesktop.FileManager1: «Mostrar en la carpeta» de Firefox, Chromium, los portales y cualquier otro programa
+class FolderService : public QObject {
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.freedesktop.FileManager1")
+public:
+    explicit FolderService(QObject *parent = nullptr) : QObject(parent) {}
+    bool start();
+public slots:
+    void ShowFolders(const QStringList &uris, const QString &startupId);
+    void ShowItems(const QStringList &uris, const QString &startupId);           // su carpeta, con ellos elegidos
+    void ShowItemProperties(const QStringList &uris, const QString &startupId);
+signals:
+    void wanted(const QString &what);        // lo que se le pide a Archivos (como en --open)
+};
+
 // Cliente de notificaciones para las apps (singleton «Notifications» en modo app): envía por D-Bus al panel.
 class NotificationClient : public QObject {
     Q_OBJECT

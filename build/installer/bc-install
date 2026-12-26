@@ -585,7 +585,7 @@ do_boot() {
   return 0
 }
 
-# Apps de serie de otros autores (WordCraft, GridCraft, PdfCraft y LightCraft): no caben en la ISO. Con internet quedan
+# Apps de serie de otros autores (WordCraft, GridCraft, PdfCraft, LightCraft y opencode): no caben en la ISO. Con internet quedan
 # puestas ya; si no hay, o tarda demasiado, las instala el propio sistema en su primer arranque con conexión
 do_apps() {
   [[ -x "$TARGET/usr/lib/bc/bc-apps-serie" ]] || ((DRY)) || return 0

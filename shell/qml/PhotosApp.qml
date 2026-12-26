@@ -99,7 +99,7 @@ AppWindow {
         else if (c === "nearby") Notifications.sendNearby(l)
         else if (c === "copy") Quick.copyFiles(l)
         else if (c === "copyPath") Quick.copyText(l.join("\n"))
-        else if (c === "show") Launcher.run("bc-shell", ["--app", "files", "--open", l[0].slice(0, l[0].lastIndexOf("/"))])
+        else if (c === "show") Launcher.run("bc-shell", ["--app", "files", "--open", "mostrar:" + l[0]])
         else if (c === "print") printSheet.files(l)
         else if (c === "wall") { Settings.wallpaper = l[0]; say(qsTr("Fondo de pantalla cambiado")) }
         else if (c === "trash") trash(l)

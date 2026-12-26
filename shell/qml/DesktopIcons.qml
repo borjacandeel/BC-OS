@@ -478,7 +478,7 @@ Item {
                         { label: qsTr("Renombrar"), cmd: "bc:desktopRename:" + ic.index },
                         { label: qsTr("Copiar «%1»").arg(ic.name), cmd: "bc:desktopCopy:" + ic.filePath },
                         { label: qsTr("Pegar"), cmd: "bc:desktopPaste" }, { sep: true },
-                        { label: qsTr("Mostrar en Archivos"), cmd: "sway:exec bc-shell --app files" }
+                        { label: qsTr("Mostrar en Archivos"), cmd: "bc:desktopShow:" + ic.filePath }
                     ], ic.mapToItem(null, m.x, m.y))
                 }
             }
@@ -509,6 +509,7 @@ Item {
             else if (arg.indexOf("desktopCopy:") === 0) Quick.copyFiles([arg.substring(12)])
             else if (arg === "desktopPaste") Quick.pasteFilesInto(fm.path)
             else if (arg.indexOf("desktopRename:") === 0) { desk.renaming = parseInt(arg.substring(14)); UiState.desktopKeyboard = true }
+            else if (arg.indexOf("desktopShow:") === 0) Launcher.launch("archivos", "mostrar:" + arg.substring(12))
             else if (arg.indexOf("desktopInfo:") === 0) { desk.info = Quick.fileInfo(arg.substring(12)) }
             else if (arg === "toggleWidgets") Settings.widgets = !Settings.widgets
         }
