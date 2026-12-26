@@ -27,11 +27,11 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
   - [x] V42.9 Tiempo de uso: actividad por semanas y horas, límites por app o categoría, inactividad, siempre permitidas, código e informe semanal; probado en una sesión sway real (falta verlo en Hyprland)
 - [~] V50. (creador, 2026-12-26) **Publicar la siguiente versión ESTABLE oficial, no una beta**, cuando todo lo que está en marcha esté cerrado y verificado. «No publiques a medias»: lo que no esté listo se queda aquí, con qué falta y qué haría falta para cerrarlo
   - **Plazo (creador, 2026-12-27 a las 00:12): la 1.0.0 acabada en 5 horas como máximo, antes de las 05:10**
-  - [ ] V50.1 Cerrar o sacar de la versión lo que siga abierto (V43, V44, V46, V47.2, V48.4–V48.6, V42.3b)
-  - [ ] V50.2 Versión **1.0.0** («primera estable» en ROADMAP): sin «-beta» en todas partes (sistema, web, README, avisos de actualización, canal de `bc-actualizar`)
-  - [ ] V50.3 Notas: cambios y correcciones; qué se ha verificado y cómo (pruebas, capturas, VM, cada arquitectura); limitaciones conocidas sin rodeos; cómo actualizar y cómo instalar desde cero
+  - [x] V50.1 Cerrar o sacar de la versión lo que siga abierto (V43, V44, V46, V47.2, V48.4–V48.6, V42.3b)
+  - [~] V50.2 Versión **1.0.0** («primera estable» en ROADMAP): sin «-beta» en todas partes (sistema, web, README, avisos de actualización, canal de `bc-actualizar`)
+  - [~] V50.3 Notas: cambios y correcciones; qué se ha verificado y cómo (pruebas, capturas, VM, cada arquitectura); limitaciones conocidas sin rodeos; cómo actualizar y cómo instalar desde cero
   - [x] V50.6 `publicar.sh` no puede dejar una versión a medias: borrador hasta que están las dos arquitecturas y las sumas publicadas coinciden; sin apellido es estable y «última»; la etiqueta va al commit de las imágenes. Prueba `publicar_version_entera`
-  - [ ] V50.4 Imágenes ISO y VDI (`image.yml`) en x86_64 y ARM64, instaladas y arrancadas en QEMU
+  - [~] V50.4 Imágenes ISO y VDI (`image.yml`) en x86_64 y ARM64, instaladas y arrancadas en QEMU
   - [ ] V50.5 Comprobación final: artefactos, sumas, versión y notas publicadas son exactamente lo que se anuncia
 - [~] V52. (creador, 2026-12-26: «lo de negro no me gusta») Nada de pantalla en negro entre pantallas: el fondo elegido se queda puesto todo el rato y lo demás entra y sale encima
   - [x] V52.1 Login → escritorio y escritorio → login: `bc-telon` sujeta la imagen mientras se releva un compositor por otro; el nuevo empieza con ella y se funde
@@ -42,9 +42,9 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
 - [~] V53. (creador, 2026-12-26: «arregla estos errores ya, es al hacer update», VM ARM64 con la 0.9.32) La actualización se paraba con «ghostty: … existe en el sistema de archivos» y acababa diciendo «ya estaba al día»
   - [x] V53.1 Causa: las imágenes ARM64 llevan Ghostty suelto (compilado, sin paquete) y `bc-os` lo pedía como paquete. En ARM64 `bc-os` deja de pedirlo, así que pasan también los equipos con el actualizador viejo
   - [x] V53.2 `bc-actualizar` adopta lo que puso la imagen y no es de ningún paquete, no pisa lo que es de otro, y si no puede lo dice y acaba con error. Prueba: `build/repo/prueba-actualizar.sh` (en CI)
-  - [~] V53.3 Probado con el sistema de la ISO 0.9.32 ARM64 y su actualizador original: antes, el mismo error; después, sigue. Falta verlo publicado y que lo confirme el creador en su VM
+  - [~] V53.3 Probado con la imagen 0.9.32 ARM64 real y su actualizador original contra los paquetes ya publicados: «BC OS actualizado.», sin archivos perdidos. Falta que lo confirme el creador en su VM
   - [~] V53.4 Imágenes ARM64 nuevas: Ghostty, desde su paquete de [bc] y no compilado aparte. Hecho; se comprueba con la imagen de la 1.0.0
-  - [~] V53.5 VirtualBox en Mac (ARM64) no se reconocía como máquina virtual en cuatro sitios (`systemd-detect-virt` no responde): bajaba el firmware de un equipo real y el disco no crecía al ampliarlo. Una sola comprobación, `/usr/lib/bc/bc-es-vm`, con prueba; las Surface y los servidores de Oracle ya no pasan por VM
+  - [x] V53.5 VirtualBox en Mac (ARM64) no se reconocía como máquina virtual en cuatro sitios (`systemd-detect-virt` no responde): bajaba el firmware de un equipo real y el disco no crecía al ampliarlo. Una sola comprobación, `/usr/lib/bc/bc-es-vm`, con prueba; las Surface y los servidores de Oracle ya no pasan por VM
   - [x] V53.6 Publicar [bc] no depende de que GitHub o kernel.org sirvan las fuentes de efidrm: valen los módulos ya publicados del mismo kernel
 - [ ] V51. (creador, 2026-12-26) **«Y cuando acabes, regeneras el vídeo que está en la web por uno nuevo ya con todo».** Vídeo de presentación nuevo con lo de la 1.0.0 (misma voz, final «borjacandel.es/bcos»), grabado con la versión que se publica, y puesto en la web en lugar del actual
   - [ ] V51.1 (creador, 2026-12-27) Que se vea TODO BC OS y más rápido: todo en animación, montaje de presentación de Apple «de las grandes», muy animado. Referencia: «The new 14” MacBook Pro with M6» (Apple, https://youtu.be/xWfNhWn88Bc): fondo negro, letras gigantes con imagen dentro, planos muy cerca, luz de neón, cortes rápidos al ritmo de la música. Solo ritmo y montaje; sin copiar su música ni sus imágenes. (Desde aquí solo se ven el título y cuatro fotogramas)

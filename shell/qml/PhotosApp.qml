@@ -89,6 +89,8 @@ AppWindow {
              { label: qsTr("Mostrar en Archivos"), cmd: "show", disabled: !one }, { label: qsTr("Imprimir…"), cmd: "print", disabled: !l.some(p => Printers.canPrint(p)) },
              { label: qsTr("Usar como fondo de pantalla"), cmd: "wall", disabled: !one || video }, { sep: true }, { label: qsTr("Eliminar"), cmd: "trash" }])
     }
+    // La respuesta es de la ventana, no de la celda: si la lista se rehace con el menú abierto, la celda ya no está para oírla
+    function cellMenu(src, x, y) { const l = paths(); menu.at(src, x, y, items(l, false), (k) => act(k, l)) }
     function act(c, l) {
         if (c === "open") openAt(Photos.rowOf(l[0]))
         else if (c === "edit") { if (!viewer.open) openAt(Photos.rowOf(l[0])); viewer.startEdit() }
@@ -389,13 +391,19 @@ AppWindow {
                     required property string time
                     required property var stamp
                     readonly property bool on: win.sel[path] === true
-                    GridView.onReused: { opacity = 1; px = grid.px }
-                    // Al cambiar de tamaño, la nítida sustituye a la estirada cuando ya está hecha: nada de huecos grises
+                    property bool pooled: false
+                    // La guardada para reutilizar y la de una foto borrada (que aún se apaga) no piden nada: se quedan con la imagen que tenían
+                    readonly property string want: index >= 0 && !pooled && px > 0 ? (stamp, Quick.mini(path, win.fit ? "encaja" : "recorta")) : ""
+                    property string shot: ""
+                    onWantChanged: if (want !== "") shot = want
+                    GridView.onPooled: pooled = true
+                    GridView.onReused: { opacity = 1; px = grid.px; pooled = false }
+                    // Al cambiar de tamaño, la nítida sustituye a la estirada cuando ya está hecha (con su mismo encaje: si no, Qt la vuelve a pedir): nada de huecos grises
                     property int px: 0
                     onPxChanged: nudgeT.restart()        // la de la esquina se vuelve a recortar
                     Component.onCompleted: px = grid.px
-                    Loader { active: c.px > 0 && grid.px !== c.px
-                             sourceComponent: Image { visible: false; asynchronous: true; sourceSize: Qt.size(grid.px, grid.px); source: im.source; onStatusChanged: if (status === Image.Ready || status === Image.Error) Qt.callLater(() => { if (typeof c !== "undefined" && c) c.px = grid.px }) } }
+                    Loader { active: c.want !== "" && grid.px !== c.px
+                             sourceComponent: Image { visible: false; asynchronous: true; fillMode: im.fillMode; sourceSize: Qt.size(grid.px, grid.px); source: im.source; onStatusChanged: if (status === Image.Ready || status === Image.Error) Qt.callLater(() => { if (typeof c !== "undefined" && c) c.px = grid.px }) } }
                     width: grid.cellWidth; height: grid.cellHeight
                     // La de la esquina de la ventana se recorta con su misma curva (el «clip» de Qt es rectangular)
                     readonly property bool corner: (index % grid.cols) === grid.cols - 1 && grid.contentY + grid.height - y > 0 && grid.contentY + grid.height - y < height + 16
@@ -408,7 +416,7 @@ AppWindow {
                         id: im
                         opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                         anchors.fill: parent; anchors.margins: win.fit ? 6 : 1; asynchronous: true; cache: true; smooth: c.px !== grid.wantPx || win.fit; fillMode: win.fit ? Image.PreserveAspectFit : Image.PreserveAspectCrop
-                        sourceSize: Qt.size(c.px, c.px); source: c.px > 0 ? (c.stamp, Quick.mini(c.path, win.fit ? "encaja" : "recorta")) : ""
+                        sourceSize: Qt.size(c.px, c.px); source: c.shot
                     } }
                     Rectangle { visible: c.video && opacity > 0; opacity: im.opacity; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 6; width: Math.ceil(tt.implicitWidth) + 24; height: 18; radius: 9; color: Qt.rgba(0, 0, 0, 0.55)
                                 Icon { now: true; x: 6; anchors.verticalCenter: parent.verticalCenter; name: "media-playback-start-symbolic"; size: 9; color: "white" }
@@ -429,7 +437,7 @@ AppWindow {
                         property real x0: 0; property real y0: 0; property bool held: false
                         onPressed: (m) => {
                             fx.forceActiveFocus(); x0 = m.x; y0 = m.y; held = false
-                            if (m.button === Qt.RightButton) { if (!c.on) win.pick(c.index, 0); const l = win.paths(); menu.at(ma, m.x, m.y, win.items(l, false), (k) => win.act(k, l)); return }
+                            if (m.button === Qt.RightButton) { if (!c.on) win.pick(c.index, 0); win.cellMenu(ma, m.x, m.y); return }
                             if (!win.device && m.x < 30 && m.y > height - 30 && grid.cellWidth > 70) { Photos.setFavorite([c.path], !c.fav); held = true; return }
                             if (c.on && win.nSel > 1 && !m.modifiers) held = true; else win.pick(c.index, m.modifiers)
                         }

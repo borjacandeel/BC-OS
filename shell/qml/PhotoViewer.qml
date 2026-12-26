@@ -82,11 +82,13 @@ Item {
                 if (now) { held = true; Qt.callLater(() => was.held = false); x = pic.x; y = pic.y; width = pic.width; height = pic.height }
                 else { if (held || !(last.w > 0 && last.h > 0)) return; const r = last.w / last.h, f = Math.min(last.w * 2 / Math.max(1, Screen.devicePixelRatio), stage.width, stage.height * r)
                        width = f; height = f / r; x = (stage.width - width) / 2; y = (stage.height - height) / 2; if (!turnTo.running) pv.seen = 0; turnTo.restart() }
+                source = ""                          // si aún se apagaba otra, ya borrada, cambiar el tamaño la volvería a pedir
                 sourceSize = Qt.size(last.side, last.side); source = last.src; out.restart()
             }
             fillMode: Image.PreserveAspectFit; smooth: true; visible: opacity > 0; opacity: 0
             // No se suelta de la memoria al cambiar: si se ha borrado, ya no se podría volver a leer y no habría qué apagar
-            Image { visible: false; sourceSize: was.last ? Qt.size(was.last.side, was.last.side) : Qt.size(1, 1); source: was.last ? was.last.src : ""; asynchronous: true }
+            // Con el mismo encaje que ellas: si no, para Qt es otra imagen y no guarda la que hace falta
+            Image { visible: false; fillMode: Image.PreserveAspectFit; sourceSize: was.last ? Qt.size(was.last.side, was.last.side) : Qt.size(1, 1); source: was.last ? was.last.src : ""; asynchronous: true }
             NumberAnimation { id: out; target: was; property: "opacity"; from: 1; to: 0; duration: Theme.tSlow; easing.type: Easing.InOutQuad; onFinished: was.source = "" }
         }
         readonly property string shownKey: pv.has ? pv.it.path + pv.it.stamp : ""

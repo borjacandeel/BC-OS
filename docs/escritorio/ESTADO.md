@@ -520,3 +520,10 @@ Aquí y en la CI se compila con Qt 6.4–6.8; los paquetes, con el de Arch (6.11
 - **Sin gráfica, a 200 %:** Qt no repinta un nodo opaco cuando cambia lo de debajo, y lo de debajo sí se pinta donde el nodo no llena el punto entero; las filas de medio punto de `RoundView` desaparecían. Van con opacidad 0,9985, que no se nota y obliga a repintarlas (prueba `repintado`).
 - Comprobado: recorrido completo con guion (selección, álbumes, buscar, editar, recortar, guardar, volver al original, papelera, importar), 8 pruebas en `tst_fotos`, apertura 182 ms y 85 MB (2 núcleos, sin gráfica). Sin comprobar: una foto HEIC real (la del iPhone) y una cámara conectada por USB.
 - Fotos de ejemplo de las capturas: Unsplash (vía picsum.photos), con licencia de uso libre; no van en el sistema.
+
+## Versión 1.0.0 (2026-12-27)
+
+- **Publicar sin medias tintas:** la versión se prepara en la rama de trabajo; `image.yml` construye las dos ISO desde ella sin publicarlas, se arrancan y se instalan en QEMU y solo entonces `publicar.yml` las publica con las notas de esa rama. La etiqueta queda en el código del que salieron.
+- **¿Es una máquina virtual?** Una sola respuesta para todo el sistema: `/usr/lib/bc/bc-es-vm` (systemd-detect-virt, fabricantes PCI, controladores de gráfica y DMI). La usan `bc-session`, `bc-grub`, `bc-drivers`, `bc-ampliar-disco` y `bc-actualizar`; Ajustes mira las mismas señales. VirtualBox en un Mac ARM64 no se anuncia por DMI: se reconoce por el fabricante PCI 80ee. Prueba `build/repo/prueba-vm.sh`.
+- **Ghostty y los equipos ARM64 hasta la 0.9.33:** sus imágenes lo llevan suelto, sin paquete, y ellos actualizan con el `bc-actualizar` que ya tienen. Por eso un paquete con archivos que alguna imagen puso a mano no puede ser dependencia de `bc-os`: primero entra el actualizador nuevo y él lo adopta. Desde la 1.0.0 la imagen lo instala desde [bc].
+- **Paquetes mientras alguien actualiza:** en la release de [bc] conviven los de la última publicación y los de la anterior; se borran en la siguiente.

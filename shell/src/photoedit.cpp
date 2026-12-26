@@ -245,7 +245,7 @@ QString PhotoEdit::writeEdited(const QString &path, const QVariantMap &params, Q
 // ------------------------------------------------------------------------------------------ Sesión de edición
 PhotoEdit::PhotoEdit(QObject *parent) : QObject(parent) {}
 void PhotoEdit::open(const QString &path) {
-    m_path = path; m_small = QImage(); m_undo.clear(); m_redo.clear(); m_params.clear(); m_saved.clear(); m_last.clear(); m_cropping = false; m_shown = 0; ++m_serial; m_edited = false;
+    m_path = path; m_small = QImage(); m_undo.clear(); m_redo.clear(); m_params.clear(); m_saved.clear(); m_last.clear(); m_cropping = false; m_shown = 0; ++m_serial; m_edited = false; m_enhance = false;
     emit opened(); emit paramsChanged(); emit previewChanged();
     if (path.isEmpty()) { QMutexLocker l(&gLock); gShown.clear(); gBefore = QImage(); gThumb.clear(); return; }
     QPointer<PhotoEdit> self(this); const int serial = m_serial;
@@ -261,6 +261,7 @@ void PhotoEdit::open(const QString &path) {
             { QMutexLocker l(&gLock); gBefore = im; gThumb.clear(); gThumb[QString::number(serial)] = th; gShown.clear(); }
             self->m_small = im; self->m_scale = k; self->m_params = self->m_saved = self->m_last = p; self->m_edited = edited; self->m_source = src;
             emit self->opened(); emit self->paramsChanged(); self->render();
+            if (self->m_enhance) { self->m_enhance = false; self->enhance(); }
         });
     });
 }
@@ -300,6 +301,7 @@ void PhotoEdit::flip() {
     m_params["espejo"] = !m_params.value("espejo").toBool(); m_params["nivel"] = -m_params.value("nivel").toDouble(); m_params = clean(m_params); commit(); emit paramsChanged(); render();
 }
 void PhotoEdit::enhance() {
+    if (m_small.isNull()) { m_enhance = !m_path.isEmpty(); return; }      // aún se está leyendo: se mejora en cuanto llegue
     static const QStringList keys{"exposicion", "brillantez", "altas", "sombras", "contraste", "brillo", "negro", "intensidad", "saturacion", "calidez", "tinte"};
     const QVariantMap a = autoParams(m_small); bool same = true; for (const QString &k : keys) same &= m_params.value(k) == a.value(k);
     for (const QString &k : keys) m_params.remove(k);

@@ -109,6 +109,9 @@ private slots:
         e2.set("contraste", .4); e2.commit(); e2.save(); QTRY_COMPARE_WITH_TIMEOUT(s2.count(), 1, 8000);          // segunda edición: parte del original
         e2.revert(); QTRY_COMPARE(s2.count(), 2); { QFile q(f); QVERIFY(q.open(QIODevice::ReadOnly)); QCOMPARE(q.readAll(), orig); } QVERIFY(!PhotoEdit::hasOriginal(f)); QCOMPARE(QFileInfo(f).lastModified(), when);
         QCOMPARE(QDir(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/bc/fotos/originales").entryList({"*.jpg"}).size(), 0);
+        // «Mejorar» pulsado antes de que la foto llegue: se aplica al llegar, no se pierde
+        const QString d = P + "/oscura.png"; { QImage im(300, 200, QImage::Format_RGB32); QPainter p(&im); QLinearGradient g(0, 0, 300, 0); g.setColorAt(0, QColor(6, 6, 8)); g.setColorAt(1, QColor(90, 84, 80)); p.fillRect(im.rect(), g); p.end(); QVERIFY(im.save(d)); }
+        PhotoEdit e3; e3.open(d); e3.enhance(); QVERIFY(!e3.ready()); QTRY_VERIFY(e3.ready()); QVERIFY(e3.params()["exposicion"].toDouble() > .2); QVERIFY(e3.canUndo()); QFile::remove(d);
         // Cortar el guardado no puede dejar el original perdido: sin permiso de escritura, avisa y todo sigue igual
     }
     void video() {

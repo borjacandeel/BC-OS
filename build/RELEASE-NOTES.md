@@ -117,7 +117,8 @@ BC OS es un sistema de escritorio completo sobre Arch Linux, en castellano, para
 - **Al cerrar un menú o un panel ya no hay un parpadeo**, y Esc e Intro responden siempre en el diálogo de apagar.
 - **Copias de seguridad**: la vista rápida (barra espaciadora) enseña el archivo guardado; salía vacía.
 - **Buscar en Ayuda**: el menú crece con lo que encuentra; un resultado largo se salía por el lado.
-- **Fotos**: lo que borras desaparece al momento.
+- **Fotos**: lo que borras desaparece al momento y con su imagen, sin huecos grises al cambiar el tamaño de la cuadrícula; «Mejorar» funciona aunque la foto aún se esté abriendo.
+- **Menús de Correo y Fotos**: si llega un mensaje o cambia la biblioteca con un menú abierto, lo que eliges se hace igual (no hacía nada).
 - **VirtualBox en Mac (ARM64)**: BC OS lo reconoce como máquina virtual en todas partes. Ya no baja controladores de un equipo real en cada actualización, y al ampliar el disco usa el espacio nuevo.
 - **Detalles**: los iconos de documento se distinguen sobre las filas del tema claro; «Editar widgets» ya no cae encima del Dock; la muestra de color del puntero y las marcas de selección de Ajustes se ven bien; en un sobremesa, la página de «Batería» se llama «Energía»; al buscar en Archivos, «Todo Inicio» o la carpeta en la que estás.
 - **Centro de notificaciones**: el título se lee también con una ventana debajo.

@@ -366,7 +366,7 @@ AppWindow {
                     required property double key
                     required property int index
                     on: win.sel[key] === true; lit: on && win.awake && !win.modal; faces: win.faces; can: !win.local; showBox: Mail.query !== "" && win.everywhere || ["vip", "marcados", "hoy", "sinleer"].indexOf(Mail.box) >= 0 && Mail.accounts.length > 1
-                    onClicked: (m) => { if (m.button === Qt.RightButton) { if (!on) win.pick(key, 0); menu.at(row, m.x, m.y, win.rowItems(r), (c) => win.act(c)) } else win.pick(key, m.modifiers) }
+                    onClicked: (m) => { if (m.button === Qt.RightButton) { if (!on) win.pick(key, 0); win.rowMenu(row, m.x, m.y, r) } else win.pick(key, m.modifiers) }
                     onDoubled: win.openRow(key)
                     onRead: Mail.setSeen(Mail.members([key]), !!r.unread); onTrashed: win.toTrash([key]); onArchived: win.away(x => Mail.archive(x), [key])
                     onLifted: (x, y) => { if (!on) win.pick(key, 0); win.lift.start(row, x, y) } onDragged: (x, y) => win.lift.move(row, x, y); onDropped: win.lift.drop()
@@ -382,6 +382,8 @@ AppWindow {
             }
         }
     }
+    // La respuesta es de la ventana, no de la fila: si llega correo con el menú abierto, la fila puede haberse ido
+    function rowMenu(src, x, y, r) { menu.at(src, x, y, rowItems(r), (c) => act(c)) }
     function rowItems(r) {
         const l = [], n = many
         if (box === "salida") return [{ label: qsTr("Reintentar"), cmd: "retry" }, { label: qsTr("Eliminar"), cmd: "trash" }]

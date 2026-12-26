@@ -86,7 +86,7 @@ private:
     QList<QVariantMap> m_undo, m_redo;
     QImage m_small;
     QVariantList m_hist;
-    bool m_edited = false, m_saving = false, m_busy = false, m_again = false, m_cropping = false;
+    bool m_edited = false, m_saving = false, m_busy = false, m_again = false, m_cropping = false, m_enhance = false;
     int m_serial = 0, m_shown = 0;
     qreal m_ratio = 1, m_scale = 1;
 };
