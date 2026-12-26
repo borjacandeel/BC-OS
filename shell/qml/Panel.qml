@@ -655,6 +655,16 @@ LayerWindow {
     Connections { target: MailWatch; function onArrived(m, more) { Notifications.push(qsTr("Correo"), m.who || m.mail, more > 0 ? (m.subject || qsTr("(sin asunto)")) + "\n" + qsTr("Y %n mensaje(s) más", "", more) : (m.subject || qsTr("(sin asunto)")) + (m.text ? "\n" + m.text : ""), "", 8000, more > 0 ? ["bc-shell", "--app", "mail"] : ["bc-shell", "--app", "mail", "--open", "mensaje:" + m.id]) } }
     Connections { target: Reminders; function onAlarm(id, title, body) { Notifications.push(qsTr("Recordatorios"), title, body, "", 12000, ["bc-shell", "--app", "reminders", "--open", "r:" + id]) } }
     Connections { target: Accounts; function onSignInNeeded(id, name) { Notifications.push(qsTr("Ajustes"), qsTr("Vuelve a entrar en «%1»").arg(name), qsTr("Sus calendarios y recordatorios no se están actualizando."), "preferences-system", 12000, ["bc-shell", "--app", "settings", "--open", "cuentas"]) } }
+    // Un aviso pulsado lleva a su app: la que dice, la que se llama así o la del programa que lo mandó. Si está abierta, la trae
+    Connections { target: Notifications; function onOpened(n) {
+        const own = AppMenus.idOf(n.app), i = own ? {} : Apps.infoFor(n.desktop || n.app), id = own || (i.id || n.desktop || "").replace(/\.desktop$/, "")
+        const w = Sway.windows.find(x => !x.dialog && (x.appId === id || (i.id && Apps.infoFor(x.appId).id === i.id)))
+        if (w) { Sway.focusApp(w.appId); return }
+        const pid = Notifications.pidOf(n.service || "")
+        if (pid > 0 && Sway.windows.some(x => x.pid === pid)) { Sway.focusApp(Sway.windows.find(x => x.pid === pid).appId, pid); return }
+        if (n.answers) return                                   // ya se lo hemos dicho: la abre ella
+        if (own) Launcher.run("bc-shell", ["--app", own.slice(3)]); else if (i.id) Apps.launch(i.id); else UiState.toggleNotifCenter()
+    } }
     AssistantCore { id: assistant; onCloseRequested: UiState.closePopups(); onParty: confetti.fire() }
     LayerWindow {
         id: halo
@@ -1076,7 +1086,7 @@ LayerWindow {
     LayerWindow {
         // Con el Dock a la derecha, los avisos se apartan para no taparlo
         layer: "top"; edges: ["top", "right"]; margins: [UiState.topInset + Math.round(14 * root.u) - 16, Math.round(14 * root.u) - 20 + (dockWin.pos === "right" && !Settings.dockAutohide ? dockWin.thick - Theme.px(40) : 0) + (UiState.assistantOpen ? Theme.px(398) : 0), 0, 0]; scope: "bc-notify"
-        width: Math.round(321 * root.u) + 40; height: Math.round(80 * root.u) + 36
+        width: Math.round(321 * root.u) + 40; height: Math.round(80 * root.u) + 36 + (Notifications.buttons.length ? Math.round(34 * root.u) : 0)
         shown: (Notifications.visible || root._notifWasShown || root.notifLeaving) && !UiState.locked && !UiState.splashing && notifHost.opacity > 0.01   // sin encimarse al Centro de control ni al de notificaciones
         // Margen alrededor de la tarjeta: la sombra y el brillo del cristal no se cortan en el borde de la superficie
         Item { id: notifHost; x: 20; y: 16
@@ -1085,13 +1095,13 @@ LayerWindow {
         NotificationCard {
             id: notifCard
             fluid: root._notifWasShown
-            // Deslizar hacia la derecha para descartar (como en macOS); si no llega, vuelve a su sitio
-            SwipeAway { card: notifCard; onGone: Notifications.dismiss() }
             u: root.u
             title: Notifications.title
             body: Notifications.body
             app: Notifications.app
             icon: Notifications.icon
+            buttons: Notifications.buttons
+            onHoveredChanged: Notifications.hold(hovered)       // con el puntero encima no se va, como en macOS
             onDismissed: Notifications.dismiss()
         }
         }

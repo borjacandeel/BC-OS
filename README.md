@@ -47,7 +47,7 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
 - **Aplicaciones**: sugerencias, categorías, cuadrícula o lista con desplazamiento continuo y búsqueda.
 - **Mission Control** con escritorios («+», arrastrar ventanas entre escritorios) y **selector de apps**.
 - Minimizar al Dock con **efecto genio**, en todos los equipos (también sin 3D).
-- **Control Center** (Wi-Fi, Bluetooth, red, Concentración, mosaico, aspecto, captura, bloqueo, portapapeles, brillo, sonido, reproducción) y **Centro de notificaciones** (historial, tiempo, baterías y calendario).
+- **Control Center** (Wi-Fi, Bluetooth, red, Concentración, mosaico, aspecto, captura, bloqueo, portapapeles, brillo, sonido, reproducción) y **Centro de notificaciones** (historial, tiempo, baterías y calendario). Un aviso lleva a la app que lo mandó, con los botones que ella ponga.
 - **Archivos** como el Finder: barra lateral de borde a borde, vistas de iconos/lista/columnas/galería, agrupar, compartir, Vista rápida, etiquetas, pestañas, barra de ruta y búsqueda; renombrar en su sitio o varios a la vez, deshacer con ⌘Z (también lo pegado), «Ir a la carpeta» (⇧⌘G), ocultos (⇧⌘.) y carpetas que se abren al mantener algo encima.
 - **Calendario** con día, semana, mes y año, eventos que se repiten, avisos, invitados, arrastrar para mover o alargar, archivos `.ics` y festivos de España.
 - **Recordatorios** con listas inteligentes (Hoy, Programados, Con indicador…), listas con color y símbolo, subtareas, prioridades y fechas que se entienden al escribirlas («mañana a las 18:30»).

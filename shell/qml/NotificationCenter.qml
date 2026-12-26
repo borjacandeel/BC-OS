@@ -48,7 +48,7 @@ Item {
         }
         return r
     }
-    function key(n) { return (n.app || "") + "|" + n.time + "|" + n.title }      // la tarjeta de arriba de la pila sigue siendo la misma al desplegarla
+    function key(n) { return "" + n.id }      // la tarjeta de arriba de la pila sigue siendo la misma al desplegarla
     readonly property int hidden: groups.slice(3).reduce((a, g) => a + g.items.length, 0)
     function setOpen(app, on) { const o = Object.assign({}, openApps); if (on) o[app] = true; else delete o[app]; openApps = o }
     onVisibleChanged: if (!visible) { showAll = false; openApps = ({}); editing = false; UiState.cityEdit = false }
@@ -111,6 +111,7 @@ Item {
         NumberAnimation { target: wob; property: "r"; to: 0; duration: 110 }
     }
 
+    HoverHandler { id: over }
     Flickable {
         id: flick
         // Aire a los lados: los botones × y las sombras asoman por fuera de las tarjetas
@@ -141,6 +142,9 @@ Item {
                 readonly property var n: modelData.n
                 // Al llegar se abre hueco y al quitarla se cierra: las de abajo se mueven, en vez de saltar
                 property bool born: kRows.quiet
+                // Con sus botones a la vista hasta salir del Centro: si se cerrara al pasar a la de debajo, esa se movería
+                property bool lit: false
+                Connections { target: over; function onHoveredChanged() { if (!over.hovered) slot.lit = false } }
                 Component.onCompleted: born = true
                 property real fold: born && !out ? 1 : 0
                 Behavior on fold { NumberAnimation { duration: Theme.tSlow; easing: Theme.springSmooth } }
@@ -158,9 +162,10 @@ Item {
                 }
                 Item {
                     id: card
-                    width: col.width; height: px(26) + tx.height
+                    width: col.width; height: px(26) + tx.height + acts.room
+                    SwipeAway { id: away; card: card; onGone: slot.drop(); onTapped: { if (slot.modelData.more > 0) nc.setOpen(slot.modelData.app, true); else if (Notifications.activateAt(slot.n.idx)) UiState.closePopups() } }
                     NGlass { radius: px(Theme.cardRadius) }
-                    NotifIcon { x: px(14); anchors.verticalCenter: parent.verticalCenter; width: px(32); app: slot.n.app || ""; icon: slot.n.icon || "" }
+                    NotifIcon { x: px(14); y: Math.round((parent.height - acts.room - height) / 2); width: px(32); app: slot.n.app || ""; icon: slot.n.icon || "" }
                     Text { id: when; anchors.right: parent.right; anchors.rightMargin: px(15); y: px(20) - height / 2; text: nc.ago(slot.n.time); color: Theme.labelSecondary; font.family: Theme.font; font.pixelSize: px(11); font.weight: Font.Medium }
                     Column {
                         id: tx
@@ -170,12 +175,12 @@ Item {
                         Text { visible: text !== ""; text: slot.n.body; textFormat: Text.PlainText; color: Theme.label; font.family: Theme.font; font.pixelSize: px(13); lineHeightMode: Text.FixedHeight; lineHeight: px(16)
                                width: parent.width; maximumLineCount: 4; wrapMode: Text.Wrap; elide: Text.ElideRight }
                     }
-                    HoverHandler { id: hov }
-                    MouseArea { anchors.fill: parent; onClicked: { if (slot.modelData.more > 0) nc.setOpen(slot.modelData.app, true); else if (Notifications.activateAt(slot.n.idx)) UiState.closePopups() } }
+                    HoverHandler { id: hov; onHoveredChanged: if (hovered) slot.lit = true }
+                    NotifButtons { id: acts; x: px(14); y: px(26) + tx.height - px(4); width: card.width - 2 * x; u: nc.s; buttons: slot.n.buttons || []; open: slot.modelData.more === 0 && slot.lit
+                                   onPicked: key => { if (Notifications.activateAt(slot.n.idx, key)) UiState.closePopups() } }
                     Cross { opacity: hov.hovered ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durHover) } }
                             x: -px(6); y: -px(6)
                             onClicked: away.leave() }
-                    SwipeAway { id: away; card: card; onGone: slot.drop() }
                     Chip { opacity: slot.modelData.open && slot.modelData.first && hov.hovered ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.d(Theme.durHover) } }
                            anchors.right: parent.right; anchors.rightMargin: px(8); y: -px(12); text: qsTr("Mostrar menos"); onClicked: nc.setOpen(slot.modelData.app, false) }
                 }

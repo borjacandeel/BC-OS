@@ -51,7 +51,7 @@ case "$MODO" in
     [ -f "$REC" ] && kill -INT "$(cat "$REC")" 2>/dev/null; sleep 0.5
     F="$(cat "$REC.archivo" 2>/dev/null)"; rm -f "$REC" "$REC.archivo"
     bc-ctl recording-off >/dev/null 2>&1
-    [ -n "$F" ] && notify-send -a "BC OS" "Grabación guardada" "$(basename "$F")" -i video-x-generic 2>/dev/null
+    [ -n "$F" ] && notify-send -h "string:x-bc-archivo:$F" -a "BC OS" "Grabación guardada" "$(basename "$F")" -i video-x-generic 2>/dev/null
     exit 0 ;;
 esac
 [ "$TIMER" -gt 0 ] 2>/dev/null && sleep "$TIMER"
@@ -67,5 +67,5 @@ sonido screenshot
 if [ "$CLIP" = 1 ]; then wl-copy --type image/png < "$T"; rm -f "$T"; exit 0; fi
 mv "$T" "$F"
 command -v wl-copy >/dev/null 2>&1 && wl-copy --type image/png < "$F"
-bc-ctl thumb "$F" >/dev/null 2>&1 || notify-send -a "BC OS" "Captura guardada" "$(basename "$F")" -i camera-photo 2>/dev/null
+bc-ctl thumb "$F" >/dev/null 2>&1 || notify-send -h "string:x-bc-archivo:$F" -a "BC OS" "Captura guardada" "$(basename "$F")" -i camera-photo 2>/dev/null
 echo "$F"

@@ -36,7 +36,7 @@ set(BC_QML_FILES
     qml/Panel.qml qml/Taskbar.qml qml/StartMenu.qml qml/Widgets.qml qml/Welcome.qml qml/SlideIn.qml qml/WindowChrome.qml qml/Osd.qml qml/ClipboardPopup.qml qml/LayerWindow.qml qml/UiState.qml qml/AppMenus.qml qml/MenuPopup.qml qml/OverlayScroll.qml qml/ForceQuit.qml qml/AboutApp.qml qml/EmojiPicker.qml qml/Lazy.qml qml/ScreenshotPanel.qml qml/FilesApp.qml
     qml/Theme.qml qml/Icons.qml qml/IconCache.qml qml/Icon.qml qml/Wallpaper.qml
     qml/TopBar.qml qml/Dock.qml qml/AppIcon.qml
-    qml/FileGlyph.qml qml/EjectGlyph.qml qml/EdgeFade.qml qml/QuickLookCard.qml qml/ControlCenter.qml qml/NotificationCard.qml qml/SwipeAway.qml qml/LongText.qml qml/NotifIcon.qml qml/Brand.qml
+    qml/FileGlyph.qml qml/EjectGlyph.qml qml/EdgeFade.qml qml/QuickLookCard.qml qml/ControlCenter.qml qml/NotificationCard.qml qml/SwipeAway.qml qml/LongText.qml qml/NotifIcon.qml qml/NotifButtons.qml qml/Brand.qml
     qml/LoginPanel.qml qml/Avatar.qml qml/KeyFocus.qml qml/EmptyState.qml qml/Spinner.qml qml/WorkProgress.qml qml/SheetScrim.qml qml/CapsMark.qml qml/RoundGrad.qml qml/Swap.qml qml/Line.qml qml/Keyed.qml qml/FluidList.qml qml/IconFade.qml qml/CountText.qml qml/FadeImage.qml qml/FieldHint.qml qml/TextFade.qml qml/Desplegable.qml qml/Tip.qml qml/Glint.qml qml/EyeDropper.qml qml/PowerButton.qml qml/PowerDialog.qml qml/BigClock.qml qml/LockScreen.qml
     qml/Splash.qml qml/AppWindow.qml qml/Preparado.qml qml/MonitorApp.qml qml/SettingsApp.qml qml/LauncherPanel.qml qml/StoreApp.qml
     qml/Glass.qml qml/Glide.qml qml/MenuBar.qml qml/DesktopWidgets.qml qml/DockGG.qml qml/ControlCenterGG.qml

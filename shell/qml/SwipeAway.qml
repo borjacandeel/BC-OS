@@ -3,17 +3,20 @@ import BCShell
 
 // Deslizar hacia la derecha para quitar algo (avisos), como en macOS: arrastrando o con dos dedos en el trackpad. La
 // tarjeta sigue al dedo y se desvanece; si no llega (o no se lanza con fuerza), vuelve a su sitio.
-// Uso, como último hijo de la tarjeta: SwipeAway { card: tarjeta; onGone: … }
+// Uso, como primer hijo de la tarjeta (lo que se pulsa por su cuenta, detrás): SwipeAway { card: tarjeta; onTapped: …; onGone: … }
+// Pulsar la tarjeta también es cosa suya: desde Qt 6.5 un DragHandler encima de una MouseArea se queda con el clic.
 Item {
     id: sw
     property Item card: parent
     property real reach: 0.3            // parte del ancho que hay que pasar
     signal gone()
+    signal tapped()
     anchors.fill: parent
     function leave() { back.stop(); out.restart() }
     function settle(v) { if (card.x > card.width * reach || (v > 700 && card.x > 12)) leave(); else back.restart() }
     function follow(x) { back.stop(); card.x = Math.max(0, x) }
     Binding { target: sw.card; property: "opacity"; value: 1 - 0.75 * Math.min(1, sw.card.x / Math.max(1, sw.card.width)); when: sw.card.x > 0 && !out.running; restoreMode: Binding.RestoreBindingOrValue }
+    TapHandler { onTapped: sw.tapped() }
     DragHandler {
         id: drag; target: null; yAxis.enabled: false; dragThreshold: 6
         property real from: 0

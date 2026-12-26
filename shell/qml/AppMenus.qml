@@ -108,6 +108,8 @@ QtObject {
                                 { label: qsTr("Imprimir…"), key: "Ctrl+P", cmd: _can(appId, ["print"], "-M ctrl -k p -m ctrl") } ])),
             editMenu(true), viewMenu(zoom) ].concat(tail)
     }
+    // Al revés: la app de BC que se llama así (los avisos llevan el nombre visible)
+    function idOf(name) { for (const k in names) if (k !== "" && names[k] === name) return k; return "" }
     function nameFor(appId) {
         if (names[appId] !== undefined) return names[appId]
         const real = lookup ? lookup(appId) : ""; if (real) return real          // el nombre que la app se da a sí misma
