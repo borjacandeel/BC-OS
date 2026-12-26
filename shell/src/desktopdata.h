@@ -282,6 +282,7 @@ class Processes : public QObject {
     Q_PROPERTY(QVariantList list READ list NOTIFY changed)   // [{pid, name, cpu, cpuTime, mem, memText, threads, user, mine}]
     Q_PROPERTY(bool active READ active WRITE setActive NOTIFY activeChanged)
     Q_PROPERTY(QString sortKey READ sortKey WRITE setSortKey NOTIFY changed)
+    Q_PROPERTY(bool reverse READ reverse WRITE setReverse NOTIFY changed)
     Q_PROPERTY(QString filter READ filter WRITE setFilter NOTIFY changed)
     Q_PROPERTY(int threadCount READ threadCount NOTIFY changed)
     Q_PROPERTY(double userCpu READ userCpu NOTIFY changed)
@@ -296,6 +297,8 @@ public:
     void setActive(bool on);
     QString sortKey() const { return m_sort; }
     void setSortKey(const QString &k) { if (k != m_sort) { m_sort = k; rebuild(); } }
+    bool reverse() const { return m_reverse; }
+    void setReverse(bool r) { if (r != m_reverse) { m_reverse = r; rebuild(); } }
     QString filter() const { return m_filter; }
     void setFilter(const QString &f) { if (f != m_filter) { m_filter = f; rebuild(); } }
     int threadCount() const { return m_threads; }
@@ -310,6 +313,7 @@ private:
     void rebuild();
     QTimer m_timer;
     QHash<int, qulonglong> m_prevTicks;
+    bool m_reverse = false;
     qulonglong m_prevTotal = 0, m_prevUser = 0, m_prevSys = 0;
     QVariantList m_all, m_list;
     QString m_sort = "cpu", m_filter;

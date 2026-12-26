@@ -62,12 +62,24 @@ Item {
     // También el fondo desenfocado: sin él, salía a mitad del gesto, de golpe y a toda la pantalla
     readonly property bool primed: ready >= wins.length && (Quick.realBlur || back.painted)
     onPrimedChanged: if (primed && waiting.running) begin()
-    function begin() { waiting.stop(); begun = true; inAnim.restart() }
+    // Si la captura de la pantalla no ha llegado, ya no sirve: saldría en ella Mission Control. Cada ventana, por su cuenta
+    property bool late: false
+    function begin() {
+        waiting.stop(); begun = true; late = shot === ""
+        const o = Object.assign({}, own), more = late ? wins.slice() : []
+        // Y las de los demás escritorios, para verlas en su miniatura
+        if (UiState.missionApp === "") for (const w of Sway.windows) if (!w.minimized && w.rectW > 0 && (!current || w.workspace !== current.name) && spaces.some(s => s.name === w.workspace)) more.push(w)
+        for (const w of more) if (w.handle && o[w.id] === undefined) { o[w.id] = ""; Quick.captureWindow("mw-" + w.id, w.handle) }
+        own = o; inAnim.restart()
+    }
+    // Solo la ventana, con sus esquinas redondas
+    function part(w, x, y, path) { return "image://redonda/trozo/" + Theme.windowRadius + "/" + [x, y, w.rectW, w.rectH].map(Math.round).join("_") + "/" + path }
+    function photo(w) { const p = own[w.id]; return p !== undefined ? (p === "" ? "" : part(w, w.inX, w.inY, p)) : shot === "" || !current || w.workspace !== current.name ? "" : part(w, w.decoX - origin.x, w.decoY - origin.y, shot.substring(7)) }
     Timer { id: waiting; interval: 400; onTriggered: mc.begin() }
     Connections {
         target: Quick
         function onCaptured(tag, path, ok) {
-            if (tag === mc.tag && ok) { mc.shot = ""; mc.shot = "file://" + path }
+            if (tag === mc.tag) { if (ok && !mc.begun) { mc.shot = ""; mc.shot = "file://" + path } else if (ok) Quick.forgetShot(path) }
             else if (tag.startsWith("mw-") && mc.own[tag.substring(3)] !== undefined) {
                 const o = Object.assign({}, mc.own)
                 if (ok) o[tag.substring(3)] = path; else delete o[tag.substring(3)]   // sin ella, la de la pantalla
@@ -163,7 +175,11 @@ Item {
                             x: (modelData.decoX - mc.origin.x) * u; y: (modelData.decoY - mc.origin.y) * u
                             width: Math.max(px(6), modelData.rectW * u); height: Math.max(px(4), modelData.rectH * u)
                             radius: px(3); color: Theme.windowBg; border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.18)
+                            // Lo que tiene de verdad; mientras llega (o si no se puede capturar), el icono de su app
+                            Image { id: pic; anchors.fill: parent; asynchronous: true; cache: false; source: mc.begun ? mc.photo(mini.modelData) : ""; sourceSize: Qt.size(width, height)
+                                    opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } } }
                             FadeImage {
+                                level: 1 - pic.opacity
                                 readonly property var info: { Apps.count; return Apps.infoFor(parent.modelData.appId) }
                                 anchors.centerIn: parent; width: Math.min(px(18), parent.height * 0.7); height: width
                                 smooth: true; mipmap: true; sourceSize: Qt.size(64, 64)
@@ -297,9 +313,7 @@ Item {
                 onStatusChanged: if (status === Image.Ready) mc.ready++
                 opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { enabled: mc.t > 0; NumberAnimation { duration: Theme.tFast } }
                 anchors.fill: parent; smooth: true; cache: false; asynchronous: true   // leer la captura no frena el gesto
-                // Solo la ventana, con sus esquinas redondas
-                function part(x, y, path) { return "image://redonda/trozo/" + Theme.windowRadius + "/" + [x, y, wd.a.width, wd.a.height].map(Math.round).join("_") + "/" + path }
-                source: alone !== undefined ? (alone === "" ? "" : part(modelData.inX, modelData.inY, alone)) : mc.shot === "" ? "" : part(wd.a.x, wd.a.y, mc.shot.substring(7))
+                source: mc.photo(modelData)
             }
             // Icono de la app bajo cada ventana, como Mission Control de macOS
             Image {

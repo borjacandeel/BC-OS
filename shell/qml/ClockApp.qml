@@ -52,7 +52,7 @@ AppWindow {
     function diffText(t) {
         const day = t.dayDiff < 0 ? qsTr("Ayer") : t.dayDiff > 0 ? qsTr("Mañana") : qsTr("Hoy")
         if (!t.diffMin) return day
-        const h = Math.abs(t.diffMin) / 60, hs = Number.isInteger(h) ? h : (Theme.english ? h.toFixed(1) : h.toFixed(1).replace(".", ","))
+        const h = Math.abs(t.diffMin) / 60, hs = Number.isInteger(h) ? h : Theme.dec(h, 1)
         return day + ", " + (t.diffMin > 0 ? "+" : "−") + qsTr("%1 h").arg(hs)
     }
     Component.onCompleted: { drawn = tab; load() }

@@ -260,10 +260,10 @@ Item {
             Column {
                 opacity: Math.max(0, 1.6 * duoRow.t - 0.6); visible: opacity > 0; enabled: cc.has("red"); spacing: px(12)
                 Pill { key: "red"; icon: Icons.networkIcon(true, false, SystemStatus.online && !SystemStatus.wired ? SystemStatus.signalBars(SystemStatus.signal) : 3); label: qsTr("Wi-Fi"); available: SystemStatus.hasWifi
-                       on: SystemStatus.wifiEnabled; status: SystemStatus.online && !SystemStatus.wired ? SystemStatus.connection : (SystemStatus.wifiEnabled ? qsTr("Activado") : qsTr("Desactivado"))
+                       on: SystemStatus.wifiEnabled; status: !SystemStatus.hasWifi ? qsTr("No disponible") : SystemStatus.online && !SystemStatus.wired ? SystemStatus.connection : (SystemStatus.wifiEnabled ? qsTr("Activado") : qsTr("Desactivado"))
                        onToggled: SystemStatus.setWifi(!SystemStatus.wifiEnabled); onExpand: { UiState.centerPanel = "wifi"; Quick.scanWifi() } }
                 Pill { icon: "bluetooth-active-symbolic"; label: qsTr("Bluetooth"); available: SystemStatus.bluetoothAvailable
-                       on: SystemStatus.bluetoothOn; status: SystemStatus.bluetoothOn ? qsTr("Activado") : qsTr("Desactivado")
+                       on: SystemStatus.bluetoothOn; status: !SystemStatus.bluetoothAvailable ? qsTr("No disponible") : SystemStatus.bluetoothOn ? qsTr("Activado") : qsTr("Desactivado")
                        onToggled: SystemStatus.setBluetooth(!SystemStatus.bluetoothOn); onExpand: { UiState.centerPanel = "bluetooth"; Quick.scanBluetooth() } }
             }
             Item {

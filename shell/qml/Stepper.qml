@@ -18,7 +18,7 @@ Row {
     spacing: 4
 
     function text(v) {
-        let s = v.toFixed(decimals).replace(".", ",")
+        let s = v.toFixed(decimals); if (!Theme.english) s = s.replace(".", ",")
         while (s.length < digits) s = "0" + s
         return s
     }

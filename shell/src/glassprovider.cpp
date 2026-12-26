@@ -478,6 +478,8 @@ QImage RoundProvider::requestImage(const QString &id, QSize *size, const QSize &
         p.setClipRect(in.translated(-r.topLeft()));
         p.fillPath(borde, b);
         p.end();
+        // La miniatura de un escritorio la pide pequeña: reducida aquí, con suavizado
+        if (requested.width() > 0 && requested.height() > 0 && requested.width() < out.width()) out = out.scaled(requested, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
         if (size) *size = r.size();
         return out;
     }

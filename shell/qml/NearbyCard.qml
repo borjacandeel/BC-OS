@@ -11,7 +11,7 @@ Item {
     readonly property bool busy: asking || st !== ""
     property int wanted: 88
     Binding on wanted { when: nc.busy; value: nc.asking ? 124 : nc.st === "hecho" || nc.st === "error" ? 118 : 88; restoreMode: Binding.RestoreNone }
-    function sizeText(b) { return b < 1e6 ? Math.max(1, Math.round(b / 1e3)) + " KB" : b < 1e9 ? (b / 1e6).toFixed(1).replace(".", ",") + " MB" : (b / 1e9).toFixed(2).replace(".", ",") + " GB" }
+    function sizeText(b) { return b < 1e6 ? Math.max(1, Math.round(b / 1e3)) + " KB" : b < 1e9 ? Theme.dec(b / 1e6, 1) + " MB" : Theme.dec(b / 1e9, 2) + " GB" }
     function px(v) { return Theme.px(v) }
     // Entra y sale con un fundido; al pasar de pedir permiso a recibir y a terminar, el texto se cruza y el alto se desliza
     opacity: busy ? 1 : 0

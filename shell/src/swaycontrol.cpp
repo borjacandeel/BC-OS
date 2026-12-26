@@ -55,6 +55,7 @@ QString SwayControl::modeFilePath() {
 }
 
 SwayControl::SwayControl(QObject *parent) : QObject(parent) {
+    connect(&m_ipc, &QLocalSocket::readyRead, this, [this] { m_ipc.readAll(); });     // las respuestas no se guardan: se tiran
     // Hyprland (animaciones fluidas con GPU) o sway (por software): misma interfaz para el QML
     m_hypr = !qEnvironmentVariable("HYPRLAND_INSTANCE_SIGNATURE").isEmpty();
     m_frames = !m_hypr && qEnvironmentVariable("BC_SWAY") == QLatin1String("1");
@@ -321,7 +322,6 @@ bool SwayControl::sendIpc(const QString &cmd) {
     if (m_ipc.state() != QLocalSocket::ConnectedState) {
         m_ipc.connectToServer(sock);
         if (!m_ipc.waitForConnected(150)) return false;
-        connect(&m_ipc, &QLocalSocket::readyRead, &m_ipc, [this] { m_ipc.readAll(); }, Qt::UniqueConnection);
     }
     const QByteArray payload = cmd.toUtf8();
     QByteArray msg("i3-ipc");

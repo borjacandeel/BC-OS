@@ -243,7 +243,7 @@ Item {
         readonly property var info: WidgetHost.widgets.length > 0 ? WidgetHost.widgets[0] : {
             title: qsTr("Uso del equipo"), icon: "power-profile-performance-symbolic",
             rows: [ { label: qsTr("CPU"), detail: Monitor.cpu.toFixed(0) + " %", value: Monitor.cpu / 100, hasValue: true, right: (100 - Monitor.cpu).toFixed(0) + qsTr("% libre") },
-                    { label: qsTr("Memoria"), detail: (Monitor.memUsed / 1073741824).toFixed(1) + " GB", value: Monitor.memTotal > 0 ? Monitor.memUsed / Monitor.memTotal : 0, hasValue: true,
+                    { label: qsTr("Memoria"), detail: Theme.dec(Monitor.memUsed / 1073741824, 1) + " GB", value: Monitor.memTotal > 0 ? Monitor.memUsed / Monitor.memTotal : 0, hasValue: true,
                       right: Monitor.memTotal > 0 ? (100 - 100 * Monitor.memUsed / Monitor.memTotal).toFixed(0) + qsTr("% libre") : "" },
                     { label: qsTr("Disco"), detail: (Monitor.diskUsed / 1073741824).toFixed(0) + " GB", value: Monitor.diskTotal > 0 ? Monitor.diskUsed / Monitor.diskTotal : 0, hasValue: true,
                       right: Monitor.diskTotal > 0 ? (100 - 100 * Monitor.diskUsed / Monitor.diskTotal).toFixed(0) + qsTr("% libre") : "" } ] }

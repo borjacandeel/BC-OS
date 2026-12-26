@@ -300,7 +300,7 @@ QString uniqueName(const QDir &dir, const QString &name) {
     const QString base = fi.completeBaseName().isEmpty() ? name : fi.completeBaseName();
     const QString ext = fi.suffix().isEmpty() ? QString() : "." + fi.suffix();
     for (int i = 2; i < 10000; ++i) {
-        const QString c = QString("%1 %2%3").arg(base).arg(i).arg(ext);
+        const QString c = base + " " + QString::number(i) + ext;       // sin .arg: «docs%2Finforme» lleva un %2 en su nombre
         if (!dir.exists(c)) return c;
     }
     return name + "." + QString::number(QDateTime::currentMSecsSinceEpoch());

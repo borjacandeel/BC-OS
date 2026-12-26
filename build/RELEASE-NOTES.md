@@ -13,6 +13,11 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 - **Semáforo, esquinas redondas y sombra en las ventanas de cualquier programa**, instales el que instales, con las mismas animaciones que las de BC. Es el modo sin Hyprland (máquinas virtuales y gráficas antiguas); en Hyprland, por ahora, solo las esquinas y la sombra.
 - **Botón verde como en macOS**: deja el puntero encima y sale el menú para colocar la ventana, en cualquier app; se va solo al apartarlo. Un clic amplía la ventana hasta el Dock (antes pasaba por debajo y tapaba la barra de estado), también en una segunda pantalla.
 - **⌘ funciona en todas las apps**: ⌘C, ⌘V, ⌘A, ⌘S… llegan a la app al pulsarlos y se repiten si los mantienes. En los programas GTK (Mousepad y otros) escribían la letra. Es el modo sin Hyprland; en Hyprland ya era así.
+- **Mission Control enseña cada ventana de verdad**: en un equipo lento, una miniatura podía salir con el propio Mission Control dentro. Y arriba, la miniatura de cada escritorio enseña sus ventanas, no un icono.
+- **Centro de notificaciones**: el título se lee también con una ventana debajo.
+- **Monitor de Actividad**: cada columna ordena por lo suyo («Tiempo de CPU» y «Usuario» ordenaban por CPU), otro clic le da la vuelta y los decimales llevan coma.
+- **Centro de control**: sin Wi-Fi o Bluetooth en el equipo pone «No disponible», no «Activado».
+- **Archivos**: duplicar algo con «%» en el nombre ya no cambia el nombre.
 - **Las ventanas nacen a la medida de tu pantalla**: ninguna sale más alta que el sitio entre la barra de menús y el Dock (en un portátil, Correo y Fotos quedaban por debajo).
 - **Monitor de Actividad** llama a cada app de BC por su nombre; antes salían todas como «bc-shell».
 - **La sombra de una ventana deja pasar los clics**: la de detrás se puede pulsar aunque asome solo unos píxeles (antes, a menos de 32 px, el clic se perdía).

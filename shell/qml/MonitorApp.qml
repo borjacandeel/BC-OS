@@ -20,12 +20,15 @@ AppWindow {
     function pick(k) {
         if (k === tab) return
         const d = Math.sign(tabOrder.indexOf(k) - tabOrder.indexOf(tab))
-        tab = k; sort = k === "mem" || k === "disk" ? "mem" : "cpu"; tableSw.run(d); panelSw.run(0)
+        tab = k; sort = k === "mem" || k === "disk" ? "mem" : "cpu"; back = false; tableSw.run(d); panelSw.run(0)
     }
-    function order(k) { if (k === sort) return; sort = k; listSw.run(0) }
-    Swap { id: tableSw; target: table; shift: 18; onSwap: { win.drawn = win.tab; Processes.sortKey = win.sort } }
+    // Otro clic en la misma columna le da la vuelta al orden, como en macOS
+    property bool back: false
+    function order(k) { back = k === sort && !back; sort = k; listSw.run(0) }
+    function put() { Processes.sortKey = sort; Processes.reverse = back }
+    Swap { id: tableSw; target: table; shift: 18; onSwap: { win.drawn = win.tab; win.put() } }
     Swap { id: panelSw; target: panelBody }
-    Swap { id: listSw; target: list; onSwap: { Processes.sortKey = win.sort; Processes.filter = win.sought } }
+    Swap { id: listSw; target: list; onSwap: { win.put(); Processes.filter = win.sought } }
     property string sought: ""
     Timer { id: picking; interval: 200 }
     property int selPid: -1
@@ -44,8 +47,7 @@ AppWindow {
         disk: [ { t: qsTr("Nombre del proceso"), k: "name", w: 0.58 }, { t: qsTr("Memoria"), k: "mem", w: 0.16 }, { t: "PID", k: "pid", w: 0.12 }, { t: qsTr("Usuario"), k: "user", w: 0.14 } ],
         net: [ { t: qsTr("Nombre del proceso"), k: "name", w: 0.58 }, { t: qsTr("% CPU"), k: "cpu", w: 0.14 }, { t: "PID", k: "pid", w: 0.14 }, { t: qsTr("Usuario"), k: "user", w: 0.14 } ]
     })
-    function cell(p, k) { return k === "mem" ? p.memText : (k === "cpu" ? p.cpu.toFixed(1) : String(p[k])) }
-    function sortKeyFor(k) { return k === "user" || k === "cpuTime" ? "cpu" : k }
+    function cell(p, k) { return k === "mem" ? p.memText : (k === "cpu" ? Theme.dec(p.cpu, 1) : String(p[k])) }
 
     // ---- Barra de herramientas unificada ----------------------------------------------------
     titlebarContent: [
@@ -98,8 +100,10 @@ AppWindow {
                            font.weight: Font.DemiBold; color: hm.pressed || hc.on ? Theme.textPrimary : Theme.textSecondary; Behavior on color { ColorAnimation { duration: Theme.cFast } } }
                     Text { visible: opacity > 0; opacity: hc.on ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                            anchors.right: parent.right; anchors.rightMargin: 0
-                           anchors.verticalCenter: parent.verticalCenter; text: "⌄"; color: Theme.textSecondary; font.pixelSize: 11 }
-                    MouseArea { id: hm; anchors.fill: parent; onClicked: win.order(win.sortKeyFor(modelData.k)) }
+                           anchors.verticalCenter: parent.verticalCenter; text: "⌄"; color: Theme.textSecondary; font.pixelSize: 11
+                           // Abajo: de más a menos; arriba: de menos a más (los nombres, de la A a la Z)
+                           rotation: hc.on && win.back !== ["name", "user", "pid"].includes(modelData.k) ? 180 : 0; Behavior on rotation { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } } }
+                    MouseArea { id: hm; anchors.fill: parent; onClicked: win.order(modelData.k) }
                 }
             }
         }
@@ -173,9 +177,9 @@ AppWindow {
         Column {
             x: 16; anchors.verticalCenter: parent.verticalCenter; spacing: 6
             visible: win.drawn === "cpu"
-            Stat { k: qsTr("Sistema:"); v: Processes.systemCpu.toFixed(2) + " %"; c: Theme.red }
-            Stat { k: qsTr("Usuario:"); v: Processes.userCpu.toFixed(2) + " %"; c: Theme.blue }
-            Stat { k: qsTr("Inactivo:"); v: Math.max(0, 100 - Processes.userCpu - Processes.systemCpu).toFixed(2) + " %" }
+            Stat { k: qsTr("Sistema:"); v: Theme.dec(Processes.systemCpu, 2) + " %"; c: Theme.red }
+            Stat { k: qsTr("Usuario:"); v: Theme.dec(Processes.userCpu, 2) + " %"; c: Theme.blue }
+            Stat { k: qsTr("Inactivo:"); v: Theme.dec(Math.max(0, 100 - Processes.userCpu - Processes.systemCpu), 2) + " %" }
         }
         Column {
             x: 16; anchors.verticalCenter: parent.verticalCenter; spacing: 6

@@ -86,6 +86,8 @@ void Batteries::refresh() {
     if (m_devices.isEmpty() && !out.isEmpty()) { m_devices = out; emit changed(); }
     // Bluetooth (BlueZ expone el nivel de batería de auriculares, ratones, etc.). Asíncrono: antes la llamada bloqueaba
     // el hilo de la interfaz hasta 1,5 s cada minuto (tirón visible en todas las animaciones del panel)
+    // Sin Bluetooth en el equipo no se pregunta: cada minuto intentaba arrancar el servicio
+    if (!BtLive::hardware()) { if (m_devices != out) { m_devices = out; emit changed(); } return; }
     QDBusMessage m = QDBusMessage::createMethodCall("org.bluez", "/", "org.freedesktop.DBus.ObjectManager", "GetManagedObjects");
     auto *w = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(m, 1500), this);
     connect(w, &QDBusPendingCallWatcher::finished, this, [this, w, out]() mutable {
@@ -165,6 +167,7 @@ void WidgetHost::refresh() {
 #include <cstring>
 #include <QCoreApplication>
 #include "bclocale.h"
+#include "sysmonitor.h"
 #include <QLocale>
 #include <cmath>
 QuickTools::QuickTools(QObject *parent) : QObject(parent) {
@@ -556,8 +559,8 @@ void Processes::refresh() {
         name = title(name);
         const qulonglong secs = t / hz;
         all.append(QVariantMap{{"pid", pid}, {"name", name}, {"cpu", qRound(cpu * 10) / 10.0},
-                               {"cpuTime", QString("%1:%2.%3").arg(secs / 60).arg(secs % 60, 2, 10, QChar('0')).arg((t % hz) * 100 / hz, 2, 10, QChar('0'))},
-                               {"mem", rss}, {"memText", bcLocale().formattedDataSize(rss, 1)}, {"threads", nth},
+                               {"cpuTime", QString("%1:%2").arg(secs / 60).arg(secs % 60, 2, 10, QChar('0')) + bcLocale().decimalPoint() + QString("%1").arg((t % hz) * 100 / hz, 2, 10, QChar('0'))}, {"ticks", t},
+                               {"mem", rss}, {"memText", SysMonitor::formatBytes(rss)}, {"threads", nth},
                                {"user", userName(uid)}, {"mine", uid == me}});
     }
     m_prevTicks = ticks; m_prevTotal = total; m_prevUser = user; m_prevSys = sys;
@@ -569,13 +572,18 @@ void Processes::rebuild() {
     for (const QVariant &v : std::as_const(m_all))
         if (m_filter.isEmpty() || v.toMap().value("name").toString().contains(m_filter, Qt::CaseInsensitive)) l << v;
     const QString k = m_sort;
-    std::sort(l.begin(), l.end(), [&k](const QVariant &a, const QVariant &b) {
-        const QVariantMap x = a.toMap(), y = b.toMap();
-        if (k == "name") return x.value("name").toString().compare(y.value("name").toString(), Qt::CaseInsensitive) < 0;
+    // De más a menos (los nombres, de la A a la Z); al revés con el segundo clic en la columna. A igualdad, por PID: las
+    // filas no se barajan en cada lectura
+    std::sort(l.begin(), l.end(), [&k, this](const QVariant &a, const QVariant &b) {
+        QVariantMap x = a.toMap(), y = b.toMap();
+        if (m_reverse) x.swap(y);
+        const auto tie = [&] { return x.value("pid").toInt() < y.value("pid").toInt(); };
+        if (k == "user") { const int c = x.value("user").toString().compare(y.value("user").toString(), Qt::CaseInsensitive); return c ? c < 0 : tie(); }
+        if (k == "name") { const int c = x.value("name").toString().compare(y.value("name").toString(), Qt::CaseInsensitive); return c ? c < 0 : tie(); }
         if (k == "pid") return x.value("pid").toInt() < y.value("pid").toInt();
-        if (k == "mem") return x.value("mem").toLongLong() > y.value("mem").toLongLong();
-        if (k == "threads") return x.value("threads").toInt() > y.value("threads").toInt();
-        return x.value("cpu").toDouble() > y.value("cpu").toDouble();
+        const QString q = k == "mem" || k == "threads" ? k : k == "cpuTime" ? QStringLiteral("ticks") : QStringLiteral("cpu");
+        const double p = x.value(q).toDouble(), r = y.value(q).toDouble();
+        return p != r ? p > r : tie();
     });
     m_list = l.mid(0, 300);
     emit changed();

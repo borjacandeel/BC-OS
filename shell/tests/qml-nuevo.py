@@ -87,6 +87,10 @@ if gen:
         for f in sorted((S / 'qml').glob('*.qml')):
             r = subprocess.run([gen, '--only-bytecode', '-o', t + '/x.qmlc', str(f)], capture_output=True, text=True)
             if r.returncode: mal.append((r.stderr + r.stdout).strip())
+# Los decimales, con la coma o el punto del idioma: Theme.dec(). toFixed con decimales, solo en direcciones y órdenes
+for f in sorted((S / 'qml').glob('*.qml')):
+    for n, l in enumerate(f.read_text().splitlines(), 1):
+        if re.search(r'toFixed\([1-9]', l) and 'image://' not in l and 'scale2' not in l and 'opacity ' not in l: mal.append(f'{f.name}:{n}: los decimales, con Theme.dec()')
 # La hora se escribe siempre con el formato elegido (12 o 24 h): bcHour() en C++, Theme.hour() en QML
 for f in sorted((S / 'src').glob('*.cpp')):
     for n, l in enumerate(f.read_text().splitlines(), 1):

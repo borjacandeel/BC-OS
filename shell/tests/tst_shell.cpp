@@ -968,6 +968,33 @@ private slots:
         const QString known = s.section("known{", 1).section('}', 0, 0);
         for (const QString &a : known.split(',')) { const QString n = "bc-" + a.trimmed().remove('"'); QVERIFY2(Processes::title(n) != n, qPrintable(n)); }
     }
+    // Un % en el nombre no se toma por un hueco: la copia de «a%2Fb» se llamaba «a2Fb»
+    void nombreRepetidoConPorcentaje() {
+        QTemporaryDir d; FileBrowser b; b.open(d.path()); for (int i = 0; i < 3; ++i) QVERIFY(b.newFolder("a%2Fb"));
+        QCOMPARE(QDir(d.path()).entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name), (QStringList{"a%2Fb", "a%2Fb 2", "a%2Fb 3"}));
+    }
+    // Monitor de Actividad: cada columna ordena por lo suyo («Tiempo de CPU» y «Usuario» ordenaban por % de CPU), el
+    // segundo clic le da la vuelta y los iguales no se barajan
+    void ordenDelMonitor() {
+        Processes p; p.refresh(); QVERIFY(p.list().size() > 2);
+        for (const QString k : {"cpu", "cpuTime", "mem", "threads", "pid", "name", "user"}) {
+            const QString c = k == "cpuTime" ? QString("ticks") : k; const bool text = k == "name" || k == "user", up = text || k == "pid";
+            QList<int> pids[2];
+            for (const bool rev : {false, true}) {
+                p.setSortKey(k); p.setReverse(rev); QVariantMap prev;
+                for (const QVariant &v : p.list()) {
+                    const QVariantMap m = v.toMap(); pids[rev] << m["pid"].toInt();
+                    if (!prev.isEmpty()) { const double d = text ? prev[c].toString().compare(m[c].toString(), Qt::CaseInsensitive) : prev[c].toDouble() - m[c].toDouble();
+                                           QVERIFY2(up != rev ? d <= 0 : d >= 0, qPrintable(k + (rev ? " al revés" : ""))); }
+                    prev = m;
+                }
+            }
+            std::reverse(pids[1].begin(), pids[1].end()); if (pids[0].size() < 300) QCOMPARE(pids[0], pids[1]);
+            p.setReverse(false);
+        }
+        const QString t = p.list().value(0).toMap()["cpuTime"].toString(); QVERIFY2(QRegularExpression("^\\d+:\\d\\d" + QRegularExpression::escape(QString(bcLocale().decimalPoint())) + "\\d\\d$").match(t).hasMatch(), qPrintable(t));
+        QVERIFY(!p.list().value(0).toMap()["memText"].toString().contains("iB"));
+    }
     // Una ventana nueva cabe entre la barra de menús y el Dock: se mira el monitor con el foco
     void sitioLibre() {
         const auto j = [](const char *t) { return QJsonDocument::fromJson(t).array(); };

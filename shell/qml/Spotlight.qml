@@ -303,7 +303,8 @@ Item {
             }
             onModelDataChanged: put()
             Component.onCompleted: put()
-            Connections { target: turn; function onRunningChanged() { if (!turn.running) Qt.callLater(line.put) } }
+            Connections { target: turn; function onRunningChanged() { if (!turn.running) after.restart() } }
+            Timer { id: after; interval: 0; onTriggered: line.put() }     // se va con la fila (Qt.callLater llamaba a una que ya no estaba)
             readonly property bool header: modelData.kind === "header"
             width: list.width; height: header ? px(26) : px(60); radius: px(16)
             Behavior on height { enabled: line.twice; NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic } }

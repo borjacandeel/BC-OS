@@ -17,5 +17,12 @@ poner() {
 }
 poner greetd auth
 poner greetd session auto_start
+# La pantalla de inicio (usuario «greeter», sin carpeta personal) no tiene llavero que abrir: se salta esa línea
+f="$r/etc/pam.d/greetd"
+if [ -f "$f" ] && grep -Eq '^-?session[[:space:]].*pam_gnome_keyring\.so' "$f" && ! grep -q 'user = greeter' "$f"; then
+  t="$(mktemp "$r/etc/pam.d/.bc-llavero.XXXXXX")"
+  awk '/^-?session[ \t].*pam_gnome_keyring\.so/ && !h { print "session    [success=1 default=ignore] pam_succeed_if.so quiet user = greeter"; h = 1 } { print }' "$f" > "$t"
+  chmod --reference="$f" "$t"; chown --reference="$f" "$t"; mv -f "$t" "$f"
+fi
 poner bc-lock auth
 poner passwd password

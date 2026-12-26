@@ -1,4 +1,5 @@
 #include "installer.h"
+#include <QLocale>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -79,7 +80,7 @@ QVariantList Installer::parseLsblk(const QByteArray &json) {
         QString model = d.value("model").toString().trimmed();
         if (model.isEmpty()) model = d.value("tran").toString() == "usb" ? tr("Disco USB") : tr("Disco");
         out.append(QVariantMap{{"path", path}, {"name", d.value("name").toString()}, {"model", model}, {"size", size},
-                               {"sizeText", QString::number(size / 1e9, 'f', size >= 1e11 ? 0 : 1) + " GB"},
+                               {"sizeText", QLocale().toString(size / 1e9, 'f', size >= 1e11 ? 0 : 1) + " GB"},
                                {"removable", d.value("rm").toBool()}, {"inUse", inUse}, {"tooSmall", size < 12LL * 1024 * 1024 * 1024},
                                {"windows", windows}, {"windowsMode", windows ? (gpt ? "UEFI" : "BIOS") : ""}, {"bitlocker", bitlocker},
                                {"hasData", data}});

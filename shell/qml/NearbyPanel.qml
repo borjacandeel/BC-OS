@@ -11,7 +11,7 @@ Item {
     readonly property var what: Nearby.describe(files)
     readonly property string st: Nearby.outgoing.state || ""
     readonly property bool sending: st === "esperando" || st === "enviando"
-    function sizeText(b) { return b < 1000 ? b + " B" : b < 1e6 ? Math.round(b / 1e3) + " KB" : b < 1e9 ? (b / 1e6).toFixed(1).replace(".", ",") + " MB" : (b / 1e9).toFixed(2).replace(".", ",") + " GB" }
+    function sizeText(b) { return b < 1000 ? b + " B" : b < 1e6 ? Math.round(b / 1e3) + " KB" : b < 1e9 ? Theme.dec(b / 1e6, 1) + " MB" : Theme.dec(b / 1e9, 2) + " GB" }
     Component.onCompleted: { card.t = 1; forceActiveFocus() }
     onOpenChanged: if (!open) card.t = 0
     Keys.onEscapePressed: close()

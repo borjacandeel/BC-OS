@@ -13,6 +13,14 @@ Item {
     height: Math.min(maxH, col.height)
     readonly property bool lightBg: Quick.wallpaperTopLight(Settings.wallpaper)
     readonly property bool busyBg: Quick.wallpaperTopMixed(Settings.wallpaper)
+    // Con una ventana debajo, el color del fondo de pantalla no dice nada: el título va sobre una placa del tema
+    function under(w) { return !w.minimized && w.rectW > 0 && w.decoX + w.rectW > UiState.sw - width - px(32) && w.decoX < UiState.sw && w.decoY < px(Theme.barH + 74) }
+    readonly property bool covered: {
+        const cur = Sway.workspaces.filter(w => w.visible || w.focused).map(w => w.name)
+        return Sway.windows.some(w => cur.indexOf(w.workspace) >= 0 && under(w))
+    }
+    readonly property bool lightHead: covered ? !Theme.dark : lightBg
+    readonly property real plate: covered || busyBg ? 1 : 0
     property date now: new Date()
     Timer { interval: 30000; running: nc.visible; repeat: true; triggeredOnStart: true; onTriggered: nc.now = (AppConfig.fixedTime !== "" ? new Date(AppConfig.fixedTime) : new Date()) }
 
@@ -124,10 +132,15 @@ Item {
         Item {
             width: parent.width; height: px(50)
             // Fondos con rayas o detalle: placa tenue detrás del título
-            Rectangle { visible: nc.busyBg; x: -px(9); y: px(32) - height / 2; width: ncT.implicitWidth + px(20); height: px(28); radius: height / 2; color: nc.lightBg ? Qt.rgba(1, 1, 1, 0.55) : Qt.rgba(0, 0, 0, 0.34) }
-            Text { id: ncT; x: px(1); y: px(32) - height / 2; text: qsTr("Centro de notificaciones"); color: nc.lightBg ? Theme.ink : Theme.barText
+            Rectangle { opacity: nc.plate; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tBase } }
+                        readonly property bool two: nc.rows.length === 0       // también detrás de «No hay notificaciones»
+                        x: -px(10); y: px(16); width: ncT.implicitWidth + px(22); height: two ? px(59) : px(32); radius: px(16)
+                        Behavior on height { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } }
+                        color: nc.covered ? Theme.tone(Qt.rgba(0.13, 0.13, 0.14, 0.92), Qt.rgba(0.97, 0.97, 0.98, 0.94)) : nc.lightBg ? Qt.rgba(1, 1, 1, 0.55) : Qt.rgba(0, 0, 0, 0.34)
+                        border.width: nc.covered ? 1 : 0; border.color: Theme.hairline }
+            Text { id: ncT; x: px(1); y: px(32) - height / 2; text: qsTr("Centro de notificaciones"); color: nc.lightHead ? Theme.ink : nc.covered ? "white" : Theme.barText
                    font.family: Theme.font; font.pixelSize: px(17); font.weight: Font.DemiBold
-                   style: nc.lightBg ? Text.Normal : nc.busyBg ? Text.Normal : Text.Raised; styleColor: Qt.rgba(0, 0, 0, 0.18) }
+                   style: nc.lightHead || nc.plate > 0 ? Text.Normal : Text.Raised; styleColor: Qt.rgba(0, 0, 0, 0.18) }
             Cross { opacity: Notifications.history.length > 0 ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                     anchors.right: parent.right; y: px(32) - height / 2; onClicked: Notifications.clearHistory() }
         }
@@ -192,7 +205,7 @@ Item {
                    onClicked: nc.showAll = !nc.showAll }
         } }
         Desplegable { open: nc.rows.length === 0; cut: false; Item { width: parent.width; height: px(34)
-               Text { x: px(1); y: 0; text: qsTr("No hay notificaciones"); color: nc.lightBg ? Qt.rgba(0, 0, 0, 0.55) : Qt.rgba(1, 1, 1, 0.7); font.family: Theme.font; font.pixelSize: px(13); font.weight: Font.Medium } } }
+               Text { x: px(1); y: 0; text: qsTr("No hay notificaciones"); color: nc.lightHead ? Qt.rgba(0, 0, 0, 0.6) : Qt.rgba(1, 1, 1, 0.75); font.family: Theme.font; font.pixelSize: px(13); font.weight: Font.Medium } } }
 
         // Elegir ciudad para el Tiempo
         Desplegable { open: UiState.cityEdit; cut: false; Item {
