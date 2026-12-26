@@ -112,7 +112,7 @@ jobs:
             ln "$f" "$RUNNER_TEMP/subir/$f"
           done
           ls -la "$RUNNER_TEMP/subir"
-      - name: Quitar paquetes viejos de la release (límite de 1000 archivos)
+      - name: Quitar paquetes viejos de la release (ni los nuevos ni los publicados ahora; límite de 1000 archivos)
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash build/repo/prune-release.sh "repo-${{ matrix.arch }}" "$RUNNER_TEMP/repo" --conservar-publicado
@@ -133,7 +133,5 @@ jobs:
             Actualizar: `sudo bc-actualizar` (o Tienda ▸ Actualizaciones). Última construcción: ${{ env.VER }}
           files: |
             ${{ runner.temp }}/subir/*
-      - name: Quitar los paquetes que ya no usa la base de datos nueva
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: bash build/repo/prune-release.sh "repo-${{ matrix.arch }}" "$RUNNER_TEMP/repo"
+      # Los paquetes de la publicación anterior se quedan hasta la siguiente: quien esté actualizando en este momento los
+      # sigue encontrando (antes se borraban aquí y su descarga podía acabar en «404»). Los quita el paso «Quitar paquetes viejos».
