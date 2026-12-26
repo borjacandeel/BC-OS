@@ -10,6 +10,9 @@
 #include <QDBusConnectionInterface>
 #include <QDBusMessage>
 #include <QDBusPendingCall>
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
+#include <QDBusUnixFileDescriptor>
 #include <QDebug>
 #include <QProcess>
 #include <QStandardPaths>
@@ -19,6 +22,19 @@ bool ShellControl::start() {
     QDBusConnection bus = QDBusConnection::sessionBus();
     if (!bus.isConnected() || !bus.registerService("org.bcos.Shell")) { qWarning() << "[shell] no se pudo registrar org.bcos.Shell"; return false; }
     return bus.registerObject("/org/bcos/Shell", this, QDBusConnection::ExportAllSlots);
+}
+
+// Botón de encendido del equipo: systemd apagaba al instante, con todo abierto. Mientras viva el panel, lo atiende él (la tecla
+// le llega por el compositor) y pregunta. Si el panel no está, vuelve a apagar
+void ShellControl::guardPowerKey() {
+    QDBusMessage m = QDBusMessage::createMethodCall("org.freedesktop.login1", "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "Inhibit");
+    m << "handle-power-key" << "BC OS" << "Pregunta antes de apagar" << "block";
+    auto *w = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(m));
+    QObject::connect(w, &QDBusPendingCallWatcher::finished, w, [w] {
+        static QDBusUnixFileDescriptor fd;       // abierto mientras dure el proceso
+        const QDBusPendingReply<QDBusUnixFileDescriptor> r = *w; w->deleteLater();
+        if (r.isError()) qWarning() << "[shell] botón de encendido:" << r.error().message(); else fd = r.value();
+    });
 }
 
 void ShellControl::SetOption(const QString &key, const QString &value) {

@@ -80,7 +80,7 @@ hl.config({
         disable_hyprland_logo = true,
         disable_splash_rendering = true,
         force_default_wallpaper = 0,
-        background_color = 0x04111F,
+        background_color = 0x04111F,      -- lo que se ve un instante hasta que está el fondo: azul noche, no negro
         -- Arrastrar y redimensionar con el ratón: la ventana va pegada al puntero 1:1, como macOS (con animación iba por
         -- detrás del cursor con un muelle y se notaba lento)
         animate_manual_resizes = false,
@@ -278,6 +278,7 @@ end
 -- Multimedia y capturas
 b("XF86AudioRaiseVolume", sh("sh -c 'wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+; bc-ctl osd volume'"), { locked = true, repeating = true })
 b("XF86AudioLowerVolume", sh("sh -c 'wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-; bc-ctl osd volume'"), { locked = true, repeating = true })
+b("XF86PowerOff", sh("bc-ctl power poweroff"))      -- botón de encendido: pregunta antes de apagar
 b("XF86AudioMute", sh("sh -c 'wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle; bc-ctl osd volume'"), { locked = true })
 b("XF86MonBrightnessUp", sh("sh -c 'brightnessctl -c backlight set 5%+; bc-ctl osd brightness'"), { locked = true, repeating = true })
 b("XF86MonBrightnessDown", sh("sh -c 'brightnessctl -c backlight set 5%-; bc-ctl osd brightness'"), { locked = true, repeating = true })

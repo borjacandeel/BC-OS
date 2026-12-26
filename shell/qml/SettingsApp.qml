@@ -9,7 +9,7 @@ AppWindow {
     sidebarWidth: 275
     width: 876 + 2 * sh
     height: 625 + 2 * sh
-    title: qsTr("Ajustes del Sistema")
+    title: pageName || qsTr("Ajustes del Sistema")
     property int page: 0
     property bool ready: false   // ya se sabe con qué panel se abre
     // Historial para los botones atrás/adelante de la barra de herramientas (como en macOS 27)

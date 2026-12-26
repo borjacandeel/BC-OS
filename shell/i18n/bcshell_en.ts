@@ -4326,6 +4326,10 @@
         <source>Conectando…</source>
         <translation>Connecting…</translation>
     </message>
+    <message>
+        <source>No disponible</source>
+        <translation>Not available</translation>
+    </message>
 </context>
 <context>
     <name>DesktopIcons</name>
@@ -4810,6 +4814,14 @@
     <message>
         <source>Contactos</source>
         <translation>Contacts</translation>
+    </message>
+    <message>
+        <source>Cerrar</source>
+        <translation>Close</translation>
+    </message>
+    <message>
+        <source>Ventana nueva</source>
+        <translation>New Window</translation>
     </message>
 </context>
 <context>
@@ -5863,6 +5875,14 @@
     <message>
         <source>Haz clic para iniciar sesión en esta pantalla</source>
         <translation>Click to log in on this display</translation>
+    </message>
+    <message>
+        <source>Reiniciando…</source>
+        <translation>Restarting…</translation>
+    </message>
+    <message>
+        <source>Apagando…</source>
+        <translation>Shutting Down…</translation>
     </message>
 </context>
 <context>
@@ -8445,6 +8465,30 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     <message>
         <source>Un %1 % menos que la anterior.</source>
         <translation>%1% less than the previous one.</translation>
+    </message>
+    <message>
+        <source>No se ha cerrado la sesión</source>
+        <translation>You Were Not Logged Out</translation>
+    </message>
+    <message>
+        <source>No se ha reiniciado</source>
+        <translation>The Computer Was Not Restarted</translation>
+    </message>
+    <message>
+        <source>No se ha apagado</source>
+        <translation>The Computer Was Not Shut Down</translation>
+    </message>
+    <message>
+        <source>%1 sigue abierta. Vuelve a pedirlo para seguir de todas formas.</source>
+        <translation>%1 is still open. Ask again to continue anyway.</translation>
+    </message>
+    <message>
+        <source>Reiniciando…</source>
+        <translation>Restarting…</translation>
+    </message>
+    <message>
+        <source>Apagando…</source>
+        <translation>Shutting Down…</translation>
     </message>
 </context>
 <context>

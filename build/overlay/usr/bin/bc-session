@@ -23,6 +23,8 @@ fi
 # variable o el archivo de su conector lo relanzaba sin fin después de cerrar la sesión. Si el panel se cae con la
 # pantalla bloqueada, swaylock la protege al instante (bloqueo seguro ext-session-lock).
 if [ "$1" = "--panel" ]; then
+  # Aspecto claro/oscuro recordado (GTK y Qt). Con el escritorio ya a la vista: antes de arrancarlo eran segundos en negro
+  ( sleep 2; bc-appearance "$(cat "${XDG_CONFIG_HOME:-$HOME/.config}/bc/appearance" 2>/dev/null || echo dark)" ) >/dev/null 2>&1 &
   vivo() { if [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]; then hyprctl version; else swaymsg -t get_version; fi >/dev/null 2>&1; }
   while :; do
     bc-shell --panel
@@ -88,6 +90,8 @@ es_vm() {
 EQUIPO="$(cat "$CFG/equipo" 2>/dev/null || cat /etc/bc/equipo 2>/dev/null)"
 if [ "$EQUIPO" != vm ] && [ "$EQUIPO" != fisico ]; then if es_vm; then EQUIPO=vm; else EQUIPO=fisico; fi; fi
 export BC_EQUIPO="$EQUIPO"
+# Al salir se ve un instante la consola: en negro y sin su cursor parpadeando (sin greetd se acaba en un terminal: lo necesita)
+[ "$1" != --greetd ] && [ -z "$BC_GREETD" ] || { printf '\033[2J\033[H\033[?25l' > /dev/tty; } 2>/dev/null
 
 # medida <renderizador>: centésimas de ms por fotograma de 1920×1080, o nada si no se puede medir
 medida() {
@@ -99,12 +103,14 @@ medida() {
   fi
   sed -n 1p "$f"
 }
+# El renderizador de OpenGL, en $r. eglinfo tarda (hasta segundos en un equipo lento) y todo esto pasa con la pantalla en
+# negro: se le pregunta una vez y solo si hace falta para decidir
+grafica() { [ -n "$GL" ] || GL="$(timeout 5 eglinfo -B 2>/dev/null | grep -m1 -i 'renderer')"; GL="${GL:-ninguna}"; r="$GL"; [ "$r" != ninguna ]; }
 # ¿Hay aceleración 3D de verdad? (renderD y un renderizador OpenGL que no sea por software)
 acelerado() {
   ls /dev/dri/renderD* >/dev/null 2>&1 || return 1
   command -v eglinfo >/dev/null 2>&1 || return 0
-  r="$(timeout 5 eglinfo -B 2>/dev/null | grep -m1 -i 'renderer')"
-  [ -n "$r" ] || return 1
+  grafica || return 1
   echo "$r" | grep -qiE 'llvmpipe|softpipe|swrast|software' && return 1
   # Lo que tarda de verdad en componer un fotograma (bc-prueba-gpu, 0,4 s; se guarda y no se repite con la misma gráfica).
   # En centésimas de ms. Con nouveau, el listón es más alto: la GPU no sube de frecuencia cuando hace falta
@@ -124,15 +130,13 @@ acelerado() {
 gpu_real() {
   [ "$EQUIPO" = fisico ] || return 1
   ls /dev/dri/renderD* >/dev/null 2>&1 || return 1
-  r="$(timeout 5 eglinfo -B 2>/dev/null | grep -m1 -i 'renderer')"
-  [ -n "$r" ] && ! echo "$r" | grep -qiE 'llvmpipe|softpipe|swrast|software'
+  grafica && ! echo "$r" | grep -qiE 'llvmpipe|softpipe|swrast|software'
 }
 # Hay GPU con OpenGL de verdad, sin mirar cuál (Hyprland no arranca con OpenGL por software: VirtualBox sin «Aceleración 3D»)
 con_3d() {
   ls /dev/dri/renderD* >/dev/null 2>&1 || return 1
   command -v eglinfo >/dev/null 2>&1 || return 0
-  r="$(timeout 5 eglinfo -B 2>/dev/null | grep -m1 -i 'renderer')"
-  [ -n "$r" ] && ! echo "$r" | grep -qiE 'llvmpipe|softpipe|swrast|software'
+  grafica && ! echo "$r" | grep -qiE 'llvmpipe|softpipe|swrast|software'
 }
 PREF="$(cat "$CFG/compositor" 2>/dev/null)"
 COMP=sway; AVISO=
@@ -154,11 +158,9 @@ avisar() {
   ( export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-unix:path=$XDG_RUNTIME_DIR/bus}"
     sleep 8; for _ in 1 2 3 4 5 6; do timeout 5 notify-send -t 20000 -a "BC OS" "Motor gráfico: sway" "$1" && break; sleep 5; done ) >/dev/null 2>&1 &
 }
-{ date; echo "equipo: $EQUIPO  compositor: $COMP  renderD: $(ls /dev/dri 2>&1 | tr '\n' ' ')"
-  command -v eglinfo >/dev/null && timeout 5 eglinfo -B 2>/dev/null | grep -i -m3 'renderer'; } > "$LOG" 2>&1
-
-# Aspecto claro/oscuro recordado (GTK)
-[ -x /usr/bin/bc-appearance ] && bc-appearance "$(cat "$CFG/appearance" 2>/dev/null || echo dark)" >> "$LOG" 2>&1
+{ date; echo "equipo: $EQUIPO  compositor: $COMP  renderD: $(ls /dev/dri 2>&1 | tr '\n' ' ')"; [ -z "$GL" ] || echo "$GL"; } > "$LOG" 2>&1
+# Si no ha hecho falta saberlo, se apunta después, con el escritorio ya puesto
+[ -n "$GL" ] || ! command -v eglinfo >/dev/null 2>&1 || ( sleep 20; timeout 10 nice -n 19 eglinfo -B 2>/dev/null | grep -i -m3 'renderer' >> "$LOG" ) >/dev/null 2>&1 &
 
 # La gráfica que lleva la pantalla usa este controlador (que el módulo esté cargado no dice nada: vmwgfx va siempre en el
 # arranque, también en un PC)
@@ -169,8 +171,10 @@ gpu_es() {
 # El sway de BC, si está y arranca en este sistema (tras actualizar, a una librería le puede faltar un día para llegar a [bc])
 BCS="${BC_SWAY_BIN:-/opt/bc-sway/bin/sway}"
 bc_sway() { ! grep -qw "bc.marco=0" /proc/cmdline && [ -x "$BCS" ] && timeout 5 "$BCS" --version >/dev/null 2>&1; }
+# Lo último del login sigue en pantalla: aquí se suelta, y el sway de BC empieza con ello y lo funde con el escritorio
+telon() { BC_TELON="$(/usr/lib/bc/bc-telon suelta 2>/dev/null)"; [ -r "$BC_TELON" ] || BC_TELON=negro; export BC_TELON; }
 arrancar_sway() { # arrancar_sway <ejecutable> <configuración>
-  rm -f "$MARCA" "$OSCURO"; t2=$(date +%s)
+  rm -f "$MARCA" "$OSCURO"; t2=$(date +%s); telon
   "$1" -c "$2" >> "$LOG" 2>&1; r=$?
 }
 # Sin pantalla, o caído antes de enseñar el escritorio (o recién enseñado): hay que probar de otra forma
@@ -251,6 +255,7 @@ if [ "$COMP" = hyprland ]; then
   t0=$(date +%s); LISTO="${XDG_RUNTIME_DIR:-/tmp}/bc-escritorio-listo"; rm -f "$LISTO"
   # Hyprland ≥ 0.53 avisa en pantalla si no se arranca con su lanzador «start-hyprland» y si XDG_CURRENT_DESKTOP
   # viene puesta de fuera: se usa el lanzador y la variable la pone la propia configuración (hl.env, «BC»)
+  /usr/lib/bc/bc-telon suelta >/dev/null 2>&1
   if command -v start-hyprland >/dev/null 2>&1; then
     env -u XDG_CURRENT_DESKTOP start-hyprland -- -c /etc/bc/hypr/hyprland.lua >> "$LOG" 2>&1
   else

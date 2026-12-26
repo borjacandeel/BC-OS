@@ -25,6 +25,7 @@
 #include "sway/bc.h"
 #include "sway/commands.h"
 #include "sway/config.h"
+#include "sway/input/cursor.h"
 #include "sway/input/keyboard.h"
 #include "sway/input/seat.h"
 #include "sway/ipc-server.h"
@@ -88,6 +89,29 @@ static struct {
 	struct bc_anim at;
 	int dir;
 } slide;
+
+// Telón: lo último que se veía antes de arrancar (el login, el arranque…) sigue en pantalla hasta que hay algo que enseñar
+// (el fondo del escritorio, o la ventana del login), y se funde con ello. Sin imagen, en negro
+struct shot {
+	char name[33]; // pantalla
+	int w, h;
+	struct wlr_buffer *buffer;
+};
+struct cover {
+	char name[33];
+	struct wlr_scene_buffer *image;
+	struct wlr_scene_rect *black;
+};
+static struct {
+	struct wlr_scene_tree *tree;
+	struct shot shots[8];
+	struct cover covers[8];
+	int nshots, ncovers;
+	struct bc_anim fade; // 1: puesto
+	struct wl_event_source *late;
+	int64_t last, until;
+	struct sway_container *con; // la primera ventana: se levanta cuando ya está entera debajo
+} curtain;
 
 // ---- Tiempo -------------------------------------------------------------------------------------------------------
 
@@ -544,6 +568,10 @@ static int check_again(void *data) {
 void bc_view_map(struct sway_view *view) {
 	struct sway_container *con = view->container;
 	struct bc_deco *bc = &con->bc;
+	if (bc_curtain_up() && !curtain.con) {
+		curtain.con = con;
+		wl_event_source_timer_update(curtain.late, 16);
+	}
 	// Se apunta ahora: al cerrarse, la ventana sigue en pantalla unos fotogramas cuando la app ya no está para preguntarle
 	bc->ready = true;
 	bc->own = is_bc(view);
@@ -855,6 +883,26 @@ static bool slide_step(int64_t t) {
 	return true;
 }
 
+static void curtain_opacity(float v) {
+	for (int i = 0; i < curtain.ncovers; i++) {
+		if (curtain.covers[i].image) {
+			wlr_scene_buffer_set_opacity(curtain.covers[i].image, v);
+		}
+		if (curtain.covers[i].black) {
+			wlr_scene_rect_set_color(curtain.covers[i].black, (const float[]){ 0, 0, 0, v });
+		}
+	}
+}
+
+static void curtain_free(void) {
+	wlr_scene_node_destroy(&curtain.tree->node);
+	curtain.tree = NULL;
+	for (int i = 0; i < curtain.nshots; i++) {
+		wlr_buffer_drop(curtain.shots[i].buffer);
+	}
+	curtain.nshots = curtain.ncovers = 0;
+}
+
 static int tick(void *data) {
 	const int64_t t = now_ms();
 	struct bc_deco *bc, *tmp;
@@ -895,7 +943,21 @@ static int tick(void *data) {
 			wlr_scene_node_destroy(&g->tree->node);
 		}
 	}
-	if (!wl_list_empty(&moving) || fading || sliding) {
+	bool lifting = false;
+	if (curtain.tree && !curtain.late) {
+		// Al entrar arranca todo a la vez y puede haber parones: el fundido avanza por fotogramas, sin saltarse un trozo
+		if (t - curtain.last > 40) {
+			curtain.fade.t0 += t - curtain.last - 40;
+		}
+		curtain.last = t;
+		lifting = step(&curtain.fade, t) && curtain.fade.v > 0;
+		if (lifting) {
+			curtain_opacity(curtain.fade.v);
+		} else {
+			curtain_free();
+		}
+	}
+	if (!wl_list_empty(&moving) || fading || sliding || lifting) {
 		wl_event_source_timer_update(ticker, 14);
 	}
 	return 0;
@@ -906,6 +968,195 @@ static void start_ticking(void) {
 		ticker = wl_event_loop_add_timer(server.wl_event_loop, tick, NULL);
 	}
 	wl_event_source_timer_update(ticker, 8);
+}
+
+static void begin(void) {
+	if (moving.next) {
+		return;
+	}
+	wl_list_init(&moving);
+	wl_list_init(&ghosts);
+	const char *r = getenv("BC_RADIO");
+	radius = r ? atoi(r) : 16;
+	const char *l = getenv("BC_LENTO");
+	slow = l ? fmaxf(1, atof(l)) : 1;
+}
+
+void bc_curtain_lift(void) {
+	if (!curtain.tree || !curtain.late) {
+		return;
+	}
+	wl_event_source_remove(curtain.late);
+	curtain.late = NULL;
+	go(NULL, &curtain.fade, 0, 420);
+	curtain.last = curtain.fade.t0;
+	struct sway_seat *seat;
+	wl_list_for_each(seat, &server.input->seats, link) {
+		seat->cursor->hidden = true;
+		cursor_unhide(seat->cursor);
+	}
+}
+
+bool bc_curtain_up(void) {
+	return curtain.tree && curtain.late;
+}
+
+static int curtain_late(void *data) {
+	// Recién abierta aún no tiene su medida (pantalla completa, por ejemplo): por debajo se vería negro
+	const struct sway_container *con = curtain.con;
+	if (con && con->view && con->view->surface && now_ms() < curtain.until && (con->current.content_width < 1 ||
+			con->view->geometry.width < con->current.content_width - 1 || con->view->geometry.height < con->current.content_height - 1)) {
+		wl_event_source_timer_update(curtain.late, 16);
+		return 0;
+	}
+	bc_curtain_lift();
+	return 0;
+}
+
+// La imagen que ha guardado bc-telon (el formato está explicado en shell/telon/bc-telon.c)
+static void read_shots(const char *path) {
+	FILE *f = fopen(path, "re");
+	char magic[8];
+	uint32_t n = 0, size[2];
+	if (!f) {
+		return;
+	}
+	if (fread(magic, 8, 1, f) != 1 || memcmp(magic, "BCTELON1", 8) != 0 || fread(&n, 4, 1, f) != 1) {
+		n = 0;
+	}
+	for (uint32_t i = 0; i < n && i < 8; i++) {
+		struct shot *shot = &curtain.shots[curtain.nshots];
+		if (fread(shot->name, 32, 1, f) != 1 || fread(size, 8, 1, f) != 1 || size[0] < 1 || size[1] < 1 ||
+				size[0] > 16384 || size[1] > 16384) {
+			break;
+		}
+		shot->w = size[0];
+		shot->h = size[1];
+		cairo_surface_t *s = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, shot->w, shot->h);
+		if (cairo_surface_status(s) != CAIRO_STATUS_SUCCESS) {
+			cairo_surface_destroy(s);
+			break;
+		}
+		unsigned char *data = cairo_image_surface_get_data(s);
+		const int stride = cairo_image_surface_get_stride(s);
+		bool ok = true;
+		for (int y = 0; y < shot->h && ok; y++) {
+			uint32_t *row = (uint32_t *)(data + (size_t)y * stride);
+			ok = fread(row, 4, shot->w, f) == (size_t)shot->w;
+			for (int x = 0; x < shot->w; x++) {
+				row[x] |= 0xff000000; // la pantalla no tiene transparencia, y ese byte trae cualquier cosa
+			}
+		}
+		cairo_surface_mark_dirty(s);
+		if (!ok) {
+			cairo_surface_destroy(s);
+			break;
+		}
+		shot->buffer = buffer_from(s);
+		curtain.nshots += shot->buffer != NULL;
+	}
+	fclose(f);
+}
+
+void bc_curtain_init(void) {
+	const char *what = getenv("BC_TELON");
+	if (!what || !*what) {
+		return;
+	}
+	begin(); // el telón se mueve antes de que haya ninguna ventana
+	curtain.tree = wlr_scene_tree_create(root->layer_tree);
+	if (!curtain.tree) {
+		return;
+	}
+	read_shots(what);
+	curtain.fade = (struct bc_anim){ .v = 1, .to = 1 };
+	// Sin fondo (falta swaybg, o tarda demasiado) se levanta igual
+	curtain.late = wl_event_loop_add_timer(server.wl_event_loop, curtain_late, NULL);
+	wl_event_source_timer_update(curtain.late, 10000);
+	curtain.until = now_ms() + 10000;
+}
+
+static struct cover *cover_for(struct wlr_output *output) {
+	struct cover *c = curtain.covers;
+	for (int i = 0; i < curtain.ncovers; i++, c++) {
+		if (strcmp(c->name, output->name) == 0) {
+			return c;
+		}
+	}
+	if (curtain.ncovers == 8) {
+		return NULL;
+	}
+	*c = (struct cover){ 0 };
+	snprintf(c->name, sizeof(c->name), "%s", output->name);
+	for (int i = 0; i < curtain.nshots; i++) {
+		// Con una sola pantalla, la suya aunque cambie de nombre (de un controlador a otro pasa)
+		if (strcmp(curtain.shots[i].name, output->name) == 0 || (curtain.nshots == 1 && root->outputs->length < 2)) {
+			c->image = new_buffer(curtain.tree);
+			if (c->image) {
+				wlr_scene_buffer_set_buffer(c->image, curtain.shots[i].buffer);
+			}
+			break;
+		}
+	}
+	if (!c->image) {
+		c->black = wlr_scene_rect_create(curtain.tree, 0, 0, (const float[]){ 0, 0, 0, 1 });
+	}
+	curtain.ncovers++;
+	return c;
+}
+
+static void cover_place(struct cover *c, int x, int y, int w, int h) {
+	if (c->black) {
+		wlr_scene_rect_set_size(c->black, w, h);
+		wlr_scene_node_set_position(&c->black->node, x, y);
+	} else if (c->image && c->image->buffer && w > 0 && h > 0) {
+		// Si la pantalla tiene ahora otras proporciones, la llena sin deformarse, como el fondo
+		const double bw = c->image->buffer->width, bh = c->image->buffer->height, k = fmin(bw / w, bh / h);
+		struct wlr_fbox part = { .x = (bw - w * k) / 2, .y = (bh - h * k) / 2, .width = w * k, .height = h * k };
+		wlr_scene_buffer_set_source_box(c->image, &part);
+		wlr_scene_buffer_set_dest_size(c->image, w, h);
+		wlr_scene_node_set_position(&c->image->node, x, y);
+	}
+}
+
+static void cover_show(struct cover *c, bool on) {
+	if (c->image) {
+		wlr_scene_node_set_enabled(&c->image->node, on);
+	}
+	if (c->black) {
+		wlr_scene_node_set_enabled(&c->black->node, on);
+	}
+}
+
+void bc_curtain_frame(struct sway_output *output, const struct wlr_output_state *state) {
+	struct wlr_output *o = output->wlr_output;
+	struct cover *c = curtain.tree ? cover_for(o) : NULL;
+	if (!c) {
+		return;
+	}
+	int w = o->width, h = o->height;
+	if (state->committed & WLR_OUTPUT_STATE_MODE) {
+		const bool fixed = state->mode_type == WLR_OUTPUT_STATE_MODE_FIXED;
+		w = fixed ? state->mode->width : state->custom_mode.width;
+		h = fixed ? state->mode->height : state->custom_mode.height;
+	}
+	const float scale = state->committed & WLR_OUTPUT_STATE_SCALE ? state->scale : o->scale;
+	// Aún no se sabe dónde va cada pantalla (todas en 0,0): en esta, solo la suya
+	for (int i = 0; i < curtain.ncovers; i++) {
+		cover_show(&curtain.covers[i], &curtain.covers[i] == c);
+	}
+	cover_place(c, output->scene_output->x, output->scene_output->y, ceil(w / scale), ceil(h / scale));
+}
+
+void bc_curtain_arrange(void) {
+	for (int i = 0; curtain.tree && i < root->outputs->length; i++) {
+		struct sway_output *output = root->outputs->items[i];
+		struct cover *c = cover_for(output->wlr_output);
+		if (c) {
+			cover_place(c, output->lx, output->ly, output->width, output->height);
+			cover_show(c, true);
+		}
+	}
 }
 
 float bc_open(struct sway_container *con) {
@@ -1096,20 +1347,14 @@ void bc_workspace_leaves(struct sway_output *output, struct sway_workspace *next
 }
 
 bool bc_ghost_opacity(struct wlr_scene_tree *tree) {
-	return scene_descriptor_try_get(&tree->node, SWAY_SCENE_DESC_BC_GHOST) != NULL;
+	return tree == curtain.tree || scene_descriptor_try_get(&tree->node, SWAY_SCENE_DESC_BC_GHOST) != NULL;
 }
 
 // ---- Vida del contenedor ------------------------------------------------------------------------------------------
 
 void bc_container_init(struct sway_container *con) {
-	if (!moving.next) {
-		wl_list_init(&moving);
-		wl_list_init(&ghosts);
-		const char *r = getenv("BC_RADIO");
-		radius = r ? atoi(r) : 16;
-		const char *l = getenv("BC_LENTO");
-		slow = l ? fmaxf(1, atof(l)) : 1;
-	}
+	begin();
+
 	struct bc_deco *bc = &con->bc;
 	wl_list_init(&bc->link);
 	bc->pressed = -1;
@@ -1124,6 +1369,9 @@ void bc_container_finish(struct sway_container *con) {
 	if (con->bc.check) {
 		wl_event_source_remove(con->bc.check);
 		con->bc.check = NULL;
+	}
+	if (curtain.con == con) {
+		curtain.con = NULL;
 	}
 	if (hovered == con) {
 		hovered = NULL;

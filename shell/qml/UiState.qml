@@ -77,6 +77,7 @@ QtObject {
     // Popover del botón verde (macOS 27): { x, y } en pantalla; nulo si está cerrado
     property var tilePop: null
     property point contextPos: Qt.point(0, 0)
+    property real barDim: 0             // cuánto se oscurece la barra con el diálogo de apagar
     readonly property bool dockMenuOpen: contextItems.length > 0 || stackOpen
     property bool launcherOpen: false
     property string menu: ""          // "", "system" o "m<índice>" (menús de la barra)

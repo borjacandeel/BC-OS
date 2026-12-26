@@ -61,6 +61,7 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
 - **Ajustes del Sistema** como macOS 27: General con subpáginas, Almacenamiento, Accesibilidad, Barra de menús, Aspecto, Escritorio y Dock, Pantallas…
 - **«Novedades»** tras cada actualización y confeti al completar el último recordatorio.
 - **Bloqueo e inicio de sesión** estilo Golden Gate, con tu fondo nítido y tu foto (Ajustes ▸ Usuarios).
+- **Sin pantallas en negro**: tu fondo sigue puesto al entrar, al cerrar sesión, al reiniciar y al apagar. Antes de irse, las apps se cierran en orden y preguntan si hay algo sin guardar.
 - **Discos USB, tarjetas y CD** en el escritorio y en Archivos, con expulsar; **Vista rápida** con Espacio, como la de macOS.
 - **Música** con carátulas, vista «Reproduciendo» y letra que avanza con la canción.
 - **La IP a un clic** en Ethernet o Wi-Fi (barra de menús, Centro de control y Ajustes ▸ Red).

@@ -1,0 +1,10 @@
+[Unit]
+Description=BC OS: la imagen se queda en pantalla al pasar del login al escritorio y al revés
+
+[Socket]
+TriggerLimitIntervalSec=0
+ListenSequentialPacket=/run/bc-telon.sock
+SocketMode=0666
+
+[Install]
+WantedBy=sockets.target

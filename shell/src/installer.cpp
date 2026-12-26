@@ -177,4 +177,4 @@ void Installer::cleanupSecrets() {
 
 bool Installer::uefi() const { return QFileInfo::exists("/sys/firmware/efi"); }
 
-void Installer::reboot() { QProcess::startDetached("systemctl", {"reboot"}); }
+void Installer::reboot() { QProcess::startDetached("sh", {"-c", "bc-ctl leave reboot || systemctl reboot"}); }     // fundiendo a negro, si hay panel

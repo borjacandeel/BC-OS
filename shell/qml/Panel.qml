@@ -299,10 +299,77 @@ LayerWindow {
         Quick.capture("close-" + w.id, Sway.geom(closePending.rect))
     }
     // «Ocultar» (⌘H): todas las ventanas de la app de delante; «Ocultar otros» (⌥⌘H): las de las demás
-    function hideApp(others) {
-        const app = Sway.focusedAppId
+    function hideApp(others, which) {
+        const app = which || Sway.focusedAppId
         if (app === "") return
         for (const w of Sway.windows) if (!w.minimized && ((w.dialog ? w.owner : w.appId) === app) !== others) Sway.hideWindow(w.id)
+    }
+    // Cerrar sesión, reiniciar y apagar, como en macOS: primero se cierran las apps (la que tenga algo sin guardar pregunta, y
+    // entonces no se sigue), después se va todo menos el fondo y solo entonces se hace. El fondo sigue en pantalla (bc-telon)
+    // hasta el inicio de sesión o hasta que se apaga el equipo: nunca en negro
+    property string leaving: ""
+    property real curtain: 0
+    property var stayed: ({ action: "", at: 0 })
+    property var asked: []            // diálogos que ya estaban abiertos antes de pedirlo
+    function leave(a) {
+        if (a === "suspend") { Power.suspend(); return }
+        if (leaving !== "" && !leaveT.running) return                             // ya se está fundiendo
+        const again = leaveT.running || (stayed.action === a && Date.now() - stayed.at < 60000)      // pedido otra vez: ya no se espera a nadie
+        leaving = a; leaveT.stop()
+        if (again || Sway.windows.length === 0) { curtainIn.start(); return }
+        asked = Sway.windows.filter(w => w.dialog).map(w => w.id); leaveT.n = 0; leaveT.start()
+        for (const w of Sway.windows) if (!w.dialog) Sway.closeWindow(w.id)
+    }
+    // «go»: no queda nada abierto. «wait»: una app pregunta algo (un diálogo nuevo) y se espera a la respuesta. «stay»: se ha
+    // cancelado (el diálogo se fue y su ventana sigue), o una app no se cierra en 10 s
+    function leaveStep(l, before, n) {
+        return l.length === 0 ? "go" : l.some(w => w.dialog && before.indexOf(w.id) < 0) ? "wait" : n >= 100 ? "stay" : ""
+    }
+    function stay() {
+        const w = Sway.windows[0], id = w.dialog ? w.owner : w.appId, a = leaving
+        stayed = { action: a, at: Date.now() }; leaving = ""
+        if (w.minimized) Sway.showWindow(w.id); else Sway.focusWindow(w.id)
+        Notifications.push("BC OS", a === "logout" ? qsTr("No se ha cerrado la sesión") : a === "reboot" ? qsTr("No se ha reiniciado") : qsTr("No se ha apagado"),
+                           qsTr("%1 sigue abierta. Vuelve a pedirlo para seguir de todas formas.").arg(Apps.infoFor(id).name || AppMenus.nameFor(id)), "", 9000)
+    }
+    Timer { id: leaveT; property int n: 0; interval: 100; repeat: true
+            onTriggered: { const s = root.leaveStep(Sway.windows, root.asked, ++n); if (s === "") return; if (s === "wait") { n = Math.max(n, 90); return }
+                           stop(); if (s === "go") curtainIn.start(); else root.stay() } }
+    SequentialAnimation {
+        id: curtainIn
+        PauseAnimation { duration: Theme.d(80) }
+        NumberAnimation { target: root; property: "curtain"; to: 1; duration: Theme.d(460); easing.type: Easing.InOutQuad }
+        PauseAnimation { duration: 60 }          // que el último fotograma llegue a la pantalla: es el que se queda
+        ScriptAction { script: { curtainBack.restart(); Power.leave(root.leaving, root.wallNow) } }
+    }
+    // Si al final no se apaga (el sistema no ha dejado), el escritorio vuelve
+    Timer { id: curtainBack; interval: 15000; onTriggered: { root.leaving = ""; curtainOut.start() } }
+    NumberAnimation { id: curtainOut; target: root; property: "curtain"; to: 0; duration: Theme.d(460); easing.type: Easing.InOutQuad }
+    Instantiator {
+        model: root.curtain > 0 || curtainIn.running ? 1 + UiState.otherScreens.length : 0
+        delegate: LayerWindow {
+            required property int index
+            screen: index > 0 ? UiState.otherScreens[index - 1] : UiState.scr
+            layer: "overlay"; edges: ["top", "bottom", "left", "right"]; scope: "bc-telon"; keyboard: "exclusive"
+            width: scrW; height: scrH
+            Item {
+                anchors.fill: parent; opacity: root.curtain
+                Wallpaper { anchors.fill: parent; source: "file://" + root.wallNow }
+                Text {
+                    visible: root.leaving === "reboot" || root.leaving === "poweroff"
+                    anchors.horizontalCenter: parent.horizontalCenter; y: Math.round(parent.height * 0.86)
+                    text: root.leaving === "reboot" ? qsTr("Reiniciando…") : qsTr("Apagando…")
+                    color: Qt.rgba(1, 1, 1, 0.9); font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.Medium
+                }
+            }
+            MouseArea { anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.BlankCursor; acceptedButtons: Qt.AllButtons }
+        }
+    }
+    // «Salir» en el Dock: se cierran todas sus ventanas; la de delante, con su animación
+    function quitApp(app) {
+        const l = Sway.windows.filter(w => w.appId === app && !w.dialog), top = l.find(w => w.id === Sway.focusedId) || l.find(w => !w.minimized)
+        for (const w of l) if (w !== top) Sway.closeWindow(w.id)
+        if (top) closeAnimated(top.id)
     }
     function restoreGenie(id) {
         const shot = genieShots[id]
@@ -454,6 +521,7 @@ LayerWindow {
             else if (name === "restore") { const m = Sway.windows.filter(w => w.minimized && !w.hidden); if (m.length) root.restoreGenie(m[m.length - 1].id) }
             else if (name === "zoom") root.zoomWindow(Sway.focusedId)
             else if (name === "close") root.closeAnimated(Sway.focusedId)
+            else if (name.indexOf("leave:") === 0) root.leave(name.slice(6))
             else if (name.indexOf("green:") === 0) root.greenOrder(name.slice(6))
             else if (name === "forcequit") UiState.run("bc:forcequit")
             else if (name === "emoji") UiState.run("bc:emoji")
@@ -562,6 +630,8 @@ LayerWindow {
                 else if (arg === "trash:open") root.launch("papelera", qsTr("Papelera"))
                 else if (arg === "trash:empty") { if (Files.emptyTrash()) Sounds.play("trash") }
                 else if (arg === "hide") root.hideApp(false)
+                else if (arg.indexOf("hideApp:") === 0) root.hideApp(false, arg.substring(8))
+                else if (arg.indexOf("quitApp:") === 0) root.quitApp(arg.substring(8))
                 else if (arg === "hideOthers") root.hideApp(true)
                 else if (arg === "showAll") { for (const w of Sway.windows) if (w.hidden) Sway.showWindow(w.id) }
                 else if (arg === "zoom") root.zoomWindow(Sway.focusedId)
@@ -648,10 +718,10 @@ LayerWindow {
         id: newsWin
         layer: "overlay"; edges: ["top", "bottom", "left", "right"]; scope: "bc-novedades"; keyboard: "exclusive"
         width: UiState.sw; height: UiState.sh
-        shown: (root.newsOpen || newsOut.running) && !UiState.locked && !UiState.splashing && UiState.arrive === 1 && !UiState.welcomeOpen
+        shown: newsOut.up && !UiState.locked && !UiState.splashing && UiState.arrive === 1 && !UiState.welcomeOpen
         Loader { anchors.fill: parent; active: newsWin.shown; focus: true; source: "WhatsNew.qml"
-                 onLoaded: { item.focus = true; item.open = Qt.binding(() => root.newsOpen); item.closeRequested.connect(() => { Settings.seenVersion = Quick.systemVersion(); newsOut.restart(); root.newsOpen = false }) } }
-        Timer { id: newsOut; interval: Math.max(1, Theme.tBase) }
+                 onLoaded: { item.focus = true; item.open = Qt.binding(() => root.newsOpen); item.closeRequested.connect(() => { Settings.seenVersion = Quick.systemVersion(); root.newsOpen = false }) } }
+        Linger { id: newsOut; on: root.newsOpen; interval: Math.max(1, Theme.tBase) }
     }
     // Asistente: conversación y avisos (viven con el panel) y resplandor alrededor de la pantalla mientras está abierto
     // Avisos de los eventos, los recordatorios y las cuentas de internet (los calcula el motor; aquí solo se enseñan)
@@ -877,11 +947,14 @@ LayerWindow {
 
     // Barra superior
     LayerWindow {
+        id: barWin
         layer: "top"; edges: ["top", "left", "right"]; exclusive: UiState.barH; scope: "bc-topbar"
         width: UiState.sw; height: UiState.barH
-        shown: !UiState.splashing && !UiState.win && !root.covered
-        Loader { id: bar; anchors.fill: parent; source: UiState.classic ? "TopBar.qml" : "MenuBar.qml"
+        // Con la pantalla bloqueada se queda (sin dibujar nada): si se quitara, el sitio útil cambiaría y las ventanas se moverían
+        shown: !UiState.splashing && !UiState.win
+        Loader { id: bar; anchors.fill: parent; visible: !root.covered; source: UiState.classic ? "TopBar.qml" : "MenuBar.qml"
                  transform: Translate { y: -UiState.barH * (1 - UiState.arrive) } }
+        Rectangle { anchors.fill: parent; color: Theme.scrim; opacity: UiState.barDim; visible: opacity > 0 }      // «Reiniciar…» oscurece la pantalla entera, también la barra
     }
 
     // Pantallas adicionales (conexión en caliente): barra de menús y Dock propios en cada monitor
@@ -896,8 +969,8 @@ LayerWindow {
                 screen: modelData
                 layer: "top"; edges: ["top", "left", "right"]; exclusive: UiState.barH; scope: "bc-topbar"
                 width: modelData.width; height: UiState.barH
-                shown: !UiState.splashing && !root.covered
-                MenuBar { anchors.fill: parent; transform: Translate { y: -UiState.barH * (1 - UiState.arrive) } }
+                shown: !UiState.splashing
+                MenuBar { anchors.fill: parent; visible: !root.covered; transform: Translate { y: -UiState.barH * (1 - UiState.arrive) } }
             }
             property LayerWindow snap2: LayerWindow {
                 screen: modelData
@@ -920,8 +993,8 @@ LayerWindow {
                 exclusive: Settings.dockAutohide ? 0 : Math.round(dk2.plateH + Theme.px(Theme.dockBottom) + Theme.px(4))
                 width: modelData.width; height: Math.round(dk2.plateH + dk2.maxIcon - dk2.bs + Theme.px(60))
                 inputRect: dk2.inputRect
-                shown: !UiState.splashing && !root.covered && dk2.opacity > 0
-                DockGG { id: dk2; anchors.fill: parent; opacity: UiState.missionOpen ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                shown: !UiState.splashing && dk2.opacity > 0
+                DockGG { id: dk2; anchors.fill: parent; visible: !root.covered && opacity > 0; opacity: UiState.missionOpen ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
                          transform: Translate { y: d2.height * (1 - UiState.arrive) }
                          onLaunch: (k, n) => root.launch(k, n)
                          onLaunchDesktop: (id, n) => { if (!Apps.launch(id)) Notifications.push("BC OS", n, qsTr("No se pudo abrir la aplicación"), "", 4000) } }
@@ -933,9 +1006,9 @@ LayerWindow {
     LayerWindow {
         layer: "top"; edges: ["bottom", "left", "right"]; exclusive: UiState.taskH; scope: "bc-taskbar"
         width: UiState.sw; height: UiState.taskH
-        shown: UiState.win && !UiState.splashing && !root.covered
+        shown: UiState.win && !UiState.splashing
         Loader {
-            anchors.fill: parent; active: UiState.win; source: "Taskbar.qml"
+            anchors.fill: parent; visible: !root.covered; active: UiState.win; source: "Taskbar.qml"
             onLoaded: { item.running = Qt.binding(() => root.runningKinds()); item.launched.connect((k, n) => { if (k !== "lanzador") UiState.closePopups(); root.launch(k, n) }) }
         }
     }
@@ -966,10 +1039,9 @@ LayerWindow {
         layer: "top"; edges: ["left", "top", "bottom"]; scope: "bc-stage"
         width: Theme.px(190); height: UiState.sh - UiState.topInset
         exclusive: UiState.stageManager ? Theme.px(176) : 0
-        shown: Sway.hyprland && !UiState.classic && !root.covered && !UiState.splashing && (UiState.stageManager || stageHold.running)
-        Timer { id: stageHold; interval: Math.max(1, Theme.tSlow) }
-        Connections { target: UiState; function onStageManagerChanged() { if (!UiState.stageManager) stageHold.restart() } }
-        StageStrip { anchors.fill: parent }
+        shown: Sway.hyprland && !UiState.classic && !UiState.splashing && stageHold.up
+        Linger { id: stageHold; on: UiState.stageManager; interval: Math.max(1, Theme.tSlow) }
+        StageStrip { anchors.fill: parent; visible: !root.covered }
     }
     // Posición (Ajustes ▸ Escritorio y Dock): abajo, o a un lado con el Dock girado ±90° (iconos derechos)
     LayerWindow {
@@ -989,9 +1061,10 @@ LayerWindow {
             const m = dockGG.mapToItem(dockWin.contentItem, r.x, r.y, r.width, r.height)
             return Qt.rect(Math.floor(m.x), Math.floor(m.y), Math.ceil(m.width), Math.ceil(m.height))
         }
-        shown: !UiState.classic && !UiState.splashing && !root.covered && !UiState.win && dockGG.opacity > 0
+        shown: !UiState.classic && !UiState.splashing && !UiState.win && dockGG.opacity > 0
         DockGG {
             id: dockGG
+            visible: !root.covered && opacity > 0
             opacity: UiState.missionOpen ? 0 : 1       // Mission Control lo aparta: se apaga y vuelve, sin saltar
             Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
             turn: dockWin.pos === "left" ? 90 : dockWin.pos === "right" ? -90 : 0
@@ -1161,9 +1234,8 @@ LayerWindow {
         // Mientras se desvanece no coge el puntero (un clic justo después de cerrar un menú se perdía)
         inputRect: !UiState.popupOpen ? Qt.rect(0, 0, 1, 1) : UiState.tilePop && UiState.tilePop.near ? root.tileRect : Qt.rect(0, 0, 0, 0)
         // Al cerrar, la capa sigue visible un momento para que menús, Spotlight y paneles se desvanezcan
-        shown: UiState.popupOpen || popHold.running
-        Timer { id: popHold; interval: Theme.reduced ? 1 : Math.max(1, Theme.tSlow) }   // lo que dura el fundido de salida (sigue la escala de animación)
-        Connections { target: UiState; function onPopupOpenChanged() { if (UiState.popupOpen) popHold.stop(); else popHold.restart() } }
+        shown: popHold.up
+        Linger { id: popHold; on: UiState.popupOpen; interval: Theme.reduced ? 1 : Math.max(1, Theme.tSlow) }   // lo que dura el fundido de salida (sigue la escala de animación)
         Loader {
             id: popLoader; focus: true        // es un ámbito de foco: sin esto Esc no llegaba a cerrar nada
             anchors.fill: parent
@@ -1615,14 +1687,12 @@ LayerWindow {
                 Lazy { id: lzEmoji; open: UiState.emojiOpen; anchors.fill: parent; source: "EmojiPicker.qml"; onLoaded: item.on = Qt.binding(() => lzEmoji.on) }
                 Lazy {
                     id: lzPower; open: UiState.powerAction !== ""; anchors.fill: parent; source: "PowerDialog.qml"
+                    Binding { target: UiState; property: "barDim"; value: lzPower.item ? lzPower.item.opacity : 0 }
                     onLoaded: {
                         item.cancelled.connect(() => UiState.powerAction = "")
                         item.confirmed.connect((a) => {
                             UiState.powerAction = ""
-                            if (a === "poweroff") Power.poweroff()
-                            else if (a === "reboot") Power.reboot()
-                            else if (a === "suspend") Power.suspend()
-                            else if (a === "logout") Power.logout()
+                            root.leave(a)
                         })
                         const d = item; Qt.callLater(() => { if (UiState.powerAction !== "") d.open(UiState.powerAction) })
                     }

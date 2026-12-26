@@ -104,6 +104,56 @@ index c2c12ee..eced820 100644
  	{ "border", cmd_border },
  	{ "create_output", cmd_create_output },
  	{ "exit", cmd_exit },
+diff --git a/sway/config/output.c b/sway/config/output.c
+index 6d6afdc..975862b 100644
+--- a/sway/config/output.c
++++ b/sway/config/output.c
+@@ -12,6 +12,7 @@
+ #include <wlr/types/wlr_output.h>
+ #include <wlr/types/wlr_output_swapchain_manager.h>
+ #include <xf86drm.h>
++#include "sway/bc.h"
+ #include "sway/config.h"
+ #include "sway/desktop/transaction.h"
+ #include "sway/input/cursor.h"
+@@ -1056,6 +1057,7 @@ static bool apply_resolved_output_configs(struct matched_output_config *configs,
+ 		};
+ 		struct wlr_scene_output *scene_output = cfg->output->scene_output;
+ 		struct wlr_output_state *state = &backend_state->base;
++		bc_curtain_frame(cfg->output, state);
+ 		if (!wlr_scene_output_build_state(scene_output, state, &opts)) {
+ 			sway_log(SWAY_ERROR, "Building output state for '%s' failed",
+ 				backend_state->output->name);
+@@ -1091,6 +1093,7 @@ static bool apply_resolved_output_configs(struct matched_output_config *configs,
+ 	}
+ 
+ 	arrange_root();
++	bc_curtain_arrange();
+ 	arrange_locks();
+ 	update_output_manager_config(&server);
+ 	transaction_commit_dirty();
+diff --git a/sway/desktop/layer_shell.c b/sway/desktop/layer_shell.c
+index c8f4859..68c8848 100644
+--- a/sway/desktop/layer_shell.c
++++ b/sway/desktop/layer_shell.c
+@@ -9,6 +9,7 @@
+ #include <wlr/types/wlr_subcompositor.h>
+ #include <wlr/types/wlr_xdg_shell.h>
+ #include "log.h"
++#include "sway/bc.h"
+ #include "sway/scene_descriptor.h"
+ #include "sway/desktop/transaction.h"
+ #include "sway/input/cursor.h"
+@@ -282,6 +283,9 @@ static void handle_map(struct wl_listener *listener, void *data) {
+ 
+ 	struct wlr_layer_surface_v1 *layer_surface =
+ 				surface->scene->layer_surface;
++	if (layer_surface->current.layer == ZWLR_LAYER_SHELL_V1_LAYER_BACKGROUND) {
++		bc_curtain_lift();
++	}
+ 
+ 	// focus on new surface
+ 	if (layer_surface->current.keyboard_interactive &&
 diff --git a/sway/desktop/output.c b/sway/desktop/output.c
 index 12dc9cc..82f640f 100644
 --- a/sway/desktop/output.c
@@ -198,6 +248,36 @@ index 7217e13..04d92b4 100644
  }
  
  static void handle_set_title(struct wl_listener *listener, void *data) {
+diff --git a/sway/input/cursor.c b/sway/input/cursor.c
+index fc0f11f..692f9cb 100644
+--- a/sway/input/cursor.c
++++ b/sway/input/cursor.c
+@@ -18,6 +18,7 @@
+ #include "config.h"
+ #include "log.h"
+ #include "util.h"
++#include "sway/bc.h"
+ #include "sway/commands.h"
+ #include "sway/input/cursor.h"
+ #include "sway/input/keyboard.h"
+@@ -988,7 +989,7 @@ void cursor_set_image(struct sway_cursor *cursor, const char *image,
+ 	cursor->hotspot_x = cursor->hotspot_y = 0;
+ 	cursor->image_client = client;
+ 
+-	if (cursor->hidden) {
++	if (cursor->hidden || bc_curtain_up()) {
+ 		return;
+ 	}
+ 
+@@ -1012,7 +1013,7 @@ void cursor_set_image_surface(struct sway_cursor *cursor,
+ 	cursor->hotspot_y = hotspot_y;
+ 	cursor->image_client = client;
+ 
+-	if (cursor->hidden) {
++	if (cursor->hidden || bc_curtain_up()) {
+ 		return;
+ 	}
+ 
 diff --git a/sway/input/keyboard.c b/sway/input/keyboard.c
 index d182373..d7cbe8f 100644
 --- a/sway/input/keyboard.c
@@ -378,7 +458,7 @@ index cb03a4d..94474bf 100644
  	'config.c',
  	'criteria.c',
 diff --git a/sway/server.c b/sway/server.c
-index 8fe79c0..0fd8276 100644
+index 8fe79c0..27bab62 100644
 --- a/sway/server.c
 +++ b/sway/server.c
 @@ -56,6 +56,7 @@
@@ -389,14 +469,48 @@ index 8fe79c0..0fd8276 100644
  #include "sway/config.h"
  #include "sway/desktop/idle_inhibit_v1.h"
  #include "sway/input/input-manager.h"
-@@ -307,6 +308,7 @@ bool server_init(struct sway_server *server) {
+@@ -307,6 +308,8 @@ bool server_init(struct sway_server *server) {
  		return false;
  	}
  
++	bc_curtain_init();
 +	bc_menu_init(server->wl_display);
  	server->compositor = wlr_compositor_create(server->wl_display, 6,
  		server->renderer);
  	if (!server->compositor) {
+diff --git a/sway/tree/arrange.c b/sway/tree/arrange.c
+index faf54d0..c4a27fe 100644
+--- a/sway/tree/arrange.c
++++ b/sway/tree/arrange.c
+@@ -4,6 +4,7 @@
+ #include <string.h>
+ #include <wlr/types/wlr_output.h>
+ #include <wlr/types/wlr_output_layout.h>
++#include "sway/bc.h"
+ #include "sway/tree/arrange.h"
+ #include "sway/tree/container.h"
+ #include "sway/output.h"
+@@ -288,7 +289,19 @@ void arrange_workspace(struct sway_workspace *workspace) {
+ 	// Adjust any floating containers
+ 	double diff_x = workspace->x - prev_x;
+ 	double diff_y = workspace->y - prev_y;
+-	if (!first_arrange && (diff_x != 0 || diff_y != 0)) {
++	// BC: si solo cambia el sitio útil (la barra o el Dock salen, se van o cambian de tamaño), las ventanas se quedan
++	// donde están, como en macOS; a lo sumo bajan lo justo para no quedar debajo de la barra
++	struct wlr_box bc_out;
++	output_get_box(output, &bc_out);
++	bool bc_same = prev_box.width > 0 && wlr_box_contains_box(&bc_out, &prev_box);
++	for (int i = 0; !first_arrange && bc_same && diff_y != 0 && i < workspace->floating->length; ++i) {
++		struct sway_container *floater = workspace->floating->items[i];
++		double y = bc_below_bar(floater, workspace->x + workspace->width / 2, workspace->y + workspace->height / 2, floater->pending.y);
++		if (y != floater->pending.y) {
++			container_floating_translate(floater, 0, y - floater->pending.y);
++		}
++	}
++	if (!first_arrange && !bc_same && (diff_x != 0 || diff_y != 0)) {
+ 		for (int i = 0; i < workspace->floating->length; ++i) {
+ 			struct sway_container *floater = workspace->floating->items[i];
+ 			struct wlr_box workspace_box;
 diff --git a/sway/tree/container.c b/sway/tree/container.c
 index 6880841..25d9451 100644
 --- a/sway/tree/container.c

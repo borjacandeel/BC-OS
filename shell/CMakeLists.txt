@@ -17,7 +17,7 @@ if(BC_LTO AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     add_compile_options(-flto=auto)
     add_link_options(-flto=auto)
 endif()
-add_library(bccommon STATIC src/appconfig.h src/appconfig.cpp src/appsettings.h src/appsettings.cpp src/powercontrol.h src/powercontrol.cpp
+add_library(bccommon STATIC src/appconfig.h src/appconfig.cpp src/appsettings.h src/appsettings.cpp src/powercontrol.h src/powercontrol.cpp src/telon.h src/telon.cpp
     src/userlist.h src/userlist.cpp)
 target_link_libraries(bccommon PUBLIC Qt6::Core Qt6::Gui)
 
@@ -33,7 +33,7 @@ qt_add_executable(bc-shell src/main.cpp src/photos.h src/photos.cpp src/photoedi
     src/swaycontrol.h src/swaycontrol.cpp src/sessionlist.h src/sessionlist.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/updatechecker.h src/updatechecker.cpp src/layerhelper.h src/layerhelper.cpp src/applink.h src/applink.cpp src/shellcontrol.h src/shellcontrol.cpp src/globalmenu.h src/globalmenu.cpp src/imagelab.h src/imagelab.cpp src/photos.h src/photos.cpp src/photoedit.h src/photoedit.cpp src/tinynet.h src/tinynet.cpp src/polkitagent.h src/polkitagent.cpp src/fingerprints.h src/fingerprints.cpp src/nearbyshare.h src/nearbyshare.cpp src/audiotags.h src/audiotags.cpp src/coverprovider.h src/coverprovider.cpp src/glassprovider.h src/glassprovider.cpp src/genieitem.h src/minimonth.h src/genieitem.cpp src/geniemesh.h src/geniemesh.cpp src/fileindex.h src/fileindex.cpp src/desktopdata.h src/desktopdata.cpp src/agenda.h src/agenda.cpp src/accounts.h src/accounts.cpp src/ical.h src/ical.cpp src/icalmap.cpp src/installer.h src/installer.cpp src/portal.h src/portal.cpp src/weather.h src/weather.cpp)
 
 set(BC_QML_FILES
-    qml/Panel.qml qml/Taskbar.qml qml/StartMenu.qml qml/Widgets.qml qml/Welcome.qml qml/SlideIn.qml qml/WindowChrome.qml qml/Osd.qml qml/ClipboardPopup.qml qml/LayerWindow.qml qml/UiState.qml qml/AppMenus.qml qml/MenuPopup.qml qml/OverlayScroll.qml qml/ForceQuit.qml qml/AboutApp.qml qml/EmojiPicker.qml qml/Lazy.qml qml/ScreenshotPanel.qml qml/FilesApp.qml
+    qml/Panel.qml qml/Taskbar.qml qml/StartMenu.qml qml/Widgets.qml qml/Welcome.qml qml/SlideIn.qml qml/WindowChrome.qml qml/Osd.qml qml/ClipboardPopup.qml qml/LayerWindow.qml qml/UiState.qml qml/AppMenus.qml qml/MenuPopup.qml qml/OverlayScroll.qml qml/ForceQuit.qml qml/AboutApp.qml qml/EmojiPicker.qml qml/Lazy.qml qml/Linger.qml qml/ScreenshotPanel.qml qml/FilesApp.qml
     qml/Theme.qml qml/Icons.qml qml/IconCache.qml qml/Icon.qml qml/Wallpaper.qml
     qml/TopBar.qml qml/Dock.qml qml/AppIcon.qml
     qml/FileGlyph.qml qml/EjectGlyph.qml qml/EdgeFade.qml qml/QuickLookCard.qml qml/ControlCenter.qml qml/NotificationCard.qml qml/SwipeAway.qml qml/LongText.qml qml/NotifIcon.qml qml/NotifButtons.qml qml/Brand.qml
@@ -148,6 +148,17 @@ if(BC_EGL AND BC_GLES AND BC_EGL_H)
     target_link_libraries(bc-prueba-gpu PRIVATE ${BC_EGL} ${BC_GLES})
     install(TARGETS bc-prueba-gpu RUNTIME DESTINATION lib/bc)
 endif()
+# Mantiene la imagen en pantalla al pasar del login al escritorio y al revés
+find_library(BC_DRM drm)
+find_path(BC_DRM_H xf86drmMode.h)
+find_path(BC_DRM_K drm_fourcc.h PATH_SUFFIXES libdrm)
+if(BC_DRM AND BC_DRM_H AND BC_DRM_K)
+    enable_language(C)
+    add_executable(bc-telon telon/bc-telon.c)
+    target_include_directories(bc-telon PRIVATE ${BC_DRM_H} ${BC_DRM_K})
+    target_link_libraries(bc-telon PRIVATE ${BC_DRM})
+    install(TARGETS bc-telon RUNTIME DESTINATION lib/bc)
+endif()
 add_executable(bc-x11-area x11/area.cpp)   # sesión bspwm: hueco de la barra para los iconos del escritorio
 target_link_libraries(bc-x11-area PRIVATE ${CMAKE_DL_LIBS})
 install(TARGETS bc-x11-area RUNTIME DESTINATION lib/bc)
@@ -219,7 +230,7 @@ add_test(NAME qml_qt_nuevo COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/tests/qml
 set_tests_properties(carga_es carga_en movimiento_reducido PROPERTIES ENVIRONMENT "${BC_ENV}")
 
 qt_add_executable(tst_shell tests/tst_shell.cpp src/globalmenu.h src/globalmenu.cpp src/applink.h src/applink.cpp src/polkitagent.h src/polkitagent.cpp src/audiotags.h src/audiotags.cpp src/imagelab.h src/imagelab.cpp src/tinynet.h src/tinynet.cpp src/weather.h src/weather.cpp src/installer.h src/installer.cpp src/sessionlist.h src/sessionlist.cpp src/sysmonitor.h src/sysmonitor.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/updatechecker.h src/updatechecker.cpp src/launcher.h src/launcher.cpp src/espera.h src/espera.cpp src/filebrowser.h src/filebrowser.cpp
-    src/systemstatus.h src/systemstatus.cpp src/sysbus.h src/sysbus.cpp src/pulse.h src/pulse.cpp src/appindex.h src/appindex.cpp src/packagestore.h src/packagestore.cpp src/swaycontrol.h src/swaycontrol.cpp src/pointer.h src/pointer.cpp src/proc.h src/userlist.h src/userlist.cpp src/greetd.h src/greetd.cpp src/powercontrol.h src/powercontrol.cpp src/appsettings.h src/appsettings.cpp src/fileindex.h src/fileindex.cpp src/desktopdata.h src/desktopdata.cpp)
+    src/systemstatus.h src/systemstatus.cpp src/sysbus.h src/sysbus.cpp src/pulse.h src/pulse.cpp src/appindex.h src/appindex.cpp src/packagestore.h src/packagestore.cpp src/swaycontrol.h src/swaycontrol.cpp src/pointer.h src/pointer.cpp src/proc.h src/userlist.h src/userlist.cpp src/greetd.h src/greetd.cpp src/powercontrol.h src/powercontrol.cpp src/telon.h src/telon.cpp src/appsettings.h src/appsettings.cpp src/fileindex.h src/fileindex.cpp src/desktopdata.h src/desktopdata.cpp)
 target_link_libraries(tst_shell PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Network Qt6::DBus Qt6::Test)
 target_compile_definitions(tst_shell PRIVATE BC_SRC="${CMAKE_CURRENT_SOURCE_DIR}")
 add_test(NAME modelo_archivos_y_lanzador COMMAND tst_shell)
@@ -262,7 +273,7 @@ qt_add_executable(tst_bordes tests/tst_bordes.cpp src/roundview.h src/roundview.
 target_link_libraries(tst_bordes PRIVATE Qt6::Core Qt6::Gui Qt6::Quick Qt6::Test)
 target_compile_definitions(tst_bordes PRIVATE BC_SRC="${CMAKE_CURRENT_SOURCE_DIR}")
 add_test(NAME bordes_limpios COMMAND tst_bordes)
-qt_add_executable(tst_cristal tests/tst_cristal.cpp src/glassprovider.h src/glassprovider.cpp)
+qt_add_executable(tst_cristal tests/tst_cristal.cpp src/glassprovider.h src/glassprovider.cpp src/telon.h src/telon.cpp)
 target_link_libraries(tst_cristal PRIVATE bcrender Qt6::Core Qt6::Gui Qt6::Quick Qt6::Test)
 add_test(NAME cristal_columna COMMAND tst_cristal)
 qt_add_executable(tst_asistente tests/tst_asistente.cpp)
@@ -335,7 +346,7 @@ qt_add_executable(tst_portal tests/tst_portal.cpp src/portal.h src/portal.cpp)
 target_link_libraries(tst_portal PRIVATE Qt6::Core Qt6::DBus Qt6::Test)
 add_test(NAME portal_archivos COMMAND tst_portal)
 qt_add_executable(tst_mpris tests/tst_mpris.cpp src/mpris.h src/mpris.cpp src/applink.h src/applink.cpp src/polkitagent.h src/polkitagent.cpp src/audiotags.h src/audiotags.cpp src/imagelab.h src/imagelab.cpp src/tinynet.h src/tinynet.cpp src/weather.h src/weather.cpp src/installer.h src/installer.cpp src/sessionlist.h src/sessionlist.cpp src/sysmonitor.h src/sysmonitor.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/updatechecker.h src/updatechecker.cpp src/launcher.h src/launcher.cpp src/espera.h src/espera.cpp src/filebrowser.h src/filebrowser.cpp
-    src/systemstatus.h src/systemstatus.cpp src/sysbus.h src/sysbus.cpp src/pulse.h src/pulse.cpp src/appindex.h src/appindex.cpp src/packagestore.h src/packagestore.cpp src/swaycontrol.h src/swaycontrol.cpp src/pointer.h src/pointer.cpp src/proc.h src/userlist.h src/userlist.cpp src/greetd.h src/greetd.cpp src/powercontrol.h src/powercontrol.cpp src/appsettings.h src/appsettings.cpp src/fileindex.h src/fileindex.cpp src/desktopdata.h src/desktopdata.cpp)
+    src/systemstatus.h src/systemstatus.cpp src/sysbus.h src/sysbus.cpp src/pulse.h src/pulse.cpp src/appindex.h src/appindex.cpp src/packagestore.h src/packagestore.cpp src/swaycontrol.h src/swaycontrol.cpp src/pointer.h src/pointer.cpp src/proc.h src/userlist.h src/userlist.cpp src/greetd.h src/greetd.cpp src/powercontrol.h src/powercontrol.cpp src/telon.h src/telon.cpp src/appsettings.h src/appsettings.cpp src/fileindex.h src/fileindex.cpp src/desktopdata.h src/desktopdata.cpp)
 target_link_libraries(tst_mpris PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Network Qt6::DBus Qt6::Test)
 # Estado por avisos (red, Bluetooth, reproductores) contra servicios simulados en un bus privado
 qt_add_executable(tst_vivo tests/tst_vivo.cpp src/sysbus.h src/sysbus.cpp src/volumes.h src/volumes.cpp src/espera.h src/espera.cpp src/miniprovider.h src/miniprovider.cpp src/iconshape.cpp src/keychain.h src/keychain.cpp)

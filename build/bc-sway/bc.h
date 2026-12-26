@@ -66,8 +66,16 @@ struct bc_deco {
 };
 
 // Menús de las apps para la barra (org_kde_kwin_appmenu): dónde publica los suyos cada ventana. El panel lo lee en el árbol
+struct wlr_output_state;
 void bc_menu_init(struct wl_display *display);
 bool bc_menu_of(struct wlr_surface *surface, const char **service, const char **path);
+
+// Telón al arrancar (BC_TELON: imagen de lo que se veía, o «negro»): se levanta cuando ya hay fondo de pantalla o una ventana
+void bc_curtain_init(void);
+void bc_curtain_lift(void);
+bool bc_curtain_up(void); // mientras no se levanta tampoco se ve el puntero
+void bc_curtain_frame(struct sway_output *output, const struct wlr_output_state *state);
+void bc_curtain_arrange(void);
 
 void bc_container_init(struct sway_container *con);
 void bc_container_finish(struct sway_container *con);

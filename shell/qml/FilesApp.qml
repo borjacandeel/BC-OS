@@ -10,7 +10,9 @@ AppWindow {
     width: 980
     height: 560
     titlebarHeight: 52
-    title: qsTr("Archivos")
+    // La ventana se llama como su carpeta: así se distinguen en el menú del Dock, «Ventana» y Mission Control
+    title: folderName || qsTr("Archivos")
+    readonly property string folderName: searchAll ? qsTr("Buscando en Inicio") : recents ? qsTr("Recientes") : Files.inTrash ? qsTr("Papelera") : (Files.crumbs.length ? Files.crumbs[Files.crumbs.length - 1].name || qsTr("Inicio") : "")
     property int current: -1
     property string view: "icons"          // icons | list | columns | gallery
     property bool pathBar: true
@@ -453,7 +455,7 @@ AppWindow {
             Item {
                 anchors.verticalCenter: parent.verticalCenter; height: ttl.height; width: ttl.width + 8
                 TextFade { id: ttl; x: 8; align: Text.AlignLeft; elide: Text.ElideRight; height: implicitHeight
-                           text: win.searchAll ? qsTr("Buscando en Inicio") : win.recents ? qsTr("Recientes") : Files.inTrash ? qsTr("Papelera") : (Files.crumbs.length ? Files.crumbs[Files.crumbs.length - 1].name || qsTr("Inicio") : "")
+                           text: win.folderName
                            font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.Bold
                            width: Math.max(32, Math.min(implicitWidth, win.width - 2 * win.sh - win.sideW - 81 - 30 - (win.width > 700 ? 280 : 225) - (searchBox.wide ? searchBox.width - 36 : 0))) }
             }

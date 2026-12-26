@@ -439,6 +439,17 @@ el modo de una salida virtual).
 - **Pruebas:** `build/bc-sway/prueba.py` abre una ventana de verdad y mira los píxeles (barra, semáforo, esquinas, hueco al redimensionar, foco con un menú abierto) y le da órdenes al azar; si falla, el paquete no se publica. En el panel, `barra-teclas` de `abren.sh`; en la sesión, `sesion.sh`.
 - **Comprobado** sin aceleración (QEMU o el compositor sin pantalla): foot, Mousepad, Firefox, Chromium, Electron, Calculadora de GNOME y las cuatro de ArtCraft. **Sin comprobar:** gráfica real y ARM64.
 
+## Sin negro entre pantallas (2026-12-26)
+
+- **`bc-telon`** (`shell/telon`, C, libdrm; `bc-telon.socket`) sujeta lo que se ve mientras se cambia de compositor (arranque → login → escritorio → login) o se apaga. Al cerrarse un compositor, logind devuelve la consola a texto y el núcleo pone su pantalla negra por la fuerza; por eso se cambia antes a un terminal propio (el 13), como GDM, y desde ahí manda en la gráfica y vuelve a poner la misma memoria. Al llegar el siguiente, deja su terminal en modo gráfico y suelta.
+- **`sujeta`** (relevo; se suelta sola a los 25 s), **`queda`** (apagar o reiniciar; sin límite, y Plymouth no sale) y **`suelta`** (devuelve la ruta de la imagen). Solo le hacen caso root, el login y quien tiene la sesión delante. Con gráfica 3D la pantalla no se puede leer: el escritorio y el login le mandan su fondo a la medida (`src/telon`).
+- **Apagar:** primero se pide a logind, con un permiso de espera (`systemd-inhibit --mode=delay`), y luego se sujeta: con otro terminal delante la sesión deja de estar activa y ya no podría apagar.
+- **El sway de BC** empieza por esa imagen (`BC_TELON`) y la funde (420 ms) cuando hay fondo, o cuando la primera ventana ya tiene su medida; mientras, sin puntero. A los 10 s se quita de todas formas.
+- **El login** va en el sway de BC (`/etc/bc/sway/entrada`); `cage` queda para el tercer intento.
+- **Salir en orden:** el panel cierra las apps, espera a la que pregunte, funde a solo el fondo y entonces actúa. Si el sistema no apaga, el escritorio vuelve a los 15 s.
+- **`Linger`** (QML): «abierto, y lo que dure el fundido de salida». `abierto || temporizador.running` da falso un instante si Qt avisa antes al enlace que al temporizador: la ventana de los menús se destruía y se volvía a crear en cada cierre (solo con Qt 6.12), y a veces se quedaba sin teclado.
+- Medido en QEMU, imagen a imagen: entrar, cerrar sesión, reiniciar y apagar, sin negro. Pruebas: `prueba.py` (telón), `sesion.sh` (login), `salir` y `panel-seguido` en `abren.sh`. **Sin comprobar:** una gráfica real, Hyprland (al entrar se ve su color de fondo hasta que sale el fondo de pantalla) y varios monitores.
+
 ## Lo que se carga al abrir una app (2026-12-26)
 
 - **Medido** con `callgrind` y con el primer fotograma (dos núcleos, por software): casi la mitad del arranque era Qt preparando componentes que esa ventana no iba a enseñar. Ajustes traía sus 35 páginas; Archivos, la hoja de imprimir y la vista rápida; el panel, la bienvenida y el escritorio clásico.

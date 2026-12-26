@@ -11,6 +11,7 @@ case "$1" in
   osd)      [ -n "$2" ] || exit 2; m=ShowOsd; a="$2"; set -- s "$a" ;;
   style)    [ -n "$2" ] || { echo "uso: bc-ctl style <mac|win|minimal>" >&2; exit 2; }; m=SetStyle; a="$2"; set -- s "$a" ;;
   option)   [ -n "$3" ] || { echo "uso: bc-ctl option <clave> <valor>" >&2; exit 2; }; m=SetOption; k="$2"; v="$3"; set -- ss "$k" "$v" ;;
+  leave)    [ -n "$2" ] || exit 2; m=Action; a="leave:$2"; set -- s "$a" ;;   # sin preguntar: reboot, poweroff o logout
   power)    m=Power; a="$2"; set -- s "$a" ;;
   focus)    [ -n "$2" ] || exit 2; m=Action; a="focus:$2"; set -- s "$a" ;;   # trae delante la ventana de esa app
   # Botón verde de una ventana: «green 75,26» (el puntero se ha parado en él; su centro dentro de la ventana), «green menu 75,26»

@@ -266,6 +266,7 @@ static void barra_de_titulo(GObject *ajustes, GParamSpec *cual, gpointer d) {
     #define BOTON(x) "headerbar.titlebar button.titlebutton" x
     #define ENCIMA(x) "headerbar.titlebar.bc-encima button.titlebutton" x
     #define CIRCULO(c) " { background-color: " c "; }"
+    #define ACCION(x) "messagedialog .dialog-action-area button" x
     #define BARRAS(x) "headerbar.titlebar.default-decoration" x ", .mousepad > headerbar.titlebar" x
     char *css = g_strdup_printf(
         BARRAS("") " { min-height: 33px; padding: 0 6px; margin: 0; border: none; box-shadow: none; background: %s; color: %s; }"
@@ -282,9 +283,21 @@ static void barra_de_titulo(GObject *ajustes, GParamSpec *cual, gpointer d) {
         // El verde, con las dos flechas de «pantalla completa» y no con un cuadrado
         ENCIMA(".maximize") " image { opacity: 0; }"
         ENCIMA(".maximize") " { background-image: -gtk-icontheme(\"view-fullscreen-symbolic\"); background-size: 10px 10px; background-position: center; background-repeat: no-repeat; }"
-        BOTON(":active") " { opacity: 0.75; }",
+        BOTON(":active") " { opacity: 0.75; }"
+        // Los avisos («¿Quiere guardar los cambios?»), como en macOS: sin barra de título (el tema la dejaba encima del texto), botones
+        // en cápsula que se leen y el que pulsa Intro en azul. Esc los cierra
+        "messagedialog .titlebar { min-height: 10px; padding: 0; } messagedialog .titlebar .title { font-size: 0; }"
+        "messagedialog .titlebar button.titlebutton { opacity: 0; min-height: 0; min-width: 0; margin: 0; }"
+        ACCION("") " { min-height: 20px; padding: 5px 14px; border-radius: 15px; border: none; box-shadow: none; background-image: none; background-color: %s; color: %s; font-weight: 500; transition: background-color 120ms; }"
+        ACCION(":hover") " { background-color: %s; }"
+        ACCION(".default") ", " ACCION(".suggested-action") " { background-color: #0A84FF; color: #FFFFFF; }"
+        ACCION(".default:hover") ", " ACCION(".suggested-action:hover") " { background-color: #2B95FF; }"
+        ACCION(".destructive-action") " { background-color: %s; color: #FF453A; }"
+        ACCION(":active") " { background-color: %s; }",
         oscuro ? "#2C2C31" : "#ECECEE", oscuro ? "#ECECEE" : "#1D1D1F", oscuro ? "#1F1F23" : "#F6F6F7", oscuro ? "#7D7D83" : "#A1A1A6",
-        oscuro ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.18)");
+        oscuro ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.18)",
+        oscuro ? "rgba(255,255,255,0.13)" : "rgba(0,0,0,0.075)", oscuro ? "#ECECEE" : "#1D1D1F", oscuro ? "rgba(255,255,255,0.19)" : "rgba(0,0,0,0.12)",
+        oscuro ? "rgba(255,69,58,0.18)" : "rgba(255,59,48,0.12)", oscuro ? "rgba(255,255,255,0.26)" : "rgba(0,0,0,0.18)");
     if (!p) {
         p = gtk_css_provider_new();
         gtk_style_context_add_provider_for_screen(gdk_screen_get_default(), GTK_STYLE_PROVIDER(p), GTK_STYLE_PROVIDER_PRIORITY_USER - 1);

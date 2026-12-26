@@ -4326,6 +4326,10 @@
         <source>Conectando…</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>No disponible</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>DesktopIcons</name>
@@ -4809,6 +4813,14 @@
     </message>
     <message>
         <source>Contactos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cerrar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ventana nueva</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5862,6 +5874,14 @@
     </message>
     <message>
         <source>Haz clic para iniciar sesión en esta pantalla</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reiniciando…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apagando…</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -8436,6 +8456,30 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message>
         <source>Un %1 % menos que la anterior.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se ha cerrado la sesión</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se ha reiniciado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No se ha apagado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 sigue abierta. Vuelve a pedirlo para seguir de todas formas.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reiniciando…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apagando…</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

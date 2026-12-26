@@ -34,5 +34,16 @@ es "con el sway de BC" "$(entra bochs-drm connected 0)" "BC1 16"
 : > "$T/roto"; es "el sway de BC no arranca en este sistema (falta una biblioteca)" "$(entra bochs-drm connected 0)" "0 0 $P"; rm "$T/roto"
 : > "$T/bcmuere"; es "el sway de BC se cae: el de Arch" "$(entra bochs-drm connected 0)" "BC1 16|0 0 $P"; rm "$T/bcmuere"
 mkdir -p "$T/.config/bc"; echo no > "$T/.config/bc/esquinas"; es "sin esquinas redondas (Ajustes ▸ General)" "$(entra bochs-drm connected 0)" "BC1 0"; rm "$T/.config/bc/esquinas"
+# Antes de arrancar el compositor la pantalla está en negro: ahí no se pregunta por la gráfica si no hace falta, ni se reaplica el tema
+pon eglinfo 'echo eglinfo >> $T/lentos'; pon bc-appearance 'echo bc-appearance >> $T/lentos'; rm "$T/bin/sleep"
+rm -f "$T/lentos"; es "en negro no se espera a nada que no haga falta" "$(entra bochs-drm connected 0)$(cat "$T/lentos" 2>/dev/null)" "BC1 16"; pon sleep ':'
 PATH="$T/bin:$PATH" XDG_RUNTIME_DIR="$T/run" timeout 10 sh "$S" --panel; es "el panel, sin compositor, acaba" "$? $(wc -l < "$T/paneles")" "0 1"
+# La pantalla de inicio de sesión: empieza por lo que ya se veía (bc-telon) y, si el sway de BC falla dos veces, cage
+pon telon 'cat $T/deja 2>/dev/null'; pon gsway 'echo "BC $BC_TELON $2" >> $T/veces'; pon cage 'echo "cage" >> $T/veces'; pon nice ':'; pon ldd ':'; mkdir -p "$T/g"; : > "$T/card0"; : > "$T/entrada"; : > "$T/imagen"
+sed "s#/run/bc-greeter#$T/g#; s#/usr/lib/bc/bc-telon#$T/bin/telon#; s#/opt/bc-sway/bin/sway#$T/bin/gsway#g; s#/etc/bc/sway/entrada#$T/entrada#g; s#/dev/dri/card#$T/card#" "$(dirname "$S")/bc-greeter-session" > "$T/greeter"
+login() { rm -f "$T/veces"; env -i PATH="$T/bin:/usr/bin:/bin" T="$T" sh "$T/greeter" >/dev/null 2>&1; paste -sd'|' "$T/veces"; }
+echo "$T/imagen" > "$T/deja"; es "el login empieza por la imagen que había" "$(login)" "BC $T/imagen $T/entrada"
+rm "$T/deja"; es "el login sin imagen" "$(login)" "BC negro $T/entrada"; es "el login a la tercera, con cage" "$(login)" "cage"
+# El ayudante se usa varias veces seguidas (entrar, salir, entrar): systemd no puede darlo por roto
+es "bc-telon sin límite de arranques" "$(cat "$(dirname "$S")/../lib/systemd/system/"bc-telon.{service,socket} | grep -c "LimitIntervalSec=0")" 2
 exit $mal

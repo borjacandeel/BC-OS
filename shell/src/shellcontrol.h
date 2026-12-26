@@ -13,6 +13,7 @@ class ShellControl : public QObject {
 public:
     explicit ShellControl(QObject *parent = nullptr) : QObject(parent) {}
     bool start();
+    static void guardPowerKey();
     // Envía una acción a una app de BC (org.bcos.App.<nombre>.Invoke).
     // Con el proceso, a ESA ventana: con dos de Archivos abiertas, la orden iba siempre a la primera.
     Q_INVOKABLE static void holdFront(int pid) { FrontHeld::set(pid); }      // 0: ya no
@@ -47,6 +48,7 @@ public slots:
             emit actionRequested(name);
         // «green:75,26», «green:menu:75,26», «green:out», «green:off»: el puntero y el botón verde de la ventana de delante
         else if (static const QRegularExpression green("^green:(out|off|(menu:)?\\d{1,4},\\d{1,4})$"); green.match(name).hasMatch()) emit actionRequested(name);
+        else if (name == "leave:reboot" || name == "leave:poweroff" || name == "leave:logout") emit actionRequested(name);      // sin preguntar (el instalador, al acabar)
         else if (name.startsWith("focus:bc-")) emit focusRequested(name.section(':', 1, 1), name.section(':', 2, 2).toInt());   // traer una app: focus:<app_id>[:<proceso>]
     }
 signals:

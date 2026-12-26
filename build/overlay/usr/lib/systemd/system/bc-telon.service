@@ -1,0 +1,20 @@
+[Unit]
+Description=BC OS: sujeta la imagen de la pantalla durante el relevo
+DefaultDependencies=no
+StartLimitIntervalSec=0
+After=sysinit.target
+# Al apagar sigue vivo hasta el final, con el fondo en pantalla
+SurviveFinalKillSignal=yes
+
+[Service]
+ExecStart=/usr/lib/bc/bc-telon
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateNetwork=yes
+RuntimeDirectory=bc-telon
+RuntimeDirectoryPreserve=yes
+DevicePolicy=closed
+DeviceAllow=char-drm rw
+DeviceAllow=char-tty rw
+CapabilityBoundingSet=CAP_SYS_ADMIN CAP_SYS_NICE CAP_SYS_TTY_CONFIG CAP_DAC_OVERRIDE

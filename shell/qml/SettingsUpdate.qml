@@ -14,7 +14,7 @@ Column {
         // Tras actualizar: lo del arranque, controladores y servicios se aplica al reiniciar
         SettingsApp.Row2 { shown: Quick.rebootPending(); label: qsTr("Reinicia para terminar de aplicar la actualización"); value: ""
                SettingsApp.SmallBtn { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
-                          text: qsTr("Reiniciar"); onClicked: Launcher.run("systemctl", ["reboot"]) } }
+                          text: qsTr("Reiniciar"); onClicked: Launcher.run("bc-ctl", ["power", "reboot"]) } }
         SettingsApp.Row2 { label: upd.state === "buscando" ? qsTr("Buscando actualizaciones…")
                       : upd.state === "al-dia" ? qsTr("BC OS está al día")
                       : upd.state === "hay" ? qsTr("%1 actualizaciones disponibles").arg(upd.list.length)

@@ -5,10 +5,13 @@ import ctypes, json, os, random, shutil, socket, struct, subprocess, sys, tempfi
 
 SWAY = sys.argv[1]
 d = tempfile.mkdtemp(prefix="bc-sway-")
-env = dict(os.environ, XDG_RUNTIME_DIR=d, WLR_BACKENDS="headless", WLR_LIBINPUT_NO_DEVICES="1", WLR_RENDERER="pixman", LANG="C.UTF-8")
+env = dict(os.environ, XDG_RUNTIME_DIR=d, WLR_BACKENDS="headless", WLR_LIBINPUT_NO_DEVICES="1", WLR_RENDERER="pixman", LANG="C.UTF-8", BC_TELON=d + "/telon")
 for v in ("WAYLAND_DISPLAY", "SWAYSOCK", "DISPLAY"): env.pop(v, None)
 # En el paquete, la sombra está junto al ejecutable y no aún en /opt: sin ella no hay sombra ni filo que agarrar por fuera
 if os.path.exists(f := os.path.dirname(os.path.dirname(SWAY)) + "/share/sombra.png"): env.setdefault("BC_SHADOW", f)
+# Lo que deja en pantalla el inicio de sesión (la mitad de grande: se estira). La segunda, a medias: no pasa nada
+open(d + "/telon", "wb").write(b"BCTELON1" + struct.pack("<I32sII", 2, b"HEADLESS-1", 640, 400) + bytes([40, 200, 40, 0]) * 64000 + bytes([40, 40, 200, 0]) * 192000
+                               + struct.pack("<32sII", b"OTRA", 640, 400) + b"abc")
 cfg = d + "/cfg"
 open(cfg, "w").write("xwayland disable\noutput HEADLESS-1 resolution 1280x800\ndefault_border normal\ntitlebar_padding 8 6\nfloating_modifier Mod4\n"
                      'for_window [app_id=".*"] floating enable\n'
@@ -51,8 +54,9 @@ def ventanas():
     f(msg("-t", "get_tree") or {})
     return out
 def abre(): apps.append(subprocess.Popen(["foot", "-o", "colors-dark.background=203040", "sleep", "600"], env=env, stdout=log, stderr=log))
-def foto():
-    p = subprocess.run(["grim", "-t", "ppm", "-"], env=env, capture_output=True, timeout=60).stdout
+def foto(e=None):
+    p = subprocess.run(["grim", "-t", "ppm", "-"], env=e or env, capture_output=True, timeout=60).stdout
+    if not p: espera(lambda: False, 1); print("FALLO: no se puede fotografiar la pantalla"); fin(1)
     c, tam, _, px = p.split(b"\n", 3)
     w, h = map(int, tam.split())
     return lambda x, y: tuple(px[(y * w + x) * 3:(y * w + x) * 3 + 3]) if 0 <= x < w and 0 <= y < h else (0, 0, 0)
@@ -64,8 +68,8 @@ def clic(x, y):
 
 class Wayland:
     """Lo mínimo de Wayland: conecta y se queda con los globales que se le piden (ids 4, 5…)."""
-    def __init__(self, *globales):
-        self.s = socket.socket(socket.AF_UNIX); self.s.connect(d + "/" + env["WAYLAND_DISPLAY"]); self.s.settimeout(10)
+    def __init__(self, *globales, e=None):
+        e = e or env; self.s = socket.socket(socket.AF_UNIX); self.s.connect(e["XDG_RUNTIME_DIR"] + "/" + e["WAYLAND_DISPLAY"]); self.s.settimeout(10)
         self.b, self.n, g = b"", 2, {}
         self.pide(1, 1, struct.pack("<I", 2)); self.pide(1, 0, struct.pack("<I", 3))      # registro y vuelta
         while True:
@@ -91,19 +95,38 @@ class Wayland:
 
 class Panel(Wayland):
     """Una superficie como los menús de BC: encima de todo y con el teclado para ella."""
-    def __init__(self, nombre, zona=0):
+    def __init__(self, nombre, zona=0, capa=3):
         super().__init__(("wl_compositor", 4), ("wl_shm", 1), ("zwlr_layer_shell_v1", 4))
         self.pide(4, 0, struct.pack("<I", 7))                                                        # 7: superficie
-        self.pide(6, 0, struct.pack("<IIII", 8, 7, 0, 3) + self.texto(nombre))                       # 8: capa, encima de todo
+        self.pide(6, 0, struct.pack("<IIII", 8, 7, 0, capa) + self.texto(nombre))                    # 8: capa (3: encima de todo; 0: el fondo)
         self.pide(8, 0, struct.pack("<II", 60, 40)); self.pide(8, 4, struct.pack("<I", 0 if zona else 1))
         if zona: self.pide(8, 1, struct.pack("<I", 1)); self.pide(8, 2, struct.pack("<i", zona))      # pegada arriba y con su sitio reservado
         self.pide(7, 6)
         while True:
             o, op, c = self.lee()
             if o == 8 and op == 0: break
-        f = os.memfd_create("bc"); os.ftruncate(f, 9600)
+        f = os.memfd_create("bc"); os.write(f, (b"\0" * 4 if capa else b"\xc0\xa0\x60\xff") * 2400)
         self.pide(8, 6, c[:4]); self.pide(5, 0, struct.pack("<Ii", 9, 9600), f)
         self.pide(9, 0, struct.pack("<IiiiiI", 10, 0, 60, 40, 240, 1)); self.pide(7, 1, struct.pack("<Iii", 10, 0, 0)); self.pide(7, 6)
+class Lenta(Wayland):
+    """Una ventana que sale pequeña y tarda en tomar la medida que le pide el compositor."""
+    def __init__(self, e):
+        super().__init__(("wl_compositor", 4), ("wl_shm", 1), ("xdg_wm_base", 1), e=e); self.serie = None
+        self.pide(4, 0, struct.pack("<I", 7)); self.pide(6, 2, struct.pack("<II", 8, 7)); self.pide(8, 1, struct.pack("<I", 9))   # 7: superficie, 8 y 9: ventana
+        self.pide(9, 3, self.texto("lenta")); self.pide(7, 6); self.pinta(60, 40, 10)
+    def pinta(self, w, h, n):
+        self.serie = None if n == 10 else self.serie
+        try:
+            while True:
+                o, op, c = self.lee()
+                if o == 8 and op == 0:
+                    self.serie = c[:4]
+                    if n == 10: break
+                    self.s.settimeout(0.3)
+        except TimeoutError: pass
+        f = os.memfd_create("bc"); os.write(f, b"\x40\x30\x20\xff" * w * h)
+        self.pide(8, 4, self.serie); self.pide(5, 0, struct.pack("<Ii", n, w * h * 4), f)
+        self.pide(n, 0, struct.pack("<IiiiiI", n + 1, 0, w, h, w * 4, 1)); self.pide(7, 1, struct.pack("<Iii", n + 1, 0, 0)); self.pide(7, 6)
 class Raton(Wayland):
     """Un ratón: las órdenes «cursor» de sway no sirven para arrastrar, no generan movimiento."""
     def __init__(self):
@@ -134,6 +157,13 @@ env["SWAYSOCK"] = sock
 espera(lambda: any(f.startswith("wayland-") for f in os.listdir(d)))
 env["WAYLAND_DISPLAY"] = next(f for f in os.listdir(d) if f.startswith("wayland-") and not f.endswith(".lock"))
 
+# Al entrar en la sesión, sin ninguna ventana todavía, sigue la imagen que había hasta que está el fondo de pantalla; entonces se funde con él
+time.sleep(1); p = foto(); antes = p(640, 400)
+comprueba(p(640, 100) == (40, 200, 40) and antes == (200, 40, 40), f"empieza por la imagen que había en pantalla ({p(640, 100)}, {antes})")
+fondo = Panel("fondo", capa=0); tonos = []; t = time.time()
+while time.time() - t < 1.5: tonos.append(foto()(640, 400))
+comprueba(tonos[-1] == (96, 160, 192), f"y se va cuando hay fondo ({tonos[-1]})")
+comprueba(any(100 < x[0] < 196 and 44 < x[1] < 156 for x in tonos), f"fundiéndose con él ({len(set(tonos))} tonos)")
 abre()
 v = espera(ventanas)
 if not v: print("FALLO: la app no se ha abierto"); fin(1)
@@ -255,6 +285,13 @@ apps.append(subprocess.Popen(["foot", "--app-id=bc-prueba", "-o", "colors-dark.b
 espera(lambda: ventanas()); time.sleep(0.8); r = (ventanas() or [{"rect": {}}])[0]["rect"]
 comprueba(r and abs(r["y"] + r["height"] / 2 - (90 + 800) / 2) <= 1, f"una ventana de BC alta se centra en el sitio libre, no en la pantalla ({r})")
 manda('[app_id=".*"] kill'); espera(lambda: not ventanas(), 6); barra.s.close()
+# Que cambie el sitio libre (la barra o el Dock se van y vuelven, como al bloquear) no mueve ninguna ventana; solo baja la que quedaría debajo
+abre(); espera(lambda: ventanas()); time.sleep(0.8); manda('[app_id=".*"] move absolute position 301 203'); time.sleep(0.3); antes = ventanas()[0]["rect"]
+for i in range(3): barra = Panel("prueba-barra", 23 + i); time.sleep(0.3); barra.s.close(); time.sleep(0.3)
+r = ventanas()[0]["rect"]; comprueba(r == antes, f"las ventanas no se mueven si la barra se va y vuelve ({antes['x']}, {antes['y']} → {r['x']}, {r['y']})")
+manda('[app_id=".*"] move absolute position 301 5'); time.sleep(0.3); barra = Panel("prueba-barra", 90); time.sleep(0.5); r = ventanas()[0]["rect"]
+comprueba(r["x"] == 301 and r["y"] >= 90, f"y la que quedaría debajo de la barra baja ({r['x']}, {r['y']})")
+barra.s.close(); manda('[app_id=".*"] kill'); espera(lambda: not ventanas(), 6)
 # Un rato de ventanas que se abren, cambian, se esconden y se cierran a la vez
 random.seed(int(os.environ.get("SEMILLA", "7")))
 bien = True
@@ -269,4 +306,14 @@ for i in range(120):
     if srv.poll() is not None: bien = False; break
     time.sleep(random.choice([0, 0.02, 0.1]))
 comprueba(bien and srv.poll() is None, "sigue en pie tras 120 órdenes al azar")
+# El inicio de sesión: bajo la imagen, la ventana puede tardar en estar entera. No se levanta hasta entonces: ni un bajón de luz
+os.mkdir(d + "/2", 0o700); e = dict(env, XDG_RUNTIME_DIR=d + "/2"); e.pop("WAYLAND_DISPLAY")
+open(d + "/cfg2", "w").write("xwayland disable\noutput HEADLESS-1 resolution 1280x800\n" + open(os.environ.get("ENTRADA", os.path.dirname(os.path.realpath(__file__)) + "/../overlay/etc/bc/sway/entrada")).read().split("\nexec ")[0]
+                             + "\n")
+otro = subprocess.Popen([SWAY, "-c", d + "/cfg2"], env=e, stdout=log, stderr=log); apps.append(otro)
+espera(lambda: os.path.exists(d + "/2/wayland-1")); e["WAYLAND_DISPLAY"] = "wayland-1"; time.sleep(1); v = Lenta(e); luz = []; t = time.time()
+while time.time() - t < 1: luz.append(sum(foto(e)(100, 100)))
+v.pinta(1280, 800, 12); t = time.time()
+while time.time() - t < 4 and luz[-1] != 144: luz.append(sum(foto(e)(100, 100)))
+comprueba(luz[0] == 280 and luz[-1] == 144 and min(luz) >= 143, f"la ventana del login sale de la imagen sin pasar por negro, aunque tarde (de {luz[0]} a {luz[-1]}, mínimo {min(luz)})")
 fin(1 if fallos else 0)

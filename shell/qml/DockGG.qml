@@ -167,7 +167,9 @@ Item {
     // centrado sobre el icono y justo encima, como en macOS
     function menuPoint(cell) {
         const p = cell.mapToItem(null, cell.width / 2, 0)
-        return Qt.point(p.x - px(110), p.y + (UiState.sh - dock.height) - px(6))
+        // Por encima del icono ya ampliado: al pulsar puede estar aún creciendo, y el menú le tapaba la mitad de arriba
+        const big = hoverX >= 0 && Theme.dockMagnify > 0 ? maxIcon : cell.sz
+        return Qt.point(p.x - px(110), p.y + Math.min(0, plateH - padY - big) + (UiState.sh - dock.height) - px(6))
     }
 
     // ---- Ampliación --------------------------------------------------------------------------
@@ -325,6 +327,7 @@ Item {
                 flying: UiState.genieId === modelData.id
                 appIdForAttention: modelData.appId
                 onActivated: UiState.run("bc:restore:" + modelData.id)
+                onContext: (p) => UiState.openContextMenu([{ label: qsTr("Abrir"), cmd: "bc:restore:" + modelData.id }, { label: qsTr("Cerrar"), cmd: "bc:close:" + modelData.id }], p)
             }
         }
         // Pila de Descargas
@@ -582,21 +585,19 @@ Item {
         list.splice(to, 0, k)
         Settings.dockApps = list
     }
+    // Como en macOS: ventanas (✓ la de delante), Opciones, y al final lo de la app. Archivos y Aplicaciones no se quitan
     function appMenu(m, running) {
-        const items = []
-        const ws = Sway.windows.filter(w => w.appId === m.appId)
-        for (const w of ws) items.push({ label: w.title || m.name, cmd: "sway:exec swaymsg '[con_id=" + w.id + "]' focus" })
-        // Exposé de app (macOS): todas las ventanas de esta app, en Mission Control
-        if (ws.filter(w => !w.minimized).length > 1) items.push({ label: qsTr("Mostrar todas las ventanas"), cmd: "bc:expose:" + m.appId })
+        const items = [], ws = Sway.windows.filter(w => w.appId === m.appId && !w.dialog), own = m.key === "archivos" || m.key === "lanzador"
+        for (const w of ws) items.push({ label: w.title || m.name, checked: w.id === Sway.focusedId, cmd: w.minimized ? "bc:restore:" + w.id : "bc:dock:win:" + w.id })
         if (ws.length) items.push({ sep: true })
-        if (m.pinned) items.push({ label: qsTr("Quitar del Dock"), cmd: "bc:dock:unpin:" + m.key })
-        items.push({ label: qsTr("Opciones"), items: [
-            m.pinned ? { label: qsTr("Quitar del Dock"), cmd: "bc:dock:unpin:" + m.key } : { label: qsTr("Mantener en el Dock"), cmd: "bc:dock:pin:" + m.key },
-            { label: qsTr("Mostrar en Archivos"), cmd: "sway:exec bc-shell --app files --open /usr/share/applications" } ] })
-        items.push({ sep: true })
+        if (m.key === "archivos" && ws.length) items.push({ label: qsTr("Ventana nueva"), cmd: "sway:exec bc-shell --app files" }, { sep: true })
+        if (!own) items.push({ label: qsTr("Opciones"), items: [ m.pinned ? { label: qsTr("Quitar del Dock"), cmd: "bc:dock:unpin:" + m.key } : { label: qsTr("Mantener en el Dock"), cmd: "bc:dock:pin:" + m.key },
+                                                                 { label: qsTr("Mostrar en Archivos"), cmd: "sway:exec bc-shell --app files --open /usr/share/applications" } ] }, { sep: true })
         if (running) {
-            items.push({ label: qsTr("Ocultar"), cmd: "sway:exec swaymsg '[app_id=\"" + m.appId + "\"]' move scratchpad" })
-            items.push({ label: qsTr("Salir"), cmd: "sway:exec swaymsg '[app_id=\"" + m.appId + "\"]' kill" })
+            // Exposé de app (macOS): todas las ventanas de esta app, en Mission Control
+            items.push({ label: qsTr("Mostrar todas las ventanas"), cmd: "bc:expose:" + m.appId, disabled: !ws.some(w => !w.minimized) })
+            items.push({ label: qsTr("Ocultar"), cmd: "bc:hideApp:" + m.appId, disabled: !ws.some(w => !w.minimized) })
+            items.push({ label: qsTr("Salir"), cmd: "bc:quitApp:" + m.appId })
         } else items.push({ label: qsTr("Abrir"), cmd: "bc:dock:open:" + m.key })
         return items
     }
@@ -608,7 +609,12 @@ Item {
             const list = dock.pinnedKinds.slice()
             if (act === "unpin") { const i = list.indexOf(key); if (i >= 0) { list.splice(i, 1); Settings.dockApps = list } }
             else if (act === "pin") { if (list.indexOf(key) < 0) { list.push(key); Settings.dockApps = list } }
-            else if (act === "open") { if (key.indexOf("app:") !== 0) dock.launch(key, dock.kindNames[key] || key) }
+            else if (act === "win") Sway.focusWindow(parseInt(key))
+            else if (act === "open") {
+                if (key === "lanzador") UiState.toggleLaunchpad()
+                else if (key.indexOf("app:") !== 0) dock.launch(key, dock.kindNames[key] || key)
+                else { const i = Apps.infoFor(key.substring(4)); if (i.id) dock.launchDesktop(i.id, i.name || key.substring(4)) }     // sin esto, «Abrir» no hacía nada
+            }
         }
     }
 }

@@ -23,7 +23,7 @@ install -D -m644 "$R/tmp/bc-sway/LICENSE" "$D/share/licenses/sway"
 install -D -m644 "$R/tmp/bc-sway/subprojects/wlroots/LICENSE" "$D/share/licenses/wlroots"
 sh "$DEST/opt/bc-sway/bin/sway --version"
 # Una ventana de verdad: semáforo, cuatro esquinas, sombra y menús. Si algo de eso falla, no se publica
-cp "$HERE/bc-sway/prueba.py" "$R/tmp/bc-sway/"; sh "python3 -I /tmp/bc-sway/prueba.py $DEST/opt/bc-sway/bin/sway"
+cp "$HERE/bc-sway/prueba.py" "$HERE/overlay/etc/bc/sway/entrada" "$R/tmp/bc-sway/"; sh "ENTRADA=/tmp/bc-sway/entrada python3 -I /tmp/bc-sway/prueba.py $DEST/opt/bc-sway/bin/sway"
 rm -rf "$R/tmp/bc-sway"
 [[ -n "$NEW" && -z "$DEST" ]] && sh "pacman -Rns --noconfirm --disable-sandbox $NEW || true"
 echo "sway de BC en $R$DEST/opt/bc-sway"

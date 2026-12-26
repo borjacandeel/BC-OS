@@ -13,6 +13,11 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 - **Semáforo, esquinas redondas y sombra en las ventanas de cualquier programa**, instales el que instales, con las mismas animaciones que las de BC. Es el modo sin Hyprland (máquinas virtuales y gráficas antiguas); en Hyprland, por ahora, solo las esquinas y la sombra.
 - **Botón verde como en macOS**: deja el puntero encima y sale el menú para colocar la ventana, en cualquier app; se va solo al apartarlo. Un clic amplía la ventana hasta el Dock (antes pasaba por debajo y tapaba la barra de estado), también en una segunda pantalla.
 - **⌘ funciona en todas las apps**: ⌘C, ⌘V, ⌘A, ⌘S… llegan a la app al pulsarlos y se repiten si los mantienes. En los programas GTK (Mousepad y otros) escribían la letra. Es el modo sin Hyprland; en Hyprland ya era así.
+- **Nada de negro entre pantallas**: tu fondo se queda puesto al entrar, al cerrar sesión, al reiniciar y al apagar, y lo demás aparece y se va encima. Antes la pantalla se quedaba en negro unos segundos. (Con Hyprland, al entrar, puede verse un instante en negro.)
+- **Cerrar sesión, reiniciar y apagar, como en macOS**: primero se cierran las apps y, si una tiene algo sin guardar, pregunta y se espera a tu respuesta. El botón de encendido del equipo saca el mismo diálogo.
+- **Menú del Dock como el de macOS**: las ventanas de la app, «Ventana nueva», «Opciones» (mantener en el Dock, mostrar en Archivos), «Mostrar todas las ventanas», «Ocultar» y «Salir».
+- **Preguntas de los programas GTK** («¿Guardar los cambios?») con el aspecto de los avisos de macOS.
+- **Al cerrar un menú o un panel ya no hay un parpadeo**, y Esc e Intro responden siempre en el diálogo de apagar.
 - **Mission Control enseña cada ventana de verdad**: en un equipo lento, una miniatura podía salir con el propio Mission Control dentro. Y arriba, la miniatura de cada escritorio enseña sus ventanas, no un icono.
 - **Centro de notificaciones**: el título se lee también con una ventana debajo.
 - **Monitor de Actividad**: cada columna ordena por lo suyo («Tiempo de CPU» y «Usuario» ordenaban por CPU), otro clic le da la vuelta y los decimales llevan coma.

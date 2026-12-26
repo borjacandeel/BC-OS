@@ -10,3 +10,7 @@ install -D -m644 "$1/usr/lib/systemd/resolved.conf.d/90-bcos-avahi.conf" "$2/usr
 install -D -m644 "$1/usr/share/bc/apps-serie" "$2/usr/share/bc/apps-serie"
 install -D -m644 -t "$2/usr/lib/systemd/system" "$1/usr/lib/systemd/system/bc-apps-serie.service" "$1/usr/lib/systemd/system/bc-apps-serie.timer"
 install -d "$2/usr/lib/systemd/system/timers.target.wants"; ln -sf ../bc-apps-serie.timer "$2/usr/lib/systemd/system/timers.target.wants/bc-apps-serie.timer"
+# El fondo sigue en pantalla del arranque al login, del login al escritorio y al revés, y al apagar (/usr/lib/bc/bc-telon)
+for f in bc-telon.socket bc-telon.service plymouth-{quit,poweroff,reboot}.service.d/bc-telon.conf; do install -D -m644 "$1/usr/lib/systemd/system/$f" "$2/usr/lib/systemd/system/$f"; done
+install -d "$2/usr/lib/systemd/system/sockets.target.wants"; ln -sf ../bc-telon.socket "$2/usr/lib/systemd/system/sockets.target.wants/bc-telon.socket"
+install -D -m644 "$1/etc/bc/sway/entrada" "$2/etc/bc/sway/entrada"      # el compositor del inicio de sesión

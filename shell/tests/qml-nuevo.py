@@ -40,6 +40,12 @@ for f in sorted((S / 'qml').glob('*.qml')):
         if (m := re.search(r'\bRectangle \{[^}]*width: (?!parent\b)(\w+)\.paintedWidth', l)) and not re.search(r'opacity: ' + m[1] + r'\.opacity', l): mal.append(f'{f.name}:{n}: el marco de una imagen que aún no ha llegado queda en un punto: «opacity: {m[1]}.opacity»')
         if re.search(r'Theme\.(?:d|dur)\(Theme\.c[A-Z]', l): mal.append(f'{f.name}:{n}: Theme.cX ya va medida: envuelta en Theme.d() no llega a 0 al cambiar de tema')
         if re.search(r'\bduration: (?:0\b(?!\.)|[^;{}]*[?:] ?0\b(?![.\d]))', l) or re.search(r'property int (?:dur|t)[A-Z]\w*: [^;/]*[?:] ?0\b', l): mal.append(f'{f.name}:{n}: duración 0: usar 1 (o Theme.d)')
+# «abierto || temporizador.running»: si el enlace se recalcula antes de que el temporizador arranque, da falso un instante (la
+# ventana de los menús se ocultaba y volvía al cerrar, y el teclado se perdía)
+for f in sorted((S / 'qml').glob('*.qml')):
+    s = f.read_text(); relojes = set(re.findall(r'\bTimer \{\s*id: (\w+)', s))
+    for n, l in enumerate(s.split('\n'), 1):
+        if (m := re.search(r'\b(?:shown|active|visible|opacity|on): [^;]*\|\| (\w+)\.running', l)) and m[1] in relojes: mal.append(f'{f.name}:{n}: «|| {m[1]}.running» da falso un instante al cerrar: usar Linger')
 def bloque(s, i):
     """el nivel propio del objeto que contiene la posición i, sin lo de sus hijos"""
     d, a = 0, i

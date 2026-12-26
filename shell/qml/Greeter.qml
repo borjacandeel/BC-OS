@@ -57,24 +57,23 @@ Window {
             x: modelData.x; y: modelData.y; width: modelData.width; height: modelData.height; clip: true
             Image {
                 id: wall
-                // Llega con un leve acercamiento que se asienta (como el fondo del login de macOS)
-                visible: Theme.gg; anchors.fill: parent; smooth: true; asynchronous: true
+                // Quieto y a su medida: es el mismo que se ve antes (escritorio, arranque) y después
+                visible: Theme.gg; anchors.fill: parent; smooth: true; asynchronous: ready      // el primero, ya puesto cuando sale la ventana
                 property bool ready: false
                 opacity: status === Image.Ready || ready ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: Theme.tSlow } }
                 onStatusChanged: if (status === Image.Ready) { ready = true; if (old.opacity > 0) oldOut.start() }
-                scale: Render.software ? 1 : 1.045 - 0.045 * win.enter + 0.02 * win.out   // sin GPU, sin escalar la imagen entera
-                sourceSize: Qt.size(Math.max(640, bg.width), Math.max(400, bg.height))
+                                sourceSize: Qt.size(Math.max(640, bg.width), Math.max(400, bg.height))
                 source: "image://fondo/" + encodeURIComponent("/var/lib/bc-greeter/fondo-" + bg.who)
             }
             // Al elegir otro usuario, su fondo se funde con el del anterior (que se queda hasta que el nuevo está listo)
             property string who: win.current.name
             readonly property string whoNow: win.current.name
             onWhoNowChanged: { if (Theme.gg && wall.ready && !Theme.reduced) { oldOut.stop(); old.source = wall.source; old.opacity = 1 } who = whoNow }
-            Image { id: old; opacity: 0; visible: opacity > 0; anchors.fill: parent; smooth: true; scale: wall.scale; sourceSize: wall.sourceSize }
+            Image { id: old; opacity: 0; visible: opacity > 0; anchors.fill: parent; smooth: true; sourceSize: wall.sourceSize }
             NumberAnimation { id: oldOut; target: old; property: "opacity"; to: 0; duration: Theme.tSlower; easing.type: Easing.InOutQuad; onFinished: old.source = "" }
             Rectangle {
-                anchors.fill: parent
+                anchors.fill: parent; opacity: win.stage(0, 0.7) * (1 - win.out)
                 gradient: Gradient {
                     GradientStop { position: 0.0; color: Qt.rgba(0.01, 0.04, 0.10, 0.20) }
                     GradientStop { position: 1.0; color: Qt.rgba(0.01, 0.04, 0.10, 0.65) }
@@ -102,6 +101,7 @@ Window {
     readonly property real ePanel: stage(0.15, 0.85)
     readonly property real eBottom: stage(0.35, 1)
     property real out: 0
+    MouseArea { anchors.fill: parent; z: 2000; enabled: win.out > 0; visible: enabled; hoverEnabled: true; cursorShape: Qt.BlankCursor; acceptedButtons: Qt.AllButtons }
 
     Item {
         id: scr
@@ -232,26 +232,16 @@ Window {
 
         PowerDialog {
             id: dialog
-            onConfirmed: (a) => { if (a === "poweroff") Power.poweroff(); else if (a === "reboot") Power.reboot(); else Power.suspend() }
+            onConfirmed: (a) => { if (a === "suspend") Power.suspend(); else { win.leaving = a; goodbye.restart() } }
             onCancelled: panel.focusField()
         }
     }
 
-    Rectangle {
-        id: fade
-        anchors.fill: parent
-        color: Theme.midnight
-        opacity: 0
-        visible: opacity > 0
-        z: 1000
-        Brand { x: scr.x + (scr.width - width) / 2; y: scr.y + scr.height * 0.38 - height / 2; logoHeight: 56; opacity: fade.opacity }
-    }
     SequentialAnimation {
         id: leave
-        NumberAnimation { target: win; property: "out"; to: 1; duration: Theme.tSlow; easing.type: Easing.InCubic }
-        NumberAnimation { target: fade; property: "opacity"; to: 1; duration: Theme.tSlower; easing.type: Easing.InOutCubic }
-        PauseAnimation { duration: Theme.tFast }
-        ScriptAction { script: Qt.quit() }
+        NumberAnimation { target: win; property: "out"; to: 1; duration: Theme.tSlower; easing.type: Easing.InOutCubic }
+        PauseAnimation { duration: 60 }          // que el último fotograma llegue a la pantalla: es el que se queda
+        ScriptAction { script: { if (Sessions.currentId === "bc") Power.hold(); Qt.quit() } }      // otro entorno no sabría pedirla
     }
 
     Connections {
@@ -260,6 +250,24 @@ Window {
         function onErrorOccurred(message) { panel.fail(message) }
         function onSucceeded() { leave.start() }
     }
-    // Del arranque (pantalla negra con la barra blanca) al login: velo negro que se aclara despacio, sin corte brusco
-    Rectangle { anchors.fill: parent; z: 100; color: "black"; opacity: 1 - win.stage(0, 0.55); visible: opacity > 0.003 }
+    // Nunca a negro: al entrar, al apagar y al reiniciar se va todo menos el fondo, que sigue en pantalla (bc-telon) hasta que
+    // el escritorio pone el suyo, el mismo. Y al llegar a esta pantalla, igual al revés
+    property string leaving: ""
+    Text {
+        id: bye
+        x: scr.x + (scr.width - width) / 2; y: scr.y + Math.round(scr.height * 0.86)
+        text: win.leaving === "reboot" ? qsTr("Reiniciando…") : qsTr("Apagando…")
+        color: Qt.rgba(1, 1, 1, 0.9); font.family: Theme.fontFamily; font.pixelSize: 15; font.weight: Font.Medium
+        opacity: 0; visible: opacity > 0
+    }
+    SequentialAnimation {
+        id: goodbye
+        NumberAnimation { target: win; property: "out"; to: 1; duration: Theme.d(460); easing.type: Easing.InOutQuad }
+        NumberAnimation { target: bye; property: "opacity"; to: 1; duration: Theme.d(300); easing.type: Easing.OutQuad }
+        PauseAnimation { duration: 60 }
+        ScriptAction { script: Power.leave(win.leaving) }
+        PauseAnimation { duration: 15000 }       // si el sistema no ha dejado, vuelve
+        NumberAnimation { target: bye; property: "opacity"; to: 0; duration: Theme.d(200) }
+        NumberAnimation { target: win; property: "out"; to: 0; duration: Theme.d(460); easing.type: Easing.InOutQuad }
+    }
 }

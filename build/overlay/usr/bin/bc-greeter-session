@@ -1,8 +1,10 @@
 #!/bin/sh
-# Pantalla de login de BC OS: cage (kiosco Wayland) + bc-greeter, con render por software.
+# Pantalla de login de BC OS: el sway de BC con una sola ventana (o cage, si falta o falla) + bc-greeter, con render por software.
 # Si el greeter falla varias veces seguidas se marca /run/bc-greeter/failed y
 # bc-login-fallback.path arranca el autologin de tty1 para no dejar la máquina inservible.
 D=/run/bc-greeter
+# Entre la sesión y esta pantalla se ve un instante la consola: en negro y sin su cursor parpadeando
+{ printf '\033[2J\033[H\033[?25l' > /dev/tty; } 2>/dev/null
 n=$(cat "$D/count" 2>/dev/null); n=$(( ${n:-0} + 1 ))
 echo "$n" > "$D/count" 2>/dev/null
 if [ "$n" -gt 3 ]; then
@@ -26,4 +28,11 @@ precarga() {
 }
 precarga &
 # La pantalla del login con la resolución, frecuencia y escala que eligió la última persona que entró (bc-display)
-exec cage -s -- sh -c '/usr/lib/bc/bc-pantalla-login; exec /usr/bin/bc-greeter'
+# Lo que escriban va a un registro: salía como texto en la pantalla, entre el negro y el login
+R="$D/greeter.log"; : > "$R" 2>/dev/null || R=/dev/null
+# Lo que se ve (el arranque o el escritorio que se cierra) sigue puesto y el login se funde con ello
+export BC_TELON="$(/usr/lib/bc/bc-telon suelta 2>/dev/null)"; [ -r "$BC_TELON" ] || BC_TELON=negro
+if [ "$n" -lt 3 ] && [ -x /opt/bc-sway/bin/sway ] && [ -r /etc/bc/sway/entrada ]; then
+  export BC_SWAY=1; exec /opt/bc-sway/bin/sway -c /etc/bc/sway/entrada > "$R" 2>&1
+fi
+exec cage -s -- sh -c '/usr/lib/bc/bc-pantalla-login; exec /usr/bin/bc-greeter' > "$R" 2>&1

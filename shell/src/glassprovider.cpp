@@ -2,6 +2,7 @@
 #include <QPainterPath>
 #include <cmath>
 #include "glassprovider.h"
+#include "telon.h"
 #include "renderengine.h"
 #include <cmath>
 #include <QFile>
@@ -47,21 +48,7 @@ QImage GlassProvider::blurUp(const QImage &small, const QSize &full) {
 
 QImage GlassProvider::blurred(const QImage &src, int r) { return blurUp(blurSmall(src, r), src.size()); }
 
-// Decodifica el fondo YA al tamaño de la pantalla (QImageReader escala al decodificar: un JPEG de 6K no se carga
-// entero) y lo recorta como sway «fill».
-QImage GlassProvider::loadCover(const QString &path, int sw, int sh) {
-    QImageReader rd(path);
-    rd.setAutoTransform(true);
-    const QSize s = rd.size();
-    if (s.isValid() && s.width() > 0 && s.height() > 0) {
-        const qreal k = qMax(qreal(sw) / s.width(), qreal(sh) / s.height());
-        if (k < 1) rd.setScaledSize(QSize(qCeil(s.width() * k), qCeil(s.height() * k)));
-    }
-    QImage src = rd.read();
-    if (src.isNull()) return src;
-    src = src.scaled(sw, sh, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
-    return src.copy((src.width() - sw) / 2, (src.height() - sh) / 2, sw, sh);
-}
+QImage GlassProvider::loadCover(const QString &path, int sw, int sh) { return Telon::cover(path, sw, sh); }
 
 // Caché en disco del desenfoque (~/.cache/bc/glass/): la clave incluye ruta, fecha del fondo, pantalla y radio
 QString GlassProvider::diskCachePath(const QString &key) {

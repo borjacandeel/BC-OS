@@ -11,12 +11,9 @@ Loader {
     property bool open: false
     property int hold: 480
     property bool on: false
-    active: open || keep.running
-    Timer { id: keep; interval: Math.max(1, Theme.d(lz.hold)) }
-    onOpenChanged: {
-        if (open) { keep.stop(); if (status === Loader.Ready) on = true }
-        else { on = false; keep.restart() }
-    }
+    active: keep.up
+    Linger { id: keep; on: lz.open; interval: Math.max(1, Theme.d(lz.hold)) }
+    onOpenChanged: if (!open) on = false; else if (status === Loader.Ready) on = true
     onLoaded: Qt.callLater(() => lz.on = lz.open)
     onActiveChanged: if (!active) on = false
 }

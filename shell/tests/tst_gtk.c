@@ -64,5 +64,17 @@ int main(int argc, char **argv) {
         nb = 0;
         gtk_widget_destroy(w);
     }
+    // Los avisos, como en macOS: sin barra de título a la vista y con el botón de Intro en azul
+    GtkWidget *av = gtk_message_dialog_new(NULL, 0, GTK_MESSAGE_QUESTION, GTK_BUTTONS_NONE, "¿Guardar?");
+    gtk_dialog_add_buttons(GTK_DIALOG(av), "Cancelar", 1, "Guardar", 2, NULL); gtk_dialog_set_default_response(GTK_DIALOG(av), 2);
+    gtk_widget_show_all(av); g_timeout_add(300, fin, NULL); gtk_main();
+    GtkWidget *bg = gtk_dialog_get_widget_for_response(GTK_DIALOG(av), 2), *bc = gtk_dialog_get_widget_for_response(GTK_DIALOG(av), 1);
+    GdkRGBA *g = NULL, *c = NULL; gtk_style_context_get(gtk_widget_get_style_context(bg), GTK_STATE_FLAG_NORMAL, "background-color", &g, NULL);
+    gtk_style_context_get(gtk_widget_get_style_context(bc), GTK_STATE_FLAG_NORMAL, "background-color", &c, NULL);
+    if (g->blue < 0.9 || g->red > 0.3) { g_print("FALLO el botón principal de un aviso no es azul\n"); mal = 1; }
+    if (c->alpha < 0.05 || c->alpha > 0.3) { g_print("FALLO el otro botón de un aviso no se distingue (%.2f)\n", c->alpha); mal = 1; }
+    GtkWidget *t = gtk_window_get_titlebar(GTK_WINDOW(av));
+    if (t && gtk_widget_get_allocated_height(t) > 20) { g_print("FALLO un aviso lleva barra de título (%d px)\n", gtk_widget_get_allocated_height(t)); mal = 1; }
+    gtk_widget_destroy(av);
     return mal;
 }

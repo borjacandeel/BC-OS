@@ -24,10 +24,10 @@ ST="$W/stage"
 
 # --- bc-shell ---------------------------------------------------------------------------------
 DEPS="$(grep -v '^#' "$HERE/packages/build-deps.txt" | tr '\n' ' ')"
-sh "pacman -S --needed --noconfirm --disable-sandbox $DEPS fakeroot qt6-base qt6-declarative qt6-wayland qt6-svg layer-shell-qt qtermwidget libpulse gtk3"
+sh "pacman -S --needed --noconfirm --disable-sandbox $DEPS fakeroot qt6-base qt6-declarative qt6-wayland qt6-svg layer-shell-qt qtermwidget libpulse gtk3 libdrm"
 cp -a "$TOP/shell" "$W/src-shell"
 sh "cd /tmp/bcrepo/src-shell && rm -rf build && cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBC_LTO=ON -DCMAKE_INSTALL_PREFIX=/usr \
-    && cmake --build build && DESTDIR=/tmp/bcrepo/stage/bc-shell cmake --install build"
+    && cmake --build build && DESTDIR=/tmp/bcrepo/stage/bc-shell cmake --install build && test -x /tmp/bcrepo/stage/bc-shell/usr/lib/bc/bc-telon"
 # Todo se abre, sin avisos y sin páginas en blanco, con el Qt de Arch (ci.yml solo prueba con el 6.4): si no, no se publica
 install -D -m644 -t "$W/assets/wallpapers" "$TOP/assets/wallpapers/liquid-abismo.jpg"
 sh "cd /tmp/bcrepo/src-shell && sh tests/abren.sh build/bc-shell"
@@ -176,7 +176,7 @@ package() { [ -d /tmp/bcrepo/stage/$n ] && cp -a /tmp/bcrepo/stage/$n/. "\$pkgdi
 P
 }
 A="${BC_ARCH:-aarch64}"
-mk bc-shell "$A" "BC Shell: escritorio Golden Gate y apps de BC OS" "'qt6-declarative' 'layer-shell-qt' 'qtermwidget' 'libpulse' 'gtk3'"
+mk bc-shell "$A" "BC Shell: escritorio Golden Gate y apps de BC OS" "'qt6-declarative' 'layer-shell-qt' 'qtermwidget' 'libpulse' 'gtk3' 'libdrm'"
 mk bc-core "$A" "BC Core: servicios del sistema de BC OS" ""
 mk bc-fondos any "Fondos de pantalla y sonidos de BC OS" ""
 mk bc-escritorio any "Sesión y configuración de BC OS" "'bc-shell' 'bc-fondos' 'sway' 'bc-sway' 'wlr-randr' 'jq' 'grim' 'slurp' 'wl-clipboard' 'wf-recorder' 'xdg-desktop-portal' 'xdg-desktop-portal-gtk'"

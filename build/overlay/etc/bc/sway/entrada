@@ -1,0 +1,13 @@
+# Pantalla de inicio de sesión (bc-greeter-session): una sola ventana a pantalla completa, en todas las pantallas, sin atajos
+xwayland disable
+swaybg_command -
+default_border none
+default_floating_border none
+focus_follows_mouse no
+input type:touchpad {
+    tap enabled
+    natural_scroll enabled
+}
+seat * xcursor_theme BC-cursors 24
+for_window [app_id=".*"] border none, fullscreen enable global
+exec sh -c '/usr/lib/bc/bc-pantalla-login; /usr/bin/bc-greeter; swaymsg exit'

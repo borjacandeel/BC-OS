@@ -328,7 +328,7 @@ int main(int argc, char *argv[]) {
         }
         QObject::connect(&backup, &Backup::notice, &notifications, [&notifications](const QString &t, const QString &b) { notifications.push(QObject::tr("Copias de seguridad"), t, b, "bc-backup", 10000); });
         if (!(p.isSet(oShot) || p.isSet(oCheck))) backup.serve();
-        if (!(p.isSet(oShot) || p.isSet(oCheck))) { volumes.setAutomount(true); notifServer.start(); shell.start(); folders.start(); polkit.start(); AppPool::instance()->start(); MediaLive::instance(); }
+        if (!(p.isSet(oShot) || p.isSet(oCheck))) { volumes.setAutomount(true); notifServer.start(); shell.start(); ShellControl::guardPowerKey(); folders.start(); polkit.start(); AppPool::instance()->start(); MediaLive::instance(); }
     } else {
         qmlRegisterSingletonInstance("BCShell", 1, 0, "Notifications", &notifClient);
         QObject::connect(&volumes, &Volumes::notice, &notifClient, [&notifClient](const QString &t, const QString &b) { notifClient.push("BC OS", t, b, "drive-removable-media-usb", 8000); });
