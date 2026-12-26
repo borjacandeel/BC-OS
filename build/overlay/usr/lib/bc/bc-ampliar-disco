@@ -4,7 +4,7 @@
 # el sitio sin usar puede ser de otro sistema y no se toca nunca.
 set -eu
 export LC_ALL=C
-systemd-detect-virt -q --vm 2>/dev/null || [ -n "${BC_PRUEBA_RAIZ:-}" ] || exit 0
+/usr/lib/bc/bc-es-vm || [ -n "${BC_PRUEBA_RAIZ:-}" ] || exit 0
 P="${BC_PRUEBA_RAIZ:-$(findmnt -no SOURCE /)}"
 [ -b "$P" ] || exit 0
 [ "$(findmnt -no FSTYPE --source "$P" | head -n1)" = ext4 ] || exit 0

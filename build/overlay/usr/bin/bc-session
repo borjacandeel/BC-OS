@@ -76,19 +76,8 @@ export QT_SCALE_FACTOR_ROUNDING_POLICY=PassThrough QT_ENABLE_HIGHDPI_SCALING=1
 export GTK_USE_PORTAL=1 GDK_DEBUG=portals
 export LANG="${LANG:-es_ES.UTF-8}" XDG_CURRENT_DESKTOP=BC XDG_SESSION_TYPE=wayland QT_QPA_PLATFORM=wayland
 
-es_vm() {
-  systemd-detect-virt --vm -q 2>/dev/null && return 0
-  # GPU virtual (VirtualBox/VMware VMSVGA, virtio de QEMU/UTM, QXL, Bochs) o dispositivos PCI de hipervisor:
-  # VirtualBox en Mac ARM no siempre tiene DMI ni lo detecta systemd-detect-virt
-  for d in /sys/class/drm/card*/device/driver; do
-    case "$(basename "$(readlink -f "$d" 2>/dev/null)")" in vmwgfx|virtio_gpu|virtio-pci|vboxvideo|qxl|bochs-drm|bochs|cirrus|hyperv_drm) return 0 ;; esac
-  done
-  grep -qixE '0x(80ee|15ad|1af4|1234|1b36|1414)' /sys/bus/pci/devices/*/vendor 2>/dev/null && return 0
-  cat /sys/class/dmi/id/sys_vendor /sys/class/dmi/id/product_name /sys/class/dmi/id/board_vendor 2>/dev/null \
-    | grep -qiE 'virtualbox|innotek|oracle|qemu|vmware|parallels|kvm|hyper-v|microsoft corporation|utm|apple virtualization'
-}
 EQUIPO="$(cat "$CFG/equipo" 2>/dev/null || cat /etc/bc/equipo 2>/dev/null)"
-if [ "$EQUIPO" != vm ] && [ "$EQUIPO" != fisico ]; then if es_vm; then EQUIPO=vm; else EQUIPO=fisico; fi; fi
+if [ "$EQUIPO" != vm ] && [ "$EQUIPO" != fisico ]; then if /usr/lib/bc/bc-es-vm; then EQUIPO=vm; else EQUIPO=fisico; fi; fi
 export BC_EQUIPO="$EQUIPO"
 # Al salir se ve un instante la consola: en negro y sin su cursor parpadeando (sin greetd se acaba en un terminal: lo necesita)
 [ "$1" != --greetd ] && [ -z "$BC_GREETD" ] || { printf '\033[2J\033[H\033[?25l' > /dev/tty; } 2>/dev/null

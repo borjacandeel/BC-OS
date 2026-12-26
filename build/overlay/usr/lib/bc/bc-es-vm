@@ -1,0 +1,15 @@
+#!/bin/sh
+# ¿Este equipo es una máquina virtual? Acaba con 0 si lo es. Lo preguntan bc-session, bc-grub, bc-drivers, bc-actualizar y
+# bc-ampliar-disco: antes cada uno lo miraba a su manera y en VirtualBox con Mac (ARM64), donde systemd-detect-virt no
+# responde, se tomaba por un equipo real (bajaba el firmware de todas las gráficas y no crecía al ampliar el disco).
+# Solo señales que un equipo real no da nunca: las Surface también dicen «Microsoft Corporation» y los servidores de
+# Oracle, «Oracle Corporation».
+S="${BC_SYS:-/sys}"
+[ -n "${BC_SYS:-}" ] || ! systemd-detect-virt -q --vm 2>/dev/null || exit 0
+# Dispositivos PCI de VirtualBox, VMware, virtio y QEMU
+cat "$S"/bus/pci/devices/*/vendor 2>/dev/null | grep -qixE '0x(80ee|15ad|1af4|1b36|1234)' && exit 0
+for d in "$S"/class/drm/card*/device/driver; do
+  case "$(basename "$(readlink "$d" 2>/dev/null)")" in vmwgfx|virtio_gpu|virtio-pci|vboxvideo|qxl|bochs-drm|bochs|hyperv_drm) exit 0 ;; esac
+done
+cat "$S"/class/dmi/id/sys_vendor "$S"/class/dmi/id/product_name 2>/dev/null \
+  | grep -qiE 'virtualbox|innotek|qemu|vmware|parallels|^kvm|apple virtualization|^virtual machine$'

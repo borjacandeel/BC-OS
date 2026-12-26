@@ -56,6 +56,7 @@ install -D -m755 "$O/usr/lib/bc/bc-actualizar-ventana" "$E2/usr/lib/bc/bc-actual
 install -D -m755 "$O/usr/lib/bc/bc-pantalla-login" "$E2/usr/lib/bc/bc-pantalla-login"
 install -D -m755 "$O/usr/lib/bc/bc-instantanea" "$E2/usr/lib/bc/bc-instantanea"
 install -D -m755 "$O/usr/lib/bc/bc-ampliar-disco" "$E2/usr/lib/bc/bc-ampliar-disco"
+install -D -m755 "$O/usr/lib/bc/bc-es-vm" "$E2/usr/lib/bc/bc-es-vm"
 install -D -m644 "$O/usr/lib/systemd/system/bc-ampliar-disco.service" "$E2/usr/lib/systemd/system/bc-ampliar-disco.service"
 install -D -m644 -t "$E2/usr/share/libalpm/hooks" "$O"/usr/share/libalpm/hooks/*.hook
 install -D -m644 -t "$E2/usr/share/glib-2.0/schemas" "$O"/usr/share/glib-2.0/schemas/*.gschema.override      # pacman los compila al instalar

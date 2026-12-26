@@ -5285,7 +5285,10 @@
     </message>
     <message numerus="yes">
         <source>Copiando %n ítems</source>
-        <translation><numerusform>Copying %n item</numerusform><numerusform>Copying %n items</numerusform></translation>
+        <translation>
+            <numerusform>Copying %n item</numerusform>
+            <numerusform>Copying %n items</numerusform>
+        </translation>
     </message>
     <message>
         <source>Moviendo «%1»</source>
@@ -5293,7 +5296,10 @@
     </message>
     <message numerus="yes">
         <source>Moviendo %n ítems</source>
-        <translation><numerusform>Moving %n item</numerusform><numerusform>Moving %n items</numerusform></translation>
+        <translation>
+            <numerusform>Moving %n item</numerusform>
+            <numerusform>Moving %n items</numerusform>
+        </translation>
     </message>
     <message>
         <source>%1 a «%2»</source>
@@ -5309,7 +5315,10 @@
     </message>
     <message numerus="yes">
         <source>Comprimiendo %n ítems</source>
-        <translation><numerusform>Compressing %n item</numerusform><numerusform>Compressing %n items</numerusform></translation>
+        <translation>
+            <numerusform>Compressing %n item</numerusform>
+            <numerusform>Compressing %n items</numerusform>
+        </translation>
     </message>
     <message>
         <source>Descomprimiendo «%1»</source>
@@ -10296,7 +10305,10 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     </message>
     <message numerus="yes">
         <source>%n ítems</source>
-        <translation><numerusform>%n item</numerusform><numerusform>%n items</numerusform></translation>
+        <translation>
+            <numerusform>%n item</numerusform>
+            <numerusform>%n items</numerusform>
+        </translation>
     </message>
     <message>
         <source>Calculando el tamaño…</source>
@@ -14509,52 +14521,52 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
         <translation>Continue</translation>
     </message>
     <message>
-        <source>Liquid Glass</source>
-        <translation>Liquid Glass</translation>
+        <source>Nada de golpe</source>
+        <translation>Nothing jumps</translation>
     </message>
     <message>
-        <source>Más rápido y fluido</source>
-        <translation>Faster and smoother</translation>
+        <source>Menús, paneles, ventanas y cambios de tema entran y salen con su animación. Del arranque al escritorio, sin pantallas en negro.</source>
+        <translation>Menus, panels, windows and theme changes all animate in and out. No black screens from startup to desktop.</translation>
     </message>
     <message>
-        <source>Las apps se abren entre 2 y 6 veces antes y las animaciones siguen los Hz de tu pantalla.</source>
-        <translation>Apps open 2 to 6 times sooner and animations match your display's refresh rate.</translation>
+        <source>Ventanas de cualquier app</source>
+        <translation>Windows of any app</translation>
     </message>
     <message>
-        <source>Discos USB</source>
-        <translation>USB drives</translation>
+        <source>Semáforo, esquinas redondas y sombra también en las que instales tú.</source>
+        <translation>Window buttons, round corners and shadow on the ones you install too.</translation>
     </message>
     <message>
-        <source>Salen solos en el escritorio y en Archivos, con botón de expulsar.</source>
-        <translation>They show up on the desktop and in Files, with an eject button.</translation>
+        <source>Barra de menús</source>
+        <translation>Menu bar</translation>
     </message>
     <message>
-        <source>Vista rápida</source>
-        <translation>Quick Look</translation>
+        <source>Muestra los menús de la app que tienes delante, sea de BC OS o no.</source>
+        <translation>Shows the menus of the app in front, whether it is from BC OS or not.</translation>
     </message>
     <message>
-        <source>Elige un archivo y pulsa Espacio: imágenes, PDF, vídeo, audio, texto y carpetas.</source>
-        <translation>Select a file and press Space: images, PDFs, video, audio, text and folders.</translation>
+        <source>Copiar sin esperar</source>
+        <translation>Copy without waiting</translation>
     </message>
     <message>
-        <source>Ventanas redondeadas en todas las apps</source>
-        <translation>Rounded windows in every app</translation>
+        <source>Archivos copia, mueve y comprime mientras sigues: ves cuánto queda y puedes cancelar.</source>
+        <translation>Files copies, moves and compresses while you carry on: see what is left and cancel anytime.</translation>
     </message>
     <message>
-        <source>También Mousepad y las de Qt, que ya se minimizan y amplían como las de BC OS.</source>
-        <translation>Mousepad and Qt apps too, which now minimize and zoom like BC OS apps.</translation>
+        <source>Correo y cuentas</source>
+        <translation>Mail and accounts</translation>
     </message>
     <message>
-        <source>Nada cortado</source>
-        <translation>Nothing cut off</translation>
+        <source>Correo, Calendario, Contactos y Recordatorios con tus cuentas de internet.</source>
+        <translation>Mail, Calendar, Contacts and Reminders with your internet accounts.</translation>
     </message>
     <message>
-        <source>Textos completos en Ajustes, Spotlight y Aplicaciones, y bordes de ventana más fáciles de coger.</source>
-        <translation>Full text in Settings, Spotlight and Applications, and window edges that are easier to grab.</translation>
+        <source>Apps de serie</source>
+        <translation>Built-in apps</translation>
     </message>
     <message>
-        <source>Diez fondos nuevos con el logo de BC en cristal, y paneles que se leen mejor sobre cualquier imagen.</source>
-        <translation>Ten new wallpapers with the BC logo in glass, and panels that are easier to read over any picture.</translation>
+        <source>WordCraft, GridCraft, PdfCraft, LightCraft y opencode se instalan solas con internet.</source>
+        <translation>WordCraft, GridCraft, PdfCraft, LightCraft and opencode install themselves once online.</translation>
     </message>
 </context>
 <context>

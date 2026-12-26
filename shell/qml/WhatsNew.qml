@@ -7,12 +7,12 @@ Item {
     property bool open: true
     signal closeRequested()
     readonly property var items: [
-        { i: "appearance-symbolic", c: Theme.blue, t: qsTr("Liquid Glass"), d: qsTr("Diez fondos nuevos con el logo de BC en cristal, y paneles que se leen mejor sobre cualquier imagen.") },
-        { i: "power-profile-performance-symbolic", c: Theme.orange, t: qsTr("Más rápido y fluido"), d: qsTr("Las apps se abren entre 2 y 6 veces antes y las animaciones siguen los Hz de tu pantalla.") },
-        { i: "drive-removable-media-symbolic", c: "#34C759", t: qsTr("Discos USB"), d: qsTr("Salen solos en el escritorio y en Archivos, con botón de expulsar.") },
-        { i: "view-reveal-symbolic", c: Theme.purple, t: qsTr("Vista rápida"), d: qsTr("Elige un archivo y pulsa Espacio: imágenes, PDF, vídeo, audio, texto y carpetas.") },
-        { i: "window-duplicate-symbolic", c: "#30B0C7", t: qsTr("Ventanas redondeadas en todas las apps"), d: qsTr("También Mousepad y las de Qt, que ya se minimizan y amplían como las de BC OS.") },
-        { i: "live-text-symbolic", c: Theme.pink, t: qsTr("Nada cortado"), d: qsTr("Textos completos en Ajustes, Spotlight y Aplicaciones, y bordes de ventana más fáciles de coger.") }]
+        { i: "power-profile-performance-symbolic", c: Theme.orange, t: qsTr("Nada de golpe"), d: qsTr("Menús, paneles, ventanas y cambios de tema entran y salen con su animación. Del arranque al escritorio, sin pantallas en negro.") },
+        { i: "window-duplicate-symbolic", c: "#30B0C7", t: qsTr("Ventanas de cualquier app"), d: qsTr("Semáforo, esquinas redondas y sombra también en las que instales tú.") },
+        { i: "open-menu-symbolic", c: Theme.blue, t: qsTr("Barra de menús"), d: qsTr("Muestra los menús de la app que tienes delante, sea de BC OS o no.") },
+        { i: "edit-copy-symbolic", c: "#34C759", t: qsTr("Copiar sin esperar"), d: qsTr("Archivos copia, mueve y comprime mientras sigues: ves cuánto queda y puedes cancelar.") },
+        { i: "mail-unread-symbolic", c: Theme.purple, t: qsTr("Correo y cuentas"), d: qsTr("Correo, Calendario, Contactos y Recordatorios con tus cuentas de internet.") },
+        { i: "view-app-grid-symbolic", c: Theme.pink, t: qsTr("Apps de serie"), d: qsTr("WordCraft, GridCraft, PdfCraft, LightCraft y opencode se instalan solas con internet.") }]
     Component.onCompleted: { card.t = 1; forceActiveFocus() }
     onOpenChanged: if (!open) card.t = 0
     Keys.onEscapePressed: closeRequested()

@@ -2221,11 +2221,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>d 'de' MMMM</source>
+        <source>d &apos;de&apos; MMMM</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>d 'de' MMMM 'de' yyyy</source>
+        <source>d &apos;de&apos; MMMM &apos;de&apos; yyyy</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5285,7 +5285,10 @@
     </message>
     <message numerus="yes">
         <source>Copiando %n ítems</source>
-        <translation><numerusform>Copiando %n ítem</numerusform><numerusform>Copiando %n ítems</numerusform></translation>
+        <translation>
+            <numerusform>Copiando %n ítem</numerusform>
+            <numerusform>Copiando %n ítems</numerusform>
+        </translation>
     </message>
     <message>
         <source>Moviendo «%1»</source>
@@ -5293,7 +5296,10 @@
     </message>
     <message numerus="yes">
         <source>Moviendo %n ítems</source>
-        <translation><numerusform>Moviendo %n ítem</numerusform><numerusform>Moviendo %n ítems</numerusform></translation>
+        <translation>
+            <numerusform>Moviendo %n ítem</numerusform>
+            <numerusform>Moviendo %n ítems</numerusform>
+        </translation>
     </message>
     <message>
         <source>%1 a «%2»</source>
@@ -5309,7 +5315,10 @@
     </message>
     <message numerus="yes">
         <source>Comprimiendo %n ítems</source>
-        <translation><numerusform>Comprimiendo %n ítem</numerusform><numerusform>Comprimiendo %n ítems</numerusform></translation>
+        <translation>
+            <numerusform>Comprimiendo %n ítem</numerusform>
+            <numerusform>Comprimiendo %n ítems</numerusform>
+        </translation>
     </message>
     <message>
         <source>Descomprimiendo «%1»</source>
@@ -10288,7 +10297,10 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
     <message numerus="yes">
         <source>%n ítems</source>
-        <translation><numerusform>%n ítem</numerusform><numerusform>%n ítems</numerusform></translation>
+        <translation>
+            <numerusform>%n ítem</numerusform>
+            <numerusform>%n ítems</numerusform>
+        </translation>
     </message>
     <message>
         <source>Calculando el tamaño…</source>
@@ -12057,7 +12069,7 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Esta pantalla usa el framebuffer de la UEFI y su resolución la fija la máquina virtual. En VirtualBox, con la máquina apagada: VBoxManage setextradata "BC OS" VBoxInternal2/EfiGraphicsResolution 1920x1080</source>
+        <source>Esta pantalla usa el framebuffer de la UEFI y su resolución la fija la máquina virtual. En VirtualBox, con la máquina apagada: VBoxManage setextradata &quot;BC OS&quot; VBoxInternal2/EfiGraphicsResolution 1920x1080</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -14501,51 +14513,51 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
         <translation type="unfinished">Continuar</translation>
     </message>
     <message>
-        <source>Liquid Glass</source>
+        <source>Nada de golpe</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Más rápido y fluido</source>
+        <source>Menús, paneles, ventanas y cambios de tema entran y salen con su animación. Del arranque al escritorio, sin pantallas en negro.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Las apps se abren entre 2 y 6 veces antes y las animaciones siguen los Hz de tu pantalla.</source>
+        <source>Ventanas de cualquier app</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Discos USB</source>
+        <source>Semáforo, esquinas redondas y sombra también en las que instales tú.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Salen solos en el escritorio y en Archivos, con botón de expulsar.</source>
+        <source>Barra de menús</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Vista rápida</source>
+        <source>Muestra los menús de la app que tienes delante, sea de BC OS o no.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Elige un archivo y pulsa Espacio: imágenes, PDF, vídeo, audio, texto y carpetas.</source>
+        <source>Copiar sin esperar</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Ventanas redondeadas en todas las apps</source>
+        <source>Archivos copia, mueve y comprime mientras sigues: ves cuánto queda y puedes cancelar.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>También Mousepad y las de Qt, que ya se minimizan y amplían como las de BC OS.</source>
+        <source>Correo y cuentas</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Nada cortado</source>
+        <source>Correo, Calendario, Contactos y Recordatorios con tus cuentas de internet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Textos completos en Ajustes, Spotlight y Aplicaciones, y bordes de ventana más fáciles de coger.</source>
+        <source>Apps de serie</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Diez fondos nuevos con el logo de BC en cristal, y paneles que se leen mejor sobre cualquier imagen.</source>
+        <source>WordCraft, GridCraft, PdfCraft, LightCraft y opencode se instalan solas con internet.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

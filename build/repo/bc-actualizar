@@ -54,7 +54,7 @@ if [ "$(libre)" -lt "$NECESARIO" ]; then
   [ "$(libre)" -ge "$NECESARIO" ] || find /var/cache/pacman/pkg -maxdepth 1 -type f -name '*.pkg.tar*' -delete 2>/dev/null || true
   if [ "$(libre)" -lt "$NECESARIO" ]; then
     echo "No hay sitio para actualizar: quedan $(libre) MB y hacen falta unos $NECESARIO MB." >&2
-    if systemd-detect-virt -q --vm 2>/dev/null; then
+    if /usr/lib/bc/bc-es-vm 2>/dev/null; then
       echo "Apaga la máquina, amplía su disco (VirtualBox ▸ Archivo ▸ Herramientas ▸ Medios ▸ Tamaño, por ejemplo 64 GB) y enciéndela: BC OS usará solo el espacio nuevo." >&2
     else echo "Libera espacio en Ajustes ▸ General ▸ Almacenamiento y vuelve a probar." >&2; fi
     exit 1
@@ -177,7 +177,7 @@ gtk-update-icon-cache -q -f /usr/share/icons/BC 2>/dev/null || true
 fc-cache -f >/dev/null 2>&1 || true                     # fuentes nuevas (emoji en color…)
 # Controladores del equipo (solo en equipos reales): gráfica, firmware, energía; si ya se hizo, no repite
 # (en cada actualización: solo instala lo que falte para ESTE equipo; si no falta nada, no tarda)
-if ! systemd-detect-virt -q --vm 2>/dev/null; then
+if ! /usr/lib/bc/bc-es-vm 2>/dev/null; then
   echo "Comprobando los controladores de este equipo…"; /usr/bin/bc-drivers || true
   tail -n 3 /var/log/bc-drivers.log 2>/dev/null | grep -E "faltan|AVISO" || true
 fi

@@ -1078,24 +1078,23 @@ bool QuickTools::fixedDisplay() {
 }
 
 QString QuickTools::detectedMachine() {
-    // Primero el fabricante DMI (VirtualBox en ARM no siempre lo reconoce systemd-detect-virt)
-    {
-        QString id;
-        for (const char *f : {"/sys/class/dmi/id/sys_vendor", "/sys/class/dmi/id/product_name", "/sys/class/dmi/id/board_vendor"}) {
-            QFile fl(f); if (fl.open(QIODevice::ReadOnly)) id += QString::fromUtf8(fl.readAll());
-        }
-        static const QRegularExpression re("VirtualBox|innotek|Oracle|QEMU|VMware|Parallels|KVM|Hyper-V|Microsoft Corporation|UTM|Apple Virtualization", QRegularExpression::CaseInsensitiveOption);
-        if (re.match(id).hasMatch()) return "vm";
+    // Las mismas señales que /usr/lib/bc/bc-es-vm. «Microsoft Corporation» y «Oracle Corporation» a secas no valen: son
+    // también las Surface y los servidores de Oracle
+    static const QRegularExpression maker("VirtualBox|innotek|QEMU|VMware|Parallels|^KVM|Apple Virtualization|^Virtual Machine$",
+                                          QRegularExpression::CaseInsensitiveOption);
+    for (const char *f : {"/sys/class/dmi/id/sys_vendor", "/sys/class/dmi/id/product_name"}) {
+        QFile fl(f);
+        if (fl.open(QIODevice::ReadOnly) && maker.match(QString::fromUtf8(fl.readAll()).trimmed()).hasMatch()) return "vm";
     }
     // GPU virtual o PCI de hipervisor (VirtualBox ARM puede no tener DMI ni lo reconoce systemd-detect-virt)
     for (const QFileInfo &card : QDir("/sys/class/drm").entryInfoList({"card?"}, QDir::Dirs | QDir::System)) {
-        static const QStringList vmDrv{"vmwgfx", "virtio_gpu", "virtio-pci", "vboxvideo", "qxl", "bochs-drm", "bochs", "cirrus", "hyperv_drm"};
+        static const QStringList vmDrv{"vmwgfx", "virtio_gpu", "virtio-pci", "vboxvideo", "qxl", "bochs-drm", "bochs", "hyperv_drm"};
         if (vmDrv.contains(QFileInfo(QFileInfo(card.filePath() + "/device/driver").symLinkTarget()).fileName())) return "vm";
     }
     for (const QFileInfo &dev : QDir("/sys/bus/pci/devices").entryInfoList(QDir::Dirs | QDir::System | QDir::NoDotAndDotDot)) {
         QFile vf(dev.filePath() + "/vendor");
         if (vf.open(QIODevice::ReadOnly)) {
-            static const QStringList vmVendors{"0x80ee", "0x15ad", "0x1af4", "0x1234", "0x1b36", "0x1414"};
+            static const QStringList vmVendors{"0x80ee", "0x15ad", "0x1af4", "0x1234", "0x1b36"};
             if (vmVendors.contains(QString::fromUtf8(vf.readAll()).trimmed().toLower())) return "vm";
         }
     }
@@ -1106,12 +1105,7 @@ QString QuickTools::detectedMachine() {
         if (p.exitCode() == 0 && !out.isEmpty() && out != "none") return "vm";
         if (p.exitCode() != 0 && out == "none") return "fisico";
     }
-    QFile f("/sys/class/dmi/id/product_name"), v("/sys/class/dmi/id/sys_vendor");
-    QString id;
-    if (f.open(QIODevice::ReadOnly)) id += QString::fromUtf8(f.readAll());
-    if (v.open(QIODevice::ReadOnly)) id += QString::fromUtf8(v.readAll());
-    static const QRegularExpression vmRe("VirtualBox|QEMU|VMware|Parallels|KVM|Hyper-V|innotek|Virtual Machine|UTM", QRegularExpression::CaseInsensitiveOption);
-    return vmRe.match(id).hasMatch() ? "vm" : "fisico";
+    return "fisico";
 }
 QString QuickTools::machineKind() {
     for (const QString &path : {QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/bc/equipo", QStringLiteral("/etc/bc/equipo")}) {

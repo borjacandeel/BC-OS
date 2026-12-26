@@ -44,7 +44,7 @@ modo() {
     nativo="$(head -n1 "$c/modes" 2>/dev/null)"; [ -z "$nativo" ] || break
   done
   case "$nativo" in [0-9]*x[0-9]*) ;; *) echo auto; return ;; esac
-  if systemd-detect-virt -q --vm 2>/dev/null; then
+  if /usr/lib/bc/bc-es-vm 2>/dev/null; then
     l=""
     for m in 1920x1200 1920x1080 1680x1050 1600x900 1440x900 1280x1024 1280x800 1280x720 1024x768; do
       [ "${m%x*}" -gt "${nativo%x*}" ] || [ "${m#*x}" -gt "${nativo#*x}" ] || l="$l$m,"
