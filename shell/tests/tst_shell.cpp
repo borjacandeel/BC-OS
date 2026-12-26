@@ -959,6 +959,22 @@ private slots:
         const QStringList l = QDir(d.filePath("c/bc/glass")).entryList({"fondo-*.png"}); QCOMPARE(l.size(), 1);
         QCOMPARE(QImage(d.filePath("c/bc/glass/" + l[0])).size(), QSize(256, 144));
     }
+    // Monitor de Actividad: cada app de BC con su nombre, también la que se abrió desde la que esperaba preparada
+    void nombreDeCadaApp() {
+        QCOMPARE(Processes::title("bc-files"), QString("Archivos")); QCOMPARE(Processes::title("bc-shell"), QString("Escritorio")); QCOMPARE(Processes::title("firefox"), QString("firefox"));
+        const auto comm = [] { QFile f("/proc/self/comm"); return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()).trimmed() : QString(); };
+        const QString antes = comm(); Processes::nameSelf("bc-files"); QCOMPARE(comm(), QString("bc-files")); QCOMPARE(PolkitAgent::asker("bc-files\n", "bc-shell\0--espera\0/run/x\0"), QString("bc-files")); Processes::nameSelf(antes);
+        QFile m(BC_SRC "/src/main.cpp"); QVERIFY(m.open(QIODevice::ReadOnly)); const QString s = QString::fromUtf8(m.readAll()); QCOMPARE(s.count("Processes::nameSelf(\"bc-\" + appName)"), 2);
+        const QString known = s.section("known{", 1).section('}', 0, 0);
+        for (const QString &a : known.split(',')) { const QString n = "bc-" + a.trimmed().remove('"'); QVERIFY2(Processes::title(n) != n, qPrintable(n)); }
+    }
+    // Una ventana nueva cabe entre la barra de menús y el Dock: se mira el monitor con el foco
+    void sitioLibre() {
+        const auto j = [](const char *t) { return QJsonDocument::fromJson(t).array(); };
+        QCOMPARE(focusedArea(j(R"([{"focused":false,"rect":{"x":0,"y":0,"width":9,"height":9}},{"focused":true,"rect":{"x":1920,"y":28,"width":1280,"height":690}}])"), false), QRect(1920, 28, 1280, 690));
+        QCOMPARE(focusedArea(j(R"([{"focused":true,"x":0,"y":0,"width":2560,"height":1600,"scale":2,"transform":0,"reserved":[0,30,0,80]}])"), true), QRect(0, 30, 1280, 690));
+        QVERIFY(focusedArea({}, true).isEmpty()); QVERIFY(QuickTools().room().isEmpty());      // sin compositor no se toca nada
+    }
     // La sombra de una ventana no recibe el puntero: antes se tragaba los clics en la ventana de detrás, a menos de 32 px
     void sombraDejaPulsar() {
         const QRegion r = QuickTools::hitRegion({980, 560}, 32); const QRect marco(32, 32, 916, 496);
@@ -966,7 +982,7 @@ private slots:
         for (const QPoint &p : {QPoint(26, 280), QPoint(953, 280), QPoint(490, 26), QPoint(490, 533), QPoint(20, 20), QPoint(959, 539), QPoint(20, 539)}) QVERIFY(r.contains(p));     // bordes y esquinas se agarran
         for (const QPoint &p : {QPoint(25, 280), QPoint(954, 280), QPoint(490, 25), QPoint(490, 534), QPoint(19, 19), QPoint(5, 5), QPoint(970, 280)}) QVERIFY(!r.contains(p));     // el resto pasa a lo de detrás
         QFile w(BC_SRC "/qml/AppWindow.qml"); QVERIFY(w.open(QIODevice::ReadOnly)); const QString q = w.readAll();
-        for (const char *h : {"onShChanged: touchArea()", "Component.onCompleted: touchArea()", "onWidthChanged: { touchArea();", "onHeightChanged: { touchArea();"}) QVERIFY2(q.contains(h), h);
+        for (const char *h : {"onShChanged: touchArea()", "Component.onCompleted: { fitDesk(); touchArea() }", "onWidthChanged: { touchArea();", "onHeightChanged: { touchArea();"}) QVERIFY2(q.contains(h), h);
     }
 };
 

@@ -9961,6 +9961,101 @@ BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS des
     </message>
 </context>
 <context>
+    <name>Processes</name>
+    <message>
+        <source>Escritorio</source>
+        <translation>Desktop</translation>
+    </message>
+    <message>
+        <source>Escritorio (siguiente app)</source>
+        <translation>Desktop (next app)</translation>
+    </message>
+    <message>
+        <source>Archivos</source>
+        <translation>Files</translation>
+    </message>
+    <message>
+        <source>Monitor de Actividad</source>
+        <translation>Activity Monitor</translation>
+    </message>
+    <message>
+        <source>Ajustes del Sistema</source>
+        <translation>System Settings</translation>
+    </message>
+    <message>
+        <source>Tienda</source>
+        <translation>Store</translation>
+    </message>
+    <message>
+        <source>Calculadora</source>
+        <translation>Calculator</translation>
+    </message>
+    <message>
+        <source>Notas</source>
+        <translation>Notes</translation>
+    </message>
+    <message>
+        <source>Vista previa</source>
+        <translation>Preview</translation>
+    </message>
+    <message>
+        <source>Recordatorios</source>
+        <translation>Reminders</translation>
+    </message>
+    <message>
+        <source>Calendario</source>
+        <translation>Calendar</translation>
+    </message>
+    <message>
+        <source>Música</source>
+        <translation>Music</translation>
+    </message>
+    <message>
+        <source>Fotos</source>
+        <translation>Photos</translation>
+    </message>
+    <message>
+        <source>Copias de seguridad</source>
+        <translation>Backups</translation>
+    </message>
+    <message>
+        <source>Contraseñas</source>
+        <translation>Passwords</translation>
+    </message>
+    <message>
+        <source>Cámara</source>
+        <translation>Camera</translation>
+    </message>
+    <message>
+        <source>Correo</source>
+        <translation>Mail</translation>
+    </message>
+    <message>
+        <source>Contactos</source>
+        <translation>Contacts</translation>
+    </message>
+    <message>
+        <source>Reloj</source>
+        <translation>Clock</translation>
+    </message>
+    <message>
+        <source>Abrir y guardar</source>
+        <translation>Open and Save</translation>
+    </message>
+    <message>
+        <source>Instalar BC OS</source>
+        <translation>Install BC OS</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation>Terminal</translation>
+    </message>
+    <message>
+        <source>Abrir y guardar (servicio)</source>
+        <translation>Open and Save (service)</translation>
+    </message>
+</context>
+<context>
     <name>QObject</name>
     <message>
         <source>Actualizaciones disponibles</source>

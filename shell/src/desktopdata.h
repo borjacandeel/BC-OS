@@ -84,6 +84,8 @@ public:
     // Lo que de una ventana recibe el puntero: el marco y la franja para cambiar de tamaño, no su sombra. Si no, los clics en
     // la ventana de detrás, a menos de 32 px de la de delante, se perdían en la sombra
     static QRegion hitRegion(const QSize &window, int shadow);
+    // Lo que cabe entre la barra de menús y el Dock, preguntado al compositor (~1 ms); vacío si no se sabe
+    Q_INVOKABLE QSize room() const;
     Q_INVOKABLE void hitArea(QObject *window, int shadow);
     static bool realBlur() { return qEnvironmentVariable("BC_COMPOSITOR") == "hyprland" || !qEnvironmentVariable("HYPRLAND_INSTANCE_SIGNATURE").isEmpty(); }
     void setActive(bool on);
@@ -286,6 +288,9 @@ class Processes : public QObject {
     Q_PROPERTY(double systemCpu READ systemCpu NOTIFY changed)
 public:
     explicit Processes(QObject *parent = nullptr);
+    // Cada app de BC se llama por su nombre («bc-files» en htop, «Archivos» aquí), no todas «bc-shell»
+    static void nameSelf(const QString &name);
+    static QString title(const QString &comm);
     QVariantList list() const { return m_list; }
     bool active() const { return m_timer.isActive(); }
     void setActive(bool on);

@@ -76,6 +76,11 @@ for f in sorted((S / 'qml').glob('*.qml')):
             de = re.search(r'\bid: ' + o + r'\b', s); q = de and re.search(r'property \w+ ' + v + r': ([a-zA-Z_][^;\n]*)', bloque(s, de.start()))
             if not q or re.match(r'(true|false|null|undefined|qsTr)\b', q[1]) or re.search(r'(?<![\w.=!<>])(?:' + o + r'\.)?' + v + r' = ', fuera): continue
             mal.append(f'{f.name}: «{o}.{v}» lo cambia un Swap y está atado a «{q[1].split("//")[0].strip()}»: darle el valor al crear, no una atadura')
+# Una app no puede llamar a algo suyo como algo de AppWindow: lo tapa sin avisar y la ventana base deja de hacer lo suyo
+def nombres(t): return {next(x for x in m.groups() if x) for m in re.finditer(r'^    (?:(?:default |readonly |required )*property\s+[\w<>.]+\s+(\w+)|function\s+(\w+)|signal\s+(\w+))', t, re.M)}
+base = nombres((S / 'qml/AppWindow.qml').read_text())
+for f in sorted((S / 'qml').glob('*.qml')):
+    if re.search(r'^AppWindow \{', f.read_text(), re.M): mal += [f'{f.name}: «{n}» ya es de AppWindow: otro nombre' for n in sorted(nombres(f.read_text()) & base)]
 gen = os.environ.get('BC_QMLCACHEGEN')
 if gen:
     with tempfile.TemporaryDirectory() as t:

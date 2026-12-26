@@ -1446,7 +1446,7 @@ void bc_cascade(struct sway_container *con) {
 	if (!ws || !con->view) {
 		return;
 	}
-	const int step = 24, air = con->bc.own ? 32 : 0;      // las de BC llevan alrededor el aire de su sombra
+	const int step = 24, air = bc_air(con);
 	for (int i = 0; i < ws->floating->length; ++i) {
 		struct sway_container *other = ws->floating->items[i];
 		if (other == con || !other->view || other->pending.fullscreen_mode
@@ -1478,19 +1478,26 @@ bool bc_usable_area(struct sway_container *con, struct wlr_box *box) {
 	return true;
 }
 
+// Aire que lleva alrededor, para su sombra, una ventana de BC: 18 px la Terminal y 32 las demás
+int bc_air(struct sway_container *con) {
+	if (!con->view || !con->bc.own) {
+		return 0;
+	}
+	const char *id = view_get_app_id(con->view);
+	return id && strcmp(id, "bc-terminal") == 0 ? 18 : 32;
+}
+
 double bc_below_bar(struct sway_container *con, double lx, double ly, double y) {
 	struct wlr_output *wlr_output = wlr_output_layout_output_at(root->output_layout, lx, ly);
 	struct sway_output *output = wlr_output ? wlr_output->data : NULL;
 	if (!con->view || !output) {
 		return y;
 	}
-	// Las de BC llevan la sombra dentro de la ventana: 18 px la Terminal y 32 las demás, salvo ampliadas (como SwayControl::frameOf)
-	double margin = 0;
+	// Las de BC llevan la sombra dentro de la ventana, salvo ampliadas (como SwayControl::frameOf)
+	double margin = bc_air(con);
 	const struct wlr_box *free = &output->usable_area;
-	if (con->bc.own) {
-		const char *id = view_get_app_id(con->view);
-		margin = id && strcmp(id, "bc-terminal") == 0 ? 18 :
-			fabs(con->pending.width - free->width) <= 2 && fabs(con->pending.height - free->height) <= 2 ? 0 : 32;
+	if (margin == 32 && fabs(con->pending.width - free->width) <= 2 && fabs(con->pending.height - free->height) <= 2) {
+		margin = 0;
 	}
 	return MAX(y, output->ly + free->y - margin);
 }

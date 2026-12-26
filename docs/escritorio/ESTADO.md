@@ -290,6 +290,9 @@ el modo de una salida virtual).
 ## Disco de las máquinas virtuales y widgets (2026-12-24)
 
 - **Disco lleno al actualizar (V36):** los `.vdi` publicados tenían 6 GB y pacman fallaba al escribir. `bc-actualizar` exige 1500 MB libres en `/var` (`BC_LIBRE_MIN`): si no los hay, borra descargas a medias, paquetes viejos (deja 1 versión), registros por encima de 30 MB y todas las instantáneas menos 2; si aún no llega, también los paquetes descargados; si ni así, para con un mensaje y no toca nada más.
+- **Tamaño al nacer** (`AppWindow.fitDesk`, `QuickTools::room`): se pregunta al compositor el sitio útil del monitor con el foco (`GET_WORKSPACES` en sway, `j/monitors` en Hyprland; ~1 ms) y la ventana no pasa de ahí menos 12 px por lado. El sway de BC la centra contando su marco, no su sombra (`bc_air`).
+- **Nombre de cada proceso** (`Processes::nameSelf`, `prctl(PR_SET_NAME)`): `bc-files`, `bc-mail`…, también en la app que se abrió desde la que esperaba preparada; así la autorización de administrador sabe quién la pide.
+- **Nombres de `AppWindow`:** `qml-nuevo.py` no deja que una app llame a algo suyo como algo de la ventana base (lo taparía sin avisar).
 - **Zona que recibe el puntero** (`QuickTools::hitRegion`, `AppWindow.touchArea`, `hits` en la Terminal): el marco, 6 px alrededor para cambiar de tamaño y las cuatro esquinas; la sombra (32 px, 18 en la Terminal) queda fuera con `QWindow::setMask`, que en Wayland es la zona de entrada de la superficie y no recorta el dibujo.
 - **`bc-ampliar-disco`** (servicio al arrancar, solo en máquinas virtuales): si la raíz es ext4 y la última partición de un disco GPT con 128 MiB o más sin usar detrás, la extiende con `sfdisk`, `partx` y `resize2fs`, en caliente. Nunca actúa en equipos reales (ese sitio puede ser de otro sistema), ni con LVM o cifrado. Probado en QEMU: 450 MB → 60 GB.
 - **Imágenes `.vdi`:** disco virtual de 64 GB que solo ocupa lo que se usa.

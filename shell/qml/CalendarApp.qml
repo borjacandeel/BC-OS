@@ -44,7 +44,7 @@ AppWindow {
     // Bajas sin golpe: lo que se borra (o el calendario que se apaga) se cierra antes de irse. `going`: clave del evento, o «cal:» y
     // el del calendario. Las altas las ve cada día comparando con lo que enseñaba (Seen): lo nuevo se abre sitio
     property var going: ""
-    property var gone: null
+    property var afterGo: null
     property bool still: false          // lo que cambia ahora ya estaba a la vista (arrastrado, recién escrito): sin entrada
     function marked(m, ev) { return m !== "" && (m === ev.k || m === "cal:" + ev.cal) }
     component Seen: QtObject {
@@ -57,8 +57,8 @@ AppWindow {
         onListChanged: Qt.callLater(note)
         Component.onCompleted: note()
     }
-    function leave(id, f) { if (goT.running) { goT.stop(); gone() } if (Theme.reduced) { f(); return } gone = f; going = id; goT.restart() }
-    Timer { id: goT; interval: Theme.tFast + 30; onTriggered: { win.gone(); win.gone = null; win.going = "" } }
+    function leave(id, f) { if (goT.running) { goT.stop(); afterGo() } if (Theme.reduced) { f(); return } afterGo = f; going = id; goT.restart() }
+    Timer { id: goT; interval: Theme.tFast + 30; onTriggered: { win.afterGo(); win.afterGo = null; win.going = "" } }
     function quietly(f) { still = true; f(); Qt.callLater(() => { win.still = false }) }
 
     // Barra lateral: los de este equipo, los de cada cuenta y, al final, las suscripciones y los festivos

@@ -44,9 +44,9 @@ AppWindow {
         fx.forceActiveFocus()
     }
     // Recientes y resultados de buscar no son una carpeta: se elige por ruta (con ⌘ y ⇧ también) y lo quitado se va al momento
-    property var gone: ({})
-    readonly property var hits: Quick.fileResults.filter(f => !gone[f.path])
-    readonly property var lately: recentList.filter(f => !gone[f.path])
+    property var taken: ({})
+    readonly property var hits: Quick.fileResults.filter(f => !taken[f.path])
+    readonly property var lately: recentList.filter(f => !taken[f.path])
     readonly property var flat: searchAll ? hits : recents ? lately : null
     onSearchAllChanged: unpick()
     onRecentsChanged: unpick()
@@ -68,7 +68,7 @@ AppWindow {
     }
     function openPath(p) { if (Files.infoForPath(p).isDir) go(() => Files.open(p)); else Quick.open(p) }
     // Tras cambiar algo en el disco, se vuelve a mirar
-    Timer { id: relook; interval: 160; onTriggered: { win.gone = ({}); if (win.searchAll) Quick.searchFiles(Files.filter, true); else if (win.recents) win.recentList = Quick.recentFiles() } }
+    Timer { id: relook; interval: 160; onTriggered: { win.taken = ({}); if (win.searchAll) Quick.searchFiles(Files.filter, true); else if (win.recents) win.recentList = Quick.recentFiles() } }
     // Lo mismo que hace cada fila de una carpeta: elegir, abrir, menú y arrastrar
     component FlatArea: MouseArea {
         id: fa
@@ -95,7 +95,7 @@ AppWindow {
     property bool walking: false
     function reveal() { if (current >= 0 && (view === "list" || view === "icons")) glide.row(view === "list" ? list : grid, current, !walking) }
     function trashSel() { let ok = false; Files.group(true); for (const p of selPaths()) ok = Files.trashFile(p) || ok; Files.group(false); if (ok) Sounds.play("trash")
-                         if (flat && ok) { const g = Object.assign({}, gone); for (const p of selPaths()) g[p] = true; gone = g; unpick() }
+                         if (flat && ok) { const g = Object.assign({}, taken); for (const p of selPaths()) g[p] = true; taken = g; unpick() }
                          current = -1; picks = ({}); subSel = "" }
     // Orden: cambiarlo rehace la lista, pero no lo elegido
     // En iconos cada uno vuela a su sitio; en lista, donde se cruzarían todas las filas, un fundido

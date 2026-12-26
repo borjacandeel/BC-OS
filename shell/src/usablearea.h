@@ -20,6 +20,11 @@ inline QRect jsonRect(const QJsonValue &v) {
     const QJsonObject r = v.toObject();
     return {r.value("x").toInt(), r.value("y").toInt(), r.value("width").toInt(), r.value("height").toInt()};
 }
+// Sitio útil del monitor con el foco: `hyprctl -j monitors` o los escritorios de sway (que ya vienen sin barra ni Dock)
+inline QRect focusedArea(const QJsonArray &a, bool hypr) {
+    for (const QJsonValue &v : a) if (v.toObject().value("focused").toBool()) return hypr ? monitorArea(v.toObject()) : jsonRect(v.toObject().value("rect"));
+    return {};
+}
 // Ventana del proceso `pid` en el árbol de sway y el sitio útil de su escritorio (el escritorio ya viene sin barra ni Dock)
 inline bool findWindow(const QJsonObject &n, qint64 pid, QRect *win, QRect *area) {
     if (n.value("pid").toInteger() == pid) { *win = jsonRect(n.value("rect")); return true; }

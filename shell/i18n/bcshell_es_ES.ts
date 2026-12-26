@@ -9953,6 +9953,101 @@ BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escr
     </message>
 </context>
 <context>
+    <name>Processes</name>
+    <message>
+        <source>Escritorio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Escritorio (siguiente app)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Archivos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Monitor de Actividad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ajustes del Sistema</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tienda</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Calculadora</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vista previa</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recordatorios</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Calendario</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Música</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fotos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copias de seguridad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contraseñas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cámara</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Correo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contactos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reloj</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Abrir y guardar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Instalar BC OS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Abrir y guardar (servicio)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>QObject</name>
     <message>
         <source>Actualizaciones disponibles</source>

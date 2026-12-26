@@ -107,7 +107,7 @@ static void fase(const char *n) {
 int main(int argc, char *argv[]) {
     g_reloj.start();
     // Backend del portal de archivos (activación D-Bus): sin ventanas ni QML
-    for (int i = 1; i < argc; ++i) if (qstrcmp(argv[i], "--portal") == 0) return runPortal(argc, argv);
+    for (int i = 1; i < argc; ++i) if (qstrcmp(argv[i], "--portal") == 0) { Processes::nameSelf("bc-portal"); return runPortal(argc, argv); }
     // Texto nítido con hinting nativo (como macOS en pantallas sin Retina); con GPU sigue siendo nítido
     QQuickWindow::setTextRenderType(QQuickWindow::NativeTextRendering);
     // IconCache lee los SVG de los recursos (qrc:) con XMLHttpRequest para teñirlos.
@@ -167,6 +167,7 @@ int main(int argc, char *argv[]) {
         static const QStringList known{"files", "monitor", "settings", "store", "calculator", "notes", "preview", "reminders", "calendar", "music", "photos", "backup", "passwords", "camera", "mail", "contacts", "installer", "chooser", "clock"};
         if (!known.contains(appName)) { qCritical() << "App desconocida:" << appName; return 2; }
         app.setDesktopFileName("bc-" + appName);  // app_id en sway
+        Processes::nameSelf("bc-" + appName);
         app.setApplicationName("bc-" + appName);
     }
     // Ya abierta: se trae la suya (con lo que se pida) en vez de sacar otra igual
@@ -356,10 +357,12 @@ int main(int argc, char *argv[]) {
     QObject::connect(&engine, &QQmlEngine::quit, &app, [] { QCoreApplication::exit(0); });
     if (espera) {
         // Todo listo salvo la ventana: se espera a que el panel diga qué app abrir
+        Processes::nameSelf("bc-espera");
         Espera e(&engine);
         if (!e.wait(p.value(oEspera), lang, reduced)) return 0;
         g_reloj.restart();
         appName = e.app();
+        Processes::nameSelf("bc-" + appName);
         app.setDesktopFileName("bc-" + appName);
         app.setApplicationName("bc-" + appName);
         cfg.setOpenArg(e.open());

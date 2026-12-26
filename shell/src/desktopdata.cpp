@@ -1,4 +1,5 @@
 #include <memory>
+#include <sys/prctl.h>
 #include <functional>
 #include <dirent.h>
 #include <algorithm>
@@ -501,6 +502,15 @@ static QString userName(uint uid) {
     const passwd *pw = getpwuid(uid);
     return cache[uid] = pw ? QString::fromLocal8Bit(pw->pw_name) : QString::number(uid);
 }
+void Processes::nameSelf(const QString &name) { prctl(PR_SET_NAME, name.left(15).toLatin1().constData()); }
+QString Processes::title(const QString &comm) {
+    static const QHash<QString, const char *> t{{"bc-shell", QT_TR_NOOP("Escritorio")}, {"bc-espera", QT_TR_NOOP("Escritorio (siguiente app)")}, {"bc-files", QT_TR_NOOP("Archivos")}, {"bc-monitor", QT_TR_NOOP("Monitor de Actividad")},
+        {"bc-settings", QT_TR_NOOP("Ajustes del Sistema")}, {"bc-store", QT_TR_NOOP("Tienda")}, {"bc-calculator", QT_TR_NOOP("Calculadora")}, {"bc-notes", QT_TR_NOOP("Notas")}, {"bc-preview", QT_TR_NOOP("Vista previa")},
+        {"bc-reminders", QT_TR_NOOP("Recordatorios")}, {"bc-calendar", QT_TR_NOOP("Calendario")}, {"bc-music", QT_TR_NOOP("Música")}, {"bc-photos", QT_TR_NOOP("Fotos")}, {"bc-backup", QT_TR_NOOP("Copias de seguridad")},
+        {"bc-passwords", QT_TR_NOOP("Contraseñas")}, {"bc-camera", QT_TR_NOOP("Cámara")}, {"bc-mail", QT_TR_NOOP("Correo")}, {"bc-contacts", QT_TR_NOOP("Contactos")}, {"bc-clock", QT_TR_NOOP("Reloj")},
+        {"bc-chooser", QT_TR_NOOP("Abrir y guardar")}, {"bc-portal", QT_TR_NOOP("Abrir y guardar (servicio)")}, {"bc-installer", QT_TR_NOOP("Instalar BC OS")}, {"bc-terminal-app", QT_TR_NOOP("Terminal")}};
+    const char *n = t.value(comm); return n ? tr(n) : comm;
+}
 void Processes::refresh() {
     // Totales de CPU (para % de usuario/sistema y para repartir entre procesos)
     QFile st("/proc/stat");
@@ -543,6 +553,7 @@ void Processes::refresh() {
         // Nombre legible: el de la orden si comm está truncado (15 caracteres)
         QString name = comm;
         if (name.size() >= 15) { QFile c("/proc/" + e + "/cmdline"); if (c.open(QIODevice::ReadOnly)) { const QString a0 = QString::fromLocal8Bit(c.readAll().split('\0').value(0)); if (!a0.isEmpty()) name = a0.section('/', -1); } }
+        name = title(name);
         const qulonglong secs = t / hz;
         all.append(QVariantMap{{"pid", pid}, {"name", name}, {"cpu", qRound(cpu * 10) / 10.0},
                                {"cpuTime", QString("%1:%2.%3").arg(secs / 60).arg(secs % 60, 2, 10, QChar('0')).arg((t % hz) * 100 / hz, 2, 10, QChar('0'))},
@@ -769,6 +780,23 @@ QRegion QuickTools::hitRegion(const QSize &z, int sh) {
     QRegion r(f.adjusted(-side, -side, side, side));
     for (const int x : {f.left() - out, f.right() + 1 + out - box}) for (const int y : {f.top() - out, f.bottom() + 1 + out - box}) r += QRect(x, y, box, box);
     return r;
+}
+QSize QuickTools::room() const {
+    const QString sway = qEnvironmentVariable("SWAYSOCK"), sig = qEnvironmentVariable("HYPRLAND_INSTANCE_SIGNATURE"); const bool hypr = !sig.isEmpty();
+    if (sway.isEmpty() && !hypr) return {};
+    QString path = sway;
+    if (hypr) { path = qEnvironmentVariable("XDG_RUNTIME_DIR") + "/hypr/" + sig + "/.socket.sock"; if (!QFileInfo::exists(path)) path = "/tmp/hypr/" + sig + "/.socket.sock"; }
+    QLocalSocket s; s.connectToServer(path); if (!s.waitForConnected(100)) return {};
+    QByteArray in;
+    if (hypr) { s.write("j/monitors"); s.flush(); while (s.waitForReadyRead(200)) in += s.readAll(); }
+    else {
+        QByteArray msg("i3-ipc"); const quint32 len = 0, type = 1;       // GET_WORKSPACES
+        msg.append(reinterpret_cast<const char *>(&len), 4).append(reinterpret_cast<const char *>(&type), 4); s.write(msg); s.flush();
+        quint32 need = 0;
+        while (s.waitForReadyRead(200)) { in += s.readAll(); if (in.size() >= 14) { memcpy(&need, in.constData() + 6, 4); if (in.size() >= 14 + int(need)) break; } }
+        in = in.mid(14, need);
+    }
+    return focusedArea(QJsonDocument::fromJson(in).array(), hypr).size();
 }
 void QuickTools::hitArea(QObject *window, int sh) { if (auto *w = qobject_cast<QWindow *>(window)) w->setMask(hitRegion(w->size(), sh)); }
 void QuickTools::setTrackWindow(bool on) {

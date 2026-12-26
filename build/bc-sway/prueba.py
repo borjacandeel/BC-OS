@@ -248,6 +248,13 @@ w = Gtk.Window(title=sys.argv[1]); w.set_default_size(int(sys.argv[2]), 300); w.
 # Dos ventanas iguales no salen una justo encima de la otra
 abre(); espera(lambda: len(ventanas()) == 1); abre(); espera(lambda: len(ventanas()) == 2); time.sleep(0.8); a, b = (w["rect"] for w in ventanas()[:2]) if len(ventanas()) == 2 else ({"x": 0, "y": 0},) * 2
 comprueba((abs(b["x"] - a["x"]), abs(b["y"] - a["y"])) == (24, 24), f"la segunda ventana sale en cascada ({b['x'] - a['x']}, {b['y'] - a['y']})")
+# Una de BC lleva dentro el aire de su sombra (32 px): cuenta su marco. Si este cabe entre la barra y el Dock, ahí se centra
+manda('[app_id=".*"] kill'); espera(lambda: not ventanas(), 6)
+barra = Panel("prueba-barra", 90); time.sleep(0.5)
+apps.append(subprocess.Popen(["foot", "--app-id=bc-prueba", "-o", "colors-dark.background=203040", "--window-size-pixels=900x750", "sleep", "600"], env=env, stdout=log, stderr=log))
+espera(lambda: ventanas()); time.sleep(0.8); r = (ventanas() or [{"rect": {}}])[0]["rect"]
+comprueba(r and abs(r["y"] + r["height"] / 2 - (90 + 800) / 2) <= 1, f"una ventana de BC alta se centra en el sitio libre, no en la pantalla ({r})")
+manda('[app_id=".*"] kill'); espera(lambda: not ventanas(), 6); barra.s.close()
 # Un rato de ventanas que se abren, cambian, se esconden y se cierran a la vez
 random.seed(int(os.environ.get("SEMILLA", "7")))
 bien = True

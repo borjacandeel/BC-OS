@@ -17,6 +17,7 @@ Item {
     implicitWidth: t.implicitWidth; implicitHeight: t.implicitHeight
     Text {
         id: t
+        x: h.align === Text.AlignLeft && h.x === 0 ? 2 : 0       // el cursor no pisa la primera letra
         width: h.width; text: h.text; color: h.color; font: h.font; elide: h.elide; horizontalAlignment: h.align
         opacity: h.empty && h.when ? 1 : 0; visible: opacity > 0
         Behavior on opacity { id: fade; enabled: !h.still; NumberAnimation { duration: fade.targetValue > 0 ? Theme.tFast : Theme.d(60) } }

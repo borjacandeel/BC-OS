@@ -26,7 +26,14 @@ Window {
     // La sombra no recibe el puntero: lo que hay detrás se puede pulsar
     function touchArea() { Quick.hitArea(win, sh) }
     onShChanged: touchArea()
-    Component.onCompleted: touchArea()
+    // Ninguna ventana nace más grande que el sitio entre la barra de menús y el Dock (en un portátil, Correo y Fotos quedaban debajo)
+    function fitDesk() {
+        const r = Quick.room(); if (!(r.width > 0)) return
+        const w = Math.max(minimumWidth, r.width - 24 + 2 * sh), h = Math.max(minimumHeight, r.height - 24 + 2 * sh)
+        if (width > w) width = w
+        if (height > h) height = h
+    }
+    Component.onCompleted: { fitDesk(); touchArea() }
     readonly property int sh: Theme.gg && !Quick.realBlur && !win.zoomed && win.visibility !== Window.FullScreen && win.visibility !== Window.Maximized ? 32 : 0
     // Ampliada con el botón verde: sin margen para la sombra (sway no deja ventanas flotantes más grandes que la pantalla: con
     // los 32 px quedaba un hueco a la derecha)
