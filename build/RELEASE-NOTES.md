@@ -14,6 +14,7 @@ Abre las apps mucho antes, enseña los discos USB y arregla lo que fallaba en m�
 - **Botón verde como en macOS**: deja el puntero encima y sale el menú para colocar la ventana, en cualquier app; se va solo al apartarlo. Un clic amplía la ventana hasta el Dock (antes pasaba por debajo y tapaba la barra de estado), también en una segunda pantalla.
 - **⌘ funciona en todas las apps**: ⌘C, ⌘V, ⌘A, ⌘S… llegan a la app al pulsarlos y se repiten si los mantienes. En los programas GTK (Mousepad y otros) escribían la letra. Es el modo sin Hyprland; en Hyprland ya era así.
 - **Nada de negro entre pantallas**: tu fondo se queda puesto al entrar, al cerrar sesión, al reiniciar y al apagar, y lo demás aparece y se va encima. Antes la pantalla se quedaba en negro unos segundos. (Con Hyprland, al entrar, puede verse un instante en negro.)
+- **El login sale antes al arrancar**: la animación de arranque se caía al despedirse y su volcado lo retrasaba.
 - **Cerrar sesión, reiniciar y apagar, como en macOS**: primero se cierran las apps y, si una tiene algo sin guardar, pregunta y se espera a tu respuesta. El botón de encendido del equipo saca el mismo diálogo.
 - **Menú del Dock como el de macOS**: las ventanas de la app, «Ventana nueva», «Opciones» (mantener en el Dock, mostrar en Archivos), «Mostrar todas las ventanas», «Ocultar» y «Salir».
 - **Preguntas de los programas GTK** («¿Guardar los cambios?») con el aspecto de los avisos de macOS.

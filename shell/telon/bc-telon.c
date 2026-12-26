@@ -179,7 +179,21 @@ static void abre(void) {
 	}
 }
 
-/* Copia de lo que se ve. Solo con marcos sencillos (los del login y el arranque, que dibujan sin gráfica) */
+/* Memoria propia para una pantalla: 0 si no se ha podido */
+static uint32_t lienzo(int fd, uint32_t w, uint32_t h, uint8_t **p, struct drm_mode_create_dumb *d) {
+	*d = (struct drm_mode_create_dumb){ .width = w, .height = h, .bpp = 32 };
+	uint32_t fb = 0;
+	if (drmIoctl(fd, DRM_IOCTL_MODE_CREATE_DUMB, d)) return 0;
+	struct drm_mode_map_dumb md = { .handle = d->handle };
+	const uint32_t hs[4] = { d->handle }, ps[4] = { d->pitch }, os[4] = { 0 };
+	if (drmIoctl(fd, DRM_IOCTL_MODE_MAP_DUMB, &md) || (*p = mmap(NULL, d->size, PROT_WRITE, MAP_SHARED, fd, md.offset)) == MAP_FAILED) *p = NULL;
+	else if (drmModeAddFB2(fd, w, h, DRM_FORMAT_XRGB8888, hs, ps, os, &fb, 0)) { munmap(*p, d->size); *p = NULL; fb = 0; }
+	drmCloseBufferHandle(fd, d->handle);
+	return fb;
+}
+
+/* Copia de lo que se ve. Solo con marcos sencillos (los del login y el arranque, que dibujan sin gráfica). Lo que hay en pantalla
+ * pasa a ser esa copia: Plymouth, al despedirse, pinta la suya de negro */
 static void guarda(void) {
 	uint32_t n = 0; const uint32_t cero = 0;
 	int o = open(IMAGEN ".nueva", O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
@@ -197,8 +211,18 @@ static void guarda(void) {
 			uint8_t *p = mmap(NULL, tam, PROT_READ, MAP_SHARED, T[i].fd, md.offset);
 			if (p != MAP_FAILED) {
 				ok = write(o, s->nombre, 32) == 32 && write(o, &s->w, 4) == 4 && write(o, &s->h, 4) == 4;
-				for (uint32_t y = 0; ok && y < s->h; y++) ok = write(o, p + f->offsets[0] + (size_t)(y + s->y) * f->pitches[0] + s->x * 4, s->w * 4) == (ssize_t)s->w * 4;
-				munmap(p, tam); n++;
+				uint8_t *q = NULL, *fila = malloc(s->w * 4);       /* leer de la gráfica es lento: cada fila, una vez */
+				struct drm_mode_create_dumb d;
+				const uint32_t fb = lienzo(T[i].fd, s->w, s->h, &q, &d);
+				for (uint32_t y = 0; (ok = ok && fila) && y < s->h; y++) {
+					memcpy(fila, p + f->offsets[0] + (size_t)(y + s->y) * f->pitches[0] + s->x * 4, s->w * 4);
+					if (q) memcpy(q + (size_t)y * d.pitch, fila, s->w * 4);
+					ok = write(o, fila, s->w * 4) == (ssize_t)s->w * 4;
+				}
+				if (q) munmap(q, d.size);
+				if (fb && ok && !drmModeSetCrtc(T[i].fd, s->crtc, fb, 0, 0, s->con, s->ncon, &s->modo)) { drmModeRmFB(T[i].fd, s->copia); s->copia = fb; s->x = s->y = 0; }
+				else if (fb) drmModeRmFB(T[i].fd, fb);
+				free(fila); munmap(p, tam); n++;
 			}
 		}
 		cierra_gems(T[i].fd, f); drmModeFreeFB2(f);
