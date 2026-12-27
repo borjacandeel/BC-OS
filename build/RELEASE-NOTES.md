@@ -176,7 +176,10 @@ BC OS es un sistema de escritorio completo sobre Arch Linux, en castellano, para
 - Una 0.9.32 ARM64 real (la imagen publicada, con su actualizador) actualizada contra los paquetes publicados: termina en «BC OS actualizado», sin archivos perdidos y con la base de datos limpia.
 
 **Las dos ISO**
-- Se están comprobando: arranque, instalación desde cero y primer inicio.
+- **Cada ISO se ha instalado sola en un disco vacío**, en una máquina virtual de su arquitectura (x86_64 y ARM64), y el sistema instalado pasa once comprobaciones: servicios, inicio de sesión y su teclado, arranque animado, versión, nombre completo, dependencias, dueños de los archivos, iconos, programas y ningún resto de la sesión de prueba.
+- **Y a mano, con la ventana del instalador, las dos ISO publicadas**: arrancar, elegir disco, crear la cuenta, instalar, reiniciar, entrar con una contraseña con «ñ» y «-» y llegar al escritorio. La x86_64, con UEFI y el disco cifrado; la ARM64, con UEFI y sin cifrar.
+- **Con las construcciones de esa misma mañana**, iguales salvo pequeños arreglos: x86_64 en un equipo antiguo sin UEFI (BIOS), ARM64 con el disco cifrado y la sesión de prueba 98 minutos sin tocarla, que ni se bloquea ni apaga la pantalla.
+- Todo en máquinas virtuales: **la ISO de la @VERSION@ aún no se ha instalado en un PC real**.
 
 **En equipos reales**
 - La 0.9.33 está en uso en un PC (Intel, NVIDIA GT 710, Windows 10 en otro disco) y BC OS en VirtualBox sobre un Mac con Apple Silicon.
