@@ -92,7 +92,9 @@ if [ -x /usr/bin/ghostty ] && ! pacman -Qqo /usr/bin/ghostty >/dev/null 2>&1 && 
 fi
 systemd-tmpfiles --create /usr/lib/tmpfiles.d/bc-greeter.conf 2>/dev/null || true
 if [ "$(cat /usr/share/plymouth/themes/bcos/* 2>/dev/null | md5sum)" != "$ply0" ] && command -v mkinitcpio >/dev/null 2>&1; then
-  echo "Actualizando el arranque animado…"; plymouth-set-default-theme bcos 2>/dev/null; mkinitcpio -P >/dev/null 2>&1 || true
+  echo "Actualizando el arranque animado…"; plymouth-set-default-theme bcos 2>/dev/null
+  sed -i '/^DeviceTimeout=/d; /^Theme=/a DeviceTimeout=30' /etc/plymouth/plymouthd.conf 2>/dev/null   # (equipos lentos: ver configure-rootfs.sh)
+  mkinitcpio -P >/dev/null 2>&1 || true
 fi
 # Nombre y versión del sistema al día (fastfetch, GRUB, Ajustes…): antes se quedaba la de la imagen instalada
 v="$(cat /usr/share/bc/version 2>/dev/null)"

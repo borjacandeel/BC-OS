@@ -35,8 +35,10 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
     - [~] V50.4a **La ISO ARM64 de la 1.0.0 no arrancaba** (encontrado al probarla en QEMU, antes de publicar): el núcleo de Arch ARM dejó de leer squashfs con zstd en la 7.4. `build/lib/squash.sh` elige una compresión que lea el núcleo que va dentro (gzip en ARM64), con prueba en CI
     - [~] V50.4b `build/prueba-iso.py`: la construcción arranca cada ISO, la instala en un disco vacío, arranca lo instalado y lo repasa; si algo falla, no se guarda
     - [~] V50.4e **No se podía instalar en ninguna máquina virtual**: el instalador se paraba al final («INITRD_SEGURO: variable sin asignar»). Corregido y con prueba
-    - [~] V50.4f En mitad de la instalación se bloqueaba la pantalla (y en portátiles, el reposo). El primer arreglo miraba `/run/archiso`, que en nuestra ISO no llega a la sesión: seguía pasando (visto instalando con la ventana). Ahora mira la línea de arranque; falta verlo en la ISO definitiva
+    - [x] V50.4f En mitad de la instalación se bloqueaba la pantalla (y en portátiles, el reposo). El primer arreglo miraba `/run/archiso`, que en nuestra ISO no llega a la sesión: seguía pasando (visto instalando con la ventana). Ahora mira la línea de arranque: ISO ARM64 de `1648074` 98 minutos sin tocarla y ni se bloquea ni se apaga
     - [x] V50.4q El USB de la ISO, expulsado del escritorio, podía salir como disco donde instalar (mismo motivo). Se reconoce por su nombre; y el resumen dice «Español (España)», no «es»
+    - [x] V50.4r Con el equipo muy cargado, el arranque salía gris con tres puntos en vez del logotipo (Plymouth se rendía a los 8 s): espera 30. Reproducido y visto arreglado; la prueba de las ISO comprueba esto y lo del bloqueo
+    - [x] V50.4s PC antiguo con BIOS (sin UEFI), en máquina virtual: arranca la ISO, se instala desde la ventana, arranca del disco y entra con «clave-ñ1»
     - [~] V50.4g El nombre completo que se escribe al instalar no llegaba a la cuenta
     - [~] V50.4h Primer arranque en x86_64: systemd activaba networkd y «Wait for Network to be Online» fallaba a los dos minutos (también se corrige en los equipos ya instalados)
     - [~] V50.4i Texto del núcleo antes del logotipo de arranque («TDX not supported…»)

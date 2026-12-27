@@ -95,6 +95,8 @@ if solo: fin(0, 'Bien')
 vm.entra('bc', 'bcos'); vm.orden(f'printf %s {CLAVE} > /tmp/p')
 dice('Instala'); r, _ = vm.orden(f'bc-install --auto --disk /dev/vda --user ana --full-name "{NOMBRE}" --password-file /tmp/p --hostname prueba > /tmp/i.txt 2>&1', 900)
 if r: print(vm.orden('tail -n 40 /var/log/bc-install.log')[1]); fin(1, f'FALLA: la instalación acaba con el código {r}')
+t = vm.orden("pgrep -a 'bc-idle|swayidle'; pgrep -x bc-shell > /dev/null || echo sin escritorio")[1]
+if t: fin(1, 'FALLA: la sesión de prueba se bloquearía a mitad de instalar: ' + t)
 # (la consola por el puerto serie es solo para esta prueba)
 vm.orden('mount /dev/vda2 /mnt && systemctl --root=/mnt enable serial-getty@ttyS0 serial-getty@ttyAMA0; umount /mnt; sync'); vm.apaga(); dice('Instalado; arranca desde el disco')
 vm = VM(False); vm.espera(r'login: *$', 240, 'el arranque del sistema instalado'); vm.entra('ana', CLAVE); dice('El sistema instalado arranca')
@@ -103,6 +105,7 @@ for que, o, bien in (
         ('servicios sin fallos', 'systemctl --failed --no-legend --plain', lambda t: not t),
         ('pantalla de inicio de sesión', 'pgrep -u greeter -af bc-greeter\\|bc-shell | head -n 1', lambda t: t),
         ('teclado del inicio de sesión', "tr '\\0' '\\n' < /proc/$(pgrep -u greeter -x bc-greeter | tail -n 1)/environ | grep XKB_DEFAULT_LAYOUT", lambda t: t.strip() == 'XKB_DEFAULT_LAYOUT=es'),
+        ('arranque animado', 'grep -A1 ^Theme=bcos /etc/plymouth/plymouthd.conf', lambda t: t.split() == ['Theme=bcos', 'DeviceTimeout=30']),
         ('versión', '. /etc/os-release; echo $VERSION; cat /usr/share/bc/version', lambda t: len(set(t.split())) == 1),
         ('nombre completo', 'getent passwd ana', lambda t: f':{NOMBRE}:' in t),
         # (los únicos huecos permitidos: el firmware que se quita aposta)

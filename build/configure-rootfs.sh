@@ -271,6 +271,8 @@ if [[ -d "$R/usr/share/plymouth" ]]; then
   install -d "$R/usr/share/plymouth/themes/bcos"
   install -m644 "$HERE"/plymouth/bcos/* "$R/usr/share/plymouth/themes/bcos/"
   sh "plymouth-set-default-theme bcos"
+  # Un equipo lento tarda más de 8 s en presentar la pantalla: Plymouth se rendía y salía un fondo gris con tres puntos
+  sh "sed -i '/^DeviceTimeout=/d; /^Theme=/a DeviceTimeout=30' /etc/plymouth/plymouthd.conf"
 fi
 sh "mkinitcpio -P"
 printf 'LABEL=bc-root / ext4 rw,noatime 0 1\nLABEL=BC-ESP /boot vfat rw,noatime,umask=0077 0 2\n' > "$R/etc/fstab"
