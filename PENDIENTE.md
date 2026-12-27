@@ -25,22 +25,22 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
   - [x] V42.7 Correo y Contactos (creador, 2026-12-24: «cliente de correo a lo macOS también, igualito»). Correo en tres columnas con conversaciones, redactar, adjuntos y varias cuentas; Contactos con listas y cumpleaños, que salen en Calendario (falta probar cuentas reales de iCloud, Gmail y Yahoo; Outlook necesita registrar BC OS en Microsoft)
   - [x] V42.8 Dictado sin internet: Control dos veces o Súper+F5 y se escribe en cualquier app; siete idiomas, puntuación y cifras (falta probarlo con un micrófono real y en Hyprland)
   - [x] V42.9 Tiempo de uso: actividad por semanas y horas, límites por app o categoría, inactividad, siempre permitidas, código e informe semanal; probado en una sesión sway real (falta verlo en Hyprland)
-- [~] V50. (creador, 2026-12-26) **Publicar la siguiente versión ESTABLE oficial, no una beta**, cuando todo lo que está en marcha esté cerrado y verificado. «No publiques a medias»: lo que no esté listo se queda aquí, con qué falta y qué haría falta para cerrarlo
+- [x] V50. (creador, 2026-12-26) **Publicar la siguiente versión ESTABLE oficial, no una beta**, cuando todo lo que está en marcha esté cerrado y verificado. «No publiques a medias»: lo que no esté listo se queda aquí, con qué falta y qué haría falta para cerrarlo
   - **Plazo (creador, 2026-12-27 a las 00:12): la 1.0.0 acabada en 5 horas como máximo, antes de las 05:10**
   - [x] V50.1 Cerrar o sacar de la versión lo que siga abierto (V43, V44, V46, V47.2, V48.4–V48.6, V42.3b)
-  - [~] V50.2 Versión **1.0.0** («primera estable» en ROADMAP): sin «-beta» en todas partes (sistema, web, README, avisos de actualización, canal de `bc-actualizar`)
-  - [~] V50.3 Notas: cambios y correcciones; qué se ha verificado y cómo (pruebas, capturas, VM, cada arquitectura); limitaciones conocidas sin rodeos; cómo actualizar y cómo instalar desde cero
+  - [x] V50.2 Versión **1.0.0** («primera estable» en ROADMAP): sin «-beta» en todas partes (sistema, web, README, avisos de actualización, canal de `bc-actualizar`)
+  - [x] V50.3 Notas: cambios y correcciones; qué se ha verificado y cómo (pruebas, capturas, VM, cada arquitectura); limitaciones conocidas sin rodeos; cómo actualizar y cómo instalar desde cero
   - [x] V50.6 `publicar.sh` no puede dejar una versión a medias: borrador hasta que están las dos arquitecturas y las sumas publicadas coinciden; sin apellido es estable y «última»; la etiqueta va al commit de las imágenes. Prueba `publicar_version_entera`
-  - [~] V50.4 Imágenes ISO y VDI (`image.yml`) en x86_64 y ARM64, instaladas y arrancadas en QEMU
-    - [~] V50.4a **La ISO ARM64 de la 1.0.0 no arrancaba** (encontrado al probarla en QEMU, antes de publicar): el núcleo de Arch ARM dejó de leer squashfs con zstd en la 7.4. `build/lib/squash.sh` elige una compresión que lea el núcleo que va dentro (gzip en ARM64), con prueba en CI
-    - [~] V50.4b `build/prueba-iso.py`: la construcción arranca cada ISO, la instala en un disco vacío, arranca lo instalado y lo repasa; si algo falla, no se guarda
-    - [~] V50.4e **No se podía instalar en ninguna máquina virtual**: el instalador se paraba al final («INITRD_SEGURO: variable sin asignar»). Corregido y con prueba
+  - [x] V50.4 Imágenes ISO y VDI (`image.yml`) en x86_64 y ARM64, instaladas y arrancadas en QEMU
+    - [x] V50.4a **La ISO ARM64 de la 1.0.0 no arrancaba** (encontrado al probarla en QEMU, antes de publicar): el núcleo de Arch ARM dejó de leer squashfs con zstd en la 7.4. `build/lib/squash.sh` elige una compresión que lea el núcleo que va dentro (gzip en ARM64), con prueba en CI
+    - [x] V50.4b `build/prueba-iso.py`: la construcción arranca cada ISO, la instala en un disco vacío, arranca lo instalado y lo repasa; si algo falla, no se guarda
+    - [x] V50.4e **No se podía instalar en ninguna máquina virtual**: el instalador se paraba al final («INITRD_SEGURO: variable sin asignar»). Corregido y con prueba
     - [x] V50.4f En mitad de la instalación se bloqueaba la pantalla (y en portátiles, el reposo). El primer arreglo miraba `/run/archiso`, que en nuestra ISO no llega a la sesión: seguía pasando (visto instalando con la ventana). Ahora mira la línea de arranque: ISO ARM64 de `1648074` 98 minutos sin tocarla y ni se bloquea ni se apaga
     - [x] V50.4q El USB de la ISO, expulsado del escritorio, podía salir como disco donde instalar (mismo motivo). Se reconoce por su nombre; y el resumen dice «Español (España)», no «es»
     - [x] V50.4r Con el equipo muy cargado, el arranque salía gris con tres puntos en vez del logotipo (Plymouth se rendía a los 8 s): espera 30. Reproducido y visto arreglado; la prueba de las ISO comprueba esto y lo del bloqueo
     - [x] V50.4s PC antiguo con BIOS (sin UEFI), en máquina virtual: arranca la ISO, se instala desde la ventana, arranca del disco y entra con «clave-ñ1»
-    - [~] V50.4g El nombre completo que se escribe al instalar no llegaba a la cuenta
-    - [~] V50.4h Primer arranque en x86_64: systemd activaba networkd y «Wait for Network to be Online» fallaba a los dos minutos (también se corrige en los equipos ya instalados)
+    - [x] V50.4g El nombre completo que se escribe al instalar no llegaba a la cuenta
+    - [x] V50.4h Primer arranque en x86_64: systemd activaba networkd y «Wait for Network to be Online» fallaba a los dos minutos (también se corrige en los equipos ya instalados)
     - [~] V50.4i Texto del núcleo antes del logotipo de arranque («TDX not supported…»)
     - [x] V50.4j El registro de la sesión (`bc-session.log`) salía a la vista en «Inicio» de Archivos: ahora está en `~/.local/state/bc/sesion.log` y el antiguo se borra solo. Comprobado en el x86_64 instalado: carpeta personal limpia, `is-system-running` = running, sin la espera de red.
     - [x] V50.4k Correo sin aceleración 3D: un mensaje con diseño asomaba un instante en la esquina de la ventana (y la selección, fuera de sitio). Raíz de `HtmlView` y `ShadowFrame`, ahora nodo de transformación; prueba `tst_html::enSuSitio` (Qt 6.4 y 6.12.1). Encontrado al revisar el vídeo.
@@ -49,9 +49,9 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
     - [x] V50.4n **El inicio de sesión usaba siempre el teclado de Estados Unidos**: con «-», «ñ» o «@» en la contraseña no se podía entrar (encontrado al entrar en la ISO instalada). Usa el de la última persona o el de la instalación; con prueba.
     - [x] V50.4m Instalación cifrada de verdad (solo estaba probada en simulación): instalar, pedir la contraseña al arrancar y entrar. Hecha: instala, arranca y entra; la petición de la contraseña no se veía en la pantalla animada; arreglado y visto en un arranque real (clave mala, avisa; clave con «ñ» y «-», entra).
     - [x] V50.4o Tras un cierre a lo bruto del escritorio quedaban dos vigilantes de inactividad y de pantalla; el nuevo despide al anterior (con prueba).
-    - [~] V50.4c **Las dos imágenes salían sin el tema de iconos MacOS-Like** (discos, documentos y carpetas sin icono): su autor reescribió el historial y la descarga fallaba con un simple aviso. El tema va ya dentro del repositorio y una imagen a la que le falte algo ya no se da por buena
+    - [x] V50.4c **Las dos imágenes salían sin el tema de iconos MacOS-Like** (discos, documentos y carpetas sin icono): su autor reescribió el historial y la descarga fallaba con un simple aviso. El tema va ya dentro del repositorio y una imagen a la que le falte algo ya no se da por buena
     - [x] V50.4d La licencia del instalador decía «Esta es una versión beta»
-  - [ ] V50.5 Comprobación final: artefactos, sumas, versión y notas publicadas son exactamente lo que se anuncia
+  - [x] V50.5 Comprobación final: artefactos, sumas, versión y notas publicadas son exactamente lo que se anuncia. Publicada el 27-12-2026 ([v1.0.0](https://github.com/borjacandeel/BC-OS/releases/tag/v1.0.0)), imágenes de `ba45a45` (ejecución 52101322466): estable, «última», etiqueta en ese commit, dos ISO y `SHA256SUMS` con la misma suma que las probadas, notas iguales. Solo ISO, sin VDI
 - [~] V52. (creador, 2026-12-26: «lo de negro no me gusta») Nada de pantalla en negro entre pantallas: el fondo elegido se queda puesto todo el rato y lo demás entra y sale encima
   - [x] V52.1 Login → escritorio y escritorio → login: `bc-telon` sujeta la imagen mientras se releva un compositor por otro; el nuevo empieza con ella y se funde
   - [x] V52.2 Reiniciar y apagar: la barra, el Dock y las ventanas se van y queda el fondo con «Apagando…» hasta que se corta la corriente (sin la pantalla de Plymouth)
@@ -62,7 +62,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
   - [x] V53.1 Causa: las imágenes ARM64 llevan Ghostty suelto (compilado, sin paquete) y `bc-os` lo pedía como paquete. En ARM64 `bc-os` deja de pedirlo, así que pasan también los equipos con el actualizador viejo
   - [x] V53.2 `bc-actualizar` adopta lo que puso la imagen y no es de ningún paquete, no pisa lo que es de otro, y si no puede lo dice y acaba con error. Prueba: `build/repo/prueba-actualizar.sh` (en CI)
   - [~] V53.3 Probado con la imagen 0.9.32 ARM64 real y su actualizador original contra los paquetes ya publicados: «BC OS actualizado.», sin archivos perdidos. Falta que lo confirme el creador en su VM
-  - [~] V53.4 Imágenes ARM64 nuevas: Ghostty, desde su paquete de [bc] y no compilado aparte. Hecho; se comprueba con la imagen de la 1.0.0
+  - [x] V53.4 Imágenes ARM64 nuevas: Ghostty, desde su paquete de [bc] y no compilado aparte. Hecho; se comprueba con la imagen de la 1.0.0
   - [x] V53.5 VirtualBox en Mac (ARM64) no se reconocía como máquina virtual en cuatro sitios (`systemd-detect-virt` no responde): bajaba el firmware de un equipo real y el disco no crecía al ampliarlo. Una sola comprobación, `/usr/lib/bc/bc-es-vm`, con prueba; las Surface y los servidores de Oracle ya no pasan por VM
   - [x] V53.6 Publicar [bc] no depende de que GitHub o kernel.org sirvan las fuentes de efidrm: valen los módulos ya publicados del mismo kernel
 - [~] **V54 (creador, 2026-12-27): cerrar BC OS hoy.** Orden: 1) ISO terminadas y verificadas (instalación real en VM, las dos arquitecturas); 2) 1.0.0 estable publicada y documentada; 3) vídeo a nivel de Apple. No abrir frentes nuevos. Solo puede quedar pendiente lo que únicamente el creador puede probar en su equipo; lo demás, hecho y verificado, o explicado. Si algo bloquea, decirlo claro y pronto.

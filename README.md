@@ -527,7 +527,8 @@ En el login solo aparecen **BC OS** y **Dotfiles**. La sesión por defecto tambi
 Imágenes publicadas: [**Releases**](https://github.com/borjacandeel/BC-OS/releases/latest). Cada versión trae las **ISO live** (`BC-OS-<versión>-x86_64.iso` y `-ARM64.iso`, para grabar en USB o usar en una máquina virtual) y `SHA256SUMS`. Última: **1.0.0**. Sus sumas SHA-256:
 
 ```text
-@SUMAS@
+7cd1dd6a80951fc177709d783785f8ede497937d48b154b2ef74f2d6a791f0e7  BC-OS-1.0.0-ARM64.iso
+b6c7eaa728456fa79b066d4beaffe36c4c0744ab9832bcca3f44699c30411eab  BC-OS-1.0.0-x86_64.iso
 ```
 
 **Instalar en un disco (como macOS):** arranca la **ISO live** → se abre **Instalar BC OS** → elige el disco, tu cuenta y la
