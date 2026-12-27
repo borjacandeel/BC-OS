@@ -7,7 +7,8 @@
 
 Lo que no pasa no se publica. La 1.0.0 llegó a construirse sin arrancar en ARM64 (el núcleo no leía la compresión de la ISO) y sin poder
 instalarse en máquinas virtuales (se paraba al final): solo se veía haciéndolo. Con /dev/kvm tarda minutos; sin él, media hora.
-Necesita qemu-system-{x86,arm}, qemu-utils y el firmware UEFI (ovmf o qemu-efi-aarch64)."""
+Necesita qemu-system-{x86,arm}, qemu-utils y el firmware UEFI (ovmf o qemu-efi-aarch64).
+BC_GUARDA=<carpeta> conserva el disco instalado."""
 import os, platform, re, shutil, signal, socket, subprocess, sys, tempfile, time
 
 iso, arch = os.path.realpath(sys.argv[1]), sys.argv[2]
@@ -29,6 +30,8 @@ def fin(r, *a):
     dice(*a)
     if r and vm: print('--- lo último de la consola ---\n' + '\n'.join(limpio(vm.b).split('\n')[-45:]))
     if vm: vm.apaga()
+    if os.environ.get('BC_GUARDA') and os.path.exists(T + '/disco'):      # para seguir a mano con lo instalado
+        for a, b in (('disco', 'd.qcow2'), ('vars.fd', 'vars.fd')): shutil.move(f'{T}/{a}', f"{os.environ['BC_GUARDA']}/{b}")
     shutil.rmtree(T, ignore_errors=True); sys.exit(r)
 
 
@@ -74,8 +77,10 @@ class VM:
         return int(m[1]), re.sub(r'^(# ?)+', '', limpio(s.b[n:]).split(f"FI''N{s.k_} $?", 1)[-1].rsplit(f + ' ', 1)[0].strip()).strip()
 
     def entra(s, u, w):
-        s.di(u); s.espera(r'(?i)(password|contraseña): *$', 60, 'la contraseña'); time.sleep(1); s.di(w); time.sleep(3 * LENTO)
-        s.di("exec sudo -S -p CLA''VE: bash --norc"); s.espera(r'CLAVE:$', 60, 'sudo')      # partida, como FIN: su propio eco parecía la petición y la clave se perdía; time.sleep(1); s.di(w); time.sleep(2)
+        s.di(u); s.espera(r'(?i)(password|contraseña): *$', 60, 'la contraseña'); time.sleep(1); s.di(w)
+        s.espera(r'❯|[$#] $', 60, 'la consola'); time.sleep(1)      # fish tarda diez segundos en dejar escribir por el puerto serie
+        # (partida, como FIN: su propio eco parecía la petición y la clave se perdía)
+        s.di("exec sudo -S -p CLA''VE: bash --norc"); s.espera(r'CLAVE:$', 60, 'sudo'); time.sleep(1); s.di(w); time.sleep(2)
         s.di("stty -echo cols 500; bind 'set enable-bracketed-paste off'; PS1='# '; export LC_ALL=C.UTF-8"); time.sleep(1); s.orden('true')
 
     def apaga(s):
