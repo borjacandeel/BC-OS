@@ -735,7 +735,11 @@ static QString kbFile() { return QStandardPaths::writableLocation(QStandardPaths
 QString QuickTools::keyboardLayout() {
     QFile f(kbFile());
     const QString v = f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()).trimmed() : QString();
-    return v.isEmpty() ? QStringLiteral("es") : v;
+    if (!v.isEmpty()) return v;
+    // Sin elegir ninguno: el de la instalación
+    QFile s(QStringLiteral("/etc/bc/sway/keyboard.conf"));
+    const auto m = QRegularExpression("xkb_layout\\s+([a-z]+)").match(s.open(QIODevice::ReadOnly) ? QString::fromUtf8(s.readAll()) : QString());
+    return m.hasMatch() ? m.captured(1) : QStringLiteral("es");
 }
 bool QuickTools::setKeyboardLayout(const QString &code) {
     static const QStringList ok{"es", "us", "gb", "fr", "de", "it", "pt", "latam"};
@@ -746,6 +750,7 @@ bool QuickTools::setKeyboardLayout(const QString &code) {
     f.write(code.toUtf8() + "\n"); f.commit();
     QProcess::startDetached("swaymsg", {"input type:keyboard xkb_layout " + code});
     QProcess::startDetached("bc-wm-mode", {"init"});
+    QProcess::startDetached("bc-display", {"login"});      // y la pantalla de inicio de sesión
     return true;
 }
 

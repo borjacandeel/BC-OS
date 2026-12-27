@@ -118,6 +118,7 @@ BC OS es un sistema de escritorio completo sobre Arch Linux, en castellano, para
 - **Instalar**: la sesión de prueba ya no se bloquea ni se duerme mientras el instalador trabaja (a los diez minutos salía la pantalla de bloqueo), y tu nombre completo llega a tu cuenta: salía el de usuario. Si algo falla, el registro dice qué orden fue.
 - **Arranca antes**: algunos equipos esperaban dos minutos, sin decir nada, a una red que ya estaba lista. Y ya no asoma texto del núcleo antes del logotipo.
 - **Tu carpeta personal, limpia**: el registro de la sesión (`bc-session.log`) ya no sale en Inicio; está en `~/.local/state/bc/`.
+- **La pantalla de inicio de sesión escribe con tu teclado**: usaba siempre el de Estados Unidos, así que una contraseña con «-», «ñ» o «@» no entraba aunque estuviera bien escrita. Ahora usa el que elegiste al instalar o en Ajustes ▸ Teclado.
 - **Correo sin parpadeo**: en equipos sin aceleración 3D (máquinas virtuales), al abrir un mensaje con diseño asomaba un instante en la esquina de la ventana, y lo seleccionado o encontrado podía salir fuera de su sitio.
 - **Copias de seguridad**: la vista rápida (barra espaciadora) enseña el archivo guardado; salía vacía.
 - **Buscar en Ayuda**: el menú crece con lo que encuentra; un resultado largo se salía por el lado.

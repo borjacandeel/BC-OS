@@ -9,7 +9,8 @@ hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 
 local function leer(ruta) local f = io.open(ruta, "r"); if not f then return nil end; local s = f:read("*l"); f:close(); return s end
 local home = os.getenv("HOME") or "/root"
-local teclado = leer(home .. "/.config/bc/keyboard-layout") or "es"
+local function instalado() local f = io.open("/etc/bc/sway/keyboard.conf", "r"); if not f then return nil end; local s = f:read("*a"); f:close(); return s:match("xkb_layout%s+(%a+)") end
+local teclado = leer(home .. "/.config/bc/keyboard-layout") or instalado() or "es"      -- el elegido en Ajustes; si no, el de la instalación
 
 -- Puntero: el de BC OS o el elegido en Ajustes ▸ Accesibilidad ▸ Puntero («tema tamaño»)
 local pTema, pTam = (leer(home .. "/.config/bc/puntero") or ""):match("^([%w%-]+) (%d+)$")

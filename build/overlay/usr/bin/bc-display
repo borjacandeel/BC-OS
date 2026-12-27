@@ -3,14 +3,15 @@
 #  auto  : aplica el modo preferido (el que anuncia el monitor o la ventana de la máquina virtual)
 #  watch : vigila cambios de pantalla (DRM) y aplica «auto»; así la ventana de VirtualBox/QEMU se adapta al redimensionarla
 cmd="${1:-auto}"
-# Copia para la pantalla de inicio de sesión (usuario «greeter»): la misma resolución, frecuencia y escala
+# Copia para la pantalla de inicio de sesión (usuario «greeter»): la misma resolución, frecuencia, escala y teclado
 para_login() {
   [ -d /var/lib/bc-greeter ] && [ -w /var/lib/bc-greeter ] || return 0
   f="/var/lib/bc-greeter/pantalla-$(id -un)"
   { echo "resolucion=$(cat "${XDG_CONFIG_HOME:-$HOME/.config}/bc/resolucion" 2>/dev/null)"
     echo "frecuencia=$(cat "${XDG_CONFIG_HOME:-$HOME/.config}/bc/frecuencia" 2>/dev/null)"
     echo "escala=$(cat "${XDG_CONFIG_HOME:-$HOME/.config}/bc/escala" 2>/dev/null)"
-    echo "principal=$(cat "${XDG_CONFIG_HOME:-$HOME/.config}/bc/pantalla-principal" 2>/dev/null)"; } > "$f.tmp" 2>/dev/null && mv -f "$f.tmp" "$f"
+    echo "principal=$(cat "${XDG_CONFIG_HOME:-$HOME/.config}/bc/pantalla-principal" 2>/dev/null)"
+    echo "teclado=$(cat "${XDG_CONFIG_HOME:-$HOME/.config}/bc/keyboard-layout" 2>/dev/null)"; } > "$f.tmp" 2>/dev/null && mv -f "$f.tmp" "$f"
   # La pantalla de inicio lee el archivo más reciente. (Antes, un enlace «pantalla»: en una carpeta compartida el núcleo
   # no deja a otro usuario seguirlo —fs.protected_symlinks— y la resolución elegida nunca llegaba al inicio de sesión)
   [ -L /var/lib/bc-greeter/pantalla ] && rm -f /var/lib/bc-greeter/pantalla 2>/dev/null
@@ -83,6 +84,7 @@ outs() { swaymsg -t get_outputs -r 2>/dev/null; }
 # Resolución elegida por el usuario (Ajustes ▸ Pantallas): se recuerda y se vuelve a aplicar al iniciar sesión
 GUARDADA="${XDG_CONFIG_HOME:-$HOME/.config}/bc/resolucion"
 case "$cmd" in
+  login) para_login ;;      # Ajustes ▸ Teclado: que la pantalla de inicio use ya el nuevo
   list) outs | jq -r '.[] | select(.active) | .modes[] | "\(.width)x\(.height)"' | sort -u -t x -k1,1nr -k2,2nr ;;
   hz) outs | jq -r '[.[] | select(.active)][0] as $o | $o.modes[] | select(.width == $o.current_mode.width and .height == $o.current_mode.height)
         | (.refresh / 1000 | round)' | sort -un -r ;;

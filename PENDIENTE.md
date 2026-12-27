@@ -42,6 +42,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
     - [x] V50.4j El registro de la sesión (`bc-session.log`) salía a la vista en «Inicio» de Archivos: ahora está en `~/.local/state/bc/sesion.log` y el antiguo se borra solo. Comprobado en el x86_64 instalado: carpeta personal limpia, `is-system-running` = running, sin la espera de red.
     - [x] V50.4k Correo sin aceleración 3D: un mensaje con diseño asomaba un instante en la esquina de la ventana (y la selección, fuera de sitio). Raíz de `HtmlView` y `ShadowFrame`, ahora nodo de transformación; prueba `tst_html::enSuSitio` (Qt 6.4 y 6.12.1). Encontrado al revisar el vídeo.
     - [x] V50.4l Un 503 de GitHub al bajar el tema GTK paró la x86_64: el tema va en `build/gtk/` y las descargas se reintentan.
+    - [~] V50.4n **El inicio de sesión usaba siempre el teclado de Estados Unidos**: con «-», «ñ» o «@» en la contraseña no se podía entrar (encontrado al entrar en la ISO instalada). Usa el de la última persona o el de la instalación; con prueba.
     - [~] V50.4m Instalación cifrada de verdad (solo estaba probada en simulación): instalar, pedir la contraseña al arrancar y entrar.
     - [~] V50.4c **Las dos imágenes salían sin el tema de iconos MacOS-Like** (discos, documentos y carpetas sin icono): su autor reescribió el historial y la descarga fallaba con un simple aviso. El tema va ya dentro del repositorio y una imagen a la que le falte algo ya no se da por buena
     - [x] V50.4d La licencia del instalador decía «Esta es una versión beta»

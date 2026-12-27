@@ -1,0 +1,7 @@
+#!/bin/sh
+# Distribución de teclado de la pantalla de inicio de sesión: la de la última persona que entró (bc-display la deja en
+# /var/lib/bc-greeter/pantalla-<usuario>); si no eligió ninguna, la de la instalación (/etc/bc/sway/keyboard.conf)
+P="$(ls -t "${BC_LOGIN_DIR:-/var/lib/bc-greeter}"/pantalla-* 2>/dev/null | grep -v '\.tmp$' | head -n 1)"; k=
+[ -n "$P" ] && [ -r "$P" ] && k="$(sed -n 's/^teclado=//p' "$P" | grep -Ex '[a-z]{2,8}')"
+[ -n "$k" ] || k="$(sed -n 's/^ *xkb_layout  *\([a-z]\{2,8\}\) *$/\1/p' "${BC_TECLADO:-/etc/bc/sway/keyboard.conf}" 2>/dev/null | head -n 1)"
+echo "${k:-es}"

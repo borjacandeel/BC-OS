@@ -16,6 +16,9 @@ fi
 i=0; while [ $i -lt 100 ] && ! ls /dev/dri/card* >/dev/null 2>&1; do sleep 0.2; i=$((i + 1)); done
 export WLR_RENDERER=pixman WLR_NO_HARDWARE_CURSORS=1 QT_QUICK_BACKEND=software
 export XCURSOR_THEME=BC-cursors XCURSOR_SIZE=24
+# El teclado de la última persona que entró (bc-display) y, si no hay, el elegido al instalar. Sin decirlo es el de Estados
+# Unidos: una contraseña con «-», «ñ» o «@» no entraba, aunque estuviera bien escrita
+export XKB_DEFAULT_LAYOUT="$(/usr/lib/bc/bc-teclado)"
 export QT_QPA_PLATFORM=wayland XDG_SESSION_TYPE=wayland LANG="${LANG:-es_ES.UTF-8}" BC_GREETER_DIR="$D"
 # Mientras se escribe la contraseña, el escritorio se va leyendo del disco (prioridad mínima): al entrar ya está en
 # memoria. Con menos de 1,5 GB libres no se hace
