@@ -665,6 +665,9 @@ private slots:
         QVERIFY(w[2].toMap().value("windows").toBool()); QCOMPARE(w[2].toMap().value("windowsMode").toString(), QString("UEFI"));
         QVERIFY(w[2].toMap().value("bitlocker").toBool());
         QVERIFY(!w[3].toMap().value("windows").toBool()); QVERIFY(w[3].toMap().value("hasData").toBool());
+        // El USB de la ISO, expulsado del escritorio: sigue sin poder elegirse
+        const QVariantList u = Installer::parseLsblk(R"({"blockdevices":[{"name":"sdc","path":"/dev/sdc","size":31457280000,"type":"disk","rm":true,"ro":false,"fstype":"iso9660","label":"BCOS_LIVE","mountpoints":[null]}]})");
+        QCOMPARE(u.size(), 1); QVERIFY(u[0].toMap().value("inUse").toBool());
         // Validación: nada que pueda colarse como opción o ruta
         QVariantMap ok{{"disk", "/dev/sda"}, {"user", "ana"}, {"password", "secreto"}, {"hostname", "bcos"}, {"keymap", "es"}, {"timezone", "Europe/Madrid"}};
         QVERIFY(Installer::validate(ok).isEmpty());

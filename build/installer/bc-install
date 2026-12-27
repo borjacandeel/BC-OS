@@ -136,13 +136,16 @@ ask_password() { # ask_password <etiqueta1> <etiqueta2> → stdout
 }
 
 # ---------- Discos ----------
-live_disks() { # discos físicos que contienen el sistema en ejecución o el origen
+live_disks() { live_disks_todos | sort -u; }   # discos físicos que contienen el sistema en ejecución o el origen
+live_disks_todos() {
   local m src
   for m in / /run/archiso/bootmnt /run/live/medium /run/bc-live; do
     src="$(findmnt -no SOURCE "$m" 2>/dev/null || true)"; src="${src%%[*}"
     [[ -b "$src" ]] || continue
     lsblk -nsrpo NAME,TYPE "$src" 2>/dev/null | awk '$2=="disk"{print $1}'
-  done | sort -u
+  done
+  # El USB de la ISO, por su nombre: con el sistema arrancado ya no está montado en ninguna de esas carpetas
+  lsblk -dnrpo NAME,LABEL 2>/dev/null | awk '$2=="BCOS_LIVE"{print $1}'
 }
 
 # Discos internos o externos de verdad (sin zram, loop, CD…): «/dev/sda» por línea

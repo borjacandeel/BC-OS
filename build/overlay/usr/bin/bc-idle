@@ -5,8 +5,8 @@
 # Se vuelve a configurar solo al cambiar de batería a corriente o al cambiar los ajustes (sin cerrar sesión).
 # Respeta a las apps que impiden el reposo (vídeo a pantalla completa, llamadas): protocolo idle-inhibit.
 # En la sesión de la ISO, nada: instalar puede tardar más de diez minutos sin tocar el equipo, y la pantalla se bloqueaba con una
-# contraseña que nadie ha puesto (o el portátil se dormía a mitad)
-[ -d "${BC_LIVE:-/run/archiso}" ] && exit 0
+# contraseña que nadie ha puesto (o el portátil se dormía a mitad). Se sabe por cómo arrancó: /run/archiso no llega hasta aquí
+grep -q archisolabel= "${BC_CMDLINE:-/proc/cmdline}" && exit 0
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}/bc/energia"
 val() { v="$(sed -n "s/^$1=\([0-9]*\)$/\1/p" "$CFG" 2>/dev/null | tail -n1)"; echo "${v:-$2}"; }
 enchufado() {

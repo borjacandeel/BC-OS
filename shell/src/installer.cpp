@@ -53,7 +53,7 @@ QVariantList Installer::parseLsblk(const QByteArray &json) {
         static const QRegularExpression okPath("^/dev/(sd[a-z]+|vd[a-z]+|nvme\\d+n\\d+|mmcblk\\d+|xvd[a-z]+)$");
         if (!okPath.match(path).hasMatch()) continue;
         // En uso si él o alguna partición está montada (p. ej. el USB/ISO desde el que arranca el sistema live)
-        bool inUse = false;
+        bool inUse = d.value("label").toString() == "BCOS_LIVE";      // aunque se haya expulsado del escritorio
         std::function<void(const QJsonObject &)> scan = [&](const QJsonObject &o) {
             for (const QJsonValue &m : o.value("mountpoints").toArray()) if (!m.toString().isEmpty()) inUse = true;
             for (const QJsonValue &c : o.value("children").toArray()) scan(c.toObject());
@@ -90,7 +90,7 @@ QVariantList Installer::parseLsblk(const QByteArray &json) {
 
 void Installer::refreshDisks() {
     QProcess p;
-    p.start("lsblk", {"-J", "-b", "-o", "NAME,PATH,SIZE,MODEL,TYPE,RM,RO,TRAN,MOUNTPOINTS,FSTYPE,PTTYPE,PARTTYPE,PARTFLAGS"});
+    p.start("lsblk", {"-J", "-b", "-o", "NAME,PATH,SIZE,MODEL,TYPE,RM,RO,TRAN,MOUNTPOINTS,FSTYPE,LABEL,PTTYPE,PARTTYPE,PARTFLAGS"});
     if (!p.waitForFinished(5000)) return;
     m_disks = parseLsblk(p.readAllStandardOutput());
     emit disksChanged();

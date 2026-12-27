@@ -56,6 +56,8 @@ AppWindow {
         { v: "us", t: "English (US)" }, { v: "uk", t: "English (UK)" }, { v: "fr", t: "Français" }, { v: "de", t: "Deutsch" },
         { v: "it", t: "Italiano" }, { v: "pt-latin9", t: "Português" } ]
 
+    function nameOf(list, v) { const f = list.find(x => x.v === v); return f ? f.t : v; }      // «Madrid (España peninsular)», no «Europe/Madrid»
+
     // Nombre de cuenta propuesto a partir del nombre completo (como macOS): minúsculas, sin acentos ni espacios
     onFullNameChanged: if (!userEdited) {
         const s = fullName.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "")
@@ -292,7 +294,7 @@ AppWindow {
                         model: [ { k: qsTr("Disco"), v: win.diskText + " · " + win.disk }, { k: qsTr("Otros discos"), v: win.otherWindows.length ? qsTr("No se tocan (Windows incluido)") : qsTr("No se tocan") },
                                  { k: qsTr("Cifrado"), v: win.encrypt ? qsTr("Sí") : qsTr("No") },
                                  { k: qsTr("Cuenta"), v: win.fullName + " (" + win.user + ")" }, { k: qsTr("Equipo"), v: win.host },
-                                 { k: qsTr("Zona horaria"), v: win.timezone }, { k: qsTr("Teclado"), v: win.keymap } ]
+                                 { k: qsTr("Zona horaria"), v: win.nameOf(win.zones, win.timezone) }, { k: qsTr("Teclado"), v: win.nameOf(win.keymaps, win.keymap) } ]
                         Item {
                             required property var modelData
                             required property int index
