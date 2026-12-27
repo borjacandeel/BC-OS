@@ -75,7 +75,7 @@ class VM:
 
     def entra(s, u, w):
         s.di(u); s.espera(r'(?i)(password|contraseña): *$', 60, 'la contraseña'); time.sleep(1); s.di(w); time.sleep(3 * LENTO)
-        s.di('exec sudo -S -p CLAVE: bash --norc'); s.espera(r'CLAVE:$', 60, 'sudo'); time.sleep(1); s.di(w); time.sleep(2)
+        s.di("exec sudo -S -p CLA''VE: bash --norc"); s.espera(r'CLAVE:$', 60, 'sudo')      # partida, como FIN: su propio eco parecía la petición y la clave se perdía; time.sleep(1); s.di(w); time.sleep(2)
         s.di("stty -echo cols 500; bind 'set enable-bracketed-paste off'; PS1='# '; export LC_ALL=C.UTF-8"); time.sleep(1); s.orden('true')
 
     def apaga(s):
