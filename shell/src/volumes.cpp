@@ -1,4 +1,5 @@
 #include "volumes.h"
+#include "live.h"
 #include "keychain.h"
 #include <QDBusArgument>
 #include <QFile>
@@ -99,7 +100,7 @@ void Volumes::begin() {
     refresh();
 }
 QVariantList Volumes::list() { begin(); return m_list; }
-void Volumes::setAutomount(bool on) { m_auto = on && !QFile::exists("/run/archiso"); if (on) begin(); }   // en el USB de instalación no
+void Volumes::setAutomount(bool on) { m_auto = on && !sesionLive(); if (on) begin(); }   // en el USB de instalación no
 
 void Volumes::refresh() {
     QByteArray mi;

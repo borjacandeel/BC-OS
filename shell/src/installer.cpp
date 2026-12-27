@@ -1,4 +1,5 @@
 #include "installer.h"
+#include "live.h"
 #include <QLocale>
 #include <QDir>
 #include <QFile>
@@ -38,9 +39,7 @@ Installer::Installer(QObject *parent, const QString &program)
 }
 
 bool Installer::live() const {
-    if (QFileInfo::exists("/run/archiso") || qEnvironmentVariableIsSet("BC_INSTALL_TEST")) return true;
-    QFile f("/proc/cmdline");   // la ISO live arranca con archisolabel=…
-    return f.open(QIODevice::ReadOnly) && f.readAll().contains("archisolabel=");
+    return sesionLive() || qEnvironmentVariableIsSet("BC_INSTALL_TEST");
 }
 
 QVariantList Installer::parseLsblk(const QByteArray &json) {
