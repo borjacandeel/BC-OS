@@ -119,7 +119,7 @@ jobs:
           ls -lh
           ls ./*.iso >/dev/null
           # GitHub Releases no admite archivos de 2 GiB o más: se avisa aquí, antes de publicar a medias
-          for f in ./*.iso; do s=$(stat -c %s "$f"); echo "$f: $s bytes"; [ "$s" -lt 2147483648 ] || { echo "::error::$f pasa de 2 GiB ($s bytes)"; exit 1; }; done
+          for f in ./*.iso ./*.zip; do [ -f "$f" ] || continue; s=$(stat -c %s "$f"); echo "$f: $s bytes"; [ "$s" -lt 2147483648 ] || { echo "::error::$f pasa de 2 GiB ($s bytes)"; exit 1; }; done
           sha256sum --check SHA256SUMS-*
       - name: Limpiar montajes huérfanos
         if: always()
@@ -145,6 +145,13 @@ jobs:
           [ "$BC_ARCH" = x86_64 ] && p="qemu-system-x86 ovmf" || p="qemu-system-arm qemu-efi-aarch64"
           sudo apt-get install -y --no-install-recommends qemu-utils $p >/dev/null
           sudo env BC_TMP="$RUNNER_TEMP" python3 build/prueba-iso.py build/out/*.iso "$BC_ARCH"
+      - name: Arrancar el disco virtual (VDI)
+        if: ${{ inputs.vdi }}
+        # El mismo repaso, tal como lo abriría VirtualBox: sin instalar nada
+        timeout-minutes: 60
+        run: |
+          ls build/out/*.vdi.zip >/dev/null || { echo "::error::se pidió el VDI y no está (¿pasa de 2 GiB?)"; exit 1; }
+          sudo env BC_TMP="$RUNNER_TEMP" python3 build/prueba-iso.py build/out/*.vdi.zip "$BC_ARCH"
 
   publicar:
     name: Publicar (ARM64 + x86_64)
