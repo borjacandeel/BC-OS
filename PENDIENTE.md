@@ -32,6 +32,8 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
   - [~] V50.3 Notas: cambios y correcciones; qué se ha verificado y cómo (pruebas, capturas, VM, cada arquitectura); limitaciones conocidas sin rodeos; cómo actualizar y cómo instalar desde cero
   - [x] V50.6 `publicar.sh` no puede dejar una versión a medias: borrador hasta que están las dos arquitecturas y las sumas publicadas coinciden; sin apellido es estable y «última»; la etiqueta va al commit de las imágenes. Prueba `publicar_version_entera`
   - [~] V50.4 Imágenes ISO y VDI (`image.yml`) en x86_64 y ARM64, instaladas y arrancadas en QEMU
+    - [~] V50.4a **La ISO ARM64 de la 1.0.0 no arrancaba** (encontrado al probarla en QEMU, antes de publicar): el núcleo de Arch ARM dejó de leer squashfs con zstd en la 7.4. `build/lib/squash.sh` elige una compresión que lea el núcleo que va dentro (gzip en ARM64), con prueba en CI
+    - [~] V50.4b `build/prueba-arranque.sh`: la construcción arranca cada ISO en una máquina virtual y no la guarda si no llega al sistema
   - [ ] V50.5 Comprobación final: artefactos, sumas, versión y notas publicadas son exactamente lo que se anuncia
 - [~] V52. (creador, 2026-12-26: «lo de negro no me gusta») Nada de pantalla en negro entre pantallas: el fondo elegido se queda puesto todo el rato y lo demás entra y sale encima
   - [x] V52.1 Login → escritorio y escritorio → login: `bc-telon` sujeta la imagen mientras se releva un compositor por otro; el nuevo empieza con ella y se funde

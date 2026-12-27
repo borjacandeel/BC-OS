@@ -121,6 +121,13 @@ jobs:
           # GitHub Releases no admite archivos de 2 GiB o más: se avisa aquí, antes de publicar a medias
           for f in ./*.iso; do s=$(stat -c %s "$f"); echo "$f: $s bytes"; [ "$s" -lt 2147483648 ] || { echo "::error::$f pasa de 2 GiB ($s bytes)"; exit 1; }; done
           sha256sum --check SHA256SUMS-*
+      - name: Arrancar la ISO en una máquina virtual
+        # Llega hasta que el sistema pide usuario. En x86_64 con KVM (~1 min); en ARM64 emulada (~5 min)
+        timeout-minutes: 25
+        run: |
+          [ "$BC_ARCH" = x86_64 ] && p="qemu-system-x86 ovmf" || p="qemu-system-arm qemu-efi-aarch64"
+          sudo apt-get install -y --no-install-recommends $p >/dev/null
+          sudo bash build/prueba-arranque.sh build/out/*.iso "$BC_ARCH" 20
       - name: Limpiar montajes huérfanos
         if: always()
         # Si el build falló a medias pueden quedar montajes de proc/sys/dev en el chroot.
