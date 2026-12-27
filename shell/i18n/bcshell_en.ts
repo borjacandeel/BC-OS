@@ -6296,14 +6296,14 @@ Before you continue, back up anything you have on the disk: the installation era
 
 Incluye programas de Arch Linux y de otros proyectos, cada uno con su licencia (GPL, LGPL, MIT, BSD, Apache y otras); las encontrarás en /usr/share/licenses. Los iconos MacOS-Like y el tema MacTahoe son GPL-3.0.
 
-BC OS se ofrece TAL CUAL, SIN NINGUNA GARANTÍA, en la medida permitida por la ley. Esta es una versión beta: úsala bajo tu responsabilidad y guarda copia de tus datos.
+BC OS se ofrece TAL CUAL, SIN NINGUNA GARANTÍA, en la medida permitida por la ley. Úsalo bajo tu responsabilidad y guarda copia de tus datos.
 
 BC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escritorio de BC OS.</source>
         <translation>BC OS is free software. BC OS’s own code is distributed under the GNU GPL license, version 3 or later: you may use, study, share and modify it, as long as you keep those same freedoms for others.
 
 It includes programs from Arch Linux and other projects, each with its own license (GPL, LGPL, MIT, BSD, Apache and others); you will find them in /usr/share/licenses. The MacOS-Like icons and the MacTahoe theme are GPL-3.0.
 
-BC OS is provided AS IS, WITHOUT ANY WARRANTY, to the extent permitted by law. This is a beta version: use it at your own risk and keep a backup of your data.
+BC OS is provided AS IS, WITHOUT ANY WARRANTY, to the extent permitted by law. Use it at your own risk and keep a backup of your data.
 
 BC OS is not affiliated with Apple Inc. Golden Gate is the name of the BC OS desktop style.</translation>
     </message>

@@ -6,6 +6,7 @@ VER="${1:-0.1.0-alpha}"; W="${2:-$PWD/build/work}"
 HERE="$(cd "$(dirname "$0")" && pwd)"; OUT="$HERE/out"
 source "$HERE/lib/chroot.sh"
 R="$W/root"; mkdir -p "$W" "$OUT"
+exec > >(tee "$W/registro.txt") 2>&1      # al final se repasa: nada que falte pasa de largo
 
 ARCH="${BC_ARCH:-aarch64}"; export BC_ARCH="$ARCH"
 SUF="$([ "$ARCH" = aarch64 ] && echo ARM64 || echo x86_64)"
@@ -37,6 +38,14 @@ bash "$HERE/build-bc-sway.sh" "$R" || echo "AVISO: no se pudo compilar el sway d
 [ "$ARCH" = aarch64 ] || [ "${BC_GHOSTTY:-1}" = 0 ] || bash "$HERE/build-ghostty.sh" "$R" || echo "AVISO: no se pudo compilar Ghostty; la terminal será Alacritty"
 sed -i "s/^PRETTY_NAME=.*/PRETTY_NAME=\"BC OS $VER\"/; s/^VERSION=.*/VERSION=\"$VER\"/; s/^VERSION_ID=.*/VERSION_ID=\"$VER\"/" "$HERE/overlay/etc/os-release"
 bash "$HERE/configure-rootfs.sh" "$R"
+
+# Una imagen a la que le falta algo no se da por buena: la 1.0.0 llegó a construirse sin el tema de iconos, con solo una línea
+# en mitad del registro. (BC_TOLERAR=1 para construir igualmente en pruebas)
+sleep 2
+if grep -a -q '^AVISO:' "$W/registro.txt"; then
+  echo "A la imagen le falta algo:"; grep -a '^AVISO:' "$W/registro.txt" | sed 's/^/  · /'
+  [ "${BC_TOLERAR:-0}" = 1 ] || { echo "::error::la imagen saldría incompleta ($(grep -a -c '^AVISO:' "$W/registro.txt"))"; exit 1; }
+fi
 
 # Solo ISO (BC_SOLO_ISO=1, por defecto en CI desde 0.9.17): sin disco VDI; si la ISO falla, la construcción falla
 if [ "${BC_SOLO_ISO:-0}" = 1 ]; then

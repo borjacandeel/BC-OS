@@ -181,7 +181,7 @@ AppWindow {
                     EdgeFade { flick: licFlick; color: Qt.tint(Theme.windowBg, Theme.tileFill) }
                     OverlayScroll { flick: licFlick; edge: -11 }
                     Body { id: lic; width: parent.width; color: Theme.textPrimary
-                           text: qsTr("BC OS es software libre. El código propio de BC OS se distribuye bajo la licencia GNU GPL versión 3 o posterior: puedes usarlo, estudiarlo, compartirlo y modificarlo, siempre que mantengas esas mismas libertades para los demás.\n\nIncluye programas de Arch Linux y de otros proyectos, cada uno con su licencia (GPL, LGPL, MIT, BSD, Apache y otras); las encontrarás en /usr/share/licenses. Los iconos MacOS-Like y el tema MacTahoe son GPL-3.0.\n\nBC OS se ofrece TAL CUAL, SIN NINGUNA GARANTÍA, en la medida permitida por la ley. Esta es una versión beta: úsala bajo tu responsabilidad y guarda copia de tus datos.\n\nBC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escritorio de BC OS.") } }
+                           text: qsTr("BC OS es software libre. El código propio de BC OS se distribuye bajo la licencia GNU GPL versión 3 o posterior: puedes usarlo, estudiarlo, compartirlo y modificarlo, siempre que mantengas esas mismas libertades para los demás.\n\nIncluye programas de Arch Linux y de otros proyectos, cada uno con su licencia (GPL, LGPL, MIT, BSD, Apache y otras); las encontrarás en /usr/share/licenses. Los iconos MacOS-Like y el tema MacTahoe son GPL-3.0.\n\nBC OS se ofrece TAL CUAL, SIN NINGUNA GARANTÍA, en la medida permitida por la ley. Úsalo bajo tu responsabilidad y guarda copia de tus datos.\n\nBC OS no está afiliado a Apple Inc. Golden Gate es el nombre del estilo de escritorio de BC OS.") } }
             }
         }
 

@@ -161,8 +161,8 @@ cp -a "$HERE/../icons/dist/theme/BC" "$R/usr/share/icons/BC"
 # Qogir (vinceliuice, GPL-3.0): iconos de aplicaciones y archivos; la interfaz del shell usa el pack BC
 rm -rf "$R/usr/share/icons/Qogir"; cp -a "$HERE/../icons/qogir/Qogir" "$R/usr/share/icons/Qogir"
 mkdir -p "$R/usr/share/licenses/qogir-icon-theme"; cp "$HERE/../icons/qogir/COPYING" "$HERE/../icons/qogir/AUTHORS" "$R/usr/share/licenses/qogir-icon-theme/"
-# Iconos por defecto: MacOS-Like-Dark (GPL-3.0; se construye en el anfitrión) con Qogir de respaldo
-bash "$HERE/build-icons-maclike.sh" "$R" || echo "AVISO: no se pudo construir MacOS-Like; se queda Qogir"
+# Iconos por defecto: MacOS-Like-Dark (GPL-3.0; ya hecho, en build/iconos)
+bash "$HERE/build-icons-maclike.sh" "$R"
 # Punteros propios de BC OS (redondeados, como los de macOS 27; icons/cursores)
 rm -rf "$R/usr/share/icons/BC-cursors"; cp -a "$HERE/../icons/cursores/BC-cursors" "$R/usr/share/icons/BC-cursors"
 ICONS=MacOS-Like-Dark; [ -d "$R/usr/share/icons/MacOS-Like-Dark" ] || ICONS=Qogir
@@ -207,7 +207,7 @@ sh "pacman -Q labwc >/dev/null 2>&1 && pacman -Rns --noconfirm --disable-sandbox
 source "$HERE/lib/rootfs.sh"
 PKS="$(bc_packages "${BC_ARCH:-aarch64}") $(bc_packages_dotfiles)"
 # yay: instalar del AUR como en Arch (pide las herramientas de compilar la primera vez)
-source "$HERE/lib/yay.sh"; bc_yay "$R" "${BC_ARCH:-aarch64}" || echo "Aviso: no se pudo instalar yay"
+source "$HERE/lib/yay.sh"; bc_yay "$R" "${BC_ARCH:-aarch64}" || echo "AVISO: no se pudo instalar yay"
 sh "pacman -S --needed --noconfirm --disable-sandbox $PKS" || for p in $PKS; do sh "pacman -S --needed --noconfirm --disable-sandbox $p" || echo "AVISO: falta $p"; done
 # x86_64: firmware GSP de NVIDIA Turing y posteriores (cientos de MB, solo para nouveau en esas tarjetas, que suelen
 # usar el controlador propietario): fuera para que la ISO no pase de 2 GiB. Kepler, Maxwell y Pascal (p. ej. GT 710)
