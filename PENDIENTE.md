@@ -57,7 +57,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
   - [~] V50.7 **(creador, 2026-12-27: «sí, se cambian las publicadas»)** ISO nuevas sin el texto técnico al arrancar, y el disco virtual (VDI) de las dos arquitecturas, en la misma 1.0.0
     - [x] `publicar.sh` cambia los archivos de una versión a la vista sin que ningún enlace se quede sin archivo (suben con otro nombre y se cambian al final). Con prueba, también con un corte a mitad
     - [x] `prueba-iso.py` arranca y repasa también el VDI (probada con el de la 0.9.32)
-    - [~] Construidas (ejecución 52116836269, código `bb5454a`). Prueba automática: las dos ISO y los dos VDI, 11 de 11. A mano: ISO ARM64 instalada con la ventana (menú → logotipo sin texto, entrar, escritorio) y los dos VDI hasta el escritorio; en curso, la ISO x86_64 con el disco cifrado
+    - [x] Construidas (ejecución 52116836269, código `bb5454a`). Prueba automática: las dos ISO y los dos VDI, 11 de 11. A mano: ISO ARM64 sin cifrar e ISO x86_64 cifrada, instaladas con la ventana (menú → logotipo sin texto, entrar con «clave-ñ1», escritorio, `running`), y los dos VDI hasta el escritorio
     - [ ] Publicar, comprobar sumas y enlaces, y que README, notas y web digan lo mismo
 - [~] V52. (creador, 2026-12-26: «lo de negro no me gusta») Nada de pantalla en negro entre pantallas: el fondo elegido se queda puesto todo el rato y lo demás entra y sale encima
   - [x] V52.1 Login → escritorio y escritorio → login: `bc-telon` sujeta la imagen mientras se releva un compositor por otro; el nuevo empieza con ella y se funde
