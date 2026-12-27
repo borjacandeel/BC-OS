@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Genera los PNG del tema Plymouth `bcos` desde los SVG de marca. Reproducible.
-# Requiere: rsvg-convert (librsvg2-bin / librsvg) y python3 con PIL.
+# Requiere: rsvg-convert (librsvg2-bin / librsvg), python3 con PIL y la fuente Inter.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SVG="$HERE/../../assets/branding/svg"
@@ -65,5 +65,13 @@ W, H, K = 270, 36, 4
 f = Image.new("RGBA", (W * K, H * K), (245, 245, 247, 0))
 ImageDraw.Draw(f).rounded_rectangle([0, 0, W * K - 1, H * K - 1], radius=H * K // 2, fill=(245, 245, 247, 34), outline=(245, 245, 247, 84), width=K)
 f.resize((W, H), Image.LANCZOS).save(f"{out}/campo.png")
+# Textos de la contraseña, dibujados aquí: en el arranque Plymouth no tiene idioma y las letras con tilde y la «ñ» salían como cuadros
+from PIL import ImageFont
+import subprocess
+fuente = subprocess.run(["fc-match", "-f", "%{file}", "Inter:style=Regular"], capture_output=True, text=True).stdout
+for n, t, col in (("txt-pide", "Introduce la contraseña", (191, 199, 214)), ("txt-cifrado", "Este disco está cifrado", (158, 166, 184)), ("txt-mal", "Contraseña incorrecta", (255, 115, 110))):
+    F = ImageFont.truetype(fuente, 14 * 4); a, b, c, e = F.getbbox(t); w = (c - a) // 4 + 4
+    m = Image.new("L", (w * 4, 20 * 4), 0); ImageDraw.Draw(m).text((8 - a, 15 * 4), t, font=F, fill=255, anchor="ls")
+    m = m.resize((w, 20), Image.LANCZOS); im = Image.new("RGBA", (w, 20), col + (0,)); im.putalpha(m); im.save(f"{out}/{n}.png")
 PY
 echo "Tema generado en $OUT"

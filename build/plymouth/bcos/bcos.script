@@ -98,14 +98,14 @@ field.SetX(Math.Int(cx - field_img.GetWidth() / 2));
 field.SetY(field_y);
 field.SetZ(30);
 field.SetOpacity(0);
-hint_img = Image.Text("Introduce la contraseña", 0.75, 0.78, 0.84, 1);
+hint_img = Image("txt-pide.png");      # (imágenes, no Image.Text: en el arranque «ñ» y «á» salían como cuadros)
 hint = Sprite(hint_img);
 hint.SetX(Math.Int(cx - hint_img.GetWidth() / 2));
 hint.SetY(Math.Int(field_y + (field_img.GetHeight() - hint_img.GetHeight()) / 2));
 hint.SetZ(31);
 hint.SetOpacity(0);
-note_ok = Image.Text("Este disco está cifrado", 0.62, 0.65, 0.72, 1);
-note_bad = Image.Text("Contraseña incorrecta", 1, 0.45, 0.43, 1);
+note_ok = Image("txt-cifrado.png");
+note_bad = Image("txt-mal.png");
 note = Sprite();
 note.SetY(field_y + field_img.GetHeight() + 12);
 note.SetZ(31);
