@@ -21,7 +21,10 @@ if [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]; then
 else
   OFF="swaymsg 'output * power off'"; ON="swaymsg 'output * power on'"
 fi
+# Si el escritorio se cerró a lo bruto, el de antes puede seguir aquí: dos a la vez bloquearían y apagarían la pantalla dos veces
+for p in $(pgrep -u "$(id -u)" -x bc-idle 2>/dev/null); do [ "$p" = $$ ] || kill "$p" 2>/dev/null; done
 pid=; antes=
+trap 'kill "$pid" 2>/dev/null; exit 0' TERM
 while :; do
   # Fin de la sesión (compositor cerrado): terminar, no quedarse relanzando swayidle
   [ -n "$WAYLAND_DISPLAY" ] && [ ! -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/$WAYLAND_DISPLAY" ] && { kill "$pid" 2>/dev/null; exit 0; }
@@ -43,5 +46,5 @@ while :; do
     swayidle "$@" &
     pid=$!; antes="$ahora"
   fi
-  sleep 20
+  sleep 20 & wait $!      # (así atiende al momento la orden de irse)
 done

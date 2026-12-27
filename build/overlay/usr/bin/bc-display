@@ -138,6 +138,7 @@ case "$cmd" in
         swaymsg "output $n position $x 0" >/dev/null; x=$((x + w)); [ -n "$first" ] || first=$n
       done; [ "$x" -gt 0 ] && [ -n "$first" ] && swaymsg "focus output $first" >/dev/null; } ;;
   watch)
+    for p in $(pgrep -u "$(id -u)" -f 'bc-display watch$' 2>/dev/null); do [ "$p" = $$ ] || kill "$p" 2>/dev/null; done      # el de una sesión que se cerró a lo bruto
     para_login      # al entrar: la pantalla de inicio usará lo de la última persona que inició sesión
     bc-display inicio
     # En máquina virtual, al cambiar el tamaño de su ventana (pantalla completa) se sigue a la ventana, como macOS en

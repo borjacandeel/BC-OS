@@ -83,10 +83,33 @@ fill.SetOpacity(0);
 # Mensajes y contraseña
 msg = Sprite();
 msg.SetZ(30);
-pw_label = Sprite();
-pw_label.SetZ(30);
 bullets = [];
 bullet_img = Image("bullet.png");
+
+# Contraseña del disco cifrado: la barra se va y en su sitio entra un campo como el del inicio de sesión
+asking = 0;          # 1 mientras se espera la contraseña
+ask_f = 0;           # cuánto se ve el campo (0…1): entra y sale fundiéndose
+asked = 0;           # veces que se ha pedido: la segunda es que la anterior no era correcta
+typed = 0;
+field_img = Image("campo.png");
+field_y = Math.Int(bar_y - field_img.GetHeight() / 2 + 6);
+field = Sprite(field_img);
+field.SetX(Math.Int(cx - field_img.GetWidth() / 2));
+field.SetY(field_y);
+field.SetZ(30);
+field.SetOpacity(0);
+hint_img = Image.Text("Introduce la contraseña", 0.75, 0.78, 0.84, 1);
+hint = Sprite(hint_img);
+hint.SetX(Math.Int(cx - hint_img.GetWidth() / 2));
+hint.SetY(Math.Int(field_y + (field_img.GetHeight() - hint_img.GetHeight()) / 2));
+hint.SetZ(31);
+hint.SetOpacity(0);
+note_ok = Image.Text("Este disco está cifrado", 0.62, 0.65, 0.72, 1);
+note_bad = Image.Text("Contraseña incorrecta", 1, 0.45, 0.43, 1);
+note = Sprite();
+note.SetY(field_y + field_img.GetHeight() + 12);
+note.SetZ(31);
+note.SetOpacity(0);
 
 fun center_text(sprite, text, y, alpha) {
   img = Image.Text(text, 0.75, 0.78, 0.84, alpha);
@@ -143,7 +166,14 @@ fun refresh() {
   }
 
   # Barra: aparece tras 1,2 s y avanza suave hacia el progreso real
-  bar_fade = smooth((t - 1.2) / 0.8);
+  if (asking == 1) ask_f = ask_f + 0.06; else ask_f = ask_f - 0.06;
+  if (ask_f > 1) ask_f = 1;
+  if (ask_f < 0) ask_f = 0;
+  af = smooth(ask_f);
+  field.SetOpacity(af);
+  note.SetOpacity(af);
+  if (typed > 0) hint.SetOpacity(0); else hint.SetOpacity(af * 0.8);
+  bar_fade = smooth((t - 1.2) / 0.8) * (1 - af);
   track.SetOpacity(bar_fade);
   progress_now = progress_now + (progress_target - progress_now) * 0.08;
   w = Math.Int(bar_w * progress_now);
@@ -171,19 +201,30 @@ Plymouth.SetMessageFunction(message_cb);
 
 # Contraseña de cifrado (instalación con LUKS)
 fun password_cb(prompt, count) {
-  center_text(pw_label, "Introduce la contraseña de cifrado", bar_y - 70, 1.0);
+  if (asking == 0) {
+    asking = 1;
+    asked++;
+    note_img = note_ok;
+    if (asked > 1) note_img = note_bad;
+    note.SetImage(note_img);
+    note.SetX(Math.Int(cx - note_img.GetWidth() / 2));
+  }
+  typed = count;
   for (i = 0; bullets[i]; i++) bullets[i] = NULL;
-  for (i = 0; i < count && i < 24; i++) {
+  shown = count;
+  if (shown > 18) shown = 18;
+  for (i = 0; i < shown; i++) {
     bullets[i] = Sprite(bullet_img);
-    bullets[i].SetX(cx - (count * 16) / 2 + i * 16);
-    bullets[i].SetY(bar_y - 40);
-    bullets[i].SetZ(31);
+    bullets[i].SetX(Math.Int(cx - shown * 6.5 + i * 13 + 1.5));
+    bullets[i].SetY(Math.Int(field_y + (field_img.GetHeight() - bullet_img.GetHeight()) / 2));
+    bullets[i].SetZ(32);
   }
 }
 Plymouth.SetDisplayPasswordFunction(password_cb);
 
 fun normal_cb() {
-  pw_label.SetOpacity(0);
+  asking = 0;
+  typed = 0;
   for (i = 0; bullets[i]; i++) bullets[i] = NULL;
 }
 Plymouth.SetDisplayNormalFunction(normal_cb);

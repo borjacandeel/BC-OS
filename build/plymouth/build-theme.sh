@@ -60,5 +60,10 @@ for i in range(24):
 d = Image.new("RGBA", (40, 40), (0, 0, 0, 0))
 ImageDraw.Draw(d).ellipse([10, 10, 29, 29], fill=(245, 245, 247, 255))
 d.resize((10, 10), Image.LANCZOS).save(f"{out}/bullet.png")
+# Campo de la contraseña (píldora de cristal, como el del inicio de sesión)
+W, H, K = 270, 36, 4
+f = Image.new("RGBA", (W * K, H * K), (245, 245, 247, 0))
+ImageDraw.Draw(f).rounded_rectangle([0, 0, W * K - 1, H * K - 1], radius=H * K // 2, fill=(245, 245, 247, 34), outline=(245, 245, 247, 84), width=K)
+f.resize((W, H), Image.LANCZOS).save(f"{out}/campo.png")
 PY
 echo "Tema generado en $OUT"
