@@ -277,6 +277,9 @@ Qué incluye (detalle técnico y decisiones en [`docs/escritorio/ESTADO.md`](doc
   <tr>
     <td colspan="2"><img src="docs/escritorio/capturas/88-copiar-con-progreso.jpg" alt="Archivos copiando un vídeo a un USB, con la barra de progreso"><br><sub><b>Copiar sin esperar</b>: cuánto va, cuánto queda y un botón para cancelar. Archivos sigue libre mientras tanto, y nunca queda medio archivo.</sub></td>
   </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/escritorio/capturas/89-disco-cifrado.jpg" alt="Arranque de BC OS pidiendo la contraseña del disco" width="70%"><br><sub><b>Disco cifrado</b>: se elige al instalar y la contraseña se pide al arrancar.</sub></td>
+  </tr>
 </table>
 
 <sub>Capturas del shell real dibujado en el anfitrión de desarrollo, con usuario, archivos y eventos inventados. Las de varias ventanas se componen pegando cada ventana sobre el escritorio. Las fotos de ejemplo son de dominio público (<a href="https://scikit-image.org/docs/stable/api/skimage.data.html">scikit-image</a>); las de Cámara, de <a href="https://unsplash.com/photos/U5rMrSI7Pn4">Matthew Wiebe</a> y <a href="https://unsplash.com/photos/sseiVD2XsOk">Samuel Scrimshaw</a> (Unsplash).</sub>
