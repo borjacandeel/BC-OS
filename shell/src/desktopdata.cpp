@@ -619,7 +619,9 @@ QString QuickTools::iconPath(const QString &name) {
     if (!a.isEmpty()) return a;
     static const QString base = qEnvironmentVariable("BC_ICON_THEME_DIR", "/usr/share/icons/MacOS-Like-Dark");
     return AppIndex::resolveIcon(name, {base + "/places/scalable", base + "/mimes/scalable", base + "/devices/scalable",
-                                        "/usr/share/icons/Qogir/scalable/places", "/usr/share/icons/Qogir/scalable/mimetypes"});
+                                        "/usr/share/icons/Qogir/scalable/places", "/usr/share/icons/Qogir/scalable/mimetypes",
+                                        // el pack propio, que va con el sistema: un disco o un documento nunca se quedan sin icono
+                                        "/usr/share/icons/BC/scalable/places", "/usr/share/icons/BC/scalable/mimetypes", "/usr/share/icons/BC/scalable/devices"});
 }
 
 // ---------------------------------------------------------------------------------------------
