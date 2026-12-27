@@ -132,9 +132,9 @@ void HtmlView::painted(int i, const QImage &img, int gen) {
     if (gen != m_gen || !m_tiles.contains(i)) return; Tile &t = m_tiles[i]; const bool had = t.gen >= 0; t.img = img; t.gen = gen; t.fresh = true; t.fade = had && m_ready ? 0 : 1; if (t.fade < 1 && !m_anim.isActive()) { m_clock.start(); m_anim.start(); }
     if (!m_ready) { bool all = true; for (auto k = m_tiles.constBegin(); k != m_tiles.constEnd(); ++k) if (k->gen != m_gen && k.key() * kTile < m_top + m_tall && (k.key() + 1) * kTile > m_top) all = false; if (all) { m_ready = true; emit readyChanged(); } } update();
 }
-namespace { struct TileNode : QSGOpacityNode { QSGImageNode *under = nullptr, *over = nullptr; QSGOpacityNode *veil = nullptr; }; struct Root : QSGNode { QHash<int, TileNode *> tiles; QSGNode *marks = nullptr; }; }
+namespace { struct TileNode : QSGOpacityNode { QSGImageNode *under = nullptr, *over = nullptr; QSGOpacityNode *veil = nullptr; }; struct Root : QSGTransformNode { QHash<int, TileNode *> tiles; QSGNode *marks = nullptr; }; }      // de transformación, aunque no mueva nada: colgado de un QSGNode a secas, sin gráfica lo nuevo sale en la esquina de la ventana (Qt hasta la 6.12.1)
 QSGNode *HtmlView::updatePaintNode(QSGNode *old, UpdatePaintNodeData *) {
-    auto *root = static_cast<Root *>(old); if (!root) { root = new Root; root->marks = new QSGNode; root->appendChildNode(root->marks); } const qreal k = dpr();
+    auto *root = static_cast<Root *>(old); if (!root) { root = new Root; root->marks = new QSGTransformNode; root->appendChildNode(root->marks); } const qreal k = dpr();
     for (auto i = root->tiles.begin(); i != root->tiles.end();) if (!m_tiles.contains(i.key())) { root->removeChildNode(i.value()); delete i.value(); i = root->tiles.erase(i); } else ++i;
     for (auto i = m_tiles.begin(); i != m_tiles.end(); ++i) {
         Tile &t = i.value(); if (t.gen < 0) continue; TileNode *n = root->tiles.value(i.key()); if (!n) { n = new TileNode; root->tiles[i.key()] = n; root->insertChildNodeBefore(n, root->marks); }

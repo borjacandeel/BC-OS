@@ -29,6 +29,14 @@ private slots:
         QQuickWindow w; w.resize(640, 480); w.show(); auto *v = new HtmlView(w.contentItem()); v->setFamily("Inter"); v->setWidth(600); QString big = "<p>Principio</p>"; for (int i = 0; i < 3000; ++i) big += "<p>Párrafo número " + QString::number(i) + " con unas cuantas palabras y un <a href=\"https://bc.es/" + QString::number(i) + "\">enlace</a>.</p>"; QElapsedTimer t; t.start(); v->setViewHeight(480); v->setHtml(big); QTRY_VERIFY_WITH_TIMEOUT(v->ready(), 20000); qInfo() << "3000 párrafos listos en" << t.elapsed() << "ms";
         QVERIFY(v->implicitHeight() > 20000); t.start(); v->setViewTop(20000); qInfo() << "salto:" << t.nsecsElapsed() / 1000 << "µs en el hilo de la ventana"; QCOMPARE(v->find("párrafo número 2999"), 1); QVERIFY(v->showMatch(0) > 20000); v->selectAll(); QVERIFY(v->selectedText().startsWith("Principio\n\nPárrafo número 0 con unas cuantas")); v->setHtml("<p>Otro</p>"); QTRY_VERIFY(v->ready()); QCOMPARE(v->text(), QString("Otro")); QVERIFY(!v->selected());
     }
+    // Sin gráfica, los trozos del mensaje y lo seleccionado salían un instante en la esquina de la ventana (Qt hasta la 6.12.1)
+    void enSuSitio() {
+        QQuickWindow w; w.setColor(Qt::black); w.resize(640, 480); w.show(); auto *v = new HtmlView(w.contentItem()); v->setFamily("Inter"); v->setPosition({300, 200}); v->setWidth(300); v->setViewHeight(280);
+        const auto clean = [&](const char *when) { const QImage i = w.grabWindow().convertToFormat(QImage::Format_RGB32); const qreal k = i.width() / 640.; int bad = 0; for (int y = 0; y < 199 * k; ++y) for (int x = 0; x < i.width(); ++x) bad += i.pixel(x, y) != 0xff000000; if (bad) qWarning() << when << bad << "puntos fuera de sitio"; return !bad; };
+        QVERIFY(clean("vacío")); QString t; for (int i = 0; i < 200; ++i) t += "<p style=\"background:#fff;color:#f00\">Un párrafo de prueba con su texto</p>"; v->setHtml(t);
+        for (int i = 0; i < 40; ++i) { QTest::qWait(16); QVERIFY(clean("al llegar")); } QVERIFY(v->ready()); const QImage i = w.grabWindow().convertToFormat(QImage::Format_RGB32); int seen = 0; for (int y = i.height() / 2; y < i.height(); ++y) for (int x = i.width() / 2; x < i.width(); ++x) seen += i.pixel(x, y) != 0xff000000; QVERIFY(seen > 5000);        // y en el suyo, sí
+        v->selectAll(); QVERIFY(clean("al seleccionar")); v->clearSelection(); QVERIFY(clean("al soltar")); v->find("prueba"); QVERIFY(clean("al buscar"));
+    }
 };
 QTEST_MAIN(TstHtml)
 #include "tst_html.moc"

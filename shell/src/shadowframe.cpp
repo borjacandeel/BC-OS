@@ -17,7 +17,8 @@ QList<ShadowFrame::Piece> ShadowFrame::pieces(const QSizeF &s, const QSizeF &i) 
 }
 
 namespace {
-struct Root : QSGNode { std::unique_ptr<QSGTexture> tex, across, down; };
+// De transformación, aunque no mueva nada: ver htmlview.cpp
+struct Root : QSGTransformNode { std::unique_ptr<QSGTexture> tex, across, down; };
 constexpr int Tile = 512;
 // Por software, a escala 1: los lados ya estirados, en tiras largas que se copian tal cual (estirarlos en cada fotograma
 // va píxel a píxel; copiar usa las instrucciones vectoriales). Son iguales de punta a punta: sale lo mismo.
