@@ -10,7 +10,7 @@ ESP_MIB=512
 # En la imagen oficial la raíz es root=LABEL=bc-root y lang=es_ES; aquí se sustituyen por UUID/LUKS y el idioma elegido.
 BOOT_TIMEOUT=5
 BOOT_COMMON="rw fsck.mode=skip preempt=full nowatchdog transparent_hugepage=madvise"
-BOOT_SPLASH="splash loglevel=3 plymouth.ignore-serial-consoles"   # (3: los avisos del núcleo, como el de TDX, no pintan texto antes del logotipo)
+BOOT_SPLASH="quiet splash loglevel=3 plymouth.ignore-serial-consoles"   # (ni systemd —quiet— ni los avisos del núcleo —3— pintan texto antes del logotipo)
 BOOT_SAFE="plymouth.enable=0"
 BOOT_CONSOLE="console=ttyAMA0 console=tty0"
 BOOTLOADER=grub SECURE_BOOT=0   # GRUB con el tema de BC OS de serie (systemd-boot sigue disponible)

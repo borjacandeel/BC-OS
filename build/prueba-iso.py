@@ -105,7 +105,7 @@ for que, o, bien in (
         ('servicios sin fallos', 'systemctl --failed --no-legend --plain', lambda t: not t),
         ('pantalla de inicio de sesión', 'pgrep -u greeter -af bc-greeter\\|bc-shell | head -n 1', lambda t: t),
         ('teclado del inicio de sesión', "tr '\\0' '\\n' < /proc/$(pgrep -u greeter -x bc-greeter | tail -n 1)/environ | grep XKB_DEFAULT_LAYOUT", lambda t: t.strip() == 'XKB_DEFAULT_LAYOUT=es'),
-        ('arranque animado', 'grep -A1 ^Theme=bcos /etc/plymouth/plymouthd.conf', lambda t: t.split() == ['Theme=bcos', 'DeviceTimeout=30']),
+        ('arranque animado', 'grep -A1 ^Theme=bcos /etc/plymouth/plymouthd.conf; grep -ow quiet /proc/cmdline', lambda t: t.split() == ['Theme=bcos', 'DeviceTimeout=30', 'quiet']),
         ('versión', '. /etc/os-release; echo $VERSION; cat /usr/share/bc/version', lambda t: len(set(t.split())) == 1),
         ('nombre completo', 'getent passwd ana', lambda t: f':{NOMBRE}:' in t),
         # (los únicos huecos permitidos: el firmware que se quita aposta)

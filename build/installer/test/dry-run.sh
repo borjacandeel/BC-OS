@@ -64,7 +64,7 @@ for caso in plano cifrado; do
     fi
     tiene "$T/$e.conf" "fsck.mode=skip" "$e.conf: fsck.mode=skip"
   done
-  tiene "$T/bcos.conf" "splash" "bcos.conf: splash"
+  tiene "$T/bcos.conf" " quiet splash loglevel=3 " "bcos.conf: del menú al logotipo, sin texto"
   no_tiene "$T/bcos.conf" "plymouth.enable=0" "bcos.conf: Plymouth activo"
   tiene "$T/bcos-seguro.conf" "plymouth.enable=0" "bcos-seguro.conf: plymouth.enable=0"
   no_tiene "$T/bcos-seguro.conf" "splash" "bcos-seguro.conf: sin splash"

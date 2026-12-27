@@ -200,6 +200,9 @@ BC OS es un sistema de escritorio completo sobre Arch Linux, en castellano, para
 - WordCraft, GridCraft, PdfCraft y LightCraft están en versión preliminar de sus autores y no admiten arrastrar archivos a su ventana. Ocupan 1,25 GB y por tamaño no van en la ISO: se instalan solas con internet.
 - opencode está en inglés. Sin cuenta usa un modelo gratuito en internet: lo que le enseñes sale de tu equipo (`/connect` lo cambia).
 
+**Recién instalada desde la ISO**
+- Al arrancar puede verse un instante texto técnico entre el menú y el logotipo. Se quita solo con la primera actualización (`sudo bc-actualizar`).
+
 **Por ahora no hay**
 - Secure Boot: la ISO no va firmada y hay que apagarlo para arrancarla.
 - Relleno automático de contraseñas en las webs.

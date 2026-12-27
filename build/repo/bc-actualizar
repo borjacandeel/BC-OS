@@ -101,6 +101,11 @@ v="$(cat /usr/share/bc/version 2>/dev/null)"
 if [ -n "$v" ] && grep -q '^PRETTY_NAME="BC OS' /etc/os-release 2>/dev/null; then
   sed -i "s/^PRETTY_NAME=.*/PRETTY_NAME=\"BC OS $v\"/; s/^VERSION=.*/VERSION=\"$v\"/; s/^VERSION_ID=.*/VERSION_ID=\"$v\"/" /etc/os-release
 fi
+# Del menú de arranque al logotipo, sin texto técnico entre medias (una vez: si luego alguien lo quita, así se queda)
+if [ ! -e /var/lib/bc/arranque-sin-texto ]; then
+  sed -i '/^options.* quiet/!{/^options/ s/ splash\( loglevel=[0-9]\)\{0,1\} / quiet splash loglevel=3 /}' /boot/loader/entries/bcos*.conf 2>/dev/null || true
+  mkdir -p /var/lib/bc; touch /var/lib/bc/arranque-sin-texto
+fi
 # GRUB de BC OS: si el equipo arranca con GRUB, tema y entradas al día (microcódigo, opciones nuevas…)
 # Equipos instalados antes de 0.9.23 arrancan con systemd-boot: se pasa UNA vez al GRUB de BC OS (con su tema) si
 # es UEFI sin Secure Boot y hay entradas de BC OS. systemd-boot queda de respaldo en el menú de GRUB y, en ARM64

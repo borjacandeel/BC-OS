@@ -41,7 +41,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
     - [x] V50.4s PC antiguo con BIOS (sin UEFI), en máquina virtual: arranca la ISO, se instala desde la ventana, arranca del disco y entra con «clave-ñ1»
     - [x] V50.4g El nombre completo que se escribe al instalar no llegaba a la cuenta
     - [x] V50.4h Primer arranque en x86_64: systemd activaba networkd y «Wait for Network to be Online» fallaba a los dos minutos (también se corrige en los equipos ya instalados)
-    - [~] V50.4i Texto del núcleo antes del logotipo de arranque («TDX not supported…»)
+    - [x] V50.4i Texto antes del logotipo de arranque: el del núcleo («TDX not supported…») ya no salía, pero sí el de systemd (visto en la 1.0.0 instalada, ya publicada). Faltaba `quiet`: puesto en el instalador y, para los equipos instalados, en `bc-actualizar` (una vez). Visto en QEMU: del menú al logotipo
     - [x] V50.4j El registro de la sesión (`bc-session.log`) salía a la vista en «Inicio» de Archivos: ahora está en `~/.local/state/bc/sesion.log` y el antiguo se borra solo. Comprobado en el x86_64 instalado: carpeta personal limpia, `is-system-running` = running, sin la espera de red.
     - [x] V50.4k Correo sin aceleración 3D: un mensaje con diseño asomaba un instante en la esquina de la ventana (y la selección, fuera de sitio). Raíz de `HtmlView` y `ShadowFrame`, ahora nodo de transformación; prueba `tst_html::enSuSitio` (Qt 6.4 y 6.12.1). Encontrado al revisar el vídeo.
     - [x] V50.4l Un 503 de GitHub al bajar el tema GTK paró la x86_64: el tema va en `build/gtk/` y las descargas se reintentan.
@@ -52,6 +52,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
     - [x] V50.4c **Las dos imágenes salían sin el tema de iconos MacOS-Like** (discos, documentos y carpetas sin icono): su autor reescribió el historial y la descarga fallaba con un simple aviso. El tema va ya dentro del repositorio y una imagen a la que le falte algo ya no se da por buena
     - [x] V50.4d La licencia del instalador decía «Esta es una versión beta»
   - [x] V50.5 Comprobación final: artefactos, sumas, versión y notas publicadas son exactamente lo que se anuncia. Publicada el 27-12-2026 ([v1.0.0](https://github.com/borjacandeel/BC-OS/releases/tag/v1.0.0)), imágenes de `ba45a45` (ejecución 52101322466): estable, «última», etiqueta en ese commit, dos ISO y `SHA256SUMS` con la misma suma que las probadas, notas iguales. Solo ISO, sin VDI
+  - [~] V50.7 Imágenes con ese arreglo, por si el creador quiere cambiar las publicadas (sustituir una versión publicada lo decide él)
 - [~] V52. (creador, 2026-12-26: «lo de negro no me gusta») Nada de pantalla en negro entre pantallas: el fondo elegido se queda puesto todo el rato y lo demás entra y sale encima
   - [x] V52.1 Login → escritorio y escritorio → login: `bc-telon` sujeta la imagen mientras se releva un compositor por otro; el nuevo empieza con ella y se funde
   - [x] V52.2 Reiniciar y apagar: la barra, el Dock y las ventanas se van y queda el fondo con «Apagando…» hasta que se corta la corriente (sin la pantalla de Plymouth)
