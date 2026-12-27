@@ -511,6 +511,7 @@ En el login solo aparecen **BC OS** y **Dotfiles**. La sesión por defecto tambi
 **Pendiente:** Android, probar Hyprland en el PC real y el arranque animado en hardware.
 
 **Limitaciones conocidas:**
+- **Recién instalada desde la ISO de la 1.0.0**, al arrancar puede verse un instante texto técnico entre el menú y el logotipo. Se quita con la primera actualización: `sudo bc-actualizar`.
 - Cristal (Liquid Glass): con Hyprland desenfoca de verdad lo que hay detrás; con sway por software refleja el **fondo** desenfocado.
 - Gestos: con Hyprland el cambio de escritorio sigue al dedo; con sway son discretos (se disparan al terminar).
 - Ventanas de apps externas: con Hyprland, animaciones del compositor; con sway, cierre con captura que se encoge y apertura con fundido.
