@@ -167,16 +167,12 @@ bash "$HERE/build-icons-maclike.sh" "$R"
 rm -rf "$R/usr/share/icons/BC-cursors"; cp -a "$HERE/../icons/cursores/BC-cursors" "$R/usr/share/icons/BC-cursors"
 ICONS=MacOS-Like-Dark; [ -d "$R/usr/share/icons/MacOS-Like-Dark" ] || ICONS=Qogir
 mkdir -p "$R/etc/gtk-3.0" "$R/etc/gtk-4.0"
-# Tema GTK estilo macOS para las apps externas: MacTahoe (vinceliuice, MIT), versiones ya compiladas del repositorio
-GTKSHA=1e45e19f510edb8cde18fa84d6cd5319f60b086b
+# Tema GTK estilo macOS para las apps externas: MacTahoe (vinceliuice, MIT), ya compilado; copia de la carpeta «release» de su
+# repositorio (1e45e19f510e), aquí dentro: un 503 al bajarlo dejaba la imagen sin él
 GTKTHEME=Adwaita-dark
 mkdir -p "$R/usr/share/themes"
-for t in MacTahoe-Dark MacTahoe-Light; do
-  curl -fsSL "https://raw.githubusercontent.com/vinceliuice/MacTahoe-gtk-theme/$GTKSHA/release/$t.tar.xz" | tar -xJ -C "$R/usr/share/themes" \
-    || echo "AVISO: no se pudo descargar el tema GTK $t"
-done
-[ -d "$R/usr/share/themes/MacTahoe-Dark" ] && GTKTHEME=MacTahoe-Dark && \
-  curl -fsSL "https://raw.githubusercontent.com/vinceliuice/MacTahoe-gtk-theme/$GTKSHA/COPYING" -o "$R/usr/share/themes/MacTahoe-Dark/COPYING" || true
+for t in MacTahoe-Dark MacTahoe-Light; do tar -xJf "$HERE/gtk/$t.tar.xz" -C "$R/usr/share/themes" || echo "AVISO: sin el tema GTK $t"; done
+[ -d "$R/usr/share/themes/MacTahoe-Dark" ] && GTKTHEME=MacTahoe-Dark && install -m644 "$HERE/gtk/COPYING" "$R/usr/share/themes/MacTahoe-Dark/COPYING"
 # Interfaz con Inter (métricas próximas a SF Pro, como el escritorio Golden Gate); monoespaciada: CaskaydiaCove
 printf '[Settings]\ngtk-theme-name=%s\ngtk-icon-theme-name=%s\ngtk-cursor-theme-name=BC-cursors\ngtk-cursor-theme-size=24\ngtk-font-name=Inter 10\ngtk-application-prefer-dark-theme=1\ngtk-decoration-layout=close,minimize,maximize:\n' "$GTKTHEME" "$ICONS" | tee "$R/etc/gtk-3.0/settings.ini" > "$R/etc/gtk-4.0/settings.ini"
 # Botones de ventana a la izquierda como en macOS también en apps GTK4/libadwaita (Ghostty en Hyprland, etc.)

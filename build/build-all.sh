@@ -8,6 +8,9 @@ source "$HERE/lib/chroot.sh"
 R="$W/root"; mkdir -p "$W" "$OUT"
 exec > >(tee "$W/registro.txt") 2>&1      # al final se repasa: nada que falte pasa de largo
 
+# Un corte o un 503 al bajar algo se reintenta (1, 2, 4… hasta 32 s) en cualquier curl de la construcción; un 404, no
+export CURL_HOME="$W"; printf 'retry = 6\nretry-connrefused\nconnect-timeout = 20\n' >"$W/.curlrc"
+
 ARCH="${BC_ARCH:-aarch64}"; export BC_ARCH="$ARCH"
 SUF="$([ "$ARCH" = aarch64 ] && echo ARM64 || echo x86_64)"
 source "$HERE/lib/rootfs.sh"
