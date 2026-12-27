@@ -68,7 +68,7 @@ grep -q "\[ \"\$A\" = aarch64 \] || echo \"'ghostty'\"" "$AQUI/build-repo.sh" ||
 E="$T/boot/loader/entries"; mkdir -p "$E"; sin="options root=UUID=1 rw madvise splash plymouth.ignore-serial-consoles lang=es_ES"
 con="options root=UUID=1 rw madvise quiet splash loglevel=3 plymouth.ignore-serial-consoles lang=es_ES"
 echo "$sin" > "$E/bcos.conf"; echo "$sin" | sed 's/ splash/ splash loglevel=3/' > "$E/bcos-2.conf"; echo "$con" > "$E/bcos-3.conf"; cp "$AQUI/../overlay/boot/loader/entries/bcos-seguro.conf" "$E/"
-sed -n '/arranque-sin-texto ]; then/,/^fi/p' "$AQUI/bc-actualizar" | sed "s#/boot/#$T/boot/#g; s#/var/lib/bc#$T/bc#g" > "$T/texto"; [ -s "$T/texto" ] || fallo "no se encuentra lo del arranque sin texto"
+{ echo 'set -f'; sed -n '/^systemd-tmpfiles --create/,/^if \[ "\$(tema)/p' "$AQUI/bc-actualizar" | grep '^set ' || true; sed -n '/arranque-limpio ]; then/,/^fi/p' "$AQUI/bc-actualizar"; } | sed "s#/boot/#$T/boot/#g; s#/var/lib/bc#$T/bc#g" > "$T/texto"; grep -q "sed -i" "$T/texto" || fallo "no se encuentra lo del arranque sin texto"
 sh "$T/texto"
 for f in bcos bcos-2 bcos-3; do [ "$(cat "$E/$f.conf")" = "$con" ] || fallo "arranque con texto: $f: $(cat "$E/$f.conf")"; done
 cmp -s "$E/bcos-seguro.conf" "$AQUI/../overlay/boot/loader/entries/bcos-seguro.conf" || fallo "toca el modo seguro"

@@ -13,7 +13,8 @@ OV="$OV --overwrite /etc/fish/functions/* --overwrite /etc/fish/conf.d/bcos.fish
 OV="$OV --overwrite /usr/share/icons/BC/* --overwrite /usr/lib/systemd/system/bc-* --overwrite /etc/systemd/system/bc-*"
 OV="$OV --overwrite /usr/lib/firefox/distribution/policies.json --overwrite /usr/lib/firefox/defaults/pref/bc-* --overwrite /usr/lib/firefox/bc*"
 # Huella del tema de arranque antes de actualizar: si cambia, se rehace el initramfs (el arranque animado va en él)
-ply0="${BC_PLY0:-$(cat /usr/share/plymouth/themes/bcos/* 2>/dev/null | md5sum)}"
+tema() { find /usr/share/plymouth/themes/bcos -type f -exec md5sum {} + 2>/dev/null | sort | md5sum; }   # (sin «*»: arriba está apagado)
+ply0="${BC_PLY0:-$(tema)}"
 # Paquetes instalados antes: si al final no cambia nada, no hay que reiniciar (antes lo pedía siempre)
 pk0="${BC_PK0:-$(pacman -Q | md5sum)}"
 self0="$(md5sum < "$0")"
@@ -91,7 +92,8 @@ if [ -x /usr/bin/ghostty ] && ! pacman -Qqo /usr/bin/ghostty >/dev/null 2>&1 && 
   instalar -S --noconfirm --needed ghostty || echo "Aviso: Ghostty se queda como estaba." >&2
 fi
 systemd-tmpfiles --create /usr/lib/tmpfiles.d/bc-greeter.conf 2>/dev/null || true
-if [ "$(cat /usr/share/plymouth/themes/bcos/* 2>/dev/null | md5sum)" != "$ply0" ] && command -v mkinitcpio >/dev/null 2>&1; then
+set +f   # ya no se instala nada con --overwrite: los «*» de aquí en adelante son archivos de verdad
+if [ "$(tema)" != "$ply0" ] && command -v mkinitcpio >/dev/null 2>&1; then
   echo "Actualizando el arranque animado…"; plymouth-set-default-theme bcos 2>/dev/null
   sed -i '/^DeviceTimeout=/d; /^Theme=/a DeviceTimeout=30' /etc/plymouth/plymouthd.conf 2>/dev/null   # (equipos lentos: ver configure-rootfs.sh)
   mkinitcpio -P >/dev/null 2>&1 || true
@@ -102,18 +104,18 @@ if [ -n "$v" ] && grep -q '^PRETTY_NAME="BC OS' /etc/os-release 2>/dev/null; the
   sed -i "s/^PRETTY_NAME=.*/PRETTY_NAME=\"BC OS $v\"/; s/^VERSION=.*/VERSION=\"$v\"/; s/^VERSION_ID=.*/VERSION_ID=\"$v\"/" /etc/os-release
 fi
 # Del menú de arranque al logotipo, sin texto técnico entre medias (una vez: si luego alguien lo quita, así se queda)
-if [ ! -e /var/lib/bc/arranque-sin-texto ]; then
+if [ ! -e /var/lib/bc/arranque-limpio ]; then
   sed -i '/^options.* quiet/!{/^options/ s/ splash\( loglevel=[0-9]\)\{0,1\} / quiet splash loglevel=3 /}' /boot/loader/entries/bcos*.conf 2>/dev/null || true
-  mkdir -p /var/lib/bc; touch /var/lib/bc/arranque-sin-texto
+  mkdir -p /var/lib/bc; touch /var/lib/bc/arranque-limpio; rm -f /var/lib/bc/arranque-sin-texto
 fi
 # GRUB de BC OS: si el equipo arranca con GRUB, tema y entradas al día (microcódigo, opciones nuevas…)
 # Equipos instalados antes de 0.9.23 arrancan con systemd-boot: se pasa UNA vez al GRUB de BC OS (con su tema) si
 # es UEFI sin Secure Boot y hay entradas de BC OS. systemd-boot queda de respaldo en el menú de GRUB y, en ARM64
 # (máquinas virtuales), también en EFI/BOOT: si el firmware no pudiera con GRUB, se sigue arrancando con él.
-# Para no hacerlo nunca: sudo touch /etc/bc/sin-grub
+# Solo si se pide (sudo touch /etc/bc/pasar-a-grub): cambiar el gestor de arranque no se hace solo hasta probarlo en equipos reales
 sb="$(od -An -t u1 /sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-e0d1755f2a5c 2>/dev/null | awk '{print $NF}')"
 if [ ! -f /boot/grub/grub.cfg ] && [ -d /sys/firmware/efi ] && [ "${sb:-0}" != 1 ] \
-   && [ ! -e /etc/bc/sin-grub ] && [ ! -e /var/lib/bc/grub-intentado ] && ls /boot/loader/entries/bcos*.conf >/dev/null 2>&1 \
+   && [ -e /etc/bc/pasar-a-grub ] && [ ! -e /etc/bc/sin-grub ] && [ ! -e /var/lib/bc/grub-intentado ] && ls /boot/loader/entries/bcos*.conf >/dev/null 2>&1 \
    && command -v bc-grub >/dev/null 2>&1; then
   mkdir -p /var/lib/bc; touch /var/lib/bc/grub-intentado
   echo "Instalando el GRUB de BC OS (tema de arranque)…"
@@ -192,7 +194,6 @@ if ! /usr/lib/bc/bc-es-vm 2>/dev/null; then
   tail -n 3 /var/log/bc-drivers.log 2>/dev/null | grep -E "faltan|AVISO" || true
 fi
 # Configuración de cada usuario: el entorno Dotfiles (bspwm) se renueva en los archivos que no ha cambiado
-set +f
 for h in /home/*; do
   u="$(stat -c %U "$h" 2>/dev/null)"; [ -n "$u" ] && [ "$u" != root ] && id "$u" >/dev/null 2>&1 || continue
   runuser -u "$u" -- env HOME="$h" bc-dotfiles-setup >/dev/null 2>&1 || true
