@@ -138,6 +138,9 @@ systemctl is-enabled -q greetd 2>/dev/null && [ ! -e /etc/systemd/system/getty@t
 systemctl start bc-apps-serie.timer >/dev/null 2>&1 || true      # si alguna no cabía o falló, se vuelve a intentar
 # Bluetooth y el «dispatcher» de NetworkManager activos (si no, «Activation request for org.bluez failed»)
 systemctl enable bluetooth.service NetworkManager-dispatcher.service >/dev/null 2>&1 || true
+# Red: solo NetworkManager. En el primer arranque systemd activaba además networkd, y su espera fallaba a los dos minutos
+systemctl is-enabled -q NetworkManager.service 2>/dev/null && ! ls /etc/systemd/network/*.network >/dev/null 2>&1 && \
+  systemctl disable systemd-networkd.service systemd-networkd-wait-online.service >/dev/null 2>&1 || true
 # Actualizaciones automáticas diarias (equipos instalados antes de que existieran)
 command -v bc-modulos >/dev/null 2>&1 && { bc-modulos || true; }
 systemctl enable bc-autoactualizar.timer >/dev/null 2>&1 || true

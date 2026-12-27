@@ -2,6 +2,7 @@
 # bc-install — instalador de BC OS (ARM64 y x86_64). Asistente interactivo (whiptail/dialog) o --auto.
 # Textos de usuario en lang/*.sh. Las contraseñas nunca se pasan por argumentos ni se registran.
 set -Eeuo pipefail
+ERRFD=2      # la salida de errores de verdad (en marcha, la 2 va también al registro)
 
 HERE="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 ESP_MIB=512
@@ -9,7 +10,7 @@ ESP_MIB=512
 # En la imagen oficial la raíz es root=LABEL=bc-root y lang=es_ES; aquí se sustituyen por UUID/LUKS y el idioma elegido.
 BOOT_TIMEOUT=5
 BOOT_COMMON="rw fsck.mode=skip preempt=full nowatchdog transparent_hugepage=madvise"
-BOOT_SPLASH="splash plymouth.ignore-serial-consoles"
+BOOT_SPLASH="splash loglevel=3 plymouth.ignore-serial-consoles"   # (3: los avisos del núcleo, como el de TDX, no pintan texto antes del logotipo)
 BOOT_SAFE="plymouth.enable=0"
 BOOT_CONSOLE="console=ttyAMA0 console=tty0"
 BOOTLOADER=grub SECURE_BOOT=0   # GRUB con el tema de BC OS de serie (systemd-boot sigue disponible)
@@ -21,7 +22,7 @@ SOURCE=/
 UI_LANG="${BC_INSTALL_LANG:-es_ES}"
 LOG=/var/log/bc-install.log
 DRY=0 AUTO=0 ENCRYPT=0 ERASE_WIN=0
-DISK="" USER_NAME="" PW_FILE="" LUKS_FILE=""
+DISK="" USER_NAME="" FULL_NAME="" PW_FILE="" LUKS_FILE=""
 HOST_NAME=bcos KEYMAP=es TZONE=Europe/Madrid LOCALE=es_ES.UTF-8
 PW="" LUKS_PW=""
 TARGET="" CRYPT_OPEN=0 CRYPT_NAME=bc-root KEYTMP="" TUI=""
@@ -46,6 +47,7 @@ while (($#)); do
     --auto) AUTO=1 ;;
     --disk) DISK="${2:?}"; shift ;;
     --user) USER_NAME="${2:?}"; shift ;;
+    --full-name) FULL_NAME="$(printf %s "${2-}" | tr -d ':,\n' | cut -c1-80)"; shift ;;   # «:» y «,» separan campos en /etc/passwd
     --password-file) PW_FILE="${2:?}"; shift ;;
     --encrypt) ENCRYPT=1 ;;
     --bootloader) BOOTLOADER="${2:?}"; shift; [[ "$BOOTLOADER" == systemd-boot || "$BOOTLOADER" == grub ]] || die "--bootloader: systemd-boot | grub" ;;
@@ -305,10 +307,11 @@ cleanup() {
     rmdir "$TARGET" 2>/dev/null
   fi
   if ((CRYPT_OPEN)) && ((DRY == 0)); then cryptsetup close "$CRYPT_NAME" 2>/dev/null; fi
-  if ((rc != 0)); then say "$(fmt "$S_FAIL" "$LOG")"; tail -n 15 "$LOG" 2>/dev/null >&2; fi
+  if ((rc != 0)); then sleep 0.3; say "$(fmt "$S_FAIL" "$LOG")"; tail -n 15 "$LOG" 2>/dev/null >&"$ERRFD"; fi
   exit "$rc"
 }
 trap cleanup EXIT
+trap 'log "ERROR en la línea $LINENO: $BASH_COMMAND"' ERR      # el porqué, en el registro
 
 # ---------- Instalación ----------
 do_partition() {
@@ -455,7 +458,7 @@ do_config() {
   # Cuentas por defecto de la imagen origen: se eliminan (el usuario lo crea el instalador)
   local u
   for u in bc alarm; do crun bash -c "id $u >/dev/null 2>&1 && userdel -rf $u || true"; done
-  crun useradd -m -G wheel,audio,video,input -s /usr/bin/fish "$USER_NAME"
+  crun useradd -m -c "$FULL_NAME" -G wheel,audio,video,input -s /usr/bin/fish "$USER_NAME"
   if ((DRY)); then echo "+ (chroot) chpasswd <<< '$USER_NAME:<contraseña omitida>'"; else
     printf '%s:%s\n' "$USER_NAME" "$PW" | inchroot chpasswd >>"$LOG" 2>&1
   fi
@@ -519,7 +522,9 @@ do_initramfs() {
   # Equipo real: solo los controladores que hay delante (autodetect), así GRUB carga decenas de MB en vez de más de
   # cien. El teclado va antes para que entren todos (la clave del disco hay que poder escribirla con cualquiera). La
   # entrada «modo seguro» usa la imagen completa, por si el disco se cambia de equipo.
-  if ((DRY)) || [[ "$(systemd-detect-virt --vm 2>/dev/null || true)" == none ]]; then
+  # (BC_VIRT: la prueba en seco recorre los dos casos)
+  INITRD_SEGURO="$INITRD"
+  if [[ "${BC_VIRT-$(systemd-detect-virt --vm 2>/dev/null || true)}" == none ]]; then
     hooks="${hooks/modconf kms keyboard/modconf keyboard autodetect kms}"; respaldo=1
   fi
   # Igual que la imagen (overlay/etc/mkinitcpio.conf.d/bcos.conf) salvo autodetect; lo comprueba test/dry-run.sh
@@ -638,6 +643,8 @@ main() {
   ((DRY)) || [[ $EUID -eq 0 ]] || die "$S_NEED_ROOT"
   mkdir -p "$(dirname "$LOG")" 2>/dev/null || LOG=/tmp/bc-install.log
   ((DRY)) || { : >"$LOG"; chmod 600 "$LOG"; }
+  # Sin asistente (así lo llama la ventana de instalación), también al registro lo que bash escribe por su cuenta
+  if ((AUTO)) && ((DRY == 0)); then exec 3>&2 2> >(tee -a "$LOG" >&2); ERRFD=3; fi
   log "bc-install inicio (auto=$AUTO dry=$DRY encrypt=$ENCRYPT disco=${DISK:-?})"
 
   local t

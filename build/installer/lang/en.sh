@@ -67,11 +67,12 @@ S_NO_GREETD="Warning: the source system has no greetd; login will be text mode (
 S_NO_INITRD="The initramfs was not generated."
 S_USAGE="Usage: bc-install [options]
 
-BC OS installer (ARM64). Without options it starts the interactive wizard.
+BC OS installer (ARM64 and x86_64). Without options it starts the interactive wizard.
 
   --auto                    Non-interactive mode (requires --disk, --user, --password-file)
   --disk DEVICE             Target disk (ERASED), e.g. /dev/vda
   --user NAME               User to create
+  --full-name NAME          Full name of that user
   --password-file FILE      File containing the user's password
   --encrypt                 Encrypt the root with LUKS2
   --luks-passphrase-file F  File with the encryption passphrase (default: the user's password)

@@ -19,7 +19,7 @@ printf 'clave-usuario-secreta\n' >"$T/pw"; printf 'clave-luks-secreta\n' >"$T/lu
 
 instalar() { # instalar <salida> [opciones…]
   local out="$1"; shift
-  bash "$HERE/bc-install" --auto --dry-run --disk /dev/bc-prueba-inexistente --user borja \
+  BC_VIRT="${VIRT-none}" bash "$HERE/bc-install" --auto --dry-run --disk /dev/bc-prueba-inexistente --user borja \
     --password-file "$T/pw" --source "$S" --log "$T/log" "$@" >"$out" 2>&1
 }
 # Contenido que el instalador escribiría en <ruta> (líneas «    | » tras «+ escribir <ruta>»)
@@ -30,7 +30,19 @@ norm() { sed -n 's/^options //p' | sed -E 's/(^| )rd\.luks\.name=[^ ]+//; s/root
 # En un equipo real el instalador añade «autodetect» (con el teclado antes) y una imagen completa de respaldo
 HOOKS_IMG="$(sed -n 's/^HOOKS=(\(.*\))$/\1/p' "$OV/etc/mkinitcpio.conf.d/bcos.conf")"
 
+HOOKS_VM="$HOOKS_IMG"
 HOOKS_IMG="${HOOKS_IMG/modconf kms keyboard/modconf keyboard autodetect kms}"
+
+# En una máquina virtual: la misma imagen, sin «autodetect» ni respaldo (la 1.0.0 llegó a pararse aquí, con el disco ya copiado)
+echo "== máquina virtual"
+VIRT=kvm instalar "$T/nombre.out" --full-name $'Ana: Prueba, y más\n' && grep -qF -- 'useradd -m -c Ana Prueba y más -G' "$T/nombre.out" && ok "nombre completo de la cuenta" || mal "nombre completo de la cuenta: $(grep useradd "$T/nombre.out")"
+O="$T/vm.out"
+if VIRT=kvm instalar "$O"; then ok "máquina virtual: llega al final"; else mal "máquina virtual: se para: $(tail -n 1 "$O")"; fi
+fichero "$O" "/etc/mkinitcpio.conf.d/bcos.conf" >"$T/vm.mk"
+[[ "$(sed -n 's/^HOOKS=(\(.*\))$/\1/p' "$T/vm.mk")" == "$HOOKS_VM" ]] && ok "máquina virtual: HOOKS iguales a la imagen" || mal "máquina virtual: HOOKS distintos"
+fichero "$O" "/boot/loader/entries/bcos-seguro.conf" >"$T/vm.seguro"
+tiene "$T/vm.seguro" "initrd  /initramfs-linux.img" "máquina virtual: el modo seguro usa la misma imagen"
+no_tiene "$O" "-fallback.img" "máquina virtual: sin imagen de respaldo"
 
 for caso in plano cifrado; do
   echo "== $caso"
@@ -81,7 +93,7 @@ for caso in plano cifrado; do
   mk="$(grep -n '(chroot) mkinitcpio -P' "$O" | head -n1 | cut -d: -f1)"
   [[ -n "$tema" && -n "$mk" && "$tema" -lt "$mk" ]] && ok "tema Plymouth bcos antes de mkinitcpio -P" || mal "tema Plymouth bcos antes de mkinitcpio -P"
 
-  tiene "$O" "(chroot) useradd -m -G wheel,audio,video,input -s /usr/bin/fish borja" "usuario con grupos de la imagen"
+  tiene "$O" "(chroot) useradd -m -c  -G wheel,audio,video,input -s /usr/bin/fish borja" "usuario con grupos de la imagen"
   tiene "$O" "(chroot) systemctl enable greetd.service bc-login-fallback.path" "greetd activado"
   tiene "$O" "(chroot) systemctl set-default graphical.target" "destino gráfico"
   fichero "$O" "/etc/bc/sway/keyboard.conf" >"$T/kb.conf"

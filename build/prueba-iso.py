@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""prueba-iso.py <iso> <x86_64|aarch64> [--arranque] — lo que haría cualquiera con la ISO, en una máquina virtual y sin tocar nada.
+
+  1. Arranca la ISO y espera a que el sistema pida usuario.
+  2. Instala BC OS en un disco vacío (bc-install, el mismo que usa la ventana de instalación).
+  3. Arranca desde ese disco, espera la pantalla de inicio de sesión y repasa el sistema: servicios, paquetes, iconos y dueños.
+
+Lo que no pasa no se publica. La 1.0.0 llegó a construirse sin arrancar en ARM64 (el núcleo no leía la compresión de la ISO) y sin poder
+instalarse en máquinas virtuales (se paraba al final): solo se veía haciéndolo. Con /dev/kvm tarda minutos; sin él, media hora.
+Necesita qemu-system-{x86,arm}, qemu-utils y el firmware UEFI (ovmf o qemu-efi-aarch64)."""
+import os, platform, re, shutil, signal, socket, subprocess, sys, tempfile, time
+
+iso, arch = os.path.realpath(sys.argv[1]), sys.argv[2]
+solo = '--arranque' in sys.argv
+T = tempfile.mkdtemp(prefix='bc-iso-', dir=os.environ.get('BC_TMP')); t0 = time.time(); vm = None
+kvm = os.access('/dev/kvm', os.R_OK | os.W_OK) and platform.machine() == arch
+LENTO = 1 if kvm else 6       # sin KVM todo tarda varias veces más
+CLAVE = 'Prueba-1234'; NOMBRE = 'Ana Prueba'
+dice = lambda *a: print(f'[{int(time.time() - t0) // 60:02d}:{int(time.time() - t0) % 60:02d}]', *a, flush=True)
+
+
+def hay(*fs):
+    for f in fs:
+        if os.path.isfile(f): return f
+    sys.exit('Falta el firmware UEFI: ' + ' '.join(fs))
+
+
+def fin(r, *a):
+    dice(*a)
+    if r and vm: print('--- lo último de la consola ---\n' + '\n'.join(limpio(vm.b).split('\n')[-45:]))
+    if vm: vm.apaga()
+    shutil.rmtree(T, ignore_errors=True); sys.exit(r)
+
+
+limpio = lambda b: re.sub(r'\x1b\[[0-9;?]*[a-zA-Z]|\x1b\][^\x07\x1b]*(\x07|\x1b\\)|\x1b[=>()][0-9A-Z]?', '', b.decode('utf8', 'replace').replace('\r', ''))
+
+
+class VM:
+    def __init__(s, cd):
+        s.b = b''; p = f'{T}/serie'; os.path.exists(p) and os.remove(p)
+        ac = ['-accel', 'kvm', '-cpu', 'host'] if kvm else ['-accel', 'tcg,thread=multi,tb-size=1024', '-cpu', 'max' if arch == 'x86_64' else 'cortex-a76']
+        if arch == 'x86_64':
+            c = hay('/usr/share/OVMF/OVMF_CODE_4M.fd', '/usr/share/edk2/x64/OVMF_CODE.4m.fd'); v = hay('/usr/share/OVMF/OVMF_VARS_4M.fd', '/usr/share/edk2/x64/OVMF_VARS.4m.fd')
+            m = ['qemu-system-x86_64', '-machine', 'q35', '-vga', 'none', '-device', 'VGA']
+        else:
+            c = hay('/usr/share/AAVMF/AAVMF_CODE.no-secboot.fd', '/usr/share/AAVMF/AAVMF_CODE.fd'); v = hay('/usr/share/AAVMF/AAVMF_VARS.fd')
+            m = ['qemu-system-aarch64', '-machine', 'virt', '-device', 'virtio-gpu-pci,romfile=']
+        if not os.path.exists(T + '/vars.fd'): shutil.copy(v, T + '/vars.fd'); subprocess.run(['qemu-img', 'create', '-q', '-f', 'qcow2', T + '/disco', '40G'], check=True)
+        a = m + ac + ['-smp', str(min(4, os.cpu_count())), '-m', '4096', '-display', 'none', '-nic', 'none', '-no-reboot', '-serial', f'unix:{p},server=on,wait=off', '-monitor', 'none',
+                      '-drive', f'if=pflash,format=raw,readonly=on,file={c}', '-drive', f'if=pflash,format=raw,file={T}/vars.fd', '-device', 'qemu-xhci',
+                      '-drive', f'file={T}/disco,if=none,id=hd,cache=unsafe', '-device', 'virtio-blk-pci,drive=hd']
+        if cd: a += ['-drive', f'file={iso},if=none,id=cd,format=raw,readonly=on', '-device', 'usb-storage,drive=cd,removable=on,bootindex=1']
+        s.p = subprocess.Popen(a); s.k = socket.socket(socket.AF_UNIX); s.k.settimeout(1)
+        for _ in range(100):
+            try: s.k.connect(p); break
+            except OSError: time.sleep(.1)
+
+    def espera(s, pat, seg, que):
+        n = len(s.b); e = time.time() + seg * LENTO; r = re.compile(pat)
+        while time.time() < e:
+            try: d = s.k.recv(65536)
+            except TimeoutError: d = b''
+            except OSError: d = None
+            if d: s.b += d
+            m = r.search(limpio(s.b[max(0, n - 200):]) if d else '')
+            if m: return m
+            if s.p.poll() is not None: fin(1, f'LA MÁQUINA SE HA CERRADO esperando {que}')
+        fin(1, f'FALLA: {que} no llega en {seg * LENTO // 60} min')
+
+    def di(s, t): s.k.sendall(t.encode() + b'\n')
+
+    def orden(s, o, seg=60):         # (código, lo que escribe); la marca va partida para no confundirla con su propio eco
+        n = len(s.b); s.di(f"{o}; echo FI''N $?"); m = s.espera(r'FIN (\d+)', seg, f'«{o[:60]}»')
+        return int(m[1]), limpio(s.b[n:]).split("FI''N $?", 1)[-1].rsplit('FIN ', 1)[0].strip()
+
+    def entra(s, u, w):
+        s.di(u); s.espera(r'(?i)(password|contraseña): *$', 60, 'la contraseña'); time.sleep(1); s.di(w); time.sleep(3 * LENTO)
+        s.di('exec sudo -S -p CLAVE: bash --norc'); s.espera(r'CLAVE:$', 60, 'sudo'); time.sleep(1); s.di(w); time.sleep(2)
+        s.di("stty -echo cols 500; bind 'set enable-bracketed-paste off'; PS1='# '; export LC_ALL=C.UTF-8"); time.sleep(1); s.orden('true')
+
+    def apaga(s):
+        if s.p.poll() is None: s.p.kill()
+        s.p.wait()
+
+
+signal.signal(signal.SIGTERM, lambda *a: fin(1, 'cortada'))
+dice(f'Arranca la ISO {arch}', '(KVM)' if kvm else '(sin KVM: despacio)')
+vm = VM(True); vm.espera(r'login: *$', 240, 'el arranque de la ISO'); dice('La ISO arranca')
+if solo: fin(0, 'Bien')
+vm.entra('bc', 'bcos'); vm.orden(f'printf %s {CLAVE} > /tmp/p')
+dice('Instala'); r, _ = vm.orden(f'bc-install --auto --disk /dev/vda --user ana --full-name "{NOMBRE}" --password-file /tmp/p --hostname prueba > /tmp/i.txt 2>&1', 900)
+if r: print(vm.orden('tail -n 40 /var/log/bc-install.log')[1]); fin(1, f'FALLA: la instalación acaba con el código {r}')
+# (la consola por el puerto serie es solo para esta prueba)
+vm.orden('mount /dev/vda2 /mnt && systemctl --root=/mnt enable serial-getty@ttyS0 serial-getty@ttyAMA0; umount /mnt; sync'); vm.apaga(); dice('Instalado; arranca desde el disco')
+vm = VM(False); vm.espera(r'login: *$', 240, 'el arranque del sistema instalado'); vm.entra('ana', CLAVE); dice('El sistema instalado arranca')
+vm.orden('timeout 900 systemctl is-system-running --wait', 170); mal = []
+for que, o, bien in (
+        ('servicios sin fallos', 'systemctl --failed --no-legend --plain', lambda t: not t),
+        ('pantalla de inicio de sesión', 'pgrep -u greeter -af bc-greeter\\|bc-shell | head -n 1', lambda t: t),
+        ('versión', '. /etc/os-release; echo $VERSION; cat /usr/share/bc/version', lambda t: len(set(t.split())) == 1),
+        ('nombre completo', 'getent passwd ana', lambda t: f':{NOMBRE}:' in t),
+        # (los únicos huecos permitidos: el firmware que se quita aposta)
+        ('dependencias', "pacman -Dk 2>&1 | grep -v \"'linux-firmware-\\|No database\\|0 missing\"", lambda t: not t),
+        ('dueños', 'find / -xdev \\( -nouser -o -nogroup \\) 2>/dev/null | head', lambda t: not t),
+        ('iconos', 'for f in devices/scalable/drive-harddisk places/scalable/folder mimes/scalable/text-x-generic; do [ -s /usr/share/icons/MacOS-Like-Dark/$f.svg ] || echo falta $f; done', lambda t: not t),
+        ('programas', 'for p in sway bc-shell bc-terminal bc-greeter ghostty firefox Hyprland yay bc-actualizar; do command -v $p >/dev/null || echo falta $p; done; [ -x /opt/bc-sway/bin/sway ] || echo falta bc-sway', lambda t: not t),
+        ('sin restos de la sesión de prueba', 'getent passwd bc; ls /etc/polkit-1/rules.d/50-bcos-instalar.rules 2>/dev/null', lambda t: not t)):
+    t = vm.orden(o, 120)[1]; ok = bien(t); dice('OK   ' if ok else 'FALLA', que, '' if ok else ': ' + t[:600]); mal += [] if ok else [que]
+fin(1 if mal else 0, 'NO PASA: ' + ', '.join(mal) if mal else 'Bien: arranca, se instala y el sistema instalado funciona')

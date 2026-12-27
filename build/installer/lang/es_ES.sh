@@ -67,11 +67,12 @@ S_NO_GREETD="Aviso: el sistema origen no tiene greetd; el inicio de sesión ser�
 S_NO_INITRD="No se ha generado el initramfs."
 S_USAGE="Uso: bc-install [opciones]
 
-Instalador de BC OS (ARM64). Sin opciones arranca el asistente interactivo.
+Instalador de BC OS (ARM64 y x86_64). Sin opciones arranca el asistente interactivo.
 
   --auto                    Modo no interactivo (requiere --disk, --user, --password-file)
   --disk DISPOSITIVO        Disco de destino (se BORRA), p. ej. /dev/vda
   --user NOMBRE             Usuario a crear
+  --full-name NOMBRE        Nombre completo de ese usuario
   --password-file FICHERO   Fichero con la contraseña del usuario
   --encrypt                 Cifrar la raíz con LUKS2
   --luks-passphrase-file F  Fichero con la clave de cifrado (por defecto, la contraseña del usuario)

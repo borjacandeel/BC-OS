@@ -51,11 +51,11 @@ sha512sum "$T/iso/arch/$ARCH/airootfs.sfs" | sed "s| .*/| |" > "$T/iso/arch/$ARC
 
 # 3) imagen EFI (FAT) con GRUB de BC OS (tema; systemd-boot si no hay GRUB), kernel e initramfs live
 # La sesión de prueba guarda sus cambios en la RAM: 256 MB por defecto, que se llenaban enseguida («40 MB disponibles»)
-OPTS="cow_spacesize=60% archisobasedir=arch archisolabel=$LABEL rw quiet splash plymouth.ignore-serial-consoles $CON lang=es_ES"
+OPTS="cow_spacesize=60% archisobasedir=arch archisolabel=$LABEL rw quiet splash loglevel=3 plymouth.ignore-serial-consoles $CON lang=es_ES"
 G="$T/gesp"; mkdir -p "$G/loader/entries"
 printf 'default live.conf\ntimeout 5\nconsole-mode max\n' > "$G/loader/loader.conf"
 printf 'title   BC OS (live)\nlinux   /%s\ninitrd  /initramfs-live.img\noptions %s\n' "$KIMG" "$OPTS" > "$G/loader/entries/live.conf"
-printf 'title   BC OS (live, modo seguro)\nlinux   /%s\ninitrd  /initramfs-live.img\noptions %s\n' "$KIMG" "${OPTS/quiet splash/plymouth.enable=0}" > "$G/loader/entries/live-seguro.conf"
+printf 'title   BC OS (live, modo seguro)\nlinux   /%s\ninitrd  /initramfs-live.img\noptions %s\n' "$KIMG" "${OPTS/quiet splash loglevel=3/plymouth.enable=0}" > "$G/loader/entries/live-seguro.conf"
 # Copiar todo a la RAM: tarda más en arrancar pero luego va fluido aunque el USB sea 2.0 (necesita ~6 GB de RAM)
 printf 'title   BC OS (live, cargar en RAM)\nlinux   /%s\ninitrd  /initramfs-live.img\noptions %s copytoram=y\n' "$KIMG" "$OPTS" > "$G/loader/entries/live-ram.conf"
 mkdir -p "$G/EFI/BOOT"; cp "$R/usr/lib/systemd/boot/efi/$EFI" "$G/EFI/BOOT/$EFIN"
@@ -88,7 +88,7 @@ set timeout_style=menu
 set timeout=5
 set default=0
 menuentry "BC OS (live)" { linux /boot/$KIMG $OPTS; initrd /boot/initramfs-live.img; }
-menuentry "BC OS (live, modo seguro)" { linux /boot/$KIMG ${OPTS/quiet splash/plymouth.enable=0}; initrd /boot/initramfs-live.img; }
+menuentry "BC OS (live, modo seguro)" { linux /boot/$KIMG ${OPTS/quiet splash loglevel=3/plymouth.enable=0}; initrd /boot/initramfs-live.img; }
 menuentry "BC OS (live, cargar en RAM)" { linux /boot/$KIMG $OPTS copytoram=y; initrd /boot/initramfs-live.img; }
 G
 fi

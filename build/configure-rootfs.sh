@@ -250,6 +250,7 @@ sh "systemctl --global enable pipewire.socket pipewire-pulse.socket wireplumber.
 # Servicios mínimos
 sh "systemctl disable systemd-networkd systemd-networkd.socket systemd-networkd-wait-online 2>/dev/null || true"
 rm -f "$R"/etc/systemd/network/*.network
+sh "getent group games >/dev/null && chgrp games /var/games" || true      # el paquete lo trae de un grupo que no existe
 sh "systemctl enable NetworkManager NetworkManager-dispatcher systemd-timesyncd systemd-resolved nftables bluetooth"
 # SSH apagado de serie: se enciende en Ajustes ▸ Acceso remoto. bluetoothd solo arranca si hay adaptador (udev y su propia condición)
 sh "systemctl disable sshd 2>/dev/null || true"

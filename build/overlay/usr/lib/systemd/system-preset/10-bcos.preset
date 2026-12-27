@@ -1,0 +1,5 @@
+# En el primer arranque (también el del sistema recién instalado) systemd activa por su cuenta lo que diga su lista de fábrica.
+# La red es cosa de NetworkManager: con networkd al lado, «Wait for Network to be Online» esperaba dos minutos y fallaba
+disable systemd-networkd*
+# Carpetas personales cifradas de systemd: BC OS no las usa
+disable systemd-homed*

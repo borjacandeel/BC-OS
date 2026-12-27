@@ -33,7 +33,12 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
   - [x] V50.6 `publicar.sh` no puede dejar una versión a medias: borrador hasta que están las dos arquitecturas y las sumas publicadas coinciden; sin apellido es estable y «última»; la etiqueta va al commit de las imágenes. Prueba `publicar_version_entera`
   - [~] V50.4 Imágenes ISO y VDI (`image.yml`) en x86_64 y ARM64, instaladas y arrancadas en QEMU
     - [~] V50.4a **La ISO ARM64 de la 1.0.0 no arrancaba** (encontrado al probarla en QEMU, antes de publicar): el núcleo de Arch ARM dejó de leer squashfs con zstd en la 7.4. `build/lib/squash.sh` elige una compresión que lea el núcleo que va dentro (gzip en ARM64), con prueba en CI
-    - [~] V50.4b `build/prueba-arranque.sh`: la construcción arranca cada ISO en una máquina virtual y no la guarda si no llega al sistema
+    - [~] V50.4b `build/prueba-iso.py`: la construcción arranca cada ISO, la instala en un disco vacío, arranca lo instalado y lo repasa; si algo falla, no se guarda
+    - [~] V50.4e **No se podía instalar en ninguna máquina virtual**: el instalador se paraba al final («INITRD_SEGURO: variable sin asignar»). Corregido y con prueba
+    - [~] V50.4f En mitad de la instalación se bloqueaba la pantalla (y en portátiles, el reposo): en la sesión de la ISO ya no
+    - [~] V50.4g El nombre completo que se escribe al instalar no llegaba a la cuenta
+    - [~] V50.4h Primer arranque en x86_64: systemd activaba networkd y «Wait for Network to be Online» fallaba a los dos minutos (también se corrige en los equipos ya instalados)
+    - [~] V50.4i Texto del núcleo antes del logotipo de arranque («TDX not supported…»)
     - [~] V50.4c **Las dos imágenes salían sin el tema de iconos MacOS-Like** (discos, documentos y carpetas sin icono): su autor reescribió el historial y la descarga fallaba con un simple aviso. El tema va ya dentro del repositorio y una imagen a la que le falte algo ya no se da por buena
     - [x] V50.4d La licencia del instalador decía «Esta es una versión beta»
   - [ ] V50.5 Comprobación final: artefactos, sumas, versión y notas publicadas son exactamente lo que se anuncia

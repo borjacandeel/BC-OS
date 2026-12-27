@@ -129,7 +129,7 @@ QString Installer::start(const QVariantMap &opts) {
     };
     const QString pw = secret(opts.value("password").toString());
     if (pw.isEmpty()) return tr("No se pudo preparar la instalación.");
-    QStringList args{m_program, "--auto", "--gui", "--disk", opts.value("disk").toString(), "--user", opts.value("user").toString(),
+    QStringList args{m_program, "--auto", "--gui", "--disk", opts.value("disk").toString(), "--user", opts.value("user").toString(), "--full-name", opts.value("fullName").toString().simplified(),
                      "--password-file", pw, "--hostname", opts.value("hostname").toString(),
                      "--keymap", opts.value("keymap").toString(), "--timezone", opts.value("timezone").toString()};
     if (opts.value("encrypt").toBool()) args << "--encrypt";
