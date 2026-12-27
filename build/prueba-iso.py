@@ -69,9 +69,9 @@ class VM:
 
     def di(s, t): s.k.sendall(t.encode() + b'\n')
 
-    def orden(s, o, seg=60):         # (código, lo que escribe); la marca va partida para no confundirla con su propio eco
-        n = len(s.b); s.di(f"{o}; echo FI''N $?"); m = s.espera(r'FIN (\d+)', seg, f'«{o[:60]}»')
-        return int(m[1]), limpio(s.b[n:]).split("FI''N $?", 1)[-1].rsplit('FIN ', 1)[0].strip()
+    def orden(s, o, seg=60):         # (código, lo que escribe). Cada orden, con su número: si no, valía el final de la anterior
+        s.k_ = getattr(s, 'k_', 0) + 1; f = f'FIN{s.k_}'; n = len(s.b); s.di(f"{o}; echo FI''N{s.k_} $?"); m = s.espera(f + r' (\d+)', seg, f'«{o[:60]}»')
+        return int(m[1]), re.sub(r'^(# ?)+', '', limpio(s.b[n:]).split(f"FI''N{s.k_} $?", 1)[-1].rsplit(f + ' ', 1)[0].strip()).strip()
 
     def entra(s, u, w):
         s.di(u); s.espera(r'(?i)(password|contraseña): *$', 60, 'la contraseña'); time.sleep(1); s.di(w); time.sleep(3 * LENTO)
