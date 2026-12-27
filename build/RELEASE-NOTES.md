@@ -115,6 +115,9 @@ BC OS es un sistema de escritorio completo sobre Arch Linux, en castellano, para
 - **Actualizar en ARM64** (Mac con VirtualBox): la actualización se paraba con «ghostty: … existe en el sistema de archivos» y acababa diciendo «BC OS ya estaba al día». Ahora pasa, también desde versiones anteriores, y si algún día no se puede actualizar lo dice claro.
 - **Más firme**: un probador automático ha usado cada app miles de veces. Correo ya no se cierra al escribir a quién va un mensaje, ni Fotos al recortar o cambiar de sección; un segundo Intro en una hoja que se cierra ya no repite la acción (borrar, instalar, restaurar), y ninguna app se queda viva sin ventana al cerrarla.
 - **Al cerrar un menú o un panel ya no hay un parpadeo**, y Esc e Intro responden siempre en el diálogo de apagar.
+- **Instalar**: la sesión de prueba ya no se bloquea ni se duerme mientras el instalador trabaja (a los diez minutos salía la pantalla de bloqueo), y tu nombre completo llega a tu cuenta: salía el de usuario. Si algo falla, el registro dice qué orden fue.
+- **Arranca antes**: algunos equipos esperaban dos minutos, sin decir nada, a una red que ya estaba lista. Y ya no asoma texto del núcleo antes del logotipo.
+- **Tu carpeta personal, limpia**: el registro de la sesión (`bc-session.log`) ya no sale en Inicio; está en `~/.local/state/bc/`.
 - **Copias de seguridad**: la vista rápida (barra espaciadora) enseña el archivo guardado; salía vacía.
 - **Buscar en Ayuda**: el menú crece con lo que encuentra; un resultado largo se salía por el lado.
 - **Fotos**: lo que borras desaparece al momento y con su imagen, sin huecos grises al cambiar el tamaño de la cuadrícula; «Mejorar» funciona aunque la foto aún se esté abriendo.
