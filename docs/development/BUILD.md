@@ -67,7 +67,7 @@ Para pruebas con teclado y capturas usa `tools/qemu/start.sh` (ver `TESTING.md`)
 
 ## 6. VirtualBox ARM64
 
-Las imágenes publicadas ya incluyen el `.vdi`; para convertir a mano: `VBoxManage convertfromraw bcos.img bcos.vdi --format VDI`. Activar EFI en la VM. Ver `docs/development/ARM64.md`; compatibilidad **no verificada** desde 0.2.0 (0.1.2/0.1.3 sí arrancaron).
+Las imágenes publicadas ya incluyen el `.vdi`; para convertir a mano: `VBoxManage convertfromraw bcos.img bcos.vdi --format VDI`. Activar EFI en la VM. Ver `docs/development/ARM64.md`.
 
 ## Reproducibilidad
 
