@@ -203,10 +203,11 @@ Sumas SHA-256 (también en [SHA256SUMS](https://github.com/borjacandeel/BC-OS/re
 **Actualizar**
 - Una 0.9.32 ARM64 real (la imagen publicada, con su actualizador) actualizada contra los paquetes publicados: termina en «BC OS actualizado», sin archivos perdidos y con la base de datos limpia.
 
-**Las dos ISO**
-- **Cada ISO se ha instalado sola en un disco vacío**, en una máquina virtual de su arquitectura (x86_64 y ARM64), y el sistema instalado pasa once comprobaciones: servicios, inicio de sesión y su teclado, arranque animado, versión, nombre completo, dependencias, dueños de los archivos, iconos, programas y ningún resto de la sesión de prueba.
-- **Y a mano, con la ventana del instalador, las dos ISO publicadas**: arrancar, elegir disco, crear la cuenta, instalar, reiniciar, entrar con una contraseña con «ñ» y «-» y llegar al escritorio. La x86_64, con UEFI y el disco cifrado; la ARM64, con UEFI y sin cifrar.
-- **Con las construcciones de esa misma mañana**, iguales salvo pequeños arreglos: x86_64 en un equipo antiguo sin UEFI (BIOS), ARM64 con el disco cifrado y la sesión de prueba 98 minutos sin tocarla, que ni se bloquea ni apaga la pantalla.
+**Las dos ISO y los dos discos virtuales**, los mismos archivos que se descargan
+- **Cada ISO se ha instalado sola en un disco vacío**, en una máquina virtual de su arquitectura (x86_64 y ARM64), y el sistema instalado pasa once comprobaciones: servicios, inicio de sesión y su teclado, arranque animado, versión, nombre completo, dependencias, dueños de los archivos, iconos, programas y ningún resto de la sesión de prueba. Cada disco virtual ha arrancado tal cual y pasa las mismas, con el uso de sus 64 GB en lugar del nombre completo.
+- **Y a mano, con la ventana del instalador, las dos ISO**: arrancar, elegir disco, crear la cuenta, instalar, reiniciar, entrar con una contraseña con «ñ» y «-» y llegar al escritorio. La x86_64, con UEFI y el disco cifrado; la ARM64, con UEFI y sin cifrar. Arranque fotografiado cada segundo: del menú al logotipo, sin texto.
+- **Los dos discos virtuales, en máquinas parecidas a las de VirtualBox** (disco SATA en x86_64; disco SCSI y pantalla de la UEFI, sin controlador, en ARM64): arrancar, entrar con `bc` y llegar al escritorio. No se han abierto en VirtualBox mismo, que aquí no se puede ejecutar.
+- **Con construcciones anteriores del mismo día**, iguales salvo pequeños arreglos: x86_64 en un equipo antiguo sin UEFI (BIOS), ARM64 con el disco cifrado y la sesión de prueba 98 minutos sin tocarla, que ni se bloquea ni apaga la pantalla.
 - Todo en máquinas virtuales: **la ISO de la @VERSION@ aún no se ha instalado en un PC real**.
 
 **En equipos reales**
