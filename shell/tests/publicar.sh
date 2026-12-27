@@ -7,6 +7,7 @@ echo "$*" >>"$T/ordenes"
 case "$1 $2" in
   api*) [ -f "$T/creada" ] || exit 0
         id="${4##*/}"; [ -z "${CORTA:-}" ] || [ "$(grep -c PATCH "$T/ordenes")" -lt "$CORTA" ] || [ "$3" != PATCH ] || exit 1   # se corta la red a mitad del cambio
+        [ "$3" != PATCH ] || [ "$(grep -c PATCH "$T/ordenes")" != "${UNA:-}" ] || exit 1                                              # o falla una sola vez
         case "$*" in   # (cada archivo: nombre, suma y número, que es el nombre con el que subió y no cambia)
           *'-X PATCH'*) grep -q "^${6#name=} " "$T/subidos" && exit 1; sed -i "s|^[^ ]* \(.* $id\)\$|${6#name=} \1|" "$T/subidos" ;;
           *'-X DELETE'*) sed -i "/ $id\$/d" "$T/subidos" ;;
@@ -39,5 +40,7 @@ publicada; bash "$P" 1.0.0 "$T/d" >"$T/log" 2>&1; es $? 0 "cambiar los archivos 
 [ "$(grep -n 'DELETE\|PATCH' "$T/ordenes" | head -n 1 | cut -d: -f1)" -gt "$(grep -n 'release upload' "$T/ordenes" | tail -n 1 | cut -d: -f1)" ]; es $? 0 "no se toca nada hasta que han subido todos"
 grep -q 'release create\|release delete' "$T/ordenes" && { echo "FALLO: borra o crea la versión"; mal=1; }
 publicada; ROTO=nuevo-BC-OS-1.0.0-x86_64.iso bash "$P" 1.0.0 "$T/d" >/dev/null 2>&1; es $? 1 "si uno no sube, falla"; es "$(grep -c 'sha256:vieja' "$T/subidos")$(grep -c 'PATCH\|DELETE' "$T/ordenes")" 30 "y lo publicado sigue igual"
+publicada; UNA=2 bash "$P" 1.0.0 "$T/d" >/dev/null 2>&1; es $? 0 "si un cambio falla una vez, se repite"; bien "tras el fallo suelto"
+grep -A1 'assets/nuevo-BC-OS-1.0.0-ARM64.iso -f name=BC-OS-1.0.0-ARM64.iso' "$T/ordenes" | grep -q 'assets/BC-OS-1.0.0-ARM64.iso -f name=BC-OS-1.0.0-ARM64.iso'; es $? 0 "y mientras tanto el viejo vuelve a su enlace"
 publicada; CORTA=3 bash "$P" 1.0.0 "$T/d" >/dev/null 2>&1; es $? 1 "un corte a mitad del cambio se dice"; bash "$P" 1.0.0 "$T/d" >/dev/null 2>&1; es $? 0 "y repitiendo se arregla"; bien "tras el corte"
 exit $mal

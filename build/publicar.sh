@@ -37,7 +37,8 @@ cambiar() { # «nuevo-X» pasa a llamarse «X». El viejo se aparta con otro nom
   local n="$1" nuevo viejo aparte; nuevo="$(archivo "nuevo-$n")" && viejo="$(archivo "$n")" && aparte="$(archivo "viejo-$n")" || return 1
   if [ -n "$nuevo" ]; then
     [ -z "$viejo" ] || { gh api -X PATCH "repos/$R/releases/assets/$viejo" -f name="viejo-$n" >/dev/null && aparte="$viejo" || return 1; }
-    gh api -X PATCH "repos/$R/releases/assets/$nuevo" -f name="$n" >/dev/null || return 1
+    gh api -X PATCH "repos/$R/releases/assets/$nuevo" -f name="$n" >/dev/null || { # el viejo vuelve a su sitio mientras tanto
+      [ -z "$viejo" ] || gh api -X PATCH "repos/$R/releases/assets/$viejo" -f name="$n" >/dev/null; return 1; }
   fi
   [ -z "$aparte" ] || gh api -X DELETE "repos/$R/releases/assets/$aparte" >/dev/null || return 1
   echo "en su sitio: $n"
