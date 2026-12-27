@@ -9,6 +9,24 @@ BC OS es un sistema de escritorio completo sobre Arch Linux, en castellano, para
 - **Copiar sin esperar**: progreso, tiempo restante y cancelar, sin medios archivos.
 - **Dictado, Tiempo de uso, impresoras, VPN y cuentas de internet**, en Ajustes.
 
+## Descargas
+
+| Archivo | Para qué |
+|---|---|
+| [BC-OS-@VERSION@-x86_64.iso](https://github.com/borjacandeel/BC-OS/releases/download/v@VERSION@/BC-OS-@VERSION@-x86_64.iso) | PC con Intel o AMD: probar desde un USB e instalar |
+| [BC-OS-@VERSION@-ARM64.iso](https://github.com/borjacandeel/BC-OS/releases/download/v@VERSION@/BC-OS-@VERSION@-ARM64.iso) | Mac con Apple Silicon (en máquina virtual) y equipos ARM64 con UEFI |
+| [BC-OS-@VERSION@-x86_64.vdi.zip](https://github.com/borjacandeel/BC-OS/releases/download/v@VERSION@/BC-OS-@VERSION@-x86_64.vdi.zip) | Disco de VirtualBox ya instalado, para PC |
+| [BC-OS-@VERSION@-ARM64.vdi.zip](https://github.com/borjacandeel/BC-OS/releases/download/v@VERSION@/BC-OS-@VERSION@-ARM64.vdi.zip) | Disco de VirtualBox ya instalado, para Mac con Apple Silicon |
+
+Sumas SHA-256 (también en [SHA256SUMS](https://github.com/borjacandeel/BC-OS/releases/download/v@VERSION@/SHA256SUMS)):
+
+```text
+@SUMAS@
+```
+
+- **Imágenes renovadas el 27-12-2026.** Las primeras de la @VERSION@ dejaban ver un instante texto técnico al arrancar el equipo recién instalado; estas no, y se añade el disco virtual. Si ya instalaste con las de antes, `sudo bc-actualizar` lo corrige igual.
+- Salen del código [`@COMMIT7@`](https://github.com/borjacandeel/BC-OS/commit/@COMMIT@). La etiqueta `v@VERSION@` sigue donde estaba, en la primera publicación.
+
 ## Actualizar desde una versión anterior
 
 1. Abre la Terminal y ejecuta `sudo bc-actualizar` (o Tienda ▸ Actualizaciones). Baja solo lo que cambia.
@@ -27,6 +45,14 @@ BC OS es un sistema de escritorio completo sobre Arch Linux, en castellano, para
 4. **Arranca desde ella** (UEFI con Secure Boot apagado; en x86_64, también BIOS). Puedes probar BC OS sin instalar nada.
 5. **Abre «Instalar BC OS»**, elige el disco y sigue los pasos: idioma, tu usuario y, si quieres, cifrado. El instalador enseña qué va a borrar antes de hacerlo y no toca los demás discos.
 6. Reinicia, quita el USB y entra con tu usuario.
+
+### Probarlo ya instalado (disco virtual)
+
+1. Descarga el `.vdi.zip` de tu equipo, compruébalo y descomprímelo. El disco es de 64 GB, pero solo ocupa lo que se usa.
+2. En VirtualBox, crea una máquina Linux / Arch Linux (**ARM 64-bit** en un Mac con Apple Silicon, **64-bit** en un PC) con 4 GB de memoria o más y **EFI activado**, y elige ese disco.
+3. Entra con el usuario **`bc`** y la contraseña **`bcos`**. Es pública: cámbiala con `passwd` en la Terminal.
+
+### Requisitos
 
 - **Hace falta**: procesador de 64 bits, 4 GB de memoria (mejor 8) y 20 GB libres de disco (mejor 40 o más).
 - **Junto a Windows**: mejor en otro disco. Windows sale en el menú de arranque.
@@ -116,6 +142,8 @@ BC OS es un sistema de escritorio completo sobre Arch Linux, en castellano, para
 - **Más firme**: un probador automático ha usado cada app miles de veces. Correo ya no se cierra al escribir a quién va un mensaje, ni Fotos al recortar o cambiar de sección; un segundo Intro en una hoja que se cierra ya no repite la acción (borrar, instalar, restaurar), y ninguna app se queda viva sin ventana al cerrarla.
 - **Al cerrar un menú o un panel ya no hay un parpadeo**, y Esc e Intro responden siempre en el diálogo de apagar.
 - **Instalar**: la sesión de prueba ya no se bloquea ni se duerme mientras el instalador trabaja (a los diez minutos salía la pantalla de bloqueo), y tu nombre completo llega a tu cuenta: salía el de usuario. Un disco externo enchufado ya no se monta solo y se puede elegir para instalar. Si algo falla, el registro dice qué orden fue.
+- **Del menú de arranque al logotipo**, sin texto técnico entre medias. También en los equipos ya instalados, al actualizar.
+- **`bc-actualizar`** aplicaba a medias lo nuevo del arranque, sin avisar: ya lo hace todo.
 - **Equipos muy lentos**: al arrancar sale siempre el logotipo de BC OS; podía salir un fondo gris con tres puntos.
 - **Arranca antes**: algunos equipos esperaban dos minutos, sin decir nada, a una red que ya estaba lista. Y ya no asoma texto del núcleo antes del logotipo.
 - **Tu carpeta personal, limpia**: el registro de la sesión (`bc-session.log`) ya no sale en Inicio; está en `~/.local/state/bc/`.
@@ -199,9 +227,6 @@ BC OS es un sistema de escritorio completo sobre Arch Linux, en castellano, para
 - Chromium, Electron y las apps Craft no publican sus menús: la barra enseña unos generales que funcionan.
 - WordCraft, GridCraft, PdfCraft y LightCraft están en versión preliminar de sus autores y no admiten arrastrar archivos a su ventana. Ocupan 1,25 GB y por tamaño no van en la ISO: se instalan solas con internet.
 - opencode está en inglés. Sin cuenta usa un modelo gratuito en internet: lo que le enseñes sale de tu equipo (`/connect` lo cambia).
-
-**Recién instalada desde la ISO**
-- Al arrancar puede verse un instante texto técnico entre el menú y el logotipo. Se quita solo con la primera actualización (`sudo bc-actualizar`).
 
 **Por ahora no hay**
 - Secure Boot: la ISO no va firmada y hay que apagarlo para arrancarla.

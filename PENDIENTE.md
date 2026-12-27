@@ -54,7 +54,11 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
   - [x] V50.5 Comprobación final: artefactos, sumas, versión y notas publicadas son exactamente lo que se anuncia. Publicada el 27-12-2026 ([v1.0.0](https://github.com/borjacandeel/BC-OS/releases/tag/v1.0.0)), imágenes de `ba45a45` (ejecución 52101322466): estable, «última», etiqueta en ese commit, dos ISO y `SHA256SUMS` con la misma suma que las probadas, notas iguales. Solo ISO, sin VDI
   - [x] V50.8 Una 0.9.33 x86_64 real (la ISO publicada) actualizada con su `bc-actualizar` contra los paquetes publicados: llega a la 1.0.0, 79 s, código 0, base de datos limpia y los cinco programas de serie. Encontrado ahí: con `set -f` puesto, el arranque sin texto, la espera de Plymouth y rehacer el arranque animado no se aplicaban y no avisaba. Corregido, con prueba, y visto en ese mismo sistema
   - [ ] V50.9 Paso de systemd-boot a GRUB en equipos anteriores a la 0.9.23: no llegaba a correr nunca (mismo motivo). Queda a petición (`/etc/bc/pasar-a-grub`); probarlo antes de que se haga solo
-  - [~] V50.7 Imágenes con ese arreglo, por si el creador quiere cambiar las publicadas (sustituir una versión publicada lo decide él)
+  - [~] V50.7 **(creador, 2026-12-27: «sí, se cambian las publicadas»)** ISO nuevas sin el texto técnico al arrancar, y el disco virtual (VDI) de las dos arquitecturas, en la misma 1.0.0
+    - [x] `publicar.sh` cambia los archivos de una versión a la vista sin que ningún enlace se quede sin archivo (suben con otro nombre y se cambian al final). Con prueba, también con un corte a mitad
+    - [x] `prueba-iso.py` arranca y repasa también el VDI (probada con el de la 0.9.32)
+    - [~] Construir (ejecución 52116836269), instalar las dos ISO y arrancar los dos VDI en máquina virtual
+    - [ ] Publicar, comprobar sumas y enlaces, y que README, notas y web digan lo mismo
 - [~] V52. (creador, 2026-12-26: «lo de negro no me gusta») Nada de pantalla en negro entre pantallas: el fondo elegido se queda puesto todo el rato y lo demás entra y sale encima
   - [x] V52.1 Login → escritorio y escritorio → login: `bc-telon` sujeta la imagen mientras se releva un compositor por otro; el nuevo empieza con ella y se funde
   - [x] V52.2 Reiniciar y apagar: la barra, el Dock y las ventanas se van y queda el fondo con «Apagando…» hasta que se corta la corriente (sin la pantalla de Plymouth)

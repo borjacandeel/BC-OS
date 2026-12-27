@@ -511,7 +511,6 @@ En el login solo aparecen **BC OS** y **Dotfiles**. La sesión por defecto tambi
 **Pendiente:** Android, probar Hyprland en el PC real y el arranque animado en hardware.
 
 **Limitaciones conocidas:**
-- **Recién instalada desde la ISO de la 1.0.0**, al arrancar puede verse un instante texto técnico entre el menú y el logotipo. Se quita con la primera actualización: `sudo bc-actualizar`.
 - Cristal (Liquid Glass): con Hyprland desenfoca de verdad lo que hay detrás; con sway por software refleja el **fondo** desenfocado.
 - Gestos: con Hyprland el cambio de escritorio sigue al dedo; con sway son discretos (se disparan al terminar).
 - Ventanas de apps externas: con Hyprland, animaciones del compositor; con sway, cierre con captura que se encoge y apertura con fundido.
@@ -525,7 +524,7 @@ En el login solo aparecen **BC OS** y **Dotfiles**. La sesión por defecto tambi
 
 ## Descargar y probar
 
-Imágenes publicadas: [**Releases**](https://github.com/borjacandeel/BC-OS/releases/latest). Cada versión trae las **ISO live** (`BC-OS-<versión>-x86_64.iso` y `-ARM64.iso`, para grabar en USB o usar en una máquina virtual) y `SHA256SUMS`. Última: **1.0.0**. Sus sumas SHA-256:
+Imágenes publicadas: [**Releases**](https://github.com/borjacandeel/BC-OS/releases/latest). Cada versión trae las **ISO live** (`BC-OS-<versión>-x86_64.iso` y `-ARM64.iso`, para grabar en USB o usar en una máquina virtual), el **disco de VirtualBox ya instalado** (`.vdi.zip`, también para las dos) y `SHA256SUMS`. Última: **1.0.0**. Sus sumas SHA-256:
 
 ```text
 7cd1dd6a80951fc177709d783785f8ede497937d48b154b2ef74f2d6a791f0e7  BC-OS-1.0.0-ARM64.iso
@@ -542,11 +541,12 @@ región → **Instalar** → **Reiniciar**. También desde Terminal: `sudo bc-in
 - BC OS y Windows tienen que arrancar en el **mismo modo** (los dos BIOS o los dos UEFI); si no coinciden, el instalador lo avisa y se elige cada uno en el menú de la placa.
 - El reloj de la placa queda en hora local, como lo usa Windows, para que no se cambien la hora entre ellos.
 
-1. Descomprime el `.zip` → `.vdi`. Comprueba `shasum -a 256`.
+**Probarlo ya instalado en VirtualBox (sin instalar nada):**
+1. Descarga el `.vdi.zip` de tu equipo, comprueba `shasum -a 256` y descomprímelo. El disco es de 64 GB, pero solo ocupa lo que se usa.
 2. VirtualBox → **Nueva**: Linux / Arch Linux (**ARM 64-bit** en Mac Apple Silicon o **64-bit** en PC), ≥ 4 GB RAM, 2-4 CPU.
 3. **Sistema → Habilitar EFI**. Disco: usar el `.vdi` existente. Gráficos: VMSVGA.
 4. Opcional: Red → Avanzado → Reenvío de puertos TCP 2222 → 22 para SSH (`ssh -p 2222 bc@127.0.0.1`); antes, enciéndelo en Ajustes ▸ General ▸ Envío cercano ▸ Acceso remoto.
-5. Arranca: menú de 5 s (arranque normal o modo seguro) → **panel de login**. Usuario **`bc`**, contraseña **`bcos`** (**solo alpha/beta de prueba**; cámbiala con `passwd`).
+5. Arranca: menú de 5 s (arranque normal o modo seguro) → **panel de login**. Usuario **`bc`**, contraseña **`bcos`**. Es pública: cámbiala con `passwd`.
 
 También se prueba sin VirtualBox con QEMU (`qemu-system-aarch64 -M virt` + UEFI AAVMF); ver [`docs/development/BUILD.md`](docs/development/BUILD.md). También hay **ISO live** (arranca en RAM, con el instalador `sudo bc-install`). En la bienvenida elige **Máquina virtual**.
 
@@ -572,7 +572,7 @@ También se prueba sin VirtualBox con QEMU (`qemu-system-aarch64 -M virt` + UEFI
 | `0.4.0-beta` / `0.4.1-beta` | publicadas (prerrelease) | Asistente de bienvenida, estilos, widgets, Modos, Flathub, fish, servicio de antivirus; resolución adaptable (`bc-display`), iconos Qogir, portapapeles (Súper+V). |
 | `0.5.0-beta` | prerrelease, en pruebas | Entorno **Dotfiles (bspwm)** elegible en el login. Verificado en QEMU; sin probar en VirtualBox. |
 | Actualización (`bc-actualizar`) | sin ISO nueva | Dock a la izquierda, abajo o a la derecha; Organizador visual (Stage Manager); Archivos en columnas como el Finder. Corregida la causa principal de los tirones (el escritorio se redibujaba entero en reposo); sin tirones en gráficas Intel (frecuencia mínima de la GPU, sombras ligeras, panel sin procesos en el hilo de dibujo), rebote del Dock al pedir atención, cursor de texto con parpadeo suave, transición en Ajustes, GRUB de BC OS al actualizar, `bc-diagnostico-fps`. |
-| `1.0.0` | **estable** (ISO) y `sudo bc-actualizar` · **última imagen** | Todo entra y sale con su animación, sin pantallas en negro; semáforo, esquinas y menús en cualquier app; Correo, Contactos, Calendario, Recordatorios, Fotos, Cámara, Contraseñas y Copias de seguridad; copiar y mover con progreso; dictado sin internet, tiempo de uso, impresoras, VPN y cuentas de internet; WordCraft, GridCraft, PdfCraft, LightCraft y opencode de serie. Notas completas: [`build/RELEASE-NOTES.md`](build/RELEASE-NOTES.md) |
+| `1.0.0` | **estable** (ISO y VDI) y `sudo bc-actualizar` · **última imagen** | Todo entra y sale con su animación, sin pantallas en negro; semáforo, esquinas y menús en cualquier app; Correo, Contactos, Calendario, Recordatorios, Fotos, Cámara, Contraseñas y Copias de seguridad; copiar y mover con progreso; dictado sin internet, tiempo de uso, impresoras, VPN y cuentas de internet; WordCraft, GridCraft, PdfCraft, LightCraft y opencode de serie. Notas completas: [`build/RELEASE-NOTES.md`](build/RELEASE-NOTES.md) |
 | `0.9.33-beta` | prerelease (ISO) y `sudo bc-actualizar` | **Liquid Glass** más fiel y legible y diez fondos de cristal («Abismo», de serie); apps que abren entre 2 y 6 veces antes; animaciones a los Hz del monitor; discos USB en el escritorio; Vista rápida; esquinas y botones de ventana en Mousepad y apps Qt; menú de arranque nuevo; VirtualBox con portapapeles y carpetas compartidas. Con lo visto en el primer PC real: inicio de sesión en la pantalla principal si hay varias, efecto genio y miniaturas limpias en gráficas lentas, y Windows abierto por el firmware si GRUB no ve su disco (esto último, probado solo en QEMU) |
 | `0.9.32-beta` | prerelease (ISO y VDI) | **Instalar junto a Windows**: los demás discos quedan bloqueados en solo lectura, el instalador avisa de cuál tiene Windows y GRUB arranca Windows 10 y 11 (BIOS y UEFI). En PCs antiguos con BIOS, tabla MBR con partición activa. TRIM semanal en SSD y reloj compatible con Windows. |
 | `0.9.31-beta` | prerelease (ISO y VDI) | Ajustes del sistema al estilo CachyOS en ARM64 y x86_64: sonido en tiempo real, país del Wi-Fi, más memoria comprimida, copias y USB sin esperas, apagado más rápido; llegan también a equipos ya instalados. Instalador: arranque igual que la imagen en VirtualBox. |
@@ -615,7 +615,7 @@ BC OS se actualiza desde su propio repositorio pacman, publicado en GitHub Relea
 ## Descargas: ARM64 y x86_64, disco o ISO live
 
 Cada versión trae, para **ARM64** (Mac Apple Silicon, Raspberry Pi…) y **x86_64** (PC; Arch Linux normal):
-`BC-OS-<versión>-<arq>.iso` (live UEFI y BIOS, con el instalador; desde 0.9.17 ya no se genera el disco `.vdi.zip`).
+`BC-OS-<versión>-<arq>.iso` (live UEFI y BIOS, con el instalador) y `BC-OS-<versión>-<arq>.vdi.zip` (disco de VirtualBox ya instalado; no lo llevan de la 0.9.17 a la 0.9.22 ni la 0.9.33).
 En VirtualBox hay que **activar EFI**. Instalar: `sudo bc-install` (opciones `--bootloader grub` y `--secure-boot`).
 
 ## Sistema
