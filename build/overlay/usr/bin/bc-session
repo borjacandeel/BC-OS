@@ -36,7 +36,8 @@ fi
 # «BC clásico»: el escritorio anterior a Golden Gate, elegible en el login.
 if [ "$1" = "--classic" ]; then export BC_CLASSIC=1; shift; fi
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}/bc"
-LOG="$HOME/bc-session.log"
+LOG="${XDG_STATE_HOME:-$HOME/.local/state}/bc/sesion.log"; mkdir -p "${LOG%/*}"
+rm -f "$HOME/bc-session.log"      # donde estaba antes: a la vista, en la carpeta de inicio
 # Puntero: el de BC OS o el elegido en Ajustes ▸ Accesibilidad ▸ Puntero (~/.config/bc/puntero: «tema tamaño»)
 export XCURSOR_THEME=BC-cursors XCURSOR_SIZE=24
 if [ -r "$CFG/puntero" ] && read -r pt ps _ < "$CFG/puntero"; then
@@ -257,7 +258,7 @@ if [ "$COMP" = hyprland ]; then
     echo "Hyprland falló al arrancar ($rc): se usa sway por software" >> "$LOG"
     mkdir -p "$CFG"; echo "$HVER" > "$CFG/hyprland-fallo"
     unset HYPRLAND_INSTANCE_SIGNATURE HYPRLAND_CMD
-    avisar "Hyprland no ha podido arrancar en este equipo, así que se ha entrado con sway. Detalles en bc-session.log, en tu carpeta de inicio."
+    avisar "Hyprland no ha podido arrancar en este equipo, así que se ha entrado con sway. Detalles en ~/.local/state/bc/sesion.log."
     export BC_COMPOSITOR=sway; sway_software; rc=$?
   fi
 else

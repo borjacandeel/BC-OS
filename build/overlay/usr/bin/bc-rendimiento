@@ -18,4 +18,4 @@ row "Disco usado (/)" "$(df -h / | awk 'NR==2{print $3 " de " $2}')"
 row "Paquetes instalados" "$(pacman -Q | wc -l)"
 t0=$(date +%s%N); bc-shell --app calculator --check >/dev/null 2>&1; t1=$(date +%s%N)
 row "Abrir y cerrar Calculadora (sin ventana)" "$(( (t1 - t0) / 1000000 )) ms"
-row "Render" "$(grep -o 'WLR_RENDERER=[a-z]*' ~/bc-session.log 2>/dev/null | head -n1 || echo GPU)"
+row "Render" "$(grep -o 'WLR_RENDERER=[a-z]*' ~/.local/state/bc/sesion.log 2>/dev/null | head -n1 || echo GPU)"

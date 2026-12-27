@@ -39,6 +39,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
     - [~] V50.4g El nombre completo que se escribe al instalar no llegaba a la cuenta
     - [~] V50.4h Primer arranque en x86_64: systemd activaba networkd y «Wait for Network to be Online» fallaba a los dos minutos (también se corrige en los equipos ya instalados)
     - [~] V50.4i Texto del núcleo antes del logotipo de arranque («TDX not supported…»)
+- [x] **V50.4j** El registro de la sesión (`bc-session.log`) salía a la vista en «Inicio» de Archivos: ahora está en `~/.local/state/bc/sesion.log` y el antiguo se borra solo. Comprobado en el x86_64 instalado: carpeta personal limpia, `is-system-running` = running, sin la espera de red.
     - [~] V50.4c **Las dos imágenes salían sin el tema de iconos MacOS-Like** (discos, documentos y carpetas sin icono): su autor reescribió el historial y la descarga fallaba con un simple aviso. El tema va ya dentro del repositorio y una imagen a la que le falte algo ya no se da por buena
     - [x] V50.4d La licencia del instalador decía «Esta es una versión beta»
   - [ ] V50.5 Comprobación final: artefactos, sumas, versión y notas publicadas son exactamente lo que se anuncia

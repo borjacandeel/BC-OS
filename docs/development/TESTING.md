@@ -61,7 +61,7 @@ python3 tools/qemu/monitor.py "screendump captura.ppm"                   # captu
 ```
 `monitor.py` se ejecuta desde el directorio de trabajo donde está `mon.sock`; la salida serie queda en `serial.log`. Orden típica de una
 verificación: login (bueno y malo) → escritorio → `Ctrl+Intro` terminal → `Ctrl+B` Firefox → alternar mosaico/flotante → lanzador →
-bloqueo → cerrar sesión. Dentro de la sesión, `~/bc-session.log` indica el renderizador usado y si swayfx falló.
+bloqueo → cerrar sesión. Dentro de la sesión, `~/.local/state/bc/sesion.log` indica el renderizador usado y si swayfx falló.
 
 ### Pruebas con sway headless en el chroot
 

@@ -2,7 +2,8 @@
 # Sesión «Dotfiles (bspwm)» de BC OS (X11): arranca Xorg con bc-bspwm-start. La elige el login (greetd) o Configuración.
 export XDG_SESSION_TYPE=x11 XDG_CURRENT_DESKTOP=BC-Dotfiles BC_SESSION_ID=dotfiles
 export LANG="${LANG:-es_ES.UTF-8}" XCURSOR_THEME=BC-cursors XCURSOR_SIZE=24
-LOG="$HOME/bc-session.log"
+LOG="${XDG_STATE_HOME:-$HOME/.local/state}/bc/sesion.log"; mkdir -p "${LOG%/*}"
+rm -f "$HOME/bc-session.log"      # donde estaba antes: a la vista, en la carpeta de inicio
 { date; echo "sesión: dotfiles (bspwm) · vt=${XDG_VTNR:-?}"; } > "$LOG" 2>&1
 bc-dotfiles-setup >> "$LOG" 2>&1
 VT="${XDG_VTNR:-1}"
