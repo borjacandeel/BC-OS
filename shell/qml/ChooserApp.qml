@@ -3,20 +3,51 @@ import BCShell
 
 // Panel Abrir / Guardar de BC OS (como NSOpenPanel y NSSavePanel de macOS 27). Lo abre el portal de archivos
 // («bc-shell --portal») para cualquier app: GTK, Qt, Firefox, Flatpak… La petición llega en --open como JSON
-// { mode: open|save, title, accept, multiple, directory, name, folder, filters: [{ name, globs }], current }.
-// Al aceptar escribe una URI file:// por línea (y «filter:<nombre>») en la salida estándar.
+// { mode: open|save, title, accept, multiple, directory, name, folder, filters: [{ name, globs }], current,
+//   choices: [{ id, label, options: [{ id, label }], value }] } (casillas y listas que añade la app).
+// Al aceptar escribe una URI file:// por línea (y «filter:<nombre>», «tags:<colores>» y «choice:<id>\t<valor>») en la salida estándar.
+// Guardar sale en pequeño (nombre, etiquetas, ubicación y formato), como en macOS; con ⌄ se abre entero, con sus carpetas,
+// y se acuerda. Antes salía siempre entero y parecía que se abría Archivos en vez de guardar.
 AppWindow {
     id: win
     dialog: true
-    width: 860
-    height: 540
-    sidebarWidth: sideW
-    titlebarHeight: 52
+    lights: false                        // un panel, no una app: se cierra con Cancelar o Esc
+    width: big ? 860 : 480 + 2 * sh
+    height: big ? 540 : smallH + 2 * sh
+    minimumWidth: (big && wantBig ? 640 : 480) + 2 * sh       // al ampliar, después: Qt daría un tirón hasta el mínimo nuevo
+    minimumHeight: (big && wantBig ? 320 : smallH) + 2 * sh
+    sidebarWidth: big ? sideW : 0
+    titlebarHeight: big ? 52 : 0
+    edgeFade: big
+    // Entero o en pequeño. `wantBig` es lo pedido y `big` lo que se ve: cambia cuando a la ventana le llega su tamaño nuevo
+    property bool wantBig: !save || Settings.savePanelFull
+    property bool big: true
+    readonly property int smallH: 22 + 26 + 12 + 22 + 12 + 26 + (filters.length ? 12 + 26 : 0) + (choices.length ? 10 + 26 * choices.length : 0) + 20 + 28 + 18
+    function expand(on) {
+        if (on === wantBig) return
+        const w = (on ? 860 : 480 + 2 * sh), h = (on ? 540 : smallH + 2 * sh), p = Quick.windowPos, s = Quick.windowArea
+        placeMenu = filterMenu = pathMenu = false; asking = null
+        wantBig = on
+        Settings.savePanelFull = on
+        // Crece y encoge por los lados y hacia abajo, sin salirse del sitio que hay entre la barra de menús y el Dock
+        let x = Math.round(p.x + (width - w) / 2), y = p.y
+        if (s.width > 0) { x = Math.max(s.x - sh, Math.min(x, s.x + s.width + sh - w)); y = Math.max(s.y - sh, Math.min(y, s.y + s.height + sh - h)) }
+        if (WindowControl.canPlace) WindowControl.setGeometry(x, y, w, h); else { width = w; height = h }
+        grown.restart()
+    }
+    function settle() { if (big !== wantBig) { big = wantBig; if (save) nameField.forceActiveFocus() } }
+    Connections { target: win; function onWidthChanged() { if (win.big !== win.wantBig && Math.abs(win.width - (win.wantBig ? 860 : 480 + 2 * win.sh)) < 40) win.settle() } }
+    Timer { id: grown; interval: 260; onTriggered: win.settle() }
     readonly property var req: { try { return JSON.parse(AppConfig.openArg || "{}") } catch (e) { return ({}) } }
     readonly property bool save: req.mode === "save"
     readonly property bool multiple: !!req.multiple && !save
     readonly property bool dirMode: !!req.directory && !save
     readonly property var filters: req.filters && req.filters.length ? req.filters : []
+    // Lo que añade la app (en LibreOffice, guardar con contraseña): casillas y listas
+    readonly property var choices: req.choices || []
+    property var picks: { const o = {}; for (const c of choices) o[c.id] = c.value; return o }
+    property var asking: null            // la lista abierta: { c, x, y, w }
+    function pick(id, v) { const o = Object.assign({}, picks); o[id] = v; picks = o }
     property int filterIdx: Math.min(req.current || 0, Math.max(0, filters.length - 1))
     title: req.title || (save ? qsTr("Guardar") : qsTr("Abrir"))
     readonly property string acceptText: req.accept || (save ? qsTr("Guardar") : dirMode ? qsTr("Elegir") : qsTr("Abrir"))
@@ -26,6 +57,9 @@ AppWindow {
     property bool askReplace: false
     property bool filterMenu: false
     property bool pathMenu: false
+    property bool placeMenu: false
+    property var tags: []                // colores elegidos: los pone el portal cuando la app ha escrito el archivo
+    readonly property string folderName: { const c = Files.crumbs; return c.length ? (c[c.length - 1].name || (c[c.length - 1].home ? qsTr("Inicio") : "/")) : "/" }
     // Cambiar de carpeta o de vista: lo de antes se apaga y entra lo nuevo
     property string drawn: "icons"
     property var todo: null
@@ -70,9 +104,13 @@ AppWindow {
     function finishWith(paths) {
         const out = paths.map(uri)
         if (filters.length) out.push("filter:" + filters[filterIdx].name)
+        if (save && tags.length) out.push("tags:" + tags.join(","))
+        for (const c of choices) out.push("choice:" + c.id + "\t" + picks[c.id])
         AppConfig.finish(out, true)
     }
     function cancel() { AppConfig.finish([], false) }
+    // Esc: cierra lo último que se ha abierto; sin nada abierto, cancela
+    function back() { if (askReplace) askReplace = false; else if (placeMenu || filterMenu || pathMenu || asking) { placeMenu = filterMenu = pathMenu = false; asking = null } else cancel() }
     function accept() {
         if (!canAccept) { Sounds.play("error"); return }
         if (save) {
@@ -91,6 +129,7 @@ AppWindow {
         finishWith(sel.filter(p => !Files.infoForPath(p).kind || Files.infoForPath(p).kind !== "carpeta"))
     }
     property string pendingSave: ""
+    function volumeIcon(kind) { return kind === "red" ? "folder-remote-symbolic" : kind === "cd" ? "drive-removable-media-symbolic" : "drive-removable-media-usb-symbolic" }
     function newFolder() {
         let n = qsTr("carpeta sin título"), i = 2
         while (Files.exists(join(Files.path, n))) n = qsTr("carpeta sin título %1").arg(i++)
@@ -99,6 +138,7 @@ AppWindow {
 
     Connections { target: Files; function onPathChanged() { win.sel = []; win.pathMenu = false; win.dest = Files.path } }
     Component.onCompleted: {
+        big = wantBig = !save || Settings.savePanelFull       // sin enlace: otro panel que se amplía no cambia este
         if (req.folder && Files.exists(req.folder)) Files.open(req.folder)
         else if (save) Files.place("documents")
         nameField.text = req.name || (save ? qsTr("Sin título") : "")
@@ -127,12 +167,73 @@ AppWindow {
         KeyFocus { name: pl.label; onPress: win.go(() => Files.open(pl.target), 0, pl.target) }
     }
     component Btn: PushBtn {}
+    // ⌄ enseña el panel entero, con sus carpetas; ⌃ lo vuelve a dejar en pequeño
+    component ExpandBtn: Rectangle {
+        width: 26; height: 26; radius: 7
+        color: exM.pressed ? Theme.fillPressed : exM.containsMouse ? Theme.fillHover : Theme.tone(Qt.rgba(1, 1, 1, 0.12), "white"); border.width: Theme.lightUi ? 1 : 0; border.color: Qt.rgba(0, 0, 0, 0.1)
+        Behavior on color { ColorAnimation { duration: Theme.cPress } }
+        Icon { anchors.centerIn: parent; name: Icons.chevronDown; size: 13; color: Theme.textPrimary; rotation: win.wantBig ? 180 : 0; Behavior on rotation { NumberAnimation { duration: Theme.tBase; easing: Theme.springSmooth } } }
+        MouseArea { id: exM; anchors.fill: parent; hoverEnabled: true; onClicked: win.expand(!win.wantBig) }
+        KeyFocus { name: win.wantBig ? qsTr("Mostrar menos") : qsTr("Mostrar las carpetas"); onPress: win.expand(!win.wantBig) }
+    }
+    component Label: Text { width: 116; height: 26; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
+    // Botón con lo elegido y las dos flechas, como los desplegables de macOS
+    component Drop: Rectangle {
+        id: drop
+        property string text
+        property string icon: ""
+        property bool several: true
+        readonly property real natural: dropT.implicitWidth + (icon ? 62 : 40)
+        signal hit()
+        height: 26; radius: 7
+        color: dropM.pressed ? Theme.fillPressed : Theme.tone(Qt.rgba(1, 1, 1, 0.12), "white"); border.width: Theme.lightUi ? 1 : 0; border.color: Qt.rgba(0, 0, 0, 0.1)
+        Behavior on color { ColorAnimation { duration: Theme.cPress } }
+        Icon { visible: drop.icon !== ""; x: 9; anchors.verticalCenter: parent.verticalCenter; name: drop.icon; size: 15; color: Theme.accent }
+        Text { id: dropT; x: drop.icon ? 32 : 10; anchors.verticalCenter: parent.verticalCenter; width: Math.min(Math.ceil(implicitWidth), drop.width - x - 28); elide: Text.ElideMiddle
+               text: drop.text; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
+        Rectangle { anchors.right: parent.right; anchors.rightMargin: 3; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20; radius: 5; color: Theme.accent
+            Text { anchors.horizontalCenter: parent.horizontalCenter; y: 0; text: "⌃"; color: "white"; font.pixelSize: 10; font.bold: true }
+            Text { anchors.horizontalCenter: parent.horizontalCenter; y: 6; text: "⌄"; color: "white"; font.pixelSize: 10; font.bold: true } }
+        MouseArea { id: dropM; anchors.fill: parent; enabled: drop.several; onClicked: drop.hit() }
+        KeyFocus { name: drop.text; onPress: if (drop.several) drop.hit() }
+    }
+    // Una opción de la app: casilla con su texto, o lista con su nombre delante. `at`: dónde empieza el control en el panel pequeño
+    component Extra: Item {
+        id: ex
+        property var c
+        property real at: 0
+        readonly property bool several: c.options.length > 0
+        readonly property bool on: win.picks[c.id] === "true"
+        readonly property string name: several && !/[:：]$/.test(c.label) && c.label !== "" ? c.label + ":" : c.label
+        function flip() { win.pick(c.id, on ? "false" : "true") }
+        height: 26; width: at ? parent.width : several ? exD.x + exD.width : exT.x + exT.width
+        Label { id: exL; visible: ex.several; x: ex.at ? 10 : 0; width: ex.at ? 116 : Math.min(200, Math.ceil(implicitWidth)); text: ex.name }
+        Drop {
+            id: exD
+            visible: ex.several; x: ex.at || (ex.c.label !== "" ? exL.width + 8 : 0); width: ex.at ? ex.width - x - 34 : Math.min(260, natural)
+            text: { const o = ex.c.options.find(o => o.id === win.picks[ex.c.id]); return o ? o.label : "" }
+            onHit: { const p = exD.mapToItem(body, 0, 0); win.placeMenu = win.filterMenu = win.pathMenu = false; win.asking = win.asking ? null : { c: ex.c, x: p.x, y: p.y, w: exD.width } }
+        }
+        Rectangle {
+            visible: !ex.several; x: ex.at + 1; anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; radius: 5
+            color: ex.on ? Theme.accent : exM.pressed ? Theme.fillPressed : Theme.tone(Qt.rgba(1, 1, 1, 0.12), "white"); border.width: 1; border.color: ex.on ? Theme.accent : Theme.tone(Qt.rgba(1, 1, 1, 0.18), Qt.rgba(0, 0, 0, 0.2))
+            Behavior on color { ColorAnimation { duration: Theme.cFast } }
+            Behavior on border.color { ColorAnimation { duration: Theme.cFast } }
+            Icon { anchors.centerIn: parent; name: "object-select-symbolic"; size: 12; color: "white"; opacity: ex.on ? 1 : 0; scale: ex.on ? 1 : 0.5
+                   Behavior on opacity { NumberAnimation { duration: Theme.tFast } }
+                   Behavior on scale { NumberAnimation { duration: Theme.tBase; easing: Theme.springSnappy } } }
+            KeyFocus { role: Accessible.CheckBox; on: ex.on; name: ex.c.label; onPress: ex.flip() }
+        }
+        Text { id: exT; visible: !ex.several; x: ex.at + 24; width: Math.min(Math.ceil(implicitWidth), ex.at ? ex.width - x - 34 : 420); height: 26; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; text: ex.c.label; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
+        MouseArea { id: exM; visible: !ex.several; x: ex.at; width: exT.x + exT.width - x; height: 26; onClicked: ex.flip() }
+    }
     // Menú desplegable de vidrio (Formato, ruta)
     component PopList: Rectangle {
         id: pop
         property bool up: false
         property var list: []
         property int mark: -1
+        property real room: body.height - 16      // lo que cabe
         // Al cerrarse conserva lo que enseñaba, aunque la carpeta o el formato ya hayan cambiado
         property var items: []
         property int current: -1
@@ -142,8 +243,8 @@ AppWindow {
         Behavior on opacity { id: bh1; NumberAnimation { duration: Theme.d(bh1.targetValue === 1 ? Theme.durMenuOpen : Theme.durMenuClose) } }
         signal picked(int i)
         FontMetrics { id: popFm; font.family: Theme.fontFamily; font.pixelSize: 13 }
-        readonly property real natural: { let w = 0; for (const it of items) w = Math.max(w, popFm.advanceWidth(it.text)); return w }
-        width: Math.max(180, natural + 66); height: Math.ceil(popCol.height) + 10; radius: 10
+        readonly property real natural: { let w = 0; for (const it of items) w = Math.max(w, popFm.advanceWidth(it.text || "")); return w }
+        width: Math.max(180, natural + 66); height: Math.min(Math.ceil(popCol.height) + 10, room); radius: 10
         color: Theme.tone(Qt.rgba(0.17, 0.17, 0.19, 1), Qt.rgba(0.98, 0.98, 0.99, 1))
         border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.11), Qt.rgba(0, 0, 0, 0.1))
         z: 50
@@ -152,31 +253,41 @@ AppWindow {
         Rectangle { z: -1; x: -1; y: 1; width: parent.width + 2; height: parent.height + 3; radius: parent.radius + 1; color: Qt.rgba(0, 0, 0, Theme.mix(0.28, 0.09)) }
         scale: up ? 1 : 0.96
         Behavior on scale { NumberAnimation { duration: Theme.tFast; easing: Theme.springSmooth } }
-        Column {
-            id: popCol
-            x: 5; y: 5; width: pop.width - 10
-            Repeater {
-                model: pop.items
-                Rectangle {
-                    required property int index
-                    required property var modelData
-                    width: popCol.width; height: 24; radius: 6
-                    color: pm.containsMouse ? Theme.accent : Theme.off(Theme.accent); Behavior on color { ColorAnimation { duration: Theme.cPress } }
-                    Text { x: 8; width: 14; anchors.verticalCenter: parent.verticalCenter; text: index === pop.current ? "✓" : ""; font.pixelSize: 12
-                           color: pm.containsMouse ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
-                    Icon { visible: !!modelData.icon; x: 24; anchors.verticalCenter: parent.verticalCenter; name: modelData.icon || ""; size: 15
-                           color: pm.containsMouse ? "white" : Theme.accent; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
-                    Text { x: modelData.icon ? 46 : 26; anchors.verticalCenter: parent.verticalCenter; text: modelData.text; font.family: Theme.fontFamily; font.pixelSize: 13
-                           color: pm.containsMouse ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
-                    MouseArea { id: pm; anchors.fill: parent; enabled: pop.up; hoverEnabled: true; onClicked: pop.picked(index) }
+        // LibreOffice trae dos docenas de formatos: los que no caben se alcanzan con la rueda, y se abre por el elegido
+        Flickable {
+            id: popFlick
+            x: 5; y: 5; width: pop.width - 10; height: pop.height - 10; contentHeight: popCol.height; clip: contentHeight > height + 1; boundsBehavior: Flickable.StopAtBounds
+            Column {
+                id: popCol
+                width: popFlick.width
+                Repeater {
+                    model: pop.items
+                    Rectangle {
+                        required property int index
+                        required property var modelData
+                        width: popCol.width; height: modelData.sep ? 9 : 22; radius: 6
+                        Line { visible: !!modelData.sep; x: 6; y: 4; width: parent.width - 12 }
+                        color: pm.containsMouse ? Theme.accent : Theme.off(Theme.accent); Behavior on color { ColorAnimation { duration: Theme.cPress } }
+                        Text { x: 8; width: 14; anchors.verticalCenter: parent.verticalCenter; text: index === pop.current ? "✓" : ""; font.pixelSize: 12
+                               color: pm.containsMouse ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
+                        Icon { visible: !!modelData.icon; x: 24; anchors.verticalCenter: parent.verticalCenter; name: modelData.icon || ""; size: 15
+                               color: pm.containsMouse ? "white" : Theme.accent; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
+                        Text { x: modelData.icon ? 46 : 26; anchors.verticalCenter: parent.verticalCenter; text: modelData.text || ""; font.family: Theme.fontFamily; font.pixelSize: 13
+                               color: pm.containsMouse ? "white" : Theme.textPrimary; Behavior on color { ColorAnimation { duration: Theme.cPress } } }
+                        MouseArea { id: pm; anchors.fill: parent; enabled: pop.up && !modelData.sep; hoverEnabled: true; onClicked: pop.picked(index) }
+                    }
                 }
             }
         }
+        OverlayScroll { flick: popFlick }
+        onUpChanged: if (up) Qt.callLater(showMark)
+        function showMark() { popCol.forceLayout(); popFlick.contentY = Math.max(0, Math.min(popCol.height - popFlick.height, 22 * (mark + 0.5) - popFlick.height / 2)) }
     }
 
     // ---- Barra de herramientas ---------------------------------------------------------------
     titlebarContent: [
         Row {
+            visible: win.big
             x: win.sideW + 10; anchors.verticalCenter: parent.verticalCenter; spacing: 8
             Rectangle {
                 width: 73; height: Theme.toolH; radius: height / 2; color: Theme.toolFill
@@ -204,13 +315,14 @@ AppWindow {
                 Behavior on color { ColorAnimation { duration: Theme.cFast } }
                 Icon { id: ptI; x: 8; anchors.verticalCenter: parent.verticalCenter; name: "folder"; size: 16; color: Theme.accent }
                 Text { id: ptT; x: 30; anchors.verticalCenter: parent.verticalCenter; width: Math.min(Math.ceil(implicitWidth), 190, Math.max(60, win.width - 2 * win.sh - win.sideW - 384)); elide: Text.ElideMiddle      // en ventanas estrechas cede sitio al buscador
-                       text: Files.crumbs.length ? (Files.crumbs[Files.crumbs.length - 1].name || qsTr("Inicio")) : "/"
+                       text: win.folderName
                        color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 14; font.weight: Font.DemiBold }
                 Text { anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; text: "⌄"; color: Theme.textSecondary; font.pixelSize: 12 }
                 MouseArea { id: pathMa; anchors.fill: parent; hoverEnabled: true; onClicked: { win.filterMenu = false; win.pathMenu = !win.pathMenu } }
             }
         },
         Row {
+            visible: win.big
             anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; spacing: 10
             Segmented { anchors.verticalCenter: parent.verticalCenter; current: win.view; onPicked: (k) => win.view = k
                         options: [ { k: "icons", icon: "view-grid-symbolic" }, { k: "list", icon: "view-list-symbolic" } ] }
@@ -238,7 +350,7 @@ AppWindow {
         focus: true
         Keys.onReturnPressed: win.accept()
         Keys.onEnterPressed: win.accept()
-        Keys.onEscapePressed: win.askReplace ? (win.askReplace = false) : win.cancel()
+        Keys.onEscapePressed: win.back()
         Keys.onPressed: (e) => {
             if ((e.modifiers & Qt.ControlModifier) && e.key === Qt.Key_Up) { Files.up(); e.accepted = true }
             else if ((e.modifiers & Qt.ControlModifier) && e.modifiers & Qt.ShiftModifier && e.key === Qt.Key_N) { win.newFolder(); e.accepted = true }
@@ -248,13 +360,14 @@ AppWindow {
         // ---- Barra lateral ---------------------------------------------------------------------
         Rectangle {
             id: side
+            visible: win.big
             y: -win.titlebarHeight; width: win.sideW; height: parent.height + win.titlebarHeight
             color: Theme.gg ? "transparent" : Theme.sidebarFill
             SidebarGlass { anchors.fill: parent; active: win.awake; z: -1 }
             Flickable {
                 id: sideFlick
                 OverlayScroll { flick: sideFlick }
-                y: win.titlebarHeight + 4; width: parent.width; height: parent.height - y - Theme.radiusWindow * 0.6
+                y: 8; width: parent.width; height: parent.height - y - Theme.radiusWindow * 0.6      // sin semáforo: empieza arriba
                 contentHeight: sideCol.height; clip: true; boundsBehavior: contentHeight > height ? Flickable.DragAndOvershootBounds : Flickable.StopAtBounds
             Column {
                 id: sideCol
@@ -268,6 +381,11 @@ AppWindow {
                 Place { icon: Icons.music; label: qsTr("Música"); target: Files.placePath("music") }
                 Head { text: qsTr("Ubicaciones") }
                 Place { icon: "computer-symbolic"; label: qsTr("Este equipo"); target: "/" }
+                // Memorias y discos conectados, como en Archivos: se puede guardar en ellos
+                Repeater {
+                    model: Volumes.list.filter(v => v.path !== "")
+                    Place { required property var modelData; icon: win.volumeIcon(modelData.kind); label: modelData.name; target: modelData.path }
+                }
             }
             }
         }
@@ -275,6 +393,7 @@ AppWindow {
         // ---- Contenido -------------------------------------------------------------------------
         Item {
             id: main
+            visible: win.big
             x: win.sideW; width: parent.width - win.sideW; height: parent.height
             // Guardar como (panel de guardar)
             Item {
@@ -284,27 +403,15 @@ AppWindow {
                 Row {
                     anchors.centerIn: parent; spacing: 10
                     Text { anchors.verticalCenter: parent.verticalCenter; width: Math.ceil(implicitWidth); text: qsTr("Guardar como:"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
-                    Rectangle {
-                        width: Math.min(320, main.width - 160); height: 26; radius: 6; color: Theme.tone(Qt.rgba(1, 1, 1, 0.08), "white")
-                        border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.11), Qt.rgba(0, 0, 0, 0.12))
-                        FieldInset { radius: parent.radius; focused: nameField.activeFocus }
-                        TextInput {
-                            id: nameField
-                            cursorDelegate: TextCursor {}
-                            x: 8; width: parent.width - 16; anchors.verticalCenter: parent.verticalCenter; clip: true
-                            color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; selectionColor: Theme.textSelection; selectedTextColor: color
-                            Keys.onReturnPressed: win.accept()
-                            Keys.onEnterPressed: win.accept()
-                            Keys.onEscapePressed: win.cancel()
-                        }
-                    }
+                    Item { id: bigName; width: Math.min(320, main.width - 200); height: 26 }
+                    ExpandBtn {}
                 }
                 Line { y: parent.height - 1; width: parent.width }
             }
 
             Item {
                 id: area
-                y: saveRow.height; width: parent.width; height: parent.height - y - foot.height
+                y: saveRow.height; width: parent.width; height: parent.height - y - foot.height - extras.height
                 clip: true
                 MouseArea { anchors.fill: parent; z: -1; onClicked: { win.sel = []; body.forceActiveFocus() } }
                 Item {
@@ -408,6 +515,15 @@ AppWindow {
                 }
             }
 
+            // ---- Lo que añade la app ----------------------------------------------------------------
+            Item {
+                id: extras
+                visible: win.choices.length > 0
+                anchors.bottom: foot.top; width: parent.width; height: visible ? exFlow.height + 18 : 0
+                Line { width: parent.width }
+                Flow { id: exFlow; x: 18; y: 9; width: parent.width - 18; spacing: 2; Repeater { model: win.big ? win.choices : []; Item { required property var modelData; width: exI.width + 18; height: 26; Extra { id: exI; c: modelData } } } }
+            }
+
             // ---- Pie: formato, nueva carpeta, Cancelar y Abrir/Guardar ------------------------------
             Item {
                 id: foot
@@ -417,21 +533,11 @@ AppWindow {
                     x: 14; anchors.verticalCenter: parent.verticalCenter; spacing: 10
                     Btn { visible: win.save || win.dirMode; text: qsTr("Nueva carpeta"); onClicked: win.newFolder() }
                     Text { visible: win.filters.length > 0; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Formato:"); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
-                    Rectangle {
-                        id: fmtBtn
-                        visible: win.filters.length > 0
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: Math.min(240, fmtT.implicitWidth + 40); height: 26; radius: 7
-                        color: Theme.tone(Qt.rgba(1, 1, 1, 0.12), "white"); border.width: Theme.lightUi ? 1 : 0; border.color: Qt.rgba(0, 0, 0, 0.1)
-                        Text { id: fmtT; x: 10; anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 190); elide: Text.ElideRight
-                               text: win.filters.length ? win.filters[win.filterIdx].name : ""; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
-                        Rectangle { anchors.right: parent.right; anchors.rightMargin: 3; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20; radius: 5; color: Theme.accent
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; y: 0; text: "⌃"; color: "white"; font.pixelSize: 10; font.bold: true }
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; y: 6; text: "⌄"; color: "white"; font.pixelSize: 10; font.bold: true } }
-                        MouseArea { anchors.fill: parent; enabled: win.filters.length > 1; onClicked: { win.pathMenu = false; win.filterMenu = !win.filterMenu } }
-                    }
+                    Drop { id: fmtBtn; visible: win.filters.length > 0; anchors.verticalCenter: parent.verticalCenter; width: Math.min(natural, Math.max(90, foot.width - 28 - x - goRow.width - 14)); several: win.filters.length > 1
+                           text: win.filters.length ? win.filters[win.filterIdx].name : ""; onHit: { win.pathMenu = false; win.filterMenu = !win.filterMenu } }
                 }
                 Row {
+                    id: goRow
                     anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; spacing: 10
                     Btn { text: qsTr("Cancelar"); onClicked: win.cancel() }
                     Btn { primary: true; text: win.acceptText; enabled: win.canAccept; onClicked: win.accept() }
@@ -439,16 +545,102 @@ AppWindow {
             }
         }
 
+        // ---- En pequeño --------------------------------------------------------------------------
+        Item {
+            id: small
+            visible: !win.big; anchors.fill: parent
+            MouseArea { anchors.fill: parent; onPressed: { win.startSystemMove(); Quick.followWindowMove() } }      // se mueve desde cualquier sitio vacío
+            readonly property real fx: 134
+            readonly property real fw: width - fx - 34
+            Label { x: 10; y: 22; text: qsTr("Guardar como:") }
+            Item { id: smallName; x: small.fx; y: 22; width: small.fw; height: 26 }
+            Label { x: 10; y: 58; text: qsTr("Etiquetas:") }
+            Row {
+                x: small.fx; y: 60; height: 22; spacing: 8
+                Repeater {
+                    model: [ { k: "rojo", c: Theme.red, n: qsTr("Rojo") }, { k: "naranja", c: Theme.orange, n: qsTr("Naranja") }, { k: "amarillo", c: Theme.yellow, n: qsTr("Amarillo") }, { k: "verde", c: Theme.green, n: qsTr("Verde") },
+                             { k: "azul", c: Theme.blue, n: qsTr("Azul") }, { k: "morado", c: Theme.purple, n: qsTr("Morado") }, { k: "gris", c: Theme.gray, n: qsTr("Gris") } ]
+                    Item {
+                        id: dot
+                        required property var modelData
+                        readonly property bool on: win.tags.indexOf(modelData.k) >= 0
+                        function flip() { win.tags = on ? win.tags.filter(t => t !== modelData.k) : win.tags.concat([modelData.k]) }
+                        width: 22; height: 22
+                        Rectangle { anchors.centerIn: parent; width: 18; height: 18; radius: 9; color: dot.modelData.c; opacity: dotM.pressed ? 0.7 : dotM.containsMouse || dot.on ? 1 : 0.85; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
+                        Rectangle { anchors.centerIn: parent; width: 22; height: 22; radius: 11; color: "transparent"; border.width: 1.5; border.color: Theme.textPrimary; opacity: dot.on ? 0.85 : 0; Behavior on opacity { NumberAnimation { duration: Theme.tFast } } }
+                        MouseArea { id: dotM; anchors.fill: parent; anchors.margins: -3; hoverEnabled: true; onClicked: dot.flip() }
+                        KeyFocus { name: dot.modelData.n; onPress: dot.flip() }
+                    }
+                }
+            }
+            Label { x: 10; y: 94; text: qsTr("Ubicación:") }
+            Drop { id: placeBtn; x: small.fx; y: 94; width: small.fw - 34; icon: "folder"; text: placePop.mark >= 0 && !placePop.list[placePop.mark].other ? placePop.list[placePop.mark].text : win.folderName; onHit: { win.filterMenu = false; win.placeMenu = !win.placeMenu } }
+            ExpandBtn { x: small.fx + small.fw - 26; y: 94 }
+            Label { visible: win.filters.length > 0; x: 10; y: 132; text: qsTr("Formato:") }
+            Drop { id: smallFmt; visible: win.filters.length > 0; x: small.fx; y: 132; width: small.fw; several: win.filters.length > 1
+                   text: win.filters.length ? win.filters[win.filterIdx].name : ""; onHit: { win.placeMenu = false; win.filterMenu = !win.filterMenu } }
+            Column { y: win.filters.length ? 168 : 130; width: parent.width; Repeater { model: win.choices; Extra { required property var modelData; c: modelData; at: small.fx } } }
+            Row {
+                anchors.right: parent.right; anchors.rightMargin: 34; anchors.bottom: parent.bottom; anchors.bottomMargin: 18; spacing: 10
+                Btn { text: qsTr("Cancelar"); onClicked: win.cancel() }
+                Btn { primary: true; text: win.acceptText; enabled: win.canAccept; onClicked: win.accept() }
+            }
+        }
+        // El nombre: un solo campo, que va de un sitio al otro sin perder lo escrito
+        Rectangle {
+            parent: win.big ? bigName : smallName
+            visible: win.save
+            anchors.fill: parent; radius: 6; color: Theme.tone(Qt.rgba(1, 1, 1, 0.08), "white")
+            border.width: 1; border.color: Theme.tone(Qt.rgba(1, 1, 1, 0.11), Qt.rgba(0, 0, 0, 0.12))
+            FieldInset { radius: parent.radius; focused: nameField.activeFocus }
+            TextInput {
+                id: nameField
+                cursorDelegate: TextCursor {}
+                x: 8; width: parent.width - 16; anchors.verticalCenter: parent.verticalCenter; clip: true
+                color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13; selectionColor: Theme.textSelection; selectedTextColor: color
+                Keys.onReturnPressed: win.accept()
+                Keys.onEnterPressed: win.accept()
+                Keys.onEscapePressed: win.back()
+            }
+        }
+
         // Cerrar los menús al pulsar fuera
-        MouseArea { anchors.fill: parent; z: 40; visible: win.filterMenu || win.pathMenu; onClicked: { win.filterMenu = false; win.pathMenu = false } }
+        MouseArea { anchors.fill: parent; anchors.topMargin: -win.titlebarHeight; z: 40; visible: win.filterMenu || win.pathMenu || win.placeMenu || !!win.asking; onClicked: { win.filterMenu = win.pathMenu = win.placeMenu = false; win.asking = null } }
+        // Dónde se guarda: la carpeta actual y las de siempre; «Otra ubicación…» abre el panel entero
+        PopList {
+            id: placePop
+            up: win.placeMenu
+            x: placeBtn.x; y: Math.max(8, Math.min(body.height - height - 8, placeBtn.y + 13 - height / 2)); width: Math.max(natural + 66, placeBtn.width)
+            list: {
+                const l = [ { k: "desktop", text: qsTr("Escritorio"), icon: Icons.desktop }, { k: "documents", text: qsTr("Documentos"), icon: Icons.document }, { k: "downloads", text: qsTr("Descargas"), icon: Icons.download },
+                            { k: "pictures", text: qsTr("Imágenes"), icon: Icons.image }, { k: "home", text: qsTr("Inicio"), icon: Icons.home } ].map(p => ({ text: p.text, icon: p.icon, path: Files.placePath(p.k) }))
+                for (const v of Volumes.list) if (v.path !== "" && l.length < 7) l.push({ text: v.name, icon: volumeIcon(v.kind), path: v.path })
+                if (!l.some(p => p.path === Files.path)) l.unshift({ text: win.folderName, icon: "folder", path: Files.path })
+                return l.concat([ { sep: true }, { text: qsTr("Otra ubicación…"), other: true } ])
+            }
+            mark: placePop.list.findIndex(p => p.path === Files.path)
+            onPicked: (i) => { const p = items[i]; win.placeMenu = false; if (p.other) win.expand(true); else Files.open(p.path) }
+        }
         PopList {
             up: win.filterMenu
-            x: main.x + fmtBtn.x + 14 + (fmtBtn.width - width) / 2
-            y: parent.height - foot.height + 6 - height
-            transformOrigin: Item.Bottom
+            x: win.big ? main.x + fmtBtn.x + 14 + (fmtBtn.width - width) / 2 : smallFmt.x
+            y: win.big ? parent.height - foot.height + 6 - height : Math.max(8, Math.min(body.height - height - 8, smallFmt.y + 13 - height / 2))
+            width: win.big ? Math.max(180, natural + 66) : Math.max(natural + 66, smallFmt.width)
+            room: body.height - (win.big ? foot.height + 2 : 16)      // entero sale hacia arriba desde el pie: sin meterse bajo la barra
+            transformOrigin: win.big ? Item.Bottom : Item.Center
             list: win.filters.map(f => ({ text: f.name }))
             mark: win.filterIdx
             onPicked: (i) => { win.filterIdx = i; win.filterMenu = false; win.sel = [] }
+        }
+        PopList {
+            id: exPop
+            property var of: ({ c: { id: "", options: [] }, x: 0, y: 0, w: 0 })      // se queda con la última mientras se cierra
+            Connections { target: win; function onAskingChanged() { if (win.asking) exPop.of = win.asking } }
+            up: !!win.asking
+            x: Math.max(8, Math.min(body.width - width - 8, of.x)); y: Math.max(8, Math.min(body.height - height - 8, of.y + 13 - height / 2)); width: Math.max(natural + 66, of.w)
+            list: of.c.options.map(o => ({ text: o.label }))
+            mark: of.c.options.findIndex(o => o.id === win.picks[of.c.id])
+            onPicked: (i) => { win.pick(of.c.id, of.c.options[i].id); win.asking = null }
         }
         PopList {
             up: win.pathMenu
@@ -469,7 +661,7 @@ AppWindow {
             onRejected: { win.askReplace = false; nameField.forceActiveFocus() }
             onAccepted: win.finishWith([win.pendingSave])
             Text { width: parent.width; wrapMode: Text.Wrap
-                   text: qsTr("Ya existe un archivo con el mismo nombre en «%1». Si lo reemplazas, se sobrescribirá su contenido.").arg(Files.crumbs.length ? (Files.crumbs[Files.crumbs.length - 1].name || qsTr("Inicio")) : "/")
+                   text: qsTr("Ya existe un archivo con el mismo nombre en «%1». Si lo reemplazas, se sobrescribirá su contenido.").arg(win.folderName)
                    color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12 }
         }
     }

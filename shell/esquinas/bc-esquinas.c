@@ -3,6 +3,7 @@
 // GTK 3 redondea la barra de título pero no puede recortar el contenido: abajo quedaban en ángulo recto (Mousepad…).
 // Aquí se dibuja la ventana como siempre y después se borran las esquinas; cuesta cuatro trazos por repintado.
 // Con Hyprland las redondea el compositor; aquí solo se atiende el botón de minimizar.
+// Sus diálogos de Abrir y Guardar son los de BC (dialogos.c).
 // También le pasa sus menús a la barra de arriba, si la hay (appmenu-gtk-module): es aquí donde se decide, al abrirse la app,
 // porque sin nadie que los enseñe la app se quedaría sin ellos.
 #include <gtk/gtk.h>
@@ -11,6 +12,7 @@
 #endif
 #include <gmodule.h>
 #include <string.h>
+#include "dialogos.h"
 
 #define RADIO 16      // Theme.windowRadius
 
@@ -306,6 +308,17 @@ static void barra_de_titulo(GObject *ajustes, GParamSpec *cual, gpointer d) {
     g_free(css); g_free(tema);
 }
 // El texto de Mousepad empezaba pegado al borde de la ventana
+// GTK dice al compositor «ponme tú el marco» también en las ventanas que no quieren ninguno (pantallas de bienvenida, avisos):
+// se le corrige, o saldrían con barra de título
+static gboolean al_salir(GSignalInvocationHint *i, guint n, const GValue *v, gpointer d) {
+    (void)i; (void)n; (void)d;
+#ifdef GDK_WINDOWING_WAYLAND
+    GtkWidget *w = g_value_get_object(v);
+    GdkWindow *g = GTK_IS_WINDOW(w) ? gtk_widget_get_window(w) : NULL;
+    if (g && gtk_window_get_window_type(GTK_WINDOW(w)) == GTK_WINDOW_TOPLEVEL && !gtk_window_get_decorated(GTK_WINDOW(w)) && GDK_IS_WAYLAND_WINDOW(g)) gdk_wayland_window_announce_csd(g);
+#endif
+    return TRUE;
+}
 static gboolean al_nacer(GSignalInvocationHint *i, guint n, const GValue *v, gpointer d) {
     (void)i; (void)n; (void)d;
     GObject *o = g_value_get_object(v);
@@ -335,6 +348,7 @@ static void esquinas_redondas(void) {
     g_signal_connect(aj, "notify::gtk-theme-name", G_CALLBACK(barra_de_titulo), NULL);
     g_signal_connect(aj, "notify::gtk-application-prefer-dark-theme", G_CALLBACK(barra_de_titulo), NULL);
     g_signal_add_emission_hook(g_signal_lookup("realize", GTK_TYPE_WIDGET), 0, al_nacer, NULL, NULL);
+    g_signal_add_emission_hook(g_signal_lookup("map", GTK_TYPE_WIDGET), 0, al_salir, NULL, NULL);
     if (g_getenv("HYPRLAND_INSTANCE_SIGNATURE")) return;      // el compositor ya redondea
     // Las clases derivadas copian esta función al crearse: hay que ponerla antes de que exista ninguna ventana
     GtkWidgetClass *k = GTK_WIDGET_CLASS(g_type_class_ref(GTK_TYPE_WINDOW));
@@ -360,6 +374,7 @@ G_MODULE_EXPORT void gtk_module_init(gint *argc, gchar ***argv) {
     if (!gdk_screen_get_default()) return;
     // Las esquinas, antes: el módulo de los menús crea sus clases de ventana al cargarse y se quedarían sin el recorte
     esquinas_redondas();
+    bc_dialogos();
     menus_en_la_barra(argc, argv);
 }
 

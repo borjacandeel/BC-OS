@@ -128,7 +128,9 @@ class WindowControl : public QObject {
     Q_OBJECT
     // El sway de BC lleva la ventana de un tamaño a otro él mismo: la app no añade su propia animación encima
     Q_PROPERTY(bool smooth READ smooth CONSTANT)
+    Q_PROPERTY(bool canPlace READ canPlace CONSTANT)      // hay a quién pedirle sitio y tamaño (en X11, la ventana cambia ella)
 public:
+    static bool canPlace() { return !qEnvironmentVariableIsEmpty("SWAYSOCK") || !qEnvironmentVariableIsEmpty("HYPRLAND_INSTANCE_SIGNATURE"); }
     static bool smooth() { return qEnvironmentVariable("BC_SWAY") == QLatin1String("1") && qEnvironmentVariableIsEmpty("HYPRLAND_INSTANCE_SIGNATURE"); }
     explicit WindowControl(QObject *parent = nullptr) : QObject(parent) {}
     Q_INVOKABLE void minimize();

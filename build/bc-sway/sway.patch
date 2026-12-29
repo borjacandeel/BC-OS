@@ -323,10 +323,18 @@ index d182373..d7cbe8f 100644
  		struct wlr_input_method_keyboard_grab_v2 *kb_grab = keyboard_get_im_grab(keyboard);
  
 diff --git a/sway/input/seat.c b/sway/input/seat.c
-index 0434d63..532ad8f 100644
+index 0434d63..91a3aa2 100644
 --- a/sway/input/seat.c
 +++ b/sway/input/seat.c
-@@ -1321,7 +1321,10 @@ void seat_set_focus_layer(struct sway_seat *seat,
+@@ -1253,6 +1253,7 @@ static void seat_set_workspace_focus(struct sway_seat *seat, struct sway_node *n
+ }
+ 
+ void seat_set_focus(struct sway_seat *seat, struct sway_node *node) {
++	node = bc_in_front(node);
+ 	// Prevents the layer from losing focus if it has keyboard exclusivity
+ 	if (seat->has_exclusive_layer) {
+ 		struct wlr_layer_surface_v1 *layer = seat->focused_layer;
+@@ -1321,7 +1322,10 @@ void seat_set_focus_layer(struct sway_seat *seat,
  	if (seat->focused_layer == layer) {
  		return;
  	}
@@ -512,7 +520,7 @@ index faf54d0..c4a27fe 100644
  			struct sway_container *floater = workspace->floating->items[i];
  			struct wlr_box workspace_box;
 diff --git a/sway/tree/container.c b/sway/tree/container.c
-index 6880841..25d9451 100644
+index 6880841..335ea30 100644
 --- a/sway/tree/container.c
 +++ b/sway/tree/container.c
 @@ -113,6 +113,7 @@ struct sway_container *container_create(struct sway_view *view) {
@@ -604,8 +612,20 @@ index 6880841..25d9451 100644
  
  	switch (mode) {
  	case FULLSCREEN_NONE:
+@@ -1633,6 +1654,11 @@ void container_raise_floating(struct sway_container *con) {
+ 
+ 		list_move_to_end(floater->pending.workspace->floating, floater);
+ 		node_set_dirty(&floater->pending.workspace->node);
++
++		struct sway_container *sheet = bc_sheet_of(floater);      // BC: su «Guardar como» sigue encima
++		if (sheet) {
++			container_raise_floating(sheet);
++		}
+ 	}
+ }
+ 
 diff --git a/sway/tree/view.c b/sway/tree/view.c
-index 83b4972..733b138 100644
+index 83b4972..2ecd4b2 100644
 --- a/sway/tree/view.c
 +++ b/sway/tree/view.c
 @@ -527,6 +527,9 @@ void view_set_csd_from_server(struct sway_view *view, bool enabled) {
@@ -618,7 +638,17 @@ index 83b4972..733b138 100644
  	if (enabled && con && con->pending.border != B_CSD) {
  		con->saved_border = con->pending.border;
  		if (container_is_floating(con)) {
-@@ -915,6 +918,7 @@ void view_map(struct sway_view *view, struct wlr_surface *wlr_surface,
+@@ -705,7 +708,8 @@ static bool should_focus(struct sway_view *view) {
+ 	}
+ 
+ 	// View opened "under" fullscreen view should not be given focus.
+-	if (root->fullscreen_global || !map_ws || map_ws->fullscreen) {
++	// BC: salvo si es suya (un «Guardar como»): sin el teclado no se podía escribir el nombre
++	if (root->fullscreen_global || !map_ws || (map_ws->fullscreen && !container_is_transient_for(view->container, map_ws->fullscreen))) {
+ 		return false;
+ 	}
+ 
+@@ -915,6 +919,7 @@ void view_map(struct sway_view *view, struct wlr_surface *wlr_surface,
  		view->container->pending.border_thickness = config->border_thickness;
  		view_set_tiled(view, true);
  	}
@@ -626,7 +656,7 @@ index 83b4972..733b138 100644
  
  	if (config->popup_during_fullscreen == POPUP_LEAVE &&
  			container->pending.workspace &&
-@@ -991,6 +995,7 @@ void view_unmap(struct sway_view *view) {
+@@ -991,6 +996,7 @@ void view_unmap(struct sway_view *view) {
  
  	struct sway_container *parent = view->container->pending.parent;
  	struct sway_workspace *ws = view->container->pending.workspace;
@@ -634,6 +664,17 @@ index 83b4972..733b138 100644
  	container_begin_destroy(view->container);
  	if (parent) {
  		container_reap_empty(parent);
+@@ -1291,8 +1297,8 @@ void view_save_buffer(struct sway_view *view) {
+ 
+ bool view_is_transient_for(struct sway_view *child,
+ 		struct sway_view *ancestor) {
+-	return child->impl->is_transient_for &&
+-		child->impl->is_transient_for(child, ancestor);
++	return bc_owned_by(child->container, ancestor->container) || (child->impl->is_transient_for &&
++		child->impl->is_transient_for(child, ancestor));
+ }
+ 
+ bool view_can_tear(struct sway_view *view) {
 diff --git a/sway/xdg_decoration.c b/sway/xdg_decoration.c
 index fa8c627..c1ecf3a 100644
 --- a/sway/xdg_decoration.c

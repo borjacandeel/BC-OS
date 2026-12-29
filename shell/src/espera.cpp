@@ -1,4 +1,5 @@
 #include "espera.h"
+#include "pick.h"
 #include <QCoreApplication>
 #include <QEventLoop>
 #include <QFile>
@@ -57,7 +58,7 @@ bool Espera::wait(const QString &path, const QString &lang, bool reduced) {
     const bool redNow = qEnvironmentVariable("BC_REDUCED_MOTION") == "1" || st.value("movimientoReducido", false).toBool();
     const QString envLang = qEnvironmentVariable("BC_LANG");
     if (redNow != reduced || (envLang.isEmpty() ? st.value("idioma", "es_ES").toString() : envLang) != lang) {
-        QStringList a{QCoreApplication::applicationFilePath(), "--app", m_app};
+        QStringList a{Pick::program(), "--app", m_app};
         if (!m_open.isEmpty()) a << "--open" << m_open;
         std::vector<QByteArray> raw; for (const QString &x : a) raw.push_back(x.toUtf8());
         std::vector<char *> v; for (QByteArray &x : raw) v.push_back(x.data());
@@ -108,7 +109,7 @@ void AppPool::start() {
 void AppPool::spawn() {
     if (!m_server || m_ready || m_pid || m_fails >= 3) return;   // si no arranca, se deja de intentar y todo abre como siempre
     ++m_fails;
-    if (!QProcess::startDetached(QCoreApplication::applicationFilePath(), {"--espera", m_server->fullServerName()}, QString(), &m_pid)) { m_pid = 0; return; }
+    if (!QProcess::startDetached(Pick::program(), {"--espera", m_server->fullServerName()}, QString(), &m_pid)) { m_pid = 0; return; }
     QTimer::singleShot(20000, this, [this, pid = m_pid] { if (!m_ready && m_pid == pid) { m_pid = 0; spawn(); } });
 }
 

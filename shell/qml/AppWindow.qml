@@ -14,6 +14,7 @@ Window {
     property bool darkTop: Theme.dark || allDark           // lo de arriba es oscuro (también en claro: editar una foto, «Reproduciendo»): brillo tenue
     property bool allDark: false                // la ventana entera es oscura aunque el aspecto sea claro (Cámara, Copias): su filo también
     property bool dialog: false                 // «Abrir», «Guardar»: ni se minimiza ni se amplía (botones en gris, como en macOS)
+    property bool lights: true                  // sin semáforo: los paneles de Abrir y Guardar
     property bool covered: false                // con él a la vista, la barra solo deja el semáforo
     property int titlebarHeight: Theme.gg ? 52 : 44
     // Ancho de la barra lateral de borde a borde: el fundido bajo la barra de herramientas empieza a su derecha
@@ -244,7 +245,7 @@ Window {
             color: Theme.gg ? "transparent" : Qt.rgba(1, 1, 1, 0.04)
             // Golden Gate: sin línea bajo la barra de herramientas; el contenido se funde bajo ella («scroll edge effect»)
             Line { visible: !Theme.gg; anchors.bottom: parent.bottom; width: parent.width; color: Theme.hairline }
-            MouseArea { id: tlHover; x: 0; width: 90; height: parent.height; hoverEnabled: true; acceptedButtons: Qt.NoButton; z: 2 }
+            MouseArea { id: tlHover; visible: win.lights; x: 0; width: 90; height: parent.height; hoverEnabled: true; acceptedButtons: Qt.NoButton; z: 2 }
             MouseArea {
                 anchors.fill: parent
                 onPressed: { win.startSystemMove(); Quick.followWindowMove() }
@@ -252,6 +253,7 @@ Window {
                 onDoubleClicked: win.toggleZoom()
             }
             Row {
+                visible: win.lights
                 x: Theme.gg ? Theme.trafficLeft + 4 : 16; anchors.verticalCenter: parent.verticalCenter; spacing: Theme.gg ? Theme.trafficGap : 9
                 z: 3
                 Repeater {

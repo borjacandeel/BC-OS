@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """prueba.py <sway de BC> — abre una app cualquiera (foot, que no dibuja marco) en una pantalla que no existe y mira que lleve
 semáforo, las cuatro esquinas redondas y sombra, que sus botones respondan y que aguante un rato de ventanas que van y vienen."""
-import ctypes, json, os, random, shutil, socket, struct, subprocess, sys, tempfile, time
+import ctypes, json, mmap, os, random, shutil, socket, struct, subprocess, sys, tempfile, time
 
 SWAY = sys.argv[1]
 d = tempfile.mkdtemp(prefix="bc-sway-")
@@ -127,6 +127,17 @@ class Lenta(Wayland):
         f = os.memfd_create("bc"); os.write(f, b"\x40\x30\x20\xff" * w * h)
         self.pide(8, 4, self.serie); self.pide(5, 0, struct.pack("<Ii", n, w * h * 4), f)
         self.pide(n, 0, struct.pack("<IiiiiI", n + 1, 0, w, h, w * 4, 1)); self.pide(7, 1, struct.pack("<Iii", n + 1, 0, 0)); self.pide(7, 6)
+class Gtk3(Wayland):
+    """Una ventana de GTK 3, que dice por el protocolo de KDE quién le pone el marco: 1, ella (o nadie); 2, el compositor."""
+    def __init__(self, modo):
+        super().__init__(("wl_compositor", 4), ("wl_shm", 1), ("xdg_wm_base", 1), ("org_kde_kwin_server_decoration_manager", 1))
+        self.pide(4, 0, struct.pack("<I", 8)); self.pide(7, 0, struct.pack("<II", 9, 8)); self.pide(9, 1, struct.pack("<I", modo))        # 8: superficie, 9: marco
+        self.pide(6, 2, struct.pack("<II", 10, 8)); self.pide(10, 1, struct.pack("<I", 11)); self.pide(11, 3, self.texto("gtk3-%d" % modo)); self.pide(8, 6)
+        while True:
+            o, op, c = self.lee()
+            if o == 10 and op == 0: break
+        f = os.memfd_create("bc"); os.write(f, b"\x40\x30\x20\xff" * 120000); self.pide(10, 4, c[:4]); self.pide(5, 0, struct.pack("<Ii", 12, 480000), f)
+        self.pide(12, 0, struct.pack("<IiiiiI", 13, 0, 400, 300, 1600, 1)); self.pide(8, 1, struct.pack("<Iii", 13, 0, 0)); self.pide(8, 6)
 class Raton(Wayland):
     """Un ratón: las órdenes «cursor» de sway no sirven para arrastrar, no generan movimiento."""
     def __init__(self):
@@ -292,12 +303,38 @@ r = ventanas()[0]["rect"]; comprueba(r == antes, f"las ventanas no se mueven si 
 manda('[app_id=".*"] move absolute position 301 5'); time.sleep(0.3); barra = Panel("prueba-barra", 90); time.sleep(0.5); r = ventanas()[0]["rect"]
 comprueba(r["x"] == 301 and r["y"] >= 90, f"y la que quedaría debajo de la barra baja ({r['x']}, {r['y']})")
 barra.s.close(); manda('[app_id=".*"] kill'); espera(lambda: not ventanas(), 6)
+# El panel de Abrir y Guardar cuelga de la ventana que lo pide: centrado sobre ella, con el teclado, y por encima aunque se toque
+# la de debajo o esté a pantalla completa (salía detrás y parecía que «Guardar» no hacía nada)
+def panel(): apps.append(subprocess.Popen(["foot", "--app-id=bc-chooser", "-o", "colors-dark.background=a02020", "--window-size-pixels=500x300", "sleep", "600"], env=env, stdout=log, stderr=log))
+def una(i): return next((w for w in ventanas() if w["app_id"] == i), None)
+abre(); espera(ventanas); time.sleep(0.6); manda('[app_id="foot"] resize set 800 600, move absolute position 400 60'); time.sleep(0.6)
+panel(); espera(lambda: una("bc-chooser")); time.sleep(0.8); g, a = una("bc-chooser"), una("foot")
+if g and a:
+    medio = lambda w: (w["rect"]["x"] + w["rect"]["width"] / 2, w["rect"]["y"] - w["deco_rect"]["height"] + (w["rect"]["height"] + w["deco_rect"]["height"]) / 2)
+    (x, y), (u, v) = medio(g), medio(a)
+    comprueba(abs(x - u) <= 1 and abs(y - v) <= 1 and g["focused"], f"el panel de Guardar sale centrado sobre su app y con el teclado ({x}, {y} · {u}, {v})")
+    rojiza = lambda: (lambda q: q[0] > 130 and q[1] < 70)(foto()(int(x), int(y)))
+    clic(a["rect"]["x"] + 20, a["rect"]["y"] + 500); time.sleep(0.5); comprueba(una("bc-chooser")["focused"] and rojiza(), "un clic en la app no lo deja debajo ni le quita el teclado")
+    manda('[app_id="foot"] focus'); time.sleep(0.5); comprueba(una("bc-chooser")["focused"] and rojiza(), "ni traerla desde el Dock")
+    manda('[app_id="bc-chooser"] kill'); espera(lambda: not una("bc-chooser"), 6); time.sleep(0.5); comprueba(una("foot")["focused"], "al cerrarse, el teclado vuelve a la app")
+    manda('[app_id="foot"] fullscreen enable'); time.sleep(0.8); panel(); espera(lambda: una("bc-chooser")); time.sleep(0.8); g = una("bc-chooser"); x, y = medio(g)
+    comprueba(g["focused"] and rojiza() and una("foot")["fullscreen_mode"] == 1, "con la app a pantalla completa sale encima, con el teclado, y ella sigue igual")
+else: comprueba(False, "se abre el panel de Guardar")
+manda('[app_id=".*"] kill'); espera(lambda: not ventanas(), 6)
+# GTK 3 (se la reconoce por su biblioteca): la que pide marco lo lleva (LibreOffice salía sin semáforo ni esquinas); una pantalla de bienvenida, no
+open(d + "/libgtk-3.so", "wb").write(b"\0" * 4096)
+with open(d + "/libgtk-3.so", "rb") as f: gtk = mmap.mmap(f.fileno(), 4096, prot=mmap.PROT_READ)
+for modo, marco in ((2, "normal"), (1, "csd")):
+    g = Gtk3(modo); espera(lambda: (una("gtk3-%d" % modo) or {}).get("border") == marco, 5); w = una("gtk3-%d" % modo)
+    comprueba(w and w["border"] == marco, f"una ventana de GTK 3 {'que pide marco lo lleva' if modo == 2 else 'que no quiere marco sale sin él'} ({w and w['border']})")
+    g.s.close(); espera(lambda: not una("gtk3-%d" % modo), 5)
+gtk.close()
 # Un rato de ventanas que se abren, cambian, se esconden y se cierran a la vez
 random.seed(int(os.environ.get("SEMILLA", "7")))
 bien = True
 for i in range(120):
     w = ventanas()
-    if len(w) < 3 and random.random() < 0.4: abre(); time.sleep(0.15); continue
+    if len(w) < 3 and random.random() < 0.4: random.choice([abre, abre, panel])(); time.sleep(0.15); continue
     if not w: time.sleep(0.1); continue
     q = "[con_id=%d] " % random.choice(w)["id"]
     o = random.choice(["bc_morph, resize set %d %d" % (random.randint(200, 1200), random.randint(150, 700)), "fullscreen toggle", "bc_fade out, move scratchpad",

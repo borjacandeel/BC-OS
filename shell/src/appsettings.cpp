@@ -157,6 +157,7 @@ void AppSettings::reload() {
     m_dockPosition = s.value("dockPosicion", "bottom").toString();
     if (m_dockPosition != "left" && m_dockPosition != "right") m_dockPosition = "bottom";
     m_minimizeEffect = s.value("efectoMinimizar", "genio").toString() == "escala" ? "escala" : "genio";
+    m_savePanelFull = s.value("guardarEntero", false).toBool();
     m_appsAsList = s.value("aplicacionesLista", false).toBool();
     m_appsSuggestions = s.value("aplicacionesSugerencias", true).toBool();
     m_launchpadFolders = s.value("carpetasApps", "[]").toString();

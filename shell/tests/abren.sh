@@ -15,6 +15,13 @@ mkdir -p "$T/h-c/.local/share/bc"; { printf '['; for i in $(seq 40); do printf '
       echo "ajustes-$p||--app settings --open $p"; done
   echo "vista-imagen||--app preview --open $HOME/Foto.jpg"; echo "vista-texto||--app preview --open $HOME/Documentos/Nota.txt"
   echo "vista-lateral||--app preview --open $HOME/Fotos/f12.jpg|const i=thumbs.currentItem,y=i?i.mapToItem(thumbs,0,0).y:-1;if(thumbs.currentIndex!==11||y<0||y+i.height>thumbs.height+1)console.log('BAILA las miniaturas no llegan a la foto abierta:',thumbs.currentIndex,thumbs.count,y,thumbs.contentY,thumbs.height)"
+  # Guardar: sus menús (también con más formatos de los que caben), las etiquetas y pasar de pequeño a entero y al revés
+  formatos="$(i=0; while [ $i -lt 24 ]; do printf '%s{"name":"Formato_%s","globs":["*.f%s"]}' "$([ $i = 0 ] || echo ,)" $i $i; i=$((i + 1)); done)"
+  echo 'guardar-menus||--app chooser --open {"mode":"save","name":"Carta","current":20,"folder":"'"$HOME"'","filters":['"$formatos"']}|win.filterMenu=true;win.tags=["rojo"]'
+  extras='"choices":[{"id":"a","label":"Con_contraseña","options":[],"value":"true"},{"id":"b","label":"Codificación","options":[{"id":"0","label":"UTF-8"},{"id":"1","label":"UTF-16"}],"value":"1"}]'
+  echo 'guardar-opciones||--app chooser --open {"mode":"save","name":"Carta.txt","folder":"'"$HOME"'",'"$extras"'}|win.pick("a","false");win.asking={c:win.choices[1],x:134,y:150,w:300}'
+  echo 'guardar-entero||--app chooser --open {"mode":"save","name":"Carta.txt","folder":"'"$HOME"'",'"$extras"'}|win.expand(!win.wantBig)'
+  echo 'guardar-ubicacion||--app chooser --open {"mode":"save","name":"Carta.txt","folder":"'"$HOME"'"}|win.placeMenu=true'
   echo 'elegir||--app chooser --open {"mode":"open","folder":"'"$HOME"'"}'; echo 'guardar||--app chooser --open {"mode":"save","name":"Carta.txt","folder":"'"$HOME"'"}'
   for v in list columns gallery; do echo "archivos-$v||--app files --open $v:$HOME/Documentos"; done; echo "archivos-recientes||--app files --open recientes"
   # Buscar en todo Inicio algo que no hay (tiene que decirlo), y que abrir una carpeta deje de buscar

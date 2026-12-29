@@ -13,6 +13,13 @@ baja "wlroots-$WLR.tgz" 461111b1642392c274d09b661147ed53e71e557c096ff63c9ff1ee18
 rm -rf "$T"; mkdir -p "$T/subprojects/wlroots"
 tar -xzf "$C/sway-$SWAY.tgz" -C "$T" --strip-components=1
 tar -xzf "$C/wlroots-$WLR.tgz" -C "$T/subprojects/wlroots" --strip-components=1
+# Para trabajar en él: BC_SWAY_GIT=1 marca como «base» lo que publican sway y wlroots, y «exporta.sh» saca lo cambiado
+if [ -n "${BC_SWAY_GIT:-}" ]; then
+  for g in "$T/subprojects/wlroots" "$T"; do
+    git -C "$g" init -q; [ "$g" = "$T" ] && echo /subprojects/wlroots >> "$g/.git/info/exclude"
+    git -C "$g" add -A; git -C "$g" -c user.name=bc -c user.email=bc@bc -c commit.gpgsign=false commit -qm base; git -C "$g" tag base
+  done
+fi
 patch -s -d "$T" -p1 < "$HERE/sway.patch"
 patch -s -d "$T/subprojects/wlroots" -p1 < "$HERE/wlroots.patch"
 cp "$HERE/bc.c" "$HERE/bc_menu.c" "$T/sway/"; cp "$HERE/appmenu.xml" "$T/protocols/"; cp "$HERE/bc.h" "$T/include/sway/bc.h"

@@ -77,6 +77,7 @@ sh "sed -i 's/^#*ParallelDownloads.*/ParallelDownloads = 6/' /etc/pacman.conf; g
 install -D -m644 "$HERE/overlay/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.bc.service" "$R/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.bc.service"
 install -D -m644 "$HERE/overlay/usr/share/xdg-desktop-portal/portals/bc.portal" "$R/usr/share/xdg-desktop-portal/portals/bc.portal"
 install -D -m644 "$HERE/overlay/usr/share/xdg-desktop-portal/bc-portals.conf" "$R/usr/share/xdg-desktop-portal/bc-portals.conf"
+install -D -m644 "$HERE/overlay/usr/share/xdg-desktop-portal/portals.conf" "$R/usr/share/xdg-desktop-portal/portals.conf"
 # Tienda sin contraseña para administradores con sesión activa (polkit + ayudante restringido)
 install -D -m755 "$HERE/overlay/usr/lib/bc/bc-paquetes" "$R/usr/lib/bc/bc-paquetes"
 install -D -m755 "$HERE/overlay/usr/lib/bc/sin-huella" "$R/usr/lib/bc/sin-huella"

@@ -19,10 +19,27 @@ if [ "$1" = "--pantalla" ]; then
   [ "$BC_ULTIMO_INTENTO" = 1 ] || { : > "$D/bc-sin-pantalla"; swaymsg exit >/dev/null 2>&1; }
   exit 0
 fi
+# Lo que arranca D-Bus (el panel de Abrir y Guardar, sobre todo) no hereda el entorno de la sesión: se le da entero, y se le
+# quita lo que quede de otra. Sin esto el panel intentaba dibujar con una gráfica que una máquina virtual no tiene (tardaba
+# segundos en salir) y, al pasar de un escritorio a otro, se abría en el que ya no estaba: «Guardar» no hacía nada
+if [ "$1" = "--entorno" ]; then
+  suyas='^(WAYLAND_DISPLAY|DISPLAY|XAUTHORITY|SWAYSOCK|HYPRLAND_INSTANCE_SIGNATURE|XDG_CURRENT_DESKTOP|XDG_SESSION_TYPE|XDG_DATA_DIRS|LANG|LANGUAGE|XCURSOR_[A-Z]+|BC_[A-Z_]+|QT_[A-Z_]+|QSG_[A-Z_]+|LIBGL_ALWAYS_SOFTWARE|GALLIUM_DRIVER|GTK_[A-Z_]+|GDK_[A-Z]+|MOZ_[A-Z_]+|ELECTRON_[A-Z_]+|[A-Z]+CRAFT_[A-Z_]+)='
+  hay="$(env | grep -E "$suyas" | cut -d= -f1 | grep -vxE 'BC_GREETD|BC_TELON')"
+  sobra="$(systemctl --user show-environment 2>/dev/null | grep -E "$suyas" | cut -d= -f1 | grep -vxF "$hay")"
+  [ -z "$sobra" ] || systemctl --user unset-environment $sobra 2>/dev/null
+  dbus-update-activation-environment --systemd $hay 2>/dev/null
+  # Los que sigan en marcha de la sesión de antes conservan el suyo: fuera, y vuelven solos cuando una app los pida
+  if pgrep -U "$(id -u)" -f 'xdg-desktop-porta[l]|bc-shell --porta[l]' >/dev/null 2>&1; then
+    systemctl --user stop xdg-desktop-portal.service xdg-desktop-portal-gtk.service 2>/dev/null
+    pkill -U "$(id -u)" -f 'bc-shell --porta[l]' 2>/dev/null
+  fi
+  exit 0
+fi
 # El panel (barra, Dock, fondo y avisos), relanzado si se cae mientras viva el compositor. Se le pregunta a él: mirar su
 # variable o el archivo de su conector lo relanzaba sin fin después de cerrar la sesión. Si el panel se cae con la
 # pantalla bloqueada, swaylock la protege al instante (bloqueo seguro ext-session-lock).
 if [ "$1" = "--panel" ]; then
+  "$0" --entorno      # antes que nada: en cuanto arranca, el panel ya pregunta a los portales
   # Aspecto claro/oscuro recordado (GTK y Qt). Con el escritorio ya a la vista: antes de arrancarlo eran segundos en negro
   ( sleep 2; bc-appearance "$(cat "${XDG_CONFIG_HOME:-$HOME/.config}/bc/appearance" 2>/dev/null || echo dark)" ) >/dev/null 2>&1 &
   vivo() { if [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]; then hyprctl version; else swaymsg -t get_version; fi >/dev/null 2>&1; }

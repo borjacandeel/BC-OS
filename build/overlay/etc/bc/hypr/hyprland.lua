@@ -302,8 +302,6 @@ hl.on("hyprland.start", function()
     local fondo = leer(home .. "/.config/bc/wallpaper") or "/usr/share/bc/wallpapers/liquid-abismo.jpg"
     hl.exec_cmd("swaybg -m fill -i '" .. fondo:gsub("'", "") .. "'")
     hl.exec_cmd("bc-display watch")
-    -- Portales (diálogos Abrir/Guardar de BC): el servicio de usuario necesita la pantalla Wayland y el escritorio
-    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP XCURSOR_THEME XCURSOR_SIZE QT_QPA_PLATFORM")
     hl.exec_cmd("sh -c 'sleep 2; bc-render-apply'")   -- BC Adaptive Renderer: efectos del compositor según el nivel
     hl.exec_cmd("bc-vbox-sesion")
     hl.exec_cmd("wl-paste --type text --watch cliphist store")

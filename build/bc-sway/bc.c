@@ -37,6 +37,7 @@
 #include "sway/tree/root.h"
 #include "sway/tree/view.h"
 #include "sway/tree/workspace.h"
+#include "sway/decoration.h"
 #include "sway/xdg_decoration.h"
 #include "util.h"
 #if WLR_HAS_XWAYLAND
@@ -460,7 +461,7 @@ static bool shows_dots(const uint32_t *p, int w, int h) {
 	return false;
 }
 
-enum toolkit { TK_OTHER, TK_THEMED, TK_CHROMIUM };
+enum toolkit { TK_OTHER, TK_THEMED, TK_GTK3, TK_CHROMIUM };
 
 // GTK y Firefox dibujan su barra con el tema de BC; Chromium y Electron cargan GTK, pero la barra puede ser suya
 static enum toolkit toolkit_of(pid_t pid) {
@@ -472,7 +473,9 @@ static enum toolkit toolkit_of(pid_t pid) {
 		if (strstr(line, "_100_percent.pak") || strstr(line, "v8_context_snapshot") || strstr(line, "libcef.so")
 				|| strstr(line, "icudtl.dat")) {
 			t = TK_CHROMIUM;
-		} else if (strstr(line, "/libgtk-3.so") || strstr(line, "/libgtk-4.so") || strstr(line, "/libxul.so")) {
+		} else if (strstr(line, "/libgtk-3.so")) {
+			t = TK_GTK3;
+		} else if (t == TK_OTHER && (strstr(line, "/libgtk-4.so") || strstr(line, "/libxul.so"))) {
 			t = TK_THEMED;
 		}
 	}
@@ -490,6 +493,13 @@ static bool wants_server_side(struct sway_view *view) {
 #endif
 	return view->xdg_decoration && view->xdg_decoration->wlr_xdg_decoration->requested_mode
 		!= WLR_XDG_TOPLEVEL_DECORATION_V1_MODE_CLIENT_SIDE;
+}
+
+// GTK 3 pide el marco con el protocolo de KDE cuando no se lo dibuja él. LibreOffice lo hace siempre: sin mirarlo se quedaba
+// sin semáforo, sin esquinas y sin sombra. (Las que no quieren ninguno, como una pantalla de bienvenida, lo dicen: bc-esquinas)
+static bool gtk_wants_frame(struct sway_view *view) {
+	struct sway_server_decoration *d = decoration_from_surface(view->surface);
+	return d && d->wlr_server_decoration->mode == WLR_SERVER_DECORATION_MANAGER_MODE_SERVER;
 }
 
 // Ventanas X11 que no son «ventanas»: pantallas de bienvenida, avisos, menús…
@@ -587,7 +597,7 @@ void bc_view_map(struct sway_view *view) {
 			dots = look(view, &bare);
 			tk = toolkit_of(view->pid);
 		}
-		set_frame(con, !dots && tk != TK_THEMED);
+		set_frame(con, !dots && tk != TK_THEMED && (tk != TK_GTK3 || gtk_wants_frame(view)));
 		if (tk == TK_CHROMIUM && !dots) {
 			bc->checks = 4;
 			bc->check = wl_event_loop_add_timer(server.wl_event_loop, check_again, con);
@@ -710,11 +720,15 @@ static void ghost_vanish(struct bc_ghost *g, int ms) {
 // Estirada de lo que medía a lo que toca ahora. Se calcula siempre desde el original: sin huecos ni errores que se sumen
 static void ghost_scale(struct bc_ghost *g, double kx, double ky) {
 	struct piece *p;
+	// Lo que la app decía que tapa era con su tamaño: estirada, su sombra cae ahí y lo de debajo no se repintaba (dejaba rayas)
+	pixman_region32_t nothing;
+	pixman_region32_init(&nothing);
 	wl_array_for_each(p, &g->pieces) {
 		const int x = lround(p->x * kx), y = lround(p->y * ky);
 		const int w = MAX(1, lround((p->x + p->w) * kx) - x), h = MAX(1, lround((p->y + p->h) * ky) - y);
 		wlr_scene_node_set_position(p->node, x, y);
 		if (p->node->type == WLR_SCENE_NODE_BUFFER) {
+			wlr_scene_buffer_set_opaque_region(wlr_scene_buffer_from_node(p->node), &nothing);
 			wlr_scene_buffer_set_dest_size(wlr_scene_buffer_from_node(p->node), w, h);
 		} else if (p->node->type == WLR_SCENE_NODE_RECT) {
 			wlr_scene_rect_set_size(wlr_scene_rect_from_node(p->node), w, h);
@@ -724,6 +738,7 @@ static void ghost_scale(struct bc_ghost *g, double kx, double ky) {
 			wlr_scene_tree_set_rounded(wlr_scene_tree_from_node(p->node), &box, p->radius);
 		}
 	}
+	pixman_region32_fini(&nothing);
 }
 
 static void morph_end(struct sway_container *con) {
@@ -771,6 +786,9 @@ static void leave_image(struct sway_container *con) {
 }
 
 void bc_view_unmap(struct sway_view *view) {
+	if (view->container) {
+		view->container->bc.owner = 0; // ya no: el teclado tiene que poder volver a su ventana
+	}
 	if (view->container && view->container->bc.own) {
 		morph_end(view->container); // las de BC animan ellas su cierre
 	} else if (view->container) {
@@ -1360,6 +1378,11 @@ void bc_container_init(struct sway_container *con) {
 	bc->pressed = -1;
 	bc->open.v = bc->open.to = 1;
 	bc->mix.v = bc->mix.to = 1;
+	const char *id = con->view ? view_get_app_id(con->view) : NULL;
+	if (id && strcmp(id, "bc-chooser") == 0) {
+		struct sway_container *front = seat_get_focused_container(input_manager_current_seat());
+		bc->owner = front && front->view ? front->node.id : 0;
+	}
 }
 
 void bc_container_finish(struct sway_container *con) {
@@ -1631,6 +1654,20 @@ bool bc_pointer_button(struct sway_seat *seat, struct sway_container *con,
 		}
 		return true;
 	}
+	// Con su «Guardar como» delante, la ventana no se toca: el clic se lo lleva el panel (y su parte de soltar, nadie)
+	static uint32_t eaten;
+	if (!down && eaten == button) {
+		eaten = 0;
+		return true;
+	}
+	struct sway_container *sheet = down && con ? bc_sheet_of(con) : NULL;
+	if (sheet) {
+		eaten = button;
+		container_raise_floating(sheet);
+		seat_set_focus_container(seat, sheet);
+		transaction_commit_dirty();
+		return true;
+	}
 	bool group = false;
 	if (!down || !con || !con->view || !con->bc.frame || surface || con->pending.fullscreen_mode) {
 		return false;
@@ -1688,10 +1725,50 @@ bool bc_rim(struct sway_node *node, struct wlr_surface *surface, double lx, doub
 		&& bc_find_edge(con, NULL, lx, ly, &edge) && edge;
 }
 
+bool bc_owned_by(struct sway_container *child, struct sway_container *owner) {
+	return child && owner && child->bc.owner && child->bc.owner == owner->node.id;
+}
+
+struct sway_container *bc_sheet_of(struct sway_container *con) {
+	struct sway_workspace *ws = con->view ? con->pending.workspace : NULL;
+	for (int i = ws ? ws->floating->length - 1 : -1; i >= 0; --i) {
+		struct sway_container *other = ws->floating->items[i];
+		if (other->view && other->view->surface && !other->node.destroying && bc_owned_by(other, con)) {
+			return other;
+		}
+	}
+	return NULL;
+}
+
+struct sway_node *bc_in_front(struct sway_node *node) {
+	struct sway_container *sheet = node && node->type == N_CONTAINER ? bc_sheet_of(node->sway_container) : NULL;
+	return sheet ? &sheet->node : node;
+}
+
+// Centrado sobre su ventana, sin salirse del escritorio
+static bool over_owner(struct sway_container *con) {
+	struct sway_workspace *ws = con->pending.workspace;
+	struct sway_container *owner = NULL;
+	for (int i = 0; !owner && i < ws->floating->length; ++i) {
+		struct sway_container *other = ws->floating->items[i];
+		owner = bc_owned_by(con, other) ? other : NULL;
+	}
+	if (!owner || owner->pending.fullscreen_mode) {
+		return false;
+	}
+	const int air = bc_air(con);
+	const double w = con->pending.width - 2 * air, h = con->pending.height - 2 * air;
+	double x = owner->pending.x + (owner->pending.width - w) / 2, y = owner->pending.y + (owner->pending.height - h) / 2;
+	x = fmax(ws->x, fmin(x, ws->x + ws->width - w));
+	y = fmax(ws->y, fmin(y, ws->y + ws->height - h));
+	container_floating_translate(con, round(x) - air - con->pending.x, round(y) - air - con->pending.y);
+	return true;
+}
+
 // Una ventana nueva no sale justo encima de otra: un poco más abajo y a la derecha, en cascada, mientras quepa
 void bc_cascade(struct sway_container *con) {
 	struct sway_workspace *ws = con->pending.workspace;
-	if (!ws || !con->view) {
+	if (!ws || !con->view || (con->bc.owner && over_owner(con))) {
 		return;
 	}
 	const int step = 24, air = bc_air(con);

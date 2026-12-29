@@ -1,4 +1,5 @@
 #include "launcher.h"
+#include "pick.h"
 #include "applink.h"
 #include "espera.h"
 #include <QCoreApplication>
@@ -60,8 +61,7 @@ QString Launcher::launch(const QString &kind, const QString &open) {
     QStringList args;
     const QString bc = bcAppName(kind);
     if (!bc.isEmpty()) {
-        const QString env = qEnvironmentVariable("BC_SHELL_BIN");
-        exe = env.isEmpty() ? QCoreApplication::applicationFilePath() : env;
+        exe = Pick::program();
         args = {"--app", bc};
         if (!open.isEmpty()) args << "--open" << open;
     } else {

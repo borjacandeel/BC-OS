@@ -84,7 +84,11 @@ QtObject {
         const zoom = [ { label: qsTr("Aumentar"), key: "Ctrl++", cmd: keys("-M ctrl -k plus -m ctrl") }, { label: qsTr("Reducir"), key: "Ctrl+-", cmd: keys("-M ctrl -k minus -m ctrl") },
                        { label: qsTr("Tamaño real"), key: "Ctrl+0", cmd: keys("-M ctrl -k 0 -m ctrl") } ]
         const file = (items) => ({ title: qsTr("Archivo"), items: _tidy(own.concat(own.length ? [sep] : [], items, [sep, close])) })
-        const fresh = news ? [] : [ { label: qsTr("Nueva ventana"), key: "Ctrl+N", cmd: _can(appId, ["new-window"], kind === "terminal" ? "-M ctrl -M shift -k n -m shift -m ctrl" : "-M ctrl -k n -m ctrl") } ]
+        // Las de ArtCraft: «Guardar como…» es F12 en dos (⇧⌘S les abre los estilos), PdfCraft no crea y LightCraft no guarda: importa
+        const craft = (/^ai\.storyteller\.(word|grid|pdf|light)craft$/.exec(appId) || [])[1] || ""
+        const fresh = news || craft === "pdf" ? [] : craft === "word" || craft === "grid" ? [ { label: qsTr("Nuevo documento"), key: "Ctrl+N", cmd: keys("-M ctrl -k n -m ctrl") } ]
+                    : craft === "light" ? [ { label: qsTr("Nuevo álbum…"), key: "Ctrl+N", cmd: keys("-M ctrl -k n -m ctrl") }, { label: qsTr("Importar fotos…"), key: "Ctrl+Mayús+I", cmd: keys("-M ctrl -M shift -k i -m shift -m ctrl") } ] : [ { label: qsTr("Nueva ventana"), key: "Ctrl+N", cmd: _can(appId, ["new-window"], kind === "terminal" ? "-M ctrl -M shift -k n -m shift -m ctrl" : "-M ctrl -k n -m ctrl") } ]
+        const f12 = craft === "word" || craft === "grid"
         const tail = [windowMenu(), helpMenu()]
         if (kind === "juego") return [file([])].concat(tail)
         if (kind === "terminal") return [ file(fresh),
@@ -105,7 +109,9 @@ QtObject {
             { title: qsTr("Marcadores"), items: [ { label: qsTr("Añadir a marcadores"), key: "Ctrl+D", cmd: keys("-M ctrl -k d -m ctrl") } ] } ].concat(tail)
         return [
             file(fresh.concat([ { label: qsTr("Abrir…"), key: "Ctrl+O", cmd: _can(appId, ["open", "open-file"], "-M ctrl -k o -m ctrl") }, sep,
-                                { label: qsTr("Guardar"), key: "Ctrl+S", cmd: _can(appId, ["save"], "-M ctrl -k s -m ctrl") }, { label: qsTr("Guardar como…"), key: "Ctrl+Mayús+S", cmd: _can(appId, ["save-as"], "-M ctrl -M shift -k s -m shift -m ctrl") }, sep,
+                              ], craft === "light" ? [] : [
+                                { label: qsTr("Guardar"), key: "Ctrl+S", cmd: _can(appId, ["save"], "-M ctrl -k s -m ctrl") },
+                                { label: qsTr("Guardar como…"), key: f12 ? "F12" : "Ctrl+Mayús+S", cmd: _can(appId, ["save-as"], f12 ? "-k F12" : "-M ctrl -M shift -k s -m shift -m ctrl") }, sep ], [
                                 { label: qsTr("Imprimir…"), key: "Ctrl+P", cmd: _can(appId, ["print"], "-M ctrl -k p -m ctrl") } ])),
             editMenu(true), viewMenu(zoom) ].concat(tail)
     }

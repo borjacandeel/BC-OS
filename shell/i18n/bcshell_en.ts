@@ -1582,6 +1582,18 @@
         <source>Energía</source>
         <translation>Energy</translation>
     </message>
+    <message>
+        <source>Nuevo documento</source>
+        <translation>New Document</translation>
+    </message>
+    <message>
+        <source>Nuevo álbum…</source>
+        <translation>New Album…</translation>
+    </message>
+    <message>
+        <source>Importar fotos…</source>
+        <translation>Import Photos…</translation>
+    </message>
 </context>
 <context>
     <name>AppWindow</name>
@@ -3178,6 +3190,54 @@
     <message>
         <source>Reemplazar</source>
         <translation>Replace</translation>
+    </message>
+    <message>
+        <source>Mostrar menos</source>
+        <translation>Show Less</translation>
+    </message>
+    <message>
+        <source>Mostrar las carpetas</source>
+        <translation>Show Folders</translation>
+    </message>
+    <message>
+        <source>Etiquetas:</source>
+        <translation>Tags:</translation>
+    </message>
+    <message>
+        <source>Rojo</source>
+        <translation>Red</translation>
+    </message>
+    <message>
+        <source>Naranja</source>
+        <translation>Orange</translation>
+    </message>
+    <message>
+        <source>Amarillo</source>
+        <translation>Yellow</translation>
+    </message>
+    <message>
+        <source>Verde</source>
+        <translation>Green</translation>
+    </message>
+    <message>
+        <source>Azul</source>
+        <translation>Blue</translation>
+    </message>
+    <message>
+        <source>Morado</source>
+        <translation>Purple</translation>
+    </message>
+    <message>
+        <source>Gris</source>
+        <translation>Gray</translation>
+    </message>
+    <message>
+        <source>Ubicación:</source>
+        <translation>Where:</translation>
+    </message>
+    <message>
+        <source>Otra ubicación…</source>
+        <translation>Other…</translation>
     </message>
 </context>
 <context>

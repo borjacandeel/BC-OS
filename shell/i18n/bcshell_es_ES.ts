@@ -1582,6 +1582,18 @@
         <source>Energía</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Nuevo documento</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nuevo álbum…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Importar fotos…</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AppWindow</name>
@@ -3177,6 +3189,54 @@
     </message>
     <message>
         <source>Reemplazar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mostrar menos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mostrar las carpetas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Etiquetas:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rojo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Naranja</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Amarillo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Verde</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Azul</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Morado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gris</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ubicación:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Otra ubicación…</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

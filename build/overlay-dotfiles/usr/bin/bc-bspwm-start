@@ -11,7 +11,10 @@ export SHELL="${SHELL:-/bin/bash}" SXHKD_SHELL=/bin/sh
 # Entorno X11 (la sesión puede heredar variables de Wayland del login): las apps Qt/GTK abren en X
 unset WAYLAND_DISPLAY
 export QT_QPA_PLATFORM=xcb GDK_BACKEND=x11 MOZ_ENABLE_WAYLAND=0 SDL_VIDEODRIVER=x11 TERMINAL=alacritty
-command -v dbus-update-activation-environment >/dev/null 2>&1 && dbus-update-activation-environment --systemd DISPLAY XAUTHORITY QT_QPA_PLATFORM GDK_BACKEND 2>/dev/null
+unset SWAYSOCK HYPRLAND_INSTANCE_SIGNATURE QT_WAYLAND_DECORATION
+# Abrir y Guardar, con el panel de BC también aquí
+export GTK_USE_PORTAL=1 GDK_DEBUG=portals
+bc-session --entorno
 # Teclado del sistema (el elegido en el instalador o en Ajustes), si no español
 KL="$(cat "$HOME/.config/bc/keyboard-layout" 2>/dev/null)"; KL="${KL:-$(sed -n 's/^XKBLAYOUT=//p' /etc/vconsole.conf 2>/dev/null | head -1)}"
 setxkbmap "${KL:-es}" 2>/dev/null || setxkbmap es 2>/dev/null || setxkbmap us 2>/dev/null

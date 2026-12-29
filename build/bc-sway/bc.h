@@ -61,6 +61,7 @@ struct bc_deco {
 	bool over;    // la imagen de antes va por encima (al encoger)
 
 	struct wl_list link; // bc.c: lo que se está moviendo
+	size_t owner; // panel de Abrir y Guardar: la ventana (su nodo) que estaba delante al salir, de la que cuelga
 	int checks;
 	struct wl_event_source *check;
 };
@@ -107,6 +108,11 @@ void bc_command_end(struct sway_keyboard *keyboard, uint32_t time_msec);
 // Sitio útil (sin barra de menús ni Dock): lo dice el panel con «bc_area x y ancho alto»
 bool bc_usable_area(struct sway_container *con, struct wlr_box *box);
 void bc_cascade(struct sway_container *con);
+// El panel de Abrir y Guardar es de la ventana que lo ha pedido: sale centrado sobre ella, por encima aunque esté a pantalla
+// completa, y mientras está es él quien tiene el teclado y los clics
+bool bc_owned_by(struct sway_container *child, struct sway_container *owner);
+struct sway_container *bc_sheet_of(struct sway_container *con);
+struct sway_node *bc_in_front(struct sway_node *node);
 int bc_air(struct sway_container *con);
 // Al arrastrar una ventana, su barra de título no se mete bajo la de menús, como en macOS
 double bc_below_bar(struct sway_container *con, double lx, double ly, double y);

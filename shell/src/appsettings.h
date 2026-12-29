@@ -30,6 +30,7 @@ class AppSettings : public QObject {
     Q_PROPERTY(QString dockPosition READ dockPosition WRITE setDockPosition NOTIFY changed)   // bottom | left | right
     Q_PROPERTY(QString minimizeEffect READ minimizeEffect WRITE setMinimizeEffect NOTIFY changed)   // genio | escala
     Q_PROPERTY(bool appsAsList READ appsAsList WRITE setAppsAsList NOTIFY changed)             // Aplicaciones en lista en vez de cuadrícula
+    Q_PROPERTY(bool savePanelFull READ savePanelFull WRITE setSavePanelFull NOTIFY changed)    // el panel de Guardar, entero (con sus carpetas) o en pequeño
     Q_PROPERTY(bool appsSuggestions READ appsSuggestions WRITE setAppsSuggestions NOTIFY changed)   // fila de sugerencias
     Q_PROPERTY(QString launchpadFolders READ launchpadFolders WRITE setLaunchpadFolders NOTIFY changed)   // JSON: [{name, apps:[id]}]
     Q_PROPERTY(bool dockAutohide READ dockAutohide WRITE setDockAutohide NOTIFY changed)
@@ -93,6 +94,8 @@ public:
     bool scrollAlways() const { return m_scrollBars == "siempre" || (m_scrollBars == "auto" && mousePresent()); }
     static bool mousePresent();                       // hay un ratón (no solo un trackpad)
     static bool mouseIn(const QString &devices);      // ídem, a partir del texto de /proc/bus/input/devices
+    bool savePanelFull() const { return m_savePanelFull; }
+    void setSavePanelFull(bool on) { if (on == m_savePanelFull) return; m_savePanelFull = on; store("guardarEntero", on); }
     bool appsAsList() const { return m_appsAsList; }
     void setAppsAsList(bool on) { if (on == m_appsAsList) return; m_appsAsList = on; store("aplicacionesLista", on); }
     bool appsSuggestions() const { return m_appsSuggestions; }
@@ -192,7 +195,7 @@ private:
     int m_dockSize = 49;
     bool m_barPercent = true, m_barSpotlight = true, m_barLayout = true;
     QString m_scrollBars = "auto";
-    bool m_appsAsList = false, m_appsSuggestions = true;
+    bool m_appsAsList = false, m_savePanelFull = false, m_appsSuggestions = true;
     QStringList m_dockApps, m_dockRecent, m_hot{"", "", "", "notes"};
     bool m_dockShowRecent = true, m_clock24 = false, m_missionGroup = false;
     class QFileSystemWatcher *m_watch = nullptr;

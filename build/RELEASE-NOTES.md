@@ -102,6 +102,7 @@ Sumas SHA-256 (también en [SHA256SUMS](https://github.com/borjacandeel/BC-OS/re
 - Las apps sin icono propio salen con una baldosa del mismo estilo que las demás.
 
 ### Archivos
+- **Guardar, como en macOS** (actualización del 29-12-2026, `sudo bc-actualizar`): al guardar en WordCraft, GridCraft, PdfCraft, LightCraft o cualquier otra app salía una ventana que parecía el gestor de archivos. Ahora sale un panel pequeño centrado sobre la app, con el nombre ya seleccionado, etiquetas de color, ubicación y formato. La flecha ⌄ lo abre entero, con las carpetas y la búsqueda, y se acuerda de cómo lo dejaste.
 - **Copiar y mover, en segundo plano**: llevar algo grande a un USB o a otro disco ya no deja parada la ventana (ni el escritorio). Se ve cuánto va, cuánto queda y se puede cancelar, y nunca deja medio archivo. Si no cabe, o si el disco no admite archivos tan grandes, lo dice antes de empezar. Igual al comprimir, descomprimir, eliminar y vaciar la Papelera; y si cierras Archivos, la copia acaba y avisa.
 - **Archivos, más Finder**: Intro cambia el nombre en su sitio (⌘O o ⌘↓ abren), varios archivos se renombran a la vez con un ejemplo a la vista, ⌘Z deshace (mover, copiar, renombrar, papelera), ⇧⌘G «Ir a la carpeta», ⇧⌘. enseña los ocultos, y al mantener un archivo sobre una carpeta esta se abre para soltarlo dentro.
 - **Archivos**: ⌘Z deshace también lo pegado; al llevar algo junto al borde de una carpeta, esta avanza sola; arrastrar deprisa un archivo ya no mueve la carpeta; y dentro de un USB la ruta empieza en la unidad.
@@ -138,6 +139,13 @@ Sumas SHA-256 (también en [SHA256SUMS](https://github.com/borjacandeel/BC-OS/re
 - **Líneas y bordes nítidos en todas las pantallas**: ninguno cae ya a medio píxel.
 
 ## Correcciones
+- **Guardar en cualquier app** (actualización del 29-12-2026): el panel podía quedarse detrás de la app o sin teclado, y seguir abierto al cerrarla. Ahora va siempre delante de su ventana, también a pantalla completa, y se cierra con ella.
+- **LibreOffice, GIMP, Mousepad y otras apps GTK 3** abrían su propio diálogo, distinto al del sistema; ahora usan el de BC OS, con las opciones que añade cada una (guardar con contraseña, compresión, codificación).
+- **LibreOffice y GIMP** salían sin semáforo, sin esquinas redondas y sin sombra en el escritorio sin 3D (el de VirtualBox). Ya los llevan, como las demás ventanas.
+- **La sombra de las ventanas** acababa por abajo en una línea visible sobre fondos claros; ahora se funde.
+- **Guardar justo después de actualizar** ya no falla: antes el servicio seguía buscando el programa anterior hasta cerrar la sesión.
+- **Archivo ▸ Guardar como… y Nuevo**, en la barra de menús, funcionan en WordCraft y GridCraft; LightCraft enseña los suyos: Nuevo álbum… e Importar fotos….
+- **Al agrandar una ventana** ya no quedan franjas de la imagen anterior.
 - **Actualizar en ARM64** (Mac con VirtualBox): la actualización se paraba con «ghostty: … existe en el sistema de archivos» y acababa diciendo «BC OS ya estaba al día». Ahora pasa, también desde versiones anteriores, y si algún día no se puede actualizar lo dice claro.
 - **Más firme**: un probador automático ha usado cada app miles de veces. Correo ya no se cierra al escribir a quién va un mensaje, ni Fotos al recortar o cambiar de sección; un segundo Intro en una hoja que se cierra ya no repite la acción (borrar, instalar, restaurar), y ninguna app se queda viva sin ventana al cerrarla.
 - **Al cerrar un menú o un panel ya no hay un parpadeo**, y Esc e Intro responden siempre en el diálogo de apagar.

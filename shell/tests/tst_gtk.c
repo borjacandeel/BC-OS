@@ -14,6 +14,14 @@ static void busca(GtkWidget *w, gpointer d) {
     if (g_getenv("DETALLE")) { char *s = gtk_style_context_to_string(c, 0); g_print("%s%s", (char *)d, s); g_free(s); }
     if (GTK_IS_CONTAINER(w)) gtk_container_forall(GTK_CONTAINER(w), busca, d);
 }
+// Guardar en una app con el diálogo antiguo: sale el del sistema con lo que ella le había añadido, y lo elegido vuelve a la app
+static GtkWidget *casilla;
+static void marca(GtkWidget *w, gpointer d) {
+    if (GTK_IS_CHECK_BUTTON(w) && !g_strcmp0(gtk_button_get_label(GTK_BUTTON(w)), "Guardar con contraseña")) casilla = w;
+    if (GTK_IS_CONTAINER(w)) gtk_container_forall(GTK_CONTAINER(w), marca, d);
+}
+static gboolean siempre(const GtkFileFilterInfo *i, gpointer d) { (void)i; (void)d; return TRUE; }
+static void contesta(GtkDialog *d, int r, gpointer a) { (void)d; *(int *)a = r; }
 static gboolean fin(gpointer d) { (void)d; gtk_main_quit(); return FALSE; }
 
 int main(int argc, char **argv) {
@@ -76,5 +84,33 @@ int main(int argc, char **argv) {
     GtkWidget *t = gtk_window_get_titlebar(GTK_WINDOW(av));
     if (t && gtk_widget_get_allocated_height(t) > 20) { g_print("FALLO un aviso lleva barra de título (%d px)\n", gtk_widget_get_allocated_height(t)); mal = 1; }
     gtk_widget_destroy(av);
+    // Como LibreOffice: respuesta propia, un filtro sin patrones, una casilla y una lista
+    int r = 0;
+    GtkWidget *gd = gtk_file_chooser_dialog_new("Guardar", NULL, GTK_FILE_CHOOSER_ACTION_SAVE, "Cancelar", GTK_RESPONSE_CANCEL, "Guardar", GTK_RESPONSE_OK, NULL), *x = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0),
+              *cl = gtk_check_button_new_with_mnemonic("Guardar con _contraseña"), *no = gtk_check_button_new_with_label("Firmar"), *li = gtk_combo_box_text_new();
+    gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(li), "UTF-8"); gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(li), "UTF-16"); gtk_combo_box_set_active(GTK_COMBO_BOX(li), 1);
+    gtk_widget_set_sensitive(no, FALSE);
+    gtk_container_add(GTK_CONTAINER(x), cl); gtk_container_add(GTK_CONTAINER(x), no); gtk_container_add(GTK_CONTAINER(x), gtk_label_new("Codificación:")); gtk_container_add(GTK_CONTAINER(x), li); gtk_widget_show_all(x);
+    GtkFileFilter *f = gtk_file_filter_new(); gtk_file_filter_set_name(f, "Documento ODF (.odt)"); gtk_file_filter_add_custom(f, GTK_FILE_FILTER_FILENAME, siempre, NULL, NULL);
+    GtkFileChooser *ch = GTK_FILE_CHOOSER(gd);
+    gtk_file_chooser_set_extra_widget(ch, x); gtk_file_chooser_add_filter(ch, f); gtk_file_chooser_set_filter(ch, f);
+    gtk_file_chooser_set_current_folder(ch, g_get_tmp_dir()); gtk_file_chooser_set_current_name(ch, "carta.odt");
+    g_signal_connect(gd, "response", G_CALLBACK(contesta), &r);
+    gtk_widget_show(gd); g_timeout_add(500, fin, NULL); gtk_main();
+    GtkWidget *otro = NULL;
+    GList *l = gtk_window_list_toplevels();
+    for (GList *i = l; i; i = i->next) if (i->data != gd && GTK_IS_FILE_CHOOSER_DIALOG(i->data) && gtk_widget_get_mapped(i->data)) otro = i->data;
+    g_list_free(l);
+    if (gtk_widget_get_mapped(gd) || !otro) { g_print("FALLO al guardar sale el diálogo de la app y no el del sistema\n"); return 1; }
+    gtk_container_forall(GTK_CONTAINER(otro), marca, NULL);
+    if (!casilla) { g_print("FALLO se pierden las opciones de la app\n"); return 1; }
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(casilla), TRUE);
+    gtk_dialog_response(GTK_DIALOG(otro), GTK_RESPONSE_ACCEPT); g_timeout_add(300, fin, NULL); gtk_main();
+    char *a = gtk_file_chooser_get_filename(ch), *q = g_build_filename(g_get_tmp_dir(), "carta.odt", NULL);
+    if (r != GTK_RESPONSE_OK) { g_print("FALLO la app no recibe su respuesta (%d)\n", r); mal = 1; }
+    if (g_strcmp0(a, q)) { g_print("FALLO la app recibe otro archivo: %s\n", a); mal = 1; }
+    if (gtk_file_chooser_get_filter(ch) != f) { g_print("FALLO la app recibe otro formato\n"); mal = 1; }
+    if (!gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(cl)) || gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(no)) || gtk_combo_box_get_active(GTK_COMBO_BOX(li)) != 1) { g_print("FALLO las opciones elegidas no vuelven a la app\n"); mal = 1; }
+    g_free(a); g_free(q); gtk_widget_destroy(gd);
     return mal;
 }

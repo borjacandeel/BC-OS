@@ -59,6 +59,13 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
     - [x] `prueba-iso.py` arranca y repasa también el VDI (probada con el de la 0.9.32)
     - [x] Construidas (ejecución 52116836269, código `bb5454a`). Prueba automática: las dos ISO y los dos VDI, 11 de 11. A mano: ISO ARM64 sin cifrar e ISO x86_64 cifrada, instaladas con la ventana (menú → logotipo sin texto, entrar con «clave-ñ1», escritorio, `running`), y los dos VDI hasta el escritorio
     - [x] Publicadas con `publicar.yml` (ejecución 52128744903): los cinco archivos bajados de la versión coinciden con los probados; mirando los enlaces cada 3 s durante el cambio, ninguno falló (155 de 155). Notas, README y web dicen lo mismo. La etiqueta sigue en `ba45a45`
+- [~] **V55. (creador, 2026-12-29) Al guardar un archivo en WordCraft, GridCraft, PdfCraft y LightCraft no sale el diálogo del sistema.** Encontrar dónde falla y corregirlo en todo BC OS, para cualquier app
+  - [x] V55.1 Causa: el portal sacaba el diálogo entero (barra lateral y carpetas, igual que Archivos), a veces detrás de la app o sin teclado. Ahora, panel pequeño como el de macOS (nombre, etiquetas, ubicación, formato; ⌄ lo abre entero), centrado sobre su ventana, siempre delante y unido a ella
+  - [x] V55.2 Las apps GTK 3 (LibreOffice, GIMP, Mousepad) no pasaban por el portal: sacaban su diálogo. `esquinas/dialogos.c` lo cambia por el del sistema, con las opciones de la app dentro (contraseña, compresión, codificación)
+  - [x] V55.3 Guardar justo después de actualizar, sin cerrar sesión; «Guardar como…» y «Nuevo» de la barra en las Craft
+  - [x] V55.4 De paso: LibreOffice y GIMP sin semáforo, esquinas ni sombra en el sway de BC (pedían el marco con el protocolo de KDE), y la sombra que acababa en una línea
+  - [x] V55.5 Probado: WordCraft, LibreOffice, GIMP y Mousepad en sesión real sin 3D y WordCraft en la VDI publicada; `barra_gtk`, `tst_portal`, `abren.sh` (guardar-*) y `prueba.py` lo vigilan. **Sin comprobar:** Hyprland con gráfica real y ARM64
+  - [~] V55.6 Publicar en [bc], comprobar los paquetes y subir la web
 - [~] V52. (creador, 2026-12-26: «lo de negro no me gusta») Nada de pantalla en negro entre pantallas: el fondo elegido se queda puesto todo el rato y lo demás entra y sale encima
   - [x] V52.1 Login → escritorio y escritorio → login: `bc-telon` sujeta la imagen mientras se releva un compositor por otro; el nuevo empieza con ella y se funde
   - [x] V52.2 Reiniciar y apagar: la barra, el Dock y las ventanas se van y queda el fondo con «Apagando…» hasta que se corta la corriente (sin la pantalla de Plymouth)

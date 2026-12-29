@@ -231,9 +231,6 @@ for_window [window_type="dialog"] floating enable
 # Panel Abrir/Guardar de BC: siempre flotante (también en modo mosaico)
 for_window [app_id="bc-chooser"] floating enable
 
-# Portales (diálogos Abrir/Guardar de BC): el servicio de usuario necesita la pantalla Wayland y el escritorio
-exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XCURSOR_THEME XCURSOR_SIZE QT_QPA_PLATFORM
-
 # Pantalla: se adapta sola al tamaño de la ventana de la máquina virtual o al monitor
 exec bc-session --pantalla
 exec bc-display watch

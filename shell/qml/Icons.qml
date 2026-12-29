@@ -13,6 +13,7 @@ QtObject {
     readonly property string bolt: "preferences-system-power-fill-symbolic"
     readonly property string chevronRight: "pan-end-symbolic"
     readonly property string chevronLeft: "pan-start-symbolic"
+    readonly property string chevronDown: "pan-down-symbolic"
     readonly property string chevronUp: "pan-up-symbolic"
     readonly property string closeX: "window-close-symbolic"
     readonly property string refresh: "view-refresh-symbolic"
