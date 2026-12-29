@@ -144,6 +144,7 @@ Sumas SHA-256 (también en [SHA256SUMS](https://github.com/borjacandeel/BC-OS/re
 - **LibreOffice y GIMP** salían sin semáforo, sin esquinas redondas y sin sombra en el escritorio sin 3D (el de VirtualBox). Ya los llevan, como las demás ventanas.
 - **La sombra de las ventanas** acababa por abajo en una línea visible sobre fondos claros; ahora se funde.
 - **Guardar justo después de actualizar** ya no falla: antes el servicio seguía buscando el programa anterior hasta cerrar la sesión.
+- **Actualizar mientras BC OS instala algo** (las apps de serie en un equipo recién estrenado, la Tienda): `bc-actualizar` se rendía con «no se pudo bloquear la base de datos». Ahora espera su turno y sigue solo; igual la Tienda. Si un corte de luz dejó una instalación a medias, también lo arregla.
 - **Archivo ▸ Guardar como… y Nuevo**, en la barra de menús, funcionan en WordCraft y GridCraft; LightCraft enseña los suyos: Nuevo álbum… e Importar fotos….
 - **Al agrandar una ventana** ya no quedan franjas de la imagen anterior.
 - **Actualizar en ARM64** (Mac con VirtualBox): la actualización se paraba con «ghostty: … existe en el sistema de archivos» y acababa diciendo «BC OS ya estaba al día». Ahora pasa, también desde versiones anteriores, y si algún día no se puede actualizar lo dice claro.

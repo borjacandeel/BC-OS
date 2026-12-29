@@ -21,8 +21,9 @@ while read -r p n; do
   if pacman -Qq "$p" >/dev/null 2>&1; then hecha "$p"; else falta="$falta $p"; nombres="$nombres${nombres:+, }$n"; fi
 done < "$L"
 if [ -n "$falta" ]; then
-  # Otra instalación en marcha (Tienda, actualización): se espera a que acabe
-  i=0; while [ -e /var/lib/pacman/db.lck ] && pgrep -x pacman >/dev/null 2>&1 && [ $i -lt 300 ]; do sleep 2; i=$((i + 1)); done
+  # Otra instalación en marcha (Tienda, actualización): se espera a que acabe, también entre una app y la siguiente
+  turno() { [ ! -x /usr/lib/bc/bc-turno ] || /usr/lib/bc/bc-turno || exit 0; }
+  turno
   echo "Apps de serie de BC OS: $nombres"
   for p in $falta; do
     # Ya se vio que necesita el sistema al día: hasta que lo esté no se vuelve a descargar
@@ -34,6 +35,7 @@ if [ -n "$falta" ]; then
     hace="$(( $(mib 'Download Size' "$d") + $(mib 'Installed Size' "$d") + RESERVA ))"
     if [ "$(libre)" -lt "$hace" ]; then echo "$p: queda poco sitio en el disco ($(libre) MB libres, hacen falta $hace MB). Se instalará cuando lo haya."; continue; fi
     f="$(pacman -Sp --print-format %f "$p" 2>/dev/null | tail -1)"       # el archivo no se llama como el paquete
+    turno
     if pacman -S --needed --noconfirm "$p"; then
       # Con actualizaciones pendientes puede pedir bibliotecas más nuevas que las del equipo (opencode e ICU en ARM64) y no
       # abrirse: se quita y llega con la próxima actualización del sistema

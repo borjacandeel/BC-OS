@@ -1,0 +1,19 @@
+#!/bin/sh
+# Espera a que acabe otra instalación en marcha. Pacman no deja trabajar a dos a la vez: el segundo se rendía al momento con
+# «no se pudo bloquear la base de datos» (pasaba al actualizar en un equipo recién estrenado, mientras BC OS ponía sus apps).
+# Lo llaman bc-actualizar, la Tienda (bc-paquetes), bc-apps-serie, bc-drivers y bc-restaurar antes de cada instalación.
+#   Acaba con 0 cuando se puede seguir y con 1 si en media hora no ha podido ser.
+# El bloqueo que dejó una instalación cortada (se fue la luz) no es de nadie: pacman tiene el archivo abierto mientras trabaja.
+B="${BC_TURNO:-/var/lib/pacman/db.lck}"; [ -e "$B" ] || exit 0
+B="$(readlink -f "$B")"; s=0; solo=0
+while [ -e "$B" ]; do
+  if [ -n "$(find /proc/[0-9]*/fd -maxdepth 1 -lname "$B" -print -quit 2>/dev/null)" ] || { [ "$(id -u)" != 0 ] && [ -z "${BC_TURNO:-}" ]; }; then
+    solo=0; [ $s = 0 ] && echo "BC OS está instalando algo en segundo plano: esperando a que termine…"
+    s=$((s + 1)); [ $s -lt "${BC_TURNO_MAX:-1800}" ] || { echo "Otra instalación lleva media hora en marcha. Vuelve a probar cuando acabe." >&2; exit 1; }
+  else
+    # Tres miradas seguidas sin dueño: pacman lo cierra un instante antes de borrarlo
+    solo=$((solo + 1)); [ $solo -lt 3 ] || { echo "Una instalación anterior se quedó a medias: se sigue desde ahí."; rm -f "$B"; exit 0; }
+  fi
+  sleep 1
+done
+exit 0

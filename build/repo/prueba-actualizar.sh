@@ -3,13 +3,14 @@
 #   1. Un archivo que puso la imagen sin paquete y ahora llega en uno (Ghostty en ARM64) se adopta y la actualización sigue.
 #   2. Un archivo que es de otro paquete no se pisa nunca.
 #   3. Si no se puede actualizar, se dice y acaba con error (nunca «BC OS ya estaba al día»).
+#   4. Si hay otra instalación en marcha, espera a que acabe (bc-turno) en vez de rendirse; un bloqueo sin dueño se quita.
 # Uso: sh build/repo/prueba-actualizar.sh
 set -eu
 AQUI="$(cd "$(dirname "$0")" && pwd)"; T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT; mkdir "$T/bin"
 fallo() { echo "FALLA: $1"; sed 's/^/    /' "$T/sale.txt" 2>/dev/null; exit 1; }
 # Solo la parte que instala; lo de después toca el equipo de verdad (servicios, GRUB…). Rutas del sistema, a la carpeta de prueba
 sed -n '1,/^systemd-tmpfiles --create/p' "$AQUI/bc-actualizar" | sed '$d' \
-  | sed -e '/^\[ "\$(id -u)" = 0 \]/d' -e "s#/etc/pacman.conf#$T/pacman.conf#g; s#/var/cache/pacman#$T/cache#g; s#/usr/bin/ghostty#$T/ghostty#g" > "$T/act"
+  | sed -e '/^\[ "\$(id -u)" = 0 \]/d' -e "s#/etc/pacman.conf#$T/pacman.conf#g; s#/var/cache/pacman#$T/cache#g; s#/usr/bin/ghostty#$T/ghostty#g; s#/var/lib/pacman/db.lck#$T/db.lck#g; s#/usr/lib/bc/bc-turno#$T/turno#g" > "$T/act"
 grep -q '^instalar()' "$T/act" || fallo "no se encuentra la parte que instala"
 echo 'echo "BC OS ya estaba al día"' >> "$T/act"; echo '[bc]' > "$T/pacman.conf"; mkdir -p "$T/cache/pkg"
 cat > "$T/bin/pacman" <<'P'
@@ -24,6 +25,7 @@ case "$1" in
   -S|-Su) ;;
   *) exit 0 ;;
 esac
+[ ! -e "$T/db.lck" ] || { echo "error: no se pudo bloquear la base de datos: El fichero ya existe" >&2; exit 1; }
 [ -z "${ROTO:-}" ] || { echo "error: no se pudo realizar la operación (conexión)" >&2; exit 1; }
 n=0; r=0; set -f
 IFS='
@@ -43,6 +45,8 @@ for c in systemd-inhibit systemctl journalctl paccache bc-modulos; do printf '#!
 printf '#!/bin/sh\nprintf "x x x x\\nx x x 9000000\\n"\n' > "$T/bin/df"; chmod +x "$T/bin"/*
 corre() { : > "$T/orden.txt"; env T="$T" PATH="$T/bin:$PATH" "$@" sh "$T/act" > "$T/sale.txt" 2>&1; }
 
+printf '#!/bin/sh\nBC_TURNO="%s" exec sh "%s"\n' "$T/db.lck" "$AQUI/../overlay/usr/lib/bc/bc-turno" > "$T/turno"; chmod +x "$T/turno"
+ocupa() { ( exec 8>"$T/db.lck"; sleep "$1"; exec 8>&-; rm -f "$T/db.lck" ) & i=0; while [ ! -e "$T/db.lck" ] && [ $i -lt 50 ]; do sleep 0.1; i=$((i + 1)); done; }
 SUELTOS='/usr/bin/ghostty
 /usr/share/ghostty/themes/3024 Day
 /opt/x/[raro]*.conf'
@@ -59,6 +63,13 @@ corre ROTO=1 && fallo "sin red acaba como si hubiera ido bien"
 grep -q "al día" "$T/sale.txt" && fallo "sin red dice que está al día"
 corre TIENE_BCOS=1 ROTO=1 && fallo "sin red y con bc-os, acaba como si hubiera ido bien"
 corre || fallo "una actualización normal"
+grep -q "segundo plano" "$T/sale.txt" && fallo "dice que espera sin tener a quién"
+ocupa 3; corre || fallo "con otra instalación en marcha se rinde en vez de esperar"
+[ "$(grep -c "segundo plano" "$T/sale.txt")" = 1 ] || fallo "no dice (una vez) que está esperando"
+: > "$T/db.lck"; corre || fallo "un bloqueo que dejó un corte de luz para la actualización"
+[ ! -e "$T/db.lck" ] && grep -q "a medias" "$T/sale.txt" || fallo "no quita el bloqueo sin dueño"
+ocupa 4; BC_TURNO_MAX=2 corre && fallo "si no llega su turno, acaba como si hubiera ido bien"
+grep -q "al día" "$T/sale.txt" && fallo "si no llega su turno, dice que está al día"; wait
 : > "$T/ghostty"; chmod +x "$T/ghostty"
 corre TIENE_BCOS=1 HAY="$SUELTOS" || fallo "adoptar Ghostty"
 grep -q -- "^-S --noconfirm --needed ghostty" "$T/orden.txt" || fallo "Ghostty suelto no pasa a su paquete"

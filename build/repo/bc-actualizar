@@ -24,13 +24,18 @@ proteger() {
     systemd-inhibit --what=shutdown:sleep --who="BC OS" --why="Actualizando el sistema" "$@"
   else "$@"; fi
 }
+# Si hay otra instalación en marcha (las apps de serie, la Tienda, la actualización automática) se espera a que acabe
+turno() { [ ! -x /usr/lib/bc/bc-turno ] || /usr/lib/bc/bc-turno; }
 # Nombre de archivo → patrón de --overwrite: los espacios y los signos de patrón pasan a «?» («3024 Day», «[x]»)
 patron() { sed 's/[][*!\\ ]/?/g'; }
 # Instala con pacman. Si se para porque ya existe un archivo que no es de ningún paquete (lo puso la imagen a mano y ahora
 # llega en un paquete, como Ghostty en ARM64), se adopta y se repite. Los que sí son de otro paquete no se tocan nunca
 instalar() {
   trap 'exit 130' INT      # Ctrl+C lo cancela todo, no solo este intento
+  turno || return 1
   proteger pacman "$@" $OV && return 0
+  # Otra instalación se ha colado justo antes: se espera y se repite
+  if [ -e /var/lib/pacman/db.lck ]; then turno && proteger pacman "$@" $OV && return 0; fi
   echo "Comprobando el motivo…"
   salida="$(LC_ALL=C proteger pacman "$@" $OV 2>&1)" && return 0      # p. ej. un corte de la red que ya ha pasado
   sueltos="$(printf '%s\n' "$salida" | sed -n 's/^[^ :]*: \(\/\(usr\|opt\)\/.*\) exists in filesystem$/\1/p' | patron)"
@@ -62,6 +67,7 @@ if [ "$(libre)" -lt "$NECESARIO" ]; then
   fi
   echo "Espacio liberado: quedan $(libre) MB."
 fi
+turno || exit 1
 pacman -Syy --noconfirm
 # Todos los archivos que traen los paquetes de BC (lista del repositorio [bc]) se pueden sobrescribir: así un archivo
 # que la imagen puso a mano y ahora llega en un paquete nunca bloquea la actualización (solo rutas de BC, nunca otras)

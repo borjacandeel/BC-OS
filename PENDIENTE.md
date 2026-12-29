@@ -65,6 +65,7 @@ Leer SIEMPRE antes de cualquier acción. Actualizar SIEMPRE antes de empezar alg
   - [x] V55.3 Guardar justo después de actualizar, sin cerrar sesión; «Guardar como…» y «Nuevo» de la barra en las Craft
   - [x] V55.4 De paso: LibreOffice y GIMP sin semáforo, esquinas ni sombra en el sway de BC (pedían el marco con el protocolo de KDE), y la sombra que acababa en una línea
   - [x] V55.5 Probado: WordCraft, LibreOffice, GIMP y Mousepad en sesión real sin 3D y WordCraft en la VDI publicada; `barra_gtk`, `tst_portal`, `abren.sh` (guardar-*) y `prueba.py` lo vigilan. **Sin comprobar:** Hyprland con gráfica real y ARM64
+  - [x] V55.7 Visto al probar la actualización en una 1.0.0 recién instalada: si BC OS estaba poniendo sus apps en segundo plano, `bc-actualizar` se rendía («no se pudo bloquear la base de datos»). Turnos comunes, `bc-turno`, para el actualizador, la Tienda, las apps de serie, los controladores y las instantáneas
   - [~] V55.6 Publicar en [bc], comprobar los paquetes y subir la web
 - [~] V52. (creador, 2026-12-26: «lo de negro no me gusta») Nada de pantalla en negro entre pantallas: el fondo elegido se queda puesto todo el rato y lo demás entra y sale encima
   - [x] V52.1 Login → escritorio y escritorio → login: `bc-telon` sujeta la imagen mientras se releva un compositor por otro; el nuevo empieza con ella y se funde

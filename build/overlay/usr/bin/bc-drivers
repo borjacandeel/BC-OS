@@ -37,12 +37,14 @@ microcodigo() {
   if grep -q autodetect "$c"; then sed -i 's/^\(HOOKS=.*autodetect\)/\1 microcode/' "$c"; else sed -i 's/^\(HOOKS=.*\) modconf/\1 microcode modconf/' "$c"; fi
 }
 # Solo lo que falte (cada equipo y cada actualización lo comprueba: si cambias de equipo o de gráfica, se completa)
+/usr/lib/bc/bc-turno || true
 pacman -Sy --noconfirm >/dev/null 2>&1 || true
 # (los que no existen en esta arquitectura, p. ej. sof-firmware en ARM, se ignoran: si no, se reintentarían siempre)
 FALTA="$(for p in $(pacman -T $PK 2>/dev/null); do pacman -Si "$p" >/dev/null 2>&1 && echo "$p"; done | tr '\n' ' ')"
 if [ -z "$(echo "$FALTA" | tr -d ' ')" ]; then echo "todos los controladores ya están instalados"; microcodigo && mkinitcpio -P; echo "hecho $(date)"; systemctl disable bc-drivers.service 2>/dev/null; exit 0; fi
 echo "faltan: $FALTA"
 # (paquete a paquete si alguno no existe en esta arquitectura, para que no bloquee al resto)
+/usr/lib/bc/bc-turno || true
 pacman -S --noconfirm --needed $FALTA || for p in $FALTA; do pacman -S --noconfirm --needed "$p" || echo "AVISO: no se pudo instalar $p"; done
 command -v thermald >/dev/null 2>&1 && systemctl enable --now thermald 2>/dev/null
 systemctl enable --now bluetooth.service 2>/dev/null
